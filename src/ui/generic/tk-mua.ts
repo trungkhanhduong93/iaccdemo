@@ -36,6 +36,7 @@ export function tkPhieuMua(r: Record<string, unknown> | undefined, httt: HinhThu
  *  trống thì theo gợi ý của lý do nghiệp vụ (tkCpGoiY), chưa có thì 6422 (T964) */
 export function tkKhoCua(d: Dong, khongKho?: boolean, tkCpGoiY?: string): string {
   if (khongKho) return d.tkCp || tkCpGoiY || '6422'
+  if (d.tkCp) return d.tkCp   // mặc định dòng theo cửa hàng (Giá trị mặc định)
   return (NVL as { ma: string; tkKho?: string }[]).find(h => h.ma === d.ma)?.tkKho || (CCDC_HANG.some(h => h.ma === d.ma) ? '153' : '152')
 }
 

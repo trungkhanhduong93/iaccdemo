@@ -11,7 +11,7 @@ import { bosungDinhKhoan, dongTheTuGoc, tkChiPhiCuaLy, chuanChiTiet, dinhKhoanTh
 import { heThongTk, locTkChiTiet } from '../../modules/danh-muc/he-thong-tk'
 import { CHE_DO, type CheDo } from '../../app/che-do'
 import { tkTheoCheDo } from '../../modules/tong-hop/so-cai'
-import { CUA_HANG, HANG, HOM_NAY, KHACH, KHO, LY_CAN_DOI_TUONG, LY_DO, NCC, NHAN_VIEN, TK_NGAN_HANG, daKhoaSo, khoaSoDenCua } from '../../data/mock'
+import { CUA_HANG, HANG, HOM_NAY, KHACH, KHO, LY_CAN_DOI_TUONG, LY_DO, NCC, NHAN_VIEN, NVL, TK_NGAN_HANG, daKhoaSo, khoaSoDenCua } from '../../data/mock'
 import { laLyChiPhi, laLyPhanBo, laMaCcdc } from './danhMucStore'
 import { DS_PTTT } from '../../modules/danh-muc/data'
 import { ThongBao, type ThongBaoProps } from '../ThongBao'
@@ -337,7 +337,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const anKmTam = laTien   // Tạm ẩn cột Khoản mục chi phí ở phiếu thu chi, chờ chốt có dùng hay không; bỏ dòng này để hiện lại
   // Cột Khoản mục chỉ hiện ở dòng tiền khi được bật như BangSua (T955)
   const coCotKm = cfg.dong === 'tien' && kieu !== 'khong' && !anCot.includes('km') && !anDc.includes('km') && !anKmTam
-  const anTruongMd = coCotKm ? undefined : ['luoi:km']
+  const anTruongMd = coCotKm ? undefined : ['luoi:km', 'luoi:cv']
   // Tính lại từ md để sau khi chọn cửa hàng ở màn "Tất cả cửa hàng" vẫn có mặc định dòng (T955)
   const macDinhDong = useMemo(() => {
     if (!moi || traTu || !coMacDinh || !cnId) return undefined
@@ -347,11 +347,15 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
       ...(md['luoi:kho'] && dsKho0.includes(md['luoi:kho']) ? { kho: md['luoi:kho'] } : {}),
       ...(ts !== undefined ? { ts } : {}),
       ...(coCotKm && md['luoi:km'] ? { km: md['luoi:km'] } : {}),
+      ...(coCotKm && md['luoi:cv'] ? { cv: md['luoi:cv'] } : {}),
+      ...(md['luoi:ma'] && cfg.dong === 'nvl' && !cfg.khongKho && NVL.some(h => h.ma === md['luoi:ma']) ? { ma: md['luoi:ma'] } : {}),
+      ...(md['luoi:tkCp'] ? { tkCp: md['luoi:tkCp'] } : {}),
     }
-  }, [moi, traTu, coMacDinh, cnId, md, cuaHang, coCotKm])
+  }, [moi, traTu, coMacDinh, cnId, md, cuaHang, coCotKm, cfg.dong, cfg.khongKho])
   const coLyTuyChon = Boolean(oLy) && !khoaLyDtStandard
   const lyDau = !coLyTuyChon || !anCot.includes('chung:lyDau')
-  const dsChung: [string, string][] = coLyTuyChon ? [['lyDau', 'Lý do nghiệp vụ hiển thị đầu phiếu']] : []
+  const coChonKhoDau = mod.key === 'mua-hang' && (cfg.prefix === 'MH' || cfg.prefix === 'MSC') && bo.kho === 'dong'
+  const dsChung: [string, string][] = [...(coLyTuyChon ? [['lyDau', 'Lý do nghiệp vụ hiển thị đầu phiếu'] as [string, string]] : []), ...(coChonKhoDau ? [['khoDau', 'Kho hàng hiển thị ở đầu phiếu'] as [string, string]] : [])]
   // Phiếu thu, chi (T49): dòng chi tiết có cột lý do theo lý do đầu phiếu; gán thêm tài khoản theo lý do (T233)
   const coTkTheoLy = Boolean(oLy) && loai?.k !== 'cq'
   const loaiPhieuTien = (loai?.k || nhom) as string
@@ -363,8 +367,8 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const banTkPhieu = nhom === 'ban' && Boolean(cfg.noCo?.some(([n, c]) => /^(131|111|112)/.test(n) || /^(131|111|112)/.test(c)))
   const muaPhuTk = mod.key === 'mua-hang' && ['MSC', 'TLN', 'CPM', 'BSHD'].includes(cfg.prefix)   // T966: mua qua sơ chế, trả lại, chi phí mua hàng, bổ sung hoá đơn: bút toán theo mẫu, TK cấp phiếu ở đầu phiếu
   const coTkPhieu = coTkGoi && ((mod.key === 'mua-hang' && (cfg.prefix === 'MH' || cfg.prefix === 'HDM')) || muaPhuTk || banTkPhieu)
-  const [tkTtSua, setTkTtSua] = useState(String(row?._tkTt ?? ''))
-  const [tkThueSua, setTkThueSua] = useState(String(row?._tkThue ?? ''))
+  const [tkTtSua, setTkTtSua] = useState(String(row?._tkTt ?? (moi && !traTu && coTkPhieu ? md['dau:tkCn'] ?? '' : '')))
+  const [tkThueSua, setTkThueSua] = useState(String(row?._tkThue ?? (moi && !traTu && coTkPhieu ? md['dau:tkThue'] ?? '' : '')))
   const dsTkPhieu = useMemo(() => coTkPhieu ? locTkChiTiet(heThongTk(s.cheDo), s.goi).map(t => ({ v: t.so, t: `${t.so} - ${t.ten}` })) : undefined, [coTkPhieu, s.cheDo, s.goi])
   useEffect(() => {
     if (!lyDau) return   // lý do ở từng dòng: không ép lý do, tài khoản của mọi dòng theo đầu phiếu
@@ -486,7 +490,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   // Cửa hàng chỉ có một kho thì phiếu mới lấy luôn kho đó
   const dsKhoCn = CUA_HANG.find(c => c.ten === cuaHang)?.kho ?? KHO
   const khoMotCn = dsKhoCn.length === 1 ? dsKhoCn[0] : ''
-  const khoDau = bo.kho === 'dong' && (nhom === 'mua' || nhom === 'ban')   // Pro dùng chung bố cục kho đầu phiếu của Plus (T953)
+  const khoDau = bo.kho === 'dong' && (nhom === 'mua' || nhom === 'ban') && !(coChonKhoDau && anCot.includes('chung:khoDau'))   // Pro dùng chung bố cục kho đầu phiếu của Plus (T953)
   const [kho, setKho] = useState(() => luuCu('kho') || (moi ? traTu?.kho || mdDau.kho || khoMotCn : dongGoc.find(d => d.kho)?.kho ?? dsKhoCn[0] ?? ''))
   useEffect(() => {
     if (khoDau || khoGon) setDsDong(ds => ds.map(d => ({ ...d, kho })))
@@ -1031,6 +1035,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
       if (hdDienTu) { setKhachHd(khachTheoTen(d.doiTuong, d.nguoiGiao ?? nguoiGiao)); setKhongLayHd(!laKhachCty(d.doiTuong)) }
     }
     if (nv?.ttTien !== 'da' && d.httt) setHinhThucTt(d.httt)
+    if (coTkPhieu) { setTkTtSua(m['dau:tkCn'] ?? ''); setTkThueSua(m['dau:tkThue'] ?? '') }
     if (d.dienGiai) setDienGiai(d.dienGiai)
     if (luuCu('nguoiGiao') === undefined && d.nguoiGiao) setNguoiGiao(d.nguoiGiao)
     if (luuCu('nhanVien') === undefined && !(laNk && r0?.so) && d.nhanVien) setNhanVien(d.nhanVien)
@@ -1940,6 +1945,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
               tkMua={(laMuaTk || (cfg.prefix === 'TLN' && coTkPhieu)) && hienTk ? { khongKho: cfg.khongKho, tkCpGoiY, dsTk: dsTkPhieu } : undefined}   // theo nút Hiện, Ẩn cột tài khoản; Tk thanh toán, Tk thuế ở đầu phiếu (T964)
               anTkBen={banTkPhieu && coTkPhieu ? 'no' : undefined}   // bán: Tk công nợ lên đầu phiếu, dòng chỉ còn tài khoản doanh thu
               tkTheoLy={coTkTheoLy ? (proTk ? tkTheoLyPro : (ly => tkTheoLyDo(loaiPhieuTien, ly))) : undefined}
+              khoDauDong={coChonKhoDau}
               coKho={Boolean(bo.kho) && !khoDau && !laDc && !khoGon}   // phiếu điều chỉnh, nhập khác, xuất huỷ: kho ở đầu phiếu (T126, T737, T741)
               giaVon={giaVon}
               coCpMua={cpCo}

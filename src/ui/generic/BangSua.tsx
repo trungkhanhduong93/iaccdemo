@@ -38,11 +38,12 @@ export interface BangSuaProps {
   nhanTk?: [string, string]
   tkTheoLy?: (ly: string) => { tkNo?: string; tkCo?: string }
   coKho?: boolean
+  khoDauDong?: boolean         // cột Kho đứng đầu dòng (trước Mã hàng); tắt thì đứng sau Tên hàng
   coCk?: boolean
   coLo?: boolean
   coKm?: boolean               // dòng tiền có cột Khoản mục, Công việc; gói Free không có
   khoMacDinh?: string
-  macDinhDong?: { kho?: string; ts?: number; km?: string }   // giá trị mặc định dòng chi tiết theo cửa hàng, gói Pro (T955)
+  macDinhDong?: { kho?: string; ts?: number; km?: string; ma?: string; tkCp?: string; cv?: string }   // giá trị mặc định dòng chi tiết theo cửa hàng, gói Pro (T955)
   lyDo?: { nhan: string; ds: string[]; macDinh: string }   // cột Lý do thu, chi trên dòng phiếu tiền (T49)
   dtMacDinh?: string           // đối tượng của dòng mới, theo đối tượng đầu phiếu (T49)
   an?: string[]                // mã cột người dùng ẩn qua Tuỳ chỉnh giao diện phiếu (T49)
@@ -112,6 +113,7 @@ export function BangSua({
   anTkBen,
   dienGiaiMoi,
   coKho = false,
+  khoDauDong = false,
   coCk = false,
   coLo = false,
   coKm = true,
@@ -266,7 +268,7 @@ export function BangSua({
 
   function themDong() {
     if (!onChange) return
-    const mauHang = danhMucHang[0]
+    const mauHang = danhMucHang.find(h => h.ma === macDinhDong.ma) ?? danhMucHang[0]
     const tkMoi = tkTheoLy && lyDo?.macDinh ? tkTheoLy(lyDo.macDinh) : undefined
     const tsKhac = cfg.thue ?? macDinhDong.ts ?? 0
     const dongMoi: Dong = hang && mauHang && !cfg.khongKho ? {   // hoá đơn mua không qua kho thêm dòng trống mã, gõ diễn giải (T821)
@@ -285,7 +287,8 @@ export function BangSua({
       kho: macDinhDong.kho || khoMacDinh,
       dt: '',
       km: macDinhDong.km || '',
-      cv: '',
+      cv: macDinhDong.cv || '',
+      ...(macDinhDong.tkCp ? { tkCp: macDinhDong.tkCp } : {}),
       lo: '',
       hsd: '',
     } : {
@@ -300,7 +303,8 @@ export function BangSua({
       dt: dtMacDinh,
       ly: lyDo?.macDinh,
       km: macDinhDong.km || '',
-      cv: '',
+      cv: macDinhDong.cv || '',
+      ...(macDinhDong.tkCp ? { tkCp: macDinhDong.tkCp } : {}),
       lo: '',
       hsd: '',
       ...(tkMoi?.tkNo ? { tkNo: tkMoi.tkNo } : {}),
@@ -316,7 +320,7 @@ export function BangSua({
       const item = danhMucHang.find(x => x.ma === h.ma)
       const gia = item?.gia ?? 0
       const { ts, ltn } = tsTheoDm(item)
-      return { ma: h.ma, ten: h.ten, dvt: h.dvt, sl: 1, ...(soChe ? { slMua: 1, giaMua: gia } : {}), gia, tien: gia, ts, ltn, thue: Math.round(gia * ts / 100), ptCk: 0, ck: 0, kho: macDinhDong.kho || khoMacDinh, dt: '', km: macDinhDong.km || '', cv: '', lo: '', hsd: '' }
+      return { ma: h.ma, ten: h.ten, dvt: h.dvt, sl: 1, ...(soChe ? { slMua: 1, giaMua: gia } : {}), gia, tien: gia, ts, ltn, thue: Math.round(gia * ts / 100), ptCk: 0, ck: 0, kho: macDinhDong.kho || khoMacDinh, dt: '', km: macDinhDong.km || '', cv: macDinhDong.cv || '', ...(macDinhDong.tkCp ? { tkCp: macDinhDong.tkCp } : {}), lo: '', hsd: '' }
     })])
   }
 
@@ -337,8 +341,8 @@ export function BangSua({
   const giamDong = (d: Dong) => giamThue ? giamThue(tienSauCk(d), d.ma) : 0
   // [khoá, tên cột, có hiện, chữ của dòng, số của dòng (cột số)]
   const cotLoc: [string, string, boolean, (d: Dong) => string, ((d: Dong) => number)?][] = [
-    ['ma', 'Mã hàng', maCot, d => d.ma ?? ''], ['ten', nhanTen, true, d => d.ten ?? ''],
-    ['kho', 'Kho', coKho, d => d.kho || khoMacDinh], ['dvt', 'ĐVT', dvtCot, d => d.dvt ?? ''],
+    ...(khoDauDong ? [['kho', 'Kho', coKho, (d: Dong) => d.kho || khoMacDinh] as [string, string, boolean, (d: Dong) => string]] : []), ['ma', 'Mã hàng', maCot, d => d.ma ?? ''], ['ten', nhanTen, true, d => d.ten ?? ''],
+    ...(khoDauDong ? [] : [['kho', 'Kho', coKho, (d: Dong) => d.kho || khoMacDinh] as [string, string, boolean, (d: Dong) => string]]), ['dvt', 'ĐVT', dvtCot, d => d.dvt ?? ''],
     ['lo', 'Số lô', loCot, d => d.lo ?? ''], ['hsd', 'Hạn dùng', hsdCot, d => d.hsd ?? ''],
     ['tkNo', nhanTk[0], coTk && anTkBen !== 'no', d => d.tkNo ?? ''], ['tkCo', nhanTk[1], coTk && anTkBen !== 'co', d => d.tkCo ?? ''],
     ...cotCt.map(([k, ten, loai]): [string, string, boolean, (d: Dong) => string] => [k, ten, true, d => d[k] || '']),
@@ -384,9 +388,10 @@ export function BangSua({
           <thead>
             <tr>
               <th className="dim" style={{ width: 40 }}>#</th>
+              {coKho && khoDauDong && <ThKeo k="kho" w={140} doRong={doRong}>Kho</ThKeo>}
               {maCot && <ThKeo k="ma" className="code" w={90} doRong={doRong}>Mã hàng</ThKeo>}
               <ThKeo k="ten" doRong={doRong}>{nhanTen}</ThKeo>
-              {coKho && <ThKeo k="kho" w={140} doRong={doRong}>Kho</ThKeo>}
+              {coKho && !khoDauDong && <ThKeo k="kho" w={140} doRong={doRong}>Kho</ThKeo>}
               {dvtCot && <ThKeo k="dvt" w={60} doRong={doRong}>ĐVT</ThKeo>}
               {loCot && <ThKeo k="lo" w={100} doRong={doRong}>Số lô</ThKeo>}
               {hsdCot && <ThKeo k="hsd" w={105} doRong={doRong}>Hạn dùng</ThKeo>}
@@ -429,9 +434,10 @@ export function BangSua({
             {dong.map((d, i) => khop(d) && (
               <tr key={i}>
                 <td className="dim c">{i + 1}</td>
+                {coKho && khoDauDong && <td>{d.kho || khoMacDinh}</td>}
                 {maCot && <td className="code">{d.ma}</td>}
                 <td>{d.ten}</td>
-                {coKho && <td>{d.kho || khoMacDinh}</td>}
+                {coKho && !khoDauDong && <td>{d.kho || khoMacDinh}</td>}
                 {dvtCot && <td>{d.dvt}</td>}
                 {loCot && <td>{d.lo || '—'}</td>}
                 {hsdCot && <td>{d.hsd || '—'}</td>}
@@ -506,9 +512,10 @@ export function BangSua({
           <thead>
             <tr>
               <th className="dim" style={{ width: 36 }}>#</th>
+              {coKho && khoDauDong && <ThKeo k="kho" w={140} doRong={doRong}>Kho</ThKeo>}
               {maCot && <ThKeo k="ma" w={120} doRong={doRong}>Mã hàng</ThKeo>}
               <ThKeo k="ten" minW={180} doRong={doRong}>{nhanTen}</ThKeo>
-              {coKho && <ThKeo k="kho" w={140} doRong={doRong}>Kho</ThKeo>}
+              {coKho && !khoDauDong && <ThKeo k="kho" w={140} doRong={doRong}>Kho</ThKeo>}
               {dvtCot && <ThKeo k="dvt" w={65} doRong={doRong}>ĐVT</ThKeo>}
               {loCot && <ThKeo k="lo" w={100} doRong={doRong}>Số lô</ThKeo>}
               {hsdCot && <ThKeo k="hsd" w={105} doRong={doRong}>Hạn dùng</ThKeo>}
@@ -553,6 +560,11 @@ export function BangSua({
             {dong.map((d, i) => khop(d) && (
               <tr key={i}>
                 <td className="dim c">{i + 1}</td>
+                {coKho && khoDauDong && (chiDongCo ? <td>{d.kho || khoMacDinh}</td> :
+                  <td>
+                    <ChonDanhMuc dm="kho" nhan="kho" className="inp sm" value={d.kho || khoMacDinh} onChange={v => capNhat(i, { kho: v })} ds={KHO} />
+                  </td>
+                )}
                 {maCot && (chiDongCo ? <td className="code">{d.ma}</td> :
                   <td>
                     <ChonDanhMuc dm={dmHang} nhan={cfg.dong === 'nvl' ? 'nguyên vật liệu' : 'hàng hoá'} coMa chiMa className="inp sm" trong="Chọn" value={d.ma} gon={themGon}
@@ -568,7 +580,7 @@ export function BangSua({
                     onChange={e => capNhat(i, { ten: e.target.value })}
                   />
                 </td>}
-                {coKho && (chiDongCo ? <td>{d.kho || khoMacDinh}</td> :
+                {coKho && !khoDauDong && (chiDongCo ? <td>{d.kho || khoMacDinh}</td> :
                   <td>
                     <ChonDanhMuc dm="kho" nhan="kho" className="inp sm" value={d.kho || khoMacDinh} onChange={v => capNhat(i, { kho: v })} ds={KHO} />
                   </td>
@@ -872,7 +884,7 @@ export function HopCotPhieu({ ds, dsDau = [], dsChan = [], dsChung = [], an, mac
           {dsDau.length > 0 && khoi('Đầu phiếu', 'dau:', dsDau, 'Ô bắt buộc (có dấu *), ngày, số phiếu luôn hiện. Tắt ô nào thì các ô sau dồn lên.')}
           {khoi('Cột bảng chi tiết', '', ds, 'Tên hàng hoặc Diễn giải luôn hiện.')}
           {dsChan.length > 0 && khoi('Chân phiếu', 'chan:', dsChan, '')}
-          {dsChung.length > 0 && khoi('Tuỳ chọn chung', 'chung:', dsChung, 'Tích: Lý do chỉ hiện ở đầu phiếu. Bỏ tích: Lý do chỉ hiện ở từng dòng chi tiết.')}
+          {dsChung.length > 0 && khoi('Tuỳ chọn chung', 'chung:', dsChung, dsChung.map(([k]) => k === 'khoDau' ? 'Kho hàng: tích hiện ở đầu phiếu, bỏ tích chọn ở từng dòng chi tiết (cột Kho đứng đầu dòng).' : 'Lý do: tích hiện ở đầu phiếu, bỏ tích chọn ở từng dòng chi tiết.').join(' '))}
         </div>
         <div className="pn-chan">
           <button type="button" className="btn" onClick={() => onDoi(macDinh)}>Khôi phục mặc định</button>

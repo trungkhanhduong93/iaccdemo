@@ -29,6 +29,7 @@ export function HopGiaTriMacDinh(p: { ma: string; tenPhieu: string; anTruong?: s
   const dsCh = dsCuaHang(s)
   const chiXem = !duocSuaMacDinh(s.role)
   const truong = TRUONG_MAC_DINH[p.ma] ?? []
+  const ctxTk = { cheDo: s.cheDo, goi: s.goi }
   const an = p.anTruong ?? []
 
   // Mặc định chọn cửa hàng đang lọc trên thanh trên nếu nằm trong danh sách, không thì cửa hàng đầu (T955)
@@ -93,10 +94,10 @@ export function HopGiaTriMacDinh(p: { ma: string; tenPhieu: string; anTruong?: s
           const khoa = `${tr.nhom}:${tr.k}`
           const val = moi[khoa]
           if (!val) continue
-          const dsDst = tr.ds(id)
+          const dsDst = tr.ds(id, ctxTk)
           if (dsDst.some(([v]) => v === val)) continue
           if (tr.theoCn) {
-            const idx = tr.ds(chId).findIndex(([v]) => v === val)
+            const idx = tr.ds(chId, ctxTk).findIndex(([v]) => v === val)
             const moiVal = (idx >= 0 ? dsDst[idx]?.[0] : undefined) ?? dsDst[0]?.[0]
             if (moiVal) moi[khoa] = moiVal
             else delete moi[khoa]
@@ -227,7 +228,7 @@ export function HopGiaTriMacDinh(p: { ma: string; tenPhieu: string; anTruong?: s
                     const khoa = `${nhom}:${tr.k}`
                     const v = gtCh[khoa] ?? ''
                     const inputId = `gtmd-${nhom}-${tr.k}`
-                    const opts = tr.ds ? [{ v: '', t: 'Để trống' }, ...tr.ds(chId).map(([val, nhan]) => ({ v: val, t: nhan }))] : null
+                    const opts = tr.ds ? [{ v: '', t: 'Để trống' }, ...tr.ds(chId, ctxTk).map(([val, nhan]) => ({ v: val, t: nhan }))] : null
                     return (
                       <div key={khoa} className="gtmd-dong">
                         <label className="gtmd-ten" htmlFor={!opts ? inputId : undefined}>{tr.ten}</label>
