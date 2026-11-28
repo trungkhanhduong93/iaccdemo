@@ -7,7 +7,7 @@ import { cuaHangHienTai, useSession, cheDoHienTai, ngayDauNam, truocDauNam, donV
 import { coGiamThue, giamThueHang } from '../../modules/ban-hang/giam-thue'
 import { ApDauBangBan, BangHangBan, COT_BHB, dongTuHang, dtDong, theoChieu } from '../../modules/ban-hang/BangHangBan'
 import { kieuGhiSo, type Goi, kieuGhiSoDv, tcNhuStandard } from '../../app/plan'
-import { bosungDinhKhoan, tkChiPhiCuaLy, chuanChiTiet, dinhKhoanThuChi, loiDinhKhoan, tkQuyCua } from '../../modules/tien/dinh-khoan-pro'
+import { bosungDinhKhoan, dongTheTuGoc, tkChiPhiCuaLy, chuanChiTiet, dinhKhoanThuChi, loiDinhKhoan, tkQuyCua } from '../../modules/tien/dinh-khoan-pro'
 import { heThongTk, locTkChiTiet } from '../../modules/danh-muc/he-thong-tk'
 import { CHE_DO, type CheDo } from '../../app/che-do'
 import { tkTheoCheDo } from '../../modules/tong-hop/so-cai'
@@ -879,9 +879,13 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
       const tienThe = (d: Dong) => cfg.khongKho ? (d.tien || 0) - (d.ck || 0) + (gtgtTyLe(s) ? d.thue || 0 : 0) : d.tien
       setHoiThe({ moMoi, idMoi: idPhieu, tu: {
         ...(theCcdc ? { loai: 'Công cụ dụng cụ' } : {}),
-        dong: dongCho.map(d => theCcdc
-          ? { ma: d.ma, ten: d.ten, dvt: d.dvt, gt: String(tienThe(d)), sl: d.sl || 1, _maTay: true }
-          : { ten: d.ten, gt: String(tienThe(d)), sl: 1 }),
+        dong: dongCho.map(d => ({
+          ...(theCcdc
+            ? { ma: d.ma, ten: d.ten, dvt: d.dvt, gt: String(tienThe(d)), sl: d.sl || 1, _maTay: true }
+            : { ten: d.ten, gt: String(tienThe(d)), sl: 1 }),
+          // Bản Pro (T969): TK chi phí trả trước của chứng từ gốc, TK chi phí theo lý do nghiệp vụ, công việc, sản phẩm nếu chứng từ gốc có
+          ...(s.goi === 'PR' ? dongTheTuGoc(d, d.ly ?? lyDo, s) : {}),
+        })),
         soCt, ngayCt, ghiChuCt: ghiChu, ngay: ngayCt, ngayPb: ngayCt, _goc: `${path}/${idPhieu}`,
       } })
       return
@@ -1933,7 +1937,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
               dsTk={dsTkPro}
               nhanTk={nhanTkDong}
               dienGiaiMoi={cfg.khongKho ? lyDo || undefined : undefined}   // dòng thêm mới ăn theo lý do nghiệp vụ (T964)
-              tkMua={laMuaTk && hienTk ? { khongKho: cfg.khongKho, tkCpGoiY, dsTk: dsTkPhieu } : undefined}   // theo nút Hiện, Ẩn cột tài khoản; Tk thanh toán, Tk thuế ở đầu phiếu (T964)
+              tkMua={(laMuaTk || (cfg.prefix === 'TLN' && coTkPhieu)) && hienTk ? { khongKho: cfg.khongKho, tkCpGoiY, dsTk: dsTkPhieu } : undefined}   // theo nút Hiện, Ẩn cột tài khoản; Tk thanh toán, Tk thuế ở đầu phiếu (T964)
               anTkBen={banTkPhieu && coTkPhieu ? 'no' : undefined}   // bán: Tk công nợ lên đầu phiếu, dòng chỉ còn tài khoản doanh thu
               tkTheoLy={coTkTheoLy ? (proTk ? tkTheoLyPro : (ly => tkTheoLyDo(loaiPhieuTien, ly))) : undefined}
               coKho={Boolean(bo.kho) && !khoDau && !laDc && !khoGon}   // phiếu điều chỉnh, nhập khác, xuất huỷ: kho ở đầu phiếu (T126, T737, T741)

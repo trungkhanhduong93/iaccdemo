@@ -1,15 +1,18 @@
 // Thẻ chi phí phân bổ 8.1.1: một thẻ dùng chung cho chi phí trả trước, CCDC, TSCĐ; hai kiểu thẻ: ghi tăng trong kỳ và dư đầu kỳ.
 // Một thẻ có nhiều dòng (tab Chi tiết phân bổ), mỗi dòng phân bổ riêng ra các kỳ (tab Đã phân bổ).
 // Mã từng dòng tự sinh theo loại thẻ (CPTT.0001, CCDC.0001, TSCD.0001), người dùng gõ lại được. Số trên thẻ theo kiểu quốc tế.
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import type { CauHinhDM } from '../danh-muc/truong-dm'
 import type { Row } from '../types'
 import type { Goi } from '../../app/plan'
-import { ngayLamViecHienTai } from '../../app/session'
+import { goiHienTaiNgoai, ngayLamViecHienTai, tuDongPhanBoHienTai, useSession } from '../../app/session'
 import { St, Table } from '../../ui/Table'
 import { ChonDanhMuc } from '../../ui/ChonDanhMuc'
-import { CCDC_HANG, daKhoaSo, khoaSoDenCua } from '../../data/mock'
+import { CCDC_HANG, TK_TRA_TRUOC, daKhoaSo, khoaSoDenCua } from '../../data/mock'
+import { chiTietTheoTk, heThongTk, locTkChiTiet, loiTkTongHop } from '../danh-muc/he-thong-tk'
+import { dsChiTiet } from '../tien/dinh-khoan-pro'
+import { ghiNhatKy } from '../../ui/generic/daXoa'
 import { Icon } from '../../ui/Icon'
 import { docSoQT, nhapSoQT, soQT } from '../../ui/format'
 import { ONgay } from '../../ui/ChonNgay'
@@ -31,6 +34,8 @@ export interface DongPb {
   da?: unknown; kyDa?: unknown; ky?: unknown; soHieu?: string; moTa?: string
   ngayPb?: string                   // ngày bắt đầu phân bổ của dòng (T159)
   ngung?: boolean; ngayNgung?: string   // ngừng phân bổ từng dòng; gói Free, Standard chọn tháng, lưu ngày cuối tháng (T159)
+  tkTt?: string; tkCp?: string      // Pro (T969): TK chi phí trả trước (theo chứng từ gốc), TK chi phí khi phân bổ
+  cv?: string; sp?: string          // Pro: chi tiết theo TK chi phí: công việc, sản phẩm (thành phẩm)
   _maTay?: boolean                  // mã người dùng tự gõ, không sinh lại
   _pbSua?: Record<number, string>   // số tiền gõ lại ở từng kỳ (tab Đã phân bổ)
 }
@@ -38,6 +43,9 @@ export interface DongPb {
 const laCcdc = (v: V) => v.loai === 'Công cụ dụng cụ'
 const laDau = (v: V) => v._kieu === 'dau'
 const laTscd = (v: V) => v.loai === 'Tài sản cố định'
+/** Pro (T969): tài khoản của dòng; thẻ cũ chưa khai thì 242 cho chi phí trả trước, 6422 cho chi phí */
+export const tkTtCua = (d: { tkTt?: string }) => d.tkTt || TK_TRA_TRUOC
+export const tkCpCua = (d: { tkCp?: string }) => d.tkCp || ''
 const muc = (v: V) => LOAI_THE[v.loai]?.muc ?? 'mục chi phí/CCDC/TSCĐ'
 
 const pad = (n: number, d = 2) => String(n).padStart(d, '0')
@@ -77,7 +85,7 @@ export function tinhDong(v: V, d: DongPb) {
 }
 
 /** Lịch phân bổ đang dùng của một dòng: đè số tiền gõ lại, đánh dấu ngừng các kỳ từ ngày ngừng của dòng */
-export function lichDong(v: V, d: DongPb) {
+function lichDongGoc(v: V, d: DongPb) {
   const { can, kyCon } = tinhDong(v, d)
   const ngung = d.ngung ? ngaySo(String(d.ngayNgung ?? '')) : NaN
   const lich = lichPhanBo(can, kyCon, ngayBd(v, d)).map((k, j) => ({
@@ -98,6 +106,29 @@ export function lichDong(v: V, d: DongPb) {
   return lich
 }
 
+// ── Bỏ phân bổ kỳ (T969): kỳ Chờ phân bổ bấm Bỏ phân bổ thì kỳ đó không bao giờ Đã phân bổ, không có bút toán; lịch thêm một kỳ
+// cuối với số tiền kỳ vừa bỏ. Giữ trong phiên theo thẻ và chỉ số dòng
+const boKyTheo = new Map<string, number[]>()
+export const boKyCua = (soThe: unknown, i: number) => boKyTheo.get(`${soThe}|${i}`) ?? []
+export function boPhanBoKy(soThe: unknown, i: number, j: number) {
+  const k = `${soThe}|${i}`
+  boKyTheo.set(k, [...(boKyTheo.get(k) ?? []), j])
+  banPb++; ngePb.forEach(f => f())
+}
+
+/** Lịch phân bổ đang dùng của một dòng, đã tính các kỳ bỏ phân bổ: kỳ bỏ đánh dấu ngung + bo (mọi bộ lọc !ngung loại ra), thêm kỳ cuối nhận tiền kỳ bỏ */
+export interface KyPb { ngay: string; tien: number; nhap?: string; ngung: boolean; don?: boolean; bo?: boolean; them?: boolean }
+export function lichDong(v: V, d: DongPb): KyPb[] {
+  const l = lichDongGoc(v, d)
+  const i = ((v._dongThe ?? v.dong) as DongPb[] | undefined)?.indexOf(d) ?? -1
+  const bo = i >= 0 ? boKyCua(v.soThe, i).filter(j => l[j] && !l[j].ngung) : []
+  if (!bo.length) return l
+  const m = l[l.length - 1].ngay.match(/^(\d{2})\/(\d{2})\/(\d{4})$/)
+  if (!m) return l
+  const them = bo.map((j, n) => { const t = new Date(+m[3], +m[2] + n, 1); return { ngay: cuoiThang(t.getFullYear(), t.getMonth() + 1), tien: l[j].tien, nhap: undefined, ngung: false, don: true, them: true, bo: false } })
+  return [...l.map((k, j) => bo.includes(j) ? { ...k, ngung: true, bo: true } : k), ...them] as KyPb[]
+}
+
 /** Đã phân bổ tới hết kỳ (yyyymm): phần đã phân bổ trước (thẻ dư đầu kỳ) cộng các kỳ còn hiệu lực tới kỳ đó */
 export function daPhanBoToiKy(the: V, ky: number, goi?: Goi): number {
   return (the.dong as DongPb[] ?? []).reduce((tong, d) => tong + (laDau(the) ? so(d.da) : 0)
@@ -110,9 +141,32 @@ const daKichHoat = new Set<string>()
 let banPb = 0
 const ngePb = new Set<() => void>()
 /** Gói có bước kích hoạt phân bổ (Plus, Pro) */
-export const canKichHoat = (goi: Goi) => goi === 'PR'
+export const canKichHoat = (goi: Goi) => goi === 'PL' || goi === 'PR'
 /** Kỳ yyyymm của thẻ đã kích hoạt phân bổ */
-export const daPhanBoKy = (soThe: unknown, ky: number) => daKichHoat.has(`${soThe}|${ky}`)
+export const daPhanBoKy = (the: unknown, ky: number) => {
+  // Bản Pro: thẻ thiếu chi tiết phân bổ hoặc TK chi phí không ghi nhận Đã phân bổ, kể cả tự động (T969)
+  if (typeof the === 'object' && the && goiHienTaiNgoai() === 'PR' && thieuThongTin(the as V)) return false
+  const soThe = typeof the === 'object' && the ? (the as V).soThe : the
+  return daKichHoat.has(`${soThe}|${ky}`) || (tuDongPhanBoHienTai() && kyDaHet(ky))
+}
+/** Bản Pro (T969): thẻ còn thiếu thông tin thì không phân bổ, không hạch toán được. Trả lý do thiếu, null nếu đủ:
+ *  chưa có dòng chi tiết phân bổ, dòng thiếu tên, số tiền, số tháng, hoặc thiếu TK chi phí, TK chi phí trả trước */
+export function thieuThongTin(v: V): string | null {
+  const dong: DongPb[] = v._dongThe ?? v.dong ?? []   // dòng chi tiết ở danh sách mang cả dòng của thẻ (_dongThe) để xét theo thẻ
+  if (!dong.length) return 'Chưa có chi tiết phân bổ'
+  const i = dong.findIndex(d => !String(d.ten ?? '').trim() || so(d.gt) <= 0 || so(d.ky) <= 0)
+  if (i >= 0) return `Dòng ${i + 1} thiếu tên, số tiền hoặc số tháng phân bổ`
+  const t = dong.findIndex(d => !tkTtCua(d) || !tkCpCua(d))
+  if (t >= 0) return `Dòng ${t + 1} thiếu ${!tkCpCua(dong[t]) ? 'TK chi phí' : 'TK chi phí trả trước'}`
+  return null
+}
+/** Kỳ yyyymm đã tới ngày cuối kỳ (hết ngày cuối tháng): bật Tự động phân bổ thì kỳ tự chuyển Đã phân bổ (T969) */
+export const kyDaHet = (ky: number) => {
+  const n = new Date(), y = Math.floor(ky / 100), m = ky % 100
+  return n >= new Date(y, m - 1, new Date(y, m, 0).getDate())
+}
+/** Tài khoản của dòng thẻ (Pro): chi phí trả trước, chi phí */
+export const tkCuaDong = (d: { tkTt?: string; tkCp?: string }) => ({ tt: tkTtCua(d), cp: tkCpCua(d) })
 /** Kích hoạt phân bổ kỳ yyyymm cho các thẻ; trả số thẻ mới kích hoạt */
 export function kichHoatPhanBo(soThe: string[], ky: number): number {
   const moi = soThe.filter(x => !daPhanBoKy(x, ky))
@@ -132,7 +186,7 @@ export function useBanPhanBo() {
   return useSyncExternalStore(f => { ngePb.add(f); return () => { ngePb.delete(f) } }, () => banPb)
 }
 /** Kỳ tính vào đã phân bổ: gói Plus, Pro chỉ kỳ đã kích hoạt */
-const kyTinh = (v: V, goi: Goi | undefined, ky: number) => !goi || !canKichHoat(goi) || daPhanBoKy(v.soThe, ky)
+const kyTinh = (v: V, goi: Goi | undefined, ky: number) => !goi || !canKichHoat(goi) || daPhanBoKy(v, ky)
 
 /** Đã phân bổ tới tháng hiện tại theo ngày máy và còn lại hiện tại của một dòng (T437); gói Plus, Pro chỉ cộng kỳ Đã phân bổ (T438) */
 export function hienTaiDong(v: V, d: DongPb, goi?: Goi) {
@@ -158,10 +212,28 @@ export function useKyNayTheoGoi(_ky: number, goi: Goi) {
   // Đã phân bổ, Còn lại cũng chỉ cộng các kỳ đã kích hoạt tới kỳ đang xem, bấm Phân bổ xong thì tính lại
   return useCallback((r: Row): Row => {
     if (!canKichHoat(goi)) return r
+    if (r._xem === 'Chi tiết') return { ...dongChiTietDs(r as V, Number(r._d), Number(r._ky), goi), _ban: ban }
     const ky = Number(r._ky), da = daPhanBoToiKy(r as V, ky, goi)
-    return { ...r, _kyNayGoc: r.kyNay, kyNay: daPhanBoKy(r.soThe, ky) ? r.kyNay : 0, da, con: Number(r.gt) - da, _ban: ban }
+    return { ...r, _kyNayGoc: r.kyNay, kyNay: daPhanBoKy(r, ky) ? r.kyNay : 0, da, con: Number(r.gt) - da, _ban: ban }
   }, [goi, ban])
 }
+
+/** Tab Chi tiết của danh sách thẻ (T969): mỗi dòng của thẻ một hàng, số liệu riêng của dòng tới hết kỳ yyyymm.
+ *  Hàng mang cả thẻ (dong đủ) để bấm mở sửa đúng thẻ; _d là chỉ số dòng. goi: Plus, Pro chỉ tính kỳ đã phân bổ */
+export function dongChiTietDs(t: V, i: number, ky: number, goi?: Goi): Row {
+  const d = (t.dong as DongPb[])[i]
+  const the = { ...t, _dongThe: t.dong, dong: [d] }
+  const kyTr = ky % 100 === 1 ? ky - 89 : ky - 1
+  const da = daPhanBoToiKy(the, ky, goi), gt = so(d.gt)
+  const thangK = (k: { ngay: string }) => Math.floor(ngaySo(k.ngay) / 100)
+  const kyDaPb = (laDau(t) ? so(d.kyDa) : 0) + lichDong(the, d).filter(k => !k.ngung && thangK(k) <= ky && kyTinh(the, goi, thangK(k))).length
+  return { ...t, _xem: 'Chi tiết', _d: i, _ky: ky, ma: d.ma, ten: d.ten, gt, da, con: gt - da, kyNay: da - daPhanBoToiKy(the, kyTr, goi),
+    kyPb: so(d.ky), kyDaPb, kyConPb: Math.max(0, so(d.ky) - kyDaPb), ngayBdPb: ngayBd(t, d), _k: `${t.soThe}#${i}` }
+}
+
+/** Thẻ thêm trong phiên ở danh sách: một hàng Tổng hợp rồi mỗi dòng một hàng Chi tiết (T969) */
+export const moRongThe = (r: Row, ky: number): Row[] =>
+  Array.isArray(r.dong) && r.dong.length ? [{ ...r, _xem: 'Tổng hợp' }, ...(r.dong as DongPb[]).map((_, i) => dongChiTietDs(r as V, i, ky))] : [{ ...r, _xem: 'Tổng hợp' }]
 
 /** Bảng chi tiết phân bổ chi phí: mỗi dòng của thẻ một hàng, phân bổ trong kỳ (yyyymm), luỹ kế tới hết kỳ, còn lại */
 export function bangPhanBo(the: V, ky: number): Row[] {
@@ -245,6 +317,30 @@ export function ONhap({ v, so: laSo, ten, onDoi, chiDoc }: { v: unknown; so?: bo
   )
 }
 
+/** Pro (T969): ô chọn tài khoản chi tiết (QD119) hoặc công việc, sản phẩm của dòng thẻ */
+function OChonPro({ loai, value, onChange, ten }: { loai: 'tk' | 'cv' | 'tp'; value: string; onChange: (v: string) => void; ten: string }) {
+  const { s } = useSession()
+  const ds = useMemo(() => loai === 'tk'
+    ? locTkChiTiet(heThongTk(s.cheDo), s.goi).map(t => ({ v: t.so, t: `${t.so} - ${t.ten}` }))
+    : dsChiTiet(loai), [loai, s.cheDo, s.goi])
+  return <ChonDanhMuc dm={loai === 'tk' ? 'taiKhoan' : loai === 'cv' ? 'congViec' : 'sanPham'} nhan={ten} className="inp sm" chiMa khongThem trong="—" value={value} onChange={onChange} ds={ds} />
+}
+
+/** Nút Bỏ phân bổ của kỳ Chờ phân bổ ở Lịch phân bổ (T969): kỳ bỏ không bao giờ Đã phân bổ, lịch thêm kỳ cuối nhận số tiền kỳ bỏ; ghi nhật ký thao tác */
+function NutBoPb({ the, i, j, ngay, tien, ten, dong, doi }: { the: V; i: number; j: number; ngay: string; tien: number; ten: string; dong: DongPb[]; doi: (k: string, val: unknown) => void }) {
+  const { s, toast } = useSession()
+  return (
+    <button type="button" className="btn sm ghost" aria-label={`Bỏ phân bổ ${ten} kỳ ${ngay.slice(3)}`} onClick={() => {
+      const cuoi = lichDong(the, dong[i]).filter(k => !k.bo).pop()!.ngay
+      boPhanBoKy(the.soThe, i, j)
+      const them = lichDong(the, dong[i]).filter(k => k.them).pop()?.ngay ?? cuoi
+      ghiNhatKy('ccdc/8-1-1', String(the.soThe), String(the.soThe), s.ten, `Sửa thẻ, bỏ phân bổ kỳ ${ngay.slice(3)} của ${ten}, số tiền ${soQT(tien)} chuyển sang kỳ ${them.slice(3)}`)
+      toast(`Đã bỏ phân bổ kỳ ${ngay.slice(3)}, thêm kỳ ${them.slice(3)}`)
+      doi('dong', [...dong])   // vẽ lại lịch
+    }}>Bỏ phân bổ</button>
+  )
+}
+
 /** Đánh số thẻ theo Cấu hình kế toán (T284): thẻ ghi tăng TPB{YY}{MM}-{0000}, thẻ dư đầu kỳ TPBDK{YY}{MM}-{0000};
  *  YY, MM theo ngày ghi tăng, số thứ tự nối tiếp số lớn nhất cùng tiền tố, cùng tháng */
 export const TIEN_TO_THE = { the: 'TPB', dau: 'TPBDK' }
@@ -318,6 +414,8 @@ export const THE_PHAN_BO: CauHinhDM = {
     },
   },
   soQuocTe: true,
+  // Thẻ ghi tăng đều xuất phát từ chứng từ gốc nên chỉ có nút Lưu; thẻ dư đầu kỳ nhập tay vẫn Lưu và thêm
+  anThemTiep: v => !laDau(v),
   // Hai kiểu thẻ: thẻ ghi tăng trong kỳ, thẻ dư đầu kỳ (khai phần đã phân bổ trước khi dùng phần mềm)
   bien: [
     // Gói Free: nút Ghi tăng mở form tạo thẻ mới (T421); gói trên: Ghi tăng mở danh sách khoản chờ ghi tăng (T436).
@@ -343,6 +441,9 @@ export const THE_PHAN_BO: CauHinhDM = {
     bang: (v, doi, goi, xem) => {
       const dong: DongPb[] = v.dong ?? []
       const thang = theoThang(goi)
+      const pro = goi === 'PR'
+      const coCv = pro && dong.some(d => chiTietTheoTk(tkCpCua(d)).cv)
+      const coSp = pro && dong.some(d => chiTietTheoTk(tkCpCua(d)).tp)
       // Đang xem: ô hiện chữ trơn như bảng chi tiết phiếu chi, bấm Sửa mới hiện ô nhập (T287)
       const SO = new Set(['sl', 'dg', 'gt', 'da', 'kyDa', 'ky', 'kyCon', 'can', 'tienKy', 'daHt', 'conHt'])
       const chu = (k: string, r: Row) => SO.has(k) ? soQT(r[k]) : String(r[k] ?? '')
@@ -403,6 +504,18 @@ export const THE_PHAN_BO: CauHinhDM = {
           { k: 'ngayPb', t: 'Ngày bắt đầu PB', w: 132, wCung: true, r: (r: Row) => r._i === undefined ? null
             // Thẻ dư đầu kỳ: ngày theo Ngày bắt đầu làm việc, chỉ xem (T782)
             : xem || laDau(v) ? ngayBd(v, r as DongPb) : <ONhap v={ngayBd(v, r as DongPb)} ten={`Ngày bắt đầu phân bổ dòng ${r._i + 1}`} onDoi={s => sua(r._i, { ngayPb: khongTruoc(s, String(v.ngay ?? '')) })} /> },
+          // Pro (T969): TK chi phí trả trước lấy từ chứng từ gốc, chỉ đọc; thẻ dư đầu kỳ nhập mới thì sửa được.
+          // TK chi phí là tài khoản chi phí khi phân bổ, theo lý do nghiệp vụ, sửa được. Công việc, sản phẩm theo TK chi phí, lấy từ chứng từ gốc nếu có, không có thì nhập
+          ...(pro ? [
+            { k: 'tkTt', t: 'TK chi phí trả trước', w: 130, wCung: true, r: (r: Row) => r._i === undefined ? null
+              : xem || !laDau(v) ? tkTtCua(r) : <OChonPro loai="tk" ten="tài khoản chi phí trả trước" value={tkTtCua(r)} onChange={x => sua(r._i, { tkTt: x }, true)} /> },
+            { k: 'tkCp', t: 'TK chi phí', w: 110, wCung: true, r: (r: Row) => r._i === undefined ? null
+              : xem ? tkCpCua(r) : <OChonPro loai="tk" ten="tài khoản chi phí" value={tkCpCua(r)} onChange={x => sua(r._i, { tkCp: x }, true)} /> },
+            ...(coCv ? [{ k: 'cv', t: 'Công việc', w: 120, wCung: true, r: (r: Row) => r._i === undefined ? null : !chiTietTheoTk(tkCpCua(r)).cv ? '—'
+              : xem ? r.cv || '—' : <OChonPro loai="cv" ten="công việc" value={r.cv ?? ''} onChange={x => sua(r._i, { cv: x }, true)} /> }] : []),
+            ...(coSp ? [{ k: 'sp', t: 'Sản phẩm', w: 120, wCung: true, r: (r: Row) => r._i === undefined ? null : !chiTietTheoTk(tkCpCua(r)).tp ? '—'
+              : xem ? r.sp || '—' : <OChonPro loai="tp" ten="sản phẩm" value={r.sp ?? ''} onChange={x => sua(r._i, { sp: x }, true)} /> }] : []),
+          ] : []),
           // Chỉ có khi sửa thẻ: tích ngừng từng dòng; có dòng tích thì hiện cột ngày (gói Free, Standard: tháng) ngừng phân bổ
           // Đang xem mà không dòng nào ngừng thì ẩn cột cho lưới gọn (T287)
           ...(v._sua && (!xem || dong.some(d => d.ngung)) ? [{ k: 'ngung', t: 'Ngừng PB', w: 72, wCung: true, c: true, r: (r: Row) => r._i === undefined ? null
@@ -452,14 +565,19 @@ export const THE_PHAN_BO: CauHinhDM = {
         const ten = d.ten || `Dòng ${i + 1}`
         return [
           ...lich.map((k, j) => ({ ...k, ten, _stt: ++stt, _i: i, _j: j })),
-          { _cong: 1, ten: `Cộng ${ten}`, tien: lich.reduce((s, k) => s + k.tien, 0) },
+          { _cong: 1, ten: `Cộng ${ten}`, tien: lich.filter(k => !k.bo).reduce((s, k) => s + k.tien, 0) },
         ]
       })
-      const tong = rows.filter(r => !r._cong).reduce((s, r) => s + r.tien, 0)
+      const tong = rows.filter(r => !r._cong && !r.bo).reduce((s, r) => s + r.tien, 0)
       return {
         cols: [
           { k: '_stt', t: 'STT', c: true, w: 60 },
           { k: 'ten', t: `Tên ${muc(v)}`, r: r => r._cong ? <b>{r.ten}</b> : r.ten },
+          // Bản Pro (T969): bút toán của kỳ: Nợ TK chi phí, Có TK chi phí trả trước của dòng thẻ
+          ...(goi === 'PR' ? [
+            { k: 'tkNo', t: 'TK nợ', w: 90, wCung: true, r: (r: Row) => r._cong || r._i === undefined ? null : tkCpCua(dong[r._i]) || '—' },
+            { k: 'tkCo', t: 'TK có', w: 90, wCung: true, r: (r: Row) => r._cong || r._i === undefined ? null : tkTtCua(dong[r._i]) || '—' },
+          ] : []),
           { k: 'ngay', t: 'Ngày được phân bổ', w: 150 },
           // Gõ lại số tiền từng kỳ; kỳ đã ngừng và dòng cộng chỉ xem
           { k: 'tien', t: 'Số tiền phân bổ', num: true, w: 200, r: r => r._cong ? <b>{soQT(r.tien)}</b> : r._i === undefined ? <b>{r.tien}</b> : r.ngung || r.don || xem ? soQT(r.tien)
@@ -470,10 +588,18 @@ export const THE_PHAN_BO: CauHinhDM = {
           // gói Plus, Pro: kỳ đã bấm Phân bổ ở danh sách thẻ là Đã phân bổ, chưa bấm là Chờ phân bổ
           { k: 'tt', t: 'Trạng thái', w: 160, r: r => {
             if (r._cong) return null
+            if (r.bo) return <St k="dim">Đã bỏ phân bổ</St>
             if (r.ngung) return <St k="dim">Ngừng phân bổ</St>
             const t = thangK(r as { ngay: string })
             if (!kh) return t <= kyNay() ? <St k="ok">Đã phân bổ</St> : <St k="warn">Chờ phân bổ</St>
-            return daPhanBoKy(v.soThe, t) ? <St k="ok">Đã phân bổ</St> : <St k="warn">Chờ phân bổ</St>
+            return daPhanBoKy(v, t) ? <St k="ok">Đã phân bổ</St> : <St k="warn">Chờ phân bổ</St>
+          } },
+          // Kỳ Chờ phân bổ có nút Bỏ phân bổ, chỉ khi đang sửa, đang xem thì ẩn; kỳ đã khoá sổ, kỳ vừa thêm thì không (T969)
+          { k: 'bo', t: '', w: 120, c: true, r: (r: Row) => {
+            if (xem || r._cong || r._i === undefined || r.ngung || r.bo || r.don || r.them || !v.soThe) return null
+            const t = thangK(r as { ngay: string })
+            if ((kh ? daPhanBoKy(v, t) : t <= kyNay()) || daKhoaSo(r.ngay, v.cn)) return null
+            return <NutBoPb the={v} i={r._i} j={r._j} ngay={r.ngay} tien={r.tien} ten={r.ten} dong={dong} doi={doi} />
           } },
         ],
         rows,
@@ -532,7 +658,7 @@ export const THE_PHAN_BO: CauHinhDM = {
     }
     return {}
   },
-  loi: v => {
+  loi: (v, ctx) => {
     const dong: DongPb[] = v.dong ?? []
     if (!dong.length) return 'Thẻ cần ít nhất một dòng ở tab Chi tiết phân bổ'
     const c = laCcdc(v) ? dong.findIndex(d => !d.ma) : -1
@@ -554,6 +680,11 @@ export const THE_PHAN_BO: CauHinhDM = {
     // Ngày ngừng (gói Free, Standard: ngày cuối tháng ngừng) sau hoặc bằng ngày bắt đầu phân bổ của dòng
     const s = dong.findIndex(d => d.ngung && ngaySo(String(d.ngayNgung)) < ngaySo(ngayBd(v, d)))
     if (s >= 0) return `Dòng ${s + 1}: ngày ngừng phân bổ phải sau hoặc bằng ngày bắt đầu phân bổ ${ngayBd(v, dong[s])}`
+    // QD119, bản Pro: TK chi phí trả trước, TK chi phí phải là tài khoản chi tiết
+    if (ctx) for (let k = 0; k < dong.length; k++) {
+      const e = loiTkTongHop(tkTtCua(dong[k]), ctx.cheDo, ctx.goi) ?? loiTkTongHop(tkCpCua(dong[k]), ctx.cheDo, ctx.goi)
+      if (e) return `Dòng ${k + 1}: ${e}`
+    }
     return null
   },
   // Tổng các kỳ của từng dòng phải bằng giá trị cần phân bổ của dòng đó; lệch thì hỏi dồn phần lệch vào kỳ cuối của dòng
@@ -561,13 +692,13 @@ export const THE_PHAN_BO: CauHinhDM = {
     const dong: DongPb[] = v.dong ?? []
     const lech = dong.map(d => {
       const lich = lichDong(v, d)
-      return lich.length ? tinhDong(v, d).can - lich.reduce((s, k) => s + k.tien, 0) : 0
+      return lich.length ? tinhDong(v, d).can - lich.filter(k => !k.bo).reduce((s, k) => s + k.tien, 0) : 0
     })
     const ds = dong.map((d, i) => lech[i] !== 0 ? `${d.ten || `dòng ${i + 1}`} (lệch ${soQT(lech[i])} đ)` : '').filter(Boolean)
     if (!ds.length) return null
     // Hộp hỏi theo bản vẽ (T889): một dòng lệch thì hiện giá trị, cộng các kỳ, chênh; nhiều dòng thì liệt kê
     const i1 = lech.findIndex(l => l !== 0)
-    const lich1 = lichDong(v, dong[i1]), can1 = tinhDong(v, dong[i1]).can, l1 = lech[i1]
+    const lich1 = lichDong(v, dong[i1]).filter(k => !k.bo), can1 = tinhDong(v, dong[i1]).can, l1 = lech[i1]
     const mot = ds.length === 1
     return {
       loai: 'canhBao',

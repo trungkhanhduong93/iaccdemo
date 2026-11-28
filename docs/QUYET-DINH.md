@@ -1296,3 +1296,12 @@ Trum chốt, kèm ảnh form Sửa Nhóm hàng hoá (Ngầm định cho hàng ho
 - Chạy xong mở hộp kết quả `HopKetQuaDongBo` (dựng trên `ThongBao`, QD113) chồng lên: Thành công (xanh), Thành công một phần (vàng), Lỗi (đỏ, có nút Thử lại). Đóng hộp kết quả thì hộp đồng bộ về trạng thái sẵn sàng.
 - Đang chạy mà bấm link sang màn khác thì hỏi "Ở lại" / "Rời và huỷ" (`useGiuManDongBo`); đóng tab, tải lại trang thì trình duyệt hỏi. Không áp Onboard, Trang chủ (đã có thanh từ T687).
 - Bản mẫu chưa có máy chủ: thanh giả chạy 4 giây; hộp có danh sách chọn đúng 1 mục thì ra Lỗi, từ 2 mục thì POS ra một phần, chỗ khác ra Thành công.
+
+## QD121. Thẻ chi phí phân bổ Plus, Pro: tự động phân bổ, thẻ thiếu thông tin, Bỏ phân bổ (28/11/2026)
+
+- Cấu hình kế toán, thẻ Khác, ô Tự động phân bổ chi phí trả trước (Plus, Pro, mặc định tắt). Bật: tới ngày cuối kỳ, kỳ phân bổ tự chuyển Đã phân bổ. Tắt: phải bấm Phân bổ ở danh sách thẻ.
+- Bản Pro: Đã phân bổ sinh bút toán theo từng dòng thẻ, Nợ TK chi phí, Có TK chi phí trả trước trên thẻ, mang Công việc, Sản phẩm khi tài khoản có chi tiết đó (154, 631).
+- Thẻ thiếu chi tiết phân bổ hoặc TK chi phí: không ghi nhận Đã phân bổ (kể cả tự động), không hạch toán; danh sách thẻ cảnh báo "N thẻ cần bổ sung thông tin", nút Bổ sung mở popup danh sách, bấm số thẻ mở thẻ ở tab mới.
+- Phân bổ kỳ này bị chặn khi kỳ trước còn thẻ Chờ phân bổ; thông báo nêu tháng xa nhất, nút Xem lọc về kỳ này và gắn tam giác cảnh báo ở số thẻ chưa phân bổ.
+- Bỏ phân bổ (chỉ ở chế độ Sửa thẻ): kỳ Chờ phân bổ bấm Bỏ phân bổ thì kỳ đó không bao giờ Đã phân bổ, không bút toán, số tiền chuyển sang một kỳ mới thêm sau kỳ cuối; ghi nhật ký thao tác.
+- Thẻ ghi tăng đều từ chứng từ gốc nên chỉ có nút Lưu, không Lưu và thêm; thẻ dư đầu kỳ nhập tay vẫn có.

@@ -1,18 +1,20 @@
 // Ghi tăng thẻ chi phí phân bổ (nút Ghi tăng, trước là Ghi tăng hàng loạt): các dòng phiếu chi, hoá đơn mua hàng (T822) lý do Chi phí phân bổ nhiều kỳ chưa thành thẻ.
 // Mỗi dòng thành một thẻ: chọn loại thẻ, ngày bắt đầu phân bổ, số kỳ; số thẻ tự sinh, số tiền mỗi kỳ tự tính. Bấm Tạo để ghi tăng.
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import type { Row } from '../types'
 import { useSession } from '../../app/session'
+import { ThongBao } from '../../ui/ThongBao'
 import { FormToanMan } from '../../ui/FormToanMan'
 import { Table, useDoRongCot } from '../../ui/Table'
 import { Select } from '../../ui/Dropdown'
 import { docSoQT, money, short, soQT } from '../../ui/format'
 import { apKhoPhieu, suaPhieu, useDaXoa } from '../../ui/generic/daXoa'
-import { ONhap, loaiTheTheoGoi, soTheKeTiep } from './the-phan-bo'
+import { ONhap, loaiTheTheoGoi, soTheKeTiep, thieuThongTin } from './the-phan-bo'
 import { ChonDanhMuc } from '../../ui/ChonDanhMuc'
 import { CCDC_HANG, MA_LY_CHO_PHAN_BO } from '../../data/mock'
-import { laLyPhanBo, laMaCcdc } from '../../ui/generic/danhMucStore'
+import { getAllCatalogRows, laLyPhanBo, laMaCcdc, useCatalogVersion } from '../../ui/generic/danhMucStore'
+import { theMauTatCa } from './index'
 import { coTrongGoi } from '../../app/plan'
 import { MAN_HDM, hoaDonMuaMau } from '../mua-hang/hoa-don-mua'
 
@@ -97,8 +99,52 @@ export function useChoGhiTang(ky: number) {
 
 /** Dải trên danh sách thẻ (T287): còn khoản chờ phân bổ chưa tạo thẻ (ngày chứng từ tới hết kỳ số liệu yyyymm, gồm khoản tồn kỳ trước)
  *  thì cảnh báo vàng; hết thì gợi ý xám cách lập thẻ. Cả hai có link Cách làm */
+/** Bản Pro (T969): thẻ thiếu chi tiết phân bổ hoặc TK chi phí, kèm lý do thiếu; thẻ không có ở danh mục thì lấy thẻ mẫu */
+export function useTheThieu(): { soThe: string; loai: string; ngay: string; lyDo: string; ten: string }[] {
+  const { s } = useSession()
+  const ver = useCatalogVersion()
+  return useMemo(() => {
+    if (s.goi !== 'PR') return []
+    const the = new Map<string, Row>()
+    for (const t of [...theMauTatCa(), ...getAllCatalogRows('8.1.1')]) if (t.soThe) the.set(String(t.soThe), t as Row)
+    return [...the.values()].flatMap(t => {
+      const lyDo = thieuThongTin(t)
+      if (!lyDo) return []
+      // Tên mục chi phí, CCDC của dòng thiếu (lý do ghi "Dòng n ..."), không có số dòng thì dòng đầu
+      const dong = (t.dong as Row[] | undefined) ?? []
+      const i = Math.max(0, Number(lyDo.match(/Dòng (\d+)/)?.[1] ?? 1) - 1)
+      return [{ soThe: String(t.soThe), loai: String(t.loai ?? ''), ngay: String(t.ngay ?? ''), lyDo, ten: String(dong[i]?.ten ?? '') }]
+    })
+  }, [s.goi, ver])
+}
+
+/** Popup danh sách thẻ cần bổ sung thông tin, mở từ nút Bổ sung ở dải cảnh báo: bấm số thẻ mở thẻ để bổ sung */
+export function BoSungThongTinThe({ onDong }: { onDong: () => void }) {
+  const ds = useTheThieu()
+  const viTri = useLocation()   // mở thẻ ở tab trình duyệt mới, popup giữ nguyên để bổ sung lần lượt
+  return (
+    <ThongBao loai="canhBao" nhan="Cần bổ sung" tieuDe={`${ds.length} thẻ cần bổ sung thông tin`}
+      moTa="Thẻ thiếu chi tiết phân bổ hoặc TK chi phí chưa phân bổ, chưa hạch toán được. Bấm số thẻ để mở thẻ ở tab mới và bổ sung."
+      nutPhu="Đóng" onDong={onDong}>
+      <div className="bs-the">
+        <Table motDong rows={ds} cols={[
+          { k: 'soThe', t: 'Số thẻ', w: 130, cls: 'code', r: r => <a className="tb-link" href={`${location.origin}${location.pathname}#${viTri.pathname}?mo=${r.soThe}`} target="_blank" rel="noopener noreferrer" title="Mở thẻ ở tab mới">{r.soThe}</a> },
+          { k: 'loai', t: 'Loại thẻ', w: 140 }, { k: 'ten', t: 'Tên mục chi phí/CCDC', w: 190 }, { k: 'ngay', t: 'Ngày ghi tăng', w: 110 }, { k: 'lyDo', t: 'Thiếu' },
+        ]} />
+      </div>
+    </ThongBao>
+  )
+}
+
 export function useCanhBaoCho(ky: number) {
+  const thieu = useTheThieu()
   const ds = useDongCho().filter(d => Math.floor(ngaySo(d.ngayCt) / 100) <= ky)
+  if (thieu.length) return {
+    so: thieu.length, cachLam: CACH_LAM,
+    noiDung: <><b>Có {thieu.length} thẻ cần bổ sung thông tin</b> (thiếu chi tiết phân bổ hoặc TK chi phí): chưa phân bổ, chưa hạch toán được.</>,
+    hanhDong: { nhan: 'Bổ sung', to: '?moi=bo-sung' },
+    gon: <><b>{thieu.length} thẻ cần bổ sung thông tin</b></>,
+  }
   if (!ds.length) return {
     so: 0, cachLam: CACH_LAM,
     noiDung: <>Có khoản chi cần phân bổ nhiều kỳ? Lập phiếu chi với lý do <b>Chi phí chờ phân bổ</b>, lưu xong phần mềm mở tạo thẻ.</>,

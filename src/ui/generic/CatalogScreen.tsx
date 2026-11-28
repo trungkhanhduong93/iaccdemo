@@ -1,7 +1,7 @@
 // Màn danh mục chung: bảng có tìm kiếm, lọc nhóm, ngăn kéo thêm và sửa (T70)
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import type { Col, Row, ScreenProps } from '../../modules/types'
+import type { Col, KetQuaNut, Row, ScreenProps } from '../../modules/types'
 import { tenMan } from '../../app/registry'
 import { cuaHangHienTai, dsKyNam, kyMacDinh, ngayDauNam, truocDauNam, useSession } from '../../app/session'
 import { CUA_HANG } from '../../data/mock'
@@ -34,6 +34,7 @@ import { useLaMobile } from '../mobile/useLaMobile'
 
 /** Mã mở form thêm hàng loạt trên đường dẫn: ?moi=hang-loat */
 const HANG_LOAT = 'hang-loat'
+const BO_SUNG = 'bo-sung'
 
 /** Cột luôn hiện, không ẩn được ở Tuỳ chỉnh cột (T148) */
 const COT_CO_DINH = new Set(['_stt', 'ma', 'ten', 'so'])
@@ -89,16 +90,20 @@ export function CatalogScreen({ sc }: ScreenProps) {
   const hauXuLy = cfg.useHauXuLy?.(ky, s.goi)   // T438
   const [hoiNut, setHoiNut] = useState<{ n: NonNullable<typeof cfg.nutKichHoat>[number]; cau: string; k: number } | null>(null)   // hỏi lại nút phụ, vd Xoá phân bổ
   // Nút phụ chạy theo kỳ đang chọn ở ô Kỳ số liệu, kể cả khi chưa bấm Lọc: áp luôn bộ lọc, lấy dòng của kỳ đó (T438)
+  // Nút phụ bị chặn (KetQuaNut): hộp báo, nút Xem về kỳ cần xem và gắn chấm than ở số thẻ còn tồn (T969)
+  const [chanNut, setChanNut] = useState<KetQuaNut | null>(null)
+  const [chamThan, setChamThan] = useState<Set<string>>(new Set())
+  const chayNut = (kq: string | KetQuaNut) => { if (typeof kq === 'string') { setChamThan(new Set()); toast(kq) } else setChanNut(kq) }
   const bamNutPhu = (n: NonNullable<typeof cfg.nutKichHoat>[number]) => {
     const k = nhapLoc.ky
     if (k !== ky) apLoc()
     const ds = cfg.rows(s.cheDo, k).filter(r => !cfg.locGoi || cfg.locGoi(s.goi, r)).map(r => cfg.phien ? cfg.phien.gan(r, s) : r).map(r => hauXuLy ? hauXuLy(r) : r)
     const h = n.hoi?.(ds, k)
-    if (h) setHoiNut({ n, cau: h, k }); else toast(n.lam(ds, k))
+    if (h) setHoiNut({ n, cau: h, k }); else chayNut(n.lam(ds, k))
   }
   const allGoc = useMemo(() => {
     const goc = cfg.rows(s.cheDo, ky).filter(r => !cfg.locGoi || cfg.locGoi(s.goi, r)).map(r => cfg.phien ? cfg.phien.gan(r, s) : r).map(r => hauXuLy ? hauXuLy(r) : r)
-    return [...apGhiDe(catKey, goc), ...addedRows]
+    return [...apGhiDe(catKey, goc), ...(cfg.moRong ? addedRows.flatMap(r => cfg.moRong!(r, ky)) : addedRows)]
   }, [sc, s.cheDo, ky, s.goi, cfg.phien ? s : null, addedRows, hauXuLy, ver, catKey])
   const all = useMemo((): Row[] => {
     return allGoc.map((r, i) => {
@@ -182,6 +187,7 @@ export function CatalogScreen({ sc }: ScreenProps) {
   const [thamDau] = useSearchParams()   // ?tich=1 mở màn với ô tích lọc nhanh đã bật, vd Khoá sổ mở Quỹ tiền chưa map PTTT (T317)
   const [tichLoc, setTichLoc] = useState(thamDau.get('tich') === '1' || (cfg.tich?.macDinh ?? false))
   const [moHangLoat, setMoHangLoat] = useState(false)
+  const [moBoSung, setMoBoSung] = useState(false)
   const [moFormThem, setMoFormThem] = useState(false)   // form thêm riêng của màn (cfg.formThem, T723)
   const [suaFormThem, setSuaFormThem] = useState<Row | null>(null)   // dòng đang sửa bằng form thêm riêng
   const khoaXoa = (r: Row) => String(cfg.dsChungTu?.cotSo ? r[cfg.dsChungTu.cotSo] : khoaDong(r))
@@ -312,12 +318,12 @@ export function CatalogScreen({ sc }: ScreenProps) {
     return dsCls.join(' ')
   }, [dsct, dangChon, cols0, danhDau])
   const bang = useMemo(() => dsct
-    ? <Table cols={cot.colsHien.map(c => c.k === dsct.cotSo ? { ...c, r: (r: Row) => (
-          <button type="button" className="ds-link-so" title={String(r[c.k] ?? '')} onClick={e => { e.stopPropagation(); moSua(r) }}>{r[c.k]}</button>
+    ? <Table cols={(anTheoTab.size ? cot.colsHien.filter(c => !anTheoTab.has(c.k)) : cot.colsHien).map(c => c.k === dsct.cotSo ? { ...c, r: (r: Row) => (
+          <button type="button" className="ds-link-so" title={String(r[c.k] ?? '')} onClick={e => { e.stopPropagation(); moSua(r) }}>{r[c.k]}{chamThan.has(String(r[c.k])) && <span className="hd-canh-bao" title="Chưa phân bổ kỳ này, kiểm tra lịch phân bổ" aria-label="Chưa phân bổ kỳ này, kiểm tra lịch phân bổ"><Icon n="alert" className="ic sm" /></span>}</button>
         ) } : c)} doRong={cot.doRong} rows={rowsTrang} motDong keDoc onRow={setChon} onDbl={moSua}
         rowCls={layRowCls}
         sum={{ [cols[0].k]: `Tổng: ${rowsTrang.length}`, ...cong(rowsTrang) }} />
-    : <Table cols={anTheoTab.size ? cot.colsHien.filter(c => !anTheoTab.has(c.k)) : cot.colsHien} doRong={cot.doRong} rows={rowsTrang} motDong onRow={moSua} rowCls={layRowCls} />, [dsct, anTheoTab, cot.colsHien, cot.doRong, rowsTrang, dangChon, cols0, cols, moSua, layRowCls])
+    : <Table cols={anTheoTab.size ? cot.colsHien.filter(c => !anTheoTab.has(c.k)) : cot.colsHien} doRong={cot.doRong} rows={rowsTrang} motDong onRow={moSua} rowCls={layRowCls} />, [dsct, anTheoTab, cot.colsHien, cot.doRong, rowsTrang, dangChon, cols0, cols, moSua, layRowCls, chamThan])
   const ten = tenMan(sc)
   const gocTenDm = (sc.ngan ?? (ten !== sc.slug ? ten : '')).replace(/^Danh mục\s+/i, '').trim()
   const tenDmDongBo = gocTenDm ? thuongDau(gocTenDm) : 'danh mục'
@@ -348,6 +354,7 @@ export function CatalogScreen({ sc }: ScreenProps) {
     if (k === null) return
     setGoiYThuChi(thamSo.get('goiY') === 'thuchi')
     if (k === HANG_LOAT) { setMoHangLoat(true); setThamSo({}, { replace: true }); return }
+    if (k === BO_SUNG && cfg.boSung) { setMoBoSung(true); setThamSo({}, { replace: true }); return }
     if (cfg.formThem) { setMoFormThem(true); setThamSo({}, { replace: true }); return }
     const tuPhieu = (viTri.state as { tuPhieu?: Row } | null)?.tuPhieu
     setVeGoc(tuPhieu?._goc ? String(tuPhieu._goc) : null)
@@ -505,8 +512,10 @@ export function CatalogScreen({ sc }: ScreenProps) {
 
             <div className="ds-hang-trang-thai">
               <div className="ds-thanh-h2-trai">
+                {/* Màn có tab (tabTheo): tab bên trái, ô tích và cảnh báo ở giữa, Excel và tuỳ chỉnh cột bên phải (T969) */}
+                {tabTheo && <ChipTrangThai ds={chips} chon={tabGt} onChon={k => setTabGt(k)} />}
                 {cfg.tich && (
-                  <label className="row ky-so-lieu">
+                  <label className={`row ky-so-lieu${tabTheo ? ' ds-tich-giua' : ''}`}>
                     <input type="checkbox" className="bat-tat" checked={tichLoc} onChange={e => setTichLoc(e.target.checked)} />
                     <span>{cfg.tich.nhan}</span>
                   </label>
@@ -718,10 +727,16 @@ export function CatalogScreen({ sc }: ScreenProps) {
           <ThongBao loai={xoa ? 'xoa' : 'hoi'} nhan={xoa ? hoiNut.n.nhan : undefined}
             tieuDe={i >= 0 ? hoiNut.cau.slice(0, i + 1) : `${hoiNut.n.nhan}?`} moTa={i >= 0 ? hoiNut.cau.slice(i + 2) : hoiNut.cau}
             onDong={() => setHoiNut(null)}
-            nut={{ ten: `${hoiNut.n.nhan} tháng ${hoiNut.k % 100}`, onClick: () => { const h = hoiNut; setHoiNut(null); toast(h.n.lam(cfg.rows(s.cheDo, h.k).map(r => hauXuLy ? hauXuLy(r) : r), h.k)) } }} />
+            nut={{ ten: `${hoiNut.n.nhan} tháng ${hoiNut.k % 100}`, onClick: () => { const h = hoiNut; setHoiNut(null); chayNut(h.n.lam(cfg.rows(s.cheDo, h.k).map(r => hauXuLy ? hauXuLy(r) : r), h.k)) } }} />
         )
       })()}
       {quyVuaTao && <GoiYLapPhieu quy={quyVuaTao} onDong={() => setQuyVuaTao(null)} />}
+      {chanNut && (
+        <ThongBao loai="chan" nhan="Chưa phân bổ được" tieuDe={chanNut.loi}
+          nut={chanNut.xem ? { ten: 'Xem', onClick: () => { const x = chanNut.xem!; setChanNut(null); setNhapLoc(l => ({ ...l, ky: x.ky })); setKy(x.ky); setChamThan(new Set(x.chamThan)) } } : undefined}
+          nutPhu="Đóng" onDong={() => setChanNut(null)} />
+      )}
+      {moBoSung && cfg.boSung && <cfg.boSung.Form onDong={() => setMoBoSung(false)} />}
       {moHangLoat && cfg.hangLoat && <cfg.hangLoat.Form soDong={all.length} rows={all} onDong={() => setMoHangLoat(false)} />}
       {moFormThem && cfg.formThem && (
         <cfg.formThem tab={tabGt || undefined} sua={suaFormThem ?? undefined}
@@ -777,7 +792,7 @@ export function CatalogPanel({
   ten = '',
   tenNgan,
   scSlug = '',
-  anNutThemTiep = false,
+  anNutThemTiep: anNutThemTiepGoc = false,
   nutChanPhu,
   onDong,
   onLuu,
@@ -813,6 +828,8 @@ export function CatalogPanel({
     }
     return v
   })
+  // Form có cấu hình ẩn Lưu và thêm theo dữ liệu (vd thẻ chi phí phân bổ ghi tăng đều xuất phát từ chứng từ gốc, T969)
+  const anNutThemTiep = anNutThemTiepGoc || Boolean(cauHinh?.anThemTiep?.(formVal))
 
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [moKhoi, setMoKhoi] = useState<Record<string, boolean>>({})
@@ -1014,7 +1031,7 @@ export function CatalogPanel({
       return
     }
     // Lỗi cần người dùng chọn cách xử lý (vd tổng phân bổ lệch): hỏi trước, không lưu khi chưa khớp
-    const chan = cauHinh?.loi?.(formVal)
+    const chan = cauHinh?.loi?.(formVal, { cheDo: s.cheDo, goi: s.goi })
     if (chan) {
       toast(chan, { loai: 'loi' })
       return

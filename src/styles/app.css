@@ -50897,3 +50897,11 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
 /* ── Chân chứng từ web: nút Xoá ngoài cạnh Sửa, Tiện ích thành nút ba chấm (T965) ── */
 .xp-btn-xoa { color: var(--red); }
 .xp-btn-xoa:hover { background: var(--red-t); border-color: var(--red); color: var(--red); }
+
+/* ── Popup thẻ cần bổ sung thông tin dạng bảng (T969) ── */
+.tb:has(.bs-the) { width: 820px; }
+.tb-than:has(> .bs-the) { padding-left: 32px; }
+.bs-the { max-height: 50vh; overflow-y: auto; }
+
+/* ── Danh sách thẻ có tab Tổng hợp, Chi tiết: ô tích cách tab một đoạn (T969) ── */
+.ds-tich-giua { margin-left: 48px; }   /* cách tab một đoạn cho đỡ rối mắt */

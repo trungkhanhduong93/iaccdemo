@@ -159,7 +159,8 @@ export interface CauHinhDM {
   doi?: (k: string, v: Record<string, any>, rows: Row[], s?: NguCanh) => Record<string, any>   // ô tự tính khi ô k đổi
   goiHoiDoi?: Goi[]   // chỉ hỏi hoiDoi ở các gói này (T144: nhóm hàng hoá gói Free, Standard không có ngầm định)
   hoiDoi?: (k: string, v: Record<string, any>, rows: Row[], s?: NguCanh) => ({ tieuDe: string; hoi: string; sua: Record<string, any>; dien?: Record<string, any> } & HoiThem) | null   // hỏi khi đổi ô (T136)
-  loi?: (v: Record<string, any>) => string | null   // lỗi chặn lưu, báo bằng thông báo
+  anThemTiep?: (v: Record<string, any>) => boolean   // true: ẩn nút Lưu và thêm (chỉ còn Lưu)
+  loi?: (v: Record<string, any>, ctx?: { cheDo: CheDo; goi: Goi }) => string | null   // lỗi chặn lưu, báo bằng thông báo
   kiemLuu?: (v: Record<string, any>) => ({ tieuDe: string; hoi: string; sua: Record<string, any> } & HoiThem) | null   // lỗi cần hỏi trước khi lưu; đồng ý thì áp sua rồi lưu
 }
 

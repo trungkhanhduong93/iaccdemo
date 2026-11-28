@@ -107,7 +107,7 @@ export function luaChonNK(ds: DongNK[]) {
 }
 
 /** Loại phiếu đoán theo tiền tố số chứng từ */
-const LOAI_THEO_SO: [string, string][] = [['UNC', 'Uỷ nhiệm chi'], ['PC', 'Phiếu chi'], ['PT', 'Phiếu thu'], ['MH', 'Chứng từ mua hàng'], ['XB', 'Chứng từ bán hàng'], ['BC', 'Báo có'], ['BN', 'Báo nợ']]
+const LOAI_THEO_SO: [string, string][] = [['TPB', 'Thẻ chi phí phân bổ'], ['UNC', 'Uỷ nhiệm chi'], ['PC', 'Phiếu chi'], ['PT', 'Phiếu thu'], ['MH', 'Chứng từ mua hàng'], ['XB', 'Chứng từ bán hàng'], ['BC', 'Báo có'], ['BN', 'Báo nợ']]
 const loaiTheoSo = (so: string) => LOAI_THEO_SO.find(([t]) => so.startsWith(t))?.[1] ?? 'Chứng từ'
 const thaoTacTheoViec = (viec: string): ThaoTac => viec.startsWith('Xoá') ? 'Xoá' : viec.startsWith('Sửa') ? 'Sửa' : 'Thêm mới'
 

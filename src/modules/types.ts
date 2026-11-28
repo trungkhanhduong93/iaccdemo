@@ -6,6 +6,9 @@ import type { CauHinhDM } from './danh-muc/truong-dm'
 import type { Session } from '../app/session'
 
 export type Row = Record<string, any>
+/** Kết quả chặn của nút phụ: loi hiện ở hộp báo, xem là nút Xem (kỳ cần xem, số thẻ gắn chấm than) */
+export interface KetQuaNut { loi: string; xem?: { ky: number; chamThan: string[] } }
+
 export interface Col {
   k: string
   t: string
@@ -48,7 +51,9 @@ export interface CatalogCfg {
   useHauXuLy?: (ky: number, goi: Goi) => (r: Row) => Row
   // Nút phụ ở thanh công cụ, cạnh nút thêm; lam trả câu báo (vd Phân bổ ở danh sách thẻ chi phí gói Plus, Pro, T438)
   // hoi: câu hỏi lại trước khi làm (null thì làm luôn); lam trả câu báo
-  nutKichHoat?: { nhan: string; icon: string; goi: Goi[]; hoi?: (rows: Row[], ky: number) => string | null; lam: (rows: Row[], ky: number) => string }[]
+  // lam trả câu báo, hoặc KetQuaNut khi chặn: hộp báo có nút Xem đưa Kỳ số liệu về kỳ xem, gắn chấm than ở các số thẻ chamThan (T969)
+  nutKichHoat?: { nhan: string; icon: string; goi: Goi[]; hoi?: (rows: Row[], ky: number) => string | null; lam: (rows: Row[], ky: number) => string | KetQuaNut }[]
+  boSung?: { Form: ComponentType<{ onDong: () => void }> }   // dải cảnh báo có nút Bổ sung (?moi=bo-sung) mở form danh sách riêng, vd thẻ chi phí phân bổ cần bổ sung thông tin (T969)
   hangLoat?: { nhan: string; nhanChinh?: string; Form: ComponentType<{ soDong: number; rows: Row[]; onDong: () => void }> }   // nút thêm hàng loạt mở form riêng, soDong: số dòng đang có, rows: các dòng đang có (T284)
   // Danh sách kiểu danh sách chứng từ: phân trang, dòng Tổng, cộng các cột cotCong; bấm dòng chọn và xem nhanh chi tiết ở khung dưới, đúp chuột mở form;
   // cotSo: cột số chứng từ hiện link xanh, bấm mở form như danh sách thu chi
@@ -62,6 +67,7 @@ export interface CatalogCfg {
   formThem?: ComponentType<{ onDong: () => void; tab?: string; sua?: Row }>
   // Chia danh sách thành tab theo giá trị cột k (vd Bảng giá: Giá nhập, Giá bán, T724); tab thay hàng chip trạng thái, trạng thái lọc trong Bộ lọc (mặc định đang hoạt động);
   // anCot: cột ẩn khỏi bảng và bộ lọc ở từng tab
+  moRong?: (r: Row, ky: number) => Row[]   // thẻ thêm trong phiên tách thành nhiều hàng khớp tabTheo (vd thẻ chi phí phân bổ: Tổng hợp, Chi tiết, T969)
   tabTheo?: { k: string; ds: string[]; anCot?: Record<string, string[]> }
   // Cột khoảng ngày "dd/mm/yyyy - dd/mm/yyyy" lọc bằng hai ô Từ ngày, Đến ngày gõ được, giữ dòng có khoảng giao khoảng lọc (vd Bảng giá, T812)
   locKhoangNgay?: string[]

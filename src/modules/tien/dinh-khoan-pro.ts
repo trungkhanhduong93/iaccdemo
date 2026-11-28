@@ -26,6 +26,20 @@ export function tkChiPhiCuaLy(ly: string, s: Pick<Session, 'donVi' | 'lyDoGhiDe'
   return chu(r ? ganLyDo(r, s).tk : '') || '6422'
 }
 
+/** Bản Pro (T969): tài khoản, công việc, sản phẩm của một dòng chứng từ gốc mang sang dòng thẻ chi phí phân bổ.
+ *  TK chi phí trả trước: dòng gốc đã chọn (Nợ phiếu chi, Tk chi phí hoá đơn mua), không có thì theo lý do nghiệp vụ.
+ *  TK chi phí: tài khoản chi phí của lý do nghiệp vụ (không lấy 242). Công việc, sản phẩm: lấy của dòng gốc nếu có, để trống thì người dùng nhập ở thẻ */
+export function dongTheTuGoc(d: Dong, ly: string, s: Pick<Session, 'donVi' | 'lyDoGhiDe'>): { tkTt: string; tkCp: string; cv: string; sp: string } {
+  const r = getAllCatalogRows('1.16').find(x => chu(x.ten) === ly)
+  const tkLy = chu(r ? ganLyDo(r, s).tk : '')
+  return {
+    tkTt: chu(d.tkCp) || chu(d.tkNo) || tkChiPhiCuaLy(ly, s),
+    tkCp: tkLy && !tkLy.startsWith('242') ? tkLy : '6422',
+    cv: chu(d.cvNo) || chu(d.cv),
+    sp: chu(d.tpNo),
+  }
+}
+
 /** Tài khoản công nợ khai ở danh mục Đối tượng (TK công nợ); đối tượng chưa khai thì rỗng */
 export function tkCongNoDoiTuong(ten: string): string {
   return chu(getAllCatalogRows('1.5').find(x => chu(x.ten) === ten)?.tkCn)

@@ -55,6 +55,7 @@ export interface Session {
   kieuSo?: Record<string, KieuSo>   // quy định chữ số và dấu phân cách theo đơn vị, chọn ở Cấu hình kế toán: 'vn' 1.234.567,89 (mặc định), 'qt' 1,234,567.89 (T710)
   lyDoGhiDe?: Record<string, Record<string, { chiPhi: number; phanBo: number; nhomCp: string; tk?: string; tkTraTruoc?: string }>>   // lý do nghiệp vụ có sẵn sửa tích Là chi phí, Chi phí phân bổ nhiều kỳ, nhóm lý do theo đơn vị; khoá mã lý do (T700)
   giamVat?: Record<string, CauHinhGiamVat>   // giảm thuế GTGT theo nghị quyết theo đơn vị, chọn ở Cấu hình kế toán; chưa đặt là giảm 20% theo nghị quyết mới nhất (T754)
+  tuDongPhanBo?: Record<string, boolean>   // gói Plus, Pro: Tự động phân bổ chi phí trả trước, theo đơn vị; chưa đặt là tắt, bật thì tới ngày cuối kỳ kỳ phân bổ tự chuyển Đã phân bổ (T969)
   tkTheoNhom?: Record<string, boolean>   // gói Pro: Tài khoản hàng hoá theo nhóm hàng hoá, theo đơn vị; chưa đặt là bật, hàng hoá kế thừa tài khoản của nhóm, chỉ đọc
   hddt?: Record<string, CauHinhHddt>   // thiết lập xuất hoá đơn điện tử theo đơn vị, chọn ở Cấu hình kế toán (T763)
   hangGiamVat?: Record<string, Record<string, boolean>>   // ô tích Giảm thuế theo quy định của hàng hoá theo đơn vị; khoá mã hàng (T754)
@@ -163,6 +164,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   datKieuSo(kieu)
   datGiamVat(s, loaiHinhDv(s, donViHienTai(s)) !== 'hkd')   // T754
   ngayLamViecHt = ngayLamViec(s)   // T782
+  goiHt = s.goi
+  tuDongPbHt = (s.goi === 'PL' || s.goi === 'PR') && Boolean(s.tuDongPhanBo?.[s.donVi])   // T969
   return (
     <Ctx.Provider value={{ s, set, toast }}>
       <Fragment key={kieu}>{children}</Fragment>
@@ -234,6 +237,12 @@ export const namTaiChinh = (s: Session) => s.namTaiChinh?.[s.donVi] ?? new Date(
 export const ngayDauNam = (s: Session) => s.ngayDauNam?.[s.donVi] ?? `01/01/${namTaiChinh(s)}`
 /** Ngày bắt đầu làm việc (ô ở Hệ thống, Thông tin đơn vị) của đơn vị đang làm việc, cho hàm ngoài React như lịch phân bổ thẻ dư đầu kỳ (T782) */
 let ngayLamViecHt = ''
+/** Đơn vị đang làm việc bật Tự động phân bổ chi phí trả trước (Plus, Pro), cho hàm ngoài React như trạng thái kỳ phân bổ (T969) */
+let tuDongPbHt = false
+let goiHt: Goi = 'S'
+/** Gói đang dùng, cho hàm ngoài React (T969) */
+export const goiHienTaiNgoai = () => goiHt
+export const tuDongPhanBoHienTai = () => tuDongPbHt
 export const ngayLamViecHienTai = () => ngayLamViecHt
 /** Ngày bắt đầu làm việc của đơn vị: ngày chọn lúc khởi tạo; đơn vị cũ chưa lưu thì lấy ngày lên sổ của cửa hàng khởi tạo, không có thì ngày đầu năm */
 export const ngayLamViec = (s: Session) => s.ngayLamViec?.[s.donVi] ?? s.cnThem?.[s.donVi]?.find(c => c.banDau)?.tuNgay ?? ngayDauNam(s)

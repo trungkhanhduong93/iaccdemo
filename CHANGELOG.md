@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 28/11/2026
 
+- T967: Thẻ chi phí phân bổ (Plus, Pro): thêm cấu hình Tự động phân bổ chi phí trả trước; bản Pro thêm TK chi phí trả trước, TK chi phí, Công việc, Sản phẩm trên thẻ, bút toán phân bổ theo dòng thẻ, cảnh báo thẻ cần bổ sung thông tin, tab Tổng hợp và Chi tiết, Bỏ phân bổ kỳ, chặn Phân bổ khi kỳ trước còn tồn
 - T965: Chi tiết chứng từ trên web: nút Xoá nằm ngay bên trái nút Sửa, nút Tiện ích đổi thành nút ba chấm dọc bên phải nút Sửa, bấm vào ra Sao chép, Trả hàng, Thanh toán, Xuất Excel và các mục khác. Phiếu không sửa được thì không hiện nút Xoá.
 - T962: Gói Pro: nút Giá trị mặc định có thêm ở phiếu thu, chi, báo có, uỷ nhiệm chi, chuyển quỹ, các chứng từ mua hàng, bán hàng, kho (trừ xuất, nhập điều chỉnh). Lập phiếu mới tự điền đối tượng, kho, quỹ, lý do, hình thức thanh toán theo cửa hàng.
 - T967: Phiếu mua qua sơ chế: thêm cột Số lượng mua, Đơn giá mua; cột Số lượng đổi tên SL sau sơ chế; Thành tiền = Số lượng mua × Đơn giá mua. Phiếu mua hàng và mua qua sơ chế thêm cột Giá vốn nhập kho = Giá trị nhập kho / số lượng nhập kho. Báo cáo nhập kho lấy SL sau sơ chế, báo cáo mua hàng vẫn theo số lượng, đơn giá mua.

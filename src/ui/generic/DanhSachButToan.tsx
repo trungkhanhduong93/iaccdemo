@@ -28,6 +28,10 @@ import { chungTu, dongCua, type Dong } from './gen'
 import { theoLoai } from './nhom'
 import { gopLoai } from './VoucherScreen'
 import { butToanMua, tkPhieuMua, tkPhieuSua } from './tk-mua'
+import { getAllCatalogRows } from './danhMucStore'
+import { theMauTatCa } from '../../modules/ccdc'
+import { daPhanBoKy, lichDong, tkCpCua, tkTtCua } from '../../modules/ccdc/the-phan-bo'
+import { chiTietTheoTk } from '../../modules/danh-muc/he-thong-tk'
 import { tkTheoCheDo } from '../../modules/tong-hop/so-cai'
 
 export type TinhChat = 'DEB' | 'CRD'
@@ -104,6 +108,26 @@ function apQuyTac(out: DongButToan[]): DongButToan[] {
 /** Phiếu mua hàng, hoá đơn mua có dòng hàng: bút toán sinh theo từng dòng hàng */
 const muaSinhButToan = (modKey: string, prefix: string, ds: Dong[]) => modKey === 'mua-hang' && (prefix === 'MH' || prefix === 'HDM') && ds.length > 0
 
+/** Bút toán phân bổ chi phí trả trước, bản Pro (T969): kỳ của thẻ chi phí phân bổ đã chuyển Đã phân bổ (bấm Phân bổ hoặc tự động) sinh bút toán
+ *  theo từng dòng chi tiết của thẻ: Nợ TK chi phí, Có TK chi phí trả trước trên thẻ, mang công việc, sản phẩm nếu tài khoản có chi tiết đó */
+function butToanPhanBoThe(): DongButToan[] {
+  const out: DongButToan[] = []
+  const the = new Map<string, Row & { dong?: Row[] }>()
+  for (const t of [...theMauTatCa(), ...getAllCatalogRows('8.1.1')]) if (Array.isArray((t as Row).dong) && t.soThe) the.set(String(t.soThe), t as Row)
+  for (const t of the.values()) for (const [i, d] of ((t.dong ?? []) as Row[]).entries()) {
+    const tk = { tt: tkTtCua(d), cp: tkCpCua(d) }
+    const ctNo = chiTietTheoTk(tk.cp), ctCo = chiTietTheoTk(tk.tt)
+    const ct: ChiTiet = { ...TRONG, cvNo: ctNo.cv ? String(d.cv ?? '') : '', tpNo: ctNo.tp ? String(d.sp ?? '') : '', cvCo: ctCo.cv ? String(d.cv ?? '') : '', tpCo: ctCo.tp ? String(d.sp ?? '') : '' }
+    lichDong(t, d as never).forEach((k, j) => {
+      const ky = Number(k.ngay.slice(6)) * 100 + Number(k.ngay.slice(3, 5))
+      if (k.ngung || !(k.tien > 0) || !daPhanBoKy(t, ky)) return
+      out.push(...capDong({ to: `/app/ccdc/8-1-1/${t.soThe}`, ngay: k.ngay, so: String(t.soThe), loaiCt: 'Phân bổ chi phí trả trước', doiTuong: '', dienGiai: `Phân bổ ${String(d.ten ?? '')} tháng ${k.ngay.slice(3)}`, ghiChu: '' },
+        `ccdc-${t.soThe}-${i}-${j}`, tk.cp, tk.tt, k.tien, ct))
+    })
+  }
+  return out
+}
+
 /** Gom bút toán của mọi chứng từ ở mọi phân hệ */
 export function gomButToan(s: SPhien): DongButToan[] {
   const out: DongButToan[] = []
@@ -146,6 +170,7 @@ export function gomButToan(s: SPhien): DongButToan[] {
       if (k.tkThue && k.tkDu && k.thue > 0) out.push(...capDong(goc, `${mod.key}-${ma}-${r.id}-t${i}`, k.tkThue, k.tkDu, k.thue))
     })
   }, true)
+  out.push(...butToanPhanBoThe())
   // Ngày mới nhất lên đầu; sort ổn định nên cặp Nợ, Có và thứ tự phân hệ trong cùng ngày giữ nguyên
   const ms = (d: DongButToan) => docNgay(d.ngay.split(' ')[0])?.getTime() ?? 0
   return apQuyTac(out.sort((a, b) => ms(b) - ms(a)))
