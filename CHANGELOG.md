@@ -2,6 +2,10 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 29/11/2026
+
+- T968: Cấu hình kế toán chia 3 tab (Cấu hình chung, Thuế và hoá đơn, Chứng từ). Tab Chứng từ: chọn từng loại chứng từ (phiếu thu, chi tách tiền mặt, ngân hàng), cấu hình đi kèm và cách đánh số chứng từ gồm tiền tố, mã cửa hàng, ngày tháng năm, số thứ tự, hậu tố, dấu ngăn, có ví dụ; mỗi loại lưu riêng. Mẫu số hoá đơn chọn 9 mẫu; ký hiệu theo cửa hàng dạng bảng; Tính giá xuất kho chuyển từ Thông tin đơn vị; Quy định làm tròn số nhập số, thêm đơn giá ngoại tệ. Các tab Hệ thống bỏ dòng tên tab lớn. Chỉ bản web.
+
 ## 28/11/2026
 
 - T967: Thẻ chi phí phân bổ (Plus, Pro): thêm cấu hình Tự động phân bổ chi phí trả trước; bản Pro thêm TK chi phí trả trước, TK chi phí, Công việc, Sản phẩm trên thẻ, bút toán phân bổ theo dòng thẻ, cảnh báo thẻ cần bổ sung thông tin, tab Tổng hợp và Chi tiết, Bỏ phân bổ kỳ, chặn Phân bổ khi kỳ trước còn tồn

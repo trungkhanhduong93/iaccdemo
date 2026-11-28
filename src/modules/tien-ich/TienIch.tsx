@@ -394,13 +394,8 @@ export function NhatKyThaoTac({ sc, mod }: ScreenProps) {
   const [cauHinhLoc, datCauHinhLoc] = useCauHinhLoc(`/${mod.key}/${sc.slug}`, oLoc.map(o => o.k), ['ngayTT', 'tt', 'ch'])
 
   return (
-    <div className="page">
-      <PageHead
-        crumb={[mod.ten, sc.nhom ?? '']}
-        title="Nhật ký thao tác"
-        code={sc.code}
-      />
-
+    <div className="page ht-trang">
+      <h1 className="sr-only">Nhật ký thao tác</h1>
       <div className="nk-than">
         <section className="nk-bang" data-hd="bang">
           <div className="ds-toolbar-figma" data-hd="loc">

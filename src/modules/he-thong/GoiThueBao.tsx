@@ -63,25 +63,8 @@ export function GoiThueBao({ sc }: ScreenProps) {
   }
 
   return (
-    <div className="page gtb-page">
-      <PageHead
-        crumb={['Hệ thống']}
-        title={sc.ten || 'Gói thuê bao & Bản quyền'}
-        meta={
-          <>
-            <Pk g={s.goi} logo />
-            <span className="chip">{cheDoHienTai(s).soHieu}</span>
-            <span className="chip ok">Bản quyền chính thức</span>
-          </>
-        }
-      >
-        <button
-          className="btn acc"
-          onClick={() => toast('Yêu cầu gia hạn đã được gửi tới chuyên viên hỗ trợ iPOS')}
-        >
-          <Icon n="sparkle" className="ic sm" /> Gia hạn online
-        </button>
-      </PageHead>
+    <div className="page gtb-page ht-trang">
+      <h1 className="sr-only">{sc.ten || 'Gói thuê bao & Bản quyền'}</h1>
 
       {/* ── 1. Thẻ Hiện Trạng Bản Quyền Đơn Vị (Hero Status Card) ── */}
       <section className="card gtb-hero" data-hd="hienTai">
@@ -94,6 +77,12 @@ export function GoiThueBao({ sc }: ScreenProps) {
               <span className="chip ok"><span className="pulse" /> Đang hoạt động</span>
               <span className="chip">MST: {dv.mst}</span>
               <span className="chip">{dv.diem} điểm bán</span>
+              <span style={{ marginLeft: 'auto' }}><button
+          className="btn acc"
+          onClick={() => toast('Yêu cầu gia hạn đã được gửi tới chuyên viên hỗ trợ iPOS')}
+        >
+          <Icon n="sparkle" className="ic sm" /> Gia hạn online
+        </button></span>
             </div>
             <h2 className="gtb-hero-ten">
               Gói {GOI[s.goi].ten} · <span className="gtb-hero-dv">{dv.ten}</span>

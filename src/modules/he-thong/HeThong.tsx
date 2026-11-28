@@ -22,6 +22,7 @@ import { CatalogPanel } from '../../ui/generic/CatalogScreen'
 import type { CauHinhDM } from '../danh-muc/truong-dm'
 import type { KieuSo } from '../../ui/format'
 import { LAM_TRON_MAC_DINH, O_LAM_TRON, type LamTronSo } from '../../app/lam-tron-so'
+import { CauHinhChungTu } from './CauHinhChungTu'
 import { TheCauHinhHddt, cauHinhHddt, loiHddt, type CauHinhHddt } from '../ban-hang/hddt'
 import { CACH_NVL, DS_CACH_NVL, cachNvlHienTai, datCachNvl, type CachNvl } from '../home/chi-phi-nvl'
 import { NGHI_QUYET_GIAM_VAT, cauHinhGiamVat, coCauHinhGiamVat, coGiamThue, type CauHinhGiamVat, type DongGiamVat } from '../ban-hang/giam-thue'
@@ -278,12 +279,8 @@ export function NguoiDung({ sc }: ScreenProps) {
   }, [rows, ap])
 
   return (
-    <div className="page">
-      <PageHead
-        crumb={['Hệ thống']}
-        title={sc.ten!}
-        meta={<span className="chip" data-hd="tong">{rows.length}/10 người sử dụng của gói</span>}
-      />
+    <div className="page ht-trang">
+      <h1 className="sr-only">{sc.ten}</h1>
       <section className="card nd-bang" data-hd="bang">
         <div className="ds-toolbar-figma">
           <BoLoc
@@ -314,6 +311,7 @@ export function NguoiDung({ sc }: ScreenProps) {
             }}
           />
           <div className="ds-toolbar-phai">
+            <span className="chip" data-hd="tong">{rows.length}/10 người sử dụng của gói</span>
             <NutTuyChinhCot
               cols={cot.colsDu}
               an={cot.an}
@@ -575,19 +573,16 @@ export function PhanQuyen({ sc }: ScreenProps) {
   const scsChon = layDanhSachMan[modChon] ?? []
 
   return (
-    <div className="page">
-      <PageHead crumb={['Hệ thống']} title={sc.ten!}>
-        <button className="btn" data-hd="them"><Icon n="plus" className="ic sm" />Thêm mới</button>
-        <button className="btn pri" data-hd="luuQuyen" onClick={() => toast(`Đã lưu quyền của ${vt}`)}>Lưu</button>
-      </PageHead>
+    <div className="page ht-trang">
+      <h1 className="sr-only">{sc.ten}</h1>
       <div className="grid" style={{ gridTemplateColumns: '240px minmax(0,1fr)', alignItems: 'start' }}>
-        <Card title="Chức vụ" pad={false}>
+        <Card title="Chức vụ" pad={false} act={<button className="btn sm" data-hd="them"><Icon n="plus" className="ic sm" />Thêm mới</button>}>
           <div className="panel-list" data-hd="vaiTro" style={{ padding: 8 }}>
             {VAI_TRO.map(v => <a key={v} className={v === vt ? 'on' : ''} onClick={() => setVt(v)} style={{ cursor: 'pointer' }}><span>{v}</span></a>)}
           </div>
         </Card>
         <section className="card" data-hd="bang">
-          <div className="card-h"><h3>Quyền của {vt}</h3><span className="sub">Cửa hàng, kho đặt ở Người sử dụng</span></div>
+          <div className="card-h"><h3>Quyền của {vt}</h3><span className="sub">Cửa hàng, kho đặt ở Người sử dụng</span><span className="grow" /><button className="btn pri sm" data-hd="luuQuyen" onClick={() => toast(`Đã lưu quyền của ${vt}`)}>Lưu</button></div>
           <div className="pq-thanh">
             <div className="pq-chon" data-hd="phanHe">
               <b>Phân hệ</b>
@@ -720,6 +715,7 @@ export function CauHinh({ sc }: ScreenProps) {
   const [tuDongPb, setTuDongPb] = useState(Boolean(s.tuDongPhanBo?.[s.donVi]))
   // Quy định làm tròn số: số thập phân từng loại số, dùng khi tính, làm tròn (bóc tách thuế khi đơn giá gồm thuế) và hiện số tiền VND
   const [lt, setLt] = useState<LamTronSo>({ ...LAM_TRON_MAC_DINH, ...s.lamTronSo?.[s.donVi] })
+  const [tab, setTab] = useState('so')
   const luu = () => {
     const loi = loiGv() ?? (coHddt ? loiHddt(hd) : null)
     if (loi) { toast(loi, { loai: 'loi' }); return }
@@ -730,27 +726,22 @@ export function CauHinh({ sc }: ScreenProps) {
       ...(coTuDongPb ? { tuDongPhanBo: { ...s.tuDongPhanBo, [s.donVi]: tuDongPb } } : {}) }); toast('Đã lưu cấu hình')
   }
   // Hai cột xếp riêng (T784): cột phải là Hoá đơn điện tử, Giảm thuế GTGT; không có hai thẻ này thì Bộ định khoản, Đánh số chứng từ sang cột phải
-  const phai = coHddt || coGiamVat
-  const cot = { gridTemplateColumns: 'minmax(0, 1fr)' }   // cột con không nở theo bảng rộng bên trong
-  const theDuoi = <>
-    <Card title="Bộ định khoản tự động" act={noco ? <Link className="btn sm ghost" to="/app/danh-muc/1-15">Sửa bộ định khoản</Link> : undefined}>
-      <div data-hd="dinhKhoan">{noco ? <Note icon="book">Thứ tự ưu tiên tài khoản: hàng hoá, rồi nhóm hàng, rồi mặc định của chế độ. Bộ mặc định ngành F&B đã nạp sẵn 7 bút toán.</Note>
-        : <Note kind="gray">Chế độ {cheDoHienTai(s).ngan} không dùng tài khoản Nợ/Có nên không có bộ định khoản.</Note>}</div>
-    </Card>
-    <Card title="Đánh số chứng từ">
-      <div data-hd="danhSo">
-      <Table cols={[{ k: 'loai', t: 'Loại chứng từ' }, { k: 'mau', t: 'Mẫu số', cls: 'code' }, { k: 'vd', t: 'Ví dụ', cls: 'dim' }]} rows={[
-        { loai: 'Phiếu thu', mau: 'PT{YY}{MM}-{0000}', vd: 'PT2610-0001' }, { loai: 'Phiếu chi', mau: 'PC{YY}{MM}-{0000}', vd: 'PC2610-0241' },
-        { loai: 'Xuất bán POS', mau: 'Số hoá đơn FABi', vd: 'YHLTJTAKD76Z' }, { loai: 'Mua hàng', mau: 'MH{YY}{MM}-{0000}', vd: 'MH2610-0118' },
-        // Thẻ chi phí phân bổ: tháng theo ngày ghi tăng; thẻ dư đầu kỳ ghi tăng trước ngày đầu năm (T284)
-        { loai: 'Thẻ chi phí phân bổ', mau: 'TPB{YY}{MM}-{0000}', vd: 'TPB2610-0012' }, { loai: 'Thẻ chi phí phân bổ dư đầu kỳ', mau: 'TPBDK{YY}{MM}-{0000}', vd: 'TPBDK2512-0001' }]} />
-      </div>
-    </Card>
-  </>
+  // Tab con của Cấu hình kế toán: gom thẻ theo nhóm, tab không có thẻ nào (do gói) thì ẩn
+  const dsTab = [
+    { k: 'so', t: 'Cấu hình chung' },
+    ...(coHddt || coGiamVat ? [{ k: 'thue', t: 'Thuế và hóa đơn' }] : []),
+    { k: 'ct', t: 'Chứng từ' },
+  ]
+  const tabHt = dsTab.some(x => x.k === tab) ? tab : 'so'
+  const cot ={ gridTemplateColumns: 'minmax(0, 1fr)' }   // cột con không nở theo bảng rộng bên trong
   return (
-    <div className="page">
-      <PageHead crumb={['Hệ thống']} title={sc.ten!}><button className="btn pri" data-hd="luuCh" onClick={luu}>Lưu</button></PageHead>
-      <div className="grid g2" style={{ alignItems: 'start' }}>
+    <div className="page ch-kt ht-trang">
+      <h1 className="sr-only">{sc.ten}</h1>
+      <div className="tabs" role="tablist" aria-label="Nhóm cấu hình kế toán" data-hd="tabCauHinh" style={{ marginBottom: 14 }}>
+        {dsTab.map(x => <button key={x.k} role="tab" aria-selected={tabHt === x.k} className={tabHt === x.k ? 'on' : ''} onClick={() => setTab(x.k)}>{x.t}</button>)}
+        {tabHt !== 'ct' && <><span className="grow" /><button className="btn pri" data-hd="luuCh" onClick={luu}>Lưu</button></>}
+      </div>
+      {tabHt === 'so' && <div className="grid g2" style={{ alignItems: 'start' }}>
         <div className="grid" style={cot}>
         <Card title="Quy định chữ số và dấu phân cách">
           <div className="form-grid ch-so" data-hd="kieuSo">
@@ -765,19 +756,27 @@ export function CauHinh({ sc }: ScreenProps) {
           <Note kind="gray">Áp dụng cho số hiện trên chứng từ, danh sách, báo cáo và cách gõ số ở mọi ô nhập của đơn vị này.</Note>
         </Card>
         <Card title="Quy định làm tròn số">
-          <div className="form-grid ch-so" data-hd="lamTronSo">
+          <div className="ch-lt" data-hd="lamTronSo">
             {O_LAM_TRON.map(([k, nhan]) => (
-              <div className="f" key={k}><label>{nhan}</label>
-                <Select className="inp" value={String(lt[k])} aria-label={nhan} onChange={e => setLt(x => ({ ...x, [k]: Number(e.target.value) }))}
-                  ds={(k === 'vnd' ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5, 6]).map(v => ({ v: String(v), t: String(v) }))} /></div>
+              <div className="ch-lt-dong" key={k}><label>{nhan}</label>
+                <input className="inp num ch-lt-so" inputMode="numeric" maxLength={1} value={String(lt[k])} aria-label={nhan}
+                  onFocus={e => e.target.select()}
+                  onChange={e => { const n = Number(e.target.value.replace(/\D/g, '').slice(-1) || 0); setLt(x => ({ ...x, [k]: Math.min(n, k === 'vnd' ? 4 : 6) })) }} /></div>
             ))}
           </div>
           <Note kind="gray">Số thập phân VND dùng để làm tròn khi tính thuế, hạch toán, ví dụ tách tiền thuế khi chứng từ bán hàng tích Đơn giá bao gồm thuế.</Note>
         </Card>
-        {phai && theDuoi}
         </div>
         <div className="grid" style={cot}>
-        {!phai && theDuoi}
+        {/* Chuyển từ Thông tin đơn vị sang Cấu hình kế toán; gói Standard ẩn, mặc định bình quân cuối kỳ (T268) */}
+        {s.goi !== 'S' && (
+          <Card title="Tính giá xuất kho">
+            <div className="form-grid ch-so" data-hd="giaXuatKho">
+              <div className="f c2"><label>Phương pháp tính giá xuất kho</label>
+                <Select className="inp" aria-label="Phương pháp tính giá xuất kho"><option>Bình quân gia quyền cuối kỳ</option>{/* Tạm thời chỉ giữ bình quân gia quyền; bình quân tức thời, nhập trước xuất trước sẽ mở lại sau */}</Select></div>
+            </div>
+          </Card>
+        )}
         {coTkNhom && (
           <Card title="Hàng hoá">
             <div className="ch-gv" data-hd="tkTheoNhom">
@@ -796,7 +795,15 @@ export function CauHinh({ sc }: ScreenProps) {
             <Note kind="gray">{tuDongPb ? 'Tới ngày cuối kỳ, kỳ phân bổ của thẻ chi phí phân bổ tự chuyển sang Đã phân bổ.' : 'Không tích: bấm Phân bổ ở danh sách thẻ chi phí phân bổ thì kỳ đang chọn mới chuyển sang Đã phân bổ.'}{s.goi === 'PR' && ' Gói Pro: Đã phân bổ sinh bút toán Nợ TK chi phí, Có TK chi phí trả trước trên thẻ.'}</Note>
           </Card>
         )}
-        {coHddt && <Card title="Hoá đơn điện tử"><TheCauHinhHddt s={s} h={hd} dat={setHd} toast={toast} /></Card>}
+        </div>
+      </div>}
+      {tabHt === 'ct' && <CauHinhChungTu />}
+      {tabHt === 'thue' && <div className="grid g2" style={{ alignItems: 'start' }}>
+        <div className="grid" style={cot}>
+        {coHddt && <Card title="Hoá đơn điện tử"><TheCauHinhHddt s={s} h={hd} dat={setHd} toast={toast} phan="trai" /></Card>}
+        </div>
+        <div className="grid" style={cot}>
+        {coHddt && hd.bat && <Card title="Mẫu số, ký hiệu theo cửa hàng"><TheCauHinhHddt s={s} h={hd} dat={setHd} toast={toast} phan="phai" /></Card>}
         {coGiamVat && (
           <Card title="Giảm thuế GTGT">
             {!suaGiamVat ? <Note kind="gray">Gói {GOI[s.goi].ten} giảm thuế GTGT theo cấu hình trên FABi. Nâng lên gói Plus để tự chọn nghị quyết, % giảm, hiệu lực.</Note> : <>
@@ -823,7 +830,7 @@ export function CauHinh({ sc }: ScreenProps) {
           </Card>
         )}
         </div>
-      </div>
+      </div>}
     </div>
   )
 }
@@ -892,10 +899,10 @@ export function ThongTinDonVi({ sc }: ScreenProps) {
   const cdDn: CheDo[] = s.goi === 'PL' || dnStandard ? ['TT58'] : CHE_DO_HOP_LE[s.goi]
   const [choDoi, setChoDoi] = useState<CheDo | null>(null)   // đổi chế độ kế toán, hỏi lại trước khi đổi
   return (
-    <div className="page">
-      <PageHead crumb={['Hệ thống']} title={sc.ten!}><button className="btn pri" data-hd="luuDv" onClick={luuDv}>Lưu</button></PageHead>
+    <div className="page ht-trang">
+      <h1 className="sr-only">{sc.ten}</h1>
       <div className="stack">
-        <Card title="Thông tin trên chứng từ, báo cáo">
+        <Card title="Thông tin trên chứng từ, báo cáo" act={<button className="btn pri" data-hd="luuDv" onClick={luuDv}>Lưu</button>}>
           <div className="form-grid" data-hd="chungTu">
             <div className="f c2"><label>Tên đơn vị</label><input className="inp" value={f.ten} onChange={e => sua({ ten: e.target.value })} /></div>
             <div className="f"><label>Mã số thuế</label>
@@ -979,7 +986,6 @@ export function ThongTinDonVi({ sc }: ScreenProps) {
             {s.goi === 'S' && <div className="f c2"><label>Phương pháp tính chi phí NVL</label>
               <Select className="inp" value={f.cachNvl} ds={DS_CACH_NVL} aria-label="Phương pháp tính chi phí NVL" onChange={e => sua({ cachNvl: e.target.value as CachNvl })} />
               <small className="muted">{CACH_NVL[f.cachNvl].mota}. Áp dụng chung mọi cửa hàng.</small></div>}
-            {s.goi !== 'S' && <div className="f c2"><label>Phương pháp tính giá xuất kho</label><Select className="inp"><option>Bình quân gia quyền cuối kỳ</option>{/* Tạm thời chỉ giữ bình quân gia quyền; bình quân tức thời, nhập trước xuất trước sẽ mở lại sau */}</Select></div>}
           </div>
         </Card>
       </div>

@@ -129,9 +129,12 @@ export function suaPhieu(man: string, id: string, moi: Partial<Row>) {
 }
 
 /** Số phiếu kế tiếp của tiền tố trong tháng 10/2026: 0261 rồi tăng theo số phiếu đã lưu trong phiên */
-export function soKeTiep(man: string, tienTo: string) {
-  const da = (phieuMoi.get(man) ?? []).filter(r => String(r.so).startsWith(tienTo)).length
-  return `${tienTo}${String(261 + da).padStart(4, '0')}`
+/** Số phiếu mới (chưa có backend) của một màn thoả điều kiện loc, dùng đếm số thứ tự theo mẫu đánh số ở Cấu hình kế toán */
+export const demPhieu = (man: string, loc: (r: Row) => boolean) => (phieuMoi.get(man) ?? []).filter(loc).length
+
+export function soKeTiep(man: string, tienTo: string, rong = 4, hauTo = '', loc?: (r: Row) => boolean) {
+  const da = (phieuMoi.get(man) ?? []).filter(r => (loc ? loc(r) : String(r.so).startsWith(tienTo))).length
+  return `${tienTo}${String(261 + da).padStart(rong, '0')}${hauTo}`
 }
 
 /** Trả về số phiên bản (đổi mỗi lần xoá, thêm, sửa; dùng làm phụ thuộc useMemo), hàm hỏi phiếu đã xoá chưa,

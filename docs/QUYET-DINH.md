@@ -1305,3 +1305,12 @@ Trum chốt, kèm ảnh form Sửa Nhóm hàng hoá (Ngầm định cho hàng ho
 - Phân bổ kỳ này bị chặn khi kỳ trước còn thẻ Chờ phân bổ; thông báo nêu tháng xa nhất, nút Xem lọc về kỳ này và gắn tam giác cảnh báo ở số thẻ chưa phân bổ.
 - Bỏ phân bổ (chỉ ở chế độ Sửa thẻ): kỳ Chờ phân bổ bấm Bỏ phân bổ thì kỳ đó không bao giờ Đã phân bổ, không bút toán, số tiền chuyển sang một kỳ mới thêm sau kỳ cuối; ghi nhật ký thao tác.
 - Thẻ ghi tăng đều từ chứng từ gốc nên chỉ có nút Lưu, không Lưu và thêm; thẻ dư đầu kỳ nhập tay vẫn có.
+
+## QD122. Cấu hình chứng từ ở Cấu hình kế toán: tab Chứng từ, đánh số chứng từ, mẫu số hoá đơn (29/11/2026, chờ Trum duyệt)
+
+- Chỉ có trên bản web. Cấu hình kế toán còn 3 tab: Cấu hình chung, Thuế và hoá đơn, Chứng từ. Các tab ở Hệ thống bỏ dòng tên tab lớn (giữ h1 ẩn cho trình đọc màn hình), nút Lưu, Thêm mới lên dòng tab con, dòng lọc hoặc đầu thẻ.
+- Tab Chứng từ: cột trái liệt kê mọi loại chứng từ lấy từ registry (`ds-loai-ct.ts`) cộng nhóm Chứng từ tự động; giữa là tuỳ chọn, phải là cách đánh số. Mỗi loại lưu riêng, màn xem chỉ hiện thành phần đang bật, bấm Sửa cách đặt để đặt đầy đủ. Khoá một loại: `khoaCt` (màn, kèm loại phiếu). Không còn nút Lưu tổng ở tab này.
+- Tuỳ chọn theo loại: Chưa ghi sổ khi thêm mới (mặc định tắt, nên chứng từ mới mặc định Đã ghi sổ, trước đây luôn Chưa ghi sổ); Lý do nghiệp vụ hiện ở đầu phiếu (thu, chi, báo có, UNC); Kho nhập, xuất hiện ở đầu phiếu (bán hàng, mua hàng MH, MSC); Đơn giá mặc định bao gồm thuế (bán hàng nhập tay). Ba mục cuối thay cho Tuỳ chọn chung trong Tuỳ chỉnh giao diện chứng từ.
+- Đánh số: tiền tố, mã cửa hàng, năm (2 hoặc 4 chữ số), tháng, ngày, số thứ tự, hậu tố; mỗi thành phần có số thứ tự hiển thị (nhỏ trước), dấu ngăn đứng sau thành phần và đi theo thành phần, dấu của thành phần cuối bỏ. Lưu xong đánh lại thứ tự từ 1. Độ dài số thứ tự là tối thiểu, vượt thì tự dài ra (9999 sang 10000). Về 1 theo ngày, tháng, năm hoặc không bao giờ, mặc định theo tháng. Loại chưa lưu mẫu giữ cách sinh số cũ; điện thoại, thẻ thanh toán sinh tự động chưa dùng mẫu này.
+- Mẫu số hoá đơn (sửa QD107): chọn trong 9 mẫu, mở chọn mẫu 1, 2, 5, 6; mẫu 3, 4, 7, 8, 9 hiện mờ. Mặc định vẫn theo phương pháp tính thuế. Tính tiền khi xuất vẫn chia mẫu 2 và các mẫu còn lại.
+- Số ký hiệu hoá đơn theo cửa hàng hiện bảng, cột "Thể hiện trên HDDT"; thông tin mặc định nằm cột trái.

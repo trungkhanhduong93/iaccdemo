@@ -17,7 +17,7 @@ import { laLyChiPhi, laLyPhanBo, laMaCcdc } from './danhMucStore'
 import { DS_PTTT } from '../../modules/danh-muc/data'
 import { ThongBao, type ThongBaoProps } from '../ThongBao'
 import { taoXdlBanTay, DI_XDL } from '../../modules/ban-hang/xdl-ban-tay'
-import { MAN_KE_KHAI_MUA, thayPhieuLienKet, bayGio, ctTtCon, dsDcCon, dsTraBanCon, dsTraCon, dsTtCon, MAN_TRA_BAN, MAN_TRA_MUA, ghiNhatKy, laDaXoa, soDaTra, soKeTiep, suaPhieu, themPhieu, ttThamChieu, ttTienTheoTra, useBanPhieu, useNhatKy, xoaPhieu, type CtTt, type PhieuTt } from './daXoa'
+import { MAN_KE_KHAI_MUA, thayPhieuLienKet, bayGio, ctTtCon, dsDcCon, dsTraBanCon, dsTraCon, dsTtCon, MAN_TRA_BAN, MAN_TRA_MUA, ghiNhatKy, laDaXoa, soDaTra, soKeTiep, demPhieu, suaPhieu, themPhieu, ttThamChieu, ttTienTheoTra, useBanPhieu, useNhatKy, xoaPhieu, type CtTt, type PhieuTt } from './daXoa'
 import { Icon } from '../Icon'
 import { HopPhimTat, phimDong } from '../BangPhimTat'
 import { Card, Note } from '../Page'
@@ -52,6 +52,7 @@ import { useDongLichSu, nhomTheoNgay, IconLoai } from '../mobile/MLichSu'
 import { lyDoKhongXoaThe } from '../../modules/ccdc/the-phan-bo'
 import { xongViecHuongDan } from '../../modules/home/HuongDan'
 import { KENH_BAN } from '../../modules/bao-cao/tt152'
+import { cauHinhCtCua, cungKyDanhSo, danhSoDaLuu, khoaCt, soDanhSo } from '../../app/cau-hinh-ct'
 import {
   HopNguoiMua, HopXemHd, OKyHieu, TEN_LOAI_CT, TIEN_TO_CT, cauHinhHddt, dauDong, dsHdMoiCon, hdCua, hdGocCua, huyBanTu, khachTheoTen, kyHieuDung, kyHieuTheoCh,
   laKhachCty, loaiCtCua, phatHanhHd, soCtMoi, thieuKhach, ttHdGoc, type CtLq, type TtKhach,
@@ -253,7 +254,20 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     const [d, g = String(r0.gio ?? '')] = String(r0.ngay).split(' ')
     return laKk && g ? `${d} ${g}` : d
   })
-  const [soCt, setSoCt] = useState(row?.so ? String(row.so) : lapHd ? soCtMoi(rows ?? [], TIEN_TO_CT[loaiCt]) : soKeTiep(`${mod.key}/${sc.slug}`, `${cfg.prefix}2610-`))
+  // Cấu hình chứng từ, mẫu đánh số chọn ở Cấu hình kế toán, tab Chứng từ (chỉ bản web); loại chưa lưu mẫu thì sinh số theo cách cũ
+  const khoaCtNay = khoaCt(mod.key, sc.slug, loai?.k)
+  const khoaDsMoi = (): string | undefined => {
+    const ds = danhSoDaLuu(s, khoaCtNay)
+    return ds ? `${khoaCtNay}|${ds.on.ch ? cnId : ''}` : undefined
+  }
+  const soKeMoi = () => {
+    const ds = danhSoDaLuu(s, khoaCtNay)
+    if (!ds) return soKeTiep(`${mod.key}/${sc.slug}`, `${cfg.prefix}2610-`)
+    const khoaDs = khoaDsMoi()
+    const stt = demPhieu(`${mod.key}/${sc.slug}`, r => r._khoaDs === khoaDs && cungKyDanhSo(ds.reset, String(r.ngay ?? ''), HOM_NAY)) + 1
+    return soDanhSo(ds, HOM_NAY, cnId.toUpperCase(), stt)
+  }
+  const [soCt, setSoCt] = useState(row?.so ? String(row.so) : lapHd ? soCtMoi(rows ?? [], TIEN_TO_CT[loaiCt]) : soKeMoi())
   // Thêm mới có ?dt=tên đối tượng (vd Thanh toán ngay ở báo cáo công nợ, T304) thì điền sẵn đối tượng đó
   const [doiTuong, setDoiTuong] = useState(r0?.doiTuong ? String(r0.doiTuong) : traTu?.doiTuong || (moi && sp.get('dt')) || mdDau.doiTuong || (cfg.doiTuong === 'ncc' ? NCC[0].ten : cfg.doiTuong === 'kh' ? KHACH[0].ten : ''))
   const [dienGiai, setDienGiai] = useState(r0?.dienGiai ? String(r0.dienGiai) : traTu ? nhanTra : (mdDau.dienGiai || cfg.dienGiai[0]))
@@ -324,8 +338,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const khoaCot = `iacc-cot-phieu:${mod.key}/${sc.slug}`
   // Hàng bán trả lại (T758): đủ cột như phiếu bán hàng, mặc định chỉ hiện Số lượng, Đơn giá, Thành tiền (kèm Mã, Tên, ĐVT); bật cột khác ở Tuỳ chỉnh giao diện
   const boCotBan = [...(sc.code === '3.1.4' ? ['phiVc'] : []), ...(coGiamThue(s.goi) ? [] : ['giamThue'])]   // hàng bán trả lại không có Phí vận chuyển (T758)
-  const anMacDinh = [...(sc.code === '3.1.4' ? COT_BHB.map(([k]) => k).filter(k => !['ma', 'dvt', 'sl', 'gia', 'thanh'].includes(k)) : cfg.dongPos ? ['phiVc'] : []),
-    ...(cfg.dongPos ? ['chung:donGiaGomThue'] : [])]   // Đơn giá bao gồm thuế: mặc định không tích
+  const anMacDinh = [...(sc.code === '3.1.4' ? COT_BHB.map(([k]) => k).filter(k => !['ma', 'dvt', 'sl', 'gia', 'thanh'].includes(k)) : cfg.dongPos ? ['phiVc'] : [])]   // Đơn giá bao gồm thuế, Lý do, Kho đầu phiếu chuyển sang Cấu hình kế toán, tab Chứng từ
   const [anCot, setAnCot] = useState<string[]>(() => {
     try { const g = localStorage.getItem(khoaCot); if (g === null) return anMacDinh; const v = JSON.parse(g); return Array.isArray(v) ? v : anMacDinh } catch { return anMacDinh }
   })
@@ -338,7 +351,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     if (!coGomThue) return false
     if (row?._giaGomThue !== undefined) return Boolean(row._giaGomThue)
     const goc = traTu?.dong?.[0]?.giaGomThue
-    return goc !== undefined ? goc : !anCot.includes('chung:donGiaGomThue')
+    return goc !== undefined ? goc : cauHinhCtCua(s, khoaCtNay).gomThue
   })
   useEffect(() => {
     if (!coGomThue) return
@@ -368,10 +381,10 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     }
   }, [moi, traTu, coMacDinh, cnId, md, cuaHang, coCotKm, cfg.dong, cfg.khongKho])
   const coLyTuyChon = Boolean(oLy) && !khoaLyDtStandard
-  const lyDau = !coLyTuyChon || !anCot.includes('chung:lyDau')
+  const lyDau = !coLyTuyChon || cauHinhCtCua(s, khoaCtNay).lyDo
   // Phiếu mua hàng, mua qua sơ chế: Kho hàng hiển thị ở đầu phiếu. Bật (mặc định): một kho ở đầu phiếu; tắt: chọn kho từng dòng ở bảng chi tiết
   const coChonKhoDau = ((mod.key === 'mua-hang' && (cfg.prefix === 'MH' || cfg.prefix === 'MSC')) || nhom === 'ban') && bo.kho === 'dong'   // bán hàng: Kho xuất hiển thị ở đầu phiếu, tắt thì chọn kho từng dòng
-  const dsChung: [string, string][] = [...(coGomThue ? [['donGiaGomThue', 'Đơn giá bao gồm thuế'] as [string, string]] : []), ...(coLyTuyChon ? [['lyDau', 'Lý do nghiệp vụ hiển thị đầu phiếu'] as [string, string]] : []), ...(coChonKhoDau ? [['khoDau', `${nhom === 'ban' ? (cfg.prefix === 'TL' ? 'Kho nhập' : 'Kho xuất') : 'Kho hàng'} hiển thị ở đầu phiếu`] as [string, string]] : [])]
+  const dsChung: [string, string][] = []   // Tuỳ chọn chung chuyển sang Cấu hình kế toán, tab Chứng từ (PhuongXT)
   // Phiếu thu, chi (T49): dòng chi tiết có cột lý do theo lý do đầu phiếu; gán thêm tài khoản theo lý do (T233)
   const coTkTheoLy = Boolean(oLy) && loai?.k !== 'cq'
   const loaiPhieuTien = (loai?.k || nhom) as string
@@ -506,7 +519,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   // Cửa hàng chỉ có một kho thì phiếu mới lấy luôn kho đó
   const dsKhoCn = CUA_HANG.find(c => c.ten === cuaHang)?.kho ?? KHO
   const khoMotCn = dsKhoCn.length === 1 ? dsKhoCn[0] : ''
-  const khoDau = bo.kho === 'dong' && (nhom === 'mua' || nhom === 'ban') && !(coChonKhoDau && anCot.includes('chung:khoDau'))   // Pro dùng chung bố cục kho đầu phiếu của Plus (T953)
+  const khoDau = bo.kho === 'dong' && (nhom === 'mua' || nhom === 'ban') && !(coChonKhoDau && !cauHinhCtCua(s, khoaCtNay).kho)   // Pro dùng chung bố cục kho đầu phiếu của Plus (T953)
   const [kho, setKho] = useState(() => luuCu('kho') || (moi ? traTu?.kho || mdDau.kho || khoMotCn : dongGoc.find(d => d.kho)?.kho ?? dsKhoCn[0] ?? ''))
   useEffect(() => {
     if (khoDau || khoGon) setDsDong(ds => ds.map(d => ({ ...d, kho })))
@@ -612,7 +625,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     }
     const so = soKeTiep(MAN_THU_CHI, `${TIEN_TO_CT_TT[loaiTt]}2610-`)
     const id = `moi-${Date.now()}-tt`
-    themPhieu(MAN_THU_CHI, { id, so, cn: cuaHang, nguon: 'tay', tt: coGhiSo ? 'nhap' : 'ghi', loai: loaiTt, tenLoai: TEN_CT_TT[loaiTt], ...nd }, s.ten)
+    themPhieu(MAN_THU_CHI, { id, so, cn: cuaHang, nguon: 'tay', tt: coGhiSo && cauHinhCtCua(s, khoaCt('tien', '2-1-1', loaiTt)).chuaGhiSo ? 'nhap' : 'ghi', loai: loaiTt, tenLoai: TEN_CT_TT[loaiTt], ...nd }, s.ten)
     ghiNhatKy(MAN_THU_CHI, id, so, s.ten, `Thêm mới chứng từ, sinh từ ${soCt}`)
     return { id, so, loai: loaiTt }
   }
@@ -689,7 +702,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     const so = soKeTiep(MAN_THU_CHI, `${TIEN_TO_CT_TT[loai]}2610-`)
     const id = `moi-${Date.now()}-tt`
     themPhieu(MAN_THU_CHI, {
-      id, so, cn: cuaHang, nguon: 'tay', tt: coGhiSo ? 'nhap' : 'ghi', loai, tenLoai: TEN_CT_TT[loai],
+      id, so, cn: cuaHang, nguon: 'tay', tt: coGhiSo && cauHinhCtCua(s, khoaCt('tien', '2-1-1', loai)).chuaGhiSo ? 'nhap' : 'ghi', loai, tenLoai: TEN_CT_TT[loai],
       ngay, thang: Number(ngay.split('/')[1]) || 10, doiTuong, dienGiai: dg, tien, thue: 0, tong: tien,
       _quy: quyTt, _lyDo: lyTt, _ghiChu: dg, _thamChieu: soCt, _thamChieuDi: `${path}/${row.id}`,
       _dong: [{ ma: '', ten: dg, dvt: '', sl: 1, gia: tien, tien, ts: 0, thue: 0, ly: lyTt, dt: doiTuong, km: '', cv: '' }],
@@ -765,7 +778,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
       ngay: ngayCt, thang: Number(ngayCt.split('/')[1]) || 10, doiTuong, dienGiai,
       tien: tongTien - tongCk, thue: tongThue + tongThueKk, tong: tongThanhToan, _dong: dongLuu, _lyDo: lyDo, _ghiChu: ghiChu, _quy: quy, _kho: kho,
       _nguoiGiao: nguoiGiao, _nhanVien: nhanVien, _diaChi: diaChi, _mst: mst, _hanTt: hanTt,
-      ...(nhom === 'chi' ? { _coHd: coHoaDon, _kkHd: coHoaDon ? kkHd : [] } : {}), _nhanKemHd: nhanKemHd, _soHd: soHd, _ngayHd: ngayHd, _kyHieuHd: kyHieuHd, _giaGomThue: giaGomThue, _httt: hinhThucTt, _ctTt: ctTt,
+      ...(nhom === 'chi' ? { _coHd: coHoaDon, _kkHd: coHoaDon ? kkHd : [] } : {}), _nhanKemHd: nhanKemHd, _soHd: soHd, _ngayHd: ngayHd, _kyHieuHd: kyHieuHd, _giaGomThue: giaGomThue, ...(khoaDsMoi() ? { _khoaDs: khoaDsMoi() } : {}), _httt: hinhThucTt, _ctTt: ctTt,
       ...(nhom === 'ban' && hinhThucTt !== 'congno' ? { _pttt: pttt } : {}),
       ...(coTkPhieu ? { _tkTt: tkTtSua, _tkThue: tkThueSua } : {}),   // T964
       ...(nhom === 'cq' ? { _tuQuy: tuQuy, _denQuy: denQuy } : {}),   // T779
@@ -796,7 +809,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     const man = `${mod.key}/${sc.slug}`
     if (moi) {
       themPhieu(man, {
-        id: idMoi, so: soCt, cn: cuaHang, nguon: 'tay', tt: coGhiSo ? 'nhap' : 'ghi',
+        id: idMoi, so: soCt, cn: cuaHang, nguon: 'tay', tt: coGhiSo && cauHinhCtCua(s, khoaCtNay).chuaGhiSo ? 'nhap' : 'ghi',
         loai: loai?.k, tenLoai: loai?.ten, ...noiDung,
       }, s.ten)
       ghiNhatKy(man, idMoi, soCt, s.ten, traTu ? `Thêm mới chứng từ, trả lại hàng của ${traTu.so}` : 'Thêm mới chứng từ')

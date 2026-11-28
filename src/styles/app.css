@@ -50908,3 +50908,116 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
 
 /* ── Chứng từ bán hàng: ô Đơn giá bao gồm thuế trước Chiết khấu ── */
 .ct-ap-o:has(> .bat-tat) { cursor: pointer; }
+
+/* ── Quy định làm tròn số: mỗi trường một dòng, ô chọn nhỏ (PhuongXT) ── */
+.ch-lt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 32px; }
+.ch-lt-dong { display: flex; align-items: center; gap: 10px; }
+.ch-lt-dong > label { margin: 0; flex: 1; }
+.ch-lt-dong .ch-lt-so { width: 44px; flex: none; text-align: center; padding-left: 4px; padding-right: 4px; }
+@media (max-width: 720px) { .ch-lt { grid-template-columns: minmax(0, 1fr); } }
+.ch-lt + .note { margin-top: 12px; }
+
+/* ── Cấu hình kế toán: viền xám nhạt cho thẻ (PhuongXT) ── */
+.ch-kt .card { border-color: var(--line); }
+
+/* ── Hoá đơn điện tử: bảng ký hiệu theo cửa hàng, mẫu số chọn nhiều, mẫu chưa mở hiện mờ (PhuongXT) ── */
+.ch-hd-tbl { width: 100%; border-collapse: collapse; }
+.ch-hd-tbl th, .ch-hd-tbl td { padding: 8px 10px; border: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.ch-hd-tbl th { background: var(--bg); font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.ch-hd-tbl .inp { width: 100%; min-width: 0; }
+.pop-sel .mi.off { opacity: .4; cursor: not-allowed; pointer-events: none; }
+
+/* ── Cấu hình chứng từ ở Cấu hình kế toán: chọn loại, các tuỳ chọn xếp dọc (PhuongXT) ── */
+.ch-ct { display: flex; flex-direction: column; gap: 14px; }
+.ch-ct-chon { display: flex; flex-direction: column; gap: 6px; max-width: 360px; }
+.ch-ct-chon > label { font-size: 12.5px; color: var(--muted); }
+
+/* ── Cấu hình chứng từ: cột loại chứng từ bên trái, tuỳ chọn bên phải (PhuongXT) ── */
+.ch-ct-tt { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
+.ch-ct-rail { position: static; }
+.ch-ct-rail button { display: flex; align-items: center; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--body); font-size: 13px; text-align: left; cursor: pointer; }
+.ch-ct-rail button:hover { background: var(--soft); }
+.ch-ct-rail button.on { background: var(--tint); color: var(--blue); font-weight: 600; }
+@media (max-width: 720px) { .ch-ct-tt { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── Cấu hình chứng từ: ba cột, danh sách 1/4, tuỳ chọn 1/4, đánh số 2/4; đánh số chứng từ nhập từng phần (PhuongXT) ── */
+.ch-ct-tt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); }
+.ch-ds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.ch-ds .f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ch-ds .f label { font-size: 12.5px; color: var(--muted); }
+.ch-ds .inp { width: 100%; }
+.ch-ds-ch, .ch-ds-xem { grid-column: 1 / -1; }
+.ch-ds-xem { display: flex; align-items: baseline; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--bg); }
+.ch-ds-xem span { font-size: 12.5px; color: var(--muted); }
+.ch-ds-xem b { font-size: 15px; color: var(--ink); }
+.ch-ds-xem small { margin-left: auto; color: var(--muted); }
+@media (max-width: 1100px) { .ch-ct-tt { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } .ch-ct-tt > .card:last-child { grid-column: 1 / -1; } }
+@media (max-width: 720px) { .ch-ct-tt { grid-template-columns: minmax(0, 1fr); } .ch-ds { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── Cấu hình chứng từ ở Cấu hình kế toán: cột loại, tuỳ chọn, cách đánh số; chỉ bản web (PhuongXT) ── */
+.cct { display: flex; flex-direction: column; gap: 14px; }
+.cct-dang { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 12px; }
+.cct-dang b { font-size: 15px; }
+.cct-gian { flex: 1; }
+.cct-lbl { font-size: 12.5px; color: var(--muted); }
+.cct-luoi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); gap: 16px; align-items: stretch; }
+.cct-luoi > .card { margin: 0; }
+.cct-rail-khung { position: relative; min-height: 560px; background: #fff; border: 1px solid var(--line); border-radius: var(--r); }
+.cct-rail { position: absolute; inset: 0; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+.cct-rail h3 { display: flex; justify-content: space-between; margin: 10px 8px 4px; font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.cct-rail > div:first-child h3 { margin-top: 4px; }
+.cct-rail button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--body); font-size: 13px; text-align: left; cursor: pointer; }
+.cct-rail button:hover { background: var(--soft); }
+.cct-rail button.on { background: var(--tint); color: var(--blue); font-weight: 600; }
+.cct-ten { flex: 1; min-width: 0; }
+.cct-cham { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); opacity: 0; flex: none; }
+.cct-cham.co { opacity: 1; }
+.cct-opts { display: flex; flex-direction: column; gap: 14px; }
+.cct-bat { align-items: flex-start; }
+.cct-bat small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+.cct-bat input:disabled { opacity: .85; cursor: default; }
+.cct-chip { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 600; background: var(--soft); color: var(--muted); }
+.cct-chip.cct-tm { background: #e5f5ec; color: #1f8a4c; }
+.cct-chip.cct-nh { background: #efe8f9; color: #7a4fb5; }
+.cct-sec + .cct-sec { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.cct-sec > h4 { margin: 0 0 6px; font-size: 13px; }
+.cct-sec > p { margin: 0 0 10px; }
+.cct-tp { display: flex; flex-direction: column; gap: 8px; }
+.cct-tp-dong { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) 70px minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+.cct-tp-dau { font-size: 12px; color: var(--muted); }
+.cct-tp-ten { display: flex; align-items: center; gap: 8px; }
+.cct-tp-ten small { color: var(--muted); }
+.cct-tp-nd .inp { width: 100%; }
+.cct-ord { text-align: center; padding-left: 4px; padding-right: 4px; }
+.cct-hai { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.cct-hai .f { display: flex; flex-direction: column; gap: 5px; }
+.cct-hai .f label { font-size: 12.5px; color: var(--muted); }
+.cct-hai .inp { width: 100%; }
+.cct-ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cct-ol li { display: grid; grid-template-columns: 26px minmax(0, 1.2fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.cct-no { width: 22px; height: 22px; border-radius: 50%; background: var(--tint); color: var(--blue); font-weight: 700; font-size: 12px; display: grid; place-items: center; }
+.cct-sw { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; background: currentColor; }
+.cct-m-tt { color: #0b5fa5; } .cct-m-ch { color: #7a4fb5; } .cct-m-nam { color: #b8620a; } .cct-m-thang { color: #1f8a4c; }
+.cct-m-ngay { color: #b02a5b; } .cct-m-stt { color: var(--ink); } .cct-m-ht { color: var(--muted); } .cct-m-sep { color: #98a2b0; }
+.cct-vd { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 10px; background: var(--soft); margin-bottom: 12px; }
+.cct-big { font-size: 22px; font-weight: 600; letter-spacing: .02em; overflow-wrap: anywhere; }
+.cct-chuthich { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+.cct-chuthich .cct-sw { margin-right: 5px; }
+.cct-bang { width: 100%; }
+@media (max-width: 1100px) { .cct-luoi { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } .cct-luoi > .card:last-child { grid-column: 1 / -1; } }
+@media (max-width: 720px) { .cct-luoi { grid-template-columns: minmax(0, 1fr); } .cct-rail-khung { min-height: 0; height: 300px; } .cct-hai { grid-template-columns: minmax(0, 1fr); }
+  .cct-tp-dong { grid-template-columns: minmax(0, 1fr) 70px; } .cct-ol li { grid-template-columns: 26px minmax(0, 1fr); } }
+
+/* ── Các tab ở Hệ thống: lề hẹp, thẻ danh sách kéo dài hết chiều cao, phần thừa nền trắng (PhuongXT) ── */
+.page.ht-trang { padding: 8px 8px 8px; display: flex; flex-direction: column; min-height: calc(100vh - 88px); }
+.page.ht-trang > .nd-bang { flex: 1 1 auto; }
+
+/* ── Cấu hình chứng từ, màn xem: khối Số thứ tự (độ dài, khi nào về 1) ── */
+.cct-sub-h { margin: 16px 0 8px; font-size: 13px; }
+.cct-hai-xem .f b { font-size: 14px; }
+.cct-hai-xem { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+
+/* ── Cấu hình kế toán: thanh tab con nền trắng, cỡ chữ như tab Kiểm kê, Xuất điều chuyển (PhuongXT) ── */
+.ch-kt > .tabs { background: #fff; padding: 0 16px; align-items: center; }
+.ch-kt > .tabs > button[role="tab"] { font-size: 14px; padding: 12px 14px 11px; align-self: stretch; }
+.ch-kt > .tabs > .btn { margin: 4px 0; }

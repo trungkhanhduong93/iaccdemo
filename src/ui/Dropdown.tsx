@@ -146,10 +146,10 @@ export const MenuSep = () => <div className="ms" />
  *  Danh sách dài thì truyền `ds` (mảng dữ liệu) thay cho <option> để khỏi dựng JSX mỗi lần vẽ; trên 8 lựa chọn có ô tìm (T81) */
 export function Select({ value, defaultValue, onChange, children, ds, className = '', style, disabled, tim: epTim, popClass = '', 'aria-label': ariaLabel }: {
   value?: string; defaultValue?: string; onChange?: (e: { target: { value: string } }) => void
-  children?: ReactNode; ds?: { v: string; t: string }[]; className?: string; style?: CSSProperties; disabled?: boolean; 'aria-label'?: string
+  children?: ReactNode; ds?: { v: string; t: string; off?: boolean }[]; className?: string; style?: CSSProperties; disabled?: boolean; 'aria-label'?: string
   tim?: boolean; popClass?: string   // tim: ép hiện ô tìm (mặc định khi trên 8 lựa chọn); popClass: lớp thêm cho khung thả (T955)
 }) {
-  const opts = ds ?? docOption(children)
+  const opts: { v: string; t: string; off?: boolean }[] = ds ?? docOption(children)
   const [trong, setTrong] = useState(defaultValue ?? opts[0]?.v ?? '')
   const v = value ?? trong
   const cur = opts.find(o => o.v === v) ?? opts[0]
@@ -185,7 +185,7 @@ export function Select({ value, defaultValue, onChange, children, ds, className 
         )}
         {coTim && hien.length === 0 && <div className="pop-sel-trong">Không có lựa chọn khớp</div>}
         {hien.map(o => (
-          <button key={o.v} data-mi type="button" role="option" aria-selected={o.v === v} className={`mi${o.v === v ? ' on' : ''}`} onClick={() => chon(o.v)}>
+          <button key={o.v} data-mi type="button" role="option" aria-selected={o.v === v} aria-disabled={o.off || undefined} disabled={o.off} className={`mi${o.v === v ? ' on' : ''}${o.off ? ' off' : ''}`} onClick={() => chon(o.v)}>
             <span className="mi-t"><b>{o.t}</b></span>{o.v === v && <Icon n="check" className="ic sm mi-ok" />}
           </button>
         ))}
