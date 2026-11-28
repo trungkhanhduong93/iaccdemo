@@ -21,6 +21,7 @@ import { thTT58, moTaBoSoTT58 } from '../bao-cao/tt58'
 import { CatalogPanel } from '../../ui/generic/CatalogScreen'
 import type { CauHinhDM } from '../danh-muc/truong-dm'
 import type { KieuSo } from '../../ui/format'
+import { LAM_TRON_MAC_DINH, O_LAM_TRON, type LamTronSo } from '../../app/lam-tron-so'
 import { TheCauHinhHddt, cauHinhHddt, loiHddt, type CauHinhHddt } from '../ban-hang/hddt'
 import { CACH_NVL, DS_CACH_NVL, cachNvlHienTai, datCachNvl, type CachNvl } from '../home/chi-phi-nvl'
 import { NGHI_QUYET_GIAM_VAT, cauHinhGiamVat, coCauHinhGiamVat, coGiamThue, type CauHinhGiamVat, type DongGiamVat } from '../ban-hang/giam-thue'
@@ -717,11 +718,13 @@ export function CauHinh({ sc }: ScreenProps) {
   // Tự động phân bổ chi phí trả trước (T969): gói Plus, Pro; chưa đặt là tắt
   const coTuDongPb = coHddt
   const [tuDongPb, setTuDongPb] = useState(Boolean(s.tuDongPhanBo?.[s.donVi]))
+  // Quy định làm tròn số: số thập phân từng loại số, dùng khi tính, làm tròn (bóc tách thuế khi đơn giá gồm thuế) và hiện số tiền VND
+  const [lt, setLt] = useState<LamTronSo>({ ...LAM_TRON_MAC_DINH, ...s.lamTronSo?.[s.donVi] })
   const luu = () => {
     const loi = loiGv() ?? (coHddt ? loiHddt(hd) : null)
     if (loi) { toast(loi, { loai: 'loi' }); return }
     const gvLuu = { ...gv, ds: [dongGv] }
-    set({ kieuSo: { ...s.kieuSo, [s.donVi]: kieu }, ...(suaGiamVat ? { giamVat: { ...s.giamVat, [s.donVi]: gvLuu } } : {}),
+    set({ kieuSo: { ...s.kieuSo, [s.donVi]: kieu }, lamTronSo: { ...s.lamTronSo, [s.donVi]: lt }, ...(suaGiamVat ? { giamVat: { ...s.giamVat, [s.donVi]: gvLuu } } : {}),
       ...(coHddt ? { hddt: { ...s.hddt, [s.donVi]: hd } } : {}),
       ...(coTkNhom ? { tkTheoNhom: { ...s.tkTheoNhom, [s.donVi]: tkNhom } } : {}),
       ...(coTuDongPb ? { tuDongPhanBo: { ...s.tuDongPhanBo, [s.donVi]: tuDongPb } } : {}) }); toast('Đã lưu cấu hình')
@@ -760,6 +763,16 @@ export function CauHinh({ sc }: ScreenProps) {
             <div className="f c2"><label>Ví dụ số lượng, đơn giá</label><input className="inp num" readOnly value={ks.le} /></div>
           </div>
           <Note kind="gray">Áp dụng cho số hiện trên chứng từ, danh sách, báo cáo và cách gõ số ở mọi ô nhập của đơn vị này.</Note>
+        </Card>
+        <Card title="Quy định làm tròn số">
+          <div className="form-grid ch-so" data-hd="lamTronSo">
+            {O_LAM_TRON.map(([k, nhan]) => (
+              <div className="f" key={k}><label>{nhan}</label>
+                <Select className="inp" value={String(lt[k])} aria-label={nhan} onChange={e => setLt(x => ({ ...x, [k]: Number(e.target.value) }))}
+                  ds={(k === 'vnd' ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5, 6]).map(v => ({ v: String(v), t: String(v) }))} /></div>
+            ))}
+          </div>
+          <Note kind="gray">Số thập phân VND dùng để làm tròn khi tính thuế, hạch toán, ví dụ tách tiền thuế khi chứng từ bán hàng tích Đơn giá bao gồm thuế.</Note>
         </Card>
         {phai && theDuoi}
         </div>

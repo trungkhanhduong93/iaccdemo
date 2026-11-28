@@ -3,6 +3,7 @@ import { CONG_VIEC, CUA_HANG, HANG, KHACH, NVL, KHOAN_MUC, LY_DO, NCC, NHAN_VIEN
 import { DS_DOI_TUONG } from './BangSua'
 import { heThongTk, locTkChiTiet } from '../../modules/danh-muc/he-thong-tk'
 import { QUY_TIEN } from './gen'
+import { getAllCatalogRows } from './danhMucStore'
 import { LY_CHI, LY_THU, LY_XUAT } from './nhom'
 
 /** Chế độ kế toán, gói của đơn vị: danh sách tài khoản đổi theo hai giá trị này */
@@ -29,6 +30,7 @@ const tkMua = (): TruongMacDinh[] => [
 ]
 const dsMaHang = (): [string, string][] => NVL.map(h => [h.ma, `${h.ma} - ${h.ten}`])
 const dsHangBan = (): [string, string][] => HANG.map(h => [h.ma, `${h.ma} - ${h.ten}`])
+const dsThanhPham = (): [string, string][] => getAllCatalogRows('1.2').filter(r => r.ma && r.loai === 'Thành phẩm').map(r => [String(r.ma), `${r.ma} - ${r.ten}`])
 const dsCv = (): [string, string][] => CONG_VIEC.map(c => [c.ma, `${c.ma} - ${c.ten}`])
 const luoiTk = (): TruongMacDinh => ({ nhom: 'luoi', k: 'tkCp', ten: 'Tk kho/Chi phí', ds: dsTk })
 const dsTs = (): [string, string][] => [['0', '0%'], ['5', '5%'], ['8', '8%'], ['10', '10%']]
@@ -77,6 +79,7 @@ const banHang = (khoTen = 'Kho xuất', traLai = false, dau: TruongMacDinh = { n
   { nhom: 'luoi', k: 'kho', ten: khoTen, ds: khoCn, theoCn: true },
   { nhom: 'luoi', k: 'ma', ten: 'Mã hàng hoá', ds: dsHangBan },
   { nhom: 'luoi', k: 'cv', ten: 'Công việc', ds: dsCv },
+  { nhom: 'luoi', k: 'tp', ten: 'Thành phẩm', ds: dsThanhPham },
   ...(traLai ? [] : [{ nhom: 'luoi', k: 'tkDt', ten: 'Tk doanh thu', ds: dsTk } as TruongMacDinh]),
   { nhom: 'luoi', k: 'tkGv', ten: 'Tk giá vốn hàng bán', ds: dsTk },
   { nhom: 'luoi', k: 'tkGg', ten: 'Tk giảm giá', ds: dsTk },
@@ -233,8 +236,8 @@ export function luuMacDinh(donVi: string, ma: string, gt: GiaTriMacDinh) {
   try { localStorage.setItem(khoa(donVi, ma), JSON.stringify(gt)) } catch { /* trình duyệt chặn lưu thì chỉ giữ trong phiên */ }
 }
 
-const O_BAN = ['dau:kho', 'dau:tkCn', 'dau:tkThue', 'luoi:tkDt', 'luoi:tkGv', 'luoi:tkGg', 'luoi:tkCk']
-const O_BAN_TRA_LAI = ['dau:kho', 'dau:tkCn', 'dau:tkThue', 'luoi:tkGv', 'luoi:tkGg', 'luoi:tkCk', 'luoi:tkHbtl']
+const O_BAN = ['dau:kho', 'dau:tkCn', 'dau:tkThue', 'luoi:cv', 'luoi:tp', 'luoi:tkDt', 'luoi:tkGv', 'luoi:tkGg', 'luoi:tkCk']
+const O_BAN_TRA_LAI = ['dau:kho', 'dau:tkCn', 'dau:tkThue', 'luoi:cv', 'luoi:tp', 'luoi:tkGv', 'luoi:tkGg', 'luoi:tkCk', 'luoi:tkHbtl']
 /** Ô có sẵn trong hộp lúc admin chưa chọn lần nào */
 const O_BAN_DAU: Record<string, string[]> = {
   '2.1.1:thu': ['dau:dt', 'dau:ly'],

@@ -4,6 +4,7 @@ import type { Goi } from './plan'
 import { CHE_DO, CHE_DO_DN_STANDARD, CHE_DO_HOP_LE, CHE_DO_MAC_DINH, chuanHoaCheDo, type CheDo } from './che-do'
 import { CUA_HANG, DON_VI, HOM_NAY, type DonVi, type Role } from '../data/mock'
 import { datKieuSo, dmy, type KieuSo } from '../ui/format'
+import { datLamTron, type LamTronSo } from './lam-tron-so'
 import { datGiamVat, type CauHinhGiamVat } from '../modules/ban-hang/giam-thue'
 import type { CauHinhHddt } from '../modules/ban-hang/hddt'
 import type { LichCachNvl } from '../modules/home/chi-phi-nvl'
@@ -52,6 +53,7 @@ export interface Session {
   dongBoThuChi?: Record<string, Record<string, boolean>>   // tự động đồng bộ phiếu thu, chi lập trên FABi theo đơn vị, từng cửa hàng (mã cửa hàng); chưa đặt là bật (T264)
   dinhMucCh?: Record<string, Record<string, { nvl?: number; haoHut?: number }>>   // định mức chi phí NVL (% doanh thu), định mức hao hụt (%) theo đơn vị, từng cửa hàng; chưa đặt là chưa có định mức (T938)
   mapPttt?: Record<string, Record<string, string>>   // map PTTT FABi về quỹ theo đơn vị; khoá 'mã cửa hàng|mã PTTT', giá trị mã quỹ (T264)
+  lamTronSo?: Record<string, LamTronSo>   // quy định làm tròn số theo đơn vị, chọn ở Cấu hình kế toán; chưa đặt là đơn giá 2, tiền ngoại tệ 2, tiền VND 0, số lượng 2, định lượng 2, tỷ lệ 2
   kieuSo?: Record<string, KieuSo>   // quy định chữ số và dấu phân cách theo đơn vị, chọn ở Cấu hình kế toán: 'vn' 1.234.567,89 (mặc định), 'qt' 1,234,567.89 (T710)
   lyDoGhiDe?: Record<string, Record<string, { chiPhi: number; phanBo: number; nhomCp: string; tk?: string; tkTraTruoc?: string }>>   // lý do nghiệp vụ có sẵn sửa tích Là chi phí, Chi phí phân bổ nhiều kỳ, nhóm lý do theo đơn vị; khoá mã lý do (T700)
   giamVat?: Record<string, CauHinhGiamVat>   // giảm thuế GTGT theo nghị quyết theo đơn vị, chọn ở Cấu hình kế toán; chưa đặt là giảm 20% theo nghị quyết mới nhất (T754)
@@ -162,6 +164,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   // Kiểu chữ số của đơn vị đặt trước khi vẽ; đổi kiểu thì vẽ lại toàn bộ để mọi số hiện theo kiểu mới (T710)
   const kieu = s.kieuSo?.[s.donVi] ?? 'vn'
   datKieuSo(kieu)
+  datLamTron(s.lamTronSo?.[s.donVi])
   datGiamVat(s, loaiHinhDv(s, donViHienTai(s)) !== 'hkd')   // T754
   ngayLamViecHt = ngayLamViec(s)   // T782
   goiHt = s.goi

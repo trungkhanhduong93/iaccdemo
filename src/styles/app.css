@@ -50905,3 +50905,6 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
 
 /* ── Danh sách thẻ có tab Tổng hợp, Chi tiết: ô tích cách tab một đoạn (T969) ── */
 .ds-tich-giua { margin-left: 48px; }   /* cách tab một đoạn cho đỡ rối mắt */
+
+/* ── Chứng từ bán hàng: ô Đơn giá bao gồm thuế trước Chiết khấu ── */
+.ct-ap-o:has(> .bat-tat) { cursor: pointer; }

@@ -238,8 +238,9 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
           { k: 'tkKho', nhan: 'TK kho', kieu: 'chon', cot: 'ACCOUNT_ID_COST', cheDo: ['TT133', 'TT99'], chiDoc: chiDocTk },
           { k: 'tkDt', nhan: 'TK doanh thu', kieu: 'chon', cot: 'ACCOUNT_ID_INCOME', cheDo: ['TT133', 'TT99'], chiDoc: chiDocTk },
           { k: 'tkGv', nhan: 'TK giá vốn', kieu: 'chon', cot: 'ACCOUNT_ID_SALE_COST', cheDo: ['TT133', 'TT99'], chiDoc: chiDocTk },
-          { k: 'tkCp', nhan: 'TK chi phí', kieu: 'chon', cot: 'DEFAULT_ACCOUNT_ID_EXPENSE', cheDo: ['TT133', 'TT99'], chiDoc: chiDocTk },
           { k: 'tkTraLai', nhan: 'TK hàng bán trả lại', kieu: 'chon', cot: 'ACCOUNT_ID_RETURN', cheDo: ['TT133', 'TT99'], chiDoc: chiDocTk },
+          { k: 'tkGiamGia', nhan: 'TK giảm giá', kieu: 'chon', cheDo: ['TT133', 'TT99'], chiDoc: chiDocTk },
+          { k: 'tkChietKhau', nhan: 'TK chiết khấu', kieu: 'chon', cheDo: ['TT133', 'TT99'], chiDoc: chiDocTk },
         ],
       },
       {

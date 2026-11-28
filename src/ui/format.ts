@@ -1,3 +1,4 @@
+import { layLamTron } from '../app/lam-tron-so'
 // Định dạng số tiền, ngày và bộ sinh số giả có hạt giống (chạy lại ra đúng số cũ)
 
 // ── Kiểu chữ số theo Cấu hình kế toán của đơn vị (T710): Việt Nam 1.234.567,89 hoặc Quốc tế 1,234,567.89.
@@ -15,6 +16,11 @@ export const dauThap = () => (kieuSo === 'qt' ? '.' : ',')
 
 export const money = (n: number) => {
   if (isNaN(n) || !isFinite(n)) return ''
+  const thap = layLamTron().vnd   // số thập phân số tiền VND ở Cấu hình kế toán, mặc định 0
+  if (thap > 0) {
+    const [ng, le = ''] = Math.abs(n).toFixed(thap).split('.')
+    return (n < 0 && Number(Math.abs(n).toFixed(thap)) !== 0 ? '-' : '') + ng.replace(/\B(?=(\d{3})+(?!\d))/g, dauNgan()) + dauThap() + le
+  }
   return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, dauNgan())
 }
 export const moneyD = (n: number) => money(n) + ' đ'

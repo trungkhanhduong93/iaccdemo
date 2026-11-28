@@ -32,6 +32,7 @@ import { giaVonBq, tienVon, useGiaVonBq } from '../kho/tinh-gia-von/giaVonBq'
 import { NGUON, TT_CT, tomTatTenHang, type Dong } from '../../ui/generic/gen'
 import { ChungTuForm } from '../../ui/generic/ChungTuForm'
 import { dongTuHang, dtDong, tinhDong } from './BangHangBan'
+import { tkHangBan } from './tk-hang-ban'
 import { HopCotPhieu } from '../../ui/generic/BangSua'
 import { DS_PTTT } from '../danh-muc/data'
 import { cauHinhGiamVat, coGiamThue, giamThueHang, giamThueHkd, hangDuocGiam } from './giam-thue'
@@ -935,6 +936,12 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
             }] : []),
             { k: 'giaVon', t: 'Giá vốn', num: true, w: 110, r: r => r.giaVon === undefined ? '' : money(r.giaVon) },
             { k: 'tienVon', t: 'Tiền vốn', num: true, w: 120, r: r => r.tienVon === undefined ? '' : money(r.tienVon) },
+            // Tài khoản theo danh mục hàng hoá, chỉ xem, chỉ gói ghi sổ Nợ/Có
+            ...(kieu === 'noco' ? [
+              { k: 'tkDt', t: 'Tk dthu', cls: 'code', w: 85, r: (r: (typeof dong)[number]) => tkHangBan(r.ma).dt },
+              { k: 'tkGg', t: 'Tk g.giá', cls: 'code', w: 85, r: (r: (typeof dong)[number]) => tkHangBan(r.ma).giam },
+              { k: 'tkCk', t: 'Tk c.khấu', cls: 'code', w: 90, r: (r: (typeof dong)[number]) => tkHangBan(r.ma).ck },
+            ] : []),
             // Theo danh mục hàng hoá: tích là mặt hàng theo dõi tồn kho, chỉ xem; cột cuối, cố định phải (T114)
             { k: 'tonKho', t: 'Theo dõi tồn kho', c: true, w: 120, dinh: 'phai', r: r => <input type="checkbox" className="o-tich-xem" checked={Boolean(r.tonKho)} readOnly tabIndex={-1} aria-label="Theo dõi tồn kho" /> },
           ] as Col[]).filter(c => !an.includes(c.k))

@@ -9,13 +9,19 @@ import { OSoGo } from '../../ui/OSoGo'
 import { Icon } from '../../ui/Icon'
 import { dauThap, money } from '../../ui/format'
 import { ThemHangLoat } from '../../ui/generic/ThemHangLoat'
+import { ThKeo, type DoRong } from '../../ui/Table'
 import { giaVonBq, tienVon, useGiaVonBq } from '../kho/tinh-gia-von/giaVonBq'
+import { tkHangBan } from './tk-hang-ban'
+import { dsChiTiet } from '../tien/dinh-khoan-pro'
+import { thueTachRa, tronVnd } from '../../app/lam-tron-so'
 
-const tron = (v: number) => Math.round(v)
+const tron = (v: number) => tronVnd(v)
 const phanTram = (v: number) => (v ? `${v}%` : '0%')
 
 /** Doanh thu tính thuế của dòng = thành tiền − giảm giá − chiết khấu + phí dịch vụ, như Xuất bán POS */
-export const dtDong = (d: Dong) => (d.tien || 0) - (d.giam || 0) - (d.ck || 0) + (d.phiDv || 0)
+const tienSauKhoan = (d: Dong) => (d.tien || 0) - (d.giam || 0) - (d.ck || 0) + (d.phiDv || 0)
+/** Đơn giá gồm thuế: thành tiền, giảm giá, chiết khấu, phí dịch vụ đã gồm thuế; doanh thu tính thuế = số đó trừ tiền thuế tách ra */
+export const dtDong = (d: Dong) => (d.giaGomThue && d.ts ? tienSauKhoan(d) - thueTachRa(tienSauKhoan(d), d.ts) : tienSauKhoan(d))
 
 /** Tính lại một dòng: giảm giá tính trên thành tiền, chiết khấu trên tiền sau giảm giá, phí dịch vụ trên tiền sau chiết khấu */
 export function tinhDong(d: Dong, sua: Partial<Dong> = {}): Dong {
@@ -35,7 +41,7 @@ export function tinhDong(d: Dong, sua: Partial<Dong> = {}): Dong {
   const ptCk = sua.ck !== undefined ? (sauGiam ? +(ck * 100 / sauGiam).toFixed(2) : 0) : x.ptCk || 0
   const ptPhiDv = sua.phiDv !== undefined ? (sauCk ? +(phiDv * 100 / sauCk).toFixed(2) : 0) : x.ptPhiDv || 0
   const kq = { ...x, tien, giam, ck, phiDv, pt, ptCk, ptPhiDv }
-  return { ...kq, thue: tron(dtDong(kq) * (x.ts || 0) / 100) }
+  return { ...kq, thue: kq.giaGomThue ? thueTachRa(tienSauKhoan(kq), x.ts || 0) : tron(dtDong(kq) * (x.ts || 0) / 100) }
 }
 
 /** Hoá đơn điều chỉnh (T787): mỗi dòng theo đúng chiều tăng (dau 1) hoặc giảm (dau -1). Người dùng gõ số dương hoặc âm ở
@@ -53,8 +59,8 @@ export function theoChieu(ds: Dong[], dau: 1 | -1, cu: Dong[] = []): Dong[] {
 }
 
 /** Dòng mới từ một mặt hàng trong danh mục */
-export function dongTuHang(h: (typeof HANG)[number], sl = 1, tsMacDinh?: number): Dong {
-  return tinhDong({ ma: h.ma, ten: h.ten, dvt: h.dvt, sl, gia: h.gia, tien: 0, ts: h.ts ?? tsMacDinh, thue: 0, pt: 0, giam: 0, ptCk: 0, ck: 0, ptPhiDv: 0, phiDv: 0 })
+export function dongTuHang(h: (typeof HANG)[number], sl = 1, tsMacDinh?: number, md?: Partial<Dong>): Dong {
+  return tinhDong({ ma: h.ma, ten: h.ten, dvt: h.dvt, sl, gia: h.gia, tien: 0, ts: h.ts ?? tsMacDinh, thue: 0, pt: 0, giam: 0, ptCk: 0, ck: 0, ptPhiDv: 0, phiDv: 0, ...md })
 }
 
 type KieuAp = 'pt' | 'tien'
@@ -92,7 +98,7 @@ function OApKhoan({ ten, kieu, gt, onDoi }: { ten: string; kieu: KieuAp; gt: num
 }
 
 /** Ô Chiết khấu, Phí dịch vụ, Thuế GTGT cho cả bill trên thanh tab, áp xuống mọi dòng; như phiếu mua hàng (T492), thêm Phí dịch vụ (T753) */
-export function ApDauBangBan({ dong, onChange, an, coThue }: { dong: Dong[]; onChange: (d: Dong[]) => void; an?: boolean; coThue: boolean }) {
+export function ApDauBangBan({ dong, onChange, an, coThue, gomThue, onGomThue }: { dong: Dong[]; onChange: (d: Dong[]) => void; an?: boolean; coThue: boolean; gomThue?: boolean; onGomThue?: (v: boolean) => void }) {
   const [ck, setCk] = useState<{ kieu: KieuAp; gt: number }>({ kieu: 'pt', gt: 0 })
   const [phi, setPhi] = useState<{ kieu: KieuAp; gt: number }>({ kieu: 'pt', gt: 0 })
   const [tsDau, setTsDau] = useState<string | null>(null)
@@ -130,6 +136,7 @@ export function ApDauBangBan({ dong, onChange, an, coThue }: { dong: Dong[]; onC
 
   return (
     <div className="ct-ap-dau" hidden={an}>
+      {onGomThue && <label className="ct-ap-o"><input type="checkbox" className="bat-tat" checked={Boolean(gomThue)} onChange={e => onGomThue(e.target.checked)} /><span>Đơn giá bao gồm thuế</span></label>}
       <OApKhoan ten="Chiết khấu" kieu={ck.kieu} gt={ck.gt} onDoi={doiCk} />
       <OApKhoan ten="Phí dịch vụ" kieu={phi.kieu} gt={phi.gt} onDoi={doiPhi} />
       {coThue && (
@@ -150,8 +157,16 @@ export const COT_BHB: [string, string][] = [
   ['dtTruocThue', 'Doanh thu tính thuế'], ['ts', 'Thuế suất'], ['thue', 'Tiền thuế'], ['giaVon', 'Giá vốn'], ['tienVon', 'Tiền vốn'], ['tonKho', 'Theo dõi tồn kho'],
 ]
 
-export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], choAm, ngay, chiDongCo, tsMacDinh }: {
+export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], choAm, ngay, chiDongCo, tsMacDinh, coTk, traLai, doRong, macDinh, coKho, dsKho = [], khoMacDinh, gomThue }: {
   dong: Dong[]
+  gomThue?: boolean                      // đơn giá bao gồm thuế: dòng thêm mới theo cờ này
+  coKho?: boolean                        // Kho xuất hiển thị ở đầu phiếu đang tắt: mỗi dòng chọn kho riêng, cột Kho đứng trước Hàng hoá
+  dsKho?: string[]
+  khoMacDinh?: string
+  macDinh?: { ma?: string; dong: Partial<Dong> }   // giá trị mặc định dòng mới theo cửa hàng (gói Pro)
+  doRong?: DoRong                        // kéo mép phải tiêu đề để giãn cột, nhớ trên máy (T618)
+  coTk?: boolean                         // hiện cột tài khoản theo danh mục hàng hoá (gói ghi sổ Nợ/Có, công tắc Hiện cột tài khoản đang bật)
+  traLai?: boolean                       // hàng bán trả lại: cột Tk Hbtl, Tk Gvhb, Tk g.giá, Tk c.khấu thay cho Tk dthu
   chiDongCo?: boolean                    // hàng bán trả lại lập từ chứng từ bán (T815): không thêm hàng, chỉ sửa số lượng (tối đa slMax của dòng), xoá dòng
   ngay?: string                          // ngày chứng từ: lấy đơn giá vốn bình quân của tháng đó; tháng chưa tính giá vốn thì cột trống
   choAm?: boolean                        // hoá đơn điều chỉnh (T787): gõ được số âm ở số lượng, đơn giá, các ô tiền
@@ -169,10 +184,10 @@ export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], ch
     if (!h) { dat(i, { ma }); return }
     dat(i, { ma: h.ma, ten: h.ten, dvt: h.dvt, gia: h.gia, ts: h.ts ?? tsMacDinh })
   }
-  const them = () => onChange?.([...dong, dongTuHang(HANG[0], 1, tsMacDinh)])
+  const them = () => onChange?.([...dong, dongTuHang(HANG.find(h => h.ma === macDinh?.ma) ?? HANG[0], 1, tsMacDinh, { kho: khoMacDinh, giaGomThue: gomThue, ...macDinh?.dong })])
   // Thêm hàng loạt như phiếu mua hàng (T790): tích nhiều hàng, mỗi hàng một dòng số lượng 1, giá bán theo danh mục
   const [moHangLoat, setMoHangLoat] = useState(false)
-  const themHangLoat = (ma: string[]) => onChange?.([...dong, ...ma.flatMap(m => { const h = HANG.find(x => x.ma === m); return h ? [dongTuHang(h, 1, tsMacDinh)] : [] })])
+  const themHangLoat = (ma: string[]) => onChange?.([...dong, ...ma.flatMap(m => { const h = HANG.find(x => x.ma === m); return h ? [dongTuHang(h, 1, tsMacDinh, { kho: khoMacDinh, giaGomThue: gomThue, ...macDinh?.dong })] : [] })])
   const xoa = (i: number) => onChange?.(dong.filter((_, j) => j !== i))
   const tonKho = (ma: string) => Boolean(HANG.find(h => h.ma === ma)?.tonKho)
   const gt = (d: Dong) => (tyLe && giamThue ? giamThue(dtDong(d), d.ma) : 0)
@@ -187,6 +202,9 @@ export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], ch
   const tong = (f: (d: Dong) => number) => dong.reduce((a, d) => a + f(d), 0)
   const hien = (k: string) => !an.includes(k)
   const cot: { k: string; t: string; w: number; o: (d: Dong, i: number) => ReactNode; tong?: (d: Dong) => number }[] = ([
+    ...(coKho ? [{ k: 'kho', t: traLai ? 'Kho nhập' : 'Kho xuất', w: 140, o: (d: Dong, i: number) => sua
+      ? <ChonDanhMuc dm="kho" nhan="kho" chiMa className="inp sm" trong="Chọn kho" value={d.kho ?? ''} onChange={v => onChange?.(dong.map((x, j) => (j === i ? { ...x, kho: v } : x)))} ds={dsKho.map(k => ({ v: k, t: k }))} />
+      : d.kho ?? '' }] : []),
     { k: 'ma', t: 'Mã hàng', w: 110, o: (d: Dong, i: number) => sua && !chiDongCo ? (
       <ChonDanhMuc dm="hang" nhan="hàng hoá" coMa chiMa className="inp sm" trong="Chọn" value={d.ma}
         onChange={v => chonHang(i, v)} ds={HANG.map(h => ({ v: h.ma, t: `${h.ma} - ${h.ten}` }))} />
@@ -212,6 +230,28 @@ export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], ch
     { k: 'giaVon', t: 'Giá vốn', w: 105, o: (d: Dong) => soTrong(gv(d)) },
     { k: 'tienVon', t: 'Tiền vốn', w: 115, o: (d: Dong) => soTrong(tv(d)), tong: (d: Dong) => tv(d) ?? 0 },
     { k: 'tonKho', t: 'Theo dõi tồn kho', w: 110, o: (d: Dong) => <input type="checkbox" className="o-tich-xem" checked={tonKho(d.ma)} readOnly tabIndex={-1} aria-label="Theo dõi tồn kho" /> },
+    // Gói Pro: Công việc, Thành phẩm của dòng, mặc định theo Giá trị mặc định của cửa hàng
+    ...(coTk ? [
+      { k: 'cv', t: 'Công việc', w: 150, o: (d: Dong, i: number) => (sua
+        ? <ChonDanhMuc dm="congviec" nhan="công việc" coMa chiMa className="inp sm" trong="—" khongThem value={d.cv ?? ''} onChange={v => onChange?.(dong.map((x, j) => (j === i ? { ...x, cv: v } : x)))} ds={dsChiTiet('cv')} />
+        : d.cv || '—') },
+      { k: 'tp', t: 'Thành phẩm', w: 150, o: (d: Dong, i: number) => (sua
+        ? <ChonDanhMuc dm="hang" nhan="thành phẩm" coMa chiMa className="inp sm" trong="—" khongThem value={d.tp ?? ''} onChange={v => onChange?.(dong.map((x, j) => (j === i ? { ...x, tp: v } : x)))} ds={dsChiTiet('tp')} />
+        : d.tp || '—') },
+    ] : []),
+    // Tài khoản theo danh mục hàng hoá, chỉ xem. Chứng từ bán: Tk dthu; hàng bán trả lại: Tk Hbtl, Tk Gvhb, Tk g.giá, Tk c.khấu
+    ...(coTk ? (traLai
+      ? [
+        { k: 'tkHbtl', t: 'Tk Hbtl', w: 85, o: (d: Dong) => tkHangBan(d.ma, d).hbtl },
+        { k: 'tkGvhb', t: 'Tk Gvhb', w: 85, o: (d: Dong) => tkHangBan(d.ma, d).gv },
+        { k: 'tkGg', t: 'Tk g.giá', w: 85, o: (d: Dong) => tkHangBan(d.ma, d).giam },
+        { k: 'tkCk', t: 'Tk c.khấu', w: 85, o: (d: Dong) => tkHangBan(d.ma, d).ck },
+      ]
+      : [
+        { k: 'tkDt', t: 'Tk dthu', w: 85, o: (d: Dong) => tkHangBan(d.ma, d).dt },
+        { k: 'tkGg', t: 'Tk g.giá', w: 85, o: (d: Dong) => tkHangBan(d.ma, d).giam },
+        { k: 'tkCk', t: 'Tk c.khấu', w: 90, o: (d: Dong) => tkHangBan(d.ma, d).ck },
+      ]) : []),
   ]).filter(c => hien(c.k))
 
   return (
@@ -221,9 +261,9 @@ export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], ch
           <thead>
             <tr>
               <th className="dim" style={{ width: 36 }}>#</th>
-              {cot.filter(c => c.k === 'ma').map(c => <th key={c.k} style={{ width: c.w }}>{c.t}</th>)}
-              <th style={{ minWidth: 180 }}>Hàng hoá</th>
-              {cot.filter(c => c.k !== 'ma').map(c => <th key={c.k} className={c.k === 'tonKho' ? 'c' : c.k === 'dvt' ? undefined : 'num'} style={{ width: c.w }}>{c.t}</th>)}
+              {cot.filter(c => c.k === 'ma').map(c => <ThKeo key={c.k} k={c.k} w={c.w} doRong={doRong}>{c.t}</ThKeo>)}
+              <ThKeo k="ten" minW={180} doRong={doRong}>Hàng hoá</ThKeo>
+              {cot.filter(c => c.k !== 'ma').map(c => <ThKeo key={c.k} k={c.k} w={c.w} className={c.k === 'tonKho' ? 'c' : c.k === 'dvt' ? undefined : 'num'} doRong={doRong}>{c.t}</ThKeo>)}
               {sua && <th style={{ width: 44 }} />}
             </tr>
           </thead>

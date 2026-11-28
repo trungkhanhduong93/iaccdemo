@@ -5,7 +5,8 @@ import type { Row, ScreenProps, VoucherCfg } from '../../modules/types'
 import { duongDan, moDuoc, tenMan, timMan } from '../../app/registry'
 import { cuaHangHienTai, useSession, cheDoHienTai, ngayDauNam, truocDauNam, donViHienTai, loaiHinhDv, gtgtTyLe } from '../../app/session'
 import { coGiamThue, giamThueHang } from '../../modules/ban-hang/giam-thue'
-import { ApDauBangBan, BangHangBan, COT_BHB, dongTuHang, dtDong, theoChieu } from '../../modules/ban-hang/BangHangBan'
+import { ApDauBangBan, BangHangBan, COT_BHB, dongTuHang, dtDong, theoChieu, tinhDong } from '../../modules/ban-hang/BangHangBan'
+import { butToanBan, dongMacDinhBan } from '../../modules/ban-hang/tk-hang-ban'
 import { kieuGhiSo, type Goi, kieuGhiSoDv, tcNhuStandard } from '../../app/plan'
 import { bosungDinhKhoan, dongTheTuGoc, tkChiPhiCuaLy, chuanChiTiet, dinhKhoanThuChi, loiDinhKhoan, tkQuyCua } from '../../modules/tien/dinh-khoan-pro'
 import { heThongTk, locTkChiTiet } from '../../modules/danh-muc/he-thong-tk'
@@ -222,7 +223,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const boSungPro = (ds: Dong[]) => mod.key === 'tien' && kieuGhiSoDv(s, mod.key) === 'noco' ? bosungDinhKhoan(ds, row, s) : ds
   const dongGoc = useMemo(() => (
     lapHd ? dauDong((lapHd._dong as Dong[] | undefined) ?? [], loaiCt === 'HDDIEUCHINH' ? -1 : 1)   // điều chỉnh mặc định giảm, ghi âm (T787)
-    : moi ? traTu ? traTu.dong : (laSx || laDcn ? [] : cfg.khongKho ? [{ ma: '', ten: '', dvt: '', sl: 1, gia: 0, tien: 0, ts: 8, thue: 0, ptCk: 0, ck: 0 }] : cfg.dongPos ? [dongTuHang(HANG[0])] : dongCua(cfg, `mau-${loai?.k ?? ''}`).slice(0, 1)) : boSungPro((row?._dong as Dong[] | undefined) ?? dongCua(cfg, idSeed))   // phiếu sản xuất mới chưa có dòng tới khi chọn kho, tham chiếu (T152)
+    : moi ? traTu ? traTu.dong : (laSx || laDcn ? [] : cfg.khongKho ? [{ ma: '', ten: '', dvt: '', sl: 1, gia: 0, tien: 0, ts: 8, thue: 0, ptCk: 0, ck: 0 }] : cfg.dongPos ? [(() => { const m = dongMacDinhBan(md); return dongTuHang(HANG.find(h => h.ma === m.ma) ?? HANG[0], 1, undefined, m.dong) })()] : dongCua(cfg, `mau-${loai?.k ?? ''}`).slice(0, 1)) : boSungPro((row?._dong as Dong[] | undefined) ?? dongCua(cfg, idSeed))   // phiếu sản xuất mới chưa có dòng tới khi chọn kho, tham chiếu (T152)
   ), [idSeed, loai?.k, moi])
 
   const [dsDong, setDsDong] = useState<Dong[]>(dongGoc)
@@ -266,7 +267,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const [kkHd, setKkHd] = useState<DongKkHd[]>(() => (row?._kkHd as DongKkHd[] | undefined) ?? [])
   const [soHd, setSoHd] = useState(luuCu('soHd') ?? nv?.soHd ?? '0012345')
   const [ngayHd, setNgayHd] = useState(luuCu('ngayHd') ?? nv?.ngayHd ?? '07/10/2026')
-  const [kyHieuHd, setKyHieuHd] = useState(luuCu('kyHieuHd') ?? nv?.kyHieuHd ?? '1C26TMM')
+  const [kyHieuHd, setKyHieuHd] = useState(luuCu('kyHieuHd') ?? (moi && kyHieuDung(md['dau:kyHieuHd'] ?? '') ? md['dau:kyHieuHd'] : undefined) ?? nv?.kyHieuHd ?? '1C26TMM')
   const [hanTt, setHanTt] = useState(luuCu('hanTt') ?? nv?.hanTt ?? '06/11/2026')
   // Chứng từ bán hàng lập tay (T785): công tắc Phát hành HĐĐT thay ô tích Lập kèm hoá đơn; thêm mới mặc định bật khi đã khai báo hoá đơn điện tử.
   // Ngày hoá đơn mặc định hôm nay, ký hiệu theo cửa hàng rồi khai báo chung; người mua thừa kế từ khách, khách lẻ, cá nhân tự tích Người mua không lấy hoá đơn
@@ -280,7 +281,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   useEffect(() => {
     if (!hdDienTu || hdDaXuat) return
     setNgayHd(c => (r0?._hd || r0?._khachHd ? c : dmy(HOM_NAY)))
-    setKyHieuHd(c => (r0?._khachHd ? c : kyHieuTheoCh(s, cuaHang)))
+    setKyHieuHd(c => (r0?._khachHd ? c : moi && kyHieuDung(md['dau:kyHieuHd'] ?? '') ? md['dau:kyHieuHd'] : kyHieuTheoCh(s, cuaHang)))
   }, [hdDienTu])   // eslint-disable-line react-hooks/exhaustive-deps
   // Lý do mặc định khi thêm mới: theo mã lý do trên đường dẫn (?ly=mã lý do Chi phí chờ phân bổ, vd mở từ sơ đồ Chi phí phân bổ), không có thì lấy mặc định cửa hàng hoặc đoán từ diễn giải
   const lyUrl = moi ? LY_DO.find(x => x.ma === sp.get('ly'))?.ten : undefined
@@ -323,12 +324,26 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const khoaCot = `iacc-cot-phieu:${mod.key}/${sc.slug}`
   // Hàng bán trả lại (T758): đủ cột như phiếu bán hàng, mặc định chỉ hiện Số lượng, Đơn giá, Thành tiền (kèm Mã, Tên, ĐVT); bật cột khác ở Tuỳ chỉnh giao diện
   const boCotBan = [...(sc.code === '3.1.4' ? ['phiVc'] : []), ...(coGiamThue(s.goi) ? [] : ['giamThue'])]   // hàng bán trả lại không có Phí vận chuyển (T758)
-  const anMacDinh = sc.code === '3.1.4' ? COT_BHB.map(([k]) => k).filter(k => !['ma', 'dvt', 'sl', 'gia', 'thanh'].includes(k)) : cfg.dongPos ? ['phiVc'] : []
+  const anMacDinh = [...(sc.code === '3.1.4' ? COT_BHB.map(([k]) => k).filter(k => !['ma', 'dvt', 'sl', 'gia', 'thanh'].includes(k)) : cfg.dongPos ? ['phiVc'] : []),
+    ...(cfg.dongPos ? ['chung:donGiaGomThue'] : [])]   // Đơn giá bao gồm thuế: mặc định không tích
   const [anCot, setAnCot] = useState<string[]>(() => {
     try { const g = localStorage.getItem(khoaCot); if (g === null) return anMacDinh; const v = JSON.parse(g); return Array.isArray(v) ? v : anMacDinh } catch { return anMacDinh }
   })
   const [hopCot, setHopCot] = useState(false)
   const [hopGt, setHopGt] = useState(false)
+  // Chứng từ bán hàng (bảng hàng bán lập tay, trả lại hàng bán), GTGT khấu trừ: Đơn giá bao gồm thuế. Phiếu mới lấy theo Tuỳ chỉnh giao diện, Tuỳ chọn chung;
+  // user đổi được cho lần nhập ấy; phiếu đã lưu giữ theo phiếu, trả lại hàng bán theo chứng từ bán gốc
+  const coGomThue = Boolean(cfg.dongPos) && nhom === 'ban' && !(cfg.thue !== 0 && gtgtTyLe(s))
+  const [giaGomThue, setGiaGomThue] = useState<boolean>(() => {
+    if (!coGomThue) return false
+    if (row?._giaGomThue !== undefined) return Boolean(row._giaGomThue)
+    const goc = traTu?.dong?.[0]?.giaGomThue
+    return goc !== undefined ? goc : !anCot.includes('chung:donGiaGomThue')
+  })
+  useEffect(() => {
+    if (!coGomThue) return
+    setDsDong(ds => (ds.every(d => Boolean(d.giaGomThue) === giaGomThue) ? ds : ds.map(d => tinhDong(d, { giaGomThue }))))
+  }, [giaGomThue, dongGoc, coGomThue])   // eslint-disable-line react-hooks/exhaustive-deps
   function doiAnCot(an: string[]) {
     setAnCot(an)
     try { localStorage.setItem(khoaCot, JSON.stringify(an)) } catch { /* trình duyệt chặn lưu thì chỉ giữ trong phiên */ }
@@ -354,8 +369,9 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   }, [moi, traTu, coMacDinh, cnId, md, cuaHang, coCotKm, cfg.dong, cfg.khongKho])
   const coLyTuyChon = Boolean(oLy) && !khoaLyDtStandard
   const lyDau = !coLyTuyChon || !anCot.includes('chung:lyDau')
-  const coChonKhoDau = mod.key === 'mua-hang' && (cfg.prefix === 'MH' || cfg.prefix === 'MSC') && bo.kho === 'dong'
-  const dsChung: [string, string][] = [...(coLyTuyChon ? [['lyDau', 'Lý do nghiệp vụ hiển thị đầu phiếu'] as [string, string]] : []), ...(coChonKhoDau ? [['khoDau', 'Kho hàng hiển thị ở đầu phiếu'] as [string, string]] : [])]
+  // Phiếu mua hàng, mua qua sơ chế: Kho hàng hiển thị ở đầu phiếu. Bật (mặc định): một kho ở đầu phiếu; tắt: chọn kho từng dòng ở bảng chi tiết
+  const coChonKhoDau = ((mod.key === 'mua-hang' && (cfg.prefix === 'MH' || cfg.prefix === 'MSC')) || nhom === 'ban') && bo.kho === 'dong'   // bán hàng: Kho xuất hiển thị ở đầu phiếu, tắt thì chọn kho từng dòng
+  const dsChung: [string, string][] = [...(coGomThue ? [['donGiaGomThue', 'Đơn giá bao gồm thuế'] as [string, string]] : []), ...(coLyTuyChon ? [['lyDau', 'Lý do nghiệp vụ hiển thị đầu phiếu'] as [string, string]] : []), ...(coChonKhoDau ? [['khoDau', `${nhom === 'ban' ? (cfg.prefix === 'TL' ? 'Kho nhập' : 'Kho xuất') : 'Kho hàng'} hiển thị ở đầu phiếu`] as [string, string]] : [])]
   // Phiếu thu, chi (T49): dòng chi tiết có cột lý do theo lý do đầu phiếu; gán thêm tài khoản theo lý do (T233)
   const coTkTheoLy = Boolean(oLy) && loai?.k !== 'cq'
   const loaiPhieuTien = (loai?.k || nhom) as string
@@ -535,7 +551,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const tongPhiVc = cfg.dongPos ? dsDong.reduce((a, d) => a + (d.phiVc || 0), 0) : 0   // T758
   // Phiếu chi có hoá đơn: tiền thuế ở tab Kê khai hoá đơn cộng vào tổng tiền phiếu
   const tongThueKk = nhom === 'chi' && coHoaDon ? kkHd.reduce((a, d) => a + (d.thue || 0), 0) : 0
-  const tongThanhToan = tongTien - tongCk + tongThue - tongGiam + tongPhiVc + tongThueKk
+  const tongThanhToan = tongTien - tongCk + (giaGomThue ? 0 : tongThue) - tongGiam + tongPhiVc + tongThueKk   // đơn giá gồm thuế: thành tiền đã có thuế, không cộng thêm
   // Tab Kê khai hoá đơn chạy theo tab Chi tiết: số tiền, hàng hoá dịch vụ, TK đối ứng (tài khoản Có của dòng chi tiết); ô đã gõ lại thì giữ
   const tkCoMd = (d: Dong) => d.tkCo || (proTk ? tkQuyCua(quy) : tkCuaQuy(quy))
   useEffect(() => {
@@ -749,7 +765,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
       ngay: ngayCt, thang: Number(ngayCt.split('/')[1]) || 10, doiTuong, dienGiai,
       tien: tongTien - tongCk, thue: tongThue + tongThueKk, tong: tongThanhToan, _dong: dongLuu, _lyDo: lyDo, _ghiChu: ghiChu, _quy: quy, _kho: kho,
       _nguoiGiao: nguoiGiao, _nhanVien: nhanVien, _diaChi: diaChi, _mst: mst, _hanTt: hanTt,
-      ...(nhom === 'chi' ? { _coHd: coHoaDon, _kkHd: coHoaDon ? kkHd : [] } : {}), _nhanKemHd: nhanKemHd, _soHd: soHd, _ngayHd: ngayHd, _kyHieuHd: kyHieuHd, _httt: hinhThucTt, _ctTt: ctTt,
+      ...(nhom === 'chi' ? { _coHd: coHoaDon, _kkHd: coHoaDon ? kkHd : [] } : {}), _nhanKemHd: nhanKemHd, _soHd: soHd, _ngayHd: ngayHd, _kyHieuHd: kyHieuHd, _giaGomThue: giaGomThue, _httt: hinhThucTt, _ctTt: ctTt,
       ...(nhom === 'ban' && hinhThucTt !== 'congno' ? { _pttt: pttt } : {}),
       ...(coTkPhieu ? { _tkTt: tkTtSua, _tkThue: tkThueSua } : {}),   // T964
       ...(nhom === 'cq' ? { _tuQuy: tuQuy, _denQuy: denQuy } : {}),   // T779
@@ -1192,6 +1208,8 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const tkThueHien = tkThueSua || macDinhThue
   const tkTtMua = tkTtHien
   const tkCpGoiY = cfg.khongKho ? tkChiPhiCuaLy(lyDo, s) : undefined   // hoá đơn mua không qua kho: Tk chi phí gợi ý theo lý do nghiệp vụ (T964)
+  // Chứng từ bán hàng Pro (bảng hàng bán lập tay, trả lại hàng bán): bút toán theo từng dòng như phiếu mua, Tk theo danh mục hàng hoá
+  const butToanBanDong = nhom === 'ban' && cfg.dongPos && kieu === 'noco' ? butToanBan(dsDong, { tkCn: tkTtHien, tkThue: tkThueHien, soCt, traLai: sc.code === '3.1.4', coThue: !giamGtgt, ngay: ngayCt }) : undefined
   const butToanMuaDong = laMuaTk ? butToanMua(dsDong, tkTtMua, { khongKho: cfg.khongKho, dvVc: cpCo ? dvVc : '', soMua: soCt, soTt: ctTtCon(row)?.so, thanhToanNgay: hinhThucTt !== 'congno', tkThue: tkThueHien, tkCpGoiY }) : undefined
   const laPhieuChi = laTien && (loai?.k === 'chi' || loai?.k === 'unc')
   const laPhieuThu = laTien && (loai?.k === 'thu' || loai?.k === 'bc')
@@ -1313,7 +1331,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
             {/* Nút Tuỳ chỉnh giao diện ở góc trên phải đầu form (T297); hộp vẫn mở cả khi thêm mới, sửa (T161) */}
             {hopCot && (
               <HopCotPhieu dsDau={dsDau} dsChan={dsChan} dsChung={dsChung} ds={cfg.dongPos ? COT_BHB.filter(([k]) => !boCotBan.includes(k) && (giamGtgt ? k !== 'ts' && k !== 'thue' : k !== 'giamThue')) : laKk ? COT_KK : laSx ? cotSx(sx!) : laDcn ? cotDcn(dcn!) : cotTuyChon(cfg, { coNhomHhdv: nhom === 'mua' && nhanKemHd && s.goi === 'PR', coKho: Boolean(bo.kho) && !khoDau && !laDc && !khoGon, giaVon, coLo: nhom === 'mua' && s.goi === 'PR', coCk: Boolean(bo.ck), coKm: kieu !== 'khong', coLy: Boolean(oLy), coNhapKho: truocThue, coXuatKho: nhom === 'mua' && traLai, coGiamThue: giamGtgt, coCpMua: cpCo }).filter(([k]) => !anDc.includes(k) && !(coLyTuyChon && k === 'ly') && !(anKmTam && k === 'km'))}
-                an={anCot} onDoi={doiAnCot} onDong={() => setHopCot(false)} />
+                an={anCot} macDinh={anMacDinh} onDoi={doiAnCot} onDong={() => setHopCot(false)} />
             )}
             {hopGt && maMd && (
               <HopGiaTriMacDinh ma={maMd} tenPhieu={tenPhieu} anTruong={anTruongMd} onDong={() => setHopGt(false)} />
@@ -1440,7 +1458,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
             </div>
             {hopCot && (
               <HopCotPhieu dsDau={dsDau} dsChan={dsChan} dsChung={dsChung} ds={cfg.dongPos ? COT_BHB.filter(([k]) => !boCotBan.includes(k) && (giamGtgt ? k !== 'ts' && k !== 'thue' : k !== 'giamThue')) : laKk ? COT_KK : laSx ? cotSx(sx!) : laDcn ? cotDcn(dcn!) : cotTuyChon(cfg, { coNhomHhdv: nhom === 'mua' && nhanKemHd && s.goi === 'PR', coKho: Boolean(bo.kho) && !khoDau && !laDc && !khoGon, giaVon, coLo: nhom === 'mua' && s.goi === 'PR', coCk: Boolean(bo.ck), coKm: kieu !== 'khong', coLy: Boolean(oLy), coNhapKho: truocThue, coXuatKho: nhom === 'mua' && traLai, coGiamThue: giamGtgt, coCpMua: cpCo }).filter(([k]) => !anDc.includes(k) && !(coLyTuyChon && k === 'ly') && !(anKmTam && k === 'km'))}
-                an={anCot} onDoi={doiAnCot} onDong={() => setHopCot(false)} />
+                an={anCot} macDinh={anMacDinh} onDoi={doiAnCot} onDong={() => setHopCot(false)} />
             )}
             {hopGt && maMd && (
               <HopGiaTriMacDinh ma={maMd} tenPhieu={tenPhieu} anTruong={anTruongMd} onDong={() => setHopGt(false)} />
@@ -1911,7 +1929,10 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
               <ApDauBang dong={dsDong} onChange={setDsDong} an={tab !== 'ct'} coThue={cfg.thue !== 0 && !anCot.includes('ts')} coCk={Boolean(bo.ck)} />
             )}
             {/* Chứng từ bán hàng kiểu Xuất bán POS: Chiết khấu, Phí dịch vụ, Thuế GTGT cả bill áp xuống mọi dòng (T753) */}
-            {cfg.dongPos && dangSua && <ApDauBangBan dong={dsDong} onChange={doiDong} an={tab !== 'ct'} coThue={!giamGtgt} />}
+            {cfg.dongPos && dangSua && <ApDauBangBan dong={dsDong} onChange={doiDong} an={tab !== 'ct'} coThue={!giamGtgt} gomThue={giaGomThue} onGomThue={coGomThue ? setGiaGomThue : undefined} />}
+            {cfg.dongPos && !dangSua && coGomThue && (
+              <div className="ct-ap-dau" hidden={tab !== 'ct'}><label className="ct-ap-o"><input type="checkbox" className="bat-tat" checked={giaGomThue} disabled /><span>Đơn giá bao gồm thuế</span></label></div>
+            )}
           </div>
 
           <div className="ct-than" data-hd="chi-tiet">
@@ -1930,7 +1951,8 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
             <BangTraNoNcc ncc={doiTuong} ds={dsTraNo} chon={traNo} onChange={setTraNo} cheDo={dangSua ? 'sua' : 'xem'} />
           )}
           {tab === 'ct' && cfg.dongPos && (
-            <BangHangBan dong={dsDong} onChange={doiDong} cheDo={dangSua ? 'sua' : 'xem'} tyLe={Boolean(giamGtgt)} giamThue={giamThueHang} an={[...anCot, ...boCotBan]} choAm={loaiCt === 'HDDIEUCHINH'} ngay={ngayCt} chiDongCo={traBan} tsMacDinh={macDinhDong?.ts} />
+            <BangHangBan dong={dsDong} onChange={doiDong} cheDo={dangSua ? 'sua' : 'xem'} tyLe={Boolean(giamGtgt)} giamThue={giamThueHang} an={[...anCot, ...boCotBan]} choAm={loaiCt === 'HDDIEUCHINH'} ngay={ngayCt} chiDongCo={traBan} tsMacDinh={macDinhDong?.ts} coTk={coTkGoi && hienTk} traLai={sc.code === '3.1.4'} doRong={doRongCt}
+              gomThue={giaGomThue} coKho={!khoDau && Boolean(bo.kho)} dsKho={dsKhoCn} khoMacDinh={kho || khoMotCn} macDinh={coMacDinh && moi && !traTu ? dongMacDinhBan(md) : undefined} />
           )}
           {tab === 'ct' && !cfg.dongPos && !laKk && !laSx && !laDcn && !hienTraNo && (
             <BangSua
@@ -1946,6 +1968,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
               anTkBen={banTkPhieu && coTkPhieu ? 'no' : undefined}   // bán: Tk công nợ lên đầu phiếu, dòng chỉ còn tài khoản doanh thu
               tkTheoLy={coTkTheoLy ? (proTk ? tkTheoLyPro : (ly => tkTheoLyDo(loaiPhieuTien, ly))) : undefined}
               khoDauDong={coChonKhoDau}
+              cvTp={nhom === 'ban' && !cfg.dongPos && coTkGoi && hienTk}   // bán hàng Pro: cột Công việc, Thành phẩm
               coKho={Boolean(bo.kho) && !khoDau && !laDc && !khoGon}   // phiếu điều chỉnh, nhập khác, xuất huỷ: kho ở đầu phiếu (T126, T737, T741)
               giaVon={giaVon}
               coCpMua={cpCo}
@@ -2012,7 +2035,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
                 tkDoiUng={tkDoiUng}
                 tkThue={coTkPhieu ? tkThueSua || undefined : undefined}
                 tkTtSua={coTkPhieu ? tkTtSua || (muaPhuTk ? macDinhTt : undefined) : undefined}   // T966: phiếu mua phụ luôn thay công nợ, tiền theo hình thức thanh toán
-                dongHt={butToanMuaDong}
+                dongHt={butToanMuaDong ?? butToanBanDong}
               />
             </div>
           )}

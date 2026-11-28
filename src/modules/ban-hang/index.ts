@@ -32,7 +32,7 @@ const XUAT_DINH_LUONG = tuExcel(4, {
   '5.1.2': { ten: 'Xuất kho định lượng', kind: 'custom', comp: XuatDinhLuong, voucher: { prefix: 'XDL', them: 'Thêm phiếu xuất kho định lượng', dienGiai: ['Xuất kho theo định lượng món bán'],
     noCo: [['632', '152', 'Giá vốn xuất bán theo định lượng']], doiTuong: 'cn', nhan: 'Cửa hàng', dong: 'nvl', tien: [0, 0], thue: 0, nguon: 'IVT', soTT58: 'Sổ chi tiết vật liệu, dụng cụ, hàng hoá' } },
 }, { '5.1.2': 'Xuất kho định lượng' }).find(sc => sc.code === '5.1.2')!
-const sauXuatBan = (ds: ScreenDef[]) => { const i = ds.findIndex(x => x.code === '3.1.1'); return [...ds.slice(0, i + 1), XUAT_DINH_LUONG, ...ds.slice(i + 1)] }
+const sauXuatBan = (ds: ScreenDef[]) => [...ds, XUAT_DINH_LUONG]   // tab Xuất kho định lượng đứng cuối
 
 const banHang: ModuleDef = {
   key: 'ban-hang', ten: 'Kế toán bán hàng', ngan: 'Bán hàng', icon: 'cart', mod: 2,
