@@ -31,11 +31,12 @@ export interface HopDongBoProps {
   nhanDs: string
   ds: MucDongBo[]
   coMon?: boolean
+  maTruocTen?: boolean    // danh sách hiện "phu (POS ID) · tên", một dòng; thiếu phu thì dùng ma
   dsMon?: string[]
   coLoaiPhieu?: boolean   // Thu chi: thêm mục chọn Loại phiếu (T697)
   nhanLoaiThu?: string    // T699: nhãn tuỳ chọn theo tab tiền mặt hay ngân hàng
   nhanLoaiChi?: string
-  nhanLamLai: string
+  nhanLamLai?: string     // bỏ trống thì không hiện ô tích "đồng bộ lại"
   nutChinh: string
   nutDangChay?: string
   chonSan?: string[]        // mã chọn sẵn khi mở hộp, vd cửa hàng đang làm việc (T117)
@@ -61,6 +62,7 @@ export function HopDongBo({
   nhanDs,
   ds,
   coMon = false,
+  maTruocTen = false,
   dsMon = [],
   coLoaiPhieu = false,
   nhanLoaiThu,
@@ -331,7 +333,7 @@ export function HopDongBo({
                   ref={timRef}
                   type="text"
                   className="hdb-tim-inp"
-                  placeholder={`Tìm theo tên hoặc mã ${tenNhanDs}…`}
+                  placeholder={maTruocTen ? `Tìm theo mã POS hoặc tên ${tenNhanDs}…` : `Tìm theo tên hoặc mã ${tenNhanDs}…`}
                   value={tim}
                   disabled={dangChay}
                   onChange={e => setTim(e.target.value)}
@@ -371,11 +373,17 @@ export function HopDongBo({
                         }}
                       />
                       <div className="hdb-the-tt">
-                        <div className="hdb-the-ten">{item.ten}</div>
-                        <div className="hdb-the-ma">
-                          {item.ma}
-                          {item.phu ? ` · ${item.phu}` : ''}
-                        </div>
+                        {maTruocTen ? (
+                          <div className="hdb-the-ten">{item.phu ?? item.ma} · {item.ten}</div>
+                        ) : (
+                          <>
+                            <div className="hdb-the-ten">{item.ten}</div>
+                            <div className="hdb-the-ma">
+                              {item.ma}
+                              {item.phu ? ` · ${item.phu}` : ''}
+                            </div>
+                          </>
+                        )}
                       </div>
                     </label>
                   )
@@ -555,7 +563,7 @@ export function HopDongBo({
                   <span>{tichPhu.nhan}{tichPhu.ghiChu && <small className="hdb-chu-nho">{tichPhu.ghiChu}</small>}</span>
                 </label>
               </div>
-            ) : (
+            ) : nhanLamLai ? (
               <label className="hdb-chan-trai" data-hd="hdbLamLai">
                 <input
                   type="checkbox"
@@ -565,6 +573,8 @@ export function HopDongBo({
                 />
                 <span>{nhanLamLai}{ghiChuLamLai && <small className="hdb-chu-nho">{ghiChuLamLai}</small>}</span>
               </label>
+            ) : (
+              <span />
             )}
             <div className="hdb-chan-phai">
               {dangChay ? (

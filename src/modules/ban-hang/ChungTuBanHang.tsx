@@ -384,7 +384,8 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
   const plus = laPlus(s.goi)
   const dsXdl = useDsPhieuXdl()   // phiếu xuất kho định lượng của đơn POS, để chứng từ Xuất bán POS tham chiếu sang
   const xdlCuaPos = useMemo(() => new Map(dsXdl.filter(p => !p.btId && p.so).map(p => [p.posId, p.so])), [dsXdl])
-  const scHien = plus ? { ...sc, ten: 'Bán hàng' } : sc   // Plus, Pro cùng gọi Bán hàng; Pro ẩn tab 3.1.7 trên web
+  const scHien = plus ? { ...sc, ten: 'Bán hàng' } : sc   // form lập tay gói Plus, Pro tên Bán hàng; Pro ẩn tab 3.1.7 trên web
+  const tabTay = plus && sp.get('tab') === 'tay'   // Plus, Pro: tab Bán hàng (lập tay, Excel) hay Bán hàng POS (T762)
   const tatCa = useMemo(() => DAILY.filter(x => x.date.getMonth() >= 8).slice().reverse().flatMap(x => theoDon(x).reverse())   // đồng bộ FABi chỉ kéo chi tiết, mỗi hoá đơn một chứng từ (T247)
    
     .map((x, i) => ({
@@ -435,8 +436,8 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
       </ChungTuForm>
     )
   }
-  if (id) return <ChiTiet sc={scHien} mod={mod} row={dongXem ?? rows.find(r => r.x) ?? rows[0]} />
-  return <DanhSach sc={scHien} mod={mod} rows={rows} />
+  if (id) return <ChiTiet sc={sc} mod={mod} row={dongXem ?? rows.find(r => r.x) ?? rows[0]} />
+  return <DanhSach sc={tabTay ? scHien : sc} mod={mod} rows={rows} tay={tabTay} />
 }
 
 /** Cột cố định hai đầu, không ẩn, không kéo đổi thứ tự */
@@ -512,9 +513,9 @@ export const POS_LOI_MAU: [string, string, string, string, number, string, 'hang
 ]
 
 /** Tab đang đứng của từng danh sách, giữ khi mở phiếu rồi quay lại (T791) */
-const TAB_NHO = new Map<string, 'all' | 'pos' | 'tay'>()
+const TAB_NHO = new Map<string, 'da' | 'chua'>()
 
-function DanhSach({ sc, mod, rows }: ScreenProps & { rows: Row[] }) {
+function DanhSach({ sc, mod, rows, tay }: ScreenProps & { rows: Row[]; tay: boolean }) {
   const { s, toast } = useSession()
   const tyLe = gtgtTyLe(s)
   const nav = useNavigate()
@@ -522,8 +523,10 @@ function DanhSach({ sc, mod, rows }: ScreenProps & { rows: Row[] }) {
   const loc0 = useLocNhap(locMacDinh, 'ds:ban-hang')
   const { nhap, dat, ap } = loc0
   const [locCot, setLocCot] = useState<Record<string, GiaTriLoc>>({})
-  const [chipTab, setChipTab] = useState<'all' | 'pos' | 'tay'>(() => TAB_NHO.get(path) ?? 'all')
+  const [chipTab, setChipTab] = useState<'da' | 'chua'>(() => TAB_NHO.get(path) ?? 'da')   // tab phụ của Bán hàng POS: Đã đồng bộ, Chưa đồng bộ
   useEffect(() => { TAB_NHO.set(path, chipTab) }, [path, chipTab])   // mở phiếu rồi đóng thì về đúng tab đang đứng (T791)
+  const khoaDs = tay ? `${path}#tay` : path   // hai tab Bán hàng, Bán hàng POS cùng màn nhưng cột khác nhau nên nhớ riêng
+  const [locCotLoi, setLocCotLoi] = useState<Record<string, GiaTriLoc>>({})
   const [moHopDongBo, setMoHopDongBo] = useState(false)
   const [chon, setChon] = useState<Set<string>>(new Set())   // chọn nhiều chứng từ để xuất hoá đơn điện tử (T763)
   const [moHd, setMoHd] = useState(false)
@@ -594,7 +597,7 @@ function DanhSach({ sc, mod, rows }: ScreenProps & { rows: Row[] }) {
     ...(plus ? [{ k: 'ttTt', ten: 'Trạng thái thanh toán', coGiaTri: nhap.ttTt.length > 0, o: chonO('ttTt', 'Trạng thái thanh toán', [{ v: 'Đã thanh toán' }, { v: 'Thanh toán một phần' }, { v: 'Chưa thanh toán' }]) }] : []),
     ...(plus ? [{ k: 'xdl', ten: 'Trạng thái xuất kho định lượng', coGiaTri: nhap.xdl.length > 0, o: chonO('xdl', 'Trạng thái xuất kho định lượng', [{ v: 'da', t: 'Đã xuất định lượng' }, { v: 'chua', t: 'Chưa xuất định lượng' }]) }] : []),
   ]
-  const [cauHinhLoc, datCauHinhLoc] = useCauHinhLoc(path, oLoc.map(o => o.k), ['thoiGian', 'tim', 'cn', 'loaiCt'])
+  const [cauHinhLoc, datCauHinhLoc] = useCauHinhLoc(khoaDs, oLoc.map(o => o.k), ['thoiGian', 'tim', 'cn', 'loaiCt'])
 
   // Lọc theo các ô đã áp dụng, cửa hàng trên thanh trên, hàng lọc từng cột; chip trạng thái lọc sau cùng để đếm số trên chip
   const truocTT = rows.filter(r => {
@@ -621,29 +624,55 @@ function DanhSach({ sc, mod, rows }: ScreenProps & { rows: Row[] }) {
   })
   // Bỏ chip trạng thái ghi sổ: dải đối soát đơn POS thay cho phần lọc này (T118)
   const list = truocTT
-  // Gói Plus chia tab Xuất bán POS (hoá đơn FABi) và Bán hàng (lập tay, nhập Excel), thay chip Đã, Chưa đồng bộ (T762)
+  // Gói Plus, Pro chia hai tab Bán hàng (lập tay, nhập Excel) và Bán hàng POS (hoá đơn FABi, tab phụ Đã đồng bộ, Chưa đồng bộ)
   const laPos = (r: Row) => r.nguon === 'FABi'
-  const hienThiList = chipTab === 'pos' ? list.filter(laPos) : chipTab === 'tay' ? list.filter(r => !laPos(r)) : list
+  const hienThiList = tay ? list.filter(r => !laPos(r)) : plus ? list.filter(laPos) : list
+  // Tab Chưa đồng bộ: mỗi dòng món của hoá đơn POS chưa vào sổ kèm lý do lỗi, lọc theo thời gian, cửa hàng, tìm kiếm ở trên (T762)
+  const dsLoi = useMemo<Row[]>(() => POS_LOI_MAU.map(([soHd, ngay, cn, maMon, sl, , , chiTiet], i) => ({
+    id: `loi-${i}`, maHd: soHd, ngay, cn: CUA_HANG.find(c => c.ten === cn)?.id ?? '', ten: MON_POS[maMon]?.[0] ?? maMon, dvt: MON_POS[maMon]?.[1] ?? '', sl, lyDo: chiTiet,
+  })), [])
+  const kieuCotLoi = (k: string): KieuLoc => k === 'ngay' ? 'ngay' : k === 'sl' ? 'so' : 'chon'
+  const loiLoc = dsLoi.filter(r => {
+    const d = docNgay(String(r.ngay).split(' ')[0])
+    if (!trongKhoang(d, ap.thoiGian)) return false
+    if (cnChon && r.cn !== cnChon.id) return false
+    if (ap.cn.length && !ap.cn.includes(String(r.cn))) return false
+    if (ap.tim.trim() && !fold(`${r.maHd} ${r.ten} ${r.lyDo}`).includes(fold(ap.tim.trim()))) return false
+    for (const [k, g] of Object.entries(locCotLoi)) {
+      if (dangLoc(g) && !khopLoc(kieuCotLoi(k), g, String(r[k] ?? ''), typeof r[k] === 'number' ? r[k] : undefined, k === 'ngay' ? d : undefined)) return false
+    }
+    return true
+  })
+  const chuaDb = plus && !tay && chipTab === 'chua'
+  const dsHienThi = chuaDb ? loiLoc : hienThiList
   const [activeId, setActiveId] = useState<string>(() => hienThiList[0]?.id ?? '')
 
   // Phân trang
-  const soTrang = Math.max(1, Math.ceil(hienThiList.length / coTrang))
+  const soTrang = Math.max(1, Math.ceil(dsHienThi.length / coTrang))
   const trangHienTai = Math.min(trang, soTrang)
   const pagedRows = useMemo(() => {
     const batDau = (trangHienTai - 1) * coTrang
-    return hienThiList.slice(batDau, batDau + coTrang).map((r, i): Row => ({ ...r, stt: batDau + i + 1 }))
-  }, [hienThiList, trangHienTai, coTrang])
+    return dsHienThi.slice(batDau, batDau + coTrang).map((r, i): Row => ({ ...r, stt: batDau + i + 1 }))
+  }, [dsHienThi, trangHienTai, coTrang])
 
   const sum = (k: string) => pagedRows.reduce((a, r) => a + Number(r[k] || 0), 0)
   const tongDs = (k: string) => hienThiList.reduce((a, r) => a + Number((r as Row)[k] || 0), 0)
 
   const chips: Chip[] = [
-    { k: 'all', ten: 'Tất cả', mau: 'var(--blue)', so: list.length },
-    { k: 'pos', ten: 'Đồng bộ từ POS', mau: 'var(--green)', so: list.filter(laPos).length },
-    { k: 'tay', ten: 'Lập thủ công', mau: 'var(--orange)', so: list.filter(r => !laPos(r)).length },
+    { k: 'da', ten: 'Đã đồng bộ', mau: 'var(--green)', so: list.filter(laPos).length },
+    { k: 'chua', ten: 'Chưa đồng bộ', mau: 'var(--red)', so: loiLoc.length },
+  ]
+  const colsLoi: Col[] = [
+    { k: 'stt', t: '#', w: 56, c: true },
+    { k: 'maHd', t: 'Mã hoá đơn', cls: 'code', w: 160, r: r => <span title={String(r.maHd)}>#{String(r.maHd).slice(-5)}</span> },
+    { k: 'ngay', t: 'Thời gian', w: 160 },
+    { k: 'ten', t: 'Tên', w: 220 },
+    { k: 'dvt', t: 'Đơn vị tính', w: 120 },
+    { k: 'sl', t: 'Số lượng', num: true, w: 120 },
+    { k: 'lyDo', t: 'Lý do lỗi' },
   ]
   const cols: Col[] = [
-    ...(plus && chipTab === 'tay' ? [cotChon(pagedRows, chon, setChon)] : []),   // chọn để phát hành HĐĐT, chỉ ở tab Bán hàng (T765)
+    ...(tay ? [cotChon(pagedRows, chon, setChon)] : []),   // chọn để phát hành HĐĐT, chỉ ở tab Bán hàng (T765)
     { k: 'stt', t: 'STT', w: 46, c: true, dinh: 'trai' },
     { k: 'ngay', t: 'Ngày', w: 100, dinh: 'trai' },
     {
@@ -698,7 +727,7 @@ function DanhSach({ sc, mod, rows }: ScreenProps & { rows: Row[] }) {
     { k: 'tong', t: 'Tổng tiền', num: true, w: 120, dinh: 'phai' },   // Tổng tiền là cột cuối (T48), cố định bên phải (T239)
     // T802: bỏ cột Trạng thái xuất HĐĐT (đã xuất thấy qua nhãn VAT, cột Số hoá đơn). Tab Bán hàng có cột Thao tác như màn Hoá đơn điện tử:
     // Xuất HĐĐT cho chứng từ bán hàng chưa xuất, Xem hoá đơn khi đã xuất; huỷ bán, hoá đơn thay thế, điều chỉnh không xuất ở đây (T787)
-    ...(plus && chipTab === 'tay' ? [{ k: 'thaoTac', t: 'Thao tác', w: 76, c: true, dinh: 'phai', r: (r: Row) => {
+    ...(tay ? [{ k: 'thaoTac', t: 'Thao tác', w: 76, c: true, dinh: 'phai', r: (r: Row) => {
       const hd = hdCua(r)
       const lyXuat = hd ? 'Chứng từ đã xuất hoá đơn điện tử' : loaiCtCua(r) !== 'XBAN' ? `${TEN_LOAI_CT[loaiCtCua(r)]} không xuất hoá đơn ở danh sách này` : null
       const viec: [string, string, string, string | null, () => void][] = [
@@ -718,7 +747,7 @@ function DanhSach({ sc, mod, rows }: ScreenProps & { rows: Row[] }) {
       ) } } as Col] : []),
   ]
   // Thứ tự, ẩn hiện, độ rộng cột lưu theo màn (T41)
-  const cot = useCotDs(path, cols, COT_CO_DINH)
+  const cot = useCotDs(khoaDs, cols, COT_CO_DINH)
 
   return (
     <div className="page page-voucher">
@@ -754,24 +783,24 @@ function DanhSach({ sc, mod, rows }: ScreenProps & { rows: Row[] }) {
                 ),
               }}
             />
-            {/* Gói Plus lập tay chứng từ bán hàng (T753) */}
-            {plus && <div className="ds-toolbar-phai"><NutThemMoiSplit toMoi={`${path}/moi`} /></div>}
+            {/* Gói Plus, Pro lập tay chứng từ bán hàng ở tab Bán hàng (T753) */}
+            {tay && <div className="ds-toolbar-phai"><NutThemMoiSplit toMoi={`${path}/moi`} /></div>}
           </div>
           <div className="ds-hang-trang-thai">
-            {/* Gói Plus chia tab Xuất bán POS, Bán hàng (T762); gói khác chỉ có hoá đơn FABi nên không chia */}
-            {plus && (
+            {/* Tab Bán hàng POS gói Plus, Pro có hai tab phụ Đã đồng bộ, Chưa đồng bộ (T762); gói Standard không chia */}
+            {plus && !tay && (
               <ChipTrangThai
                 ds={chips}
                 chon={chipTab}
                 onChon={k => {
-                  setChipTab(k as 'all' | 'pos' | 'tay')
+                  setChipTab(k as 'da' | 'chua')
                   setTrang(1)
                   setChon(new Set())
                 }}
               />
             )}
             <div className="ds-toolbar-phai ds-cong-cu-h2">
-              {plus && chipTab === 'tay' && (
+              {tay && (
                 <button type="button" className="btn sm" title="Xuất hoá đơn điện tử cho các chứng từ lập tay đã chọn"
                   onClick={() => {
                     // T785: chỉ chọn dòng đã xuất thì báo; chọn lẫn thì bỏ qua dòng đã xuất, báo số dòng bỏ qua, mở popup cho phần còn lại
@@ -784,12 +813,12 @@ function DanhSach({ sc, mod, rows }: ScreenProps & { rows: Row[] }) {
                   <Icon n="receipt" className="ic sm" />Xuất HĐĐT
                 </button>
               )}
-              <NutDongBo ten="máy POS" tip="Đồng bộ dữ liệu bán hàng từ máy POS" onDongBo={() => setMoHopDongBo(true)} />
+              {!tay && <NutDongBo ten="máy POS" tip="Đồng bộ dữ liệu bán hàng từ máy POS" onDongBo={() => setMoHopDongBo(true)} />}
               <NutExcel
                 onNhap={() => toast('Nhập chứng từ bán hàng từ file Excel')}
-                onXuat={() => toast(`Đã xuất ${hienThiList.length} chứng từ ra Excel`)}
+                onXuat={() => toast(`Đã xuất ${dsHienThi.length} ${chuaDb ? 'dòng' : 'chứng từ'} ra Excel`)}
               />
-              <NutTuyChinhCot
+              {!chuaDb && <NutTuyChinhCot
                 cols={cot.colsDu}
                 an={cot.an}
                 coDinh={COT_CO_DINH}
@@ -797,10 +826,23 @@ function DanhSach({ sc, mod, rows }: ScreenProps & { rows: Row[] }) {
                 dongBang={cot.dongBang}
                 onLuu={cot.luu}
                 onDoRongTuDong={cot.datDoRongTuDong}
-              />
+              />}
             </div>
           </div>
-          {hienThiList.length ? (
+          {chuaDb ? (
+            <>
+              <Table
+                cols={colsLoi}
+                rows={pagedRows}
+                motDong
+                keDoc
+                loc={{ gt: locCotLoi, dat: (k, g) => { setLocCotLoi(x => ({ ...x, [k]: g })); setTrang(1) }, bo: new Set(['stt']),
+                  kieu: c => kieuCotLoi(c.k), layLuaChon: k => dsGiaTri(dsLoi, r => String(r[k] ?? '')) }}
+              />
+              {!pagedRows.length && <div className="empty" style={{ margin: 'auto' }}><b>Không có dữ liệu</b></div>}
+              <PhanTrang tong={dsHienThi.length} trang={trangHienTai} coTrang={coTrang} onTrang={setTrang} onCoTrang={ct => { setCoTrang(ct); setTrang(1) }} />
+            </>
+          ) : hienThiList.length ? (
             <>
               <Table
                 cols={cot.colsHien}
@@ -853,12 +895,9 @@ function DanhSach({ sc, mod, rows }: ScreenProps & { rows: Row[] }) {
           tieuDe="Đồng bộ dữ liệu bán hàng từ máy POS"
           phu="Chọn khoảng thời gian và cửa hàng cần lấy lại hoá đơn FABi về sổ kế toán."
           nhanDs="Cửa hàng đồng bộ"
-          ds={CUA_HANG.map(c => ({ ma: c.id, ten: c.ten, phu: `Mã POS ${c.id}` }))}
+          ds={CUA_HANG.map(c => ({ ma: c.id, ten: c.ten, phu: c.posId }))}
+          maTruocTen
           chonSan={CUA_HANG.map(c => c.id)}
-          coMon
-          dsMon={Object.values(MON_POS).map(m => m[0])}
-          nhanLamLai="Đồng bộ lại hoá đơn đã có"
-          ghiChuLamLai="Lấy lại hoá đơn đã vào sổ trong kỳ, không nhân đôi"
           nutChinh="Đồng bộ ngay"
           donVi="hoá đơn"
           onDong={() => setMoHopDongBo(false)}
@@ -892,7 +931,7 @@ function DanhSach({ sc, mod, rows }: ScreenProps & { rows: Row[] }) {
               ],
               nutChinh: {
                 ten: 'Xem ở màn Chưa đồng bộ',
-                onClick: () => setMoHopDongBo(false),
+                onClick: () => { setMoHopDongBo(false); setChipTab('chua') },
               },
             }
           }}
@@ -1142,7 +1181,7 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
   }])
   // Phiếu có mặt ở đây là đã đồng bộ từ FABi, không ghi nhãn trạng thái ở đầu phiếu
   return (
-    <FormToanMan icon={mod.icon} iconNet onClose={dong0} title="Xuất bán POS"
+    <FormToanMan icon={mod.icon} iconNet onClose={dong0} title="Bán hàng POS"
       footClass="fsf-f-xem fsf-f-pos"
       giua={<span className="fsf-tt xem">Chi tiết phiếu <b>{row.so}</b></span>}
       meta={<><span className="src">FABi</span><span className="chip info"><Icon n="cuahang" className="ic sm" />{row.cn}</span></>}

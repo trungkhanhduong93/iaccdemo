@@ -74,7 +74,7 @@ export function HangTabsBanHang({
     <>
     <div className="m-tc-tabs" role="tablist" data-hd="tab">
       {/* Phiếu ngoài gói ẩn như web, gói Free chỉ còn Xuất bán POS (T622) */}
-      {([['3.1.1', is311, 'Xuất bán POS'], ['3.1.7', is317, 'Bán hàng'], ['3.1.2', is312, 'Hoá đơn bán hàng'],
+      {([['3.1.1', is311, 'Bán hàng POS'], ['3.1.7', is317, 'Bán hàng'], ['3.1.2', is312, 'Hoá đơn bán hàng'],
         ['3.1.3', is313, 'Bán nội bộ'], ['3.1.4', is314, 'Hàng bán trả lại']] as const)
         .filter(([ma]) => coTrongGoi(ma, s.goi) && (manRieng ? ma === manRieng : !RIENG.includes(ma)))
         .map(([ma, on, nhan]) => (

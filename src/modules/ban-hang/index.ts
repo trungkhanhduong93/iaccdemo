@@ -35,13 +35,13 @@ const BAO_CAO_MOI = [baoCaoMoi('3-2-6', 'Bán hàng theo ngày', banHangTheoNgay
   baoCaoMoi('3-2-9', 'Công nợ khách hàng', { cols: colsCongNo('kh'), rows: (t, cn) => rowsCongNo('kh', t, cn) }, ['PL', 'PR'])]
 
 /** Nhãn ngắn trên thanh tab */
-const NGAN: Record<string, string> = { '3.1.1': 'Xuất bán POS', '3.1.7': 'Bán hàng', '3.1.2': 'Hoá đơn bán hàng', '3.1.3': 'Bán nội bộ', '3.1.4': 'Hàng bán trả lại' }
+const NGAN: Record<string, string> = { '3.1.1': 'Bán hàng POS', '3.1.7': 'Bán hàng', '3.1.2': 'Hoá đơn bán hàng', '3.1.3': 'Bán nội bộ', '3.1.4': 'Hàng bán trả lại' }
 
 /** Tab Hoá đơn điện tử 3.1.5, Điều chỉnh thay thế 3.1.6 chuyển sang menu Hoá đơn điện tử (QD106, T786) */
 const CHUYEN_DI = ['3.1.5', '3.1.6']
 
 /** Xuất kho định lượng (T849) chuyển từ Kho sang Bán hàng, gói Plus và Pro (T887, QD112): giữ mã Excel 5.1.2 nên gói, quyền như cũ;
- *  đứng ngay sau tab đầu (Plus: Bán hàng, Pro: Xuất bán POS) */
+ *  đứng cuối các tab chứng từ */
 const XUAT_DINH_LUONG = tuExcel(4, {
   '5.1.2': { ten: 'Xuất kho định lượng', kind: 'custom', comp: XuatDinhLuong, voucher: { prefix: 'XDL', them: 'Thêm phiếu xuất kho định lượng', dienGiai: ['Xuất kho theo định lượng món bán'],
     noCo: [['632', '152', 'Giá vốn xuất bán theo định lượng']], doiTuong: 'cn', nhan: 'Cửa hàng', dong: 'nvl', tien: [0, 0], thue: 0, nguon: 'IVT', soTT58: 'Sổ chi tiết vật liệu, dụng cụ, hàng hoá' } },
@@ -54,10 +54,11 @@ const banHang: ModuleDef = {
   quyTrinh,
   screens: [...sauXuatBan(tuExcel(2, {
     // Xuất bán POS: chứng từ chỉ đổ về từ phần mềm bán hàng, không lập tay (T52)
-    '3.1.1': { kind: 'custom', comp: ChungTuBanHang, ten: 'Xuất bán POS', nganGoi: { PL: 'Bán hàng', PR: 'Bán hàng' } },   // gói Plus, Pro gọi Bán hàng, thêm lập tay, nhập Excel (T753); Pro giống Plus
+    // Gói Plus, Pro chia hai tab cùng màn: Bán hàng (lập tay, nhập Excel, T753) và Bán hàng POS (hoá đơn FABi, tab phụ Đã đồng bộ, Chưa đồng bộ); gói Standard chỉ có Bán hàng POS
+    '3.1.1': { kind: 'custom', comp: ChungTuBanHang, ten: 'Bán hàng POS', chiaTab: { goi: ['PL', 'PR'], q: 'tab', macDinh: 'pos', ds: [{ k: 'pos', ten: 'Bán hàng POS' }, { k: 'tay', ten: 'Bán hàng' }] } },
     // Bán hàng lập tay ngoài POS: tiệc, khách công ty; từ gói Plus (T52)
     // Web gói Pro ẩn tab này: lập tay nằm ở tab con Lập thủ công của Bán hàng 3.1.1 như Plus; điện thoại vẫn giữ mục riêng (T833)
-    '3.1.7': { anTab: ['PR'], voucher:{ ...NGOAI_POS, dongPos: true, rowsMau: () => phieuGocCoTt('3.1.7') } },   // phiếu mẫu đã thu có phiếu thu tham chiếu (T586)
+    '3.1.7': { anTab: ['PL', 'PR'], voucher:{ ...NGOAI_POS, dongPos: true, rowsMau: () => phieuGocCoTt('3.1.7') } },   // phiếu mẫu đã thu có phiếu thu tham chiếu (T586)
     '3.1.2': { voucher: { ...HDB, rowsMau: hdbMau } },
     '3.1.3': { voucher: { ...BNB_CFG, rowsMau: mauBnb } },   // bán nội bộ: mỗi phiếu tự sinh phiếu Mua nội bộ 4.1.7, tham chiếu hai chiều
     '3.1.4': { voucher: { prefix: 'TL', doiTuong: 'kh', nhan: 'Khách hàng', them: 'Thêm phiếu trả lại', dong: 'hang', dongPos: true,   // cột như Bán hàng (T758)

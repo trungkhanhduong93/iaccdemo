@@ -553,7 +553,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
               <Icon n="x" />
             </button>
             <div className="m-pos-ct-td">
-              <b>Xuất bán POS</b>
+              <b>Bán hàng POS</b>
               <small className="code">{donDangXem.so}</small>
             </div>
             <span className="m-pos-ct-x-placeholder" />

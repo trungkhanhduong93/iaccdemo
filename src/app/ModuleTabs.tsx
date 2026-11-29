@@ -22,14 +22,15 @@ export function ModuleTabs({ mod }: { mod: ModuleDef }) {
   const [thamSo] = useSearchParams()
   const tabs = useMemo(() => tabCua(mod, s.goi).filter(sc => !sc.tabCha && !sc.tabChaGoi?.[s.goi] && !sc.anTab?.includes(s.goi) && hienMan(sc, s.goi, s.cheDo, s)), [mod, s.goi, s.cheDo, s.ppGtgt, s.ppTndn])
   // Màn chia nhóm loại phiếu (Thu chi: Tiền mặt, Ngân hàng, Chuyển quỹ, T386) thành mỗi nhóm một tab, cùng màn, khác ?nhom=
-  const tachNhom = (ds: ScreenDef[]) => ds.flatMap(sc => sc.voucher?.nhomLoai?.map(n => ({ ...sc, slug: `${sc.slug}?nhom=${n.k}`, ngan: n.ten, ten: n.ten })) ?? [sc])
+  const tachNhom = (ds: ScreenDef[]) => ds.flatMap(sc => sc.voucher?.nhomLoai?.map(n => ({ ...sc, slug: `${sc.slug}?nhom=${n.k}`, ngan: n.ten, ten: n.ten }))
+    ?? (sc.chiaTab?.goi.includes(s.goi) ? sc.chiaTab.ds.map(n => ({ ...sc, slug: `${sc.slug}?${sc.chiaTab!.q}=${n.k}`, ngan: n.ten, ten: n.ten, nganGoi: undefined })) : [sc]))
   const giua = tachNhom(tabs.filter(t => t.kind !== 'baocao'))
   const bc = tabs.find(t => t.kind === 'baocao')
   const slug = loc.pathname.split('/')[3]
   const cur = mod.screens.find(sc => sc.slug === slug)
   const ngoai = !cur && mod.key !== 'bao-cao' && baoCaoCuaPhanHe(mod, s).some(x => x.slug === slug)   // báo cáo phân hệ khác mở trong phân hệ (T385)
   const nhom = nhomDangMo(cur, thamSo)
-  const active = mod.key === 'bao-cao' ? 'tat-ca' : ((cur && laBaoCao(cur)) || ngoai ? 'bao-cao' : cur?.tabCha ?? cur?.tabChaGoi?.[s.goi] ?? (nhom ? `${slug}?nhom=${nhom.k}` : slug))
+  const active = mod.key === 'bao-cao' ? 'tat-ca' : ((cur && laBaoCao(cur)) || ngoai ? 'bao-cao' : cur?.tabCha ?? cur?.tabChaGoi?.[s.goi] ?? (nhom ? `${slug}?nhom=${nhom.k}` : cur?.chiaTab?.goi.includes(s.goi) ? `${slug}?${cur.chiaTab.q}=${cur.chiaTab.ds.some(n => n.k === thamSo.get(cur.chiaTab!.q)) ? thamSo.get(cur.chiaTab.q) : cur.chiaTab.macDinh}` : slug))
 
   const wrap = useRef<HTMLDivElement>(null)
   const meas = useRef<HTMLDivElement>(null)

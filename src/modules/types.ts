@@ -149,6 +149,7 @@ export interface ScreenDef {
   phu?: string             // tiêu đề phụ: chữ nhỏ cùng dòng sau tiêu đề form (tab chỉ ghi tên), vd Hoá đơn mua hàng "Mua hàng không qua kho" (T821)
   tabChaGoi?: Partial<Record<Goi, string>>   // như tabCha nhưng chỉ ở gói này, vd Nhập điều chuyển nằm trong tab Điều chuyển gói Plus (T721)
   nganGoi?: Partial<Record<Goi, string>>     // nhãn tab riêng theo gói, vd Xuất điều chuyển gói Plus gọi Điều chuyển (T721)
+  chiaTab?: { goi: Goi[]; q: string; macDinh: string; ds: { k: string; ten: string }[] }   // ở các gói này một màn chia thành nhiều tab trên thanh tab, cùng màn, khác ?q=k (vd Bán hàng, Bán hàng POS)
   tabCha?: string          // màn con không có tab riêng trên thanh tab; mở màn này thì tab có slug này sáng (T167)
   icon?: string   // biểu tượng riêng của màn (tên trong Icon.tsx); không có thì dùng biểu tượng theo loại màn hoặc của phân hệ
   nhom?: string            // nhóm Excel; nhóm có chữ "báo cáo" vào tab Báo cáo

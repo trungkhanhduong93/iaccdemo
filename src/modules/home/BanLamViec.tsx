@@ -82,7 +82,7 @@ export function BanLamViec({ sc }: ScreenProps) {
               )
             })}
           </Card>
-          <Card title="Đồng bộ gần đây" act={<Link className="btn sm ghost" to="/app/ban-hang/3-1-1">Xuất bán POS</Link>} pad={false}>
+          <Card title="Đồng bộ gần đây" act={<Link className="btn sm ghost" to="/app/ban-hang/3-1-1">Bán hàng POS</Link>} pad={false}>
             <Table cols={[{ k: 'luc', t: 'Lúc', w: 100 }, { k: 'nguon', t: 'Nguồn' }, { k: 'loai', t: 'Dữ liệu' }, { k: 'lay', t: 'Lấy về', num: true }, { k: 'vao', t: 'Vào sổ', num: true },
               { k: 'loi', t: 'Lỗi', num: true, r: r => r.loi ? <b style={{ color: 'var(--red)' }}>{r.loi}</b> : <span className="muted">0</span> }]} rows={DONG_BO.slice(0, 4)} />
           </Card>

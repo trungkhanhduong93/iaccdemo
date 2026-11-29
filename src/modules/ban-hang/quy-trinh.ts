@@ -5,7 +5,7 @@ export const quyTrinh: QuyTrinhDef = {
   ten: 'Nghiệp vụ bán hàng',
   buoc: [
     { chinh: { ten: 'Đơn POS từ FABi', icon: 'pos', di: '', tone: 'fabi' } },   // ô nguồn, không bấm được (T100)
-    { chinh: { ten: 'Xuất bán POS', icon: 'cart', di: 'ban-hang/3-1-1' },
+    { chinh: { ten: 'Bán hàng POS', icon: 'cart', di: 'ban-hang/3-1-1' },
       tren: [{ ten: 'Bán hàng nội bộ', icon: 'store', di: 'ban-hang/3-1-3/moi' }],
       duoi: [{ ten: 'Hàng bán trả lại', icon: 'back', di: 'ban-hang/3-1-4/moi' }] },
     { chinh: { ten: 'Xuất hoá đơn điện tử', icon: 'receipt', di: 'hoa-don/hddt', tone: 'hd' },
@@ -21,7 +21,7 @@ export const quyTrinh: QuyTrinhDef = {
     lan: [
       // Nhãn làn đã là nguồn FABi nên bỏ ô Đơn POS từ FABi trùng ý; mũi tên đồng bộ đi từ nhãn làn (T121)
       { ten: 'Bán hàng từ FABi', icon: 'pos', tone: 'ok', nut: [
-        { ten: 'Xuất bán POS', icon: 'cart', di: 'ban-hang/3-1-1', noi: 'đồng bộ' },
+        { ten: 'Bán hàng POS', icon: 'cart', di: 'ban-hang/3-1-1', noi: 'đồng bộ' },
       ] },
     ],
     // Bỏ Sổ doanh thu, thay bằng tồn kho và xuất kho do bán hàng sinh ra, PhuongXT chốt 15/10/2026 (T262)
@@ -39,7 +39,7 @@ export const quyTrinh: QuyTrinhDef = {
       ghiChu: 'Đơn bán từ máy tính tiền FABi tự động về phần mềm, không cần gõ lại.',
       nut: [
         // bỏ ô Đơn POS từ FABi, chỉ còn Xuất bán POS (T460)
-        { ten: 'Xuất bán POS', icon: 'cart', di: 'ban-hang/3-1-1', chieu: 'ra', moTa: 'Chứng từ bán hàng tự động đồng bộ' },
+        { ten: 'Bán hàng POS', icon: 'cart', di: 'ban-hang/3-1-1', chieu: 'ra', moTa: 'Chứng từ bán hàng tự động đồng bộ' },
       ],
     },
     {
