@@ -51080,3 +51080,17 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
   .dnh .dnh-g4 > :nth-child(5) { grid-column: auto; }
 }
 .mdnh-kpi-ton { grid-column: 1 / -1; }
+
+/* ── Xuất bán POS Plus, Pro: cặp ô cùng hàng căn thẳng cột (nhãn trái, ô trái, nhãn phải, ô phải) giữa các hàng trong một khối ── */
+.xp637-cap.xp-cap2 {
+  display: grid;
+  grid-template-columns: var(--cap-w1, 88px) minmax(0, 1fr) var(--cap-w2, 88px) minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+}
+.xp637-cap.xp-cap2 > .xp637-o { display: contents; }
+.xp637-cap.xp-cap2 .xp637-nhan,
+.xp637-nhom .xp637-cap.xp-cap2 .xp637-o-phu .xp637-nhan { width: auto; }
+.xp637-nhom-pos .xp-cap2 { --cap-w1: 88px; --cap-w2: 92px; }
+.xp637-nhom-khach .xp-cap2 { --cap-w1: 105px; --cap-w2: 100px; }
+.xp637-nhom-hd .xp-cap2 { --cap-w1: 88px; --cap-w2: 80px; }

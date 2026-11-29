@@ -8,7 +8,7 @@ import { dmy, pad } from '../../ui/format'
 import { docNgay } from '../../ui/ChonNgay'
 import { MAN_BAN, donPosCua, dongCuaPhieu, mauTay, soFabi, soXb, theoDon } from '../ban-hang/ChungTuBanHang'
 import { canXdlBanTay, taoXdlBanTay } from '../ban-hang/xdl-ban-tay'
-import { apKhoPhieu, useBanPhieu } from '../../ui/generic/daXoa'
+import { apKhoPhieu, ctTtCon, dsTtCon, useBanPhieu } from '../../ui/generic/daXoa'
 import { useSession } from '../../app/session'
 import type { Dong } from '../../ui/generic/gen'
 import type { Row } from '../types'
@@ -66,6 +66,7 @@ export interface PhieuXdl {
   dong: DongMonXdl[]
   lichSu: LsXdl[]    // lịch sử xuất bổ sung, tạo lại (T935)
   btId?: string      // chứng từ bán hàng lập tay sinh phiếu này (id ở màn Bán hàng)
+  dsThu?: { id: string; so: string }[]   // phiếu thu của chứng từ bán hàng lập tay đã thu tiền, tham chiếu hai chiều
   chuaTao?: boolean  // chứng từ bán hàng lập tay chưa tạo xuất kho định lượng: không hiện ở danh sách, chỉ tính vào món thiếu
 }
 
@@ -130,6 +131,7 @@ export function xuatBoSungXdl(rows: PhieuXdl[], maMon: string[]): number {
 export const rowTuPhieuXdl = (p: PhieuXdl): Row => ({
   id: p.id, so: p.so, ngay: p.ngay, cn: p.cn, doiTuong: p.cn, dienGiai: p.ghiChu, tong: p.tong, tt: 'ghiso', _kho: p.cn, _nguoiTao: p.nguoiTao,
   _thamChieu: p.posSo, _thamChieuDi: `/app/ban-hang/3-1-1/${p.posId}`,
+  ...(p.dsThu?.length ? { _thamChieuThem: p.dsThu.map(c => ({ so: c.so, to: `/app/tien/2-1-1/${c.id}` })) } : {}),   // phiếu thu của chứng từ bán hàng
   _mon: p.dong.filter(m => m.nvl.length).map(m => ({ ma: m.ma, ten: m.ten, sl: m.sl, maCt: m.maCt, ctId: m.ctId, nvl: m.nvl })),
   _loi: p.dong.filter(m => m.lyDo).map(m => ({ ma: m.ma, ten: m.ten, sl: m.sl, lyDo: m.lyDo!.text })),
   _dong: p.dong.flatMap(m => m.nvl).map(n => ({ ma: n.ma, ten: n.ten, dvt: n.dvt, sl: n.sl, gia: n.gia, tien: n.tien, ts: 0, thue: 0 })),
@@ -262,7 +264,7 @@ export function useDsPhieuXdl(): PhieuXdl[] {
         id: `bt-${r.id}`, so: String(r._xdlSo ?? ''), ngay, date, thang: date.getMonth() + 1, cn, ghiChu: 'Xuất kho theo định lượng món bán',
         posSo: String(r.so), posId: String(r.id), maHd: '', soDon: '', kenh: String(r.kenh ?? ''),
         ngayTao: String(r._xdlNgay ?? r._ngayTao ?? ngay), nguoiTao: String(r._xdlNguoi ?? 'Người dùng'), nguon: 'Xuất bán hàng',
-        tong: dong.reduce((sum, m) => sum + m.tienVon, 0), dong, btId: String(r.id), chuaTao: !co,
+        tong: dong.reduce((sum, m) => sum + m.tienVon, 0), dong, btId: String(r.id), chuaTao: !co, dsThu: [ctTtCon(r), ...dsTtCon(r)].flatMap(c => (c ? [{ id: c.id, so: c.so }] : [])),
         lichSu: [{ t: String(r._xdlNgay ?? r._ngayTao ?? ngay), nguoi: String(r._xdlNguoi ?? 'Người dùng'), nd: `Tạo mới phiếu xuất kho định lượng từ ${r.so}` }],
       }
     })

@@ -62,6 +62,7 @@ function thamChieuCua(r: Row): { so: string; to?: string }[] {
     ...dsDcCon(r).map(c => ({ so: c.so, to: `/app/${MAN_DC}/${c.id}` })),
     ...dsTraCon(r).map(c => ({ so: c.so, to: `/app/${MAN_TRA_MUA}/${c.id}` })),   // phiếu trả lại hàng mua của phiếu mua (T727)
     ...(r._thamChieu ? [{ so: String(r._thamChieu), to: r._thamChieuDi ? String(r._thamChieuDi) : undefined }] : []),
+    ...((r._thamChieuThem as { so: string; to?: string }[] | undefined) ?? []),   // tham chiếu thêm: phiếu thu ↔ xuất kho định lượng của chứng từ bán hàng
   ]
 }
 

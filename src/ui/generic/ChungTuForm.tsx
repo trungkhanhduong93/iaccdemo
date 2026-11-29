@@ -666,6 +666,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     const nd = {
       ngay: ngayCt, thang: Number(ngayCt.split('/')[1]) || 10, doiTuong, dienGiai: dg, tien: tienTtNcc, thue: 0, tong: tienTtNcc,
       _quy: quy, _lyDo: ly, _ghiChu: dg, _thamChieu: soCt, _thamChieuDi: `${path}/${idGoc}`,   // đường dẫn mở phiếu gốc từ cột Tham chiếu (T127)
+      ...(xuatDinhLuong && row?._xdlSo ? { _thamChieuThem: [{ so: String(row._xdlSo), to: `${DI_XDL}/bt-${row.id}` }] } : {}),   // chứng từ đã xuất kho định lượng: phiếu thu tham chiếu ngược
       _dong: [{ ma: '', ten: dg, dvt: '', sl: 1, gia: tienTtNcc, tien: tienTtNcc, ts: 0, thue: 0, ly, dt: doiTuong, km: '', cv: '' }],
     }
     if (ctTtCu && ctTtCu.loai === loaiTt) {
@@ -717,6 +718,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     ...dsTraBanCon(row).map(c => ({ so: c.so, to: `/app/${MAN_TRA_BAN}/${c.id}`, ten: 'Hàng bán trả lại' })),   // T815
     ...(xuatDinhLuong && row._xdlSo ? [{ so: String(row._xdlSo), to: `${DI_XDL}/bt-${row.id}`, ten: 'Xuất kho định lượng' }] : []),
     ...(row._thamChieu && row._thamChieuDi && !sxNhap && dcn !== 'ndc' ? [{ so: String(row._thamChieu), to: String(row._thamChieuDi), ten: row._traTuMua ? 'Phiếu mua hàng' : row._traTuBan ? 'Chứng từ bán hàng' : 'Chứng từ gốc' }] : []),
+    ...(((row._thamChieuThem as { so: string; to: string }[] | undefined) ?? []).map(c => ({ so: c.so, to: c.to, ten: c.to.includes('/5-1-2/') ? 'Xuất kho định lượng' : c.to.includes('/tien/2-1-1/') ? 'Phiếu thu' : 'Tham chiếu' }))),
     // Chứng từ gốc, hoá đơn thay thế, huỷ bán, hoá đơn điều chỉnh tham chiếu lẫn nhau (QD107, T787)
     ...(hdGoc ? [{ so: hdGoc.so, to: `${path}/${hdGoc.id}`, ten: 'Chứng từ gốc' }] : []),
     ...([row._huyBan, row._hdTt] as (CtLq | undefined)[]).filter((c): c is CtLq => Boolean(c) && !laDaXoa(`${mod.key}/${sc.slug}`, c!.id))
@@ -754,6 +756,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
       id, so, cn: cuaHang, nguon: 'tay', tt: coGhiSo && cauHinhCtCua(s, khoaCt('tien', '2-1-1', loai)).chuaGhiSo ? 'nhap' : 'ghi', loai, tenLoai: TEN_CT_TT[loai],
       ngay, thang: Number(ngay.split('/')[1]) || 10, doiTuong, dienGiai: dg, tien, thue: 0, tong: tien,
       _quy: quyTt, _lyDo: lyTt, _ghiChu: dg, _thamChieu: soCt, _thamChieuDi: `${path}/${row.id}`,
+      ...(xuatDinhLuong && row._xdlSo ? { _thamChieuThem: [{ so: String(row._xdlSo), to: `${DI_XDL}/bt-${row.id}` }] } : {}),
       _dong: [{ ma: '', ten: dg, dvt: '', sl: 1, gia: tien, tien, ts: 0, thue: 0, ly: lyTt, dt: doiTuong, km: '', cv: '' }],
     }, s.ten)
     ghiNhatKy(MAN_THU_CHI, id, so, s.ten, `Thêm mới chứng từ, thanh toán cho ${soCt}`)
@@ -938,7 +941,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     }
     const hdMoi = phatHanh ? phatHanhHd(s, man, moi ? idMoi : String(row!.id), kyHieuHd, ngayHd, khachHd, khongLayHd, tienHdTam) : undefined
     // Bật Xuất định lượng: lưu xong sinh luôn phiếu xuất kho định lượng, số phiếu hiện ở Tham chiếu
-    const soXdl = xuatDinhLuong && xdl && !row?._xdlSo && !laHdMoi && !laHuyBan ? taoXdlBanTay(moi ? idMoi : String(row!.id), s.ten, ngayCt) : ''
+    const soXdl = xuatDinhLuong && xdl && !row?._xdlSo && !laHdMoi && !laHuyBan ? taoXdlBanTay(moi ? idMoi : String(row!.id), s.ten, ngayCt, [...(ctTt ? [ctTt] : []), ...dsTtCon(row)]) : ''
     if (soXdl) ghiNhatKy(man, moi ? idMoi : String(row!.id), soCt, s.ten, `Tạo xuất kho định lượng ${soXdl}`)
     toast(hdMoi ? `Đã lưu ${soCt}, đã ${laHdMoi ? 'phát hành' : 'xuất'} hoá đơn ${hdMoi.mau}${hdMoi.kyHieu} số ${hdMoi.so}${soHb ? `, sinh huỷ bán ${soHb}` : ''}`
       : laHdMoi ? `Đã lưu dự thảo ${soCt}${soHb ? `, sinh huỷ bán ${soHb}` : ''}`
@@ -2321,7 +2324,7 @@ export function thangLaiLo(ngay: string, ch?: string): string[] {
 }
 
 /** Hộp thanh toán ngay cho phiếu mua, bán còn nợ (T91): chọn hình thức, quỹ, ngày, số tiền; lưu thì sinh phiếu thu, chi */
-function HopThanhToan({ tieuDe, chiTt, conLai, quyTm, ngay0, dg0, onDong, onLuu }: {
+export function HopThanhToan({ tieuDe, chiTt, conLai, quyTm, ngay0, dg0, onDong, onLuu }: {
   tieuDe: string; chiTt: boolean; conLai: number; quyTm: string; ngay0: string; dg0: string
   onDong: () => void; onLuu: (ht: 'tienmat' | 'chuyenkhoan', quy: string, ngay: string, tien: number, dg: string) => void
 }) {

@@ -1,6 +1,6 @@
 // Chứng từ bán hàng: mỗi cửa hàng một chứng từ mỗi ngày, gom từ đơn POS trên FABi. Số khớp KQKD, Tổng quan.
 import { useEffect, useMemo, useState } from 'react'
-import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { Col, Row, ScreenProps, VoucherCfg } from '../types'
 import { duongDan, tenMan } from '../../app/registry'
 import { cuaHangHienTai, gtgtTyLe, useSession } from '../../app/session'
@@ -17,8 +17,11 @@ import { ChonHaiCot, type MucHaiCot } from '../../ui/ChonHaiCot'
 import { OChonMot } from '../../ui/OChonMot'
 import { Dropdown } from '../../ui/Dropdown'
 import { PhanTrang } from '../../ui/PhanTrang'
-import { dsTraBanCon, useDaXoa } from '../../ui/generic/daXoa'
-import { canXdlBanTay, taoXdlBanTay } from './xdl-ban-tay'
+import { ctTtCon, dsTraBanCon, dsTtCon, soKeTiep, suaPhieu, themPhieu, ttTienTheoTra, useDaXoa } from '../../ui/generic/daXoa'
+import { canXdlBanTay, DI_XDL, taoXdlBanTay } from './xdl-ban-tay'
+import { congViecCuaKho } from '../kho/cong-viec-cua-kho'
+import { useDsPhieuXdl } from '../kho/xuat-dinh-luong'
+import { thuPosCua } from '../tien/thu-pos'
 import { ChonKhoangNgay, docNgay, thangMacDinh, trongKhoang, type KhoangNgay } from '../../ui/ChonNgay'
 import { NutDongBo, NutExcel, NutThemMoiSplit } from '../../ui/CongCuDs'
 import { HopDongBo } from '../../ui/HopDongBo'
@@ -30,11 +33,13 @@ import {
 import { HopInChungTu, type PhieuIn } from '../../ui/bao-cao/InChungTu'
 import { giaVonBq, tienVon, useGiaVonBq } from '../kho/tinh-gia-von/giaVonBq'
 import { NGUON, TT_CT, tomTatTenHang, type Dong } from '../../ui/generic/gen'
-import { ChungTuForm } from '../../ui/generic/ChungTuForm'
+import { ChungTuForm, HopThanhToan, TEN_CT_TT, TIEN_TO_CT_TT } from '../../ui/generic/ChungTuForm'
+import { cauHinhCtCua, khoaCt } from '../../app/cau-hinh-ct'
+import { ghiNhatKy } from '../../ui/generic/daXoa'
 import { dongTuHang, dtDong, tinhDong } from './BangHangBan'
 import { tkHangBan } from './tk-hang-ban'
 import { HopCotPhieu } from '../../ui/generic/BangSua'
-import { DS_PTTT } from '../danh-muc/data'
+import { DS_PTTT, DS_QUY_TIEN_112 } from '../danh-muc/data'
 import { cauHinhGiamVat, coGiamThue, giamThueHang, giamThueHkd, hangDuocGiam } from './giam-thue'
 import {
   HopXemHd, HopXuatHddt, TEN_LOAI_CT, dauDong, dkCtMau, dsHdMoiCon, hdCua, hdGocCua, hdMau, laHdMoiCua, loaiCtCua, mauTuGoc, soHdMau, tenHd, thayTheNhap, ttHdGoc,
@@ -148,6 +153,7 @@ export function phieuThuTay(tyLe: boolean): Row[] {
     return { id: tt.id, so: tt.so, loai: 'thu', tenLoai: 'Thu tiền mặt', ngay, gio: String(ct.ngay).split(' ')[1] ?? '', thang: Number(ngay.split('/')[1]),
       cn: r.cn, doiTuong: r.doiTuong, dienGiai: dg, tien, thue: 0, tong: tien, nguon: 'tay', tt: 'ghi', _quy: `Quỹ tiền mặt ${ch?.ngan ?? ''}`.trim(),
       _lyDo: ly, _ghiChu: dg, _thamChieu: r.so, _thamChieuDi: `/app/${MAN_BAN}/${r.id}`,
+      ...(r._xdlSo ? { _thamChieuThem: [{ so: String(r._xdlSo), to: `${DI_XDL}/bt-${r.id}` }] } : {}),   // chứng từ đã xuất kho định lượng: tham chiếu ngược
       _dong: [{ ma: '', ten: dg, dvt: '', sl: 1, gia: tien, tien, ts: 0, thue: 0, ly, dt: r.doiTuong, km: '', cv: '' }] }
   })
 }
@@ -172,7 +178,7 @@ export function hangTay(r: Row, tyLe: boolean): Row {
     // Loại chứng từ, trạng thái xuất HĐĐT, tham chiếu của hoá đơn thay thế, huỷ bán, hoá đơn điều chỉnh (T787)
     ttPh: loaiCtCua(r) === 'HUYBAN' ? 'Không xuất HĐ' : hdCua(r) ? 'Đã xuất' : laHdMoiCua(r) ? 'Dự thảo' : 'Chưa xuất',
     tenLoaiCt: TEN_LOAI_CT[loaiCtCua(r)],
-    thamChieu: [hdGocCua(r)?.so, (r._huyBan as CtLq | undefined)?.so, (r._hdTt as CtLq | undefined)?.so, ...dsHdMoiCon(MAN_BAN, r).map(c => c.so), ...dsTraBanCon(r).map(c => c.so)].filter(Boolean).join(', '),   // hàng bán trả lại (T815)
+    thamChieu: [hdGocCua(r)?.so, (r._huyBan as CtLq | undefined)?.so, (r._hdTt as CtLq | undefined)?.so, ...dsHdMoiCon(MAN_BAN, r).map(c => c.so), ...dsTraBanCon(r).map(c => c.so), ...[ctTtCon(r), ...dsTtCon(r)].map(c => c?.so), r._xdlSo as string | undefined].filter(Boolean).join(', '),   // hàng bán trả lại (T815)
     ngayTao: r.ngayTao ?? r._ngayTao, nguoiTao: r.nguoiTao ?? r._nguoiTao }
 }
 
@@ -252,7 +258,8 @@ export function ttHkd<T extends NgayPOS>(x: T): T {
 }
 
 /** Cột theo phương pháp GTGT (T163, T450): theo % doanh thu bỏ Thuế suất, Tiền thuế, luôn hiện Giảm thuế GTGT; khấu trừ luôn hiện Thuế suất, Tiền thuế */
-const anTheoLoai = (an: string[], tyLe: boolean, coGiam = true) => tyLe ? [...an.filter(k => k !== 'giamThue'), ...(coGiam ? [] : ['giamThue']), 'ts', 'thue'] : an.filter(k => k !== 'ts' && k !== 'thue')
+// Giảm thuế GTGT chỉ có khi tính thuế trực tiếp theo % doanh thu (mọi gói kể cả Pro); khấu trừ thì ẩn, thay bằng Thuế suất, Tiền thuế
+const anTheoLoai = (an: string[], tyLe: boolean) => tyLe ? [...an.filter(k => k !== 'giamThue'), 'ts', 'thue'] : [...an.filter(k => k !== 'ts' && k !== 'thue' && k !== 'giamThue'), 'giamThue']
 
 function dongMon(dt: number) {
   let con = dt
@@ -375,6 +382,8 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
   const [moHd, setMoHd] = useState(false)   // popup xuất hoá đơn điện tử ở chi tiết chứng từ lập tay (T763)
   const tyLe = gtgtTyLe(s)
   const plus = laPlus(s.goi)
+  const dsXdl = useDsPhieuXdl()   // phiếu xuất kho định lượng của đơn POS, để chứng từ Xuất bán POS tham chiếu sang
+  const xdlCuaPos = useMemo(() => new Map(dsXdl.filter(p => !p.btId && p.so).map(p => [p.posId, p.so])), [dsXdl])
   const scHien = plus ? { ...sc, ten: 'Bán hàng' } : sc   // Plus, Pro cùng gọi Bán hàng; Pro ẩn tab 3.1.7 trên web
   const tatCa = useMemo(() => DAILY.filter(x => x.date.getMonth() >= 8).slice().reverse().flatMap(x => theoDon(x).reverse())   // đồng bộ FABi chỉ kéo chi tiết, mỗi hoá đơn một chứng từ (T247)
    
@@ -386,13 +395,15 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
       // GTGT theo % doanh thu: không tiền thuế, tổng tiền = doanh thu − giảm thuế GTGT (T163, T780)
       tien: x.dt, thue: tyLe ? 0 : x.vat, giamThue: tyLe ? giamThuePhieu(x) : 0, tong: tyLe ? x.dt - giamThuePhieu(x) : x.dt + x.vat, nguon: 'FABi', tt: i < 3 ? 'nhap' : 'ghi',
       tenLoaiCt: 'Xuất bán POS',   // chứng từ FABi đồng bộ về, cột Loại chứng từ (T791)
+      ...(plus ? { thamChieu: [xdlCuaPos.get(String(i)), i >= 3 ? thuPosCua(String(i))?.so : ''].filter(Boolean).join(', '), _xdlPos: xdlCuaPos.get(String(i)) } : {}),
+      ...(plus && i >= 3 ? { _ctTt: thuPosCua(String(i)) } : {}),   // đơn đã thanh toán: phiếu thu tự sinh khi kéo từ POS về   // phiếu xuất kho định lượng của đơn POS
       ngayTao: `${dmy(x.date)} 23:30`, nguoiTao: 'Hệ thống',   // tạo khi đồng bộ FABi cuối ngày (T132)
       ...hdFabi(x, tyLe),
-    })), [tyLe])
+    })), [tyLe, xdlCuaPos, plus])
   // Gói Plus: thêm chứng từ lập tay, nhập Excel; xếp chung với chứng từ FABi theo ngày mới nhất trước (T753)
   const rows = useMemo(() => {
     const tay = plus ? [...phieuMoi, ...mauTay()].map(apSua).map(r => hangTay(r, tyLe)) : []
-    const ds = [...tay, ...tatCa].filter(r => !laDaXoa(r.id))
+    const ds = [...tay, ...tatCa.map(apSua)].filter(r => !laDaXoa(r.id)).map(r => (plus ? { ...r, ttTt: ttThanhToanCua(r) } : r))
     if (!tay.length) return ds
     const t = (r: Row) => { const [d, g = ''] = String(r.ngay).split(' '); return docNgay(d).getTime() + (Number(g.slice(0, 2)) * 60 + Number(g.slice(3, 5)) || 0) * 60000 }
     return ds.map((r, i) => ({ r, i, t: t(r) })).sort((a, b) => b.t - a.t || a.i - b.i).map(x => x.r)
@@ -417,7 +428,7 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
         metaThem={ttGoc ? <span className="chip warn">{ttGoc}</span> : nhapTt ? <span className="chip">Đang có hoá đơn thay thế dự thảo {nhapTt.so}</span> : undefined}
         chanThem={<>
           {/* Chứng từ chưa xuất kho định lượng: nút Tạo xuất kho định lượng; đã có thì số phiếu hiện ở Tham chiếu */}
-          {canXdlBanTay(dongXem) && !(dongXem as Row)._xdlSo && <button type="button" className="xp-btn-outline" onClick={() => toast(`Đã tạo xuất kho định lượng ${taoXdlBanTay(String(dongXem.id), s.ten, String(dongXem.ngay))}`)}><Icon n="khohang" className="ic sm" /><span>Tạo xuất kho định lượng</span></button>}
+          {canXdlBanTay(dongXem) && !(dongXem as Row)._xdlSo && <button type="button" className="xp-btn-outline" onClick={() => toast(`Đã tạo xuất kho định lượng ${taoXdlBanTay(String(dongXem.id), s.ten, String(dongXem.ngay), [ctTtCon(dongXem), ...dsTtCon(dongXem)].flatMap(c => (c ? [c] : [])))}`)}><Icon n="khohang" className="ic sm" /><span>Tạo xuất kho định lượng</span></button>}
           {!hd && loaiCtCua(dongXem) === 'XBAN' && <button type="button" className="xp-btn-outline" onClick={() => setMoHd(true)}><Icon n="receipt" className="ic sm" /><span>Xuất HĐĐT</span></button>}
         </>}>
         {moHd && <HopXuatHddt s={s} man={`${mod.key}/${sc.slug}`} ds={[dongXem]} onDong={() => setMoHd(false)} toast={toast} />}
@@ -431,14 +442,14 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
 /** Cột cố định hai đầu, không ẩn, không kéo đổi thứ tự */
 const COT_CO_DINH = new Set(['chk', 'stt', 'ngay', 'so'])
 /** Cột lọc bằng cách chọn trong danh sách giá trị */
-const COT_CHON = new Set(['cn', 'nguon', 'kenh', 'tenLoaiCt', 'ttPh'])
+const COT_CHON = new Set(['cn', 'nguon', 'kenh', 'tenLoaiCt', 'ttPh', 'ttTt'])
 
 /** Giá trị các ô lọc ngoài và trong Bộ lọc nâng cao. Chuỗi rỗng là tất cả */
 /** Ô chọn nhiều kiểu hộp tích như Mua hàng, mảng rỗng là tất cả (T801) */
-interface GtLoc { thoiGian: KhoangNgay; tim: string; cn: string[]; nguon: string[]; loaiCt: string[]; kh: string; kenh: string[]; pttt: string[]; hang: string[]; tonKho: string[]; hddt: string[]; xdl: string[] }
+interface GtLoc { thoiGian: KhoangNgay; tim: string; cn: string[]; nguon: string[]; loaiCt: string[]; kh: string; kenh: string[]; pttt: string[]; hang: string[]; tonKho: string[]; hddt: string[]; xdl: string[]; ttTt: string[] }
 /** Lựa chọn ô lọc Loại chứng từ (T801) */
 const LOAI_CT_LOC: MucHaiCot[] = [{ v: 'POS', t: 'Xuất bán POS' }, { v: 'XBAN', t: 'Xuất bán' }, { v: 'HDDIEUCHINH', t: 'Hoá đơn điều chỉnh' }, { v: 'HDTHAYTHE', t: 'Hoá đơn thay thế' }, { v: 'HUYBAN', t: 'Huỷ bán hàng' }]
-const locMacDinh = (): GtLoc => ({ thoiGian: thangMacDinh(), tim: '', cn: [], nguon: [], loaiCt: [], kh: '', kenh: [], pttt: [], hang: [], tonKho: [], hddt: [], xdl: [] })
+const locMacDinh = (): GtLoc => ({ thoiGian: thangMacDinh(), tim: '', cn: [], nguon: [], loaiCt: [], kh: '', kenh: [], pttt: [], hang: [], tonKho: [], hddt: [], xdl: [], ttTt: [] })
 /** Món của chứng từ để lọc theo hàng hoá, theo dõi tồn kho; nhớ lại để không tính lại mỗi lần lọc */
 const MON_CUA = new WeakMap<object, { ma: string; ten: string; tonKho: boolean }[]>()
 function monCua(x: NgayPOS) {
@@ -447,6 +458,17 @@ function monCua(x: NgayPOS) {
   return ds
 }
 /** Phương thức thanh toán của chứng từ theo số tiền thu được (T116, T137) */
+/** Đơn POS chưa thu tiền (mẫu): đơn App giao đồ ăn nền tảng đối soát sau, và một phần đơn khách chưa trả tại quầy (ghi nợ). Chứng từ nháp đầu danh sách cũng chưa thu */
+export const donChuaThu = (x: XPos, i: number) => i < 3 || x.app > 0 || i % 8 === 5
+/** Trạng thái thanh toán của dòng danh sách (Plus, Pro): đơn POS theo phiếu thu đã có, chứng từ lập tay theo số đã thu */
+function ttThanhToanCua(r: Row): string {
+  if (r.nguon !== 'FABi') return { da: 'Đã thanh toán', mot: 'Thanh toán một phần', chua: 'Chưa thanh toán' }[ttTienTheoTra(r)]
+  const tong = Number(r.tong) || 0
+  const da = (ctTtCon(r) ? tong : 0) + dsTtCon(r).reduce((a, c) => a + c.tien, 0)
+  if (tong > 0 && da >= tong) return 'Đã thanh toán'
+  if (da > 0) return 'Thanh toán một phần'
+  return donChuaThu(r.x as XPos, Number(r.id)) ? 'Chưa thanh toán' : 'Đã thanh toán'
+}
 export const PTTT: [keyof NgayPOS, string][] = [
   ['tm', DS_PTTT.find(p => p.ma === 'TM')?.ten ?? 'Tiền mặt'],
   ['ck', DS_PTTT.find(p => p.ma === 'CK')?.ten ?? 'Chuyển khoản, QR'],
@@ -546,7 +568,7 @@ function DanhSach({ sc, mod, rows }: ScreenProps & { rows: Row[] }) {
   // Ô lọc: giá trị nháp, bấm Lọc mới áp dụng (T41)
   const apLoc = () => { loc0.loc(); setTrang(1) }
   // Ô chọn nhiều có hộp tích, ô Khách hàng gõ tìm, như bộ lọc Mua hàng (T801)
-  const chonO = (k: 'cn' | 'nguon' | 'loaiCt' | 'kenh' | 'pttt' | 'hang' | 'tonKho' | 'hddt' | 'xdl', ten: string, ds: MucHaiCot[]) => (
+  const chonO = (k: 'cn' | 'nguon' | 'loaiCt' | 'kenh' | 'pttt' | 'hang' | 'tonKho' | 'hddt' | 'xdl' | 'ttTt', ten: string, ds: MucHaiCot[]) => (
     <ChonHaiCot chip ds={ds} value={nhap[k]} onChange={v => dat(k, v)} nhan={ten} goiY={`Chọn ${ten.toLowerCase()}`} btnClass="ds-o-sel" />
   )
   const oLoc: OLocDef[] = [
@@ -569,6 +591,7 @@ function DanhSach({ sc, mod, rows }: ScreenProps & { rows: Row[] }) {
     { k: 'hang', ten: 'Hàng hoá', coGiaTri: nhap.hang.length > 0, o: chonO('hang', 'Hàng hoá', HANG.map(h => ({ v: h.ma, t: h.ten, ma: h.ma }))) },
     { k: 'tonKho', ten: 'Theo dõi tồn kho', coGiaTri: nhap.tonKho.length > 0, o: chonO('tonKho', 'Theo dõi tồn kho', [{ v: 'co', t: 'Có theo dõi tồn kho' }, { v: 'khong', t: 'Không theo dõi tồn kho' }]) },
     { k: 'hddt', ten: 'Trạng thái xuất HĐĐT', coGiaTri: nhap.hddt.length > 0, o: chonO('hddt', 'Trạng thái xuất HĐĐT', [{ v: 'da', t: 'Đã xuất HĐĐT' }, { v: 'chua', t: 'Chưa xuất HĐĐT' }]) },
+    ...(plus ? [{ k: 'ttTt', ten: 'Trạng thái thanh toán', coGiaTri: nhap.ttTt.length > 0, o: chonO('ttTt', 'Trạng thái thanh toán', [{ v: 'Đã thanh toán' }, { v: 'Thanh toán một phần' }, { v: 'Chưa thanh toán' }]) }] : []),
     ...(plus ? [{ k: 'xdl', ten: 'Trạng thái xuất kho định lượng', coGiaTri: nhap.xdl.length > 0, o: chonO('xdl', 'Trạng thái xuất kho định lượng', [{ v: 'da', t: 'Đã xuất định lượng' }, { v: 'chua', t: 'Chưa xuất định lượng' }]) }] : []),
   ]
   const [cauHinhLoc, datCauHinhLoc] = useCauHinhLoc(path, oLoc.map(o => o.k), ['thoiGian', 'tim', 'cn', 'loaiCt'])
@@ -586,6 +609,7 @@ function DanhSach({ sc, mod, rows }: ScreenProps & { rows: Row[] }) {
     if (ap.hang.length && !monR(r).some(m => ap.hang.includes(m.ma))) return false
     if (ap.hddt.length && !ap.hddt.includes(hdDong(r) ? 'da' : 'chua')) return false
     // Xuất kho định lượng: đơn POS tự sinh phiếu nên luôn là Đã xuất; chứng từ lập tay xét số phiếu _xdlSo; hoá đơn thay thế, điều chỉnh, huỷ bán không xét
+    if (plus && ap.ttTt.length && !ap.ttTt.includes(String(r.ttTt ?? ''))) return false
     if (plus && ap.xdl.length && !ap.xdl.includes(r.nguon === 'FABi' || r._xdlSo ? 'da' : canXdlBanTay(r) ? 'chua' : '')) return false
     if (ap.tonKho.length && !monR(r).some(m => ap.tonKho.includes(m.tonKho ? 'co' : 'khong'))) return false
     if (ap.pttt.length && !ptttR(r).some(p => ap.pttt.includes(p))) return false
@@ -657,7 +681,7 @@ function DanhSach({ sc, mod, rows }: ScreenProps & { rows: Row[] }) {
     { k: 'kenh', t: 'Kênh bán', w: 140 },   // T113
     ...(cnChon ? [] : [{ k: 'cn', t: 'Cửa hàng', cls: 'dim' } as Col]),
     { k: 'tien', t: 'Doanh thu tính thuế', num: true, w: 160 },
-    ...(tyLe ? (coGiamThue(s.goi) ? [{ k: 'giamThue', t: 'Giảm thuế GTGT', num: true, w: 130 } as Col] : []) : [{ k: 'thue', t: 'Tiền thuế', num: true, w: 120 } as Col]),   // T163; gói Pro không có giảm thuế
+    ...(tyLe ? [{ k: 'giamThue', t: 'Giảm thuế GTGT', num: true, w: 130 } as Col] : [{ k: 'thue', t: 'Tiền thuế', num: true, w: 120 } as Col]),   // T163; gói Pro không có giảm thuế
     // bỏ cột Nguồn: Xuất bán POS chỉ có nguồn FABi (T115); gói Plus có thêm chứng từ lập tay, nhập Excel nên hiện lại (T753)
     // Hoá đơn điện tử của chứng từ lập tay (T763); hoá đơn FABi xuất tại máy POS lấy theo đơn POS (T802)
     // T765: Số hoá đơn tách cột riêng; Trạng thái phát hành ở cuối, sau Tổng tiền
@@ -669,6 +693,7 @@ function DanhSach({ sc, mod, rows }: ScreenProps & { rows: Row[] }) {
     ...(plus ? [{ k: 'nguon', t: 'Nguồn', w: 90, r: (r: Row) => { const [c, t] = NGUON[String(r.nguon)] ?? NGUON.tay; return <span className={`src ${c}`}>{t}</span> } } as Col] : []),
     // Chứng từ gốc, hoá đơn thay thế, huỷ bán, hoá đơn điều chỉnh tham chiếu lẫn nhau (T787)
     ...(plus ? [{ k: 'thamChieu', t: 'Tham chiếu', w: 220, r: (r: Row) => <span title={String(r.thamChieu ?? '')}>{r.thamChieu}</span> } as Col] : []),
+    ...(plus ? [{ k: 'ttTt', t: 'Thanh toán', w: 150, r: (r: Row) => <St k={r.ttTt === 'Đã thanh toán' ? 'ok' : r.ttTt === 'Chưa thanh toán' ? 'warn' : 'info'}>{String(r.ttTt ?? '')}</St> } as Col] : []),   // gồm cả chứng từ chưa thanh toán
     { k: 'ngayTao', t: 'Ngày tạo', w: 140 }, { k: 'nguoiTao', t: 'Người tạo', w: 130 },   // T132
     { k: 'tong', t: 'Tổng tiền', num: true, w: 120, dinh: 'phai' },   // Tổng tiền là cột cuối (T48), cố định bên phải (T239)
     // T802: bỏ cột Trạng thái xuất HĐĐT (đã xuất thấy qua nhãn VAT, cột Số hoá đơn). Tab Bán hàng có cột Thao tác như màn Hoá đơn điện tử:
@@ -881,13 +906,13 @@ function DanhSach({ sc, mod, rows }: ScreenProps & { rows: Row[] }) {
 const COT_POS: [string, string][] = [
   ['ma', 'Mã hàng'], ['dvt', 'ĐVT'], ['sl', 'Số lượng'], ['gia', 'Đơn giá'], ['thanh', 'Thành tiền'], ['pt', '% Giảm giá'], ['giam', 'Tiền giảm giá'],
   ['ptCk', '% CK'], ['ck', 'Tiền CK'], ['ptPhiDv', '% Phí dịch vụ'], ['phiDv', 'Phí dịch vụ'], ['giamThue', 'Giảm thuế GTGT'], ['phiVc', 'Phí vận chuyển'],
-  ['dtTruocThue', 'Doanh thu tính thuế'], ['ts', 'Thuế suất'], ['thue', 'Tiền thuế'], ['giamVat', 'Giảm thuế theo quy định'], ['giaVon', 'Giá vốn'], ['tienVon', 'Tiền vốn'], ['tonKho', 'Theo dõi tồn kho'],
+  ['dtTruocThue', 'Doanh thu tính thuế'], ['ts', 'Thuế suất'], ['thue', 'Tiền thuế'], ['giamVat', 'Được giảm thuế'], ['giaVon', 'Giá vốn'], ['tienVon', 'Tiền vốn'], ['tonKho', 'Theo dõi tồn kho'],
 ]
 const AN_POS_MAC_DINH = ['giamThue', 'phiVc', 'giamVat']
 
-function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hienLoc = false }: { x: (typeof DAILY)[number]; tab: string; kieu: ReturnType<typeof kieuGhiSo>; an?: string[]; tyLe?: boolean; hienLoc?: boolean }) {
+function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hienLoc = false, cvTp }: { x: (typeof DAILY)[number]; tab: string; kieu: ReturnType<typeof kieuGhiSo>; an?: string[]; tyLe?: boolean; hienLoc?: boolean; cvTp?: string }) {
   const { s } = useSession()
-  const an = anTheoLoai(an0, tyLe, coGiamThue(s.goi))
+  const an = anTheoLoai(an0, tyLe)
   useGiaVonBq()
   // Giá vốn bình quân của tháng bán, áp từ Tính giá vốn (5.1.7); tháng chưa tính thì trống
   const dong0 = dongCuaPhieu(x).map(d => { const giaVon = giaVonBq(d.ma, x.date); return { ...d, giaVon, tienVon: tienVon(giaVon, d.sl) } })
@@ -931,8 +956,8 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
             { k: 'ts', t: 'Thuế suất', num: true, w: 80, r: r => `${r.ts}%` },
             { k: 'thue', t: 'Tiền thuế', num: true, w: 110 },
             ...(coGiam ? [{
-              k: 'giamVat', t: 'Giảm thuế theo quy định', c: true, w: 140,
-              r: (r: (typeof dong)[number]) => <input type="checkbox" className="o-tich-xem" checked={hangDuocGiam(s, r.ma)} readOnly tabIndex={-1} aria-label="Giảm thuế theo quy định" />,
+              k: 'giamVat', t: 'Được giảm thuế', c: true, w: 140,
+              r: (r: (typeof dong)[number]) => <input type="checkbox" className="o-tich-xem" checked={hangDuocGiam(s, r.ma)} readOnly tabIndex={-1} aria-label="Được giảm thuế" />,
             }] : []),
             { k: 'giaVon', t: 'Giá vốn', num: true, w: 110, r: r => r.giaVon === undefined ? '' : money(r.giaVon) },
             { k: 'tienVon', t: 'Tiền vốn', num: true, w: 120, r: r => r.tienVon === undefined ? '' : money(r.tienVon) },
@@ -943,6 +968,11 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
               { k: 'tkCk', t: 'Tk c.khấu', cls: 'code', w: 90, r: (r: (typeof dong)[number]) => tkHangBan(r.ma).ck },
             ] : []),
             // Theo danh mục hàng hoá: tích là mặt hàng theo dõi tồn kho, chỉ xem; cột cuối, cố định phải (T114)
+            // Plus, Pro: Công việc theo kho của cửa hàng, Thành phẩm theo mã hàng bán như chứng từ bán hàng lập tay
+            ...(cvTp !== undefined ? [
+              { k: 'cv', t: 'Công việc', cls: 'code', w: 130, r: () => cvTp || '—' },
+              { k: 'tp', t: 'Thành phẩm', cls: 'code', w: 130, r: (r: (typeof dong)[number]) => r.ma || '—' },
+            ] : []),
             { k: 'tonKho', t: 'Theo dõi tồn kho', c: true, w: 120, dinh: 'phai', r: r => <input type="checkbox" className="o-tich-xem" checked={Boolean(r.tonKho)} readOnly tabIndex={-1} aria-label="Theo dõi tồn kho" /> },
           ] as Col[]).filter(c => !an.includes(c.k))
   // Lọc hàng bán (T383): bấm phễu sau tab mới hiện hàng lọc như danh sách; tổng cộng vẫn cộng mọi dòng
@@ -1035,7 +1065,7 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
   // Cột thuế theo loại hình đơn vị, cố định nên không có trong Tuỳ chỉnh giao diện (T163)
   const tyLe = gtgtTyLe(s)
   // Giảm thuế theo quy định chỉ có khi theo % doanh thu và bật giảm thuế, không thì bỏ khỏi hộp chọn cột (T780)
-  const cotChinh = [...(tyLe ? ['ts', 'thue', ...(coGiamThue(s.goi) ? ['giamThue'] : [])] : ['ts', 'thue']), ...(tyLe && cauHinhGiamVat(s).bat ? [] : ['giamVat'])]
+  const cotChinh = [...['ts', 'thue', 'giamThue'], ...(tyLe && cauHinhGiamVat(s).bat ? [] : ['giamVat'])]
   const [hopCot, setHopCot] = useState(false)
   const doiAnCot = (an: string[]) => {
     setAnCot(an)
@@ -1061,6 +1091,37 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
     setTimeout(() => setDaChep(false), 1500)
   }
   const pttt = PTTT.filter(([k]) => Number(x[k]) > 0).map(([, t]) => t).join(', ')
+  // Hình thức thanh toán của đơn: phiếu thu đã có quyết định trước, chưa có thì theo phương thức đơn đã trả; đơn App giao đồ ăn chưa thu (nền tảng đối soát sau)
+  const coPlus = laPlus(s.goi)   // thanh Thanh toán, Tham chiếu, Đơn giá bao gồm thuế chỉ ở Plus, Pro; Standard giữ như cũ
+  const thuCu = [ctTtCon(row), ...dsTtCon(row)].flatMap(c => (c ? [c] : []))
+  // Đã thu: phiếu thu tự sinh khi kéo về là thu đủ; phiếu thu lập thêm cộng dồn (thu từng phần)
+  const daThu = ctTtCon(row) ? tong : dsTtCon(row).reduce((a, c) => a + c.tien, 0)
+  const conLai = Math.max(0, tong - daThu)
+  const htttPos: 'congno' | 'tienmat' | 'chuyenkhoan' = thuCu.length && conLai <= 0 ? (thuCu[0].loai === 'thu' ? 'tienmat' : 'chuyenkhoan')
+    : daThu > 0 || donChuaThu(x as XPos, Number(row.id)) ? 'congno'
+    : Number(x.tm) > 0 ? 'tienmat' : Number(x.ck) > 0 || Number(x.the) > 0 ? 'chuyenkhoan' : 'congno'
+  const quyTmPos = `Quỹ tiền mặt ${CUA_HANG.find(c => c.ten === row.cn)?.ngan ?? CUA_HANG[0].ngan}`
+  const quyPos = htttPos === 'tienmat' ? quyTmPos : (DS_QUY_TIEN_112.find(q => q.ma === 'NH01')?.ten ?? '')
+  const tkThanhToan = htttPos === 'tienmat' ? '1111' : htttPos === 'chuyenkhoan' ? '1121' : '131'
+  const [hopTt, setHopTt] = useState(false)
+  // Thu tiền ngay: cùng popup và cách xử lý với chứng từ bán hàng lập tay (ChungTuForm.lapThanhToan)
+  function lapThanhToan(ht: 'tienmat' | 'chuyenkhoan', quyTt: string, ngay: string, tien: number, dg: string) {
+    const loai = ht === 'tienmat' ? 'thu' : 'bc'
+    const so = soKeTiep('tien/2-1-1', `${TIEN_TO_CT_TT[loai]}2610-`)
+    const id = `moi-${Date.now()}-tt`
+    themPhieu('tien/2-1-1', {
+      id, so, cn: row.cn, nguon: 'tay', tt: kieu !== 'khong' && cauHinhCtCua(s, khoaCt('tien', '2-1-1', loai)).chuaGhiSo ? 'nhap' : 'ghi', loai, tenLoai: TEN_CT_TT[loai],
+      ngay, thang: Number(ngay.split('/')[1]) || 10, doiTuong: row.doiTuong, dienGiai: dg, tien, thue: 0, tong: tien,
+      _quy: quyTt, _lyDo: 'Thu tiền bán hàng', _ghiChu: dg, _thamChieu: String(row.so), _thamChieuDi: `/app/${MAN_BAN}/${row.id}`,
+      ...(row._xdlPos ? { _thamChieuThem: [{ so: String(row._xdlPos), to: `${DI_XDL}/${row.id}` }] } : {}),
+      _dong: [{ ma: '', ten: dg, dvt: '', sl: 1, gia: tien, tien, ts: 0, thue: 0, ly: 'Thu tiền bán hàng', dt: row.doiTuong, km: '', cv: '' }],
+    }, s.ten)
+    ghiNhatKy('tien/2-1-1', id, so, s.ten, `Thêm mới chứng từ, thanh toán cho ${row.so}`)
+    suaPhieu(MAN_BAN, String(row.id), { _dsTt: [...((row._dsTt as unknown[] | undefined) ?? []), { id, so, loai, tien }] })
+    ghiNhatKy(MAN_BAN, String(row.id), String(row.so), s.ten, `Thu tiền ngay ${money(tien)} bằng ${so}`)
+    toast(`Đã lập ${so}, thu ${money(tien)} đ`)
+    setHopTt(false)
+  }
   const kenh = (x as XPos).kenh ?? (x.app > 0 ? 'Tại quán, Mang về, App giao đồ ăn' : 'Tại quán, Mang về')
   // In: bảng kê lấy đúng các món của chứng từ, không sinh dòng giả
   const moIn = () => setPhieuIn([{
@@ -1104,7 +1165,7 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
             <span className="pos-phep-dau">=</span>
             <span className="pos-phep-o nen"><small>Doanh thu tính thuế</small><b>{money(dtTinhThue)}</b></span>
           </span>
-          {(!tyLe || coGiamThue(s.goi)) && <span className="pos-phep-cum">
+          {<span className="pos-phep-cum">
             <span className="pos-phep-dau">{tyLe ? '−' : '+'}</span>
             <span className="pos-phep-o"><small>{tyLe ? 'Giảm trừ thuế' : 'Thuế GTGT'}</small><b>{money(tyLe ? giamThue : x.vat)}</b></span>
           </span>}
@@ -1115,18 +1176,72 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
         </div>
       </>}>
       <div className="stack ct-co-dinh" style={{ gap: 14 }}>
-        <p className="pos-nhac"><Icon n="info" className="ic sm" />Chứng từ đồng bộ từ FABi: không sửa, trả hàng, xoá trên phiếu này. Sửa đơn trên FABi rồi đồng bộ lại.</p>
         {/* Đầu phiếu 3 nhóm kiểu nhãn trái ô phải (T637): Đơn hàng POS, Thông tin khách hàng, Hoá đơn.
             T641: ô ngắn gom 2 ô một hàng (.xp637-cap), bỏ Ngày chứng từ (trùng Thời gian xuất), Ghi chú dời vào nhóm Hoá đơn
             T974: Ghi chú thay chỗ Cửa hàng (trùng chip đầu phiếu) */}
+        {/* Thanh Thanh toán như chứng từ bán hàng: hình thức theo phương thức đơn đã trả, quỹ, phương thức; đơn nợ thu tiếp bằng nút Thu tiền */}
+        {coPlus && <section className="card" style={{ padding: '10px 16px' }}>
+          <div className="row" style={{ gap: 24, flexWrap: 'wrap', alignItems: 'center' }}>
+            <div className="row" style={{ gap: 12, alignItems: 'center' }}>
+              <span style={{ fontSize: 13, fontWeight: 600 }}>Thanh toán:</span>
+              {([['congno', 'Chưa thanh toán'], ['tienmat', 'Tiền mặt ngay'], ['chuyenkhoan', 'Chuyển khoản ngay']] as const).map(([k, t]) => (
+                <label key={k} className="row" style={{ gap: 6, fontSize: 13 }}>
+                  <input type="radio" name="httt-pos" disabled readOnly checked={htttPos === k} />{t}
+                </label>
+              ))}
+            </div>
+            {htttPos !== 'congno' && (
+              <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+                <span style={{ fontSize: 12.5, color: 'var(--muted)', whiteSpace: 'nowrap' }}>{htttPos === 'tienmat' ? 'Quỹ tiền mặt' : 'Quỹ ngân hàng'}:</span>
+                <input className="inp sm" style={{ fontSize: 13, height: 30, minWidth: 220 }} readOnly value={quyPos} />
+                {pttt && <>
+                  <span style={{ fontSize: 12.5, color: 'var(--muted)', whiteSpace: 'nowrap' }}>Phương thức thanh toán:</span>
+                  <input className="inp sm" style={{ fontSize: 13, height: 30, minWidth: 140 }} readOnly value={pttt} />
+                </>}
+              </div>
+            )}
+            {htttPos === 'congno' && (
+              <span className="row" style={{ gap: 8, fontSize: 12.5, alignItems: 'center' }}>
+                {pttt && <span style={{ color: 'var(--muted)' }}>Phương thức thanh toán: <b style={{ color: 'var(--ink)' }}>{pttt}</b></span>}
+                <span style={{ color: 'var(--muted)' }}>Đã thu: <b style={{ color: 'var(--ink)' }}>{money(daThu)}</b> / {money(tong)}</span>
+                <button type="button" className="btn sm" onClick={() => setHopTt(true)}><Icon n="wallet" className="ic sm" />Thu tiền ngay</button>
+              </span>
+            )}
+          </div>
+        </section>}
         <section className="xp637-dau">
           <div className="xp637-nhom xp637-nhom-pos">
             <div className="xp637-tieu">ĐƠN HÀNG POS</div>
             <div className="xp637-ds">
-              <div className="xp637-o">
+              <div className={coPlus ? 'xp637-cap xp-cap2' : undefined} style={coPlus ? undefined : { display: 'contents' }}>
+              <div className="xp637-o" style={coPlus ? { flex: '1 1 0' } : undefined}>
                 <span className="xp637-nhan">Mã hoá đơn</span>
                 <div className="xp637-tri">{row.maHd ? <span className="xp637-code">{String(row.maHd)}</span> : <span className="xp637-trong">—</span>}</div>
               </div>
+              {coPlus && (
+                <div className="xp637-o xp637-o-phu" style={{ flex: '0 0 170px' }}>
+                  <span className="xp637-nhan">Ngày bán</span>
+                  <div className="xp637-tri"><span>{dmy(x.date)}</span></div>
+                </div>
+              )}
+              </div>
+              {coPlus ? <>
+                {/* Plus, Pro: Số đơn POS, Ngày bán, Kênh bán hàng cùng một hàng (Số đơn POS rộng nhất vì mã có thể dài); Cửa hàng đã hiện ở đầu form; Ghi chú dời xuống dưới */}
+                <div className="xp637-cap xp-cap2">
+                  <div className="xp637-o" style={{ flex: '1 1 0' }}>
+                    <span className="xp637-nhan">Số đơn POS</span>
+                    <div className="xp637-tri">{dp.soDon ? <span className="xp637-code">{dp.soDon}</span> : <span className="xp637-trong">—</span>}</div>
+                  </div>
+                  <div className="xp637-o xp637-o-phu" style={{ flex: '1 1 0' }}>
+                    <span className="xp637-nhan">Kênh bán hàng</span>
+                    <div className="xp637-tri">{kenh ? <span title={kenh}>{kenh}</span> : <span className="xp637-trong">—</span>}</div>
+                  </div>
+                </div>
+                <div className="xp637-o">
+                  <span className="xp637-nhan">Ghi chú</span>
+                  <div className="xp637-tri">{row.dienGiai ? <span title={String(row.dienGiai)}>{row.dienGiai}</span> : <span className="xp637-trong">—</span>}</div>
+                </div>
+              </> : <>
               <div className="xp637-cap">
                 <div className="xp637-o">
                   <span className="xp637-nhan">Số đơn POS</span>
@@ -1146,14 +1261,15 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
                   <span className="xp637-nhan">Kênh bán hàng</span>
                   <div className="xp637-tri">{kenh ? <span title={kenh}>{kenh}</span> : <span className="xp637-trong">—</span>}</div>
                 </div>
-                {/* Hoá đơn có một cách thanh toán; chứng từ tổng hợp theo kênh gộp nhiều cách nên bỏ (T116) */}
-                {(x as XPos).loai === 'don' && (
+                {/* Hoá đơn có một cách thanh toán; chứng từ tổng hợp theo kênh gộp nhiều cách nên bỏ (T116). Plus, Pro chuyển lên thanh Thanh toán */}
+                {!coPlus && (x as XPos).loai === 'don' && (
                   <div className="xp637-o xp637-o-phu">
                     <span className="xp637-nhan" title="Phương thức thanh toán">Thanh toán</span>
                     <div className="xp637-tri">{pttt ? <span title={pttt}>{pttt}</span> : <span className="xp637-trong">—</span>}</div>
                   </div>
                 )}
               </div>
+              </>}
             </div>
           </div>
 
@@ -1168,13 +1284,15 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
                 <span className="xp637-nhan">Địa chỉ</span>
                 <div className="xp637-tri">{dp.khach?.diaChi ? <span title={dp.khach.diaChi}>{dp.khach.diaChi}</span> : <span className="xp637-trong">—</span>}</div>
               </div>
+              <div className={coPlus ? 'xp637-cap xp-cap2' : undefined} style={coPlus ? undefined : { display: 'contents' }}>
               <div className="xp637-o">
                 <span className="xp637-nhan">Mã số thuế</span>
                 <div className="xp637-tri">{dp.khach?.mst ? <span className="xp637-code">{dp.khach.mst}</span> : <span className="xp637-trong">—</span>}</div>
               </div>
-              <div className="xp637-o">
+              <div className={coPlus ? 'xp637-o xp637-o-phu' : 'xp637-o'}>
                 <span className="xp637-nhan">Người mua hàng</span>
                 <div className="xp637-tri">{dp.khach?.nguoiMua ? <span title={dp.khach.nguoiMua}>{dp.khach.nguoiMua}</span> : <span className="xp637-trong">—</span>}</div>
+              </div>
               </div>
             </div>
           </div>
@@ -1185,8 +1303,8 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
               {!dp.hoaDon && <span className="xp637-nhan-khong">Không có thông tin HĐĐT</span>}
             </div>
             <div className="xp637-ds">
-              <div className="xp637-cap">
-                <div className="xp637-o xp637-o-rong">
+              <div className={coPlus ? 'xp637-cap xp-cap2' : 'xp637-cap'}>
+                <div className={coPlus ? 'xp637-o' : 'xp637-o xp637-o-rong'}>
                   <span className="xp637-nhan">Số hoá đơn</span>
                   <div className="xp637-tri">{dp.hoaDon?.so ? <span className="xp637-code">{dp.hoaDon.so}</span> : <span className="xp637-trong">—</span>}</div>
                 </div>
@@ -1195,15 +1313,16 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
                   <div className="xp637-tri">{dp.hoaDon?.kyHieu ? <span className="xp637-code">{dp.hoaDon.kyHieu}</span> : <span className="xp637-trong">—</span>}</div>
                 </div>
               </div>
-              <div className="xp637-o">
+              <div className={coPlus ? 'xp637-cap xp-cap2' : undefined} style={coPlus ? undefined : { display: 'contents' }}>
+              <div className="xp637-o" style={coPlus ? { flex: '1 1 0' } : undefined}>
                 <span className="xp637-nhan">Ngày hoá đơn</span>
                 <div className="xp637-tri">{dp.hoaDon?.ngay ? <span>{dp.hoaDon.ngay}</span> : <span className="xp637-trong">—</span>}</div>
               </div>
-              <div className="xp637-o">
+              <div className={coPlus ? 'xp637-o xp637-o-phu' : 'xp637-o'} style={coPlus ? { flex: '1 1 0' } : undefined}>
                 <span className="xp637-nhan">Mã tra cứu</span>
                 {dp.hoaDon?.maTraCuu ? (
                   <div className="xp637-tri xp637-tri-ma">
-                    <span className="xp637-code" title={dp.hoaDon.maTraCuu}>{dp.hoaDon.maTraCuu}</span>
+                    <span className="xp637-code" title={dp.hoaDon.maTraCuu} style={coPlus ? { minWidth: 0, flex: '1 1 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left' } : undefined}>{coPlus ? `‎${dp.hoaDon.maTraCuu}` : dp.hoaDon.maTraCuu}</span>
                     <button type="button" className={`xp637-chep${daChep ? ' xp637-da-chep' : ''}`} onClick={() => chepMa(dp.hoaDon!.maTraCuu)}
                       title={daChep ? 'Đã chép mã tra cứu' : 'Sao chép mã tra cứu'} aria-label="Sao chép mã tra cứu">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a1 1 0 0 1 1-1h10" /></svg>
@@ -1213,8 +1332,30 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
                   <div className="xp637-tri"><span className="xp637-trong">—</span></div>
                 )}
               </div>
+              </div>
+              {coPlus && kieu === 'noco' && (
+                <div className="xp637-cap xp-cap2">
+                  <div className="xp637-o">
+                    <span className="xp637-nhan" title="Tài khoản công nợ, thanh toán">Tk công nợ/TT</span>
+                    <div className="xp637-tri"><span className="xp637-code">{tkThanhToan}</span></div>
+                  </div>
+                  <div className="xp637-o xp637-o-phu">
+                    <span className="xp637-nhan">Tk thuế</span>
+                    <div className="xp637-tri">{tyLe ? <span className="xp637-trong">—</span> : <span className="xp637-code">33311</span>}</div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
+          {coPlus && (row._xdlPos || ctTtCon(row) || dsTtCon(row).length > 0) && (
+            <div className="ct-tham-chieu" style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 8, margin: '0 16px 12px' }}>
+              <span className="dim" style={{ width: 112 }}>Tham chiếu</span>
+              <span className="ct-tham-chieu-ds" style={{ paddingLeft: 0 }}>
+                {row._xdlPos && <Link className="ds-link-so" to={`${DI_XDL}/${row.id}`} title="Xuất kho định lượng">{String(row._xdlPos)}</Link>}
+                {[ctTtCon(row), ...dsTtCon(row)].flatMap(c => (c ? [c] : [])).map(c => <Link key={c.id} className="ds-link-so" to={`/app/tien/2-1-1/${c.id}`} title="Phiếu thu">{c.so}</Link>)}
+              </span>
+            </div>
+          )}
         </section>
         <section className="card ct-than-card">
           <div className="tabs">
@@ -1223,11 +1364,16 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
             {/* Phễu lọc ngay sau tab cuối như phiếu chung (T383) */}
             <button type="button" className={`ct-nut-loc${moLoc ? ' on' : ''}`} aria-pressed={moLoc} title={moLoc ? 'Ẩn bộ lọc hàng bán' : 'Lọc hàng bán'} aria-label="Lọc hàng bán"
               onClick={() => { if (!moLoc) setTab('ct'); setMoLoc(v => !v) }}><Icon n="filter" className="ic sm" /></button>
+            {/* Đơn giá bao gồm thuế như chứng từ bán hàng lập tay: chỉ xem; đơn POS đơn giá chưa gồm thuế. Chỉ khi GTGT khấu trừ */}
+            {coPlus && !tyLe && (
+              <div className="ct-ap-dau" hidden={tab !== 'ct'}><label className="ct-ap-o"><input type="checkbox" className="bat-tat" checked={false} disabled readOnly /><span>Đơn giá bao gồm thuế</span></label></div>
+            )}
           </div>
-          <div className="ct-than"><NoiDungTab x={x} tab={tab} kieu={kieu} an={anCot} tyLe={tyLe} hienLoc={moLoc} /></div>
+          <div className="ct-than"><NoiDungTab x={x} tab={tab} kieu={kieu} an={anCot} tyLe={tyLe} hienLoc={moLoc} cvTp={coPlus ? congViecCuaKho(CUA_HANG.find(c => c.ten === row.cn)?.kho?.[0] ?? '') : undefined} /></div>
         </section>
       </div>
       {phieuIn && <HopInChungTu ds={phieuIn} onDong={() => setPhieuIn(null)} />}
+      {hopTt && <HopThanhToan tieuDe={`Thu tiền ngay cho ${row.so}`} chiTt={false} conLai={conLai} quyTm={quyTmPos} ngay0={dmy(x.date)} dg0={`Thu tiền bán hàng theo ${row.so}`} onDong={() => setHopTt(false)} onLuu={lapThanhToan} />}
       {hopCot && <HopCotPhieu ds={COT_POS.filter(([k]) => !cotChinh.includes(k))} an={anCot} macDinh={AN_POS_MAC_DINH} onDoi={doiAnCot} onDong={() => setHopCot(false)} />}
     </FormToanMan>
   )

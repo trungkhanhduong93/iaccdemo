@@ -141,14 +141,19 @@ function DanhSachXuatDinhLuong({ sc, mod, rows }: ScreenProps & { rows: PhieuXdl
       cls: 'code',
       w: 120,
       r: (r: Row) => (
-        <Link
-          to={`/app/ban-hang/3-1-1/${r.posId}`}
-          className="ds-link-so"
-          title={String(r.nguon) === 'Xuất bán hàng' ? 'Mở chứng từ bán hàng' : 'Mở chứng từ Xuất bán POS'}
-          onClick={e => e.stopPropagation()}
-        >
-          {r.posSo}
-        </Link>
+        <span className="ct-tham-chieu-ds" style={{ paddingLeft: 0 }}>
+          <Link
+            to={`/app/ban-hang/3-1-1/${r.posId}`}
+            className="ds-link-so"
+            title={String(r.nguon) === 'Xuất bán hàng' ? 'Mở chứng từ bán hàng' : 'Mở chứng từ Xuất bán POS'}
+            onClick={e => e.stopPropagation()}
+          >
+            {r.posSo}
+          </Link>
+          {((r.dsThu as { id: string; so: string }[] | undefined) ?? []).map(c => (
+            <Link key={c.id} to={`/app/tien/2-1-1/${c.id}`} className="ds-link-so" title="Mở phiếu thu" onClick={e => e.stopPropagation()}>{c.so}</Link>
+          ))}
+        </span>
       ),
     },
     { k: 'ghiChu', t: 'Ghi chú', w: 200, wCung: true, cls: 'xdl-cat', r: r => <span title={String(r.ghiChu)}>{String(r.ghiChu)}</span> },
@@ -441,6 +446,7 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
             <span className="dim">Tham chiếu</span>
             <span className="ct-tham-chieu-ds">
               <Link to={`/app/ban-hang/3-1-1/${row.posId}`} className="ds-link-so" title={row.nguon === 'Xuất bán hàng' ? 'Mở chứng từ bán hàng' : 'Mở chứng từ Xuất bán POS'}>{row.posSo}</Link>
+              {(row.dsThu ?? []).map(c => <Link key={c.id} to={`/app/tien/2-1-1/${c.id}`} className="ds-link-so" title="Mở phiếu thu">{c.so}</Link>)}
             </span>
           </div>
         </section>
