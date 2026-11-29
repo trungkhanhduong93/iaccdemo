@@ -4,6 +4,9 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T981 | Trang chủ Plus/Pro máy tính: 13 thẻ có icon ↗ mở báo cáo liên quan, đặt sẵn tháng đang xem (`moBaoCao.tsx`, `datLocDaXem`) | Trum | 29/11/2026 | 2026-11-29-trum-trang-chu-gon-mo-bao-cao.md |
+| T980 | Trang chủ Plus/Pro: khối nợ quá hạn thẻ Công nợ mỗi đối tượng 2 dòng, viên số ngày, tổng rút gọn tr | Trum | 29/11/2026 | 2026-11-29-trum-trang-chu-gon-mo-bao-cao.md |
+| T979 | Trang chủ Plus/Pro máy tính: 2 biểu đồ 13 tháng chữ trục 11px thật, cột mảnh hơn (CotDuongChart tự đo khung, prop tyLeCot) | Trum | 29/11/2026 | 2026-11-29-trum-trang-chu-gon-mo-bao-cao.md |
 | T977 | Trang chủ Plus/Pro web: bảng Kết quả kinh doanh theo cửa hàng chữ, số 14px, tiêu đề phụ 12.5px, cột Cửa hàng 17% | Trum | 29/11/2026 | 2026-11-29-trum-cong-no-qua-han.md |
 | T976 | Trang chủ Plus/Pro (web, điện thoại): thẻ Công nợ bỏ dòng Phải thu trừ phải trả, thu gọn dòng, thêm top 3 đối tượng nợ quá 30 ngày kèm dòng tổng, link Xem tất cả (3.2.9, 4.2.3) | Trum | 29/11/2026 | 2026-11-29-trum-cong-no-qua-han.md |
 | T975 | Trang chủ Plus/Pro (web, điện thoại): thẻ KPI thứ 5 Tồn kho theo giá vốn BQ cuối kỳ, 5 chip đếm Hết, Dưới, Trong, Vượt ngưỡng, Khác (gộp kho) | Trum | 29/11/2026 | `docs/nhat-ky/2026-11-29-trum-trang-chu-ton-kho.md` |

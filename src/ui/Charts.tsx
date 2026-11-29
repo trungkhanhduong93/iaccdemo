@@ -600,21 +600,33 @@ const duongCong = (p: [number, number][]) => p.map((q, i) => {
 }).join(' ')
 
 /** Cột nhóm bo tròn gradient kèm đường cong mượt, trục phải theo % cho đường có `phai` (T956) */
-export function CotDuongChart({ nhan, cot, duong, h = 280, phaiMax = 25, rong = 640, chon }: {
+export function CotDuongChart({ nhan, cot, duong, h = 280, phaiMax = 25, rong, tyLeCot = 0.64, chon }: {
   nhan: string[]
   cot: { ten: string; mau: string; v: number[] }[]
   duong: { ten: string; mau: string; v: number[]; phai?: boolean; net?: boolean }[]
   h?: number
   /** Giá trị lớn nhất của trục phải (%) */
   phaiMax?: number
-  /** Bề rộng khung vẽ; điện thoại truyền số nhỏ để chữ trục không bị co */
+  /** Bề rộng khung vẽ; bỏ trống thì tự đo khung thật để chữ trục không bị phóng (T979) */
   rong?: number
+  /** Hệ số bề rộng nhóm cột trên mỗi băng tháng, mặc định 0.64 (T979) */
+  tyLeCot?: number
   /** Chỉ số tháng đang chọn để tô dải nền và làm nổi cột */
   chon?: number
 }) {
   const uid = useId().replace(/:/g, '')
-  const W = rong, L = 52, Rr = 40, T = 18, B = 28, pw = W - L - Rr, ph = h - T - B
+  const [rongDo, setRongDo] = useState(640)
+  const W = rong ?? rongDo, L = 52, Rr = 40, T = 18, B = 28, pw = W - L - Rr, ph = h - T - B
   const { chon: re, toaDo, khung, props } = useReCot(nhan.length, W, L, Rr)
+  useLayoutEffect(() => {
+    const el = khung.current
+    if (rong !== undefined || !el) return
+    const cap = () => { if (el.clientWidth) setRongDo(Math.round(el.clientWidth)) }
+    cap()
+    const ro = new ResizeObserver(cap)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [rong, khung])
   const thangChon = chon ?? nhan.length - 1
   const trai = [...cot.flatMap(c => c.v), ...duong.filter(d => !d.phai).flatMap(d => d.v)]
   const max = tronTruc(Math.max(1, ...trai)), min = Math.min(0, ...trai)
@@ -624,7 +636,7 @@ export function CotDuongChart({ nhan, cot, duong, h = 280, phaiMax = 25, rong = 
   const yP = (v: number) => T + ph - v / (maxP || 1) * ph
   const band = pw / Math.max(1, nhan.length)
   const cx = (i: number) => L + band * i + band / 2
-  const bw = Math.min(band * 0.64 / Math.max(1, cot.length), 14)
+  const bw = Math.min(band * tyLeCot / Math.max(1, cot.length), 14)
   const le0 = (band - bw * cot.length - 2 * Math.max(0, cot.length - 1)) / 2
   const thanh = (x0: number, v: number, w: number) => {
     const y0 = y(Math.max(v, 0)), bh = Math.abs(y(v) - y(0)), r = Math.min(4, w / 2, bh)
@@ -673,7 +685,7 @@ export function CotDuongChart({ nhan, cot, duong, h = 280, phaiMax = 25, rong = 
                 opacity={i === thangChon ? 1 : 0.55} />
             ))}
             <text className={i === thangChon ? 'ax axChon' : 'ax'} x={cx(i)} y={h - 8} textAnchor="middle">
-              {rong < 480 ? nhanThang(l) : l}
+              {W < 480 ? nhanThang(l) : l}
             </text>
           </g>
         ))}

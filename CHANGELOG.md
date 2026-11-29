@@ -4,6 +4,9 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 29/11/2026
 
+- T981: Trang chủ gói Plus, Pro (web): mỗi thẻ có icon ↗ góc phải, bấm mở báo cáo liên quan đúng tháng đang xem.
+- T980: Trang chủ gói Plus, Pro (web, điện thoại): danh sách nợ quá hạn trong thẻ Công nợ hiện tên đầy đủ, số tiền và số ngày quá hạn ở dòng dưới.
+- T979: Trang chủ gói Plus, Pro (web): biểu đồ Kết quả kinh doanh 13 tháng, Thu chi 13 tháng chữ nhỏ lại, cột mảnh hơn.
 - T977: Trang chủ gói Plus, Pro (web): bảng Kết quả kinh doanh theo cửa hàng chữ và số to hơn, cột Cửa hàng hẹp lại cho các cột số rộng ra.
 - T976: Trang chủ gói Plus, Pro (web, điện thoại): thẻ Công nợ phải thu và phải trả bỏ dòng Phải thu trừ phải trả, các dòng đầu kỳ, phát sinh, cuối kỳ thấp hơn. Dưới mỗi bên thêm 3 đối tượng nợ quá 30 ngày kể từ ngày phát sinh (tính tới cuối tháng đang xem), số đối tượng, tổng tiền và nút Xem tất cả mở báo cáo công nợ.
 - T975: Trang chủ gói Plus, Pro (web, điện thoại): thêm thẻ Tồn kho cạnh Lợi nhuận, giá trị tồn cuối kỳ theo giá vốn bình quân, đếm số mặt hàng Hết hàng, Dưới ngưỡng, Trong ngưỡng, Vượt ngưỡng, Khác theo định mức tồn. Màn Định mức tồn kho khai đủ mọi kho, tồn hiện tại lấy từ nhập xuất tồn.

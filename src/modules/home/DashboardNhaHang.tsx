@@ -9,11 +9,12 @@ import { Icon } from '../../ui/Icon'
 import { HuongDan, moLaiHuongDan } from './HuongDan'
 import { TT_NHANH_STANDARD } from './BaBaiToanStandard'
 import { CUA_HANG } from '../../data/mock'
-import { locSo, money, moneyD } from '../../ui/format'
+import { locSo, money, moneyD, rutGonSo } from '../../ui/format'
 import { Card } from '../../ui/Page'
 import { Select } from '../../ui/Dropdown'
 import { CotDuongChart, SparkDinhMuc } from '../../ui/Charts'
 import { IconKpi, VanhKhuyen } from './VanhKhuyenNhaHang'
+import { NutMoBaoCao } from './moBaoCao'
 import { tonKhoTrangChu } from '../kho/data'
 import {
   CONG_NO, NGUON_HAO_HUT, THANG,
@@ -63,7 +64,7 @@ export function ChipTonKho({ d }: { d: { het: number; duoi: number; trong: numbe
     <span key={k} className={`dnh-ton-chip ${k}`} title={goiY}>{nhan} <b>{d[k]}</b></span>)}</span>
 }
 
-/** Khối nợ quá hạn trên 30 ngày dưới bảng công nợ, dùng chung web và điện thoại (T976) */
+/** Khối nợ quá hạn trên 30 ngày dưới bảng công nợ, dùng chung web và điện thoại (T976, T980) */
 export function KhoiNoQuaHan({ qh, nhanDt, to, className = 'dnh-qh' }: {
   qh: NoQuaHan; nhanDt: string; to: string; className?: string
 }) {
@@ -74,25 +75,28 @@ export function KhoiNoQuaHan({ qh, nhanDt, to, className = 'dnh-qh' }: {
       ) : (
         <>
           <div className="dnh-qh-dau">
-            Quá hạn trên 30 ngày: <b>{qh.soDoiTuong} {nhanDt}</b> · <b>{moneyD(qh.tong)}</b>
+            <span>Quá hạn trên 30 ngày</span>
+            <span><b>{qh.soDoiTuong} {nhanDt}</b> · <b>{rutGonSo(qh.tong)}</b></span>
           </div>
           <div className="dnh-qh-ds">
             {qh.ds.map(d => (
               <div className="dnh-qh-dong" key={d.ten}>
-                <span className="dnh-qh-ten" title={d.ten}>{d.ten}</span>
-                <span className="dnh-qh-so">{money(d.conNo)}</span>
-                <span className="dnh-qh-ngay">{d.soNgay} ngày</span>
+                <div className="dnh-qh-ten">{d.ten}</div>
+                <div className="dnh-qh-dong2">
+                  <span className="dnh-qh-so">{moneyD(d.conNo)}</span>
+                  <span className="dnh-qh-ngay">{d.soNgay} ngày</span>
+                </div>
               </div>
             ))}
           </div>
-          <Link className="dnh-qh-link" to={to}>Xem tất cả</Link>
+          <Link className="dnh-qh-link" to={to}>Xem tất cả ›</Link>
         </>
       )}
     </div>
   )
 }
 
-function TheKpi({ loai, ten, giaTri, mau, ty, tyNhan, phu }: {
+function TheKpi({ loai, ten, giaTri, mau, ty, tyNhan, phu, act }: {
   loai: 'dt' | 'nvl' | 'hd' | 'ln' | 'ton'
   ten: string
   giaTri: string
@@ -100,12 +104,14 @@ function TheKpi({ loai, ten, giaTri, mau, ty, tyNhan, phu }: {
   ty?: number
   tyNhan?: string
   phu: ReactNode
+  act?: ReactNode
 }) {
   return (
     <div className="dnh-kpi-v2" style={{ '--k': mau } as CSSProperties}>
       <div className="dnh-kpi-dau">
         <IconKpi loai={loai} />
         <span className="dnh-kpi-ten">{ten}</span>
+        {act}
       </div>
       <div className="dnh-kpi-vh">
         <div className="dnh-kpi-so">{giaTri}</div>
@@ -208,54 +214,60 @@ export function DashboardNhaHang() {
 
       <div className="dnh-g4">
         <TheKpi loai="dt" ten="Doanh thu" giaTri={moneyD(c.dt[i])} mau="var(--dnh-dt)"
+          act={<NutMoBaoCao ma="doanhThu" thang={thangF} />}
           phu={<Doi gia={tang(c.dt)} tot={c.dt[i] >= c.dt[j]} hau={`so với ${nhanTruoc}`} />} />
         <TheKpi loai="nvl" ten="Chi phí NVL" giaTri={moneyD(c.nvl[i])} mau="var(--dnh-cp)"
+          act={<NutMoBaoCao ma="nvl" thang={thangF} />}
           ty={c.tyLeNvl[i]} tyNhan="so với DT"
           phu={<Doi gia={tang(c.nvl)} tot={c.nvl[i] <= c.nvl[j]} hau={`so với ${nhanTruoc}`} />} />
         <TheKpi loai="hd" ten="Chi phí hoạt động" giaTri={moneyD(hd[i])} mau="var(--dnh-cp)"
+          act={<NutMoBaoCao ma="chiPhi" thang={thangF} />}
           ty={hd[i] / c.dt[i] * 100} tyNhan="so với DT"
           phu={<Doi gia={tang(hd)} tot={hd[i] <= hd[j]} hau={`so với ${nhanTruoc}`} />} />
         <TheKpi loai="ln" ten="Lợi nhuận" giaTri={moneyD(c.ln[i])} mau="var(--dnh-ln)"
+          act={<NutMoBaoCao ma="kqkd" thang={thangF} />}
           ty={c.bien[i]} tyNhan="biên LN"
           phu={<Doi gia={tang(c.ln)} tot={c.ln[i] >= c.ln[j]} hau={`so với ${nhanTruoc}`} />} />
-        <TheKpi loai="ton" ten="Tồn kho" giaTri={moneyD(ton.giaTri)} mau="var(--blue)" phu={<ChipTonKho d={ton} />} />
+        <TheKpi loai="ton" ten="Tồn kho" giaTri={moneyD(ton.giaTri)} mau="var(--blue)"
+          act={<NutMoBaoCao ma="tonKho" thang={thangF} />}
+          phu={<ChipTonKho d={ton} />} />
       </div>
 
       <div className="dnh-g3">
-        <Card className="dnh-kc" title="Doanh thu theo kênh" sub="đồng · %">
+        <Card className="dnh-kc" title="Doanh thu theo kênh" sub="đồng · %" act={<NutMoBaoCao ma="doanhThu" thang={thangF} />}>
           <VanhKhuyen phan={cc.kenh} nhan="Doanh thu" tenCot="Kênh" ngang />
         </Card>
-        <Card className="dnh-kc" title="Cơ cấu chi phí" sub="đồng · %">
+        <Card className="dnh-kc" title="Cơ cấu chi phí" sub="đồng · %" act={<NutMoBaoCao ma="chiPhi" thang={thangF} />}>
           <VanhKhuyen phan={cc.chiPhi} nhan="Tổng chi phí" tenCot="Khoản" ngang />
         </Card>
-        <Card className="dnh-kc" title="Tiền và ngân hàng" sub="đồng · %">
+        <Card className="dnh-kc" title="Tiền và ngân hàng" sub="đồng · %" act={<NutMoBaoCao ma="tien" thang={thangF} />}>
           <VanhKhuyen phan={cc.quy} nhan="Tổng số dư" tenCot="Quỹ" ngang />
         </Card>
       </div>
 
       <div className="dnh-g2">
-        <Card title="Kết quả kinh doanh 13 tháng" sub="đồng · biên ròng %">
+        <Card title="Kết quả kinh doanh 13 tháng" sub="đồng · biên ròng %" act={<NutMoBaoCao ma="kqkd" thang={thangF} />}>
           <div className="dnh-lg">
             <Chu mau="var(--dnh-dt)" ten="Doanh thu" /><Chu mau="var(--dnh-cp)" ten="Chi phí NVL" />
             <ChuDuong mau="var(--dnh-ln)" ten="Lợi nhuận" /><ChuDuong mau="var(--dnh-ton)" ten="Biên LN ròng (%)" net />
           </div>
-          <CotDuongChart nhan={THANG} h={220} chon={i}
+          <CotDuongChart nhan={THANG} h={220} tyLeCot={0.42} chon={i}
             cot={[{ ten: 'Doanh thu', mau: 'var(--dnh-dt)', v: c.dt }, { ten: 'Chi phí NVL', mau: 'var(--dnh-cp)', v: c.nvl }]}
             duong={[{ ten: 'Lợi nhuận', mau: 'var(--dnh-ln)', v: c.ln }, { ten: 'Biên LN ròng', mau: 'var(--dnh-ton)', v: c.bien, phai: true, net: true }]} />
         </Card>
-        <Card title="Thu chi 13 tháng" sub="đồng">
+        <Card title="Thu chi 13 tháng" sub="đồng" act={<NutMoBaoCao ma="thuChi" thang={thangF} />}>
           <div className="dnh-lg">
             <Chu mau="var(--dnh-thu)" ten="Thu" /><Chu mau="var(--dnh-chiT)" ten="Chi" />
             <ChuDuong mau="var(--dnh-thuan)" ten="Chênh lệch thu chi" /><ChuDuong mau="var(--dnh-ton)" ten="Số dư cuối kỳ" net />
           </div>
-          <CotDuongChart nhan={THANG} h={220} chon={i}
+          <CotDuongChart nhan={THANG} h={220} tyLeCot={0.42} chon={i}
             cot={[{ ten: 'Thu', mau: 'var(--dnh-thu)', v: tc.thu }, { ten: 'Chi', mau: 'var(--dnh-chiT)', v: tc.chi }]}
             duong={[{ ten: 'Chênh lệch thu chi', mau: 'var(--dnh-thuan)', v: tc.chenh }, { ten: 'Số dư cuối kỳ', mau: 'var(--dnh-ton)', v: tc.soDu, net: true }]} />
         </Card>
       </div>
 
       <div className="dnh-g2">
-        <Card className="dnh-cnc" title="Công nợ phải thu và phải trả" sub={`${nhanT} · đồng`}>
+        <Card className="dnh-cnc" title="Công nợ phải thu và phải trả" sub={`${nhanT} · đồng`} act={<NutMoBaoCao ma="congNo" thang={thangF} />}>
           <div className="dnh-congno">
             <div className="dnh-cn2">
               {congNo.map(n => {
@@ -286,7 +298,7 @@ export function DashboardNhaHang() {
             </div>
           </div>
         </Card>
-        <Card title="Hao hụt NVL">
+        <Card title="Hao hụt NVL" act={<NutMoBaoCao ma="haoHut" thang={thangF} />}>
           <div className="dnh-hh-wrap">
             <div className="dnh-hh-dau" tabIndex={0}>
               <div className="dnh-s">Giá trị hao hụt {nhanT}<span className="dnh-hoi" aria-hidden="true">?</span></div>
@@ -315,7 +327,7 @@ export function DashboardNhaHang() {
         </Card>
       </div>
 
-      <Card title="Kết quả kinh doanh theo cửa hàng" sub={`${nhanT} · đồng`}>
+      <Card title="Kết quả kinh doanh theo cửa hàng" sub={`${nhanT} · đồng`} act={<NutMoBaoCao ma="cuaHang" thang={thangF} />}>
         <div className="dnh-ch-cuon">
           <table className="dnh-t dnh-bch">
             <thead>

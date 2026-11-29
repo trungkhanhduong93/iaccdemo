@@ -51122,3 +51122,19 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
 .dnh-bch thead tr.t2 th { font-size: 12.5px; padding: 8px 14px; }
 .dnh-bch td.pt { font-size: 13.5px; }
 .dnh-bch td.pt b { font-size: 14.5px; }
+
+/* ── Trang chủ Plus/Pro: biểu đồ gọn, nợ quá hạn 2 dòng, icon mở báo cáo (T979, T980, T981) ── */
+.dnh .dnh-g2 .dnh-lg { font-size: 11.5px; }
+.dnh .dnh-g2 .dnh-cv .ax { font-size: 11px; }
+.dnh-qh-dau { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line-2); }
+.dnh-qh-ds { gap: 10px; }
+.dnh-qh-dong { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+.dnh-qh-ten { color: var(--ink); font-size: 13px; overflow: visible; text-overflow: clip; white-space: normal; line-height: 1.35; }
+.dnh-qh-dong2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dnh-qh-so { font-size: 13px; font-weight: 500; text-align: left; }
+.dnh-qh-ngay { font-size: 11.5px; font-weight: 600; color: var(--red); background: var(--red-t); padding: 2px 8px; border-radius: 99px; line-height: 1.35; text-align: center; min-width: 0; }
+.dnh-kpi-ten { min-width: 0; }
+.dnh-mo-bc { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; flex: none; color: var(--muted); border-radius: 4px; transition: color .15s; }
+.dnh-mo-bc:hover { color: var(--blue); }
+.dnh-mo-bc .ic { width: 16px; height: 16px; transform: rotate(-45deg); }
+.dnh-kpi-dau .dnh-mo-bc { margin-left: auto; align-self: flex-start; }
