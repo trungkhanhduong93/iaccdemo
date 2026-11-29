@@ -1054,7 +1054,6 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
                   const dong2Parts = [
                     d.ly && d.ly !== tieuDe ? d.ly : '',
                     d.dt && d.dt !== row.doiTuong ? `Đối tượng: ${d.dt}` : '',
-                    d.km ? `Khoản mục: ${tenKm(d.km)}` : '',
                     d.cv ? `Công việc: ${d.cv}` : '',
                     d.ghiChu,
                   ].filter(Boolean)

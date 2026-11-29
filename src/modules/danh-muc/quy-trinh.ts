@@ -18,8 +18,6 @@ export const quyTrinh: QuyTrinhDef = {
       },
       {
         ten: 'Chi phí', icon: 'receipt', nut: [
-          { ten: 'Nhóm mục chi phí', icon: 'receipt', di: 'danh-muc/nhom-muc-chi-phi' },
-          { ten: 'Mục chi phí', icon: 'receipt', di: 'danh-muc/1-6' },
           { ten: 'Nhóm công việc', icon: 'congviec', di: 'danh-muc/nhom-cong-viec' },
           { ten: 'Công việc', icon: 'congviec', di: 'danh-muc/1-7' },
         ],
@@ -54,7 +52,6 @@ export const quyTrinh: QuyTrinhDef = {
       {
         ten: 'Hạch toán', icon: 'buttoan', nut: [
           { ten: 'Lý do', icon: 'lydo', di: 'danh-muc/1-16' },
-          { ten: 'Bút toán tự động', icon: 'buttoan', di: 'danh-muc/1-15' },
         ],
       },
     ],

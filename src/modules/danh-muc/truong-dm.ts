@@ -1,6 +1,6 @@
 // Khai báo trường thông tin panel Thêm / Sửa cho các danh mục (T70)
 // Lấy theo bảng DM_ tương ứng trong CSDL kế toán iPOS (schema-dm.md)
-import { DON_VI_TINH, TEN_DVT, TEN_NHOM_HANG, TEN_NHOM_DOI_TUONG, TEN_NHOM_MUC_CP, TEN_NHOM_KHO, TEN_MUC_CHI_PHI, TEN_CONG_VIEC_17, NHOM_HANG, TEN_THUONG_HIEU, DS_THUONG_HIEU,
+import { DON_VI_TINH, TEN_DVT, TEN_NHOM_HANG, TEN_NHOM_DOI_TUONG, TEN_NHOM_MUC_CP, TEN_NHOM_CONG_VIEC, TEN_NHOM_KHO, TEN_MUC_CHI_PHI, TEN_CONG_VIEC_17, NHOM_HANG, TEN_THUONG_HIEU, DS_THUONG_HIEU,
   DS_HANG_HOA_12, dienGiaiQd, maDvt, maHang, maKho, DS_CHUNG_TU_TIEN, DS_MUC_CHI_PHI_16, DS_CONG_VIEC_17, DS_QUY_TIEN_112 } from './data'
 import { CUA_HANG, DS_DUNG_CHO, KHACH, KHO, NCC, NHAN_VIEN, NHOM_LY_DO, dsNhomChoLyDo, dungCho, nhomMacDinh } from '../../data/mock'
 import { NGANH_NGHE_CON, timNganhNghe } from './nganh-nghe'
@@ -474,6 +474,7 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
         truong: [
           { k: 'ma', nhan: 'Mã công việc', kieu: 'chu', batBuoc: true, cot: 'JOB_ID' },
           { k: 'ten', nhan: 'Tên công việc', kieu: 'chu', batBuoc: true, caHang: true, cot: 'JOB_NAME' },
+          { k: 'nhom', nhan: 'Nhóm công việc', kieu: 'chon', ds: TEN_NHOM_CONG_VIEC },
           { k: 'moTa', nhan: 'Mô tả', kieu: 'nhieuDong' },
         ],
       },
@@ -497,7 +498,7 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
           { k: 'cn', nhan: 'Cửa hàng trực thuộc', kieu: 'chon', ds: ['Lê Lợi', 'Thảo Điền', 'Phan Xích Long', 'Văn phòng'], cot: 'ORGANIZATION_ID' },
           { k: 'loai', nhan: 'Nhóm kho', kieu: 'chon', ds: TEN_NHOM_KHO, cot: 'WAREHOUSE_CLASS_ID', goi: ['PL', 'PR'] },   // gói Standard không có nhóm kho (T143)
           { k: 'tk', nhan: 'Thủ kho', kieu: 'chu', cot: 'KEEPER' },
-          { k: 'thuongHieu', nhan: 'Thương hiệu', kieu: 'chonNhieu', ds: TEN_THUONG_HIEU, maDs: maThuongHieu, caHang: true, goiY: 'Để trống nếu kho dùng cho mọi thương hiệu' },   // T151
+          { k: 'congViec', nhan: 'Công việc ngầm định', kieu: 'chon', ds: TEN_CONG_VIEC_17, goi: ['PR'] },   // chứng từ xuất, nhập từ kho nào thì dòng lấy công việc của kho đó
         ],
       },
       {
@@ -507,23 +508,6 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
           { k: 'tkKho', nhan: 'TK kho ngầm định', kieu: 'chon', cot: 'COST_ACCOUNT_ID' },
           { k: 'tkGv', nhan: 'TK giá vốn ngầm định', kieu: 'chon', cot: 'SALE_COST_ACCOUNT_ID' },
           { k: 'tkCp', nhan: 'TK chi phí ngầm định', kieu: 'chon', cot: 'EXPENSE_ACCOUNT_ID' },
-        ],
-      },
-      {
-        ten: 'Ngầm định',
-        goi: ['PR'],   // gói Standard, Plus ẩn (T144)
-        truong: [
-          { k: 'mucCp', nhan: 'Mục chi phí ngầm định', kieu: 'chon', ds: TEN_MUC_CHI_PHI },
-          { k: 'congViec', nhan: 'Công việc ngầm định', kieu: 'chon', ds: TEN_CONG_VIEC_17 },
-        ],
-      },
-      {
-        ten: 'Liên hệ',
-        truong: [
-          { k: 'diaChi', nhan: 'Địa chỉ', kieu: 'chu', caHang: true },
-          { k: 'dienThoai', nhan: 'Số điện thoại', kieu: 'chu' },
-          { k: 'nguoiLienHe', nhan: 'Người liên hệ', kieu: 'chu' },
-          { k: 'ghiChu', nhan: 'Ghi chú', kieu: 'nhieuDong', caHang: true },
         ],
       },
       {
@@ -706,7 +690,6 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
           { k: 'tkTs', nhan: 'TK tài sản', kieu: 'chon', cot: 'FA_ACCOUNT_ID' },
           { k: 'tkHm', nhan: 'TK hao mòn', kieu: 'chon', cot: 'DEP_ACCOUNT_ID' },
           { k: 'tkCp', nhan: 'TK chi phí khấu hao', kieu: 'chon', cot: 'EXPENSE_ACCOUNT_ID' },
-          { k: 'kmcp', nhan: 'Khoản mục chi phí', kieu: 'chu', cot: 'EXPENSE_ID' },
         ],
       },
       {
@@ -913,7 +896,6 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
         truong: [
           { k: 'ma', nhan: 'Mã nhóm', kieu: 'chu', batBuoc: true },
           { k: 'ten', nhan: 'Tên nhóm', kieu: 'chu', batBuoc: true, caHang: true },
-          { k: 'dienGiai', nhan: 'Diễn giải', kieu: 'chu', caHang: true },
         ],
       },
       {
@@ -945,7 +927,6 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
           { k: 'tkNo', nhan: 'Tài khoản Nợ ngầm định', kieu: 'chon', batBuoc: true, cheDo: ['TT133', 'TT99'] },
           { k: 'doiTuong', nhan: 'Mã đối tượng', kieu: 'chon', ds: MA_DOI_TUONG, nhanDs: nhanDoiTuong },
           { k: 'congViec', nhan: 'Mã công việc', kieu: 'chon', ds: MA_CONG_VIEC_17, nhanDs: nhanCongViec },
-          { k: 'mucCp', nhan: 'Mã mục chi phí', kieu: 'chon', ds: MA_MUC_CHI_PHI, nhanDs: nhanMucCp },
           { k: 'quyTien', nhan: 'Mã quỹ tiền', kieu: 'chon', ds: MA_QUY_TIEN_112, nhanDs: nhanQuyTien },
         ],
       },

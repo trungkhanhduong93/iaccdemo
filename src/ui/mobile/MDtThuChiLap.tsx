@@ -1033,20 +1033,10 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
                         </svg>
                         <span>Thêm thông tin dòng</span>
                       </button>
-                      <span className="m-tc-subtext">Lý do chi, Đối tượng, Khoản mục, Công việc</span>
+                      <span className="m-tc-subtext">Lý do chi, Đối tượng, Công việc</span>
 
                       {moRong && (
                         <div className="m-tc-lap-cac-truong-mo-rong">
-                          <div className="m-tc-lap-field m-t650-hang">
-                            <label className="nhan">Khoản mục</label>
-                            <input
-                              type="text"
-                              className="m-tc-lap-inp"
-                              value={d.km || ''}
-                              onChange={e => handleSuaDong(idx, { km: e.target.value.toUpperCase() })}
-                              placeholder="Mã khoản mục chi phí"
-                            />
-                          </div>
                           <div className="m-tc-lap-field m-t650-hang">
                             <label className="nhan">Công việc</label>
                             <input

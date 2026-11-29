@@ -980,9 +980,6 @@ export const MCauHinh: FC<ScreenProps> = () => {
           {noco ? (
             <>
               <p>Thứ tự ưu tiên tài khoản: hàng hoá, rồi nhóm hàng, rồi mặc định của chế độ.</p>
-              <Link className="btn sm ghost" to="/app/danh-muc/1-15" style={{ marginTop: 8 }}>
-                Sửa bộ định khoản (1.15)
-              </Link>
             </>
           ) : (
             <p className="muted">

@@ -27,7 +27,6 @@ export function dsTheoDoiChiTiet(so: string): string[] {
   if (so === '1112' || so === '1122') ds.push('Ngoại tệ')
   if (so.startsWith('133') || so.startsWith('3331')) ds.push('Thuế GTGT')
   if (so.startsWith('154') || so.startsWith('631')) ds.push('Công việc', 'Thành phẩm')
-  if (so.startsWith('641') || so.startsWith('642')) ds.push('Khoản mục chi phí')
   return ds
 }
 
@@ -766,15 +765,6 @@ export function HeThongTaiKhoan({ sc, mod }: ScreenProps) {
                           onChange={e => setForm(f => ({ ...f, vatTu: e.target.checked }))}
                         />
                         Vật tư, hàng hoá
-                      </label>
-                      <label className="row pn-tich">
-                        <input
-                          type="checkbox"
-                          className="bat-tat"
-                          checked={form.khoanMuc}
-                          onChange={e => setForm(f => ({ ...f, khoanMuc: e.target.checked }))}
-                        />
-                        Khoản mục chi phí
                       </label>
                       <label className="row pn-tich">
                         <input

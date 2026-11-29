@@ -25,8 +25,8 @@ const TK: [string, string, string, string, string][] = [
   ['421', 'Lợi nhuận sau thuế chưa phân phối', 'Vốn chủ sở hữu', 'Lưỡng tính', ''], ['511', 'Doanh thu bán hàng và cung cấp dịch vụ', 'Doanh thu', 'Không số dư', ''],
   ['5111', 'Doanh thu bán hàng hoá', 'Doanh thu', 'Không số dư', 'Cửa hàng, hàng hoá'], ['515', 'Doanh thu hoạt động tài chính', 'Doanh thu', 'Không số dư', ''],
   ['632', 'Giá vốn hàng bán', 'Chi phí', 'Không số dư', 'Cửa hàng, hàng hoá'], ['635', 'Chi phí tài chính', 'Chi phí', 'Không số dư', ''],
-  ['642', 'Chi phí quản lý kinh doanh', 'Chi phí', 'Không số dư', 'Mục chi phí'], ['6421', 'Chi phí bán hàng', 'Chi phí', 'Không số dư', 'Mục chi phí, cửa hàng'],
-  ['6422', 'Chi phí quản lý doanh nghiệp', 'Chi phí', 'Không số dư', 'Mục chi phí'], ['711', 'Thu nhập khác', 'Thu nhập khác', 'Không số dư', ''],
+  ['642', 'Chi phí quản lý kinh doanh', 'Chi phí', 'Không số dư', ''], ['6421', 'Chi phí bán hàng', 'Chi phí', 'Không số dư', 'Cửa hàng'],
+  ['6422', 'Chi phí quản lý doanh nghiệp', 'Chi phí', 'Không số dư', ''], ['711', 'Thu nhập khác', 'Thu nhập khác', 'Không số dư', ''],
   ['811', 'Chi phí khác', 'Chi phí', 'Không số dư', ''], ['821', 'Chi phí thuế thu nhập doanh nghiệp', 'Chi phí', 'Không số dư', ''],
   ['911', 'Xác định kết quả kinh doanh', 'Kết quả', 'Không số dư', ''],
 ]
@@ -37,8 +37,8 @@ export function taiKhoan(cd: CheDo) {
   if (cd !== 'TT99') return TAI_KHOAN
   return TAI_KHOAN.flatMap(t => {
     if (t.so === '642') return [
-      { so: '641', ten: 'Chi phí bán hàng', loai: 'Chi phí', tc: 'Không số dư', ct: 'Mục chi phí, cửa hàng' },
-      { so: '642', ten: 'Chi phí quản lý doanh nghiệp', loai: 'Chi phí', tc: 'Không số dư', ct: 'Mục chi phí' },
+      { so: '641', ten: 'Chi phí bán hàng', loai: 'Chi phí', tc: 'Không số dư', ct: 'Cửa hàng' },
+      { so: '642', ten: 'Chi phí quản lý doanh nghiệp', loai: 'Chi phí', tc: 'Không số dư', ct: '' },
     ]
     if (t.so === '6421' || t.so === '6422') return []
     if (t.so === '211') return [{ ...t, ten: 'Tài sản cố định hữu hình' }]
@@ -164,20 +164,21 @@ export const NHOM_CONG_VIEC: NhomCongViec[] = [
   { ma: 'NCV02', ten: 'Marketing', dienGiai: 'Chương trình truyền thông, sự kiện' },
   { ma: 'NCV03', ten: 'Sửa chữa lớn', dienGiai: 'Cải tạo mặt bằng, nâng cấp bếp' },
   { ma: 'NCV04', ten: 'Bán hàng', dienGiai: 'Tiệc công ty, bán hàng theo hợp đồng' },
+  { ma: 'CH', ten: 'Bộ phận của cửa hàng', dienGiai: 'Các bộ phận hoạt động trong cửa hàng: quầy bar, bếp, văn phòng' },
+  { ma: 'KHAC', ten: 'Khác', dienGiai: 'Công việc không thuộc nhóm nào ở trên' },
 ]
 export const TEN_NHOM_CONG_VIEC = NHOM_CONG_VIEC.map(n => n.ten)
 
 export interface NhomKho {
   ma: string
   ten: string
-  dienGiai?: string
 }
 
 export const NHOM_KHO: NhomKho[] = [
-  { ma: 'NK01', ten: 'Kho bếp', dienGiai: 'Kho nguyên liệu tại khu vực bếp của cửa hàng' },
-  { ma: 'NK02', ten: 'Kho pha chế', dienGiai: 'Kho đồ uống, nguyên liệu quầy bar' },
-  { ma: 'NK03', ten: 'Kho tổng', dienGiai: 'Kho trung tâm điều phối nguyên vật liệu' },
-  { ma: 'NK04', ten: 'Kho phụ trợ', dienGiai: 'Kho chứa công cụ dụng cụ, bao bì, vật tư' },
+  { ma: 'NK01', ten: 'Kho bếp' },
+  { ma: 'NK02', ten: 'Kho pha chế' },
+  { ma: 'NK03', ten: 'Kho tổng' },
+  { ma: 'NK04', ten: 'Kho phụ trợ' },
 ]
 export const TEN_NHOM_KHO = NHOM_KHO.map(n => n.ten)
 
@@ -187,8 +188,13 @@ export const TEN_MUC_CHI_PHI = [
   'Hoa hồng app giao đồ ăn', 'Quảng cáo, khuyến mãi', 'Sửa chữa, bảo trì', 'Văn phòng phẩm'
 ]
 
+/** Công việc ngầm định của kho theo tên (dữ liệu mẫu): kho bar lấy Bar, kho bếp lấy Bếp, kho tổng giữ như cũ */
+export const congViecMacDinhKho = (ten: string) =>
+  ten.includes('bar') ? 'Bar' : ten.includes('bếp') ? 'Bếp' : ten.includes('tổng') ? 'Cải tạo bếp Lê Lợi' : 'Khai trương cửa hàng Thảo Điền'
+
 export const TEN_CONG_VIEC_17 = [
-  'Khai trương cửa hàng Thảo Điền', 'Sự kiện Trung thu 2026', 'Cải tạo bếp Lê Lợi', 'Tiệc cuối năm khách công ty'
+  'Khai trương cửa hàng Thảo Điền', 'Sự kiện Trung thu 2026', 'Cải tạo bếp Lê Lợi', 'Tiệc cuối năm khách công ty',
+  'Bar', 'Bếp', 'Văn phòng'
 ]
 
 export const DS_HANG_HOA_12 = [
@@ -233,10 +239,13 @@ export const DS_MUC_CHI_PHI_16 = [
 
 /** Nguồn dữ liệu danh mục công việc 1.7 (T181) */
 export const DS_CONG_VIEC_17 = [
-  { ma: 'CV01', ten: 'Khai trương cửa hàng Thảo Điền', moTa: 'Chi phí mở điểm bán mới tháng 6 đến tháng 8/2026' },
-  { ma: 'CV02', ten: 'Sự kiện Trung thu 2026', moTa: 'Trang trí, quà tặng, quảng cáo tháng 9/2026' },
-  { ma: 'CV03', ten: 'Cải tạo bếp Lê Lợi', moTa: 'Sửa bếp, thay hút mùi tháng 10, 11/2026' },
-  { ma: 'CV04', ten: 'Tiệc cuối năm khách công ty', moTa: 'Tiệc theo hợp đồng tháng 12/2026' },
+  { ma: 'CV01', ten: 'Khai trương cửa hàng Thảo Điền', nhom: 'Mở rộng', moTa: 'Chi phí mở điểm bán mới tháng 6 đến tháng 8/2026' },
+  { ma: 'CV02', ten: 'Sự kiện Trung thu 2026', nhom: 'Marketing', moTa: 'Trang trí, quà tặng, quảng cáo tháng 9/2026' },
+  { ma: 'CV03', ten: 'Cải tạo bếp Lê Lợi', nhom: 'Sửa chữa lớn', moTa: 'Sửa bếp, thay hút mùi tháng 10, 11/2026' },
+  { ma: 'CV04', ten: 'Tiệc cuối năm khách công ty', nhom: 'Bán hàng', moTa: 'Tiệc theo hợp đồng tháng 12/2026' },
+  { ma: 'BAR', ten: 'Bar', nhom: 'Bộ phận của cửa hàng', moTa: 'Quầy bar, pha chế đồ uống' },
+  { ma: 'BEP', ten: 'Bếp', nhom: 'Bộ phận của cửa hàng', moTa: 'Khu bếp chế biến món ăn' },
+  { ma: 'VP', ten: 'Văn phòng', nhom: 'Bộ phận của cửa hàng', moTa: 'Bộ phận văn phòng của cửa hàng' },
 ]
 
 /** Nguồn dữ liệu danh mục quỹ tiền 1.12 (T181) */

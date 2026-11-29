@@ -13,5 +13,5 @@ export const quyTrinh: QuyTrinhDef = {
     { chinh: { ten: 'Báo cáo giá thành', icon: 'chart', di: 'gia-thanh/9-2-2' } },
   ],
   baoCao: ['9-2-1', '9-2-2', 'kho/5-2-6', 'kho/5-2-7', 'kho/5-2-5'],
-  danhMuc: ['kho/9-1-3', 'danh-muc/1-6', 'danh-muc/1-7'],
+  danhMuc: ['kho/9-1-3', 'danh-muc/1-7'],
 }

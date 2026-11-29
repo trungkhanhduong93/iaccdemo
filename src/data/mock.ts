@@ -210,6 +210,9 @@ export const CONG_VIEC = [
   { ma: 'CV02', ten: 'Sự kiện Trung thu 2026' },
   { ma: 'CV03', ten: 'Cải tạo bếp Lê Lợi' },
   { ma: 'CV04', ten: 'Tiệc cuối năm khách công ty' },
+  { ma: 'BAR', ten: 'Bar' },
+  { ma: 'BEP', ten: 'Bếp' },
+  { ma: 'VP', ten: 'Văn phòng' },
 ]
 
 // Danh mục lý do nghiệp vụ 1.16. Form phiếu thu, chi lấy lý do theo cột "Dùng cho".

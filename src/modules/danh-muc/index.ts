@@ -6,7 +6,7 @@ import { tuExcel } from '../types'
 import { kieuGhiSo } from '../../app/plan'
 import { DM_THUE_SUAT } from './thue-suat'
 import { CCDC_HANG, CUA_HANG, HANG, KHACH, KHO, LY_DO, NCC, NHAN_VIEN, NHOM_LY_DO, NVL, ganLyDo, luuLyDo, dungCho } from '../../data/mock'
-import { DON_VI_TINH, tkCot, taiKhoan, NHOM_HANG, NHOM_DOI_TUONG, NHOM_MUC_CP, NHOM_CONG_VIEC, NHOM_KHO, DS_PTTT, QUY_DOI_DVT, DS_MUC_CHI_PHI_16, DS_CONG_VIEC_17, DS_QUY_TIEN_112, DS_HANG_HOA_12 } from './data'
+import { DON_VI_TINH, tkCot, taiKhoan, NHOM_HANG, NHOM_DOI_TUONG, NHOM_MUC_CP, NHOM_CONG_VIEC, NHOM_KHO, DS_PTTT, QUY_DOI_DVT, DS_MUC_CHI_PHI_16, DS_CONG_VIEC_17, DS_QUY_TIEN_112, DS_HANG_HOA_12, congViecMacDinhKho } from './data'
 import { timNganhNghe } from './nganh-nghe'
 import { DN_AN_UONG, DN_BAN_LE, nhanTyLe, timNganhNgheDn } from './nganh-nghe-dn'
 import { BAN_THANG, hangDuocGiam } from '../ban-hang/giam-thue'
@@ -119,7 +119,6 @@ const nhomKho: ScreenDef = {
     cols: [
       { k: 'ma', t: 'Mã', cls: 'code' },
       { k: 'ten', t: 'Tên nhóm' },
-      { k: 'dienGiai', t: 'Diễn giải', cls: 'dim' },
     ],
     rows: () => NHOM_KHO,
   },
@@ -174,7 +173,7 @@ const phuongThucThanhToan: ScreenDef = {
 
 /** Gói Plus theo bộ danh mục gói Standard, thêm Đơn vị tính, Quy đổi đơn vị tính, Bảng giá, Công thức chế biến, PhuongXT chốt 03/11/2026 (T719).
  *  Các danh mục dưới đây ẩn khỏi tab, menu gói Plus; đường dẫn vẫn mở được */
-const AN_GOI_PLUS = ['1.1', '1.6', '1.7', '1.9', '1.10', '1.11', '1.15']
+const AN_GOI_PLUS = ['1.1', '1.7', '1.9', '1.10', '1.11']   // 1.6 Mục chi phí, 1.15 Bút toán tự động đã tạm ẩn khỏi danh mục
 
 /** Công thức chế biến của Kho hiện thêm ở Danh mục gói Plus, cùng dữ liệu với tab ở Kho (T719) */
 const congThucCheBien: ScreenDef = {
@@ -246,13 +245,12 @@ const danhMuc: ModuleDef = {
     '1.6': { catalog: { them: 'Thêm mục chi phí', nhomLoc: 'nhom', cols: (goi, cheDo) => [{ k: 'ma', t: 'Mã', cls: 'code' }, { k: 'ten', t: 'Mục chi phí' }, { k: 'nhom', t: 'Nhóm' }, ...(kieuGhiSo(cheDo) === 'noco' ? [{ k: 'tk', t: 'TK chi phí', cls: 'code' } as Col] : [])],
       rows: () => DS_MUC_CHI_PHI_16 } },
     // T154: công việc chỉ còn mã, tên, mô tả, trạng thái
-    '1.7': { catalog: { them: 'Thêm công việc', cols: [{ k: 'ma', t: 'Mã', cls: 'code' }, { k: 'ten', t: 'Tên công việc' }, { k: 'moTa', t: 'Mô tả', cls: 'dim' }],
+    '1.7': { catalog: { them: 'Thêm công việc', cols: [{ k: 'ma', t: 'Mã', cls: 'code' }, { k: 'ten', t: 'Tên công việc' }, { k: 'nhom', t: 'Nhóm công việc' }, { k: 'moTa', t: 'Mô tả', cls: 'dim' }],
       rows: () => DS_CONG_VIEC_17 } },
     '1.8': { catalog: { them: 'Thêm kho', khongThem: ['S', 'PL'],
       // gói Free: mỗi cửa hàng một kho mặc định theo iPOS Inventory (kho đầu của cửa hàng), không thêm kho mới (T143)
       locGoi: (goi, r) => goi === 'PR' || CUA_HANG.some(c => c.kho[0] === r.ten),   // gói Standard, Plus: dữ liệu mẫu một kho mỗi cửa hàng
       cols: (goi, cheDo) => [{ k: 'ma', t: 'Mã kho', cls: 'code' }, { k: 'ten', t: 'Tên kho' }, { k: 'cn', t: 'Cửa hàng' }, ...(goi === 'S' || goi === 'PL' ? [] : [{ k: 'loai', t: 'Nhóm kho' }]), { k: 'tk', t: 'Thủ kho', cls: 'dim' },
-        { k: 'thuongHieu', t: 'Thương hiệu', an: true, r: (r: Row) => r.thuongHieu || 'Tất cả' },   // bảng rộng nên mặc định ẩn, bật ở Tuỳ chỉnh cột (T151)
         ...(kieuGhiSo(cheDo) === 'noco' ? [tkCot('tkKho', 'TK kho'), tkCot('tkGv', 'TK giá vốn'), tkCot('tkCp', 'TK chi phí')] : [])],
       rows: () => KHO.map((ten, i) => {
         const isTong = ten.includes('tổng')
@@ -263,16 +261,10 @@ const danhMuc: ModuleDef = {
           cn: CUA_HANG.find(c => c.kho.includes(ten))?.ten ?? 'Văn phòng',
           loai: ten.includes('bar') ? 'Kho pha chế' : isTong ? 'Kho tổng' : 'Kho bếp',
           tk: 'Võ Thanh Tùng',
-          thuongHieu: ten.includes('bar') ? 'Mây Cà Phê' : isTong ? '' : 'Phố Mây',   // để trống là mọi thương hiệu (T151)
           tkKho: '152',
           tkGv: '632',
           tkCp: isTong ? '6422' : '6421',
-          mucCp: isTong ? 'Thuê mặt bằng' : 'Lương nhân viên bếp',
-          congViec: isTong ? 'Cải tạo bếp Lê Lợi' : 'Khai trương cửa hàng Thảo Điền',
-          diaChi: isTong ? 'Kho tổng Bình Tân, TP.HCM' : '86 Lê Lợi, P. Sài Gòn, TP.HCM',
-          dienThoai: '028 3822 1234',
-          nguoiLienHe: 'Võ Thanh Tùng',
-          ghiChu: isTong ? 'Kho tổng phân phối toàn chuỗi' : 'Kho phục vụ cửa hàng',
+          congViec: congViecMacDinhKho(ten),
         }
       }),
       note: goi => goi === 'S' || goi === 'PL' ? createElement(Note, { kind: 'gray', icon: 'info', children: 'Mỗi cửa hàng tự có một kho mặc định theo iPOS Inventory, không thêm kho mới.' }) : null } },
@@ -356,11 +348,10 @@ const danhMuc: ModuleDef = {
         { k: 'nhomCp', t: 'Nhóm lý do', w: 320, r: r => !r.nhomCp ? '' : createElement('span', { className: 'o-cat', title: String(r.nhomCp) }, String(r.nhomCp)) }],
       rows: () => LY_DO,
       phien: { gan: ganLyDo, luu: luuLyDo } } },   // giữ tích Là chi phí, Chi phí phân bổ nhiều kỳ, nhóm lý do đã sửa (T700)
-  }, NGAN).filter(sc => sc.code !== '1.13').map(sc => ({ ...sc, icon: BIEU_TUONG[sc.code ?? ''] ?? sc.icon, ...(AN_GOI_PLUS.includes(sc.code ?? '') ? { anTab: ['PL' as const] } : {}) })).flatMap(sc => {
+  }, NGAN).filter(sc => sc.code !== '1.13' && sc.code !== '1.6' && sc.code !== '1.15').map(sc => ({ ...sc, icon: BIEU_TUONG[sc.code ?? ''] ?? sc.icon, ...(AN_GOI_PLUS.includes(sc.code ?? '') ? { anTab: ['PL' as const] } : {}) })).flatMap(sc => {
     if (sc.code === '1.2') return [sc, nhomHangHoa]
     if (sc.code === '1.4') return [sc, congThucCheBien]
     if (sc.code === '1.5') return [sc, nhomDoiTuong]
-    if (sc.code === '1.6') return [sc, nhomMucChiPhi]
     if (sc.code === '1.16') return [sc, nhomLyDo]   // Nhóm lý do nghiệp vụ ngay sau Lý do nghiệp vụ (T473)
     if (sc.code === '1.7') return [sc, nhomCongViec]
     if (sc.code === '1.8') return [sc, nhomKho, cuaHang]   // bỏ danh mục Thương hiệu (T166)

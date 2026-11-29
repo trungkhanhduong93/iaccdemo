@@ -235,7 +235,6 @@ export const FLYOUT_CONFIG: Record<string, FlyoutData> = {
       items: [
         { ten: 'Bảng phân bổ CCDC', di: '/app/ccdc/8-2-3' },
         { ten: 'Sổ theo dõi CCDC', di: '/app/ccdc/8-2-1' },
-        { ten: 'Danh mục mục chi phí', di: '/app/danh-muc/1-6' },
         { ten: 'Báo cáo CCDC', di: '/app/ccdc/bao-cao' },
       ],
     },
@@ -257,7 +256,6 @@ export const FLYOUT_CONFIG: Record<string, FlyoutData> = {
       items: [
         { ten: 'Báo cáo giá thành món ăn', di: '/app/gia-thanh/9-2-2' },
         { ten: 'Thẻ tính giá thành', di: '/app/kho/5-2-6' },
-        { ten: 'Mục chi phí', di: '/app/danh-muc/1-6' },
         { ten: 'Công việc, đơn đoạn', di: '/app/danh-muc/1-7' },
         { ten: 'Báo cáo giá thành', di: '/app/gia-thanh/bao-cao' },
       ],
@@ -281,7 +279,6 @@ export const FLYOUT_CONFIG: Record<string, FlyoutData> = {
       tieuDe: 'Tiện ích',
       items: [
         { ten: 'Hệ thống tài khoản', di: '/app/danh-muc/1-1' },
-        { ten: 'Bút toán tự động', di: '/app/danh-muc/1-15' },
         { ten: 'Cảnh báo số liệu', di: '/app/tien-ich/11-6' },
         { ten: 'Báo cáo tài chính', di: '/app/tong-hop/10-2-2' },
         { ten: 'Bảng cân đối tài khoản', di: '/app/tong-hop/10-2-1' },
@@ -338,12 +335,10 @@ export const FLYOUT_CONFIG: Record<string, FlyoutData> = {
       items: [
         { ten: 'Hệ thống tài khoản', di: '/app/danh-muc/1-1' },
         { ten: 'Quỹ tiền & Tài khoản NH', di: '/app/danh-muc/1-12' },
-        { ten: 'Mục chi phí', di: '/app/danh-muc/1-6' },
         { ten: 'Công việc, đơn đoạn', di: '/app/danh-muc/1-7' },
         { ten: 'Tiền tệ & Tỷ giá', di: '/app/danh-muc/1-9' },
         { ten: 'Loại thuế suất', di: '/app/danh-muc/1-11' },
         { ten: 'Tài sản cố định', di: '/app/tscd/1-13' },
-        { ten: 'Bút toán tự động', di: '/app/danh-muc/1-15' },
       ],
     },
   },

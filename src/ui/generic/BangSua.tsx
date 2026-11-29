@@ -78,7 +78,7 @@ export function cotTuyChon(cfg: VoucherCfg, o: { coKho?: boolean; coLo?: boolean
     ['ma', 'Mã hàng', hang], ['kho', 'Kho', o.coKho], ['dvt', 'ĐVT', hang],
     ['lo', 'Số lô', hang && o.coLo], ['hsd', 'Hạn dùng', hang && o.coLo],
     ['ly', 'Lý do', tien && o.coLy], ['dt', 'Đối tượng', tien && cfg.doiTuong !== 'none'],
-    ['km', 'Khoản mục', tien && o.coKm], ['cv', 'Công việc', tien && o.coKm],
+    ['cv', 'Công việc', tien && o.coKm],
     ['slMua', 'Số lượng mua', hang && cfg.prefix === 'MSC'], ['giaMua', 'Đơn giá mua', hang && cfg.prefix === 'MSC'],
     ['sl', cfg.prefix === 'MSC' ? 'SL sau sơ chế' : 'Số lượng', hang], ['gia', o.giaVon ? 'Giá vốn' : 'Đơn giá', hang && cfg.prefix !== 'MSC'], ['tien', o.giaVon ? 'Tiền vốn' : cfg.dong === 'tien' ? 'Số tiền' : 'Thành tiền', true],
     ['ptCk', '% CK', o.coCk], ['ck', 'Tiền CK', o.coCk], ['truocThue', 'Tiền trước thuế', o.coNhapKho],
@@ -175,7 +175,7 @@ export function BangSua({
   const nhanGt = xuatKho ? 'Giá trị xuất kho' : 'Giá trị nhập kho'
   const giaVonNkCot = coNhapKho && hien('giaVonNk')   // Giá vốn nhập kho = Giá trị nhập kho / số lượng nhập kho (SL sau sơ chế với phiếu mua qua sơ chế)
   const tongTienCot = coNhapKho && hien('tongTien')
-  const kmDong = tienDong && coKm && hien('km')
+  const kmDong = false   // Tạm ẩn cột Khoản mục chi phí ở mọi dòng tiền, chờ chốt có dùng hay không; bỏ dòng này để hiện lại
   const cvDong = tienDong && coKm && hien('cv')
   const dtDong = tienDong && cfg.doiTuong !== 'none' && hien('dt')   // phiếu chuyển quỹ không có đối tượng
   const lyDong = tienDong && Boolean(lyDo) && hien('ly')

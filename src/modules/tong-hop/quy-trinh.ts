@@ -16,6 +16,6 @@ export const quyTrinh: QuyTrinhDef = {
       duoi: [{ ten: 'Kết chuyển số dư', icon: 'arrow', di: 'tong-hop/10-1-9' }] },
   ],
   baoCao: ['10-2-2', '10-2-3', '10-2-1', '10-2-4', '10-3-1'],
-  danhMuc: ['danh-muc/1-1', 'danh-muc/1-15'],
+  danhMuc: ['danh-muc/1-1'],
   tienIch: ['tien-ich/11-6', 'tien-ich/11-12', 'tien-ich/11-14'],
 }

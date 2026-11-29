@@ -34,7 +34,6 @@ const dsThanhPham = (): [string, string][] => getAllCatalogRows('1.2').filter(r 
 const dsCv = (): [string, string][] => CONG_VIEC.map(c => [c.ma, `${c.ma} - ${c.ten}`])
 const luoiTk = (): TruongMacDinh => ({ nhom: 'luoi', k: 'tkCp', ten: 'Tk kho/Chi phí', ds: dsTk })
 const dsTs = (): [string, string][] => [['0', '0%'], ['5', '5%'], ['8', '8%'], ['10', '10%']]
-const dsKm = (): [string, string][] => KHOAN_MUC.map(km => [km.ma, km.ten])
 const dsTknh = () => cap(QUY_TIEN.slice(CUA_HANG.length))
 const dsQuyCq = (cnId: string): [string, string][] => {
   const ngan = CUA_HANG.find(c => c.id === cnId)?.ngan
@@ -64,7 +63,6 @@ const muaDichVu = (tenNcc: string): TruongMacDinh[] => [
   { nhom: 'dau', k: 'nguoiGiao', ten: 'Người giao hàng', ds: dsNv },
   luoiTk(),
   { nhom: 'luoi', k: 'ts', ten: 'Thuế suất', ds: dsTs },
-  { nhom: 'luoi', k: 'km', ten: 'Khoản mục', ds: dsKm },
   { nhom: 'luoi', k: 'cv', ten: 'Công việc', ds: dsCv },
 ]
 
@@ -144,7 +142,6 @@ export const TRUONG_MAC_DINH: Record<string, TruongMacDinh[]> = {
     { nhom: 'luoi', k: 'kho', ten: 'Kho nhập', ds: khoCn, theoCn: true },
     luoiTk(),
     { nhom: 'luoi', k: 'ts', ten: 'Thuế suất', ds: () => [['0', '0%'], ['5', '5%'], ['8', '8%'], ['10', '10%']] },
-    { nhom: 'luoi', k: 'km', ten: 'Khoản mục', ds: () => KHOAN_MUC.map(km => [km.ma, km.ten]) },
   ],
   '4.1.2': [
     { nhom: 'dau', k: 'ncc', ten: 'Nhà cung cấp', ds: dsNcc },
