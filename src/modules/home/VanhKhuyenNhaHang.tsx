@@ -76,15 +76,16 @@ export function VanhKhuyen({ phan, nhan, tenCot, ngang }: { phan: PhanCoCau[]; n
   )
 }
 
-const MAU_KPI: Record<'dt' | 'nvl' | 'hd' | 'ln', string> = {
+const MAU_KPI: Record<'dt' | 'nvl' | 'hd' | 'ln' | 'ton', string> = {
   dt: 'var(--dnh-dt, #2f80ed)',
   nvl: 'var(--dnh-cp, #f5a03a)',
   hd: 'var(--dnh-cp, #f5a03a)',
   ln: 'var(--dnh-ln, #1f9d6b)',
+  ton: 'var(--blue)',
 }
 
 /** Icon 2 tông trong ô màu của thẻ số */
-export function IconKpi({ loai }: { loai: 'dt' | 'nvl' | 'hd' | 'ln' }) {
+export function IconKpi({ loai }: { loai: 'dt' | 'nvl' | 'hd' | 'ln' | 'ton' }) {
   return (
     <span className={`kpi-ic-nh ${loai}`} style={{ '--k': MAU_KPI[loai] } as CSSProperties} aria-hidden="true">
       <svg viewBox="0 0 24 24">
@@ -102,6 +103,10 @@ export function IconKpi({ loai }: { loai: 'dt' | 'nvl' | 'hd' | 'ln' }) {
         {loai === 'hd' && <>
           <path d="M5 3h14v18l-2.3-1.6L14.3 21 12 19.4 9.7 21l-2.4-1.6L5 21z" fill="#fff" />
           <path d="M8.5 8h7M8.5 11.5h7M8.5 15h4" fill="none" stroke="var(--k)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </>}
+        {loai === 'ton' && <>   {/* Kho hàng: mái nhà, cửa kho (T975) */}
+          <path d="M2.5 9.5 12 3.5l9.5 6V21h-19z" fill="#fff" />
+          <path d="M7 21v-7.5h10V21M7 16.5h10" fill="none" stroke="var(--k)" strokeWidth="1.6" strokeLinejoin="round" />
         </>}
         {loai === 'ln' && <>
           <circle cx="12" cy="12" r="9.5" fill="#fff" />

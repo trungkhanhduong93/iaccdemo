@@ -16,9 +16,20 @@ export const dinhMucTon: CatalogCfg = {
   them: 'Thêm định mức', nhomLoc: 'kho',
   cols: [{ k: 'kho', t: 'Kho' }, { k: 'ten', t: 'Nguyên vật liệu' }, { k: 'dvt', t: 'ĐVT' }, { k: 'min', t: 'Tồn tối thiểu', num: true }, { k: 'max', t: 'Tồn tối đa', num: true },
     { k: 'ton', t: 'Tồn hiện tại', num: true }, { k: 'tt', t: 'Cảnh báo', r: (x: Row) => createElement('span', { className: `stt ${x.ton < x.min ? 'err' : x.ton > x.max ? 'warn' : 'ok'}` }, x.ton < x.min ? 'Dưới mức tối thiểu' : x.ton > x.max ? 'Vượt mức tối đa' : 'Trong định mức') }],
-  rows: () => {
-    const r = rng('dinhmuc')
-    return KHO.slice(1, 3).flatMap(kho => NVL.slice(0, 7).map(n => { const min = g(r, 5, 20); return { kho, ten: n.ten, dvt: n.dvt, min, max: min * 4, ton: g(r, 2, min * 4.6) } }))
+  // Mọi kho cửa hàng, 7 NVL đầu; tồn hiện tại lấy từ nhập xuất tồn cuối kỳ, min/max đặt quanh tồn để có đủ dưới, trong, vượt ngưỡng (T975)
+  rows: (_cd, ky) => {
+    const r = rng('dinhmuc'), thang = ky ? ky % 100 : 10
+    return CUA_HANG.flatMap(c => c.kho).flatMap(kho => {
+      const tonKho = xnt(thang, kho)
+      // Mỗi NVL nghiêng về một ngưỡng (gộp kho vẫn ra đủ 3 loại), 1/4 số kho lệch ngẫu nhiên
+      return NVL.slice(0, 7).map((n, i) => {
+        const ton = tonKho.find(h => h.ma === n.ma)?.sl1 ?? 0, lech = r() < 0.25
+        const f = lech ? r() : [0.1, 0.5, 0.9, 0.5, 0.1, 0.5, 0.9][i]
+        const min = Math.round(f < 0.3 ? ton * 1.3 + 5 : f < 0.75 ? ton * 0.6 : ton * 0.2)
+        const max = Math.round(f < 0.3 ? ton * 4 + 20 : f < 0.75 ? ton * 1.5 + 5 : ton * 0.8)
+        return { kho, ten: n.ten, dvt: n.dvt, min, max, ton }
+      })
+    })
   },
 }
 
@@ -103,7 +114,11 @@ export function xnt(thang: number, kho?: string | string[], dsKhoTatCa?: string[
   if (typeof kho === 'string' && kho && kho !== 'all' && kho !== 'tat-ca') {
     const r = rng('xnt' + thang + kho)
     return HANG_XNT.map(n => {
-      const sl0 = g(r, 8, 60), n1 = g(r, 40, 260), x1 = Math.min(sl0 + n1 - 2, g(r, 35, 250))
+      const sl0 = g(r, 8, 60), n1 = g(r, 40, 260)
+      let x1 = Math.min(sl0 + n1 - 2, g(r, 35, 250))
+      // 3 NVL cuối hết hàng ở mọi kho, NVL cuối âm 3 ở kho đầu: trang chủ có ca Hết hàng (T975)
+      const iHet = NVL.findIndex(v => v.ma === n.ma) - (NVL.length - 3)
+      if (iHet >= 0) x1 = sl0 + n1 + (iHet === 2 && kho === CUA_HANG[0].kho[0] ? 3 : 0)
       const gia = n.gia
       return { ma: n.ma, ten: n.ten, dvt: n.dvt, sl0, gt0: sl0 * gia, sln: n1, gtn: n1 * gia, slx: x1, gtx: x1 * gia, sl1: sl0 + n1 - x1, gt1: (sl0 + n1 - x1) * gia }
     })
@@ -144,4 +159,26 @@ export function xnt(thang: number, kho?: string | string[], dsKhoTatCa?: string[
       gt1: sl1 * gia,
     }
   })
+}
+
+/** Thẻ Tồn kho trang chủ Plus, Pro (T975): giá trị tồn cuối kỳ (giá vốn bình quân, khớp báo cáo nhập xuất tồn)
+ *  và số mặt hàng theo tình trạng, gộp mọi kho. Định mức min, max cộng qua các kho có khai */
+export function tonKhoTrangChu(thang: number, kho?: string[]) {
+  const ds = xnt(thang, kho)
+  const dm = new Map<string, { min: number; max: number }>()
+  for (const d of dinhMucTon.rows('TT99', 202600 + thang)) {
+    const c = dm.get(d.ten) ?? { min: 0, max: 0 }
+    dm.set(d.ten, { min: c.min + d.min, max: c.max + d.max })
+  }
+  const kq = { giaTri: 0, het: 0, duoi: 0, trong: 0, vuot: 0, khac: 0 }
+  for (const h of ds) {
+    kq.giaTri += h.gt1
+    const m = dm.get(h.ten)
+    if (h.sl1 <= 0) kq.het++
+    else if (!m) kq.khac++
+    else if (h.sl1 < m.min) kq.duoi++
+    else if (h.sl1 > m.max) kq.vuot++
+    else kq.trong++
+  }
+  return kq
 }

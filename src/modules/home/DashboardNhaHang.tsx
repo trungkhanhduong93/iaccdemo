@@ -48,8 +48,21 @@ export function SoDinhMuc({ r, dm }: { r: number; dm?: number }) {
   return <>Định mức {so1(dm)}%, <span className={c > 0 ? 'dnh-xau' : 'dnh-tot'}>{c > 0 ? 'vượt ' : 'thấp hơn '}{so1(Math.abs(c))}%</span></>
 }
 
+/** 5 chip đếm mặt hàng theo tình trạng tồn của thẻ Tồn kho, dùng chung web và điện thoại (T975) */
+export function ChipTonKho({ d }: { d: { het: number; duoi: number; trong: number; vuot: number; khac: number } }) {
+  const chip: [keyof typeof d, string, string][] = [
+    ['het', 'Hết', 'Hết hàng: tồn bằng 0 hoặc âm'],
+    ['duoi', 'Dưới', 'Dưới ngưỡng tồn tối thiểu'],
+    ['trong', 'Trong', 'Trong ngưỡng tối thiểu, tối đa'],
+    ['vuot', 'Vượt', 'Vượt ngưỡng tồn tối đa'],
+    ['khac', 'Khác', 'Không khai định mức tồn'],
+  ]
+  return <span className="dnh-ton-chips">{chip.map(([k, nhan, goiY]) =>
+    <span key={k} className={`dnh-ton-chip ${k}`} title={goiY}>{nhan} <b>{d[k]}</b></span>)}</span>
+}
+
 function TheKpi({ loai, ten, giaTri, mau, ty, tyNhan, phu }: {
-  loai: 'dt' | 'nvl' | 'hd' | 'ln'
+  loai: 'dt' | 'nvl' | 'hd' | 'ln' | 'ton'
   ten: string
   giaTri: string
   mau: string
