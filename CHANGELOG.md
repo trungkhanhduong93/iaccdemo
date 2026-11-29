@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 29/11/2026
 
+- T972: Bán hàng: nút Đồng bộ lại chỉ còn ở Xuất bán POS; danh sách Hoá đơn bán hàng, Bán nội bộ, Hàng bán trả lại không có nút này.
 - T981: Trang chủ gói Plus, Pro (web): mỗi thẻ có icon ↗ góc phải, bấm mở báo cáo liên quan đúng tháng đang xem.
 - T980: Trang chủ gói Plus, Pro (web, điện thoại): danh sách nợ quá hạn trong thẻ Công nợ hiện tên đầy đủ, số tiền và số ngày quá hạn ở dòng dưới.
 - T979: Trang chủ gói Plus, Pro (web): biểu đồ Kết quả kinh doanh 13 tháng, Thu chi 13 tháng chữ nhỏ lại, cột mảnh hơn.

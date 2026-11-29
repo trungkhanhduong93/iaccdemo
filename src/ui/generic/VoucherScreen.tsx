@@ -703,7 +703,8 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
             />
 
             <div className="ds-toolbar-phai">
-              {cfg.nguon && cfg.nguon !== 'tay' && cfg.nguon !== 'excel' && !cfg.kiemKe && (
+              {/* Bán hàng: chỉ Xuất bán POS (màn riêng) có Đồng bộ lại; Hoá đơn bán hàng, Bán nội bộ, Hàng bán trả lại không có */}
+              {cfg.nguon && cfg.nguon !== 'tay' && cfg.nguon !== 'excel' && !cfg.kiemKe && mod.key !== 'ban-hang' && (
                 dangDongBo ? (
                   <button type="button" className="btn pri sm ds-nut-dong-bo" disabled>
                     <Icon n="refresh" className="ic sm hdb-spin" />
