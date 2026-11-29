@@ -3,6 +3,7 @@ import type { Row, VoucherCfg } from '../types'
 import { CUA_HANG } from '../../data/mock'
 import { chungTu, dongCua, type Dong } from '../../ui/generic/gen'
 import { apKhoPhieu } from '../../ui/generic/daXoa'
+import { congViecCuaKho } from '../kho/cong-viec-cua-kho'
 import { dongBocThue } from './tk-hang-ban'
 
 export const MAN_BNB = 'ban-hang/3-1-3'
@@ -21,7 +22,7 @@ const soMnb = (so: unknown) => String(so).replace(/^BNB/, 'MNB')
 export function dongMuaTuBan(d0: Dong, kho: string): Dong {
   const d = dongBocThue(d0)
   const tien = (d.tien || 0) - (d.giam || 0)
-  return { ma: d.ma, ten: d.ten, dvt: d.dvt, sl: d.sl, gia: d.sl ? Math.round(tien / d.sl * 100) / 100 : d.gia, tien, ptCk: tien ? +((d.ck || 0) * 100 / tien).toFixed(2) : 0, ck: d.ck || 0, ts: d.ts, ltn: d.ltn, thue: d.thue || 0, kho }
+  return { ma: d.ma, ten: d.ten, dvt: d.dvt, sl: d.sl, gia: d.sl ? Math.round(tien / d.sl * 100) / 100 : d.gia, tien, ptCk: tien ? +((d.ck || 0) * 100 / tien).toFixed(2) : 0, ck: d.ck || 0, ts: d.ts, ltn: d.ltn, thue: d.thue || 0, kho, cv: congViecCuaKho(kho) }
 }
 
 /** Phiếu bán nội bộ mẫu: mỗi phiếu có sẵn phiếu mua nội bộ tương ứng */

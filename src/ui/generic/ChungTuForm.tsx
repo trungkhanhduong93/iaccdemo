@@ -580,6 +580,15 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   useEffect(() => { if (laBnb && cnNhanBnb) setDoiTuong(cnNhanBnb) }, [laBnb, cnNhanBnb])
   // Bán nội bộ thêm mới: Ghi chú gợi ý "Bán hàng cho <tên Cửa hàng nhận>", đổi Kho nhận thì gợi ý đổi theo, người dùng đã gõ lại thì giữ
   useEffect(() => { if (laBnb && moi && hinhThucTt !== 'congno') setHinhThucTt('congno') }, [laBnb, moi, hinhThucTt])   // bán nội bộ luôn chưa thanh toán, đi qua công nợ nội bộ
+  // Bán nội bộ: Công việc của dòng tự lên theo Kho xuất (Danh mục kho); đổi kho thì dòng đang giữ công việc cũ của kho đổi theo, dòng người dùng đã chọn khác thì giữ
+  const cvKhoBnb = laBnb ? congViecCuaKho(kho) : ''
+  const cvKhoTruoc = useRef('')
+  useEffect(() => {
+    if (!laBnb || !dangSua) return
+    const cu = cvKhoTruoc.current
+    cvKhoTruoc.current = cvKhoBnb
+    setDsDong(ds => (ds.some(d => (!d.cv || d.cv === cu) && d.cv !== cvKhoBnb) ? ds.map(d => ((!d.cv || d.cv === cu) ? { ...d, cv: cvKhoBnb } : d)) : ds))
+  }, [laBnb, dangSua, cvKhoBnb, dsDong.length])
   const ghiChuBnbDaGo = useRef(false)   // người dùng đã tự gõ Ghi chú thì không ghi đè bằng gợi ý
   useEffect(() => {
     if (!laBnb || !moi || ghiChuBnbDaGo.current) return
@@ -813,7 +822,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     const loiTk = proTk ? loiDinhKhoanO(dsDong, s) : null
     if (loiTk) { baoLoiO(loiTk.msg, loiTk.i, loiTk.o); return }
     // Chứng từ bán hàng Pro: tài khoản hạch toán theo dõi chi tiết theo gì thì phiếu phải có thông tin đó (trừ thuế GTGT, tài khoản ngoài bảng)
-    const loiBan = nhom === 'ban' && cfg.dongPos && coTkGoi ? loiChiTietBan(dsDong, { tkCn: tkTtHien, doiTuong, traLai: sc.code === '3.1.4', khongXuatKho: cfg.khongXuatKho }) : null
+    const loiBan = nhom === 'ban' && (cfg.dongPos || laBnb) && coTkGoi ? loiChiTietBan(laBnb ? dsDong.map(d => ({ ...d, ...(d.tkCo ? { tkDt: d.tkCo } : {}) })) : dsDong, { tkCn: tkTtHien, doiTuong, traLai: sc.code === '3.1.4', khongXuatKho: cfg.khongXuatKho }) : null
     if (loiBan) { baoLoiO(loiBan.msg, loiBan.i, loiBan.o); return }
     // Chuyển quỹ (T916): chặn Đến quỹ rỗng hoặc trùng Từ quỹ
     if (nhom === 'cq' && (!denQuy.trim() || denQuy === tuQuy)) {
@@ -2127,6 +2136,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
               tkTheoLy={coTkTheoLy ? (proTk ? tkTheoLyPro : (ly => tkTheoLyDo(loaiPhieuTien, ly))) : undefined}
               khoDauDong={coChonKhoDau}
               gomThue={giaGomThue}
+              cvXem={laMnb && coTkGoi && hienTk}   // Mua nội bộ: cột Công việc theo Kho nhập
               tkBan={laBnb && coTkGoi && hienTk}   // Bán nội bộ Pro: thêm Tk Gvhb, Tk g.giá, Tk c.khấu
               cvTp={nhom === 'ban' && !cfg.dongPos && coTkGoi && hienTk}   // bán hàng Pro: cột Công việc, Thành phẩm
               coKho={Boolean(bo.kho) && !khoDau && !laDc && !khoGon}   // phiếu điều chỉnh, nhập khác, xuất huỷ: kho ở đầu phiếu (T126, T737, T741)

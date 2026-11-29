@@ -64,6 +64,7 @@ export interface BangSuaProps {
   giaVon?: boolean             // phiếu xuất huỷ: cột Đơn giá, Thành tiền gọi là Giá vốn, Tiền vốn (T741)
   coCpMua?: boolean            // phiếu mua hàng: cột Chi phí mua hàng trước Giá trị nhập kho, cộng vào giá trị nhập kho (T757)
   chiDongCo?: boolean          // trả lại hàng mua lập từ phiếu mua (T816): không thêm hàng, chỉ sửa số lượng (tối đa slMax của dòng), xoá dòng
+  cvXem?: boolean   // Mua nội bộ: thêm cột Công việc (theo Kho nhập), chỉ xem
   tkBan?: boolean   // Bán nội bộ Pro: sau TK doanh thu thêm Tk Gvhb, Tk g.giá, Tk c.khấu của dòng, mặc định theo danh mục hàng hoá
   gomThue?: boolean   // Bán nội bộ Pro: Đơn giá bao gồm thuế, tính dòng như chứng từ bán hàng (tinhDong)
   cvTp?: boolean   // chứng từ bán hàng Pro (Hoá đơn bán hàng, Bán nội bộ): thêm cột Công việc, Thành phẩm cuối dòng
@@ -117,6 +118,7 @@ export function BangSua({
   tkMua,
   cvTp,
   tkBan,
+  cvXem,
   gomThue,
   anTkBen,
   dienGiaiMoi,
@@ -443,6 +445,7 @@ export function BangSua({
               {tongTienCot && <ThKeo k="tongTien" className="num" w={120} doRong={doRong}>Tổng tiền</ThKeo>}
               {tkMua && <ThKeo k="tkKho" className="code" w={tkMua.khongKho ? 110 : 80} doRong={doRong}>{tkMua.khongKho ? 'Tk chi phí' : 'Tk kho'}</ThKeo>}
               {tkBan && COT_TK_BAN.map(([k, ten]) => <ThKeo key={k} k={k} className="code" w={85} doRong={doRong}>{ten}</ThKeo>)}
+              {cvXem && <ThKeo k="cv" w={150} doRong={doRong}>Công việc</ThKeo>}
               {cvTp && <><ThKeo k="cv" w={150} doRong={doRong}>Công việc</ThKeo><ThKeo k="tp" w={150} doRong={doRong}>Thành phẩm</ThKeo></>}
             </tr>
             {hangLoc(false)}
@@ -491,6 +494,7 @@ export function BangSua({
                 {tongTienCot && <td className="num">{money((d.tien || 0) - (d.ck || 0) + (d.thue || 0))}</td>}
                 {tkMua && <td className="code">{tkKhoCua(d, tkMua.khongKho, tkMua.tkCpGoiY)}</td>}
                 {tkBan && COT_TK_BAN.map(([k, , f]) => <td key={k} className="code">{tkBanCua(d, f) || '—'}</td>)}
+                {cvXem && <td className="code">{d.cv || '—'}</td>}
                 {cvTp && <><td className="code">{d.cv || '—'}</td><td className="code">{d.tp || '—'}</td></>}
               </tr>
             ))}
@@ -516,6 +520,7 @@ export function BangSua({
               {giaVonNkCot && <td />}
               {tongTienCot && <td className="num">{money(tongTien - tongCk + tongThue)}</td>}
               {tkMua && <td />}
+              {cvXem && <td />}
               {cvTp && <>{tkBan && COT_TK_BAN.map(([k]) => <td key={k} />)}<td /><td /></>}
             </tr>
           </tfoot>}
