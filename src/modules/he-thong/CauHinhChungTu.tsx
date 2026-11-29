@@ -126,7 +126,7 @@ export function CauHinhChungTu() {
             {l.auto
               ? <p className="cct-lbl">Chứng từ do hệ thống tự sinh khi chạy nghiệp vụ cuối kỳ, luôn ghi sổ ngay. Chỉ cấu hình cách đánh số.</p>
               : <>
-                {batTat(cau.chuaGhiSo, 'Chưa ghi sổ khi thêm mới', v => doiCau({ chuaGhiSo: v }), 'Thêm mới gắn nhãn Chưa ghi sổ, chưa lên sổ sách nào.')}
+                {s.goi === 'PR' && batTat(cau.chuaGhiSo,'Chưa ghi sổ khi thêm mới', v => doiCau({ chuaGhiSo: v }), 'Thêm mới gắn nhãn Chưa ghi sổ, chưa lên sổ sách nào.')}
                 {l.ly && batTat(cau.lyDo, 'Lý do nghiệp vụ hiện ở đầu phiếu', v => doiCau({ lyDo: v }))}
                 {l.kho && batTat(cau.kho, `${l.kho} hiện ở đầu phiếu`, v => doiCau({ kho: v }))}
                 {l.thue && batTat(cau.gomThue, 'Đơn giá mặc định bao gồm thuế', v => doiCau({ gomThue: v }), 'Không bật là thuế xuôi.')}
