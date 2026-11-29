@@ -2,7 +2,8 @@
 // kéo nguyên vật liệu theo công thức chế biến và giá vốn bình quân.
 // File dữ liệu: không import index.ts (BAY.md, vòng import)
 import { useMemo, useSyncExternalStore } from 'react'
-import { DAILY, HANG, cnTen } from '../../data/mock'
+import { DAILY, cnTen } from '../../data/mock'
+import { theoDoiTonKho, xuatTheoDinhLuong } from '../ban-hang/xuat-kho-ban'
 import { dmy, pad } from '../../ui/format'
 import { docNgay } from '../../ui/ChonNgay'
 import { MAN_BAN, donPosCua, dongCuaPhieu, mauTay, soFabi, soXb, theoDon } from '../ban-hang/ChungTuBanHang'
@@ -92,7 +93,7 @@ const khoa = (id: string, ma: string) => `${id}|${ma}`
 export interface MonThieuXdl { ma: string; ten: string; dvt: string; cn: string[]; soPhieu: number; coCongThuc: boolean; loai: LyDoXdl['loai']; lyDo: string }
 
 /** Hàng chuyển bán có theo dõi tồn kho đã xuất kho ngay tại phiếu bán hàng, không cảnh báo thiếu xuất kho định lượng */
-const theoDoiTon = (ma: string) => Boolean(HANG.find(h => h.ma === ma)?.tonKho)
+const theoDoiTon = (ma: string) => theoDoiTonKho(ma)
 
 /** Món chưa tạo xuất kho định lượng (lý do 1 đến 4, cộng món vừa có công thức chờ xuất bổ sung), gộp theo mã món.
  *  Chỉ thành phẩm không theo dõi tồn kho. */
@@ -189,7 +190,7 @@ export function useDsPhieuXdl(): PhieuXdl[] {
   const verGiaVon = useGiaVonBq()   // tự động vẽ lại khi vừa tính giá vốn xong (5.1.7)
   const verXdl = useVerXdl()        // vẽ lại khi bổ sung hoặc tạo lại (T935)
   const verBan = useBanPhieu()      // vẽ lại khi chứng từ bán hàng lập tay lưu, sửa, xoá
-  const plus = useSession().s.goi === 'PL'
+  const plus = ['PL', 'PR'].includes(useSession().s.goi)   // Pro dùng chung màn Bán hàng lập tay của Plus (T953)
 
   return useMemo(() => {
     const posList = DAILY.filter(x => x.date.getMonth() >= 8).slice().reverse().flatMap(x => theoDon(x).reverse())
@@ -202,7 +203,7 @@ export function useDsPhieuXdl(): PhieuXdl[] {
       const so = `XDL${yy}${mm}-${pad(idx + 1, 4)}`
 
       const cn = cnTen(p.cn)
-      const dong: DongMonXdl[] = dongCuaPhieu(p).map(m => monXdl(m, p.date, cn))
+      const dong: DongMonXdl[] = dongCuaPhieu(p).filter(m => xuatTheoDinhLuong(m.ma)).map(m => monXdl(m, p.date, cn))   // chỉ thành phẩm không theo dõi tồn kho; hàng theo dõi tồn đã xuất kho tại phiếu bán
 
       const tong = dong.reduce((sum, m) => sum + m.tienVon, 0)
 
@@ -247,13 +248,13 @@ export function useDsPhieuXdl(): PhieuXdl[] {
         lichSu: [{ t: p.ngayTao, nguoi: p.nguoiTao, nd: `Tạo mới phiếu xuất kho định lượng từ ${p.posSo}` }, ...(kho.ls.get(p.id) ?? [])],
       }
     })
-    if (!plus) return pos
+    if (!plus) return pos.filter(p => p.dong.length)   // phiếu bán chỉ có hàng theo dõi tồn kho không sinh xuất kho định lượng
 
     // Chứng từ bán hàng lập tay: có số phiếu (_xdlSo) là đã xuất định lượng, chưa có thì chỉ tính vào món thiếu
     const tay = apKhoPhieu(MAN_BAN, mauTay()).filter(canXdlBanTay).map((r): PhieuXdl => {
       const ngay = String(r.ngay).split(' ')[0], date = docNgay(ngay), cn = cnTen(String(r.cn))
       const co = Boolean(r._xdlSo)
-      const dong = ((r._dong as Dong[] | undefined) ?? []).filter(d => d.ma).map(d => {
+      const dong = ((r._dong as Dong[] | undefined) ?? []).filter(d => d.ma && xuatTheoDinhLuong(d.ma)).map(d => {
         const m = monXdl(d, date, cn)
         return co || !m.coCongThuc ? m : { ...m, coCongThuc: false, tienVon: 0, nvl: [], choBoSung: true, lyDo: { loai: 1 as const, text: 'Chưa tạo xuất kho định lượng' } }
       })
@@ -265,6 +266,6 @@ export function useDsPhieuXdl(): PhieuXdl[] {
         lichSu: [{ t: String(r._xdlNgay ?? r._ngayTao ?? ngay), nguoi: String(r._xdlNguoi ?? 'Người dùng'), nd: `Tạo mới phiếu xuất kho định lượng từ ${r.so}` }],
       }
     })
-    return [...tay, ...pos]
+    return [...tay, ...pos].filter(p => p.dong.length)
   }, [verGiaVon, verXdl, verBan, plus])
 }

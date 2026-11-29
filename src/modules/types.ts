@@ -96,6 +96,8 @@ export interface VoucherCfg {
   rowsMau?: () => Row[]                  // phiếu mẫu riêng thay phiếu sinh ngẫu nhiên (T126)
   phieuThem?: (s?: Session) => Row[]     // phiếu mẫu cố định thêm vào đầu danh sách phiếu sinh ngẫu nhiên (T168); s: phiên, vd phiếu thu chi đồng bộ từ FABi (T264)
   sanXuat?: 'xsc' | 'nsc' | 'xcb' | 'ncb' // phiếu sản xuất theo iPOS Inventory: xuất, nhập sơ chế; xuất, nhập chế biến. Bảng dòng riêng, phiếu nhập có tham chiếu phiếu xuất (T152)
+  hdDienTu?: boolean                     // form có phát hành hoá đơn điện tử như chứng từ bán hàng lập tay (hoá đơn bán hàng Pro 3.1.2)
+  khongXuatKho?: boolean                 // hoá đơn bán hàng Pro 3.1.2: form như chứng từ bán hàng lập tay, không Kho xuất, không xuất kho định lượng, không ghi nhận xuất kho, giá vốn
   khongKho?: boolean                     // hoá đơn mua hàng không qua kho (T821): không có kho, có ô Lý do nghiệp vụ lấy từ lý do chi, không có Trả hàng
   dieuChuyen?: 'xdc' | 'ndc' | 'ck'     // xuất, nhập điều chuyển giữa cửa hàng; chuyển kho trong cửa hàng, không hạch toán. Phiếu nhập tham chiếu phiếu xuất như sản xuất (T155)
 }

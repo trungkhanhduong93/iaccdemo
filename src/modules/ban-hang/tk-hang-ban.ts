@@ -6,6 +6,7 @@ import { giaVonBq, tienVon } from '../kho/tinh-gia-von/giaVonBq'
 import { tronVnd } from '../../app/lam-tron-so'
 import { chiTietTheoTk } from '../danh-muc/he-thong-tk'
 import { HANG } from '../../data/mock'
+import { theoDoiTonKho } from './xuat-kho-ban'
 
 export interface TkHangBan {
   dt: string      // Tk doanh thu
@@ -38,14 +39,15 @@ export function tkHangBan(ma?: string, d?: Pick<Dong, 'tkDt' | 'tkGv' | 'tkGg' |
  *  Trả lại hàng bán đảo chiều và dùng Tk hàng bán trả lại thay Tk doanh thu */
 /** Bản Pro: tài khoản hạch toán của dòng theo dõi chi tiết theo gì (đối tượng, công việc, thành phẩm, vật tư hàng hoá) thì phiếu phải có thông tin đó,
  *  thiếu thì không cho lưu. Không kiểm tài khoản thuế GTGT và tài khoản ngoài bảng (đầu 0). Trả lỗi kèm ô cần bổ sung (dòng i, ô o), null nếu đủ */
-export function loiChiTietBan(dong: Dong[], o: { tkCn: string; doiTuong: string; traLai?: boolean }): { msg: string; i: number; o: string } | null {
+export function loiChiTietBan(dong: Dong[], o: { tkCn: string; doiTuong: string; traLai?: boolean; khongXuatKho?: boolean }): { msg: string; i: number; o: string } | null {
   for (const [i, d] of dong.entries()) {
     if (!d.ma && !d.ten) continue
     const tk = tkHangBan(d.ma, d)
     const hang = HANG.find(h => h.ma === d.ma)
     const r = getAllCatalogRows('1.2').find(x => String(x.ma ?? '') === d.ma)
     const tkKho = (typeof r?.tkKho === 'string' && r.tkKho.trim()) || (hang?.tonKho ? '156' : '152')
-    const dsTk = [o.tkCn, o.traLai ? tk.hbtl : tk.dt, tk.gv, tkKho, ...(d.giam ? [tk.giam] : []), ...(d.ck ? [tk.ck] : [])]
+    // Hoá đơn bán hàng không xuất kho: không kiểm Tk giá vốn, Tk kho
+    const dsTk = [o.tkCn, o.traLai ? tk.hbtl : tk.dt, ...(o.khongXuatKho ? [] : [tk.gv, tkKho]), ...(d.giam ? [tk.giam] : []), ...(d.ck ? [tk.ck] : [])]
     for (const so of new Set(dsTk)) {
       if (!so || so.startsWith('0') || /^3331/.test(so)) continue
       const ct = chiTietTheoTk(so)
@@ -70,7 +72,7 @@ export function dongBocThue(d: Dong): Dong {
   return { ...d, tien, giam, ck, phiDv, gia: d.sl ? Math.round(tien / d.sl * 100) / 100 : d.gia }
 }
 
-export function butToanBan(dong: Dong[], o: { tkCn: string; tkThue: string; soCt: string; traLai?: boolean; coThue: boolean; ngay?: string }): DongButToan[] {
+export function butToanBan(dong: Dong[], o: { tkCn: string; tkThue: string; soCt: string; traLai?: boolean; coThue: boolean; ngay?: string; khongXuatKho?: boolean; giaVonMoiDong?: boolean }): DongButToan[] {
   const ra: DongButToan[] = []
   const them = (no: string, co: string, dg: string, tien: number, thue?: boolean, giaVon?: boolean) => {
     // Bút toán giá vốn được đánh dấu: chưa có giá vốn lúc lập (tien 0) vẫn ghi nhận, giá vốn tính sau khi tính giá xuất kho
@@ -106,7 +108,9 @@ export function butToanBan(dong: Dong[], o: { tkCn: string; tkThue: string; soCt
       them(tk.giam, o.tkCn, ten, giamH)
       them(tk.ck, o.tkCn, ten, ckH)
       if (o.coThue) them(o.tkCn, o.tkThue, ten, d.thue || 0, true)
-      them(tk.gv, tkKho, ten, von, false, true)
+      // Giá vốn chỉ ghi ở chứng từ cho hàng theo dõi tồn kho (xuất kho ngay khi lưu); thành phẩm không theo dõi tồn ghi ở Xuất kho định lượng.
+      // Hoá đơn bán hàng 3.1.2 không ghi nhận xuất kho
+      if (!o.khongXuatKho && (o.giaVonMoiDong || theoDoiTonKho(d.ma))) them(tk.gv, tkKho, ten, von, false, true)
     }
   })
   return ra

@@ -13,6 +13,7 @@ import { ThKeo, type DoRong } from '../../ui/Table'
 import { giaVonBq, tienVon, useGiaVonBq } from '../kho/tinh-gia-von/giaVonBq'
 import { dongBocThue, tkHangBan } from './tk-hang-ban'
 import { dsChiTiet } from '../tien/dinh-khoan-pro'
+import { loaiHangBan } from './xuat-kho-ban'
 import { thueTachRa, tronVnd } from '../../app/lam-tron-so'
 
 const tron = (v: number) => tronVnd(v)
@@ -26,9 +27,12 @@ export const dtDong = (d: Dong) => (d.giaGomThue && d.ts ? tienSauKhoan(d) - thu
 /** Tính lại một dòng: giảm giá tính trên thành tiền, chiết khấu trên tiền sau giảm giá, phí dịch vụ trên tiền sau chiết khấu */
 export function tinhDong(d: Dong, sua: Partial<Dong> = {}): Dong {
   const x = { ...d, ...sua }
-  const tien = tron((x.sl || 0) * (x.gia || 0))
+  // Gõ thẳng Thành tiền (hoá đơn bán dịch vụ không có số lượng, đơn giá): đơn giá tính ngược theo số lượng; không đổi số lượng, đơn giá thì giữ thành tiền đã gõ
+  const goTien = sua.tien !== undefined
+  const tien = goTien ? sua.tien! : !Object.keys(sua).length || 'sl' in sua || 'gia' in sua || d.tien === undefined ? tron((x.sl || 0) * (x.gia || 0)) : d.tien
+  if (goTien && x.sl) x.gia = Math.round(tien / x.sl * 100) / 100
   // Chỉ tính lại khoản có căn cứ đổi; đổi thuế suất, tên hàng thì giữ nguyên số tiền giảm giá, CK, phí dịch vụ (khỏi lệch vì % đã làm tròn)
-  const doiGiam = 'sl' in sua || 'gia' in sua || 'pt' in sua || 'giam' in sua
+  const doiGiam = 'sl' in sua || 'gia' in sua || goTien || 'pt' in sua || 'giam' in sua
   const doiCk = doiGiam || 'ptCk' in sua || 'ck' in sua
   const doiPhi = doiCk || 'ptPhiDv' in sua || 'phiDv' in sua
   const giam = sua.giam !== undefined ? sua.giam : doiGiam || d.giam === undefined ? tron(tien * (x.pt || 0) / 100) : d.giam
@@ -98,7 +102,7 @@ function OApKhoan({ ten, kieu, gt, onDoi, chiPt }: { ten: string; kieu: KieuAp; 
 }
 
 /** Ô Chiết khấu, Phí dịch vụ, Thuế GTGT cho cả bill trên thanh tab, áp xuống mọi dòng; như phiếu mua hàng (T492), thêm Phí dịch vụ (T753) */
-export function ApDauBangBan({ dong, onChange, an, coThue, gomThue, onGomThue }: { dong: Dong[]; onChange: (d: Dong[]) => void; an?: boolean; coThue: boolean; gomThue?: boolean; onGomThue?: (v: boolean) => void }) {
+export function ApDauBangBan({ dong, onChange, an, coThue, gomThue, onGomThue, khongPhi }: { dong: Dong[]; onChange: (d: Dong[]) => void; an?: boolean; coThue: boolean; gomThue?: boolean; onGomThue?: (v: boolean) => void; khongPhi?: boolean }) {
   const [ck, setCk] = useState<{ kieu: KieuAp; gt: number }>({ kieu: 'pt', gt: 0 })
   const [phi, setPhi] = useState<{ kieu: KieuAp; gt: number }>({ kieu: 'pt', gt: 0 })
   const [tsDau, setTsDau] = useState<string | null>(null)
@@ -139,7 +143,7 @@ export function ApDauBangBan({ dong, onChange, an, coThue, gomThue, onGomThue }:
     <div className="ct-ap-dau" hidden={an}>
       {onGomThue && <label className="ct-ap-o"><input type="checkbox" className="bat-tat" checked={Boolean(gomThue)} onChange={e => onGomThue(e.target.checked)} /><span>Đơn giá bao gồm thuế</span></label>}
       <OApKhoan ten="Chiết khấu" kieu={ck.kieu} gt={ck.gt} onDoi={doiCk} />
-      <OApKhoan ten="Phí dịch vụ" kieu="pt" gt={phi.gt} onDoi={doiPhi} chiPt />
+      {!khongPhi && <OApKhoan ten="Phí dịch vụ" kieu="pt" gt={phi.gt} onDoi={doiPhi} chiPt />}   {/* hoá đơn bán hàng không có phí dịch vụ */}
       {coThue && (
         <div className="ct-ap-o">
           <span>Thuế GTGT</span>
@@ -158,8 +162,10 @@ export const COT_BHB: [string, string][] = [
   ['dtTruocThue', 'Doanh thu tính thuế'], ['ts', 'Thuế suất'], ['thue', 'Tiền thuế'], ['tongTien', 'Tổng tiền'], ['giaVon', 'Giá vốn'], ['tienVon', 'Tiền vốn'], ['tonKho', 'Theo dõi tồn kho'],
 ]
 
-export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], choAm, ngay, chiDongCo, tsMacDinh, coTk, traLai, doRong, macDinh, coKho, dsKho = [], khoMacDinh, gomThue, hienGiaTruocThue }: {
+export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], choAm, ngay, chiDongCo, tsMacDinh, coTk, traLai, doRong, macDinh, coKho, dsKho = [], khoMacDinh, gomThue, hienGiaTruocThue, goTien, chonTp }: {
+  chonTp?: boolean                       // hoá đơn bán hàng: Thành phẩm chọn từ danh mục (không bắt buộc chọn hàng hoá), không lấy theo mã hàng
   dong: Dong[]
+  goTien?: boolean                       // hoá đơn bán hàng: ô Thành tiền gõ được (bán dịch vụ không có số lượng, đơn giá)
   hienGiaTruocThue?: boolean             // đơn giá gồm thuế và xuất HĐĐT: thêm cột Đơn giá trước thuế, là đơn giá lên hoá đơn
   gomThue?: boolean                      // đơn giá bao gồm thuế: dòng thêm mới theo cờ này
   coKho?: boolean                        // Kho xuất hiển thị ở đầu phiếu đang tắt: mỗi dòng chọn kho riêng, cột Kho đứng trước Hàng hoá
@@ -216,7 +222,7 @@ export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], ch
     { k: 'sl', t: 'Số lượng', w: 85, o: (d: Dong, i: number) => o(d.sl, sl => dat(i, { sl }), false, true, chiDongCo ? d.slMax : undefined), tong: (d: Dong) => d.sl || 0 },
     { k: 'gia', t: 'Đơn giá', w: 105, o: (d: Dong, i: number) => o(d.gia, gia => dat(i, { gia })) },
     ...(hienGiaTruocThue ? [{ k: 'giaTruocThue', t: 'Đơn giá trước thuế', w: 130, o: (d: Dong) => <span className="num">{money(dongBocThue(d).gia)}</span> }] : []),
-    { k: 'thanh', t: 'Thành tiền', w: 115, o: (d: Dong) => money(d.tien), tong: (d: Dong) => d.tien || 0 },
+    { k: 'thanh', t: 'Thành tiền', w: 115, o: (d: Dong, i: number) => (goTien ? o(d.tien || 0, tien => dat(i, { tien })) : money(d.tien)), tong: (d: Dong) => d.tien || 0 },
     { k: 'pt', t: '% Giảm giá', w: 90, o: (d: Dong, i: number) => o(d.pt || 0, pt => dat(i, { pt }), true) },
     { k: 'giam', t: 'Tiền giảm giá', w: 110, o: (d: Dong, i: number) => o(d.giam || 0, giam => dat(i, { giam })), tong: (d: Dong) => d.giam || 0 },
     { k: 'ptCk', t: '% CK', w: 70, o: (d: Dong, i: number) => o(d.ptCk || 0, ptCk => dat(i, { ptCk }), true) },
@@ -245,7 +251,10 @@ export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], ch
         ? <ChonDanhMuc dm="congviec" nhan="công việc" coMa chiMa className="inp sm" trong="—" khongThem value={d.cv ?? ''} onChange={v => onChange?.(dong.map((x, j) => (j === i ? { ...x, cv: v } : x)))} ds={dsChiTiet('cv')} />
         : d.cv || '—') },
       // Thành phẩm = mã hàng hoá bán ra, tự lấy theo dòng
-      { k: 'tp', t: 'Thành phẩm', w: 150, o: (d: Dong) => d.ma || '—' },
+      { k: 'tp', t: 'Thành phẩm', w: 150, o: (d: Dong, i: number) => (!chonTp ? d.ma || '—' : sua
+        ? <ChonDanhMuc dm="hang" nhan="thành phẩm" coMa chiMa className="inp sm" trong="—" khongThem value={d.tp ?? ''} onChange={v => onChange?.(dong.map((x, j) => (j === i ? { ...x, tp: v } : x)))}
+          ds={dsChiTiet('vt').filter(m => loaiHangBan(m.v) === 'Thành phẩm')} />
+        : d.tp || '—') },
     ] : []),
     // Tài khoản theo danh mục hàng hoá, chỉ xem. Chứng từ bán: Tk dthu; hàng bán trả lại: Tk Hbtl, Tk Gvhb, Tk g.giá, Tk c.khấu
     ...(coTk ? (traLai

@@ -1,8 +1,8 @@
 // Phân hệ Kế toán bán hàng
-import type { ModuleDef, ReportCfg, ScreenDef } from '../types'
+import type { ModuleDef, ReportCfg, ScreenDef, VoucherCfg } from '../types'
 import { tuExcel } from '../types'
 import { quyTrinh } from './quy-trinh'
-import { ChungTuBanHang, NGOAI_POS } from './ChungTuBanHang'
+import { BAN_TAY, ChungTuBanHang, NGOAI_POS } from './ChungTuBanHang'
 import { phieuGocCoTt } from '../tien/tt-mau'
 import { DoiSoat } from '../tien-ich/DoiSoat'
 import { baoCaoBanHang, baoCaoDoanhThu } from './data'
@@ -10,6 +10,18 @@ import { SO_BO_SUNG } from '../bao-cao/so-bo-sung'
 import { banHangTheoNgay, chiTietBanHang, tongHopBanHang } from './bao-cao'
 import { colsCongNo, rowsCongNo } from '../bao-cao/cong-no'
 import { XuatDinhLuong } from '../kho/XuatDinhLuong'
+import { chungTu, ttNghiepVu } from '../../ui/generic/gen'
+import { maCqt, maTraCuu } from './hddt'
+
+/** Hoá đơn bán hàng (gói Pro): xử lý như chứng từ bán hàng lập tay, có phát hành HĐĐT; bỏ Kho xuất, bỏ Xuất kho định lượng, không ghi nhận xuất kho, giá vốn */
+const HDB: VoucherCfg = { ...BAN_TAY, prefix: 'HDB', them: 'Thêm hoá đơn bán hàng', nguon: 'HĐ', soPhieu: undefined, khongXuatKho: true, hdDienTu: true,
+  dienGiai: ['Bán tiệc cho khách công ty', 'Bán suất ăn hội nghị', 'Bán set quà Trung thu'], noCo: [['131', '5111', 'Doanh thu'], ['131', '33311', 'Thuế GTGT đầu ra']] }
+/** Hoá đơn mẫu: phiếu đã ghi sổ là đã phát hành HĐĐT (chỉ xem), phiếu nháp chưa phát hành */
+const hdbMau = () => chungTu(HDB, '3.1.2').map(r => {
+  if (r.tt === 'nhap') return { ...r, kenh: 'Tại quán' }
+  const t = ttNghiepVu(r), n = Number(t.soHd)
+  return { ...r, kenh: 'Tại quán', _hd: { mau: '1', kyHieu: t.kyHieuHd.slice(1), so: t.soHd, ngay: t.ngayHd.split(' ')[0], ma: maCqt(n), traCuu: maTraCuu(n), nguoiMua: String(r.doiTuong ?? '') } }
+})
 
 /** Báo cáo bán hàng ngoài Excel (T157): lấy dòng món của chứng từ Xuất bán POS, cửa hàng theo thanh trên; mọi gói, mọi thông tư (T185).
  *  Mã trên đường dẫn 3-2-6, 3-2-7, 3-2-8 là khoá cấu hình mẫu trong bao-cao/danh-sach.ts */
@@ -44,8 +56,7 @@ const banHang: ModuleDef = {
     // Bán hàng lập tay ngoài POS: tiệc, khách công ty; từ gói Plus (T52)
     // Web gói Pro ẩn tab này: lập tay nằm ở tab con Lập thủ công của Bán hàng 3.1.1 như Plus; điện thoại vẫn giữ mục riêng (T833)
     '3.1.7': { anTab: ['PR'], voucher: { ...NGOAI_POS, dongPos: true, rowsMau: () => phieuGocCoTt('3.1.7') } },   // phiếu mẫu đã thu có phiếu thu tham chiếu (T586)
-    '3.1.2': { voucher: { prefix: 'HDB', doiTuong: 'kh', nhan: 'Khách hàng', them: 'Thêm hoá đơn bán hàng', dong: 'hang', tien: [0, 0], nguon: 'HĐ', soTT58: 'Sổ doanh thu bán hàng hoá, dịch vụ',
-      dienGiai: ['Bán tiệc cho khách công ty', 'Bán suất ăn hội nghị', 'Bán set quà Trung thu'], noCo: [['131', '5111', 'Doanh thu'], ['131', '33311', 'Thuế GTGT đầu ra'], ['632', '152', 'Giá vốn']] } },
+    '3.1.2': { voucher: { ...HDB, rowsMau: hdbMau } },
     '3.1.3': { voucher: { prefix: 'BNB', doiTuong: 'cn', nhan: 'Cửa hàng nhận', them: 'Thêm phiếu bán nội bộ', dong: 'nvl', tien: [0, 0], thue: 0,
       dienGiai: ['Bán nước dùng phở cho cửa hàng Nguyễn Trãi', 'Bán bán thành phẩm cho cửa hàng Thảo Điền'], noCo: [['136', '5111', 'Doanh thu nội bộ'], ['632', '152', 'Giá vốn']] } },
     '3.1.4': { voucher: { prefix: 'TL', doiTuong: 'kh', nhan: 'Khách hàng', them: 'Thêm phiếu trả lại', dong: 'hang', dongPos: true,   // cột như Bán hàng (T758)

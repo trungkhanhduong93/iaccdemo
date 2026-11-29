@@ -251,7 +251,7 @@ export function VoucherScreen({ sc, mod }: ScreenProps) {
 
   if (id !== undefined) {
     const row = id === 'moi' ? undefined : rows.find(r => r.id === id)
-    return <ChungTuForm key={loc.key + loc.search} sc={sc} mod={mod} cfg={cfg} row={row} rows={rows} />
+    return <ChungTuForm key={loc.key + loc.search} sc={sc} mod={mod} cfg={cfg} row={row} rows={rows} hdDienTu={cfg.hdDienTu} />
   }
 
   // Lọc mở từ đường dẫn (?lyDo=, ?thang=) đọc lúc dựng danh sách: đổi hai tham số này khi đang ở danh sách thì dựng lại để lọc đúng (T483)

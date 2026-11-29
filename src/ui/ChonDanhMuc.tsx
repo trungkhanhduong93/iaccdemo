@@ -121,6 +121,8 @@ export function ChonDanhMuc({ dm, nhan, value, onChange, ds, className = 'inp', 
               <path d="M13.5 2v3.5H10" />
             </svg>
           </button>
+          {/* Đã chọn thì bỏ chọn được, ô về trống; ô bắt buộc để trống thì khi lưu báo thiếu */}
+          {value && <button type="button" className="dm-bo-chon" onClick={() => chon('')}>Bỏ chọn</button>}
         </div>
         {tabs && (
           <div className="seg dm-tabs" role="tablist">

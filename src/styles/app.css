@@ -51041,3 +51041,16 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
   0%, 100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0); background-color: inherit; }
   50% { box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.35); background-color: #fdecec; }
 }
+
+/* ── Ô chọn danh mục: nút Bỏ chọn ở đầu danh sách xổ, ô không bắt buộc ── */
+.dm-bo-chon {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font-size: 13px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.dm-bo-chon:hover { background: var(--bg); }
