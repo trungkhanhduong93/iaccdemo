@@ -7,9 +7,9 @@ import { money, moneyD } from '../format'
 import { Select } from '../Dropdown'
 import { CotDuongChart, SparkDinhMuc } from '../Charts'
 import {
-  CONG_NO, NGUON_HAO_HUT, THANG, chiaTheoTy, chuoiThang, coCauThang, dinhMuc, haoHut, ketQuaCuaHang, thuChi,
+  CONG_NO, NGUON_HAO_HUT, THANG, chiaTheoTy, chuoiThang, coCauThang, dinhMuc, haoHut, ketQuaCuaHang, noQuaHan, thuChi,
 } from '../../modules/home/soLieuDashboardNhaHang'
-import { ChipTonKho, Chu, ChuDuong, Doi, SoDinhMuc, so1 } from '../../modules/home/DashboardNhaHang'
+import { ChipTonKho, Chu, ChuDuong, Doi, KhoiNoQuaHan, SoDinhMuc, so1 } from '../../modules/home/DashboardNhaHang'
 import { IconKpi, VanhKhuyen } from '../../modules/home/VanhKhuyenNhaHang'
 import { tonKhoTrangChu } from '../../modules/kho/data'
 
@@ -68,10 +68,9 @@ export function MDashboardNhaHang() {
   const kho = k >= 0 ? CUA_HANG[k].kho : undefined
   const ton = tonKhoTrangChu(thangF, kho)
   const congNo = [
-    { ten: 'Phải thu', da: 'Đã thu', mau: 'var(--blue)', ...CONG_NO.thu },
-    { ten: 'Phải trả', da: 'Đã trả', mau: 'var(--orange)', ...CONG_NO.tra },
+    { loai: 'thu' as const, ten: 'Phải thu', da: 'Đã thu', mau: 'var(--blue)', to: '/app/ban-hang/3-2-9', nhanDt: 'khách', ...CONG_NO.thu },
+    { loai: 'tra' as const, ten: 'Phải trả', da: 'Đã trả', mau: 'var(--orange)', to: '/app/bao-cao/4-2-3', nhanDt: 'nhà cung cấp', ...CONG_NO.tra },
   ]
-  const cnRong = CONG_NO.thu.cuoi - CONG_NO.tra.cuoi
   const kq = ketQuaCuaHang(i), kqTruoc = ketQuaCuaHang(j)
   const tDt = kq.reduce((a, r) => a + r.dt, 0)
   const tNvl = kq.reduce((a, r) => a + r.nvl, 0)
@@ -175,15 +174,10 @@ export function MDashboardNhaHang() {
                 <span>{n.da}</span><span>− {money(n.daThanhToan)}</span><span className="mdnh-pt">{so1(ty)}%</span>
                 <span className="mdnh-dc-cuoi">Cuối kỳ</span><span className="mdnh-dc-cuoi">{money(n.cuoi)}</span><span className="mdnh-dc-cuoi mdnh-pt">{so1(100 - ty)}%</span>
               </div>
+              <KhoiNoQuaHan className="mdnh-qh" qh={noQuaHan(thangF, n.loai)} nhanDt={n.nhanDt} to={n.to} />
             </div>
           )
         })}
-        <div className="mdnh-cn-net">
-          <span>Phải thu trừ phải trả cuối kỳ</span>
-          <b className={cnRong < 0 ? 'dnh-xau' : 'dnh-tot'}>
-            {cnRong < 0 ? '− ' : cnRong > 0 ? '+ ' : ''}{moneyD(Math.abs(cnRong))}
-          </b>
-        </div>
       </The>
 
       <The tieu="Hao hụt NVL">

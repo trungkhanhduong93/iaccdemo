@@ -17,7 +17,8 @@ import { IconKpi, VanhKhuyen } from './VanhKhuyenNhaHang'
 import { tonKhoTrangChu } from '../kho/data'
 import {
   CONG_NO, NGUON_HAO_HUT, THANG,
-  chiaTheoTy, chuoiThang, coCauThang, dinhMuc, haoHut, ketQuaCuaHang, thuChi,
+  chiaTheoTy, chuoiThang, coCauThang, dinhMuc, haoHut, ketQuaCuaHang, noQuaHan, thuChi,
+  type NoQuaHan,
 } from './soLieuDashboardNhaHang'
 
 export const so1 = (n: number) => n.toLocaleString(locSo(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
@@ -62,6 +63,35 @@ export function ChipTonKho({ d }: { d: { het: number; duoi: number; trong: numbe
     <span key={k} className={`dnh-ton-chip ${k}`} title={goiY}>{nhan} <b>{d[k]}</b></span>)}</span>
 }
 
+/** Khối nợ quá hạn trên 30 ngày dưới bảng công nợ, dùng chung web và điện thoại (T976) */
+export function KhoiNoQuaHan({ qh, nhanDt, to, className = 'dnh-qh' }: {
+  qh: NoQuaHan; nhanDt: string; to: string; className?: string
+}) {
+  return (
+    <div className={className}>
+      {qh.soDoiTuong === 0 ? (
+        <div className="dnh-qh-rong">Không có đối tượng quá hạn trên 30 ngày</div>
+      ) : (
+        <>
+          <div className="dnh-qh-dau">
+            Quá hạn trên 30 ngày: <b>{qh.soDoiTuong} {nhanDt}</b> · <b>{moneyD(qh.tong)}</b>
+          </div>
+          <div className="dnh-qh-ds">
+            {qh.ds.map(d => (
+              <div className="dnh-qh-dong" key={d.ten}>
+                <span className="dnh-qh-ten" title={d.ten}>{d.ten}</span>
+                <span className="dnh-qh-so">{money(d.conNo)}</span>
+                <span className="dnh-qh-ngay">{d.soNgay} ngày</span>
+              </div>
+            ))}
+          </div>
+          <Link className="dnh-qh-link" to={to}>Xem tất cả</Link>
+        </>
+      )}
+    </div>
+  )
+}
+
 function TheKpi({ loai, ten, giaTri, mau, ty, tyNhan, phu }: {
   loai: 'dt' | 'nvl' | 'hd' | 'ln' | 'ton'
   ten: string
@@ -104,10 +134,9 @@ export function DashboardNhaHang() {
   const cc = coCauThang(k, i)
   const nguonHh = chiaTheoTy(hh.gia[i], NGUON_HAO_HUT.map(g => g.ty))
   const congNo = [
-    { ten: 'Phải thu cuối kỳ', da: 'Đã thu', mau: 'var(--dnh-thu)', ...CONG_NO.thu },
-    { ten: 'Phải trả cuối kỳ', da: 'Đã trả', mau: 'var(--dnh-chiT)', ...CONG_NO.tra },
+    { loai: 'thu' as const, ten: 'Phải thu cuối kỳ', da: 'Đã thu', mau: 'var(--dnh-thu)', to: '/app/ban-hang/3-2-9', nhanDt: 'khách', ...CONG_NO.thu },
+    { loai: 'tra' as const, ten: 'Phải trả cuối kỳ', da: 'Đã trả', mau: 'var(--dnh-chiT)', to: '/app/bao-cao/4-2-3', nhanDt: 'nhà cung cấp', ...CONG_NO.tra },
   ]
-  const rong = CONG_NO.thu.cuoi - CONG_NO.tra.cuoi
   const kq = ketQuaCuaHang(i)
   const kqTruoc = i > 0 ? ketQuaCuaHang(i - 1) : kq
   // Dòng Tổng lấy từ chuỗi toàn đơn vị để khớp thẻ đầu trang, không cộng số đã làm tròn từng cửa hàng
@@ -250,13 +279,10 @@ export function DashboardNhaHang() {
                       <span>{n.da}</span><span>− {money(n.daThanhToan)}</span><span className="pt">{so1(pDa)}%</span>
                       <span className="cuoi">Cuối kỳ</span><span className="cuoi">{money(n.cuoi)}</span><span className="cuoi pt">{so1(100 - pDa)}%</span>
                     </div>
+                    <KhoiNoQuaHan qh={noQuaHan(thangF, n.loai)} nhanDt={n.nhanDt} to={n.to} />
                   </div>
                 )
               })}
-            </div>
-            <div className="dnh-cn-net">
-              <span>Phải thu trừ phải trả cuối kỳ</span>
-              <b className={rong < 0 ? 'dnh-xau' : 'dnh-tot'}>{rong < 0 ? '− ' : rong > 0 ? '+ ' : ''}{moneyD(Math.abs(rong))}</b>
             </div>
           </div>
         </Card>

@@ -51094,3 +51094,31 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
 .xp637-nhom-pos .xp-cap2 { --cap-w1: 88px; --cap-w2: 92px; }
 .xp637-nhom-khach .xp-cap2 { --cap-w1: 105px; --cap-w2: 100px; }
 .xp637-nhom-hd .xp-cap2 { --cap-w1: 88px; --cap-w2: 80px; }
+
+/* ── Thẻ Công nợ: thu gọn dòng, nợ quá hạn 30 ngày (T976) ── */
+.dnh-cnc .dnh-congno { grid-template-rows: minmax(0, 1fr); }
+.dnh-cnc .dnh-cn2 > div { display: grid; gap: 10px; align-content: start; }
+.dnh-cnc .dnh-cn2 .dnh-dc { flex: 0 0 auto; }
+.dnh-cnc .dnh-cn2 .dnh-dc > * { display: block; padding: 5px 0; }
+.m-dnh .mdnh-cn-khoi:last-of-type { margin-bottom: 0; }
+.m-dnh .mdnh-dc > span { padding: 5px 0; }
+.dnh-qh, .mdnh-qh { margin-top: 2px; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 6px; font-size: 12.5px; }
+.dnh-qh-dau { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.dnh-qh-dau b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.dnh-qh-ds { display: grid; gap: 4px; }
+.dnh-qh-dong { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: baseline; font-size: 12.5px; line-height: 1.35; }
+.dnh-qh-ten { color: var(--body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.dnh-qh-so { color: var(--ink); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dnh-qh-ngay { color: var(--red); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 56px; }
+.dnh-qh-link { justify-self: start; color: var(--blue); font-size: 12.5px; font-weight: 600; margin-top: 2px; }
+.dnh-qh-link:hover { text-decoration: underline; }
+.dnh-qh-rong { color: var(--muted); font-size: 12.5px; }
+
+/* ── Bảng Kết quả kinh doanh theo cửa hàng: chữ, số to hơn, cân cột (T977) ── */
+.dnh-bch { font-size: 14px; }
+.dnh-bch th, .dnh-bch td { padding: 12px 14px; }
+.dnh-bch td:first-child, .dnh-bch th:first-child { width: 17%; padding-left: 14px; }
+.dnh-bch thead tr.t1 th { font-size: 14px; padding: 11px 14px; }
+.dnh-bch thead tr.t2 th { font-size: 12.5px; padding: 8px 14px; }
+.dnh-bch td.pt { font-size: 13.5px; }
+.dnh-bch td.pt b { font-size: 14.5px; }

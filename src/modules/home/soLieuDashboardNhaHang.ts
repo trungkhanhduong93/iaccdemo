@@ -151,6 +151,57 @@ export const CONG_NO = {
   thu: congNo(30_480_500, 392_012_300, 384_093_800),
   tra: congNo(36_812_400, 478_536_700, 474_045_100),
 }
+
+/** Chứng từ còn nợ minh hoạ (T976): tổng mỗi loại <= 70% dư cuối kỳ CONG_NO tương ứng */
+export const CT_CON_NO: { loai: 'thu' | 'tra'; ten: string; ngay: string; conNo: number }[] = [
+  { loai: 'thu', ten: 'Công ty CP Du lịch Biển Xanh', ngay: '2026-06-24', conNo: 3_850_000 },
+  { loai: 'thu', ten: 'Công ty TNHH Sự kiện Ánh Dương', ngay: '2026-07-14', conNo: 4_600_000 },
+  { loai: 'thu', ten: 'Công ty CP Du lịch Biển Xanh', ngay: '2026-08-05', conNo: 2_150_000 },
+  { loai: 'thu', ten: 'Công ty TNHH Truyền thông Sóng Việt', ngay: '2026-08-18', conNo: 3_400_000 },
+  { loai: 'thu', ten: 'Công ty CP Thương mại Hoàng Gia', ngay: '2026-09-09', conNo: 4_950_000 },
+  { loai: 'thu', ten: 'Công ty TNHH Dịch vụ Lữ hành Phương Nam', ngay: '2026-09-22', conNo: 2_750_000 },
+  { loai: 'thu', ten: 'Công ty TNHH Sự kiện Ánh Dương', ngay: '2026-10-04', conNo: 1_900_000 },
+  { loai: 'thu', ten: 'Công ty CP Xây dựng An Thịnh', ngay: '2026-10-16', conNo: 2_300_000 },
+  { loai: 'tra', ten: 'Công ty TNHH Thực phẩm Sạch Minh Anh', ngay: '2026-06-20', conNo: 4_850_000 },
+  { loai: 'tra', ten: 'Nhà cung cấp Nông sản Đà Lạt Xanh', ngay: '2026-07-12', conNo: 3_920_000 },
+  { loai: 'tra', ten: 'Công ty CP Chế biến Thuỷ sản Biển Đông', ngay: '2026-08-03', conNo: 5_400_000 },
+  { loai: 'tra', ten: 'Công ty TNHH Thực phẩm Sạch Minh Anh', ngay: '2026-08-21', conNo: 2_180_000 },
+  { loai: 'tra', ten: 'Đại lý Bia & Nước giải khát Toàn Thắng', ngay: '2026-09-06', conNo: 4_150_000 },
+  { loai: 'tra', ten: 'Công ty TNHH Bao bì & Vật tư Hưng Phát', ngay: '2026-09-20', conNo: 2_640_000 },
+  { loai: 'tra', ten: 'Nhà cung cấp Nông sản Đà Lạt Xanh', ngay: '2026-10-08', conNo: 2_350_000 },
+  { loai: 'tra', ten: 'Công ty CP Chế biến Thuỷ sản Biển Đông', ngay: '2026-10-19', conNo: 2_700_000 },
+]
+
+export type NoQuaHan = { ds: { ten: string; conNo: number; soNgay: number }[]; soDoiTuong: number; tong: number }
+
+const MS_NGAY = 86_400_000
+
+/** Top 3 đối tượng có chứng từ quá hạn > 30 ngày tính đến ngày cuối tháng `thang` năm 2026 */
+export function noQuaHan(thang: number, loai: 'thu' | 'tra'): NoQuaHan {
+  const moc = Date.UTC(2026, thang, 0)
+  const gom = new Map<string, { ten: string; conNo: number; soNgay: number }>()
+  for (const ct of CT_CON_NO) {
+    if (ct.loai !== loai) continue
+    const [y, m, d] = ct.ngay.split('-').map(Number)
+    const ngay = Date.UTC(y, m - 1, d)
+    if (ngay > moc) continue
+    const soNgay = Math.round((moc - ngay) / MS_NGAY)
+    if (soNgay <= 30) continue
+    const cur = gom.get(ct.ten)
+    if (cur) {
+      cur.conNo += ct.conNo
+      if (soNgay > cur.soNgay) cur.soNgay = soNgay
+    } else {
+      gom.set(ct.ten, { ten: ct.ten, conNo: ct.conNo, soNgay })
+    }
+  }
+  const tatCa = [...gom.values()].sort((a, b) => b.soNgay - a.soNgay || b.conNo - a.conNo)
+  return {
+    ds: tatCa.slice(0, 3),
+    soDoiTuong: tatCa.length,
+    tong: tatCa.reduce((s, x) => s + x.conNo, 0),
+  }
+}
 export const NHOM_HAO_HUT = [
   { ten: 'Thịt, hải sản', ty: 0.48, mau: 'var(--blue)' },
   { ten: 'Rau củ', ty: 0.29, mau: 'var(--orange)' },
