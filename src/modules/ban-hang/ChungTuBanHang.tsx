@@ -1117,7 +1117,8 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
       <div className="stack ct-co-dinh" style={{ gap: 14 }}>
         <p className="pos-nhac"><Icon n="info" className="ic sm" />Chứng từ đồng bộ từ FABi: không sửa, trả hàng, xoá trên phiếu này. Sửa đơn trên FABi rồi đồng bộ lại.</p>
         {/* Đầu phiếu 3 nhóm kiểu nhãn trái ô phải (T637): Đơn hàng POS, Thông tin khách hàng, Hoá đơn.
-            T641: ô ngắn gom 2 ô một hàng (.xp637-cap), bỏ Ngày chứng từ (trùng Thời gian xuất), Ghi chú dời vào nhóm Hoá đơn */}
+            T641: ô ngắn gom 2 ô một hàng (.xp637-cap), bỏ Ngày chứng từ (trùng Thời gian xuất), Ghi chú dời vào nhóm Hoá đơn
+            T974: Ghi chú thay chỗ Cửa hàng (trùng chip đầu phiếu) */}
         <section className="xp637-dau">
           <div className="xp637-nhom xp637-nhom-pos">
             <div className="xp637-tieu">ĐƠN HÀNG POS</div>
@@ -1137,8 +1138,8 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
                 </div>
               </div>
               <div className="xp637-o">
-                <span className="xp637-nhan">Cửa hàng</span>
-                <div className="xp637-tri">{row.cn ? <span title={String(row.cn)}>{row.cn}</span> : <span className="xp637-trong">—</span>}</div>
+                <span className="xp637-nhan">Ghi chú</span>
+                <div className="xp637-tri">{row.dienGiai ? <span title={String(row.dienGiai)}>{row.dienGiai}</span> : <span className="xp637-trong">—</span>}</div>
               </div>
               <div className="xp637-cap">
                 <div className="xp637-o">
@@ -1211,10 +1212,6 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
                 ) : (
                   <div className="xp637-tri"><span className="xp637-trong">—</span></div>
                 )}
-              </div>
-              <div className="xp637-o">
-                <span className="xp637-nhan">Ghi chú</span>
-                <div className="xp637-tri">{row.dienGiai ? <span title={String(row.dienGiai)}>{row.dienGiai}</span> : <span className="xp637-trong">—</span>}</div>
               </div>
             </div>
           </div>

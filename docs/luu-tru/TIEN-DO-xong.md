@@ -4,6 +4,9 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T975 | Trang chủ Plus/Pro (web, điện thoại): thẻ KPI thứ 5 Tồn kho theo giá vốn BQ cuối kỳ, 5 chip đếm Hết, Dưới, Trong, Vượt ngưỡng, Khác (gộp kho) | Trum | 29/11/2026 | `docs/nhat-ky/2026-11-29-trum-trang-chu-ton-kho.md` |
+| T974 | Chi tiết Xuất bán POS (web, điện thoại): bỏ ô Cửa hàng trùng chip đầu phiếu, Ghi chú lên thay chỗ | Trum | 29/11/2026 | `docs/nhat-ky/2026-11-29-trum-trang-chu-ton-kho.md` |
+| T973 | Trang chủ Plus/Pro (web, điện thoại): bỏ thẻ Chi phí NVL 13 tháng · % doanh thu | Trum | 29/11/2026 | `docs/nhat-ky/2026-11-29-trum-trang-chu-ton-kho.md` |
 | T972 | Hoá đơn bán hàng Pro (3.1.2) như chứng từ bán hàng lập tay: bỏ Kho xuất, xuất kho định lượng, giá vốn; HĐĐT theo công tắc kết nối (tắt thì Lập kèm hoá đơn); Thành tiền gõ được, chọn Thành phẩm, bỏ Đơn giá bao gồm thuế, Phí dịch vụ, Theo dõi tồn kho. Quy tắc xuất kho: hàng theo dõi tồn xuất ngay, thành phẩm qua Xuất kho định lượng. Bán nội bộ có TK công nợ 136, TK doanh thu, hạch toán theo dòng. Ô chọn danh mục có nút Bỏ chọn | dinhlanphuongipacc | 29/11/2026 | 2026-11-29-dinhlanphuongipacc-hoa-don-ban-hang-pro.md |
 | T971 | Gói Pro web: menu Bán hàng giống Plus, tab 3.1.1 đổi tên Bán hàng (tab con Tất cả, Đồng bộ từ POS, Lập thủ công), ẩn tab 3.1.7 trên web; điện thoại giữ nguyên | dinhlanphuongipacc | 29/11/2026 | [2026-11-29-dinhlanphuongipacc-pro-menu-ban-hang](../nhat-ky/2026-11-29-dinhlanphuongipacc-pro-menu-ban-hang.md) |
 | T969 | Chứng từ bán hàng Pro: đơn giá bao gồm thuế (cấu hình, bóc tách ở hạch toán, dải tổng, hoá đơn điện tử), gói Pro chỉ thuế khấu trừ, kiểm chi tiết tài khoản theo công việc, thành phẩm theo mã hàng, công việc theo kho, báo lỗi focus nháy ô, gõ số `.` `,` đều là thập phân | dinhlanphuongipacc | 29/11/2026 | 2026-11-29-dinhlanphuongipacc-chung-tu-ban-hang-gom-thue.md |

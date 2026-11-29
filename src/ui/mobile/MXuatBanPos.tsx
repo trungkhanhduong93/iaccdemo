@@ -579,7 +579,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
               <div className="m-xb651-luoi">
                 <O nhan="Số đơn POS" ma>{dp?.soDon}</O>
                 <O nhan="Thời gian xuất">{donDangXem.ngay}</O>
-                <O nhan="Cửa hàng">{donDangXem.cn}</O>
+                <O nhan="Ghi chú" full>{donDangXem.dienGiai}</O>
                 <O nhan="Kho xuất">{tenKhoDon}</O>
                 <O nhan="Kênh bán hàng">{donDangXem.kenh}</O>
                 <O nhan="Thanh toán">{ptttTen}</O>
@@ -622,7 +622,6 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
                     </div>
                   </>
                 )}
-                <O nhan="Ghi chú" full>{donDangXem.dienGiai}</O>
               </div>
             </section>
 

@@ -51054,3 +51054,29 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
   cursor: pointer;
 }
 .dm-bo-chon:hover { background: var(--bg); }
+
+/* ── Thẻ Tồn kho trang chủ Plus, Pro (T975) ── */
+.dnh .dnh-g4 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.dnh .dnh-g4 .dnh-kpi-v2 { padding: 14px 12px 12px; }
+.dnh .dnh-g4 .dnh-kpi-vh { flex-wrap: wrap; gap: 6px; }
+.dnh .dnh-g4 .dnh-kpi-so { font-size: clamp(18px, 1.4vw, 22px); min-width: 0; }
+.dnh-ton-chips { display: flex; align-items: center; flex-wrap: nowrap; gap: 4px; font-size: 11px; }
+.dnh-ton-chip { display: inline-flex; align-items: center; gap: 2px; padding: 1px 4px; border-radius: 99px; font-weight: 500; line-height: 1.4; white-space: nowrap; }
+.dnh-ton-chip b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.dnh-ton-chip.het { color: var(--red); background: var(--red-t); }
+.dnh-ton-chip.duoi { color: var(--orange-d); background: var(--orange-t); }
+.dnh-ton-chip.trong { color: var(--green); background: var(--green-t); }
+.dnh-ton-chip.vuot { color: var(--amber); background: var(--amber-t); }
+.dnh-ton-chip.khac { color: var(--muted); background: var(--line); }
+@media (max-width: 1280px) { .dnh-ton-chips { flex-wrap: wrap; } }
+@media (max-width: 1200px) {
+  .dnh .dnh-g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dnh .dnh-g4 > :nth-child(5) { grid-column: 1 / -1; }
+  .dnh .dnh-g4 .dnh-kpi-v2 { padding: 16px 18px 14px; }
+  .dnh .dnh-g4 .dnh-kpi-so { font-size: 24px; }
+}
+@media (max-width: 720px) {
+  .dnh .dnh-g4 { grid-template-columns: 1fr; }
+  .dnh .dnh-g4 > :nth-child(5) { grid-column: auto; }
+}
+.mdnh-kpi-ton { grid-column: 1 / -1; }

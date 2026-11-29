@@ -14,6 +14,7 @@ import { Card } from '../../ui/Page'
 import { Select } from '../../ui/Dropdown'
 import { CotDuongChart, SparkDinhMuc } from '../../ui/Charts'
 import { IconKpi, VanhKhuyen } from './VanhKhuyenNhaHang'
+import { tonKhoTrangChu } from '../kho/data'
 import {
   CONG_NO, NGUON_HAO_HUT, THANG,
   chiaTheoTy, chuoiThang, coCauThang, dinhMuc, haoHut, ketQuaCuaHang, thuChi,
@@ -96,7 +97,8 @@ export function DashboardNhaHang() {
   const i = 12 - (10 - thangF), j = i - 1   // chuỗi 13 tháng kết thúc ở T10/2026
   const nhanT = `T${thangF}`, nhanTruoc = `T${thangF - 1}`
   const hd = c.dt.map((x, m) => x - c.nvl[m] - c.ln[m])
-  const dmNvl = dinhMuc(s, k, 'nvl'), dmHh = dinhMuc(s, k, 'haoHut')
+  const dmHh = dinhMuc(s, k, 'haoHut')
+  const ton = tonKhoTrangChu(thangF, k >= 0 ? CUA_HANG[k].kho : undefined)
   const tang = (a: number[]) => (a[i] / a[j] - 1) * 100
   const hhDoi = hh.gia[i] - hh.gia[j]
   const cc = coCauThang(k, i)
@@ -113,12 +115,6 @@ export function DashboardNhaHang() {
   const tDt = ct.dt[i], tNvl = ct.nvl[i], tLn = ct.ln[i], tHd = tDt - tNvl - tLn
   const tLnTruoc = i > 0 ? ct.ln[i - 1] : ct.ln[i]
   const dmNvlTong = dinhMuc(s, -1, 'nvl')
-  const lechNvl = dmNvl !== undefined ? c.tyLeNvl[i] - dmNvl : 0
-  const maxNvl = Math.max(...c.tyLeNvl)
-  const thangMaxNvl = THANG[c.tyLeNvl.indexOf(maxNvl)]
-  const minNvl = Math.min(...c.tyLeNvl)
-  const thangMinNvl = THANG[c.tyLeNvl.indexOf(minNvl)]
-  const bqNvl = c.tyLeNvl.reduce((a, v) => a + v, 0) / c.tyLeNvl.length
 
   const dongCuaHang = (ten: string, dt: number, nvl: number, ln: number, lnTr: number, dm: number | undefined, lop: string) => {
     const hdC = dt - nvl - ln, tl = nvl / dt * 100, bien = ln / dt * 100
@@ -193,6 +189,7 @@ export function DashboardNhaHang() {
         <TheKpi loai="ln" ten="Lợi nhuận" giaTri={moneyD(c.ln[i])} mau="var(--dnh-ln)"
           ty={c.bien[i]} tyNhan="biên LN"
           phu={<Doi gia={tang(c.ln)} tot={c.ln[i] >= c.ln[j]} hau={`so với ${nhanTruoc}`} />} />
+        <TheKpi loai="ton" ten="Tồn kho" giaTri={moneyD(ton.giaTri)} mau="var(--blue)" phu={<ChipTonKho d={ton} />} />
       </div>
 
       <div className="dnh-g3">
@@ -227,63 +224,6 @@ export function DashboardNhaHang() {
             duong={[{ ten: 'Chênh lệch thu chi', mau: 'var(--dnh-thuan)', v: tc.chenh }, { ten: 'Số dư cuối kỳ', mau: 'var(--dnh-ton)', v: tc.soDu, net: true }]} />
         </Card>
       </div>
-
-      <Card title="Chi phí NVL" sub="13 tháng · % doanh thu">
-        <div className="dnh-nv">
-          <div>
-            <div className="dnh-l">Tỷ lệ NVL / doanh thu {nhanT}</div>
-            <div className="dnh-v">{so1(c.tyLeNvl[i])}%</div>
-            <div className="dnh-s"><SoDinhMuc r={c.tyLeNvl[i]} dm={dmNvl} /></div>
-            <div className="dnh-bl" role="img" aria-label="Tỷ lệ NVL so với định mức">
-              <i style={{ width: `${c.tyLeNvl[i] / 40 * 100}%` }} />
-              {dmNvl !== undefined && <b style={{ left: `${dmNvl / 40 * 100}%` }} />}
-            </div>
-            <div className="dnh-s dnh-2dau"><span>0%</span><span>40%</span></div>
-            <div className="dnh-nv-st">
-              {dmNvl !== undefined && <>
-                <div>
-                  <span>{lechNvl > 0 ? 'Hao hụt vượt định mức' : 'Tiết kiệm so với định mức'}</span>
-                  <b className={lechNvl > 0 ? 'dnh-xau' : 'dnh-tot'}>{moneyD(Math.abs(lechNvl) / 100 * c.dt[i])}</b>
-                </div>
-                <div>
-                  <span>Tháng vượt định mức</span>
-                  <b>{c.tyLeNvl.filter(v => v > dmNvl).length}/{c.tyLeNvl.length} tháng</b>
-                </div>
-              </>}
-              {/* Chưa đặt định mức: thay 2 ô định mức bằng Thấp nhất, Tháng trước để lưới luôn đủ 4 ô (T958) */}
-              {dmNvl === undefined && i > 0 && <>
-                <div>
-                  <span>Thấp nhất</span>
-                  <b>{so1(minNvl)}% <small className="dnh-s">{thangMinNvl}</small></b>
-                </div>
-                <div>
-                  <span>Tháng trước ({THANG[i - 1]})</span>
-                  <b>{so1(c.tyLeNvl[i - 1])}%</b>
-                </div>
-              </>}
-              <div>
-                <span>Bình quân 13 tháng</span>
-                <b>{so1(bqNvl)}%</b>
-              </div>
-              <div>
-                <span>Cao nhất</span>
-                <b>{so1(maxNvl)}% <small className="dnh-s">{thangMaxNvl}</small></b>
-              </div>
-            </div>
-          </div>
-          <div>
-            <div className="dnh-lg">
-              <ChuDuong mau="var(--dnh-cp)" ten="Tỷ lệ NVL (%)" />
-              {dmNvl !== undefined && <>
-                <ChuDuong mau="var(--faint)" ten={`Định mức NVL ${so1(dmNvl)}%`} net />
-                <Chu mau="var(--red)" ten="Tháng vượt định mức" />
-              </>}
-            </div>
-            <SparkDinhMuc nhan={THANG} v={c.tyLeNvl} dm={dmNvl} min={28} max={38} h={180} mau="var(--dnh-cp)" ten="Tỷ lệ NVL" chon={i} vuaKhung
-              tien={[{ ten: 'Doanh thu', mau: 'var(--dnh-dt)', v: c.dt }, { ten: 'Chi phí NVL', mau: 'var(--dnh-cp)', v: c.nvl }]} />
-          </div>
-        </div>
-      </Card>
 
       <div className="dnh-g2">
         <Card className="dnh-cnc" title="Công nợ phải thu và phải trả" sub={`${nhanT} · đồng`}>

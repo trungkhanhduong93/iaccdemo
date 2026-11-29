@@ -9,8 +9,9 @@ import { CotDuongChart, SparkDinhMuc } from '../Charts'
 import {
   CONG_NO, NGUON_HAO_HUT, THANG, chiaTheoTy, chuoiThang, coCauThang, dinhMuc, haoHut, ketQuaCuaHang, thuChi,
 } from '../../modules/home/soLieuDashboardNhaHang'
-import { Chu, ChuDuong, Doi, SoDinhMuc, so1 } from '../../modules/home/DashboardNhaHang'
+import { ChipTonKho, Chu, ChuDuong, Doi, SoDinhMuc, so1 } from '../../modules/home/DashboardNhaHang'
 import { IconKpi, VanhKhuyen } from '../../modules/home/VanhKhuyenNhaHang'
+import { tonKhoTrangChu } from '../../modules/kho/data'
 
 const RONG = 360   // bề rộng khung vẽ biểu đồ trên điện thoại
 
@@ -60,14 +61,12 @@ export function MDashboardNhaHang() {
   const i = iOrIdx(thangF), j = i - 1   // chuỗi 13 tháng kết thúc ở T10/2026
   const nhanT = `T${thangF}`, nhanTruoc = `T${thangF - 1}`
   const hd = c.dt.map((x, m) => x - c.nvl[m] - c.ln[m])
-  const dmNvl = dinhMuc(s, k, 'nvl'), dmHh = dinhMuc(s, k, 'haoHut')
+  const dmHh = dinhMuc(s, k, 'haoHut')
   const tang = (a: number[]) => (a[i] / a[j] - 1) * 100
   const hhDoi = hh.gia[i] - hh.gia[j]
   const nguonHh = chiaTheoTy(hh.gia[i], NGUON_HAO_HUT.map(g => g.ty))
-  const lechNvl = dmNvl !== undefined ? c.tyLeNvl[i] - dmNvl : undefined
-  const maxNvl = Math.max(...c.tyLeNvl)
-  const maxThangNvl = THANG[c.tyLeNvl.indexOf(maxNvl)]
-  const tbNvl = c.tyLeNvl.reduce((a, v) => a + v, 0) / c.tyLeNvl.length
+  const kho = k >= 0 ? CUA_HANG[k].kho : undefined
+  const ton = tonKhoTrangChu(thangF, kho)
   const congNo = [
     { ten: 'Phải thu', da: 'Đã thu', mau: 'var(--blue)', ...CONG_NO.thu },
     { ten: 'Phải trả', da: 'Đã trả', mau: 'var(--orange)', ...CONG_NO.tra },
@@ -84,12 +83,13 @@ export function MDashboardNhaHang() {
   const dmNvlTong = dinhMuc(s, -1, 'nvl')
 
   const kpiCards: {
-    loai: 'dt' | 'nvl' | 'hd' | 'ln'; ten: string; v: number; mau: string; doi: ReactNode; ty?: [number, string]
+    loai: 'dt' | 'nvl' | 'hd' | 'ln' | 'ton'; ten: string; v: number; mau: string; doi: ReactNode; ty?: [number, string]
   }[] = [
     { loai: 'dt', ten: 'Doanh thu', v: c.dt[i], mau: 'var(--blue)', doi: <Doi gia={tang(c.dt)} tot={c.dt[i] >= c.dt[j]} hau={`so với ${nhanTruoc}`} /> },
     { loai: 'nvl', ten: 'Chi phí NVL', v: c.nvl[i], mau: 'var(--orange)', ty: [c.tyLeNvl[i], 'so với DT'], doi: <Doi gia={tang(c.nvl)} tot={c.nvl[i] <= c.nvl[j]} hau={`so với ${nhanTruoc}`} /> },
     { loai: 'hd', ten: 'Chi phí hoạt động', v: hd[i], mau: 'var(--orange)', ty: [hd[i] / c.dt[i] * 100, 'so với DT'], doi: <Doi gia={tang(hd)} tot={hd[i] <= hd[j]} hau={`so với ${nhanTruoc}`} /> },
     { loai: 'ln', ten: 'Lợi nhuận', v: c.ln[i], mau: 'var(--green)', ty: [c.bien[i], 'biên LN'], doi: <Doi gia={tang(c.ln)} tot={c.ln[i] >= c.ln[j]} hau={`so với ${nhanTruoc}`} /> },
+    { loai: 'ton', ten: 'Tồn kho', v: ton.giaTri, mau: 'var(--blue)', doi: <ChipTonKho d={ton} /> },
   ]
 
   return (
@@ -105,7 +105,7 @@ export function MDashboardNhaHang() {
 
       <div className="mdnh-kpi-luoi">
         {kpiCards.map(card => (
-          <div key={card.loai} className="mdnh-kpi" style={{ '--k': card.mau } as CSSProperties}>
+          <div key={card.loai} className={`mdnh-kpi${card.loai === 'ton' ? ' mdnh-kpi-ton' : ''}`} style={{ '--k': card.mau } as CSSProperties}>
             <div className="mdnh-kpi-dau">
               <IconKpi loai={card.loai} />
               <span className="mdnh-kpi-ten">{card.ten}</span>
@@ -152,44 +152,6 @@ export function MDashboardNhaHang() {
         <CotDuongChart nhan={THANG} h={240} rong={RONG} chon={i}
           cot={[{ ten: 'Thu', mau: '#0560a6', v: tc.thu }, { ten: 'Chi', mau: '#9ca3af', v: tc.chi }]}
           duong={[{ ten: 'Chênh lệch thu chi', mau: '#138a52', v: tc.chenh, net: true }, { ten: 'Số dư cuối kỳ', mau: '#f28020', v: tc.soDu }]} />
-      </The>
-
-      <The tieu="Chi phí NVL">
-        <div className="dnh-l">Tỷ lệ NVL / doanh thu {nhanT}</div>
-        <div className="dnh-v">{so1(c.tyLeNvl[i])}%</div>
-        <div className="dnh-s"><SoDinhMuc r={c.tyLeNvl[i]} dm={dmNvl} /></div>
-        <div className="dnh-bl" role="img" aria-label="Tỷ lệ NVL so với định mức">
-          <i style={{ width: `${c.tyLeNvl[i] / 40 * 100}%` }} />
-          {dmNvl !== undefined && <b style={{ left: `${dmNvl / 40 * 100}%` }} />}
-        </div>
-        <div className="dnh-s dnh-2dau"><span>0%</span><span>40%</span></div>
-        <div className="mdnh-nv-luoi">
-          {dmNvl !== undefined && lechNvl !== undefined && (
-            <>
-              <div className="mdnh-nv-o">
-                <span>{lechNvl > 0 ? 'Hao hụt vượt định mức' : 'Tiết kiệm so với định mức'}</span>
-                <b className={lechNvl > 0 ? 'dnh-xau' : 'dnh-tot'}>{moneyD(Math.abs(lechNvl) / 100 * c.dt[i])}</b>
-              </div>
-              <div className="mdnh-nv-o">
-                <span>Tháng vượt định mức</span>
-                <b>{c.tyLeNvl.filter(v => v > dmNvl).length}/{c.tyLeNvl.length} tháng</b>
-              </div>
-            </>
-          )}
-          <div className="mdnh-nv-o">
-            <span>Bình quân 13 tháng</span>
-            <b>{so1(tbNvl)}%</b>
-          </div>
-          <div className="mdnh-nv-o">
-            <span>Cao nhất</span>
-            <b>{so1(maxNvl)}% <small>{maxThangNvl}</small></b>
-          </div>
-        </div>
-        <div className="dnh-lg" style={{ marginTop: 12 }}>
-          <ChuDuong mau="var(--blue)" ten="Tỷ lệ NVL (%)" />
-          {dmNvl !== undefined && <ChuDuong mau="var(--faint)" ten={`Định mức NVL ${so1(dmNvl)}%`} net />}
-        </div>
-        <SparkDinhMuc nhan={THANG} v={c.tyLeNvl} dm={dmNvl} min={28} max={38} h={130} rong={RONG} ten="Tỷ lệ NVL" />
       </The>
 
       <The tieu="Công nợ phải thu và phải trả">
