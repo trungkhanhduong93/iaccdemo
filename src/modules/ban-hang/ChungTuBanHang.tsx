@@ -1,5 +1,5 @@
 // Chứng từ bán hàng: mỗi cửa hàng một chứng từ mỗi ngày, gom từ đơn POS trên FABi. Số khớp KQKD, Tổng quan.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { Col, Row, ScreenProps, VoucherCfg } from '../types'
 import { duongDan, tenMan } from '../../app/registry'
@@ -42,7 +42,7 @@ import { HopCotPhieu } from '../../ui/generic/BangSua'
 import { DS_PTTT, DS_QUY_TIEN_112 } from '../danh-muc/data'
 import { cauHinhGiamVat, coGiamThue, giamThueHang, giamThueHkd, hangDuocGiam } from './giam-thue'
 import {
-  HopXemHd, HopXuatHddt, TEN_LOAI_CT, dauDong, dkCtMau, dsHdMoiCon, hdCua, hdGocCua, hdMau, laHdMoiCua, loaiCtCua, mauTuGoc, soHdMau, tenHd, thayTheNhap, ttHdGoc,
+  HopXemHd, HopXuatHddt, TEN_LOAI_CT, cauHinhHddt, dauDong, dkCtMau, dsHdMoiCon, hdCua, hdGocCua, hdMau, laHdMoiCua, loaiCtCua, mauTuGoc, soHdMau, tenHd, thayTheNhap, ttHdGoc,
   KHACH_TRONG, type CtLq, type HdDaXuat, type HdGoc,
 } from './hddt'
 
@@ -910,7 +910,7 @@ const COT_POS: [string, string][] = [
 ]
 const AN_POS_MAC_DINH = ['giamThue', 'phiVc', 'giamVat']
 
-function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hienLoc = false, cvTp }: { x: (typeof DAILY)[number]; tab: string; kieu: ReturnType<typeof kieuGhiSo>; an?: string[]; tyLe?: boolean; hienLoc?: boolean; cvTp?: string }) {
+function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hienLoc = false, cvTp, khoXuat }: { x: (typeof DAILY)[number]; tab: string; kieu: ReturnType<typeof kieuGhiSo>; an?: string[]; tyLe?: boolean; hienLoc?: boolean; cvTp?: string; khoXuat?: string }) {
   const { s } = useSession()
   const an = anTheoLoai(an0, tyLe)
   useGiaVonBq()
@@ -937,6 +937,8 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
   const colsCt = ([
             // Thông tin hàng hoá đứng yên bên trái khi cuộn ngang (T106)
             { k: 'stt', t: '#', w: 40, cls: 'dim', dinh: 'trai' },
+            // Plus, Pro: Kho xuất của cửa hàng, ngay sau #
+            ...(khoXuat !== undefined ? [{ k: 'khoXuat', t: 'Kho xuất', w: 140, dinh: 'trai', r: () => khoXuat || '—' }] : []),
             { k: 'ma', t: 'Mã hàng', cls: 'code', w: 90, dinh: 'trai' },
             { k: 'ten', t: 'Hàng hoá', w: 200, dinh: 'trai' },
             { k: 'dvt', t: 'ĐVT', w: 70, dinh: 'trai' },
@@ -1104,6 +1106,16 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
   const quyPos = htttPos === 'tienmat' ? quyTmPos : (DS_QUY_TIEN_112.find(q => q.ma === 'NH01')?.ten ?? '')
   const tkThanhToan = htttPos === 'tienmat' ? '1111' : htttPos === 'chuyenkhoan' ? '1121' : '131'
   const [hopTt, setHopTt] = useState(false)
+  // Kho xuất của cửa hàng, hiện ở cột đầu bảng Hàng bán và cho Công việc của dòng (Plus, Pro)
+  const khoXuat: string = CUA_HANG.find(c => c.ten === row.cn)?.kho?.[0] ?? ''
+  // Hoá đơn FABi đã xuất: cửa hàng có cấu hình HĐĐT thì Số hoá đơn là link kèm mắt xem hoá đơn, như xuất bán lập tay (T785)
+  const hdPos = row._hdPos as HdDaXuat | undefined
+  const coXemHd = Boolean(hdPos) && cauHinhHddt(s).bat
+  const [xemHdPos, setXemHdPos] = useState(false)
+  const o = (nhan: string, v: ReactNode, tit?: string) => (
+    <div className="xp637-o"><span className="xp637-nhan" title={tit}>{nhan}</span><div className="xp637-tri">{v}</div></div>
+  )
+  const tx = (v?: string | null, code = false) => v ? <span className={code ? 'xp637-code' : undefined} title={v}>{v}</span> : <span className="xp637-trong">—</span>
   // Thu tiền ngay: cùng popup và cách xử lý với chứng từ bán hàng lập tay (ChungTuForm.lapThanhToan)
   function lapThanhToan(ht: 'tienmat' | 'chuyenkhoan', quyTt: string, ngay: string, tien: number, dg: string) {
     const loai = ht === 'tienmat' ? 'thu' : 'bc'
@@ -1209,6 +1221,62 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
             )}
           </div>
         </section>}
+        {/* Plus, Pro: đầu phiếu 4 khối. 1 Đơn hàng POS (dọc), 2 Khách hàng (hai dọc), 3 Hoá đơn (dọc như xuất bán lập tay), 4 Chứng từ: Ngày chứng từ, Tk công nợ/thanh toán, Tk thuế */}
+        {coPlus ? (
+        <section className="xp637-dau xp-dau4">
+          <div className="xp637-nhom xp637-nhom-pos">
+            <div className="xp637-ds">
+              {o('Mã hoá đơn', tx(row.maHd ? String(row.maHd) : '', true))}
+              {o('Số đơn POS', tx(dp.soDon, true))}
+              {o('Kênh bán hàng', tx(kenh))}
+            </div>
+          </div>
+          <div className="xp637-nhom xp637-nhom-khach">
+            <div className="xp-2doc">
+              <div className="xp637-ds">
+                {o('Khách hàng', tx(dp.khach?.ten ?? 'Khách lẻ POS'))}
+                {o('Địa chỉ', tx(dp.khach?.diaChi))}
+                {o('Ghi chú', tx(row.dienGiai ? String(row.dienGiai) : ''))}
+              </div>
+              <div className="xp637-ds">
+                {o('Mã số thuế', tx(dp.khach?.mst, true))}
+                {o('Người giao dịch', tx(dp.khach?.nguoiMua))}
+                {o('Lý do nghiệp vụ', tx(String(row._lyDo ?? LY_BAN_HANG)))}
+              </div>
+            </div>
+          </div>
+          <div className="xp637-nhom xp637-nhom-hd">
+            <div className="xp637-ds">
+              {o('Số hoá đơn', coXemHd && dp.hoaDon?.so ? (
+                <div className="ct-so-hd xp-so-hd">
+                  <button type="button" className="ph-nut code" onClick={() => setXemHdPos(true)} title="Xem hoá đơn">{dp.hoaDon.so}</button>
+                  <button type="button" className="icon-btn ct-mat" onClick={() => setXemHdPos(true)} title="Xem hoá đơn" aria-label="Xem hoá đơn"><Icon n="eye" className="ic sm" /></button>
+                </div>
+              ) : tx(dp.hoaDon?.so, true))}
+              {o('Ký hiệu', tx(dp.hoaDon?.kyHieu, true))}
+              {o('Ngày hoá đơn', tx(dp.hoaDon?.ngay))}
+            </div>
+          </div>
+          <div className="xp637-nhom xp637-nhom-ct">
+            <div className="xp637-ds">
+              {o('Ngày chứng từ', tx(dmy(x.date)))}
+              {kieu === 'noco' && <>
+                {o(htttPos === 'congno' ? 'Tk công nợ' : 'Tk thanh toán', <span className="xp637-code">{tkThanhToan}</span>)}
+                {o('Tk thuế', tyLe ? <span className="xp637-trong">—</span> : <span className="xp637-code">33311</span>)}
+              </>}
+            </div>
+          </div>
+          {(row._xdlPos || ctTtCon(row) || dsTtCon(row).length > 0) && (
+            <div className="ct-tham-chieu" style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 8, margin: '0 16px 12px' }}>
+              <span className="dim" style={{ width: 112 }}>Tham chiếu</span>
+              <span className="ct-tham-chieu-ds" style={{ paddingLeft: 0 }}>
+                {row._xdlPos && <Link className="ds-link-so" to={`${DI_XDL}/${row.id}`} title="Xuất kho định lượng">{String(row._xdlPos)}</Link>}
+                {[ctTtCon(row), ...dsTtCon(row)].flatMap(c => (c ? [c] : [])).map(c => <Link key={c.id} className="ds-link-so" to={`/app/tien/2-1-1/${c.id}`} title="Phiếu thu">{c.so}</Link>)}
+              </span>
+            </div>
+          )}
+        </section>
+        ) : (
         <section className="xp637-dau">
           <div className="xp637-nhom xp637-nhom-pos">
             <div className="xp637-tieu">ĐƠN HÀNG POS</div>
@@ -1333,30 +1401,10 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
                 )}
               </div>
               </div>
-              {coPlus && kieu === 'noco' && (
-                <div className="xp637-cap xp-cap2">
-                  <div className="xp637-o">
-                    <span className="xp637-nhan" title="Tài khoản công nợ, thanh toán">Tk công nợ/TT</span>
-                    <div className="xp637-tri"><span className="xp637-code">{tkThanhToan}</span></div>
-                  </div>
-                  <div className="xp637-o xp637-o-phu">
-                    <span className="xp637-nhan">Tk thuế</span>
-                    <div className="xp637-tri">{tyLe ? <span className="xp637-trong">—</span> : <span className="xp637-code">33311</span>}</div>
-                  </div>
-                </div>
-              )}
             </div>
           </div>
-          {coPlus && (row._xdlPos || ctTtCon(row) || dsTtCon(row).length > 0) && (
-            <div className="ct-tham-chieu" style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 8, margin: '0 16px 12px' }}>
-              <span className="dim" style={{ width: 112 }}>Tham chiếu</span>
-              <span className="ct-tham-chieu-ds" style={{ paddingLeft: 0 }}>
-                {row._xdlPos && <Link className="ds-link-so" to={`${DI_XDL}/${row.id}`} title="Xuất kho định lượng">{String(row._xdlPos)}</Link>}
-                {[ctTtCon(row), ...dsTtCon(row)].flatMap(c => (c ? [c] : [])).map(c => <Link key={c.id} className="ds-link-so" to={`/app/tien/2-1-1/${c.id}`} title="Phiếu thu">{c.so}</Link>)}
-              </span>
-            </div>
-          )}
         </section>
+        )}
         <section className="card ct-than-card">
           <div className="tabs">
             {/* Bỏ tab Ghi sổ, chỉ chế độ nợ có còn tab Hạch toán (T640) */}
@@ -1369,9 +1417,10 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
               <div className="ct-ap-dau" hidden={tab !== 'ct'}><label className="ct-ap-o"><input type="checkbox" className="bat-tat" checked={false} disabled readOnly /><span>Đơn giá bao gồm thuế</span></label></div>
             )}
           </div>
-          <div className="ct-than"><NoiDungTab x={x} tab={tab} kieu={kieu} an={anCot} tyLe={tyLe} hienLoc={moLoc} cvTp={coPlus ? congViecCuaKho(CUA_HANG.find(c => c.ten === row.cn)?.kho?.[0] ?? '') : undefined} /></div>
+          <div className="ct-than"><NoiDungTab x={x} tab={tab} kieu={kieu} an={anCot} tyLe={tyLe} hienLoc={moLoc} cvTp={coPlus ? congViecCuaKho(khoXuat) : undefined} khoXuat={coPlus ? khoXuat : undefined} /></div>
         </section>
       </div>
+      {xemHdPos && hdPos && <HopXemHd s={s} r={row} hd={hdPos} toast={toast} onDong={() => setXemHdPos(false)} />}
       {phieuIn && <HopInChungTu ds={phieuIn} onDong={() => setPhieuIn(null)} />}
       {hopTt && <HopThanhToan tieuDe={`Thu tiền ngay cho ${row.so}`} chiTt={false} conLai={conLai} quyTm={quyTmPos} ngay0={dmy(x.date)} dg0={`Thu tiền bán hàng theo ${row.so}`} onDong={() => setHopTt(false)} onLuu={lapThanhToan} />}
       {hopCot && <HopCotPhieu ds={COT_POS.filter(([k]) => !cotChinh.includes(k))} an={anCot} macDinh={AN_POS_MAC_DINH} onDoi={doiAnCot} onDong={() => setHopCot(false)} />}

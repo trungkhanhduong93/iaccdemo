@@ -51156,3 +51156,24 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
 .xdl-hop-bang .tbl td.xdl-cua-hang { max-width: 200px; min-width: 120px; white-space: normal; }
 .xdl-hop-bang .tbl th.xdl-xu-ly, .xdl-hop-bang .tbl td.xdl-xu-ly { position: sticky; right: 0; background: var(--white); box-shadow: -1px 0 0 var(--line); }
 .xdl-hop-bang .tbl th.xdl-xu-ly { background: #eef1f5; z-index: 2; }
+
+/* ── Xuất bán POS Plus, Pro: đầu phiếu 4 khối, Kho xuất cột đầu bảng Hàng bán (T984) ── */
+.xp637-dau.xp-dau4 { grid-template-columns: minmax(0, .95fr) minmax(0, 3fr) minmax(0, .85fr) minmax(0, .75fr); }
+.xp-dau4 .xp637-nhom-hd { border-right: 1px solid var(--fr-t); }
+.xp-dau4 .xp637-nhom-ct { border-right: 0; }
+.xp-dau4 .xp637-nhom-pos .xp637-nhan { width: 90px; }
+.xp-dau4 .xp637-nhom-hd .xp637-nhan { width: 84px; }
+.xp-dau4 .xp637-nhom-ct .xp637-nhan { width: 88px; }
+.xp-dau4 .xp-2doc > .xp637-ds:first-child .xp637-nhan { width: 66px; }
+.xp-dau4 .xp-2doc > .xp637-ds:last-child .xp637-nhan { width: 96px; }
+.xp-2doc { display: grid; grid-template-columns: minmax(0, 2fr) minmax(262px, 1fr); column-gap: 18px; }
+.xp-2doc > .xp637-ds { min-width: 0; }
+.xp-so-hd { flex: 1 1 0; min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+@media (max-width: 1400px) {
+  .xp637-dau.xp-dau4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .xp-dau4 .xp637-nhom { border-bottom: 1px solid var(--fr-t); }
+  .xp-dau4 .xp637-nhom-khach { grid-column: 1 / -1; }
+}
+.xp-so-hd .ph-nut { font-size: 14px; font-weight: 400; padding: 0; }
+/* Số hoá đơn dạng link ở Bán hàng, Bán nội bộ, Hoá đơn bán hàng: cùng cỡ chữ với các ô cạnh nó, như Xuất bán POS (T984) */
+.ct-so-hd .ph-nut { font-size: inherit; font-weight: 400; }
