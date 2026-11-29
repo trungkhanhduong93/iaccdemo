@@ -32,7 +32,7 @@ import {
 } from '../../ui/LocNangCao'
 import { HopInChungTu, type PhieuIn } from '../../ui/bao-cao/InChungTu'
 import { giaVonBq, tienVon, useGiaVonBq } from '../kho/tinh-gia-von/giaVonBq'
-import { NGUON, TT_CT, tomTatTenHang, type Dong } from '../../ui/generic/gen'
+import { NGUON, tomTatTenHang, type Dong } from '../../ui/generic/gen'
 import { ChungTuForm, HopThanhToan, TEN_CT_TT, TIEN_TO_CT_TT } from '../../ui/generic/ChungTuForm'
 import { cauHinhCtCua, khoaCt } from '../../app/cau-hinh-ct'
 import { ghiNhatKy } from '../../ui/generic/daXoa'
@@ -1140,13 +1140,12 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
     sc, row, cfg: NGOAI_POS,
     dong: dongCuaPhieu(x).map(d => ({ stt: d.stt, ma: d.ma, ten: d.ten, dvt: d.dvt, sl: d.sl, slCt: d.sl, gia: d.gia, tien: d.tien, thue: d.thue, ts: d.ts })),
   }])
-  // Phiếu đồng bộ xong từ FABi ghi "Đã đồng bộ" thay cho "Đã ghi sổ" (T613)
-  const [cTt, tTt] = kieu === 'khong' || row.tt === 'ghi' ? ['ok', 'Đã đồng bộ'] : TT_CT[row.tt] ?? ['warn', 'Chưa ghi sổ']
+  // Phiếu có mặt ở đây là đã đồng bộ từ FABi, không ghi nhãn trạng thái ở đầu phiếu
   return (
     <FormToanMan icon={mod.icon} iconNet onClose={dong0} title="Xuất bán POS"
       footClass="fsf-f-xem fsf-f-pos"
       giua={<span className="fsf-tt xem">Chi tiết phiếu <b>{row.so}</b></span>}
-      meta={<><St k={cTt}>{tTt}</St><span className="src">FABi</span><span className="chip info"><Icon n="cuahang" className="ic sm" />{row.cn}</span></>}
+      meta={<><span className="src">FABi</span><span className="chip info"><Icon n="cuahang" className="ic sm" />{row.cn}</span></>}
       // Tuỳ chỉnh giao diện: nút vuông nhỏ ở góc trên phải như form chứng từ khác (T297)
       phai={<>
         <button type="button" className={`nut-vuong ds-nut-cot${hopCot ? ' on' : ''}`} onClick={() => setHopCot(true)}
