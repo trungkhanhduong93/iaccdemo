@@ -18,8 +18,11 @@ import { NutExcel } from '../../ui/CongCuDs'
 import { Select } from '../../ui/Dropdown'
 import { monThieuXdl, useDsPhieuXdl, type LyDoXdl, type PhieuXdl } from './xuat-dinh-luong'
 import { HopMonThieu, HopTaoXdl, type ViecTaoXdl } from './HopXuatDinhLuong'
-import { CUA_HANG } from '../../data/mock'
-import { DaiTong, LichSu } from '../../ui/generic/ChungTuForm'
+import { CUA_HANG, LY_DO as LY_DO_DM } from '../../data/mock'
+import { congViecCuaKho } from './cong-viec-cua-kho'
+import { tkChiPhiCuaLy } from '../tien/dinh-khoan-pro'
+import { hangCua } from './san-xuat'
+import { DaiTong, HachToan, LichSu } from '../../ui/generic/ChungTuForm'
 import { Dropdown, MenuItem } from '../../ui/Dropdown'
 
 // Món đồ uống do quầy bar pha, gói Pro xuất NVL từ kho bar (T915)
@@ -150,9 +153,6 @@ function DanhSachXuatDinhLuong({ sc, mod, rows }: ScreenProps & { rows: PhieuXdl
           >
             {r.posSo}
           </Link>
-          {((r.dsThu as { id: string; so: string }[] | undefined) ?? []).map(c => (
-            <Link key={c.id} to={`/app/tien/2-1-1/${c.id}`} className="ds-link-so" title="Mở phiếu thu" onClick={e => e.stopPropagation()}>{c.so}</Link>
-          ))}
         </span>
       ),
     },
@@ -285,9 +285,10 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
   }
   const dongLuoi = useMemo<Row[]>(() => (row?.dong ?? []).flatMap((m, i) => {
     if (!m.nvl.length) return []   // món lỗi sang tab Lỗi
-    const mon = { _mon: i, maCt: m.maCt ?? '', _ctId: m.ctId, tenMon: m.ten, maMon: m.maFabi ? `FABi: ${m.maFabi}` : m.ma, slMon: m.sl }
+    const mon = { _mon: i, maCt: m.maCt ?? '', _ctId: m.ctId, tenMon: m.ten, maMon: m.maFabi ? `FABi: ${m.maFabi}` : m.ma, slMon: m.sl }   // Pro: Thành phẩm là mã món bán
     const khoXuat = khoCua(m.ten)
-    return m.nvl.map((n, j) => ({ ...mon, id: `${i}-${j}`, tenNvl: n.ten, maNvl: n.ma, dvtNvl: n.dvt, slNvl: n.sl, giaNvl: n.gia, tienNvl: n.tien, khoXuat, _lyDo: n.lyDo }))
+    const congViec = congViecCuaKho(khoXuat)   // Công việc ngầm định của kho xuất (danh mục Kho)
+    return m.nvl.map((n, j) => ({ ...mon, id: `${i}-${j}`, tenNvl: n.ten, maNvl: n.ma, dvtNvl: n.dvt, slNvl: n.sl, giaNvl: n.gia, tienNvl: n.tien, khoXuat, congViec, tkKho: hangCua(n.ma)?.tkKho || '152', _lyDo: n.lyDo }))
   }), [row, s.goi])   // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!row) {
@@ -299,7 +300,9 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
   }
 
   const isPro = s.goi === 'PR'
-  const ghiChu = row.maHd ? `${row.ghiChu} đơn ${row.maHd}` : row.ghiChu   // ghép mã hoá đơn POS vào ghi chú
+  const lyDo = LY_DO_DM.find(x => x.ma === 'XK03')!.ten   // lý do hệ thống, không xoá, không đổi tên
+  const tkCp = tkChiPhiCuaLy(lyDo, s)   // mặc định 632, sửa ở danh mục Lý do nghiệp vụ
+  const ghiChu = `${row.ghiChu} ${row.posSo}`   // ghép số chứng từ bán hàng, Xuất bán POS (số bill POS) vào ghi chú (T983)
   const congThuc = s.goi === 'PL' ? '/app/danh-muc/cong-thuc-che-bien' : '/app/kho/9-1-3'   // gói Plus xem công thức ở Danh mục (T719)
   const diSua: Record<LyDoXdl['loai'], string> = { 1: congThuc, 2: '/app/danh-muc/1-2', 3: '/app/danh-muc/1-4', 4: congThuc, 5: '/app/kho/5-1-7' }
 
@@ -332,7 +335,13 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
     { k: 'slNvl', t: 'Số lượng', num: true, w: 85, r: r => soLuong(Number(r.slNvl)) },
     { k: 'giaNvl', t: 'Giá vốn', num: true, w: 95, r: r => r._lyDo ? <span className="xdl-nhac" title={(r._lyDo as LyDoXdl).text}>{money(Number(r.giaNvl))}</span> : money(Number(r.giaNvl)) },
     { k: 'tienNvl', t: 'Tiền vốn', num: true, w: 105, r: r => money(Number(r.tienNvl)) },
-    { k: 'tenMon', t: 'Món bán', w: 200, gop: true, r: r => tenMa(r.tenMon, r.maMon) },
+    ...(isPro ? [
+      { k: 'tkCp', t: 'Tk chi phí', w: 90, cls: 'code', r: () => tkCp },
+      { k: 'tkKho', t: 'Tk kho', w: 80, cls: 'code' },
+      { k: 'congViec', t: 'Công việc', w: 100, cls: 'code', r: (r: Row) => r.congViec ? String(r.congViec) : <span className="dim">—</span> },
+      { k: 'maMon', t: 'Thành phẩm', w: 110, cls: 'code', gop: true },
+    ] as Col[] : []),
+    { k: 'tenMon', t: isPro ? 'Tên món bán' : 'Món bán', w: 200, gop: true, r: r => isPro ? String(r.tenMon) : tenMa(r.tenMon, r.maMon) },
     { k: 'slMon', t: 'Số lượng', num: true, w: 85, gop: true, r: r => soLuong(Number(r.slMon)) },
     {
       k: 'maCt', t: 'Mã công thức', w: 110, cls: 'code', gop: true,
@@ -415,7 +424,7 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
         </>
       }
     >
-      <div className="stack" style={{ gap: 14 }}>
+      <div className="stack ct-co-dinh" style={{ gap: 14 }}>   {/* gọn khoảng thừa như Xuất bán POS (T983) */}
         {/* Thông tin chung như phiếu Nhập kho: ô viền, nhãn bên trái, chỉ xem; dòng Tham chiếu cuối khối (T585, T932) */}
         <section className="card ct-ttc" style={{ padding: '8px 16px' }}>
           <div className="grid" style={{ gridTemplateColumns: 'minmax(0, 1fr) 300px', gap: 16, alignItems: 'start' }}>
@@ -430,9 +439,15 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
                   <input className="inp" readOnly value={row.kenh ?? ''} />
                 </div>
               </div>
-              <div className="f">
-                <label>Ghi chú</label>
-                <input className="inp" readOnly value={ghiChu} title={ghiChu} />
+              <div className="row" style={{ gap: 10 }}>
+                <div className="f" style={{ flex: 1 }}>
+                  <label>Lý do nghiệp vụ</label>
+                  <input className="inp" readOnly value={lyDo} title={lyDo} />
+                </div>
+                <div className="f" style={{ flex: 1 }}>
+                  <label>Ghi chú</label>
+                  <input className="inp" readOnly value={ghiChu} title={ghiChu} />
+                </div>
               </div>
             </div>
             <div className="stack" style={{ gap: 10 }}>
@@ -446,12 +461,11 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
             <span className="dim">Tham chiếu</span>
             <span className="ct-tham-chieu-ds">
               <Link to={`/app/ban-hang/3-1-1/${row.posId}`} className="ds-link-so" title={row.nguon === 'Xuất bán hàng' ? 'Mở chứng từ bán hàng' : 'Mở chứng từ Xuất bán POS'}>{row.posSo}</Link>
-              {(row.dsThu ?? []).map(c => <Link key={c.id} to={`/app/tien/2-1-1/${c.id}`} className="ds-link-so" title="Mở phiếu thu">{c.so}</Link>)}
             </span>
           </div>
         </section>
 
-        <section className="card xdl-luoi" style={{ padding: 0, overflow: 'auto' }}>
+        <section className="card xdl-luoi ct-than-card" style={{ padding: 0, overflow: 'auto' }}>
           <div className="tabs">
             {tabs.map(([k, l]) => (
               <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>
@@ -483,32 +497,17 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
           )}
 
           {tab === 'ht' && isPro && (
-            <table className="table">
-              <thead>
-                <tr>
-                  <th style={{ width: 45 }}>#</th>
-                  <th>Diễn giải</th>
-                  <th style={{ width: 120 }}>TK Nợ</th>
-                  <th style={{ width: 120 }}>TK Có</th>
-                  <th style={{ width: 140, textAlign: 'right' }}>Số tiền</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td className="dim">1</td>
-                  <td>Giá vốn xuất bán theo định lượng</td>
-                  <td className="code">632</td>
-                  <td className="code">152</td>
-                  <td style={{ textAlign: 'right' }}><b>{money(row.tong)}</b></td>
-                </tr>
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td colSpan={4}><b>Tổng cộng</b></td>
-                  <td style={{ textAlign: 'right' }}><b>{money(row.tong)}</b></td>
-                </tr>
-              </tfoot>
-            </table>
+            // Như Bán hàng: dùng chung HachToan; mỗi dòng NVL một bút toán Nợ Tk chi phí, Có Tk kho theo tiền vốn
+            <div style={{ padding: 14 }}>
+              <HachToan
+                cfg={{} as never}
+                tien={row.tong}
+                thue={0}
+                dt=""
+                cn={row.cn}
+                dongHt={dongLuoi.filter(r => Number(r.tienNvl ?? 0) > 0).map(r => ({ dg: `Giá vốn xuất bán theo định lượng - ${String(r.tenNvl)}`, no: tkCp, co: String(r.tkKho), tien: Number(r.tienNvl ?? 0) })) as never}
+              />
+            </div>
           )}
 
           {tab === 'ls' && <LichSu goi={s.goi} moi={false} man={`${mod.key}/${sc.slug}`} id={row.id} />}

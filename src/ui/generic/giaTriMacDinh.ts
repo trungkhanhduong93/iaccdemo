@@ -42,7 +42,7 @@ const dsQuyCq = (cnId: string): [string, string][] => {
 const dsLyThu = () => cap(LY_THU)
 const dsLyChi = () => cap(LY_CHI)
 const dsLyXuat = () => cap(LY_XUAT)
-const dsLyHuy = () => cap(LY_DO.filter(x => x.dung === 'Xuất kho').map(x => x.ten))
+const dsLyHuy = () => cap(LY_DO.filter(x => x.dung === 'Xuất kho' && x.ma !== 'XK03').map(x => x.ten))
 
 const muaKho = (khoTen: string): TruongMacDinh[] => [
   { nhom: 'dau', k: 'ncc', ten: 'Nhà cung cấp', ds: dsNcc },

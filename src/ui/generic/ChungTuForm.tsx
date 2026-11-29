@@ -173,7 +173,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   // Lý do thu, chi ở đầu phiếu (danh mục 1.16): phân hệ tiền, Hoá đơn mua hàng không qua kho (Lý do nghiệp vụ, T821)
   const oLy = mod.key === 'tien' || cfg.khongKho ? bo.a.find(o => o.k === 'ly') : undefined
   // Lý do huỷ (T914): danh mục Lý do nghiệp vụ, Dùng cho Xuất kho; mặc định lý do đầu (Xuất huỷ hàng hỏng)
-  const dsLyHuy = laHuy ? LY_DO.filter(x => x.dung === 'Xuất kho').map(x => x.ten) : []
+  const dsLyHuy = laHuy ? LY_DO.filter(x => x.dung === 'Xuất kho' && x.ma !== 'XK03').map(x => x.ten) : []
   const dsLy = laHuy ? dsLyHuy : (oLy?.ds ?? [])
 
   /** Lọc giá trị mặc định đầu phiếu theo danh sách chọn hợp lệ của cửa hàng và loại chứng từ (T962) */

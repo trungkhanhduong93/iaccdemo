@@ -287,7 +287,7 @@ export const TK_LY_DO: Record<string, string> = {
   'Chi phí nguyên liệu phụ': '152', 'Thanh toán tiền cho nhà cung cấp': '331', 'Thanh Toán Công Nợ Nhà Cung Cấp': '331',
   'Thanh toán tiền lương': '334', 'Tạm ứng cho nhân viên': '141',
   'Chi tiền thuê nhà': '6422', 'Chi phí công cụ dụng cụ': '153', 'Chi phí tài sản cố định': '211', 'Chi phí chờ phân bổ': '242',
-  'Chi phí khác': '6422',
+  'Chi phí khác': '6422', 'Xuất kho định lượng cho bán hàng': '632',
 }
 export const LY_DO = [
   ['THU01', 'Khách hàng đặt cọc', 'Thu tiền'],
@@ -337,6 +337,7 @@ export const LY_DO = [
   ['CHI35', 'Chi phí chờ phân bổ', 'Chi tiền'],
   ['XK01', 'Xuất huỷ hàng hỏng', 'Xuất kho'],
   ['XK02', 'Xuất dùng nội bộ', 'Xuất kho'],
+  ['XK03', 'Xuất kho định lượng cho bán hàng', 'Xuất kho'],   // lý do hệ thống của phiếu Xuất kho định lượng (T983), mặc định TK 632, không xoá; không dùng cho Xuất huỷ
   ['NK01', 'Nhập hàng khách trả lại', 'Nhập kho'],
 // phanBo: lý do Chi phí phân bổ nhiều kỳ, loại trừ với Là chi phí; phiếu chi lý do này gợi ý tạo thẻ chi phí (T700)
 // nguon: lý do có sẵn đồng bộ từ FABi, không xoá, chỉ sửa các ô tích; lý do người dùng thêm là Thủ công (T708)

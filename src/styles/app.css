@@ -51140,3 +51140,9 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
 .dnh-mo-bc:hover { color: var(--blue); }
 .dnh-mo-bc .ic { width: 16px; height: 16px; transform: rotate(-45deg); }
 .dnh-kpi-dau .dnh-mo-bc { margin-left: auto; align-self: flex-start; }
+/* ── Xuất kho định lượng: ô gộp kẻ dọc cả bên trái, khỏi mất gạch giữa Công việc và Thành phẩm (T983) ── */
+.xdl-luoi .tbl tbody tr:not(.tbl-spacer):not(.ds-grp-row) td.o-gop { border-left: 1px solid var(--line-2); }
+/* ── Xuất kho định lượng: popup món thiếu rộng hơn, cột Cửa hàng thu hẹp, cột Xử lý cố định bên phải (T983) ── */
+.xdl-hop-bang .tbl td.xdl-cua-hang { max-width: 200px; min-width: 120px; white-space: normal; }
+.xdl-hop-bang .tbl th.xdl-xu-ly, .xdl-hop-bang .tbl td.xdl-xu-ly { position: sticky; right: 0; background: var(--white); box-shadow: -1px 0 0 var(--line); }
+.xdl-hop-bang .tbl th.xdl-xu-ly { background: #eef1f5; z-index: 2; }

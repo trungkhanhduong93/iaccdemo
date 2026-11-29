@@ -36,22 +36,22 @@ function Khung({ tieuDe, onDong, rong, children, chan }: { tieuDe: string; onDon
 export function HopMonThieu({ ds, goi, onDong }: { ds: MonThieuXdl[]; goi: string; onDong: () => void }) {
   const sua = diSua(goi)
   return (
-    <Khung tieuDe="Món chưa tạo xuất kho định lượng" rong={820} onDong={onDong}>
+    <Khung tieuDe="Món chưa tạo xuất kho định lượng" rong={1280} onDong={onDong}>
       {ds.length === 0
         ? <div className="empty"><b>Không còn món thiếu</b>Tất cả món đã tạo xuất kho định lượng.</div>
         : (
           <div className="xdl-hop-bang">
             <table className="tbl">
-              <thead><tr><th>Mã món</th><th>Tên món</th><th>Đơn vị tính</th><th>Cửa hàng</th><th>Lý do</th><th>Xử lý</th></tr></thead>
+              <thead><tr><th>Mã món</th><th>Tên món</th><th>Đơn vị tính</th><th>Cửa hàng</th><th>Lý do</th><th className="xdl-xu-ly">Xử lý</th></tr></thead>
               <tbody>
                 {ds.map(m => (
                   <tr key={m.ma}>
                     <td className="code">{m.ma}</td>
                     <td>{m.ten}</td>
                     <td>{m.dvt}</td>
-                    <td>{m.cn.join(', ')}</td>
+                    <td className="xdl-cua-hang" title={m.cn.join(', ')}>{m.cn.join(', ')}</td>
                     <td className="xdl-loi">{m.lyDo}</td>
-                    <td>{m.coCongThuc
+                    <td className="xdl-xu-ly">{m.coCongThuc
                       ? <span className="chip ok">Đã có công thức</span>
                       : <a className="ds-link-so" href={`${location.href.split('#')[0]}#${sua[m.loai]}`} target="_blank" rel="noopener noreferrer">{NUT[m.loai]}</a>}</td>
                   </tr>
