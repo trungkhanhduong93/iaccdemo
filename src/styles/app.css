@@ -50351,6 +50351,8 @@ td.xdl-cat > span { display: block; overflow: hidden; text-overflow: ellipsis; w
 .nvl-m-dong-phu { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nvl-m-dong-phu .nvl-chip-chua { padding: 1px 7px; }
 .nvl-m-dong-tl { flex: none; font-variant-numeric: tabular-nums; }
+.nvl-m-hang { cursor: default; }
+.nvl-m-hang-ct { font-size: 12px; color: var(--ink-2, var(--muted)); line-height: 1.4; overflow-wrap: anywhere; }  /* công thức dòng riêng, xuống dòng khi dài (IFASTER-536) */
 .nvl-m-nut-chinh, .nvl-m-nut-vien { display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 12px; font-size: 14px; font-weight: 600; }
 .nvl-m-nut-chinh { background: var(--blue); color: var(--white); }
 .nvl-m-nut-vien { background: var(--white); border: 1px solid var(--line); color: var(--blue); }

@@ -14,6 +14,7 @@ import {
   DI_DOI_CACH_NVL,
   daKhoaThang,
   nvlKy,
+  nvlHangKy,
   phieuMuaKy,
   canKiemKeCuoiThang,
 } from '../../modules/home/chi-phi-nvl'
@@ -149,10 +150,33 @@ export function MChiPhiNvl(_: ScreenProps) {
         </>
       )}
 
+      {/* Một cửa hàng, kiểm kê định kỳ: từng mặt hàng. Mã hàng, đơn giá một dòng; công thức dòng riêng, xuống dòng khi dài, không cắt (IFASTER-536) */}
+      {cn && kk && (
+        <section className="nvl-m-ds">
+          {nvlHangKy(s, [cn.id], thang).map(h => (
+            <div key={h.ma} className="nvl-m-dong nvl-m-hang">
+              <span className="nvl-m-dong-than">
+                <span className="nvl-m-dong-tren">
+                  <b>{h.ten}</b>
+                  <b className="num">{moneyD(h.tien)}</b>
+                </span>
+                <span className="nvl-m-dong-duoi">
+                  <span>{h.ma}</span>
+                  <span className="num">× {moneyD(h.gia)}</span>
+                </span>
+                <span className="nvl-m-hang-ct">
+                  Đầu {h.slDau} + Mua {h.slMua} − Cuối {h.slCuoi} = <b>Dùng {h.slDung} {h.dvt}</b>
+                </span>
+              </span>
+            </div>
+          ))}
+        </section>
+      )}
+
       {/* Khi đã chọn một cửa hàng: phiếu mua hàng trong tháng */}
       {cn && (
         <>
-          <div className="m-standard-cpt-ds">
+          {!kk && <div className="m-standard-cpt-ds">
             {phieuMuaKy(cn.id, thang).map(r => (
               <div key={r.so} className="m-standard-cpt-dong">
                 <div className="m-standard-cpt-ic">
@@ -167,7 +191,7 @@ export function MChiPhiNvl(_: ScreenProps) {
                 </div>
               </div>
             ))}
-          </div>
+          </div>}
           {/* nút nằm cuối danh sách như Kiểm kê ngay, không ghim đáy để khỏi đè thanh tab (T905) */}
           <Link to="/app/mua-hang/4-1-1" className="m-tcf-nut-vien chu-xanh">
             <Icon n="truck" className="ic sm" kieu="net" />
