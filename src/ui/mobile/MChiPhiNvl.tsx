@@ -162,7 +162,7 @@ export function MChiPhiNvl(_: ScreenProps) {
                 </span>
                 <span className="nvl-m-dong-duoi">
                   <span>{h.ma}</span>
-                  <span className="num">× {moneyD(h.gia)}</span>
+                  <span className="num">× {moneyD(h.gia)}/{h.dvt}</span>
                 </span>
                 <span className="nvl-m-hang-ct">
                   Đầu {h.slDau} + Mua {h.slMua} − Cuối {h.slCuoi} = <b>Dùng {h.slDung} {h.dvt}</b>
