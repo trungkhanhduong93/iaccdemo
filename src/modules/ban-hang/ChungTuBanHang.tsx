@@ -6,7 +6,7 @@ import { duongDan, tenMan } from '../../app/registry'
 import { cuaHangHienTai, gtgtTyLe, useSession } from '../../app/session'
 import { kieuGhiSo, kieuGhiSoDv } from '../../app/plan'
 import { CHE_DO } from '../../app/che-do'
-import { CUA_HANG, DAILY, HANG, KHACH, cnTen, soBH } from '../../data/mock'
+import { CUA_HANG, DAILY, HANG, KHACH, LY_BAN_HANG, cnTen, soBH } from '../../data/mock'
 import { Icon } from '../../ui/Icon'
 import { NutPhimTat } from '../../ui/BangPhimTat'
 import { Card, Note, PageHead } from '../../ui/Page'
@@ -171,7 +171,7 @@ export function hangTay(r: Row, tyLe: boolean): Row {
   r = hdMau(r, { truoc: dt, thue: tyLe ? giam : thue, tong: tyLe ? dt - giam : dt + thue }, tyLe)
   const ngay = String(r.ngay ?? '')
   return { ...r, ngay: ngay.includes(' ') ? ngay : `${ngay} ${String(r._ngayTao ?? '').split(' ')[1] ?? ''}`.trim(),
-    _cnId: CUA_HANG.find(c => c.ten === r.cn)?.id ?? '', kenh: r.kenh ?? '',
+    _cnId: CUA_HANG.find(c => c.ten === r.cn)?.id ?? '', kenh: r.kenh ?? '', _lyDo: r._lyDo ?? LY_BAN_HANG,
     tenHang: tomTatTenHang(dong.map(d => d.ten)), _tenHangDu: [...new Set(dong.map(d => d.ten))].join(', '),
     tien: dt, thue: tyLe ? 0 : thue, giamThue: giam, tong: tyLe ? dt - giam : dt + thue,
     mauKhHd: (h => (h ? h.mau + h.kyHieu : ''))(hdCua(r)), hddt: hdCua(r)?.so ?? '',   // T763, T765, T785; tách Mẫu số - Ký hiệu, Số hoá đơn (T791)

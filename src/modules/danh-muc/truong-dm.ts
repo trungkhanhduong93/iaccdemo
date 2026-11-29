@@ -737,7 +737,7 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
         ten: 'Thông tin chung',
         truong: [
           { k: 'ma', nhan: 'Mã lý do', kieu: 'chu', batBuoc: true, chiDoc: v => v._sua !== 0 && v._sua !== undefined },
-          { k: 'ten', nhan: 'Lý do nghiệp vụ', kieu: 'chu', batBuoc: true, caHang: true, chiDoc: v => v._sua !== 0 && v._sua !== undefined && v.nguon === 'FABi' },
+          { k: 'ten', nhan: 'Lý do nghiệp vụ', kieu: 'chu', batBuoc: true, caHang: true, chiDoc: v => v._sua !== 0 && v._sua !== undefined && (v.nguon === 'FABi' || v.nguon === 'Hệ thống') },
           // Lý do là chi phí thuộc một nhóm lý do (T473): tích Là chi phí thì tự xếp theo tên lý do, chọn lại được nhóm dành cho chi
           { k: 'nhomCp', nhan: 'Nhóm lý do nghiệp vụ', kieu: 'chon', batBuoc: true, caHang: true, dsTheoForm: dsNhomChoLyDo,
             chuThich: 'Tự xếp theo tên lý do, chọn lại được' },
@@ -745,13 +745,13 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
           // chọn một hoặc nhiều nghiệp vụ (màn chứng từ), lưu "A, B"
           { k: 'dung', nhan: 'Dùng cho nghiệp vụ', kieu: 'chonNhieu', ds: ['Thu tiền', 'Chi tiền'], batBuoc: true, goi: ['S'], goiY: '(Chọn dùng cho nghiệp vụ)',
             chiDoc: v => v._sua !== 0 && v._sua !== undefined },   // gói Standard: lý do có sẵn không đổi Dùng cho khi sửa
-          { k: 'dung', nhan: 'Dùng cho nghiệp vụ', kieu: 'chonNhieu', ds: DS_DUNG_CHO, batBuoc: true, goi: ['PL', 'PR'], goiY: '(Chọn dùng cho nghiệp vụ)' },
+          { k: 'dung', nhan: 'Dùng cho nghiệp vụ', kieu: 'chonNhieu', ds: DS_DUNG_CHO, batBuoc: true, goi: ['PL', 'PR'], goiY: '(Chọn dùng cho nghiệp vụ)', chiDoc: v => v.nguon === 'Hệ thống' },
           // Tài khoản của lý do, chỉ gói Pro, đứng ngay sau Dùng cho nghiệp vụ; chỉ lấy tài khoản chi tiết (QD119)
-          { k: 'tk', nhan: 'Tài khoản', kieu: 'chon', goi: ['PR'] },
+          { k: 'tk', nhan: 'Tài khoản', kieu: 'chon', goi: ['PR'], hien: v => v.nguon !== 'Hệ thống' },   // lý do hệ thống Bán hàng, Bán hàng nội bộ không cần tài khoản: Tk giá vốn theo hàng hoá
           // Nguồn tự ghi, không sửa: FABi khi đồng bộ, Thủ công khi thêm trên IACC (T708)
           { k: 'nguon', nhan: 'Nguồn', kieu: 'chu', chiDoc: true },
           // Lý do chi tiền là chi phí thì báo cáo chi phí lấy lên (T231)
-          { k: 'chiPhi', nhan: 'Chi phí trong kỳ', kieu: 'tich', caHang: true, hien: v => dungCho(v.dung, 'Chi tiền') },
+          { k: 'chiPhi', nhan: 'Chi phí trong kỳ', kieu: 'tich', caHang: true, hien: v => dungCho(v.dung, 'Chi tiền') || dungCho(v.dung, 'Bán hàng'), chiDoc: v => v.nguon === 'Hệ thống' },
           // Chi phí phân bổ nhiều kỳ: phiếu chi lý do này gợi ý tạo thẻ chi phí; chỉ chọn một trong hai tích với Là chi phí, bỏ cả hai được (T700)
           { k: 'phanBo', nhan: 'Chi phí phân bổ nhiều kỳ', kieu: 'tich', caHang: false, lop: 'pn-ld-ngang-nhan', hien: v => dungCho(v.dung, 'Chi tiền') },
           // Tài khoản chi phí trả trước, chỉ gói Pro: phiếu chi lý do này hạch toán Nợ tài khoản này; khi phân bổ mới Nợ tài khoản chi phí của lý do (ô Tài khoản), Có tài khoản này
@@ -761,7 +761,7 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
       {
         ten: 'Trạng thái',
         truong: [
-          { k: '_tt', nhan: 'Đang sử dụng', kieu: 'tich', caHang: true },
+          { k: '_tt', nhan: 'Đang sử dụng', kieu: 'tich', caHang: true, chiDoc: v => v.nguon === 'Hệ thống' },   // lý do hệ thống luôn đang dùng, không tắt, không xoá
         ],
       },
     ],

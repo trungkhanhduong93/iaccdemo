@@ -7,6 +7,8 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 - T983: Xuất kho định lượng: đầu phiếu thêm Lý do nghiệp vụ "Xuất kho định lượng cho bán hàng" (lý do hệ thống, TK 632, không xoá, chỉ xem) cùng dòng Ghi chú; gói Pro chi tiết thêm cột Tk chi phí, Tk kho, Công việc (theo kho xuất), Thành phẩm (mã món), cột Món bán đổi thành Tên món bán; Tham chiếu bỏ phiếu thu.
 - T982: Bán nội bộ (gói Pro): chi tiết thêm cột TK doanh thu, TK GVHB, TK g.giá, TK c.khấu, chọn thuế suất bằng bàn phím; đầu phiếu có Kho nhận, Cửa hàng nhận tự theo kho, Kênh bán Nội bộ; luôn Chưa thanh toán; lưu xong tự sinh phiếu Mua nội bộ (menu Mua hàng, tab sau Mua qua sơ chế) ở trạng thái Chờ nhập, bấm Nhập kho; hai phiếu tham chiếu nhau.
 - T982: Bán nội bộ, Mua nội bộ: Công việc của dòng tự lên theo Kho xuất, Kho nhập; lưu Bán nội bộ kiểm chi tiết đi kèm tài khoản.
+- T982: Danh mục Lý do nghiệp vụ có hai lý do hệ thống Bán hàng, Bán hàng nội bộ (không xoá, không cần tài khoản, tích Chi phí); chứng từ bán mặc định lý do này, không hiện trên form.
+- T982: Đầu phiếu Xuất bán POS cùng cỡ chữ với chứng từ bán hàng lập tay.
 - T982: Mỗi cửa hàng là một đối tượng nội bộ trong Danh mục đối tượng (công nợ 136); đồng bộ cửa hàng tự sinh thêm.
 - T982: Phiếu thu, chi sinh từ chứng từ bán, mua hạch toán Nợ quỹ / Có công nợ (131, 136) hoặc Nợ công nợ (331, 336) / Có quỹ; thay cho Có 5111 trước đây.
 

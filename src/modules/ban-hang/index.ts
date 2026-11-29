@@ -7,6 +7,7 @@ import { phieuGocCoTt } from '../tien/tt-mau'
 import { DoiSoat } from '../tien-ich/DoiSoat'
 import { baoCaoBanHang, baoCaoDoanhThu } from './data'
 import { BNB_CFG, mauBnb } from './noi-bo'
+import { LY_BAN_HANG } from '../../data/mock'
 import { SO_BO_SUNG } from '../bao-cao/so-bo-sung'
 import { banHangTheoNgay, chiTietBanHang, tongHopBanHang } from './bao-cao'
 import { colsCongNo, rowsCongNo } from '../bao-cao/cong-no'
@@ -19,9 +20,9 @@ const HDB: VoucherCfg = { ...BAN_TAY, prefix: 'HDB', them: 'Thêm hoá đơn bá
   dienGiai: ['Bán tiệc cho khách công ty', 'Bán suất ăn hội nghị', 'Bán set quà Trung thu'], noCo: [['131', '5111', 'Doanh thu'], ['131', '33311', 'Thuế GTGT đầu ra']] }
 /** Hoá đơn mẫu: phiếu đã ghi sổ là đã phát hành HĐĐT (chỉ xem), phiếu nháp chưa phát hành */
 const hdbMau = () => chungTu(HDB, '3.1.2').map(r => {
-  if (r.tt === 'nhap') return { ...r, kenh: 'Tại quán' }
+  if (r.tt === 'nhap') return { ...r, kenh: 'Tại quán', _lyDo: LY_BAN_HANG }
   const t = ttNghiepVu(r), n = Number(t.soHd)
-  return { ...r, kenh: 'Tại quán', _hd: { mau: '1', kyHieu: t.kyHieuHd.slice(1), so: t.soHd, ngay: t.ngayHd.split(' ')[0], ma: maCqt(n), traCuu: maTraCuu(n), nguoiMua: String(r.doiTuong ?? '') } }
+  return { ...r, kenh: 'Tại quán', _lyDo: LY_BAN_HANG, _hd: { mau: '1', kyHieu: t.kyHieuHd.slice(1), so: t.soHd, ngay: t.ngayHd.split(' ')[0], ma: maCqt(n), traCuu: maTraCuu(n), nguoiMua: String(r.doiTuong ?? '') } }
 })
 
 /** Báo cáo bán hàng ngoài Excel (T157): lấy dòng món của chứng từ Xuất bán POS, cửa hàng theo thanh trên; mọi gói, mọi thông tư (T185).

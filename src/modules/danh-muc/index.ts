@@ -339,9 +339,9 @@ const danhMuc: ModuleDef = {
         // Tài khoản của lý do: chỉ gói Pro, đứng ngay sau Dùng cho, trước Nguồn
         ...(goi === 'PR' ? [{ k: 'tk', t: 'Tài khoản', w: 100, cls: 'code' }] : []),
         // Nguồn: lý do có sẵn từ FABi, lý do người dùng thêm là Thủ công (T708)
-        { k: 'nguon', t: 'Nguồn', w: 100, r: r => r.nguon === 'FABi' ? 'FABi' : 'Thủ công' },
+        { k: 'nguon', t: 'Nguồn', w: 100, r: r => r.nguon === 'FABi' ? 'FABi' : r.nguon === 'Hệ thống' ? 'Hệ thống' : 'Thủ công' },
         // Là chi phí: chỉ lý do chi tiền có ô này (T231)
-        { k: 'chiPhi', t: 'Chi phí trong kỳ', c: true, w: 100, r: r => !dungCho(r.dung, 'Chi tiền') ? '' : createElement('input', { type: 'checkbox', className: 'o-tich-xem', checked: Boolean(r.chiPhi), readOnly: true, tabIndex: -1, 'aria-label': 'Chi phí trong kỳ' }) },
+        { k: 'chiPhi', t: 'Chi phí trong kỳ', c: true, w: 100, r: r => !(dungCho(r.dung, 'Chi tiền') || dungCho(r.dung, 'Bán hàng')) ? '' : createElement('input', { type: 'checkbox', className: 'o-tich-xem', checked: Boolean(r.chiPhi), readOnly: true, tabIndex: -1, 'aria-label': 'Chi phí trong kỳ' }) },
         // Chi phí phân bổ nhiều kỳ: loại trừ với Là chi phí, phiếu chi lý do này gợi ý tạo thẻ chi phí (T700)
         { k: 'phanBo', t: 'Chi phí phân bổ nhiều kỳ', c: true, w: 120, r: r => !dungCho(r.dung, 'Chi tiền') ? '' : createElement('input', { type: 'checkbox', className: 'o-tich-xem', checked: Boolean(r.phanBo), readOnly: true, tabIndex: -1, 'aria-label': 'Chi phí phân bổ nhiều kỳ' }) },
         // Tài khoản chi phí trả trước của lý do chi phí phân bổ nhiều kỳ, chỉ gói Pro, đứng sau cột tích Chi phí phân bổ nhiều kỳ

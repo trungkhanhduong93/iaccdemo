@@ -1,6 +1,6 @@
 // Bán hàng nội bộ (3.1.3) ⇄ Mua hàng nội bộ (4.1.7): cấu hình phiếu, phiếu mẫu tham chiếu hai chiều, chuyển dòng hàng từ phiếu bán sang phiếu mua
 import type { Row, VoucherCfg } from '../types'
-import { CUA_HANG } from '../../data/mock'
+import { CUA_HANG, LY_BAN_NOI_BO } from '../../data/mock'
 import { chungTu, dongCua, type Dong } from '../../ui/generic/gen'
 import { apKhoPhieu } from '../../ui/generic/daXoa'
 import { congViecCuaKho } from '../kho/cong-viec-cua-kho'
@@ -28,7 +28,7 @@ export function dongMuaTuBan(d0: Dong, kho: string): Dong {
 /** Phiếu bán nội bộ mẫu: mỗi phiếu có sẵn phiếu mua nội bộ tương ứng */
 export function mauBnb(): Row[] {
   return chungTu(BNB_CFG, '3.1.3').map(r => ({
-    ...r, kenh: 'Nội bộ', _httt: 'congno', _khoNhan: CUA_HANG.find(c => c.ten === r.doiTuong)?.kho[0] ?? '', _cnNhan: r.doiTuong, _cnXuat: r.cn,
+    ...r, kenh: 'Nội bộ', _lyDo: LY_BAN_NOI_BO, _httt: 'congno', _khoNhan: CUA_HANG.find(c => c.ten === r.doiTuong)?.kho[0] ?? '', _cnNhan: r.doiTuong, _cnXuat: r.cn,
     _phieuMua: { id: `mnb-${r.id}`, so: soMnb(r.so) },
   }))
 }

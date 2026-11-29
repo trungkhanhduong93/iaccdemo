@@ -51140,8 +51140,18 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
 .dnh-mo-bc:hover { color: var(--blue); }
 .dnh-mo-bc .ic { width: 16px; height: 16px; transform: rotate(-45deg); }
 .dnh-kpi-dau .dnh-mo-bc { margin-left: auto; align-self: flex-start; }
+
 /* ── Xuất kho định lượng: ô gộp kẻ dọc cả bên trái, khỏi mất gạch giữa Công việc và Thành phẩm (T983) ── */
 .xdl-luoi .tbl tbody tr:not(.tbl-spacer):not(.ds-grp-row) td.o-gop { border-left: 1px solid var(--line-2); }
+
+/* ── Đồng nhất chữ đầu phiếu Xuất bán POS với form lập tay (T982): nhãn 12px đậm 600, ô giá trị 14px thường, cao 32px ── */
+.xp637-dau .xp637-nhan { font-size: 12px; font-weight: 600; }
+.xp637-dau .xp637-tri { height: 32px; padding: 0 11px; font-size: 14px; }
+.xp637-dau .xp637-code { font-weight: 400; }
+.xp637-nhom-pos .xp637-nhan, .xp637-nhom-hd .xp637-nhan { width: 100px; }
+.xp637-nhom-khach .xp637-nhan { width: 110px; }
+.xp637-nhom .xp637-o-phu .xp637-nhan { width: auto; }
+
 /* ── Xuất kho định lượng: popup món thiếu rộng hơn, cột Cửa hàng thu hẹp, cột Xử lý cố định bên phải (T983) ── */
 .xdl-hop-bang .tbl td.xdl-cua-hang { max-width: 200px; min-width: 120px; white-space: normal; }
 .xdl-hop-bang .tbl th.xdl-xu-ly, .xdl-hop-bang .tbl td.xdl-xu-ly { position: sticky; right: 0; background: var(--white); box-shadow: -1px 0 0 var(--line); }

@@ -16,7 +16,7 @@ import { bosungDinhKhoan, dongTheTuGoc, tkChiPhiCuaLy, chuanChiTiet, dinhKhoanTh
 import { heThongTk, locTkChiTiet } from '../../modules/danh-muc/he-thong-tk'
 import { CHE_DO, type CheDo } from '../../app/che-do'
 import { tkTheoCheDo } from '../../modules/tong-hop/so-cai'
-import { CUA_HANG, HANG, HOM_NAY, KHACH, KHO, LY_CAN_DOI_TUONG, LY_DO, NCC, NHAN_VIEN, NVL, TK_NGAN_HANG, daKhoaSo, khoaSoDenCua } from '../../data/mock'
+import { CUA_HANG, HANG, HOM_NAY, KHACH, KHO, LY_BAN_HANG, LY_BAN_NOI_BO, LY_CAN_DOI_TUONG, LY_DO, NCC, NHAN_VIEN, NVL, TK_NGAN_HANG, daKhoaSo, khoaSoDenCua } from '../../data/mock'
 import { laLyChiPhi, laLyPhanBo, laMaCcdc } from './danhMucStore'
 import { DS_PTTT } from '../../modules/danh-muc/data'
 import { ThongBao, type ThongBaoProps } from '../ThongBao'
@@ -315,7 +315,9 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   // Lập phiếu từ gợi ý sau khi tạo quỹ ở trang chủ: lưu xong hỏi quay lại trang chủ làm tiếp (T250)
   const [goiYVe] = useState(() => Boolean((loc.state as { goiYVeTrangChu?: boolean } | null)?.goiYVeTrangChu))
   const [hoiVe, setHoiVe] = useState<{ moMoi: boolean; idMoi: string } | null>(null)
-  const [lyDo, setLyDo] = useState(() => row?._lyDo ? String(row._lyDo) : lyGoc(dienGiai))
+  // Chứng từ bán: lý do hệ thống mặc định, không hiện trên form: Bán hàng (Bán hàng, Xuất bán POS, Hoá đơn bán hàng), Bán hàng nội bộ (Bán nội bộ)
+  const lyHtBan = nhom === 'ban' && sc.code !== '3.1.4' ? (laBnb ? LY_BAN_NOI_BO : LY_BAN_HANG) : ''
+  const [lyDo, setLyDo] = useState(() => row?._lyDo ? String(row._lyDo) : lyHtBan || lyGoc(dienGiai))
   // Hoá đơn mua mới: dòng đầu có sẵn Diễn giải theo lý do mặc định (T964)
   useEffect(() => { if (moi && cfg.khongKho && lyDo) setDsDong(ds => ds.map(d => d.ten ? d : { ...d, ten: lyDo })) }, [dongGoc])
   const canDt = LY_CAN_DOI_TUONG.includes(lyDo)   // lý do bắt buộc chọn đối tượng (T330)
@@ -509,7 +511,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     setMd(mMoi)
     const dMoi = locMacDinhDau(mMoi, cuaHang, nv?.ttTien === 'da' ? 'tienmat' : 'congno')
     const dgMoi = row?.dienGiai ? String(row.dienGiai) : dMoi.dienGiai || cfg.dienGiai[0]
-    setLyDo(row?._lyDo ? String(row._lyDo) : lyGoc(dgMoi, dMoi.lyDo))
+    setLyDo(row?._lyDo ? String(row._lyDo) : lyHtBan || lyGoc(dgMoi, dMoi.lyDo))
     setGhiChu(ghiChuGoc(dMoi.lyDo))
     setQuy(row?._quy ? String(row._quy) : dMoi.quy ?? (dsQuy.includes(quyTm) ? quyTm : dsQuy[0] ?? ''))
   }, [loai?.k, row?.id])
