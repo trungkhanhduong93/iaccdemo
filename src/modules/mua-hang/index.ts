@@ -24,9 +24,10 @@ const muaHang: ModuleDef = {
       dienGiai: ['Mua thịt bò nguyên tảng, sơ chế thành thịt tái', 'Mua tôm sú, sơ chế bóc vỏ'], noCo: [['152', '331', 'Nhập kho nguyên liệu đã sơ chế'], ['1331', '331', 'Thuế GTGT được khấu trừ']] } },
     '4.1.4': { voucher: { prefix: 'TLN', doiTuong: 'ncc', nhan: 'Nhà cung cấp', them: 'Thêm phiếu trả lại hàng mua', dong: 'nvl', tien: [0, 0], nguon: 'excel',
       dienGiai: ['Trả lại thịt bò không đạt chất lượng', 'Trả lại bánh phở giao trễ'], noCo: [['331', '152', 'Trả lại hàng'], ['331', '1331', 'Giảm thuế GTGT được khấu trừ']] } },
-    '4.1.5': { voucher: { prefix: 'CPM', doiTuong: 'ncc', nhan: 'Nhà cung cấp dịch vụ', them: 'Thêm chi phí mua hàng', dong: 'tien', tien: [400_000, 6_000_000], thue: 8,
+    // Tạm ẩn Chi phí mua hàng, Bổ sung hoá đơn (goi: [] = không gói nào thấy); mở lại thì bỏ goi: [] và khôi phục lối vào ở SidebarFlyout, quy-trinh
+    '4.1.5': { goi: [], voucher: { prefix: 'CPM', doiTuong: 'ncc', nhan: 'Nhà cung cấp dịch vụ', them: 'Thêm chi phí mua hàng', dong: 'tien', tien: [400_000, 6_000_000], thue: 8,
       dienGiai: ['Phí vận chuyển lô hàng đông lạnh', 'Phí bốc xếp', 'Phí kiểm định an toàn thực phẩm'], noCo: [['152', '331', 'Phân bổ chi phí mua vào giá nhập'], ['1331', '331', 'Thuế GTGT được khấu trừ']] } },
-    '4.1.6': { voucher: { prefix: 'BSHD', doiTuong: 'ncc', nhan: 'Nhà cung cấp', them: 'Gắn hoá đơn cho phiếu mua', dong: 'tien', tien: [2_000_000, 30_000_000], thue: 8, nguon: 'HĐ',
+    '4.1.6': { goi: [], voucher: { prefix: 'BSHD', doiTuong: 'ncc', nhan: 'Nhà cung cấp', them: 'Gắn hoá đơn cho phiếu mua', dong: 'tien', tien: [2_000_000, 30_000_000], thue: 8, nguon: 'HĐ',
       dienGiai: ['Gắn hoá đơn cho phiếu mua tuần trước', 'Nhà cung cấp xuất hoá đơn gộp cuối tháng'], noCo: [['1331', '331', 'Thuế GTGT được khấu trừ bổ sung']] } },
     // Báo cáo mua hàng, nhập hàng tính từ phiếu mua 4.1.1, theo cửa hàng trên thanh trên (T63)
     '4.2.1': { ten: 'Chi tiết mua hàng', report: { kieu: 'bangke', theoCn: true, ...chiTietMua } },

@@ -9,11 +9,9 @@ export const quyTrinh: QuyTrinhDef = {
       { ten: 'Nhập hàng', tone: 'ok', nut: [
         { ten: 'Phiếu mua hàng', icon: 'truck', di: 'mua-hang/4-1-1/moi' },
         { ten: 'Mua hàng qua sơ chế', icon: 'chef', di: 'mua-hang/4-1-3/moi' },
-        { ten: 'Chi phí mua hàng', icon: 'layers', di: 'mua-hang/4-1-5/moi' },
       ] },
       { ten: 'Hoá đơn, trả lại', tone: 'info', nut: [
         { ten: 'Hoá đơn mua hàng', icon: 'doc', di: 'mua-hang/4-1-2/moi' },
-        { ten: 'Bổ sung hoá đơn', icon: 'filein', di: 'mua-hang/4-1-6/moi' },
         { ten: 'Trả lại hàng mua', icon: 'back', di: 'mua-hang/4-1-4/moi' },
       ] },
       { ten: 'Thanh toán', tone: 'err', nut: [
