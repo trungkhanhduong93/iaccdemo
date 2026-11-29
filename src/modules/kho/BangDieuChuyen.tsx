@@ -16,6 +16,8 @@ import { useDaXoa } from '../../ui/generic/daXoa'
 import { OSo } from './BangSanXuat'
 import { cnCuaKho, DCN, dongDcn, khoCuaCn, phieuMauDcn, type DongDcn, type LoaiDcn } from './dieu-chuyen'
 import { soLuong } from './san-xuat'
+import { congViecCuaKho } from './cong-viec-cua-kho'
+import { dsChiTiet } from '../tien/dinh-khoan-pro'
 
 /** Cột ẩn hiện được qua Tuỳ chỉnh giao diện phiếu */
 export function cotDcn(loai: LoaiDcn): [string, string][] {
@@ -139,7 +141,10 @@ export function BangDieuChuyen({ loai, dong, onChange, cheDo, coTk, an = [], kho
   }
 
   const tk = coTk && !ck && DCN[loai].noCo[0] ? DCN[loai].noCo[0].slice(0, 2).map(t => tkTheoCheDo(t, cd).so) : null
-  const soCot = 3 + Number(hien('dvt')) + Number(hien('slXuat')) + 1 + Number(hien('gia')) + Number(hien('tien')) + Number(hien('gcDong')) + (tk ? 2 : 0) + Number(sua && !nhap)
+  // Gói Pro: Tk kho, Tk đ/ứ, Công việc (xuất thêm Thành phẩm); xuất: Nợ là Tk đ/ứ, Có là Tk kho; nhập ngược lại
+  const nTk = tk ? (nhap ? 3 : 4) : 0
+  const cvMacDinh = congViecCuaKho(kho)
+  const soCot = 3 + Number(hien('dvt')) + Number(hien('slXuat')) + 1 + Number(hien('gia')) + Number(hien('tien')) + Number(hien('gcDong')) + nTk + Number(sua && !nhap)
 
   // Xuất, chuyển kho: bảng như phiếu mua hàng, chưa có dòng vẫn hiện hàng Tổng cộng và nút Thêm dòng; chỉ phiếu nhập cần báo chờ tham chiếu
   const trong = nhap ? (!coThamChieu ? <><b>Chưa có thông tin nhập</b>Chọn phiếu <b>Tham chiếu</b> ở đầu phiếu, hàng cần nhập tự điền theo phiếu xuất.</>
@@ -160,7 +165,7 @@ export function BangDieuChuyen({ loai, dong, onChange, cheDo, coTk, an = [], kho
               {hien('gia') && <th className="num" style={{ width: 120 }}>{loai === 'xdc' ? 'Giá vốn' : 'Đơn giá'}</th>}
               {hien('tien') && <th className="num" style={{ width: 130 }}>{loai === 'xdc' ? 'Tiền vốn' : 'Thành tiền'}</th>}
               {hien('gcDong') && <th style={{ minWidth: 200 }}>Ghi chú</th>}
-              {tk && <><th className="c" style={{ width: 70 }}>TK Nợ</th><th className="c" style={{ width: 70 }}>TK Có</th></>}
+              {tk && <><th className="c" style={{ width: 80 }}>Tk kho</th><th className="c" style={{ width: 80 }}>Tk đ/ứ</th><th style={{ width: 150 }}>Công việc</th>{!nhap && <th style={{ width: 150 }}>Thành phẩm</th>}</>}
               {sua && !nhap && <th style={{ width: 44 }} />}
             </tr>
           </thead>
@@ -187,7 +192,12 @@ export function BangDieuChuyen({ loai, dong, onChange, cheDo, coTk, an = [], kho
                 {hien('gia') && <td className="num">{money(d.gia)}</td>}
                 {hien('tien') && <td className="num">{money(d.tien)}</td>}
                 {hien('gcDong') && <td>{sua ? <input className="inp sm" value={d.gcDong ?? ''} aria-label="Ghi chú dòng" onChange={e => capNhat(i, { gcDong: e.target.value })} /> : d.gcDong}</td>}
-                {tk && <><td className="code c">{tk[0]}</td><td className="code c">{tk[1]}</td></>}
+                {tk && <>
+                  <td className="code c">{nhap ? tk[0] : tk[1]}</td>
+                  <td className="code c">{nhap ? tk[1] : tk[0]}</td>
+                  <td className="code" title="Công việc theo Kho của phiếu">{cvMacDinh || '—'}</td>
+                  {!nhap && <td className="code">{sua ? <ChonDanhMuc dm="ct-tp" nhan="thành phẩm" coMa chiMa khongThem className="inp sm" trong="—" value={d.tp ?? ''} onChange={v => capNhat(i, { tp: v })} ds={dsChiTiet('tp')} /> : d.tp || '—'}</td>}
+                </>}
                 {sua && !nhap && <td className="c"><button type="button" className="icon-btn sm" title="Xoá dòng" onClick={() => xoaDong(i)}><Icon n="trash" className="ic sm" /></button></td>}
               </tr>
             ))}
@@ -195,10 +205,10 @@ export function BangDieuChuyen({ loai, dong, onChange, cheDo, coTk, an = [], kho
           {!khongTong && !trong && (
             <tfoot>
               <tr className="sum">
-                <td colSpan={soCot - Number(hien('tien')) - Number(hien('gcDong')) - (tk ? 2 : 0) - Number(sua && !nhap)}>Tổng cộng ({dong.length} dòng)</td>
+                <td colSpan={soCot - Number(hien('tien')) - Number(hien('gcDong')) - nTk - Number(sua && !nhap)}>Tổng cộng ({dong.length} dòng)</td>
                 {hien('tien') && <td className="num">{money(tongTien)}</td>}
                 {hien('gcDong') && <td />}
-                {tk && <td colSpan={2} />}
+                {tk && <td colSpan={nTk} />}
                 {sua && !nhap && <td />}
               </tr>
             </tfoot>

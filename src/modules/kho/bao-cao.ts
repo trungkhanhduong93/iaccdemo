@@ -12,11 +12,12 @@ import { xnt } from './data'
 
 /** Một loại phiếu nguồn: cấu hình chứng từ, hạt giống (mã màn) và đường dẫn màn chứng từ sau /app/.
  *  ds: phiếu mẫu riêng có sẵn dòng hàng ở _dong, thay phiếu sinh theo hạt giống (điều chuyển, T155) */
-export interface NguonPhieu { loai: string; cfg: VoucherCfg; seed: string; di: string; ds?: () => Row[] }
+export interface NguonPhieu { loai: string; cfg: VoucherCfg; seed: string; di: string; ds?: () => Row[]; nx?: 'Nhập' | 'Xuất' }
 
 interface DongKho {
   d: number; ngay: string; so: string; loai: string; kho: string; doiTuong: string; ma: string; ten: string; dvt: string
   sl: number; gia: number; tien: number; _di: string
+  cn: string; ghiChu: string; nx: string; tkKho: string; cv: string; tp: string
 }
 
 /** Dòng hàng các phiếu trong tháng; cn là tên cửa hàng chọn trên thanh trên. Kho lấy như form phiếu: kho ghi trên phiếu, không có thì kho đầu của cửa hàng.
@@ -29,10 +30,14 @@ function dongKho(nguon: NguonPhieu[], thang: number, cn?: string, loc?: Record<s
       d: Number(String(r.ngay).slice(0, 2)), ngay: r.ngay, so: r.so, loai: n.loai,
       kho: String(r._kho || CUA_HANG.find(c => c.ten === r.cn)?.kho[0] || ''), doiTuong: r.doiTuong,
       ma: x.ma, ten: x.ten, dvt: x.dvt, sl: x.sl, gia: x.gia, tien: x.slMua !== undefined ? x.tien - (x.ck ?? 0) : x.tien, _di: `${n.di}/${r.id}`,
+      cn: String(r.cn ?? ''), ghiChu: String(r.dienGiai ?? ''), nx: n.nx ?? '', tkKho: (n.nx === 'Xuất' ? x.tkCo : x.tkNo) || '152', cv: x.cv ?? '', tp: x.tp ?? '',
     }))))
     .filter(x => quaLocDong(f, x))
     .sort((a, b) => a.d - b.d || a.so.localeCompare(b.so))
 }
+/** Số thứ tự cho cột STT, đánh từ 1 */
+const cotStt: Col = { k: 'stt', t: 'STT', c: true, w: 50 }
+const danSo = (ds: Row[]): Row[] => ds.map((x, i) => ({ ...x, stt: i + 1 }))
 const cong = (ds: Row[], k: string) => ds.reduce((a, x) => a + (Number(x[k]) || 0), 0)
 
 /** Số phiếu là liên kết mở phiếu; dòng tổng không có liên kết */
@@ -41,11 +46,25 @@ const cotSo: Col = { k: 'so', t: 'Số phiếu', cls: 'code', w: 120,
 
 /** Chi tiết: mỗi dòng hàng của phiếu một dòng; đơn giá, thành tiền ghi là Giá vốn, Tiền vốn (T213) */
 export const chiTietKho = (nguon: () => NguonPhieu[]) => ({
-  cols: [{ k: 'ngay', t: 'Ngày', w: 88 }, cotSo, { k: 'loai', t: 'Loại phiếu', w: 120 }, { k: 'kho', t: 'Kho', w: 130 }, { k: 'doiTuong', t: 'Đối tượng' },
+  cols: [cotStt, { k: 'ngay', t: 'Ngày', w: 88 }, cotSo, { k: 'loai', t: 'Loại phiếu', w: 120 }, { k: 'kho', t: 'Kho', w: 130 }, { k: 'doiTuong', t: 'Đối tượng' },
     { k: 'ma', t: 'Mã hàng', cls: 'code', w: 70 }, { k: 'ten', t: 'Tên hàng' }, { k: 'dvt', t: 'ĐVT', c: true, w: 50 },
     { k: 'sl', t: 'Số lượng', num: true }, { k: 'gia', t: 'Giá vốn', num: true }, { k: 'tien', t: 'Tiền vốn', num: true }] as Col[],
   rows: (thang: number, cn?: string, loc?: Record<string, string[]>): Row[] => {
-    const ds: Row[] = dongKho(nguon(), thang, cn, loc).map(({ d: _, ...x }) => x)
+    const ds: Row[] = danSo(dongKho(nguon(), thang, cn, loc).map(({ d: _, ...x }) => x))
+    return [...ds, { ten: 'Tổng cộng', tien: cong(ds, 'tien'), _t: 1 }]
+  },
+})
+
+/** Chứng từ kho tổng hợp (tab Chứng từ kho): mọi dòng hàng của chứng từ sinh luồng nhập, xuất kho, mỗi dòng một hàng.
+ *  Cột Cửa hàng hiện khi đứng Tất cả cửa hàng (cn rỗng); Ghi chú mặc định ẩn, bật ở Tuỳ chỉnh cột */
+export const chungTuKho = (nguon: () => NguonPhieu[]) => ({
+  cols: [cotStt, { k: 'cn', t: 'Cửa hàng', w: 140 }, { k: 'ngay', t: 'Ngày chứng từ', w: 100 }, { k: 'loai', t: 'Loại chứng từ', w: 130 }, cotSo,
+    { k: 'ghiChu', t: 'Ghi chú', an: true }, { k: 'doiTuong', t: 'Đối tượng' }, { k: 'nx', t: 'Loại NX', c: true, w: 70 },
+    { k: 'ma', t: 'Mã hàng', cls: 'code', w: 70 }, { k: 'ten', t: 'Tên hàng' }, { k: 'dvt', t: 'ĐVT', c: true, w: 50 }, { k: 'tkKho', t: 'Tk kho', c: true, w: 90 },
+    { k: 'sl', t: 'Số lượng', num: true }, { k: 'gia', t: 'Giá vốn', num: true }, { k: 'tien', t: 'Tiền vốn', num: true },
+    { k: 'cv', t: 'Công việc' }, { k: 'tp', t: 'Thành phẩm' }] as Col[],
+  rows: (thang: number, cn?: string, loc?: Record<string, string[]>): Row[] => {
+    const ds: Row[] = danSo(dongKho(nguon(), thang, cn, loc).map(({ d: _, ...x }) => x))
     return [...ds, { ten: 'Tổng cộng', tien: cong(ds, 'tien'), _t: 1 }]
   },
 })
@@ -61,7 +80,7 @@ export const tongHopKho = (nguon: () => NguonPhieu[], dsLoai: string[], chiTiet:
     onClick: () => datLocDaXem(`/app/bao-cao/${chiTiet}`, { ...x._loc, [KHOA_LOC_NGUON.hang]: [x.ten] }, String(x._ky)),
   }, chu)
   return {
-    cols: [{ k: 'ma', t: 'Mã hàng', cls: 'code', w: 80, r: x => moChiTiet(x, x.ma) }, { k: 'ten', t: 'Tên hàng', r: x => moChiTiet(x, x.ten) }, { k: 'dvt', t: 'ĐVT', c: true, w: 55 },
+    cols: [cotStt, { k: 'ma', t: 'Mã hàng', cls: 'code', w: 80, r: x => moChiTiet(x, x.ma) }, { k: 'ten', t: 'Tên hàng', r: x => moChiTiet(x, x.ten) }, { k: 'dvt', t: 'ĐVT', c: true, w: 55 },
       { k: 'sl', t: 'Số lượng', num: true, nhom: 'Tổng' }, { k: 'tien', t: 'Giá trị', num: true, nhom: 'Tổng' },
       ...dsLoai.flatMap((l, i) => [{ k: kSlLoai(i), t: 'Số lượng', num: true, nhom: l }, { k: kLoai(i), t: 'Giá trị', num: true, nhom: l }])] as Col[],
     rows: (thang: number, cn?: string, loc?: Record<string, string[]>): Row[] => {
@@ -73,7 +92,7 @@ export const tongHopKho = (nguon: () => NguonPhieu[], dsLoai: string[], chiTiet:
         g[kLoai(dsLoai.indexOf(x.loai))] += x.tien
         nhom.set(x.ma, g)
       }
-      const ds = [...nhom.values()].sort((a, b) => a.ma.localeCompare(b.ma))
+      const ds = danSo([...nhom.values()].sort((a, b) => a.ma.localeCompare(b.ma)))
       return [...ds, { ten: 'Tổng cộng', tien: cong(ds, 'tien'), ...Object.fromEntries(dsLoai.map((_, i) => [kLoai(i), cong(ds, kLoai(i))])), _t: 1 }]
     },
   }

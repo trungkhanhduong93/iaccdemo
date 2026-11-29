@@ -12,7 +12,7 @@ import { PhieuSanXuat } from './PhieuSanXuat'
 import { CongThucScreen } from './CongThuc'
 import { TinhGiaVon } from './tinh-gia-von/TinhGiaVon'
 import { cauHinhSx, type LoaiSx } from './san-xuat'
-import { baoCaoKiemKe, chiTietKho, tongHopKho, tongHopTra, type NguonPhieu } from './bao-cao'
+import { baoCaoKiemKe, chiTietKho, chungTuKho, tongHopKho, tongHopTra, type NguonPhieu } from './bao-cao'
 import { PhieuDieuChuyen } from './PhieuDieuChuyen'
 import { DCN, cauHinhDcn, phieuMauDcn, type LoaiDcn } from './dieu-chuyen'
 import banHang from '../ban-hang'
@@ -60,8 +60,7 @@ const xepSanXuat = (ds: ScreenDef[]) => {
 /** Điều chuyển theo iPOS Inventory (T155): tab Điều chuyển cũ tách thành Xuất điều chuyển (mã Excel 5.1.4), Nhập điều chuyển, Chuyển kho.
  *  Hai tab sau không có mã Excel riêng, mở theo gói của 5.1.4, đứng liền sau Xuất điều chuyển */
 const phieuDcn = (loai: LoaiDcn, icon: string): Partial<ScreenDef> => ({ ten: DCN[loai].ten, icon, kind: 'custom', comp: PhieuDieuChuyen, voucher: cauHinhDcn(loai) })
-const NHAP_DC: ScreenDef = { slug: '5-1-4-2', can: ['5.1.4'], ngan: 'Nhập điều chuyển', nhom: 'Chứng từ', ...phieuDcn('ndc', 'filein'), kind: 'custom',
-  tabChaGoi: { PL: '5-1-4', PR: '5-1-4' } }   // gói Plus: không có tab riêng, là tab con trong tab Điều chuyển (T721)
+const NHAP_DC: ScreenDef = { slug: '5-1-4-2', can: ['5.1.4'], ngan: 'Nhập điều chuyển', nhom: 'Chứng từ', ...phieuDcn('ndc', 'filein'), kind: 'custom' }   // tách tab riêng Xuất, Nhập điều chuyển ở mọi gói
 const CHUYEN_KHO: ScreenDef = { slug: '5-1-4-3', can: ['5.1.4'], ngan: 'Xuất chuyển kho', nhom: 'Chứng từ', ...phieuDcn('ck', 'swap'), kind: 'custom' }
 const sauDieuChuyen = (ds: ScreenDef[]) => { const i = ds.findIndex(x => x.slug === '5-1-4'); return [...ds.slice(0, i + 1), NHAP_DC, CHUYEN_KHO, ...ds.slice(i + 1)] }
 
@@ -74,6 +73,7 @@ const phieuCua = (m: ModuleDef, ma: string, loai: string): NguonPhieu => {
 }
 const phieuDc = (loai: LoaiDcn): NguonPhieu => ({ loai: DCN[loai].ten, cfg: cauHinhDcn(loai), seed: DCN[loai].man, di: DCN[loai].man, ds: () => phieuMauDcn(loai) })
 const NHAP = () => [phieuCua(muaHang, '4.1.1', 'Nhập mua'), phieuCua(kho, '5.1.1', 'Nhập khác'), phieuCua(banHang, '3.1.4', 'Khách trả lại'), phieuDc('ndc')]
+const nx = (ds: NguonPhieu[], k: 'Nhập' | 'Xuất') => ds.map(x => ({ ...x, nx: k }))
 const XUAT = () => [phieuCua(banHang, '5.1.2', 'Xuất bán POS'),   // Xuất kho định lượng đã sang Bán hàng (T887)
   phieuCua(kho, '5.1.2-2', 'Xuất bán hàng'), phieuCua(kho, '5.1.2-3', 'Xuất huỷ'),
   phieuCua(kho, '5.1.2-4', 'Xuất khác'), phieuDc('xdc'), phieuCua(muaHang, '4.1.4', 'Trả nhà cung cấp')]
@@ -95,22 +95,35 @@ const NGAN: Record<string, string> = { '5.1.2': 'Xuất kho định lượng', '
 const CHI_GOI_PRO = ['5.1.2-2', '5-1-4-3', '9.1.3', '5.1.8']
 const chiGoiPro = (ds: ScreenDef[]) => ds.map(sc => CHI_GOI_PRO.includes(sc.code ?? sc.slug) ? { ...sc, goi: ['PR' as const] } : sc)
 
+/** Tab Chứng từ kho (đứng sau Quy trình): danh sách mọi chứng từ sinh luồng nhập, xuất kho của mã hàng theo dõi tồn kho, gộp từ các nguồn nhập, xuất */
+const CT_KHO: ScreenDef = { slug: 'chung-tu-kho', ten: 'Chứng từ kho tổng hợp', ngan: 'Chứng từ kho', nhom: 'Chứng từ', kind: 'report', tab: true, icon: 'list',
+  report: { kieu: 'bangke', theoCn: true, ...chungTuKho(() => [...nx(NHAP(), 'Nhập'), ...nx(XUAT(), 'Xuất')]) } }
+
+/** Tab Kho ẩn khỏi thanh tab mọi gói, đường dẫn vẫn mở được (báo cáo, sơ đồ quy trình còn trỏ tới).
+ *  Bỏ hẳn: Xuất bán hàng, Công thức sơ chế, Công thức chế biến, Bổ sung giá nhập, Giá thành đơn giản, Định mức tồn.
+ *  Ẩn tạm chờ làm logic: Xuất, Nhập sơ chế; Xuất, Nhập chế biến; Xuất chuyển kho */
+const AN_TAB = ['5.1.2-2', '5.1.5', '9.1.3', '5.1.11', '5.1.8', '5.1.13', '5.1.6', '5-1-6-2', '5.1.3', '5-1-3-2', '5-1-4-3']
+const anTabKho = (ds: ScreenDef[]) => ds.map(sc => AN_TAB.includes(sc.code ?? sc.slug) || AN_TAB.includes(sc.slug) ? { ...sc, anTab: ['S' as const, 'PL' as const, 'PR' as const] } : sc)
+
 const sauKiemKe = (ds: ScreenDef[]) => { const i = ds.findIndex(x => x.slug === '5-1-10'); return [...ds.slice(0, i + 1), DIEU_CHINH, ...ds.slice(i + 1)] }
+
+/** Thứ tự tab Kho: Quy trình, Chứng từ kho, Nhập điều chuyển, Nhập kho, Xuất điều chuyển, Xuất huỷ, Xuất khác, Kiểm kê, Tính giá vốn, Tồn kho ban đầu, Báo cáo */
+const THU_TU_TAB = ['quy-trinh', 'chung-tu-kho', '5-1-4-2', '5-1-1', '5-1-4', '5-1-2-3', '5-1-2-4', '5-1-10', '5-1-7', '5-1-12']
 
 const kho: ModuleDef = {
   key: 'kho', ten: 'Kho hàng', ngan: 'Kho', icon: 'box', mod: 4,
   mota: 'Nhập, xuất, điều chuyển, kiểm kê kho; giá vốn, thẻ kho, tồn kho',
   quyTrinh,
   // Gói Plus xếp theo luồng: Nhập kho, Điều chuyển, Xuất huỷ, Xuất khác, Kiểm kê, Tính giá vốn, Tồn kho ban đầu (T721, T888)
-  xepTab: { PL: ['quy-trinh', '5-1-1', '5-1-4-2', '5-1-4', '5-1-2-3', '5-1-2-4', '5-1-10', '5-1-7', '5-1-12'] },
+  xepTab: { PL: THU_TU_TAB, PR: THU_TU_TAB },
   // Màn Điều chỉnh kho đứng ngay sau Kiểm kê (T126); nhóm sản xuất xếp theo IVT (T152); ba tab điều chuyển liền nhau (T155)
-  screens: chiGoiPro([...sauKiemKe(xepSanXuat(sauDieuChuyen(tuExcel(4, {
+  screens: anTabKho(chiGoiPro([CT_KHO, ...sauKiemKe(xepSanXuat(sauDieuChuyen(tuExcel(4, {
     '5.1.2-2': phieu('XBH', 'Thêm phiếu xuất bán hàng', ['Xuất bán nguyên liệu cho đối tác', 'Xuất bán set quà Trung thu'], [['632', '156', 'Giá vốn hàng bán']], 'kh', 'Khách hàng'),
     '5.1.2-3': phieu('XH', 'Thêm phiếu xuất huỷ', ['Huỷ rau héo cuối ngày', 'Huỷ thịt quá hạn bảo quản', 'Huỷ bánh phở hỏng'], [['632', '152', 'Hao hụt, huỷ hàng hỏng']]),
     '5.1.2-4': phieu('XK', 'Thêm phiếu xuất khác', ['Xuất dùng cho bữa ăn nhân viên', 'Xuất làm món thử cho thực đơn mới'], [['6421', '152', 'Xuất dùng nội bộ']], 'nv', 'Người nhận'),
     // Nhập kho (T818): phiếu nhập kho thêm tay, nguồn Thủ công. Hàng thừa khi kiểm kê nhập bằng phiếu Nhập điều chỉnh ở tab Kiểm kê
     '5.1.1': { ten: 'Nhập kho', voucher: { ...phieu('NK', 'Thêm phiếu nhập kho', ['Nhập bán thành phẩm nước dùng', 'Nhập bán thành phẩm sốt ướp', 'Nhập lại nguyên liệu sơ chế dùng không hết'], [['152', '154', 'Nhập kho bán thành phẩm']]).voucher!, nguon: 'tay' } },
-    '5.1.4': { ...phieuDcn('xdc', 'dieuchuyen'), nganGoi: { PL: 'Điều chuyển', PR: 'Điều chuyển' } },   // gói Plus một tab Điều chuyển, tab con Xuất, Nhập điều chuyển (T721)
+    '5.1.4': phieuDcn('xdc', 'dieuchuyen'),   // tab Xuất điều chuyển riêng, Nhập điều chuyển một tab khác
     '9.1.3': { kind: 'custom', comp: CongThucScreen, icon: 'book' },
     '5.1.3': phieuSx('xcb', 'Xuất chế biến', 'flask'),
     '5.1.5': { kind: 'custom', comp: CongThucScreen, icon: 'book' },
@@ -129,6 +142,6 @@ const kho: ModuleDef = {
     '5.2.6': { report: { kieu: 'dinhmuc' } },
     '5.2.7': { report: { kieu: 'dinhmuc' } },
     '5.2.8': { report: SO_BO_SUNG['5.2.8'] },
-  }, NGAN).filter(sc => sc.code !== '5.1.2')))), ...BAO_CAO_MOI]),   // Xuất kho định lượng 5.1.2 ở Bán hàng (T887)
+  }, NGAN).filter(sc => sc.code !== '5.1.2')))), ...BAO_CAO_MOI])),   // Xuất kho định lượng 5.1.2 ở Bán hàng (T887)
 }
 export default kho

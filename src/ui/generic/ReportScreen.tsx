@@ -381,6 +381,15 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
       <div className="thanh-loc bc-thanh-cong-cu bc-loc-khung">
         <div className="ds-toolbar-figma">
           {boLocEl}
+          {/* Tab báo cáo đứng ngoài màn Báo cáo (vd Chứng từ kho): không có chỗ ở đầu trang, nút Xuất Excel, Tuỳ chỉnh nằm cuối thanh lọc như danh sách chứng từ */}
+          {!choDau.nut && (
+            <div className="ds-toolbar-phai" style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+              <Dropdown btnClass="nut-vuong ds-nut-excel" align="end" width={180} title="Xuất báo cáo" label={<IconExcel />}>
+                {menuXuat}
+              </Dropdown>
+              <button type="button" className="nut-vuong" title="Tuỳ chỉnh" onClick={() => setMoTuyChinh(true)}><IconFigmaSliders /></button>
+            </div>
+          )}
         </div>
         {coNhom && !cfgBC?.chiChiTiet && <div className="ds-hang-trang-thai">{segNhom}</div>}
       </div>
@@ -1089,7 +1098,7 @@ export function ReportScreen({ sc, mod }: ScreenProps) {
     : (cfg.theoCn ? `${kyTen(kyDaXem)} · ${cn ? 'Cửa hàng ' + cn.ten : chonCuaHang(loc).length ? 'Cửa hàng ' + chonCuaHang(loc).join(', ') : 'Tất cả cửa hàng'}${loc.locQuy?.[0] ? ' · ' + loc.locQuy[0] : ''}` : kyTen(kyDaXem))
   return (
     <div className="page page-report">
-      <PageHead crumb={[mod.ten, sc.nhom ?? '']} title={ten} code={sc.code} />
+      {sc.slug !== 'chung-tu-kho' && <PageHead crumb={[mod.ten, sc.nhom ?? '']} title={ten} code={sc.code} />}   {/* tab Chứng từ kho: bỏ nhãn tiêu đề, tên đã ở thanh tab */}
       <section className="report">
         <ReportToolbar ky={ky} setKy={setKy} />
         {/* Sổ ngân hàng xem tất cả quỹ có thêm cột Quỹ tiền: mặc định khổ ngang (T54) */}

@@ -76,6 +76,7 @@ export interface Dong {
   tkCp?: string                // hoá đơn mua không qua kho: Tk chi phí user sửa ở dòng, trống thì gợi ý theo lý do nghiệp vụ (T964)
   cv?: string
   cvKho?: string               // gói Pro: kho đã nạp Công việc ngầm định vào dòng; đổi kho thì nạp lại, user chọn lại công việc thì giữ tới khi đổi kho
+  tkDu?: string                // phiếu nhập, xuất kho Pro: Tk đ/ứ của dòng, trống thì theo mặc định phiếu
   tp?: string                  // chứng từ bán hàng Pro: thành phẩm của dòng (danh mục hàng hoá loại Thành phẩm)
   giaGomThue?: boolean         // chứng từ bán: đơn giá đã gồm thuế GTGT, tách tiền thuế ra khi tính, hạch toán
   tkDt?: string                // dòng hàng bán (Pro): tài khoản đặt riêng cho dòng, trống thì theo danh mục hàng hoá (tk-hang-ban.ts)
