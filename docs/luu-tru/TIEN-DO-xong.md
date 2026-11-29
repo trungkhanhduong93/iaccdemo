@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T982 | Bán nội bộ (3.1.3) lưu xong tự sinh phiếu Mua nội bộ (4.1.7, Pro) tham chiếu hai chiều, Chờ nhập / Nhập kho; đầu phiếu Kho nhận, Cửa hàng nhận, Kênh bán Nội bộ; cột TK cuối lưới; thu, chi tiền hạch toán Nợ quỹ / Có công nợ; cửa hàng thành đối tượng nội bộ | dinhlanphuongipacc | 30/11/2026 | `docs/nhat-ky/2026-11-30-dinhlanphuongipacc-ban-mua-noi-bo.md` |
 | T981 | Trang chủ Plus/Pro máy tính: 13 thẻ có icon ↗ mở báo cáo liên quan, đặt sẵn tháng đang xem (`moBaoCao.tsx`, `datLocDaXem`) | Trum | 29/11/2026 | 2026-11-29-trum-trang-chu-gon-mo-bao-cao.md |
 | T980 | Trang chủ Plus/Pro: khối nợ quá hạn thẻ Công nợ mỗi đối tượng 2 dòng, viên số ngày, tổng rút gọn tr | Trum | 29/11/2026 | 2026-11-29-trum-trang-chu-gon-mo-bao-cao.md |
 | T979 | Trang chủ Plus/Pro máy tính: 2 biểu đồ 13 tháng chữ trục 11px thật, cột mảnh hơn (CotDuongChart tự đo khung, prop tyLeCot) | Trum | 29/11/2026 | 2026-11-29-trum-trang-chu-gon-mo-bao-cao.md |

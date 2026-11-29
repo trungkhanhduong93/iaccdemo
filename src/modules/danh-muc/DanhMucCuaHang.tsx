@@ -24,6 +24,7 @@ import { HopKetQuaDongBo, type KetQuaHop } from '../../ui/HopKetQuaDongBo'
 import { useGiuManDongBo } from '../../ui/giuManDongBo'
 import { batDongBoThuChi, datDongBoThuChi, phieuThuChiFabi } from '../tien/dong-bo-fabi'
 import { DI_DOI_CACH_NVL } from '../home/chi-phi-nvl'
+import { dongBoDoiTuongCuaHang } from './doi-tuong-cua-hang'
 import { ODinhMuc, dinhMucCh, datDinhMucCh } from './dinh-muc-cua-hang'
 
 /** Cột luôn hiện, không ẩn được ở Tuỳ chỉnh cột (T148) */
@@ -141,6 +142,7 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
   const rowsTrang = rowsLoc.slice((trangHt - 1) * coTrang, trangHt * coTrang)
 
   const lenSo = (ds: CnThem[], khaiSoDu: boolean, caiDat: Partial<Session>) => {
+    dongBoDoiTuongCuaHang(ds)   // đồng bộ cửa hàng thì tự sinh mã đối tượng theo cửa hàng ở Danh mục đối tượng
     set({ cnThem: { ...s.cnThem, [s.donVi]: [...them, ...ds] }, ...caiDat })   // cấu hình đồng bộ thu chi chọn lúc thêm (T264)
     setMo(false)
     toast(`Đã lên sổ ${ds.length} cửa hàng từ FABi`)

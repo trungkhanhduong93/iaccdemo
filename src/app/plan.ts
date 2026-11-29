@@ -72,6 +72,7 @@ const BO_SUNG: (Omit<Feature, 'g'> & { g: Goi[] })[] = [
   { c: '2.2.9', m: 1, n: 'Báo cáo dòng tiền', grp: 'Sổ sách, báo cáo', g: ['PL', 'PR'], gd: 2, ivt: 0 },   // gói Standard ẩn tạm (T251)
   { c: '3.2.5', m: 2, n: 'Sổ doanh thu bán hàng', grp: 'Sổ sách, báo cáo', g: ['S', 'PL', 'PR'], gd: 2, ivt: 0 },
   { c: '3.1.7', m: 2, n: 'Bán hàng', grp: 'Chứng từ', g: ['PR'], gd: 2, ivt: 0 },   // bán hàng lập tay ngoài POS, từ gói Pro, PhuongXT thêm (T52)
+  { c: '4.1.7', m: 3, n: 'Mua hàng nội bộ', grp: 'Chứng từ', g: ['PR'], gd: 2, ivt: 0 },   // tự sinh từ Bán hàng nội bộ 3.1.3, gói Pro
   { c: '4.2.3', m: 3, n: 'Sổ công nợ nhà cung cấp', grp: 'Sổ sách, báo cáo', g: ['S', 'PL', 'PR'], gd: 2, ivt: 0 },   // PhuongXT thêm cho gói Standard (T52)
   { c: '4.2.4', m: 3, n: 'Tổng hợp nhập', grp: 'Sổ sách, báo cáo', g: ['S', 'PL', 'PR'], gd: 2, ivt: 0 },   // PhuongXT thêm (T63)
   { c: '4.2.5', m: 3, n: 'Chi tiết nhập', grp: 'Sổ sách, báo cáo', g: ['S', 'PL', 'PR'], gd: 2, ivt: 0 },   // PhuongXT thêm (T63)
@@ -91,6 +92,7 @@ const CHEN_SAU: Record<string, string[]> = {
   '2.2.5': ['2.2.6', '2.2.7', '2.2.8', '2.2.9'],
   '3.1.1': ['3.1.7'],
   '3.2.4': ['3.2.5'],
+  '4.1.3': ['4.1.7'],
   '4.2.2': ['4.2.3', '4.2.4', '4.2.5', '4.2.6'],
   '5.2.7': ['5.2.8'],
   '6.2.3': ['6.2.4', '6.2.5'],

@@ -4,13 +4,14 @@ import { tuExcel } from '../types'
 import { quyTrinh } from './quy-trinh'
 import { phieuGocCoTt } from '../tien/tt-mau'
 import { colsCongNo, rowsCongNoNhom } from '../bao-cao/cong-no'
+import { MNB_CFG, mauMnb } from '../ban-hang/noi-bo'
 import { HOA_DON_MUA, hoaDonMuaMau } from './hoa-don-mua'
 import { PHIEU_MUA, bangKeMuaTheoHang, chiTietMua, chiTietNhap, muaHangTheoNgay, tongHopMua, tongHopMuaTheoHang, tongHopNhap } from './bao-cao'
 
 const MUA = PHIEU_MUA.dienGiai
 
 /** Nhãn ngắn trên thanh tab */
-const NGAN: Record<string, string> = { '4.1.2': 'Hoá đơn mua hàng', '4.1.3': 'Mua qua sơ chế', '4.1.4': 'Trả lại hàng mua', '4.1.5': 'Chi phí mua hàng', '4.1.6': 'Bổ sung hoá đơn' }
+const NGAN: Record<string, string> = { '4.1.2': 'Hoá đơn mua hàng', '4.1.3': 'Mua qua sơ chế', '4.1.4': 'Trả lại hàng mua', '4.1.5': 'Chi phí mua hàng', '4.1.6': 'Bổ sung hoá đơn', '4.1.7': 'Mua nội bộ' }
 
 const muaHang: ModuleDef = {
   key: 'mua-hang', ten: 'Kế toán mua hàng', ngan: 'Mua hàng', icon: 'truck', mod: 3,
@@ -24,6 +25,8 @@ const muaHang: ModuleDef = {
       dienGiai: ['Mua thịt bò nguyên tảng, sơ chế thành thịt tái', 'Mua tôm sú, sơ chế bóc vỏ'], noCo: [['152', '331', 'Nhập kho nguyên liệu đã sơ chế'], ['1331', '331', 'Thuế GTGT được khấu trừ']] } },
     '4.1.4': { voucher: { prefix: 'TLN', doiTuong: 'ncc', nhan: 'Nhà cung cấp', them: 'Thêm phiếu trả lại hàng mua', dong: 'nvl', tien: [0, 0], nguon: 'excel',
       dienGiai: ['Trả lại thịt bò không đạt chất lượng', 'Trả lại bánh phở giao trễ'], noCo: [['331', '152', 'Trả lại hàng'], ['331', '1331', 'Giảm thuế GTGT được khấu trừ']] } },
+    // Mua hàng nội bộ: tự sinh khi lưu Bán hàng nội bộ 3.1.3 ở cửa hàng bán, ghi nhận ở cửa hàng nhận: Nợ kho / Có 336 Phải trả nội bộ
+    '4.1.7': { voucher: { ...MNB_CFG, rowsMau: mauMnb } },
     // Tạm ẩn Chi phí mua hàng, Bổ sung hoá đơn (goi: [] = không gói nào thấy); mở lại thì bỏ goi: [] và khôi phục lối vào ở SidebarFlyout, quy-trinh
     '4.1.5': { goi: [], voucher: { prefix: 'CPM', doiTuong: 'ncc', nhan: 'Nhà cung cấp dịch vụ', them: 'Thêm chi phí mua hàng', dong: 'tien', tien: [400_000, 6_000_000], thue: 8,
       dienGiai: ['Phí vận chuyển lô hàng đông lạnh', 'Phí bốc xếp', 'Phí kiểm định an toàn thực phẩm'], noCo: [['152', '331', 'Phân bổ chi phí mua vào giá nhập'], ['1331', '331', 'Thuế GTGT được khấu trừ']] } },

@@ -14,6 +14,8 @@ import { ThKeo, type DoRong } from '../Table'
 import { type Dong } from './gen'
 import { DM_NHOM_HHDV_MUA } from './KeKhaiHoaDon'
 import { tkKhoCua } from './tk-mua'
+import { tkHangBan } from '../../modules/ban-hang/tk-hang-ban'
+import { tinhDong } from '../../modules/ban-hang/BangHangBan'
 import { ThemHangLoat, type HangChon } from './ThemHangLoat'
 import { quyDoiTuDanhMuc } from '../../modules/danh-muc/QuyDoiDvt'
 import { chiTietTheoTk } from '../../modules/danh-muc/he-thong-tk'
@@ -62,6 +64,8 @@ export interface BangSuaProps {
   giaVon?: boolean             // phiếu xuất huỷ: cột Đơn giá, Thành tiền gọi là Giá vốn, Tiền vốn (T741)
   coCpMua?: boolean            // phiếu mua hàng: cột Chi phí mua hàng trước Giá trị nhập kho, cộng vào giá trị nhập kho (T757)
   chiDongCo?: boolean          // trả lại hàng mua lập từ phiếu mua (T816): không thêm hàng, chỉ sửa số lượng (tối đa slMax của dòng), xoá dòng
+  tkBan?: boolean   // Bán nội bộ Pro: sau TK doanh thu thêm Tk Gvhb, Tk g.giá, Tk c.khấu của dòng, mặc định theo danh mục hàng hoá
+  gomThue?: boolean   // Bán nội bộ Pro: Đơn giá bao gồm thuế, tính dòng như chứng từ bán hàng (tinhDong)
   cvTp?: boolean   // chứng từ bán hàng Pro (Hoá đơn bán hàng, Bán nội bộ): thêm cột Công việc, Thành phẩm cuối dòng
   tkMua?: { khongKho?: boolean; tkCpGoiY?: string; dsTk?: { v: string; t: string }[] }   // phiếu mua, hoá đơn mua: cột chỉ xem Tk kho cuối dòng; Tk thanh toán, Tk thuế ở đầu phiếu (T964)
   dienGiaiMoi?: string   // hoá đơn mua không qua kho: Diễn giải của dòng thêm mới ăn theo lý do nghiệp vụ (T964)
@@ -112,6 +116,8 @@ export function BangSua({
   tkTheoLy,
   tkMua,
   cvTp,
+  tkBan,
+  gomThue,
   anTkBen,
   dienGiaiMoi,
   coKho = false,
@@ -205,8 +211,13 @@ export function BangSua({
   const dsCt = { dt: proTk ? dsChiTiet('dt') : [], cv: proTk ? dsChiTiet('cv') : [], tp: proTk ? dsChiTiet('tp') : [], vt: proTk ? dsChiTiet('vt') : [] }
 
   const colSpanDau = hang
-    ? 2 + (maCot ? 1 : 0) + (dvtCot ? 1 : 0) + (coKho ? 1 : 0) + (loCot ? 1 : 0) + (hsdCot ? 1 : 0) + (coTk ? (anTkBen ? 1 : 2) : 0)
-    : 2 + (coKho ? 1 : 0) + (coTk ? (anTkBen ? 1 : 2) : 0) + (lyDong ? 1 : 0) + (dtDong ? 1 : 0) + (kmDong ? 1 : 0) + (cvDong ? 1 : 0)
+    ? 2 + (maCot ? 1 : 0) + (dvtCot ? 1 : 0) + (coKho ? 1 : 0) + (loCot ? 1 : 0) + (hsdCot ? 1 : 0) + (coTk ? (tkBan ? 0 : anTkBen ? 1 : 2) : 0)
+    : 2 + (coKho ? 1 : 0) + (coTk ? (tkBan ? 0 : anTkBen ? 1 : 2) : 0) + (lyDong ? 1 : 0) + (dtDong ? 1 : 0) + (kmDong ? 1 : 0) + (cvDong ? 1 : 0)
+
+  const COT_TK_BAN: [string, string, 'dt' | 'gv' | 'giam' | 'ck', 'tkCo' | 'tkGv' | 'tkGg' | 'tkCk'][] = [['tkCo', nhanTk[1], 'dt', 'tkCo'], ['tkGv', 'TK GVHB', 'gv', 'tkGv'], ['tkGg', 'TK g.giá', 'giam', 'tkGg'], ['tkCk', 'TK c.khấu', 'ck', 'tkCk']]
+  const tkBanCua = (d: Dong, f: 'dt' | 'gv' | 'giam' | 'ck') => (f === 'dt' ? d.tkCo || tkHangBan(d.ma, d).dt : tkHangBan(d.ma, d)[f])
+
+  const chuanBan = (d: Dong): Dong => (tkBan ? tinhDong(d, { giaGomThue: Boolean(gomThue) }) : d)
 
   function capNhat(idx: number, patch: Partial<Dong>) {
     if (!onChange) return
@@ -219,6 +230,7 @@ export function BangSua({
         ...(tkMoi?.tkNo ? { tkNo: tkMoi.tkNo } : {}),
         ...(tkMoi?.tkCo ? { tkCo: tkMoi.tkCo } : {}),
       }
+      if (tkBan) return tinhDong({ ...(proTk ? chuanChiTiet({ ...d, ...patch, ...(tkMoi?.tkNo ? { tkNo: tkMoi.tkNo } : {}) }, dtMacDinh) : d), giaGomThue: d.giaGomThue ?? Boolean(gomThue) }, patch)   // bán nội bộ tính dòng như chứng từ bán hàng
       const hopNhat = proTk ? chuanChiTiet(hopNhat0, dtMacDinh) : hopNhat0   // đổi tài khoản thì chi tiết theo tài khoản mới, đối tượng gợi ý theo đầu phiếu
       const sl = hopNhat.sl ?? 0
       const slMua = hopNhat.slMua ?? sl, giaMua = hopNhat.giaMua ?? hopNhat.gia ?? 0
@@ -312,7 +324,7 @@ export function BangSua({
       ...(tkMoi?.tkNo ? { tkNo: tkMoi.tkNo } : {}),
       ...(tkMoi?.tkCo ? { tkCo: tkMoi.tkCo } : {}),
     }
-    onChange([...dong, proTk ? chuanChiTiet(dongMoi, dtMacDinh) : dongMoi])
+    onChange([...dong, chuanBan(proTk ? chuanChiTiet(dongMoi, dtMacDinh) : dongMoi)])
   }
 
   /** Mỗi hàng đã tích thành một dòng số lượng 1, giá, thuế suất theo danh mục như Thêm dòng (T465) */
@@ -322,7 +334,7 @@ export function BangSua({
       const item = danhMucHang.find(x => x.ma === h.ma)
       const gia = item?.gia ?? 0
       const { ts, ltn } = tsTheoDm(item)
-      return { ma: h.ma, ten: h.ten, dvt: h.dvt, sl: 1, ...(soChe ? { slMua: 1, giaMua: gia } : {}), gia, tien: gia, ts, ltn, thue: Math.round(gia * ts / 100), ptCk: 0, ck: 0, kho: macDinhDong.kho || khoMacDinh, dt: '', km: macDinhDong.km || '', cv: macDinhDong.cv || '', ...(macDinhDong.tkCp ? { tkCp: macDinhDong.tkCp } : {}), lo: '', hsd: '' }
+      return chuanBan({ ma: h.ma, ten: h.ten, dvt: h.dvt, sl: 1, ...(soChe ? { slMua: 1, giaMua: gia } : {}), gia, tien: gia, ts, ltn, thue: Math.round(gia * ts / 100), ptCk: 0, ck: 0, kho: macDinhDong.kho || khoMacDinh, dt: '', km: macDinhDong.km || '', cv: macDinhDong.cv || '', ...(macDinhDong.tkCp ? { tkCp: macDinhDong.tkCp } : {}), lo: '', hsd: '' })
     })])
   }
 
@@ -346,7 +358,8 @@ export function BangSua({
     ...(khoDauDong ? [['kho', 'Kho', coKho, (d: Dong) => d.kho || khoMacDinh] as [string, string, boolean, (d: Dong) => string]] : []), ['ma', 'Mã hàng', maCot, d => d.ma ?? ''], ['ten', nhanTen, true, d => d.ten ?? ''],
     ...(khoDauDong ? [] : [['kho', 'Kho', coKho, (d: Dong) => d.kho || khoMacDinh] as [string, string, boolean, (d: Dong) => string]]), ['dvt', 'ĐVT', dvtCot, d => d.dvt ?? ''],
     ['lo', 'Số lô', loCot, d => d.lo ?? ''], ['hsd', 'Hạn dùng', hsdCot, d => d.hsd ?? ''],
-    ['tkNo', nhanTk[0], coTk && anTkBen !== 'no', d => d.tkNo ?? ''], ['tkCo', nhanTk[1], coTk && anTkBen !== 'co', d => d.tkCo ?? ''],
+    ['tkNo', nhanTk[0], coTk && anTkBen !== 'no', d => d.tkNo ?? ''], ['tkCo', nhanTk[1], coTk && anTkBen !== 'co' && !tkBan, d => d.tkCo ?? ''],
+    ...(coTk && tkBan ? COT_TK_BAN.map(([k, ten, f]): [string, string, boolean, (d: Dong) => string] => [k, ten, true, d => tkBanCua(d, f)]) : []),
     ...cotCt.map(([k, ten, loai]): [string, string, boolean, (d: Dong) => string] => [k, ten, true, d => d[k] || '']),
     ['ly', lyDo?.nhan ?? 'Lý do', tienDong && lyDong, d => d.ly ?? ''], ['dt', 'Đối tượng', tienDong && dtDong, d => d.dt ?? ''],
     ['km', 'Khoản mục', tienDong && kmDong, d => d.km ? (KHOAN_MUC.find(x => x.ma === d.km)?.ten ?? d.km) : ''],
@@ -400,7 +413,7 @@ export function BangSua({
               {coTk && (
                 <>
                   {anTkBen !== 'no' && <ThKeo k="tkNo" className="code" w={80} doRong={doRong}>{nhanTk[0]}</ThKeo>}
-                  {anTkBen !== 'co' && <ThKeo k="tkCo" className="code" w={80} doRong={doRong}>{nhanTk[1]}</ThKeo>}
+                  {anTkBen !== 'co' && !tkBan && <ThKeo k="tkCo" className="code" w={80} doRong={doRong}>{nhanTk[1]}</ThKeo>}
                 </>
               )}
               {tienDong && (
@@ -429,6 +442,7 @@ export function BangSua({
               {giaVonNkCot && <ThKeo k="giaVonNk" className="num" w={125} doRong={doRong}>Giá vốn nhập kho</ThKeo>}
               {tongTienCot && <ThKeo k="tongTien" className="num" w={120} doRong={doRong}>Tổng tiền</ThKeo>}
               {tkMua && <ThKeo k="tkKho" className="code" w={tkMua.khongKho ? 110 : 80} doRong={doRong}>{tkMua.khongKho ? 'Tk chi phí' : 'Tk kho'}</ThKeo>}
+              {tkBan && COT_TK_BAN.map(([k, ten]) => <ThKeo key={k} k={k} className="code" w={85} doRong={doRong}>{ten}</ThKeo>)}
               {cvTp && <><ThKeo k="cv" w={150} doRong={doRong}>Công việc</ThKeo><ThKeo k="tp" w={150} doRong={doRong}>Thành phẩm</ThKeo></>}
             </tr>
             {hangLoc(false)}
@@ -447,7 +461,7 @@ export function BangSua({
                 {coTk && (
                   <>
                     {anTkBen !== 'no' && <td className="code">{d.tkNo ?? '—'}</td>}
-                    {anTkBen !== 'co' && <td className="code">{d.tkCo ?? '—'}</td>}
+                    {anTkBen !== 'co' && !tkBan && <td className="code">{d.tkCo ?? '—'}</td>}
                   </>
                 )}
                 {tienDong && (
@@ -476,6 +490,7 @@ export function BangSua({
                 {giaVonNkCot && <td className="num">{money(giaVonNk(d))}</td>}
                 {tongTienCot && <td className="num">{money((d.tien || 0) - (d.ck || 0) + (d.thue || 0))}</td>}
                 {tkMua && <td className="code">{tkKhoCua(d, tkMua.khongKho, tkMua.tkCpGoiY)}</td>}
+                {tkBan && COT_TK_BAN.map(([k, , f]) => <td key={k} className="code">{tkBanCua(d, f) || '—'}</td>)}
                 {cvTp && <><td className="code">{d.cv || '—'}</td><td className="code">{d.tp || '—'}</td></>}
               </tr>
             ))}
@@ -501,7 +516,7 @@ export function BangSua({
               {giaVonNkCot && <td />}
               {tongTienCot && <td className="num">{money(tongTien - tongCk + tongThue)}</td>}
               {tkMua && <td />}
-              {cvTp && <><td /><td /></>}
+              {cvTp && <>{tkBan && COT_TK_BAN.map(([k]) => <td key={k} />)}<td /><td /></>}
             </tr>
           </tfoot>}
         </table>
@@ -527,7 +542,7 @@ export function BangSua({
               {coTk && (
                 <>
                   {anTkBen !== 'no' && <ThKeo k="tkNo" w={proTk ? 100 : 80} doRong={doRong}>{nhanTk[0]}</ThKeo>}
-                  {anTkBen !== 'co' && <ThKeo k="tkCo" w={proTk ? 100 : 80} doRong={doRong}>{nhanTk[1]}</ThKeo>}
+                  {anTkBen !== 'co' && !tkBan && <ThKeo k="tkCo" w={proTk ? 100 : 80} doRong={doRong}>{nhanTk[1]}</ThKeo>}
                 </>
               )}
               {tienDong && (
@@ -557,6 +572,7 @@ export function BangSua({
               {giaVonNkCot && <ThKeo k="giaVonNk" className="num" w={125} doRong={doRong}>Giá vốn nhập kho</ThKeo>}
               {tongTienCot && <ThKeo k="tongTien" className="num" w={120} doRong={doRong}>Tổng tiền</ThKeo>}
               {tkMua && <ThKeo k="tkKho" className="code" w={tkMua.khongKho ? 110 : 80} doRong={doRong}>{tkMua.khongKho ? 'Tk chi phí' : 'Tk kho'}</ThKeo>}
+              {tkBan && COT_TK_BAN.map(([k, ten]) => <ThKeo key={k} k={k} w={proTk ? 100 : 85} doRong={doRong}>{ten}</ThKeo>)}
               {cvTp && <><ThKeo k="cv" w={150} doRong={doRong}>Công việc</ThKeo><ThKeo k="tp" w={150} doRong={doRong}>Thành phẩm</ThKeo></>}
               <th style={{ width: 44 }} />
             </tr>
@@ -646,7 +662,7 @@ export function BangSua({
                         {anTkBen !== 'no' && <td data-o={`${i}:tkNo`}>
                           <ChonDanhMuc dm="taiKhoan" nhan="tài khoản" className="inp sm" chiMa khongThem trong="—" value={d.tkNo ?? ''} onChange={v => capNhat(i, { tkNo: v })} ds={dsTk} />
                         </td>}
-                        {anTkBen !== 'co' && <td data-o={`${i}:tkCo`}>
+                        {anTkBen !== 'co' && !tkBan && <td data-o={`${i}:tkCo`}>
                           <ChonDanhMuc dm="taiKhoan" nhan="tài khoản" className="inp sm" chiMa khongThem trong="—" value={d.tkCo ?? ''} onChange={v => capNhat(i, { tkCo: v })} ds={dsTk} />
                         </td>}
                       </>
@@ -661,7 +677,7 @@ export function BangSua({
                             onChange={e => capNhat(i, { tkNo: e.target.value })}
                           />
                         </td>}
-                        {anTkBen !== 'co' && <td data-o={`${i}:tkCo`}>
+                        {anTkBen !== 'co' && !tkBan && <td data-o={`${i}:tkCo`}>
                           <input
                             type="text"
                             className="inp sm code"
@@ -749,13 +765,13 @@ export function BangSua({
                 {tsCot && (chiDongCo ? <td>{nhanThueDong(d)}</td> :
                   <td>
                     <Select
+                      tim   /* gõ để tìm, chọn bằng bàn phím như chứng từ bán hàng */
                       className="inp sm"
                       value={maThueDong(d)}
+                      aria-label="Thuế suất của dòng"
                       onChange={e => capNhat(i, suaThueDong(e.target.value))}
-                    >
-                      {maThueDong(d) === '' && <option value="">Chưa khai</option>}
-                      {DS_LOAI_THUE_DONG.map(t => <option key={t.v} value={t.v}>{t.t}</option>)}
-                    </Select>
+                      ds={[...(maThueDong(d) === '' ? [{ v: '', t: 'Chưa khai' }] : []), ...DS_LOAI_THUE_DONG]}
+                    />
                   </td>
                 )}
                 {thueCot && (
@@ -784,6 +800,11 @@ export function BangSua({
                 {tkMua && (tkMua.khongKho && tkMua.dsTk
                   ? <td><ChonDanhMuc dm="taiKhoan" nhan="tài khoản" className="inp sm" chiMa khongThem trong="—" value={tkKhoCua(d, true, tkMua.tkCpGoiY)} onChange={v => capNhat(i, { tkCp: v === tkKhoCua({ ...d, tkCp: '' }, true, tkMua.tkCpGoiY) ? '' : v })} ds={tkMua.dsTk} /></td>
                   : <td className="code">{tkKhoCua(d, tkMua.khongKho, tkMua.tkCpGoiY)}</td>)}
+                {tkBan && COT_TK_BAN.map(([k, ten, f, tr]) => <td key={k} data-o={`${i}:${k}`}>
+                  {dsTk
+                    ? <ChonDanhMuc dm="taiKhoan" nhan="tài khoản" className="inp sm" chiMa khongThem trong="—" value={tkBanCua(d, f)} onChange={v => capNhat(i, { [tr]: v })} ds={dsTk} />
+                    : <input type="text" className="inp sm code" value={tkBanCua(d, f)} placeholder={ten} onChange={e => capNhat(i, { [tr]: e.target.value })} />}
+                </td>)}
                 {cvTp && <>
                   <td data-o={`${i}:cv`}><ChonDanhMuc dm="congViec" nhan="công việc" coMa chiMa khongThem className="inp sm" trong="—" value={d.cv ?? ''} onChange={v => capNhat(i, { cv: v })} ds={dsChiTiet('cv')} /></td>
                   <td className="code" title="Thành phẩm = mã hàng hoá bán ra">{d.ma || '—'}</td>
@@ -822,7 +843,7 @@ export function BangSua({
               {giaVonNkCot && <td />}
               {tongTienCot && <td className="num">{money(tongTien - tongCk + tongThue)}</td>}
               {tkMua && <td />}
-              {cvTp && <><td /><td /></>}
+              {cvTp && <>{tkBan && COT_TK_BAN.map(([k]) => <td key={k} />)}<td /><td /></>}
               <td />
             </tr>
           </tfoot>}

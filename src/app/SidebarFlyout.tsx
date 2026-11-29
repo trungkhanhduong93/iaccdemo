@@ -53,6 +53,7 @@ export const FLYOUT_CONFIG: Record<string, FlyoutData> = {
         { ten: 'Phiếu mua hàng', di: '/app/mua-hang/4-1-1' },
         { ten: 'Hoá đơn mua hàng', di: '/app/mua-hang/4-1-2' },
         { ten: 'Mua hàng qua sơ chế', di: '/app/mua-hang/4-1-3' },
+        { ten: 'Mua hàng nội bộ', di: '/app/mua-hang/4-1-7' },
         { ten: 'Trả lại hàng mua', di: '/app/mua-hang/4-1-4' },
         // Tạm ẩn Chi phí mua hàng (4-1-5), Bổ sung hoá đơn (4-1-6)
         { ten: 'Đối chiếu công nợ', di: '/app/tien/2-1-2' },

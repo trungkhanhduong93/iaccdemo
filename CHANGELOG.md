@@ -2,6 +2,12 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 30/11/2026
+
+- T982: Bán nội bộ (gói Pro): chi tiết thêm cột TK doanh thu, TK GVHB, TK g.giá, TK c.khấu, chọn thuế suất bằng bàn phím; đầu phiếu có Kho nhận, Cửa hàng nhận tự theo kho, Kênh bán Nội bộ; luôn Chưa thanh toán; lưu xong tự sinh phiếu Mua nội bộ (menu Mua hàng, tab sau Mua qua sơ chế) ở trạng thái Chờ nhập, bấm Nhập kho; hai phiếu tham chiếu nhau.
+- T982: Mỗi cửa hàng là một đối tượng nội bộ trong Danh mục đối tượng (công nợ 136); đồng bộ cửa hàng tự sinh thêm.
+- T982: Phiếu thu, chi sinh từ chứng từ bán, mua hạch toán Nợ quỹ / Có công nợ (131, 136) hoặc Nợ công nợ (331, 336) / Có quỹ; thay cho Có 5111 trước đây.
+
 ## 29/11/2026
 
 - T972: Bán hàng: nút Đồng bộ lại chỉ còn ở Xuất bán POS; danh sách Hoá đơn bán hàng, Bán nội bộ, Hàng bán trả lại không có nút này.

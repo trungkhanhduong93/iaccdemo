@@ -18,6 +18,8 @@ const soHd = (r: () => number) => Array.from({ length: 12 }, () => KT[Math.floor
 
 /** Kênh bán của hoá đơn FABi, dùng cho bộ lọc Kênh bán ở sổ doanh thu (T179) */
 export const KENH_BAN = ['Tại quán', 'Mang về', 'GrabFood', 'ShopeeFood', 'Be']
+/** Kênh bán của phiếu Bán nội bộ (3.1.3), mặc định của phiếu, để thống kê doanh thu tách nguồn đơn nội bộ */
+export const KENH_NOI_BO = 'Nội bộ'
 
 interface DongBan { so: string; ngay: string; d: number; mon: string; nganh: number; tien: number; kenh: string }
 

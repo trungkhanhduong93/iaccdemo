@@ -6,6 +6,7 @@ import { BAN_TAY, ChungTuBanHang, NGOAI_POS } from './ChungTuBanHang'
 import { phieuGocCoTt } from '../tien/tt-mau'
 import { DoiSoat } from '../tien-ich/DoiSoat'
 import { baoCaoBanHang, baoCaoDoanhThu } from './data'
+import { BNB_CFG, mauBnb } from './noi-bo'
 import { SO_BO_SUNG } from '../bao-cao/so-bo-sung'
 import { banHangTheoNgay, chiTietBanHang, tongHopBanHang } from './bao-cao'
 import { colsCongNo, rowsCongNo } from '../bao-cao/cong-no'
@@ -55,10 +56,9 @@ const banHang: ModuleDef = {
     '3.1.1': { kind: 'custom', comp: ChungTuBanHang, ten: 'Xuất bán POS', nganGoi: { PL: 'Bán hàng', PR: 'Bán hàng' } },   // gói Plus, Pro gọi Bán hàng, thêm lập tay, nhập Excel (T753); Pro giống Plus
     // Bán hàng lập tay ngoài POS: tiệc, khách công ty; từ gói Plus (T52)
     // Web gói Pro ẩn tab này: lập tay nằm ở tab con Lập thủ công của Bán hàng 3.1.1 như Plus; điện thoại vẫn giữ mục riêng (T833)
-    '3.1.7': { anTab: ['PR'], voucher: { ...NGOAI_POS, dongPos: true, rowsMau: () => phieuGocCoTt('3.1.7') } },   // phiếu mẫu đã thu có phiếu thu tham chiếu (T586)
+    '3.1.7': { anTab: ['PR'], voucher:{ ...NGOAI_POS, dongPos: true, rowsMau: () => phieuGocCoTt('3.1.7') } },   // phiếu mẫu đã thu có phiếu thu tham chiếu (T586)
     '3.1.2': { voucher: { ...HDB, rowsMau: hdbMau } },
-    '3.1.3': { voucher: { prefix: 'BNB', doiTuong: 'cn', nhan: 'Cửa hàng nhận', them: 'Thêm phiếu bán nội bộ', dong: 'nvl', tien: [0, 0], thue: 0,
-      dienGiai: ['Bán nước dùng phở cho cửa hàng Nguyễn Trãi', 'Bán bán thành phẩm cho cửa hàng Thảo Điền'], noCo: [['136', '5111', 'Doanh thu nội bộ'], ['632', '152', 'Giá vốn']] } },
+    '3.1.3': { voucher: { ...BNB_CFG, rowsMau: mauBnb } },   // bán nội bộ: mỗi phiếu tự sinh phiếu Mua nội bộ 4.1.7, tham chiếu hai chiều
     '3.1.4': { voucher: { prefix: 'TL', doiTuong: 'kh', nhan: 'Khách hàng', them: 'Thêm phiếu trả lại', dong: 'hang', dongPos: true,   // cột như Bán hàng (T758)
       tien: [0, 0], nguon: 'FABi', soTT58: 'Sổ doanh thu bán hàng hoá, dịch vụ',
       dienGiai: ['Khách trả lại món làm sai', 'Huỷ đơn sau khi chốt ca'], noCo: [['5111', '1111', 'Giảm doanh thu hàng bán trả lại'], ['33311', '1111', 'Giảm thuế GTGT đầu ra']] } },

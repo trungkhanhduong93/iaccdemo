@@ -36,6 +36,7 @@ import { NGUON, TT_CT, chungTu, dongCua, gioPhieu, loaiThuChiCua, nguoiTaoMau, q
 import { boO, nhomCua, theoLoai, TT_HD, TT_TIEN } from './nhom'
 import { BangKiemKe } from './BangKiemKe'
 import { BangSua } from './BangSua'
+import { MAN_MNB, mnbCuaBnb } from '../../modules/ban-hang/noi-bo'
 import { ChungTuForm, HachToan, LichSu, VoucherDetail, lyDoKhongXoaTheCuaPhieu, lyMacDinh, xoaTheCuaPhieu } from './ChungTuForm'
 import { DanhSachButToan } from './DanhSachButToan'
 import { HopInChungTu, type PhieuIn } from '../bao-cao/InChungTu'
@@ -778,13 +779,16 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
                   onXoa={ids => {
                     xoaPhieu(`${mod.key}/${sc.slug}`, ids.map(id => ({ id, so: String(rows.find(r => String(r.id) === id)?.so ?? '') })), s.ten)
                     xoaTheCuaPhieu(ids.map(id => rows.find(r => String(r.id) === id)), s.ten)
+                    if (cfg.prefix === 'BNB') xoaPhieu(MAN_MNB, ids.flatMap(id => { const p = rows.find(r => String(r.id) === id)?._phieuMua as { id: string; so: string } | undefined; return p ? [p] : [] }), s.ten)   // xoá phiếu bán nội bộ thì xoá luôn phiếu mua nội bộ đang Chờ nhập
                     if (cfg.kiemKe) xoaPhieu(MAN_DC, ids.flatMap(id => dsDcCon(rows.find(r => String(r.id) === id)).map(c => ({ id: c.id, so: c.so }))), s.ten)
                   }}
                   open={moHangLoat}
                   onOpenChange={setMoHangLoat}
                   onIn={() => setPhieuIn(selectedRows.map(phieuCua))}
                   khongXoa={cfg.dieuChinh}
-                  khoaXoa={mod.key === 'tien' ? { la: r => r.nguon === 'FABi' || Boolean(lyDoKhongXoaTheCuaPhieu(r)), ly: 'đồng bộ từ FABi hoặc có thẻ chi phí thuộc kỳ đã khoá sổ' } : undefined}
+                  khoaXoa={mod.key === 'tien' ? { la: r => r.nguon === 'FABi' || Boolean(lyDoKhongXoaTheCuaPhieu(r)), ly: 'đồng bộ từ FABi hoặc có thẻ chi phí thuộc kỳ đã khoá sổ' }
+                    : cfg.prefix === 'MNB' ? { la: () => true, ly: 'phiếu mua nội bộ do phiếu bán nội bộ sinh ra, không sửa, không xoá' }
+                      : cfg.prefix === 'BNB' ? { la: r => Boolean(r._phieuMua) && mnbCuaBnb(r)?.tt !== 'nhap', ly: 'phiếu mua nội bộ tương ứng đã nhập kho' } : undefined}
                 />
               </div>
             </div>

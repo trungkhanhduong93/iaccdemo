@@ -6,7 +6,7 @@ import { CUA_HANG, LY_CHI_PHI, LY_PHAN_BO_TEN, TK_NGAN_HANG } from '../../data/m
 import { dsDonVi, loaiHinhDv, type Session } from '../../app/session'
 import { DON_VI } from '../../data/mock'
 import { thTT58 } from './tt58'
-import { DS_HANG_S2D, DS_NHOM_HANG_S2D, DS_QUY_S2E, KENH_BAN } from './tt152'
+import { DS_HANG_S2D, DS_NHOM_HANG_S2D, DS_QUY_S2E, KENH_BAN, KENH_NOI_BO } from './tt152'
 import { KHOA_LOC_NGUON, LOC_BAN, LOC_KHO_BC, LOC_MUA } from './loc-nguon'
 
 export type LoaiBC = 'so' | 'bctc' | 'baocao' | 'tokhai'
@@ -88,7 +88,7 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
   '3.2.3': baoCao('ngang', { anKhongPS: true }),
   '3.2.4': baoCao('ngang', { loc: [{ k: 'doiTuong', nhan: 'Đối tượng', kieu: 'chon' }], nhomDuoc: ['doiTuong', 'ngay'], anKhongPS: true }),
   '3.2.5': { loai: 'so', kho: 'ngang', anTam: ['TT133', 'TT99'], th: [1, 2, 3], kyHieu: { TT152: 'S2a-HKD', TT58: 'S1-DNSN', TT133: 'S16-DNN', TT99: 'S35-DN' }, ten: { TT152: 'Sổ doanh thu bán hàng hoá, dịch vụ', TT58: 'Sổ doanh thu bán hàng hoá, dịch vụ', TT133: 'Sổ chi tiết bán hàng', TT99: 'Sổ chi tiết bán hàng' }, congCot: ['dt', 'vat', 'tong'],
-    loc: [{ k: 'kenh', nhan: 'Kênh bán', kieu: 'chonNhieu', cheDo: ['TT152'], ds: () => KENH_BAN }] },   // S1a, S2a, S2b-HKD lọc theo kênh bán như iFaster (T179)
+    loc: [{ k: 'kenh', nhan: 'Kênh bán', kieu: 'chonNhieu', cheDo: ['TT152'], ds: () => [...KENH_BAN, KENH_NOI_BO] }] },   // S1a, S2a, S2b-HKD lọc theo kênh bán như iFaster (T179)
   // Bán hàng theo ngày, tổng hợp, chi tiết bán hàng (T157)
   // Bộ lọc hàng hoá, nhóm hàng hoá, khách hàng lọc dòng món trước khi cộng (T207)
   '3.2.6': baoCao('doc', { loc: LOC_BAN, anKhongPS: true }),

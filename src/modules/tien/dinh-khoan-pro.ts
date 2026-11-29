@@ -54,6 +54,19 @@ function lyTheoDoiTuong(ly: { ma?: unknown; ten?: unknown; dung?: unknown }): bo
 
 interface DauVao { loai: string; ly: string; doiTuong: string; quy: string; s: Pick<Session, 'donVi' | 'lyDoGhiDe'> }
 
+/** Tài khoản công nợ của phiếu thu, chi sinh từ chứng từ bán, mua (đường dẫn tham chiếu trỏ về chứng từ gốc): bán 131, bán nội bộ 136, mua 331,
+ *  mua nội bộ 336; chứng từ gốc có Tk công nợ riêng thì ghi ở _tkCongNo. Không phải phiếu sinh từ bán, mua thì trả về rỗng */
+export function tkCongNoCuaGoc(r: Row | undefined): string {
+  const rieng = chu(r?._tkCongNo)
+  if (rieng) return rieng
+  const di = chu(r?._thamChieuDi)
+  if (/\/ban-hang\/3-1-3\//.test(di)) return '136'
+  if (/\/ban-hang\//.test(di)) return '131'
+  if (/\/mua-hang\/4-1-7\//.test(di)) return '336'
+  if (/\/mua-hang\//.test(di)) return '331'
+  return ''
+}
+
 /** Tài khoản Nợ, Có của dòng phiếu thu (thu, bc) hoặc chi (chi, unc) */
 export function dinhKhoanThuChi({ loai, ly, doiTuong, quy, s }: DauVao): { tkNo: string; tkCo: string } {
   const r = getAllCatalogRows('1.16').find(x => chu(x.ten) === ly)
@@ -141,7 +154,10 @@ export function bosungDinhKhoan(dong: Dong[], r: Row | undefined, s: Pick<Sessio
         n = { ...d, tkNo: d.tkNo || tkQuyCua(chu(r?._denQuy) || 'Ngân hàng'), tkCo: d.tkCo || tkQuyCua(chu(r?._tuQuy) || 'Quỹ tiền mặt') }
       } else {
         const tk = dinhKhoanThuChi({ loai, ly: d.ly ?? chu(r?._lyDo), doiTuong: dt, quy, s })
-        n = { ...d, tkNo: d.tkNo || tk.tkNo || (thu ? tkQuyCua(quy) : '6422'), tkCo: d.tkCo || tk.tkCo || (thu ? '711' : tkQuyCua(quy)) }
+        // Thu, chi tiền của chứng từ bán, mua: thu Nợ quỹ tiền / Có Tk công nợ, chi Nợ Tk công nợ / Có quỹ tiền, theo Tk công nợ của chứng từ gốc
+        const cn = tkCongNoCuaGoc(r)
+        if (cn) n = { ...d, tkNo: d.tkNo || (thu ? tkQuyCua(quy) : cn), tkCo: d.tkCo || (thu ? cn : tkQuyCua(quy)) }
+        else n = { ...d, tkNo: d.tkNo || tk.tkNo || (thu ? tkQuyCua(quy) : '6422'), tkCo: d.tkCo || tk.tkCo || (thu ? '711' : tkQuyCua(quy)) }
       }
     }
     n = chuanChiTiet(n, dt)

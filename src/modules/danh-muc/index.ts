@@ -13,6 +13,7 @@ import { BAN_THANG, hangDuocGiam } from '../ban-hang/giam-thue'
 import { HeThongTaiKhoan } from './HeThongTaiKhoan'
 import { tkTheoCheDo } from '../tong-hop/so-cai'
 import { Note } from '../../ui/Page'
+import { dongDoiTuongCuaHang } from './doi-tuong-cua-hang'
 import { DanhMucCuaHang } from './DanhMucCuaHang'
 import { datSoDuQuy, soDuQuyBanDau } from '../tong-hop/SoDuBanDau'
 import { chiaTheoForm, docTien } from './ChiaSoDuQuy'
@@ -241,6 +242,7 @@ const danhMuc: ModuleDef = {
         ...KHACH.map(x => ({ ...x, kieuDt: x.mst ? 'Tổ chức' : 'Cá nhân', loai: 'Khách hàng', dktt: x.ma === 'KL' ? 'Thanh toán ngay' : 'Công nợ 30 ngày', tkCn: '131', dongY: true, _tt: x.ma === 'KH004' ? 0 : 1 })),
         ...NCC.map(x => ({ ...x, kieuDt: x.mst ? 'Tổ chức' : 'Cá nhân', loai: 'Nhà cung cấp', dktt: 'Công nợ 15 ngày', tkCn: '331', dongY: true, _tt: x.ma === 'NCC007' ? 0 : 1 })),
         ...NHAN_VIEN.map(x => ({ ...x, mst: '', kieuDt: 'Cá nhân', nhom: x.bp, loai: 'Nhân viên', dktt: '—', tkCn: '141', dongY: true })),
+        ...CUA_HANG.map(dongDoiTuongCuaHang),   // cửa hàng là đối tượng nội bộ, công nợ 136 khi bán nội bộ
       ] } },
     '1.6': { catalog: { them: 'Thêm mục chi phí', nhomLoc: 'nhom', cols: (goi, cheDo) => [{ k: 'ma', t: 'Mã', cls: 'code' }, { k: 'ten', t: 'Mục chi phí' }, { k: 'nhom', t: 'Nhóm' }, ...(kieuGhiSo(cheDo) === 'noco' ? [{ k: 'tk', t: 'TK chi phí', cls: 'code' } as Col] : [])],
       rows: () => DS_MUC_CHI_PHI_16 } },
