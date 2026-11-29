@@ -192,9 +192,24 @@ export const TEN_MUC_CHI_PHI = [
 export const congViecMacDinhKho = (ten: string) =>
   ten.includes('bar') ? 'Bar' : ten.includes('bếp') ? 'Bếp' : ten.includes('tổng') ? 'Cải tạo bếp Lê Lợi' : 'Khai trương cửa hàng Thảo Điền'
 
+/** Mã cửa hàng dùng làm mã công việc "Cửa hàng" (vd Q1, TD) */
+export const maCongViecCuaHang = (c: { id: string }) => c.id.toUpperCase()
+
+/** Kho mặc định của danh mục Kho 1.8: mỗi cửa hàng một "Kho chung <tên cửa hàng>", nhóm kho để trống,
+ *  công việc ngầm định là công việc Cửa hàng lấy theo mã cửa hàng; không có tài khoản ngầm định */
+export const KHO_CHUNG = CUA_HANG.map((c, i) => ({
+  ma: `K${String(i + 1).padStart(2, '0')}`,
+  ten: `Kho chung ${c.ten}`,
+  cn: c.ten,
+  loai: '',
+  tk: '',
+  congViec: c.ten,
+  _tt: 1,
+}))
+
 export const TEN_CONG_VIEC_17 = [
   'Khai trương cửa hàng Thảo Điền', 'Sự kiện Trung thu 2026', 'Cải tạo bếp Lê Lợi', 'Tiệc cuối năm khách công ty',
-  'Bar', 'Bếp', 'Văn phòng'
+  'Bar', 'Bếp', 'Văn phòng', ...CUA_HANG.map(c => c.ten)
 ]
 
 export const DS_HANG_HOA_12 = [
@@ -246,6 +261,8 @@ export const DS_CONG_VIEC_17 = [
   { ma: 'BAR', ten: 'Bar', nhom: 'Bộ phận của cửa hàng', moTa: 'Quầy bar, pha chế đồ uống' },
   { ma: 'BEP', ten: 'Bếp', nhom: 'Bộ phận của cửa hàng', moTa: 'Khu bếp chế biến món ăn' },
   { ma: 'VP', ten: 'Văn phòng', nhom: 'Bộ phận của cửa hàng', moTa: 'Bộ phận văn phòng của cửa hàng' },
+  // Công việc Cửa hàng: mã lấy theo mã cửa hàng, là công việc ngầm định của Kho chung (danh mục Kho)
+  ...CUA_HANG.map(c => ({ ma: maCongViecCuaHang(c), ten: c.ten, nhom: 'Cửa hàng', moTa: `Công việc của cửa hàng ${c.ten}` })),
 ]
 
 /** Nguồn dữ liệu danh mục quỹ tiền 1.12 (T181) */

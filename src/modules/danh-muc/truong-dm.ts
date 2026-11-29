@@ -502,15 +502,6 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
         ],
       },
       {
-        ten: 'Hạch toán',
-        cheDo: ['TT133', 'TT99'],   // thông tư không ghi Nợ/Có thì ẩn (T147)
-        truong: [
-          { k: 'tkKho', nhan: 'TK kho ngầm định', kieu: 'chon', cot: 'COST_ACCOUNT_ID' },
-          { k: 'tkGv', nhan: 'TK giá vốn ngầm định', kieu: 'chon', cot: 'SALE_COST_ACCOUNT_ID' },
-          { k: 'tkCp', nhan: 'TK chi phí ngầm định', kieu: 'chon', cot: 'EXPENSE_ACCOUNT_ID' },
-        ],
-      },
-      {
         ten: 'Trạng thái',
         truong: [
           { k: '_tt', nhan: 'Đang sử dụng', kieu: 'tich', caHang: true, cot: 'ACTIVE' },
