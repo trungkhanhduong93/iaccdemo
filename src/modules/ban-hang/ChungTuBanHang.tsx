@@ -375,7 +375,7 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
   const [moHd, setMoHd] = useState(false)   // popup xuất hoá đơn điện tử ở chi tiết chứng từ lập tay (T763)
   const tyLe = gtgtTyLe(s)
   const plus = laPlus(s.goi)
-  const scHien = plus && s.goi === 'PL' ? { ...sc, ten: 'Bán hàng' } : sc   // Pro giữ tên Xuất bán POS, vì đã có tab Bán hàng 3.1.7
+  const scHien = plus ? { ...sc, ten: 'Bán hàng' } : sc   // Plus, Pro cùng gọi Bán hàng; Pro ẩn tab 3.1.7 trên web
   const tatCa = useMemo(() => DAILY.filter(x => x.date.getMonth() >= 8).slice().reverse().flatMap(x => theoDon(x).reverse())   // đồng bộ FABi chỉ kéo chi tiết, mỗi hoá đơn một chứng từ (T247)
    
     .map((x, i) => ({

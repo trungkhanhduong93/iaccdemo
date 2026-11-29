@@ -40,9 +40,10 @@ const banHang: ModuleDef = {
   quyTrinh,
   screens: [...sauXuatBan(tuExcel(2, {
     // Xuất bán POS: chứng từ chỉ đổ về từ phần mềm bán hàng, không lập tay (T52)
-    '3.1.1': { kind: 'custom', comp: ChungTuBanHang, ten: 'Xuất bán POS', nganGoi: { PL: 'Bán hàng' } },   // gói Plus gọi Bán hàng, thêm lập tay, nhập Excel (T753)
+    '3.1.1': { kind: 'custom', comp: ChungTuBanHang, ten: 'Xuất bán POS', nganGoi: { PL: 'Bán hàng', PR: 'Bán hàng' } },   // gói Plus, Pro gọi Bán hàng, thêm lập tay, nhập Excel (T753); Pro giống Plus
     // Bán hàng lập tay ngoài POS: tiệc, khách công ty; từ gói Plus (T52)
-    '3.1.7': { voucher: { ...NGOAI_POS, dongPos: true, rowsMau: () => phieuGocCoTt('3.1.7') } },   // phiếu mẫu đã thu có phiếu thu tham chiếu (T586)
+    // Web gói Pro ẩn tab này: lập tay nằm ở tab con Lập thủ công của Bán hàng 3.1.1 như Plus; điện thoại vẫn giữ mục riêng (T833)
+    '3.1.7': { anTab: ['PR'], voucher: { ...NGOAI_POS, dongPos: true, rowsMau: () => phieuGocCoTt('3.1.7') } },   // phiếu mẫu đã thu có phiếu thu tham chiếu (T586)
     '3.1.2': { voucher: { prefix: 'HDB', doiTuong: 'kh', nhan: 'Khách hàng', them: 'Thêm hoá đơn bán hàng', dong: 'hang', tien: [0, 0], nguon: 'HĐ', soTT58: 'Sổ doanh thu bán hàng hoá, dịch vụ',
       dienGiai: ['Bán tiệc cho khách công ty', 'Bán suất ăn hội nghị', 'Bán set quà Trung thu'], noCo: [['131', '5111', 'Doanh thu'], ['131', '33311', 'Thuế GTGT đầu ra'], ['632', '152', 'Giá vốn']] } },
     '3.1.3': { voucher: { prefix: 'BNB', doiTuong: 'cn', nhan: 'Cửa hàng nhận', them: 'Thêm phiếu bán nội bộ', dong: 'nvl', tien: [0, 0], thue: 0,
