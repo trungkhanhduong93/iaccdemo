@@ -41,7 +41,7 @@ export function dsLoaiCt(): NhomCt[] {
         k: khoaCt(m.key, sc.slug), ten: tenMan(sc), tt: v.prefix,
         // Khớp điều kiện form chứng từ thật sự áp dụng: kho đầu phiếu ở bán hàng và mua hàng (MH, MSC); đơn giá gồm thuế ở bán hàng nhập tay
         kho: m.key === 'ban-hang' ? 'Kho xuất' : m.key === 'mua-hang' && (v.prefix === 'MH' || v.prefix === 'MSC') ? 'Kho nhập' : undefined,
-        thue: m.key === 'ban-hang' && Boolean(v.dongPos),
+        thue: m.key === 'ban-hang' && (Boolean(v.dongPos) || sc.code === '3.1.7'),   // Bán hàng 3.1.7 là chứng từ bán hàng lập tay gói Pro
       })
     }
     if (ds.length) nhoms.push({ nhom: m.ten, ds })

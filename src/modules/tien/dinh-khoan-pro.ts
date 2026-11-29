@@ -92,17 +92,21 @@ export function chuanChiTiet(d: Dong, doiTuongDauPhieu: string, ep = false): Don
 
 /** Lỗi khi lưu phiếu Pro: dòng thiếu tài khoản Nợ, Có, tài khoản tổng hợp, hoặc thiếu mã chi tiết đi kèm tài khoản; rỗng nếu đủ */
 export function loiDinhKhoan(dong: Dong[], s: Pick<Session, 'cheDo' | 'goi'>): string {
+  return loiDinhKhoanO(dong, s)?.msg ?? ''
+}
+/** Như loiDinhKhoan nhưng kèm ô cần bổ sung (dòng i, ô o) để form focus đúng ô; null nếu đủ */
+export function loiDinhKhoanO(dong: Dong[], s: Pick<Session, 'cheDo' | 'goi'>): { msg: string; i: number; o: string } | null {
   const chiTiet = new Set(locTkChiTiet(heThongTk(s.cheDo), s.goi).map(t => t.so))
   for (const [i, d] of dong.entries()) {
     const dau = `Dòng ${i + 1}:`
-    if (!d.tkNo) return `${dau} chọn tài khoản Nợ`
-    if (!d.tkCo) return `${dau} chọn tài khoản Có`
-    for (const tk of [d.tkNo, d.tkCo]) if (!chiTiet.has(tk)) return `${dau} tài khoản ${tk} không phải tài khoản chi tiết, chọn tài khoản chi tiết`
+    if (!d.tkNo) return { msg: `${dau} chọn tài khoản Nợ`, i, o: 'tkNo' }
+    if (!d.tkCo) return { msg: `${dau} chọn tài khoản Có`, i, o: 'tkCo' }
+    for (const [tk, o] of [[d.tkNo, 'tkNo'], [d.tkCo, 'tkCo']] as const) if (!chiTiet.has(tk)) return { msg: `${dau} tài khoản ${tk} không phải tài khoản chi tiết, chọn tài khoản chi tiết`, i, o }
     for (const [k, ten, loai, tk] of COT_CHI_TIET) {
-      if (chiTietTheoTk(d[tk])[loai] && !d[k]) return `${dau} chọn ${ten.toLowerCase()} (tài khoản ${d[tk]})`
+      if (chiTietTheoTk(d[tk])[loai] && !d[k]) return { msg: `${dau} chọn ${ten.toLowerCase()} (tài khoản ${d[tk]})`, i, o: k }
     }
   }
-  return ''
+  return null
 }
 
 type Muc = { v: string; t: string }

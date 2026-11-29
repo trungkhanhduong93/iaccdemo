@@ -643,16 +643,16 @@ export function BangSua({
                   <>
                     {dsTk ? (
                       <>
-                        {anTkBen !== 'no' && <td>
+                        {anTkBen !== 'no' && <td data-o={`${i}:tkNo`}>
                           <ChonDanhMuc dm="taiKhoan" nhan="tài khoản" className="inp sm" chiMa khongThem trong="—" value={d.tkNo ?? ''} onChange={v => capNhat(i, { tkNo: v })} ds={dsTk} />
                         </td>}
-                        {anTkBen !== 'co' && <td>
+                        {anTkBen !== 'co' && <td data-o={`${i}:tkCo`}>
                           <ChonDanhMuc dm="taiKhoan" nhan="tài khoản" className="inp sm" chiMa khongThem trong="—" value={d.tkCo ?? ''} onChange={v => capNhat(i, { tkCo: v })} ds={dsTk} />
                         </td>}
                       </>
                     ) : (
                       <>
-                        {anTkBen !== 'no' && <td>
+                        {anTkBen !== 'no' && <td data-o={`${i}:tkNo`}>
                           <input
                             type="text"
                             className="inp sm code"
@@ -661,7 +661,7 @@ export function BangSua({
                             onChange={e => capNhat(i, { tkNo: e.target.value })}
                           />
                         </td>}
-                        {anTkBen !== 'co' && <td>
+                        {anTkBen !== 'co' && <td data-o={`${i}:tkCo`}>
                           <input
                             type="text"
                             className="inp sm code"
@@ -730,7 +730,7 @@ export function BangSua({
                   </td>
                 )}
                 {cotCt.map(([k, ten, loai, tk]) => chiTietTheoTk(d[tk])[loai] ? (
-                      <td key={k}>
+                      <td key={k} data-o={`${i}:${k}`}>
                         <ChonDanhMuc dm={`ct-${loai}`} nhan={ten.toLowerCase()} coMa chiMa className="inp sm" trong="—"
                           khongThem value={d[k] ?? ''} onChange={v => capNhat(i, { [k]: v })} ds={dsCt[loai]} />
                       </td>
@@ -785,8 +785,8 @@ export function BangSua({
                   ? <td><ChonDanhMuc dm="taiKhoan" nhan="tài khoản" className="inp sm" chiMa khongThem trong="—" value={tkKhoCua(d, true, tkMua.tkCpGoiY)} onChange={v => capNhat(i, { tkCp: v === tkKhoCua({ ...d, tkCp: '' }, true, tkMua.tkCpGoiY) ? '' : v })} ds={tkMua.dsTk} /></td>
                   : <td className="code">{tkKhoCua(d, tkMua.khongKho, tkMua.tkCpGoiY)}</td>)}
                 {cvTp && <>
-                  <td><ChonDanhMuc dm="congViec" nhan="công việc" coMa chiMa khongThem className="inp sm" trong="—" value={d.cv ?? ''} onChange={v => capNhat(i, { cv: v })} ds={dsChiTiet('cv')} /></td>
-                  <td><ChonDanhMuc dm="hang" nhan="thành phẩm" coMa chiMa khongThem className="inp sm" trong="—" value={d.tp ?? ''} onChange={v => capNhat(i, { tp: v })} ds={dsChiTiet('tp')} /></td>
+                  <td data-o={`${i}:cv`}><ChonDanhMuc dm="congViec" nhan="công việc" coMa chiMa khongThem className="inp sm" trong="—" value={d.cv ?? ''} onChange={v => capNhat(i, { cv: v })} ds={dsChiTiet('cv')} /></td>
+                  <td className="code" title="Thành phẩm = mã hàng hoá bán ra">{d.ma || '—'}</td>
                 </>}
                 <td className="c">
                   <button

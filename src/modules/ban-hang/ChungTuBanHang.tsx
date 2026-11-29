@@ -879,7 +879,7 @@ function DanhSach({ sc, mod, rows }: ScreenProps & { rows: Row[] }) {
 
 /** Cột bật tắt được của bảng Hàng bán Xuất bán POS (T106, T780); Giảm thuế GTGT, Phí vận chuyển, Giảm thuế theo quy định ẩn sẵn, cần thì bật ở Tuỳ chỉnh giao diện */
 const COT_POS: [string, string][] = [
-  ['ma', 'Mã hàng'], ['dvt', 'ĐVT'], ['sl', 'Số lượng'], ['gia', 'Đơn giá'], ['thanh', 'Thành tiền'], ['pt', 'Giảm giá (%)'], ['giam', 'Tiền giảm giá'],
+  ['ma', 'Mã hàng'], ['dvt', 'ĐVT'], ['sl', 'Số lượng'], ['gia', 'Đơn giá'], ['thanh', 'Thành tiền'], ['pt', '% Giảm giá'], ['giam', 'Tiền giảm giá'],
   ['ptCk', '% CK'], ['ck', 'Tiền CK'], ['ptPhiDv', '% Phí dịch vụ'], ['phiDv', 'Phí dịch vụ'], ['giamThue', 'Giảm thuế GTGT'], ['phiVc', 'Phí vận chuyển'],
   ['dtTruocThue', 'Doanh thu tính thuế'], ['ts', 'Thuế suất'], ['thue', 'Tiền thuế'], ['giamVat', 'Giảm thuế theo quy định'], ['giaVon', 'Giá vốn'], ['tienVon', 'Tiền vốn'], ['tonKho', 'Theo dõi tồn kho'],
 ]
@@ -918,7 +918,7 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
             { k: 'sl', t: 'Số lượng', num: true, w: 90 },
             { k: 'gia', t: 'Đơn giá', num: true, w: 110 },
             { k: 'thanh', t: 'Thành tiền', num: true, w: 120 },
-            { k: 'pt', t: 'Giảm giá (%)', num: true, w: 100, r: r => r.pt ? `${r.pt}%` : '' },
+            { k: 'pt', t: '% Giảm giá', num: true, w: 100, r: r => r.pt ? `${r.pt}%` : '' },
             { k: 'giam', t: 'Tiền giảm giá', num: true, w: 120 },
             // Các khoản của đơn POS đưa lên bảng chi tiết (T106)
             { k: 'ptCk', t: '% CK', num: true, w: 70, r: r => r.ptCk ? `${r.ptCk}%` : '' },

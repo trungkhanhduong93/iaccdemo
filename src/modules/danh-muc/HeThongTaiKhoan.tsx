@@ -116,8 +116,9 @@ function taoMacDinh(tk?: TkHien | null): FormState {
   const isNganHang = s === '1121' || s === '1122' || s.startsWith('112')
   const isNgoaiTe = s === '1112' || s === '1122'
   const isThueVat = s.startsWith('133') || s.startsWith('3331')
-  const isCongViec = s.startsWith('154') || s.startsWith('631')
-  const isThanhPham = isCongViec
+  const isThanhPham = s.startsWith('154') || s.startsWith('631')
+  // Doanh thu, các khoản giảm trừ, giá vốn, chi phí quản lý theo dõi chi tiết theo công việc: chứng từ bán hàng Pro kiểm khi lưu
+  const isCongViec = isThanhPham || ['511', '521', '632', '642'].some(p => s.startsWith(p))
   const isKhoanMuc = s.startsWith('641') || s.startsWith('642')
 
   return {

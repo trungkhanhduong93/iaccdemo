@@ -40,7 +40,7 @@ export function tkKhoCua(d: Dong, khongKho?: boolean, tkCpGoiY?: string): string
   return (NVL as { ma: string; tkKho?: string }[]).find(h => h.ma === d.ma)?.tkKho || (CCDC_HANG.some(h => h.ma === d.ma) ? '153' : '152')
 }
 
-export interface DongButToan { no: string; co: string; dg: string; tien: number; soNo: string; soCo: string; dt?: string; thue?: boolean }
+export interface DongButToan { no: string; co: string; dg: string; tien: number; soNo: string; soCo: string; dt?: string; thue?: boolean; giaVon?: boolean }   // giaVon: bút toán giá vốn hàng bán, lúc lập chưa có giá vốn vẫn ghi nhận với số tiền 0
 
 /** TK công nợ ghi cho đơn vị vận chuyển khác nhà cung cấp. Tạm cố định, chờ giá trị mặc định Trum khai báo */
 const TK_CO_VAN_CHUYEN = '331'

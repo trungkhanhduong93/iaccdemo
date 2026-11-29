@@ -172,7 +172,11 @@ export function Select({ value, defaultValue, onChange, children, ds, className 
       <button ref={btn} type="button" className={`sel ${className}${open ? ' open' : ''}`} style={style} aria-label={ariaLabel} disabled={disabled}
         title={opts.find(o => o.v === v)?.t}
         aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(o => !o)}
-        onKeyDown={e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setOpen(true) } }}>
+        onKeyDown={e => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setOpen(true) }
+          // Ô có ô tìm: đứng ở ô rồi gõ chữ là mở danh sách và tìm luôn, khỏi dùng chuột
+          else if (coTim && !open && e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); setTim(e.key); setOpen(true) }
+        }}>
         <span className="sel-v">{cur?.t}</span><Icon n="chevd" className="ic sm sel-c" />
       </button>
       <Popover anchor={btn} open={open} onClose={dong} role="listbox" className={`pop-sel${coTim ? ' co-tim' : ''}${popClass ? ' ' + popClass : ''}`}>

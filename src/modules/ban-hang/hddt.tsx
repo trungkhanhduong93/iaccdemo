@@ -13,6 +13,7 @@ import { ONgay } from '../../ui/ChonNgay'
 import { apKhoPhieu, laDaXoa, suaPhieu, xoaPhieu } from '../../ui/generic/daXoa'
 import { ttNghiepVu, type Dong } from '../../ui/generic/gen'
 import { chiaSeFile, luuFile } from '../../ui/luuFile'
+import { dongBocThue } from './tk-hang-ban'
 import { HopChiaSeHd } from './HopChiaSeHd'
 import { pdfHd, tenFileHd, xmlHd } from './hddtFile'
 
@@ -364,7 +365,17 @@ function ghiHd(man: string, id: string, mau: string, kyHieu: string, ngay: strin
   return hd
 }
 /** Tiền hoá đơn của chứng từ trong danh sách: tổng trừ thuế là trước thuế */
-const tienCua = (r: Row): TienHd => { const tong = Number(r.tong) || 0, thue = Number(r.thue) || 0; return { truoc: tong - thue, thue, tong } }
+const tienCua = (r: Row): TienHd => {
+  // Đơn giá gồm thuế: hoá đơn lấy tiền hàng đã bóc tách thuế cộng tiền thuế nguyên, không gồm phí vận chuyển nên tổng khớp tiền bán hàng
+  const dong = ((r._dong as Dong[] | undefined) ?? []).filter(d => d.ten)
+  if (dong.some(d => d.giaGomThue && d.ts)) {
+    const thue = dong.reduce((a, d) => a + (d.thue || 0), 0)
+    const truoc = dong.reduce((a, d) => { const b = dongBocThue(d); return a + (b.tien || 0) - (b.giam || 0) - (b.ck || 0) + (b.phiDv || 0) }, 0)
+    return { truoc, thue, tong: truoc + thue }
+  }
+  const tong = Number(r.tong) || 0, thue = Number(r.thue) || 0
+  return { truoc: tong - thue, thue, tong }
+}
 
 /** Hoá đơn có sẵn của chứng từ lập tay mẫu (T786): id chứng từ mẫu và số hoá đơn, để menu Hoá đơn điện tử có dòng xem ngay.
  *  Cửa hàng thứ hai dùng ký hiệu máy tính tiền như khai báo mẫu ở cauHinhHddt */
@@ -530,7 +541,7 @@ export function ttXemHd(s: Session, r: Row, hd: HdDaXuat) {
   const congHang = mau2 ? tien.tong + giamTru : tien.truoc
   const khongLay = khongLayCua(r)
   const k: TtKhach = khongLay ? { ...KHACH_TRONG, tenNm: h.tenKhachLe || KHACH_LE_HD } : khachMacDinh(r)
-  const dong = ((r._dong as Dong[] | undefined) ?? []).filter(d => d.ten)
+  const dong = ((r._dong as Dong[] | undefined) ?? []).filter(d => d.ten).map(dongBocThue)   // đơn giá gồm thuế: hoá đơn hiện số đã bóc tách thuế
   return {
     h, tien, mau2, giamTru, congHang, khongLay, k, dong,
     ts: tien.truoc ? Math.round((tien.thue / tien.truoc) * 100) : 0,

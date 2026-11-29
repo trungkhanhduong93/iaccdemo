@@ -418,5 +418,5 @@ export interface ChiTietTk { dt: boolean; cv: boolean; tp: boolean; vt: boolean 
 export function chiTietTheoTk(so: string | undefined): ChiTietTk {
   const s = so ?? ''
   const vt = /^(152|153|155|156)/.test(s)
-  return { dt: /^(131|331)/.test(s), cv: /^(154|631)/.test(s), tp: /^(154|631)/.test(s), vt }
+  return { dt: /^(131|331)/.test(s), cv: /^(154|631|511|521|632|642)/.test(s), tp: /^(154|631)/.test(s), vt }
 }

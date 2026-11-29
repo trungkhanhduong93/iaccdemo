@@ -11,7 +11,7 @@ import { dauThap, money } from '../../ui/format'
 import { ThemHangLoat } from '../../ui/generic/ThemHangLoat'
 import { ThKeo, type DoRong } from '../../ui/Table'
 import { giaVonBq, tienVon, useGiaVonBq } from '../kho/tinh-gia-von/giaVonBq'
-import { tkHangBan } from './tk-hang-ban'
+import { dongBocThue, tkHangBan } from './tk-hang-ban'
 import { dsChiTiet } from '../tien/dinh-khoan-pro'
 import { thueTachRa, tronVnd } from '../../app/lam-tron-so'
 
@@ -82,16 +82,16 @@ function apKhoan(dong: Dong[], k: Khoan, kieu: KieuAp, gt: number): Dong[] {
   })
 }
 
-function OApKhoan({ ten, kieu, gt, onDoi }: { ten: string; kieu: KieuAp; gt: number; onDoi: (k: KieuAp, v: number) => void }) {
+function OApKhoan({ ten, kieu, gt, onDoi, chiPt }: { ten: string; kieu: KieuAp; gt: number; onDoi: (k: KieuAp, v: number) => void; chiPt?: boolean }) {
   return (
     <div className="ct-ap-o">
       <span>{ten}</span>
-      <div className="ct-ap-kieu" role="group" aria-label={`Cách nhập ${ten.toLowerCase()}`}>
+      {!chiPt && <div className="ct-ap-kieu" role="group" aria-label={`Cách nhập ${ten.toLowerCase()}`}>
         <button type="button" className={kieu === 'pt' ? 'on' : ''} aria-pressed={kieu === 'pt'} title={`${ten} theo %`} aria-label={`${ten} theo %`} onClick={() => kieu !== 'pt' && onDoi('pt', 0)}>%</button>
         <button type="button" className={kieu === 'tien' ? 'on' : ''} aria-pressed={kieu === 'tien'} title={`${ten} theo số tiền`} aria-label={`${ten} theo số tiền`} onClick={() => kieu !== 'tien' && onDoi('tien', 0)}>đ</button>
-      </div>
+      </div>}
       <OSoGo key={kieu} val={gt} onChange={v => onDoi(kieu, v)} hien={kieu === 'pt' ? v => String(v).replace('.', dauThap()) : money}
-        thapPhan={kieu === 'pt'} max={kieu === 'pt' ? 100 : undefined} className={`inp sm num ${kieu === 'pt' ? 'ct-ap-pt' : 'ct-ap-tien'}`} />
+        thapPhan={kieu === 'pt'} max={kieu === 'pt' ? 100 : undefined} className={`inp sm num ${kieu === 'pt' ? 'ct-ap-pt' : 'ct-ap-tien'}${chiPt ? ' ct-ap-nho' : ''}`} />
       <span className="ct-ap-dv">{kieu === 'pt' ? '%' : 'đ'}</span>
     </div>
   )
@@ -113,7 +113,8 @@ export function ApDauBangBan({ dong, onChange, an, coThue, gomThue, onGomThue }:
   const doiCk = (kieu: KieuAp, v: number) => {
     const c = { kieu, gt: kieu === 'pt' ? Math.min(Math.max(v, 0), 100) : Math.max(v, 0) }
     setCk(c)
-    onChange(apHet(dong, c))
+    // Xoá về 0 cũng áp xuống mọi dòng (apHet bỏ qua khoản bằng 0), để % CK từng dòng về 0 theo
+    onChange(phi.gt ? apKhoan(apKhoan(dong, 'ck', c.kieu, c.gt), 'phiDv', phi.kieu, phi.gt) : apKhoan(dong, 'ck', c.kieu, c.gt))
   }
   const doiPhi = (kieu: KieuAp, v: number) => {
     const p = { kieu, gt: kieu === 'pt' ? Math.min(Math.max(v, 0), 100) : Math.max(v, 0) }
@@ -138,11 +139,11 @@ export function ApDauBangBan({ dong, onChange, an, coThue, gomThue, onGomThue }:
     <div className="ct-ap-dau" hidden={an}>
       {onGomThue && <label className="ct-ap-o"><input type="checkbox" className="bat-tat" checked={Boolean(gomThue)} onChange={e => onGomThue(e.target.checked)} /><span>Đơn giá bao gồm thuế</span></label>}
       <OApKhoan ten="Chiết khấu" kieu={ck.kieu} gt={ck.gt} onDoi={doiCk} />
-      <OApKhoan ten="Phí dịch vụ" kieu={phi.kieu} gt={phi.gt} onDoi={doiPhi} />
+      <OApKhoan ten="Phí dịch vụ" kieu="pt" gt={phi.gt} onDoi={doiPhi} chiPt />
       {coThue && (
         <div className="ct-ap-o">
           <span>Thuế GTGT</span>
-          <Select className="inp sm ct-ap-ts" value={tsChung} aria-label="Thuế GTGT áp cho mọi dòng" onChange={e => apThue(e.target.value)}
+          <Select tim className="inp sm ct-ap-ts" value={tsChung} aria-label="Thuế GTGT áp cho mọi dòng" onChange={e => apThue(e.target.value)}
             ds={[...(tsChung === '' ? [{ v: '', t: 'Nhiều mức' }] : []), ...DS_LOAI_THUE_DONG]} />
         </div>
       )}
@@ -152,13 +153,14 @@ export function ApDauBangBan({ dong, onChange, an, coThue, gomThue, onGomThue }:
 
 /** Cột bật tắt được ở Tuỳ chỉnh giao diện, như bảng Hàng bán Xuất bán POS (T758) */
 export const COT_BHB: [string, string][] = [
-  ['ma', 'Mã hàng'], ['dvt', 'ĐVT'], ['sl', 'Số lượng'], ['gia', 'Đơn giá'], ['thanh', 'Thành tiền'], ['pt', 'Giảm giá (%)'], ['giam', 'Tiền giảm giá'],
+  ['ma', 'Mã hàng'], ['dvt', 'ĐVT'], ['sl', 'Số lượng'], ['gia', 'Đơn giá'], ['thanh', 'Thành tiền'], ['pt', '% Giảm giá'], ['giam', 'Tiền giảm giá'],
   ['ptCk', '% CK'], ['ck', 'Tiền CK'], ['ptPhiDv', '% Phí dịch vụ'], ['phiDv', 'Phí dịch vụ'], ['giamThue', 'Giảm thuế GTGT'], ['phiVc', 'Phí vận chuyển'],
-  ['dtTruocThue', 'Doanh thu tính thuế'], ['ts', 'Thuế suất'], ['thue', 'Tiền thuế'], ['giaVon', 'Giá vốn'], ['tienVon', 'Tiền vốn'], ['tonKho', 'Theo dõi tồn kho'],
+  ['dtTruocThue', 'Doanh thu tính thuế'], ['ts', 'Thuế suất'], ['thue', 'Tiền thuế'], ['tongTien', 'Tổng tiền'], ['giaVon', 'Giá vốn'], ['tienVon', 'Tiền vốn'], ['tonKho', 'Theo dõi tồn kho'],
 ]
 
-export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], choAm, ngay, chiDongCo, tsMacDinh, coTk, traLai, doRong, macDinh, coKho, dsKho = [], khoMacDinh, gomThue }: {
+export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], choAm, ngay, chiDongCo, tsMacDinh, coTk, traLai, doRong, macDinh, coKho, dsKho = [], khoMacDinh, gomThue, hienGiaTruocThue }: {
   dong: Dong[]
+  hienGiaTruocThue?: boolean             // đơn giá gồm thuế và xuất HĐĐT: thêm cột Đơn giá trước thuế, là đơn giá lên hoá đơn
   gomThue?: boolean                      // đơn giá bao gồm thuế: dòng thêm mới theo cờ này
   coKho?: boolean                        // Kho xuất hiển thị ở đầu phiếu đang tắt: mỗi dòng chọn kho riêng, cột Kho đứng trước Hàng hoá
   dsKho?: string[]
@@ -199,6 +201,7 @@ export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], ch
   const o = (v: number, f: (x: number) => void, laPt = false, laSl = false, toiDa?: number) => sua && (!chiDongCo || laSl)
     ? <OSoGo val={v} onChange={f} hien={laPt ? String : money} max={laPt ? 100 : toiDa} am={choAm && !laPt} />
     : <span className="num">{laPt ? phanTram(v) : money(v)}</span>
+  const tongDong = (d: Dong) => dtDong(d) + (tyLe ? -gt(d) : d.thue || 0)
   const tong = (f: (d: Dong) => number) => dong.reduce((a, d) => a + f(d), 0)
   const hien = (k: string) => !an.includes(k)
   const cot: { k: string; t: string; w: number; o: (d: Dong, i: number) => ReactNode; tong?: (d: Dong) => number }[] = ([
@@ -212,8 +215,9 @@ export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], ch
     { k: 'dvt', t: 'ĐVT', w: 65, o: (d: Dong) => d.dvt },
     { k: 'sl', t: 'Số lượng', w: 85, o: (d: Dong, i: number) => o(d.sl, sl => dat(i, { sl }), false, true, chiDongCo ? d.slMax : undefined), tong: (d: Dong) => d.sl || 0 },
     { k: 'gia', t: 'Đơn giá', w: 105, o: (d: Dong, i: number) => o(d.gia, gia => dat(i, { gia })) },
+    ...(hienGiaTruocThue ? [{ k: 'giaTruocThue', t: 'Đơn giá trước thuế', w: 130, o: (d: Dong) => <span className="num">{money(dongBocThue(d).gia)}</span> }] : []),
     { k: 'thanh', t: 'Thành tiền', w: 115, o: (d: Dong) => money(d.tien), tong: (d: Dong) => d.tien || 0 },
-    { k: 'pt', t: 'Giảm giá (%)', w: 90, o: (d: Dong, i: number) => o(d.pt || 0, pt => dat(i, { pt }), true) },
+    { k: 'pt', t: '% Giảm giá', w: 90, o: (d: Dong, i: number) => o(d.pt || 0, pt => dat(i, { pt }), true) },
     { k: 'giam', t: 'Tiền giảm giá', w: 110, o: (d: Dong, i: number) => o(d.giam || 0, giam => dat(i, { giam })), tong: (d: Dong) => d.giam || 0 },
     { k: 'ptCk', t: '% CK', w: 70, o: (d: Dong, i: number) => o(d.ptCk || 0, ptCk => dat(i, { ptCk }), true) },
     { k: 'ck', t: 'Tiền CK', w: 105, o: (d: Dong, i: number) => o(d.ck || 0, ck => dat(i, { ck })), tong: (d: Dong) => d.ck || 0 },
@@ -223,9 +227,14 @@ export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], ch
     { k: 'phiVc', t: 'Phí vận chuyển', w: 120, o: (d: Dong, i: number) => o(d.phiVc || 0, phiVc => onChange?.(dong.map((x, j) => (j === i ? { ...x, phiVc } : x)))), tong: (d: Dong) => d.phiVc || 0 },
     { k: 'dtTruocThue', t: 'Doanh thu tính thuế', w: 140, o: (d: Dong) => money(dtDong(d)), tong: dtDong },
     ...(tyLe ? [] : [
-      { k: 'ts', t: 'Thuế suất', w: 80, o: (d: Dong) => `${d.ts}%` },
+      // Thuế suất đầu bảng áp mặc định cho mọi dòng, từng dòng chọn lại được
+      { k: 'ts', t: 'Thuế suất', w: 110, o: (d: Dong, i: number) => sua && !chiDongCo
+        ? <Select tim className="inp sm" value={maThueDong(d)} aria-label="Thuế suất của dòng" onChange={e => dat(i, suaThueDong(e.target.value))} ds={DS_LOAI_THUE_DONG} />
+        : `${d.ts}%` },
       { k: 'thue', t: 'Tiền thuế', w: 105, o: (d: Dong) => money(d.thue), tong: (d: Dong) => d.thue || 0 },
     ]),
+    // Tổng tiền của dòng = doanh thu tính thuế + tiền thuế (đơn giá gồm thuế thì bằng số khách trả); không gồm phí vận chuyển
+    { k: 'tongTien', t: 'Tổng tiền', w: 115, o: (d: Dong) => money(tongDong(d)), tong: tongDong },
     // Giá vốn bình quân áp từ Tính giá vốn (5.1.7), chỉ xem
     { k: 'giaVon', t: 'Giá vốn', w: 105, o: (d: Dong) => soTrong(gv(d)) },
     { k: 'tienVon', t: 'Tiền vốn', w: 115, o: (d: Dong) => soTrong(tv(d)), tong: (d: Dong) => tv(d) ?? 0 },
@@ -235,9 +244,8 @@ export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], ch
       { k: 'cv', t: 'Công việc', w: 150, o: (d: Dong, i: number) => (sua
         ? <ChonDanhMuc dm="congviec" nhan="công việc" coMa chiMa className="inp sm" trong="—" khongThem value={d.cv ?? ''} onChange={v => onChange?.(dong.map((x, j) => (j === i ? { ...x, cv: v } : x)))} ds={dsChiTiet('cv')} />
         : d.cv || '—') },
-      { k: 'tp', t: 'Thành phẩm', w: 150, o: (d: Dong, i: number) => (sua
-        ? <ChonDanhMuc dm="hang" nhan="thành phẩm" coMa chiMa className="inp sm" trong="—" khongThem value={d.tp ?? ''} onChange={v => onChange?.(dong.map((x, j) => (j === i ? { ...x, tp: v } : x)))} ds={dsChiTiet('tp')} />
-        : d.tp || '—') },
+      // Thành phẩm = mã hàng hoá bán ra, tự lấy theo dòng
+      { k: 'tp', t: 'Thành phẩm', w: 150, o: (d: Dong) => d.ma || '—' },
     ] : []),
     // Tài khoản theo danh mục hàng hoá, chỉ xem. Chứng từ bán: Tk dthu; hàng bán trả lại: Tk Hbtl, Tk Gvhb, Tk g.giá, Tk c.khấu
     ...(coTk ? (traLai
@@ -251,6 +259,7 @@ export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], ch
         { k: 'tkDt', t: 'Tk dthu', w: 85, o: (d: Dong) => tkHangBan(d.ma, d).dt },
         { k: 'tkGg', t: 'Tk g.giá', w: 85, o: (d: Dong) => tkHangBan(d.ma, d).giam },
         { k: 'tkCk', t: 'Tk c.khấu', w: 90, o: (d: Dong) => tkHangBan(d.ma, d).ck },
+        { k: 'tkGvhb', t: 'Tk Gvhb', w: 85, o: (d: Dong) => tkHangBan(d.ma, d).gv },
       ]) : []),
   ]).filter(c => hien(c.k))
 
@@ -271,9 +280,9 @@ export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], ch
             {dong.map((d, i) => (
               <tr key={i}>
                 <td className="dim c">{i + 1}</td>
-                {cot.filter(c => c.k === 'ma').map(c => <td key={c.k} className="code">{c.o(d, i)}</td>)}
+                {cot.filter(c => c.k === 'ma').map(c => <td key={c.k} data-o={`${i}:${c.k}`} className="code">{c.o(d, i)}</td>)}
                 <td>{sua && !chiDongCo ? <input className="inp sm" value={d.ten} placeholder="Tên hàng" onChange={e => dat(i, { ten: e.target.value })} /> : d.ten}</td>
-                {cot.filter(c => c.k !== 'ma').map(c => <td key={c.k} className={c.k === 'tonKho' ? 'c' : c.k === 'dvt' ? undefined : 'num'}>{c.o(d, i)}</td>)}
+                {cot.filter(c => c.k !== 'ma').map(c => <td key={c.k} data-o={`${i}:${c.k}`} className={c.k === 'tonKho' ? 'c' : c.k === 'dvt' ? undefined : 'num'}>{c.o(d, i)}</td>)}
                 {sua && (
                   <td className="c">
                     <button type="button" className="icon-btn sm" title="Xoá dòng" onClick={() => xoa(i)}><Icon n="trash" className="ic sm" /></button>

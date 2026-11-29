@@ -227,7 +227,7 @@ export const denBoMst = (goi: Goi) => goi === 'S' || goi === 'PL' ? '/app/thue/t
 /** Thuế GTGT tính theo % doanh thu (T450): hộ kinh doanh luôn vậy; doanh nghiệp theo phương pháp GTGT ở Thông tin đơn vị, mọi gói
  *  (T753, PhuongXT 06/11/2026: bỏ cố định khấu trừ cho doanh nghiệp gói Plus, Pro).
  *  Chứng từ, báo cáo bán hàng: theo % doanh thu thì hiện Giảm thuế GTGT, ẩn Thuế suất, Tiền thuế; khấu trừ thì ngược lại */
-export const gtgtTyLe = (s: Session) => loaiHinhDv(s, donViHienTai(s)) === 'hkd' || s.ppGtgt === 'tyLe'
+export const gtgtTyLe = (s: Session) => s.goi !== 'PR' && (loaiHinhDv(s, donViHienTai(s)) === 'hkd' || s.ppGtgt === 'tyLe')   // gói Pro chỉ có thuế khấu trừ
 /** Cửa hàng đang chọn trên thanh trên; undefined khi đang xem tất cả cửa hàng */
 export const cuaHangHienTai = (s: Session) => CUA_HANG.find(c => c.id === s.cuaHang)
 /** Cửa hàng của đơn vị đang làm việc: đơn vị mẫu có 3 cửa hàng mẫu; đơn vị mới từ FABi chỉ có cửa hàng đã chọn; cộng cửa hàng lên sổ thêm (T142) */

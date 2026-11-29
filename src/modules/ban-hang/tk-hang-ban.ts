@@ -4,6 +4,7 @@ import type { Dong } from '../../ui/generic/gen'
 import type { DongButToan } from '../../ui/generic/tk-mua'
 import { giaVonBq, tienVon } from '../kho/tinh-gia-von/giaVonBq'
 import { tronVnd } from '../../app/lam-tron-so'
+import { chiTietTheoTk } from '../danh-muc/he-thong-tk'
 import { HANG } from '../../data/mock'
 
 export interface TkHangBan {
@@ -35,10 +36,45 @@ export function tkHangBan(ma?: string, d?: Pick<Dong, 'tkDt' | 'tkGv' | 'tkGg' |
  *  Nợ Tk công nợ / Có Tk doanh thu (thành tiền, phí dịch vụ); Nợ Tk giảm giá, Tk chiết khấu / Có Tk công nợ;
  *  Nợ Tk công nợ / Có Tk thuế; Nợ Tk giá vốn / Có Tk kho theo tiền vốn bình quân.
  *  Trả lại hàng bán đảo chiều và dùng Tk hàng bán trả lại thay Tk doanh thu */
+/** Bản Pro: tài khoản hạch toán của dòng theo dõi chi tiết theo gì (đối tượng, công việc, thành phẩm, vật tư hàng hoá) thì phiếu phải có thông tin đó,
+ *  thiếu thì không cho lưu. Không kiểm tài khoản thuế GTGT và tài khoản ngoài bảng (đầu 0). Trả lỗi kèm ô cần bổ sung (dòng i, ô o), null nếu đủ */
+export function loiChiTietBan(dong: Dong[], o: { tkCn: string; doiTuong: string; traLai?: boolean }): { msg: string; i: number; o: string } | null {
+  for (const [i, d] of dong.entries()) {
+    if (!d.ma && !d.ten) continue
+    const tk = tkHangBan(d.ma, d)
+    const hang = HANG.find(h => h.ma === d.ma)
+    const r = getAllCatalogRows('1.2').find(x => String(x.ma ?? '') === d.ma)
+    const tkKho = (typeof r?.tkKho === 'string' && r.tkKho.trim()) || (hang?.tonKho ? '156' : '152')
+    const dsTk = [o.tkCn, o.traLai ? tk.hbtl : tk.dt, tk.gv, tkKho, ...(d.giam ? [tk.giam] : []), ...(d.ck ? [tk.ck] : [])]
+    for (const so of new Set(dsTk)) {
+      if (!so || so.startsWith('0') || /^3331/.test(so)) continue
+      const ct = chiTietTheoTk(so)
+      const dau = `Dòng ${i + 1}:`
+      if (ct.dt && !o.doiTuong.trim()) return { msg: `${dau} chọn khách hàng (tài khoản ${so} theo dõi theo đối tượng)`, i: -1, o: 'doiTuong' }
+      if (ct.cv && !d.cv) return { msg: `${dau} chọn công việc (tài khoản ${so} theo dõi theo công việc)`, i, o: 'cv' }
+      if (ct.tp && !d.tp) return { msg: `${dau} chọn thành phẩm (tài khoản ${so} theo dõi theo thành phẩm)`, i, o: 'tp' }
+      if (ct.vt && !d.ma) return { msg: `${dau} chọn hàng hoá (tài khoản ${so} theo dõi theo vật tư hàng hoá)`, i, o: 'ma' }
+    }
+  }
+  return null
+}
+
+/** Dòng hàng bán đã bóc tách thuế (đơn giá gồm thuế): thành tiền, giảm giá, chiết khấu, phí dịch vụ theo số chưa thuế, thuế giữ nguyên.
+ *  Dùng chung cho hạch toán và hoá đơn điện tử để hai nơi cùng số; dòng không gồm thuế trả về nguyên dòng */
+export function dongBocThue(d: Dong): Dong {
+  if (!(d.giaGomThue && d.ts)) return d
+  const gross = (d.tien || 0) - (d.giam || 0) - (d.ck || 0) + (d.phiDv || 0)
+  const heSo = gross > 0 ? (gross - (d.thue || 0)) / gross : 1
+  const giam = tronVnd((d.giam || 0) * heSo), ck = tronVnd((d.ck || 0) * heSo), phiDv = tronVnd((d.phiDv || 0) * heSo)
+  const tien = gross - (d.thue || 0) + giam + ck - phiDv
+  return { ...d, tien, giam, ck, phiDv, gia: d.sl ? Math.round(tien / d.sl * 100) / 100 : d.gia }
+}
+
 export function butToanBan(dong: Dong[], o: { tkCn: string; tkThue: string; soCt: string; traLai?: boolean; coThue: boolean; ngay?: string }): DongButToan[] {
   const ra: DongButToan[] = []
-  const them = (no: string, co: string, dg: string, tien: number, thue?: boolean) => {
-    if (tien > 0 && no && co) ra.push({ no, co, dg, tien, soNo: o.soCt, soCo: o.soCt, ...(thue ? { thue: true } : {}) })
+  const them = (no: string, co: string, dg: string, tien: number, thue?: boolean, giaVon?: boolean) => {
+    // Bút toán giá vốn được đánh dấu: chưa có giá vốn lúc lập (tien 0) vẫn ghi nhận, giá vốn tính sau khi tính giá xuất kho
+    if ((tien > 0 || giaVon) && no && co) ra.push({ no, co, dg, tien, soNo: o.soCt, soCo: o.soCt, ...(thue ? { thue: true } : {}), ...(giaVon ? { giaVon: true } : {}) })
   }
   dong.forEach(d => {
     const tk = tkHangBan(d.ma, d)
@@ -63,14 +99,14 @@ export function butToanBan(dong: Dong[], o: { tkCn: string; tkThue: string; soCt
       them(o.tkCn, tk.giam, ten, giamH)
       them(o.tkCn, tk.ck, ten, ckH)
       if (o.coThue) them(o.tkThue, o.tkCn, ten, d.thue || 0, true)
-      them(tkKho, tk.gv, ten, von)
+      them(tkKho, tk.gv, ten, von, false, true)
     } else {
       them(o.tkCn, tkDtDong, ten, tienH)
       them(o.tkCn, tkDtDong, `${ten} (phí dịch vụ)`, phiH)
       them(tk.giam, o.tkCn, ten, giamH)
       them(tk.ck, o.tkCn, ten, ckH)
       if (o.coThue) them(o.tkCn, o.tkThue, ten, d.thue || 0, true)
-      them(tk.gv, tkKho, ten, von)
+      them(tk.gv, tkKho, ten, von, false, true)
     }
   })
   return ra

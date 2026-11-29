@@ -51021,3 +51021,23 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
 .ch-kt > .tabs { background: #fff; padding: 0 16px; align-items: center; }
 .ch-kt > .tabs > button[role="tab"] { font-size: 14px; padding: 12px 14px 11px; align-self: stretch; }
 .ch-kt > .tabs > .btn { margin: 4px 0; }
+
+/* ── Chứng từ bán hàng: ô nhập % Chiết khấu, % Phí dịch vụ thu nhỏ; ô Thuế GTGT vừa đủ chữ KKKNT ── */
+.ct-ap-o .ct-ap-pt {
+  width: 56px !important;
+}
+.ct-ap-o .ct-ap-ts {
+  width: 110px;
+}
+
+/* ── Báo thiếu thông tin: ô được focus nháy viền đỏ (T-bán hàng Pro) ── */
+.o-loi-nhay {
+  animation: o-loi-nhay 0.55s ease-in-out 4;
+  outline: 2px solid #e5484d;
+  outline-offset: 1px;
+  border-radius: 6px;
+}
+@keyframes o-loi-nhay {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0); background-color: inherit; }
+  50% { box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.35); background-color: #fdecec; }
+}
