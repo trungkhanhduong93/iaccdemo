@@ -1,5 +1,5 @@
 // Đầu phiếu, bảng dòng phiếu điều chuyển (T155): xuất điều chuyển, nhập điều chuyển, chuyển kho.
-// Nhập điều chuyển lấy dòng từ phiếu xuất tham chiếu, sửa được Thực nhận. Chuyển kho không có đơn giá, thành tiền, cột tài khoản
+// Nhập điều chuyển lấy dòng từ phiếu xuất tham chiếu, Thực nhận bằng số xuất, không sửa. Chuyển kho không có đơn giá, thành tiền, cột tài khoản
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Row } from '../types'
@@ -187,7 +187,7 @@ export function BangDieuChuyen({ loai, dong, onChange, cheDo, coTk, an = [], kho
                   return <Select className="inp sm" value={d.dvt} aria-label="Đơn vị tính" onChange={e => doiDvt(i, e.target.value)} ds={ds.map(v => ({ v, t: v }))} /> })() : d.dvt}</td>}
                 {hien('slXuat') && <td className="num dim">{soLuong(d.slXuat ?? 0)}</td>}
                 <td className={`num${nhap && d.sl !== d.slXuat ? ' sx-lech' : ''}`} title={nhap && d.sl !== d.slXuat ? 'Thực nhận khác số lượng xuất' : undefined}>
-                  {sua ? <OSo val={d.sl} onChange={v => capNhat(i, { sl: v, tien: Math.round(v * d.gia) })} /> : soLuong(d.sl)}
+                  {sua && !nhap ? <OSo val={d.sl} onChange={v => capNhat(i, { sl: v, tien: Math.round(v * d.gia) })} /> : soLuong(d.sl)}   {/* Nhập điều chuyển: thực nhận bằng số xuất, không sửa */}
                 </td>
                 {hien('gia') && <td className="num">{money(d.gia)}</td>}
                 {hien('tien') && <td className="num">{money(d.tien)}</td>}
