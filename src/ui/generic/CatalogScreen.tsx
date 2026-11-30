@@ -1179,7 +1179,7 @@ export function CatalogPanel({
                       />
                     ) : tr.kieu === 'chonHaiCot' ? (
                       laMobile ? (
-                        <ChonNhieu ds={tr.ds ?? []} maDs={tr.maDs} giaTri={String(formVal[tr.k] ?? '')} nhan={tr.nhan} goiY={tr.goiY}
+                        <ChonNhieu ds={tr.ds ?? []} maDs={tr.maDs} giaTri={String(formVal[tr.k] ?? '')} nhan={tr.nhan} goiY={tr.goiY} giu={tr.giuChon?.(formVal)}
                           onDoi={v => { doiO(tr.k, v); setErrors(err => ({ ...err, [tr.k]: '' })) }} />
                       ) : (
                         <OChonHaiCot ds={tr.ds ?? []} maDs={tr.maDs} giaTri={String(formVal[tr.k] ?? '')} nhan={tr.nhan} goiY={tr.goiY}
@@ -1188,7 +1188,7 @@ export function CatalogPanel({
                       )
                     ) : tr.kieu === 'chonNhieu' ? (
                       <fieldset className="pn-fs" disabled={isChiDoc}>
-                        <ChonNhieu ds={tr.ds ?? []} maDs={tr.maDs} giaTri={String(formVal[tr.k] ?? '')} nhan={tr.nhan} goiY={tr.goiY}
+                        <ChonNhieu ds={tr.ds ?? []} maDs={tr.maDs} giaTri={String(formVal[tr.k] ?? '')} nhan={tr.nhan} goiY={tr.goiY} giu={tr.giuChon?.(formVal)}
                           onDoi={v => { doiO(tr.k, v); setErrors(err => ({ ...err, [tr.k]: '' })) }} />
                       </fieldset>
                     ) : tr.kieu === 'chonTim' ? (
@@ -1512,7 +1512,7 @@ function OChonHaiCot({ ds, maDs, giaTri, nhan, goiY, disabled, onDoi }: {
 
 /** Ô chọn nhiều của form danh mục: lưu dạng "A, B"; chọn đủ lưu "Tất cả", bỏ hết cũng hiểu là tất cả (T144)
  *  Có goiY thì chọn đủ hay bỏ hết đều lưu rỗng, ô hiện chữ gợi ý mờ (T151). Giao diện kiểu iFaster dùng chung ChonNhieu (T154) */
-function ChonNhieu({ ds, maDs, giaTri, nhan, goiY, onDoi }: { ds: string[]; maDs?: (v: string) => string; giaTri: string; nhan: string; goiY?: string; onDoi: (v: string) => void }) {
+function ChonNhieu({ ds, maDs, giaTri, nhan, goiY, giu = [], onDoi }: { giu?: string[]; ds: string[]; maDs?: (v: string) => string; giaTri: string; nhan: string; goiY?: string; onDoi: (v: string) => void }) {
   const chon = !giaTri || giaTri === 'Tất cả' ? [] : giaTri.split(', ').filter(x => ds.includes(x))
   return (
     <ChonHaiCot
@@ -1521,7 +1521,10 @@ function ChonNhieu({ ds, maDs, giaTri, nhan, goiY, onDoi }: { ds: string[]; maDs
       value={chon}
       nhan={nhan}
       goiY={goiY ?? 'Tất cả'}
-      onChange={moi => onDoi(moi.length === 0 ? (goiY ? '' : 'Tất cả') : moi.join(', '))}
+      onChange={moi0 => {
+        const moi = giu.length ? ds.filter(d => giu.includes(d) || moi0.includes(d)) : moi0   // mục giữ tích không bỏ được
+        onDoi(moi.length === 0 ? (goiY ? '' : 'Tất cả') : moi.join(', '))
+      }}
     />
   )
 }

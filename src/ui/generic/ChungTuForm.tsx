@@ -16,7 +16,7 @@ import { bosungDinhKhoan, dongTheTuGoc, tkChiPhiCuaLy, chuanChiTiet, dinhKhoanTh
 import { heThongTk, locTkChiTiet } from '../../modules/danh-muc/he-thong-tk'
 import { CHE_DO, type CheDo } from '../../app/che-do'
 import { tkTheoCheDo } from '../../modules/tong-hop/so-cai'
-import { CUA_HANG, HANG, HOM_NAY, KHACH, KHO, LY_BAN_HANG, LY_BAN_NOI_BO, LY_CAN_DOI_TUONG, LY_DO, NCC, NHAN_VIEN, NVL, TK_NGAN_HANG, daKhoaSo, khoaSoDenCua } from '../../data/mock'
+import { CUA_HANG, HANG, HOM_NAY, KHACH, KHO, LY_BAN_HANG, LY_BAN_NOI_BO, LY_CAN_DOI_TUONG, LY_DO, NCC, NHAN_VIEN, NVL, TK_NGAN_HANG, daKhoaSo, khoaSoDenCua, dungCho } from '../../data/mock'
 import { laLyChiPhi, laLyPhanBo, laMaCcdc } from './danhMucStore'
 import { DS_PTTT } from '../../modules/danh-muc/data'
 import { ThongBao, type ThongBaoProps } from '../ThongBao'
@@ -177,10 +177,10 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   // Lý do thu, chi ở đầu phiếu (danh mục 1.16): phân hệ tiền, Hoá đơn mua hàng không qua kho (Lý do nghiệp vụ, T821)
   const oLy = mod.key === 'tien' || cfg.khongKho ? bo.a.find(o => o.k === 'ly') : undefined
   // Lý do huỷ (T914): danh mục Lý do nghiệp vụ, Dùng cho Xuất kho; mặc định lý do đầu (Xuất huỷ hàng hỏng)
-  const dsLyHuy = laHuy ? LY_DO.filter(x => x.dung === 'Xuất kho' && x.ma !== 'XK03' && x.ma !== 'XK04').map(x => x.ten) : []
-  const dsLyXk = laXk ? LY_DO.filter(x => x.dung === 'Xuất kho' && !['XK01', 'XK03', 'XK04'].includes(x.ma)).map(x => x.ten) : []
-  const dsLyDc = laDcnXuat ? LY_DO.filter(x => x.ma === 'XK04').map(x => x.ten) : []
-  const dsLyNk = laNk ? LY_DO.filter(x => x.dung === 'Nhập kho').map(x => x.ten) : []   // nhập khác: Lý do nghiệp vụ dùng cho Nhập kho, đứng trước Ghi chú
+  const dsLyHuy = laHuy ? LY_DO.filter(x => dungCho(x.dung, 'Xuất huỷ')).map(x => x.ten) : []
+  const dsLyXk = laXk ? LY_DO.filter(x => dungCho(x.dung, 'Xuất khác')).map(x => x.ten) : []
+  const dsLyDc = laDcnXuat ? LY_DO.filter(x => dungCho(x.dung, 'Xuất điều chuyển')).map(x => x.ten) : []
+  const dsLyNk = laNk ? LY_DO.filter(x => dungCho(x.dung, 'Nhập kho')).map(x => x.ten) : []   // nhập khác: Lý do nghiệp vụ dùng cho Nhập kho, đứng trước Ghi chú
   const dsLyRieng = laHuy ? dsLyHuy : laXk ? dsLyXk : laNk ? dsLyNk : dsLyDc   // lý do của phiếu kho xuất, ô riêng ở hàng Ghi chú
   const dsLy = laHuy ? dsLyHuy : (oLy?.ds ?? [])
 
@@ -1388,6 +1388,15 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     </div>
   )
 
+  // Chứng từ bán gói Pro, chế độ xem: hiện lý do nghiệp vụ hệ thống (Bán hàng, Bán hàng nội bộ) dưới Địa chỉ, chỉ đọc
+  const hangBnbPro = laBnb && s.goi === 'PR'   // bán nội bộ gói Pro: Kênh bán, Lý do nghiệp vụ nhỏ, chia đôi cột trái dưới Mã số thuế
+  const oLyXemBan = s.goi === 'PR' && lyHtBan && !suaTtc && (
+    <div className="f">
+      <label>Lý do nghiệp vụ</label>
+      <input className="inp" readOnly value={lyDo} />
+    </div>
+  )
+
   // Phiếu mua hàng, hoá đơn mua: Tk thanh toán theo quỹ tiền hoặc công nợ, Tk kho theo hàng, Tk thuế mặc định cửa hàng
   const laMuaTk = mod.key === 'mua-hang' && (cfg.prefix === 'MH' || cfg.prefix === 'HDM') && kieu === 'noco'   // chỉ gói Pro có ghi sổ Nợ/Có (QD81): Standard, Plus không hiện cột tài khoản
   const macDinhTt = laMnb && hinhThucTt === 'congno' ? '336' : nhom === 'mua' ? tkThanhToan(hinhThucTt, quy) : tkDoiUng   // mặc định đổi theo hình thức thanh toán (mua 331, bán 131, trả ngay 1111, 1121)
@@ -1865,10 +1874,16 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
               </div>}
               {!muaBan && oNguoi}
               {laBnb && <div className="f"><label>Mã số thuế</label><input className="inp" readOnly value={mst} /></div>}
-              {laBnb && oKenh}   {/* bán nội bộ: Kênh bán ở hàng dưới cột trái, trước Ghi chú */}
+              {laBnb && (hangBnbPro
+                ? <div className="row" style={{ gap: 10, alignItems: 'flex-start' }}>   {/* gói Pro: Kênh bán, Lý do nghiệp vụ nhỏ, chia đôi cột trái dưới Mã số thuế */}
+                    <div style={{ flex: 1, minWidth: 0 }}>{oKenh}</div>
+                    {oLyXemBan && <div style={{ flex: 1, minWidth: 0 }}>{oLyXemBan}</div>}
+                  </div>
+                : oKenh)}   {/* bán nội bộ: Kênh bán ở hàng dưới cột trái, trước Ghi chú */}
               {!tcGiua && !laBnb && !laMnb && oDiaChi}
               {laMnb && <div className="f"><label>Mã số thuế</label><input className="inp" readOnly value={mst} /></div>}   {/* mua nội bộ: Mã số thuế cột trái dài bằng Cửa hàng bán, cùng hàng với Địa chỉ cột giữa */}
               {oXuatHd}
+              {!hangBnbPro && oLyXemBan}   {/* bán gói Pro, chế độ xem: Lý do nghiệp vụ dưới Địa chỉ */}
               {lyDuoi && oLyDo}   {/* Hoá đơn mua hàng: Lý do dưới Địa chỉ, trong cột cho đều khoảng cách (T821) */}
               </>)}
             </div>}

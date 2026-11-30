@@ -1077,7 +1077,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
   const [nhanVien, setNhanVien] = useState(() => String(gocData?._nhanVien ?? (row?.so ? nguoiTaoMau(row.so) : NHAN_VIEN[0].ten)))
   const [moChonNv, setMoChonNv] = useState(false)
   // Xuất huỷ (T928, như web T914): Lý do huỷ lấy từ lý do Xuất kho
-  const dsLyHuy = useMemo(() => LY_DO.filter(x => dungCho(x.dung, 'Xuất kho') && !['XK03', 'XK04'].includes(x.ma)).map(x => x.ten), [])
+  const dsLyHuy = useMemo(() => LY_DO.filter(x => dungCho(x.dung, 'Xuất huỷ')).map(x => x.ten), [])
   const [lyHuy, setLyHuy] = useState(() => String(gocData?._lyDo ?? dsLyHuy[0] ?? ''))
   const [moChonLyHuy, setMoChonLyHuy] = useState(false)
 

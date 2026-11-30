@@ -1188,7 +1188,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
                   {laHuy && (
                     <div className="m-pb-dong">
                       <span className="n">Lý do huỷ</span>
-                      <span className="g">{String(row._lyDo || LY_DO.find(x => dungCho(x.dung, 'Xuất kho'))?.ten || '')}</span>
+                      <span className="g">{String(row._lyDo || LY_DO.find(x => dungCho(x.dung, 'Xuất huỷ'))?.ten || '')}</span>
                     </div>
                   )}
                   {/* Nhập kho, Xuất huỷ: có Người thực hiện (T824, T927, như web T818) */}

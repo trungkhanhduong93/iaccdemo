@@ -219,9 +219,9 @@ export const CONG_VIEC = [
 // Lý do nghiệp vụ thu, chi theo danh sách FABi PhuongXT gửi 15/10/2026 (T269): tên, thu hay chi như FABi; mã đánh lại THU01.., CHI01.. theo thứ tự,
 // lý do kho XK01.., NK01... Giữ thêm Chi phí chờ phân bổ (phiếu chi sinh thẻ chi phí phân bổ) và 3 lý do kho.
 // Lý do chi tính là chi phí (Sổ chi phí, Chi phí trong tháng) theo đề xuất PhuongXT duyệt; trả nợ, nhà cung cấp, tạm ứng, vay, nộp thuế, TSCĐ, đầu tư không tính
-const LY_LA_CHI_PHI = ['BH01', 'BH02', 'CHI01', 'CHI03', 'CHI04', 'CHI06', 'CHI07', 'CHI08', 'CHI09', 'CHI12', 'CHI13', 'CHI14', 'CHI15', 'CHI18', 'CHI19', 'CHI20', 'CHI21', 'CHI22', 'CHI24', 'CHI25', 'CHI26', 'CHI27', 'CHI29', 'CHI30', 'CHI31']
+const LY_LA_CHI_PHI = ['BH01', 'BH02', 'XK03', 'XK04', 'CHI01', 'CHI03', 'CHI04', 'CHI06', 'CHI07', 'CHI08', 'CHI09', 'CHI12', 'CHI13', 'CHI14', 'CHI15', 'CHI18', 'CHI19', 'CHI20', 'CHI21', 'CHI22', 'CHI24', 'CHI25', 'CHI26', 'CHI27', 'CHI29', 'CHI30', 'CHI31']
 /** Các nghiệp vụ (màn chứng từ) mà lý do được dùng; ô Dùng cho nghiệp vụ chọn một hoặc nhiều, lưu dạng "A, B", chọn hết hoặc để trống thì hiểu là Tất cả */
-export const DS_DUNG_CHO = ['Thu tiền', 'Chi tiền', 'Nhập mua', 'Hoá đơn mua hàng', 'Nhập kho', 'Xuất kho', 'Bán hàng']
+export const DS_DUNG_CHO = ['Thu tiền', 'Chi tiền', 'Nhập mua', 'Hoá đơn mua hàng', 'Nhập kho', 'Nhập điều chuyển', 'Xuất huỷ', 'Xuất khác', 'Xuất kho định lượng', 'Xuất điều chuyển', 'Xuất bán', 'Hoá đơn bán hàng', 'Bán hàng nội bộ']
 /** Lý do hệ thống của chứng từ bán: Bán hàng (Bán hàng, Xuất bán POS, Hoá đơn bán hàng), Bán hàng nội bộ (Bán nội bộ). Mặc định, không hiện trên form, không xoá, không cần Tài khoản vì Tk giá vốn theo hàng hoá, tích Chi phí */
 export const LY_BAN_HANG = 'Bán hàng'
 export const LY_BAN_NOI_BO = 'Bán hàng nội bộ'
@@ -237,7 +237,9 @@ export function dungCho(dung: unknown, loai: string): boolean {
 /** Nghiệp vụ chính của lý do, dùng chọn nhóm lý do mặc định: Chi tiền, Thu tiền, Nhập kho, Xuất kho theo thứ tự ưu tiên */
 export function dungChinh(dung: unknown): string {
   const ds = dsDungCho(dung)
-  return ['Chi tiền', 'Thu tiền', 'Nhập kho', 'Xuất kho', 'Bán hàng'].find(x => ds.includes(x)) ?? ds[0] ?? ''
+  const chinh = ['Chi tiền', 'Thu tiền', 'Nhập kho', 'Nhập điều chuyển', 'Xuất huỷ', 'Xuất khác', 'Xuất kho định lượng', 'Xuất điều chuyển', 'Xuất bán', 'Hoá đơn bán hàng', 'Bán hàng nội bộ'].find(x => ds.includes(x)) ?? ds[0] ?? ''
+  // gom về 5 nhóm nghiệp vụ của nhóm lý do: nhập kho, xuất kho, bán hàng
+  return chinh === 'Nhập điều chuyển' ? 'Nhập kho' : /^Xuất (huỷ|khác|kho định lượng|điều chuyển)$/.test(chinh) ? 'Xuất kho' : /^(Xuất bán|Hoá đơn bán hàng|Bán hàng nội bộ)$/.test(chinh) ? 'Bán hàng' : chinh
 }
 /** Nhóm lý do nghiệp vụ (T473): 6 nhóm chi phí hợp lý của Sổ S2c-HKD (TT152, mục a đến f), mã tự đặt NLD01 đến NLD06; dung: nhóm dành cho thu hay chi như Dùng cho của lý do, 6 nhóm này là chi; lý do là chi phí lưu tên nhóm */
 export const NHOM_LY_DO = [
@@ -339,18 +341,21 @@ export const LY_DO = [
   ['CHI33', 'Tạm ứng cho nhân viên', 'Chi tiền'],
   ['CHI34', 'Cho vay', 'Chi tiền'],
   ['CHI35', 'Chi phí chờ phân bổ', 'Chi tiền'],
-  ['XK01', 'Xuất huỷ hàng hỏng', 'Xuất kho'],
-  ['XK02', 'Xuất dùng nội bộ', 'Xuất kho'],
-  ['XK04', 'Điều chuyển', 'Xuất kho'],   // lý do hệ thống của phiếu Xuất điều chuyển, mặc định Tk đ/ứ 1368; không dùng cho Xuất huỷ, Xuất khác
-  ['XK03', 'Xuất kho định lượng cho bán hàng', 'Xuất kho'],   // lý do hệ thống của phiếu Xuất kho định lượng (T983), mặc định TK 632, không xoá; không dùng cho Xuất huỷ
+  ['XK01', 'Xuất huỷ hàng hỏng', 'Xuất huỷ'],
+  ['XK02', 'Xuất dùng nội bộ', 'Xuất khác'],
+  ['XK04', 'Điều chuyển', 'Xuất điều chuyển'],   // lý do hệ thống của phiếu Xuất điều chuyển, mặc định Tk đ/ứ 1368; không dùng cho Xuất huỷ, Xuất khác
+  ['XK03', 'Xuất kho định lượng cho bán hàng', 'Xuất kho định lượng'],   // lý do hệ thống của phiếu Xuất kho định lượng (T983), mặc định TK 632, không xoá; không dùng cho Xuất huỷ
   ['NK01', 'Nhập hàng khách trả lại', 'Nhập kho'],
-  ['BH01', 'Bán hàng', 'Bán hàng'],   // lý do hệ thống của chứng từ bán, tích Chi phí, không cần Tài khoản (Tk giá vốn theo hàng hoá), không xoá
-  ['BH02', 'Bán hàng nội bộ', 'Bán hàng'],
+  ['BH01', 'Bán hàng', 'Xuất bán, Hoá đơn bán hàng'],   // lý do hệ thống của chứng từ bán, tích Chi phí, không cần Tài khoản (Tk giá vốn theo hàng hoá), không xoá
+  ['BH02', 'Bán hàng nội bộ', 'Bán hàng nội bộ'],
 // phanBo: lý do Chi phí phân bổ nhiều kỳ, loại trừ với Là chi phí; phiếu chi lý do này gợi ý tạo thẻ chi phí (T700)
 // nguon: lý do có sẵn đồng bộ từ FABi, không xoá, chỉ sửa các ô tích; lý do người dùng thêm là Thủ công (T708)
 ].map(([ma, ten, dung]) => {
   const phanBo = LY_PHAN_BO.includes(ma), chiPhi = !phanBo && LY_LA_CHI_PHI.includes(ma)
-  return { ma, ten, dung, nguon: ma.startsWith('BH') ? 'Hệ thống' : 'FABi', tk: TK_LY_DO[ten] ?? (dung === 'Chi tiền' ? '6422' : ''), tkTraTruoc: phanBo ? TK_TRA_TRUOC : '', chiPhi, phanBo, nhomCp: nhomMacDinh(ten, dung, chiPhi || phanBo) }
+  // Nguồn: THU, CHI là FABi; Bán hàng, Bán hàng nội bộ, Xuất kho định lượng cho bán hàng là Hệ thống; còn lại Thủ công, sửa xoá được.
+  // dungMd: nghiệp vụ mặc định của lý do FABi, Hệ thống, ô Dùng cho không bỏ tích được, chỉ thêm nghiệp vụ khác
+  const nguon = ma.startsWith('BH') || ma === 'XK03' || ma === 'XK04' ? 'Hệ thống' : /^(THU|CHI)/.test(ma) && ma !== MA_LY_CHO_PHAN_BO ? 'FABi' : 'Thủ công'
+  return { ma, ten, dung, dungMd: nguon === 'Thủ công' ? '' : dung, nguon, tk: TK_LY_DO[ten] ?? (dung === 'Chi tiền' ? '6422' : ''), tkTraTruoc: phanBo ? TK_TRA_TRUOC : '', chiPhi, phanBo, nhomCp: nhomMacDinh(ten, dung, chiPhi || phanBo) }
 })
 /** Tên lý do thu, chi bắt buộc chọn đối tượng: Thu nợ, Đi vay, Thanh toán công nợ nhà cung cấp, Cho vay; lý do khác để trống được (T330) */
 export const LY_CAN_DOI_TUONG = LY_DO.filter(x => ['THU02', 'THU10', 'CHI02', 'CHI34'].includes(x.ma)).map(x => x.ten)

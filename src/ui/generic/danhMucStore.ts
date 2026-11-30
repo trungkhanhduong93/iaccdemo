@@ -284,7 +284,7 @@ export function getDmMeta(dm: string, nhan?: string, tenGoc?: string): DmMeta {
     const dung = (dm.includes('thu') || nhan?.includes('thu')) ? 'Thu tiền'
       : (dm.includes('chi') || nhan?.includes('chi')) ? 'Chi tiền'
       : (dm.includes('nhập') || nhan?.includes('nhập')) ? 'Nhập kho'
-      : (dm.includes('xuất') || nhan?.includes('xuất')) ? 'Xuất kho'
+      : (dm.includes('xuất') || nhan?.includes('xuất')) ? (dm.includes('huỷ') || nhan?.includes('huỷ') ? 'Xuất huỷ' : 'Xuất khác')
       : 'Chi tiền'
     dienSan = { dung, ...dienSan }   // mặc định không tích Là chi phí, Chi phí phân bổ nhiều kỳ (T700)
   } else if (normKey === '1.6') {

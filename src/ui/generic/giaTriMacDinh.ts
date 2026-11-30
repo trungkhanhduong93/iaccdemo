@@ -1,5 +1,5 @@
 // Giá trị mặc định chứng từ theo cửa hàng, gói Pro (T955, T962). Chưa có backend: lưu localStorage theo đơn vị và mã màn chứng từ.
-import { CONG_VIEC, CUA_HANG, HANG, KHACH, NVL, KHOAN_MUC, LY_DO, NCC, NHAN_VIEN, type Role } from '../../data/mock'
+import { CONG_VIEC, CUA_HANG, HANG, KHACH, NVL, KHOAN_MUC, LY_DO, NCC, NHAN_VIEN, dungCho, type Role } from '../../data/mock'
 import { DS_DOI_TUONG } from './BangSua'
 import { heThongTk, locTkChiTiet } from '../../modules/danh-muc/he-thong-tk'
 import { QUY_TIEN } from './gen'
@@ -42,7 +42,7 @@ const dsQuyCq = (cnId: string): [string, string][] => {
 const dsLyThu = () => cap(LY_THU)
 const dsLyChi = () => cap(LY_CHI)
 const dsLyXuat = () => cap(LY_XUAT)
-const dsLyHuy = () => cap(LY_DO.filter(x => x.dung === 'Xuất kho' && !['XK03', 'XK04'].includes(x.ma)).map(x => x.ten))
+const dsLyHuy = () => cap(LY_DO.filter(x => dungCho(x.dung, 'Xuất huỷ')).map(x => x.ten))
 
 const muaKho = (khoTen: string): TruongMacDinh[] => [
   { nhom: 'dau', k: 'ncc', ten: 'Nhà cung cấp', ds: dsNcc },

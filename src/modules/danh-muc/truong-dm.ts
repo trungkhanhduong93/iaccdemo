@@ -2,7 +2,7 @@
 // Lấy theo bảng DM_ tương ứng trong CSDL kế toán iPOS (schema-dm.md)
 import { DON_VI_TINH, TEN_DVT, TEN_NHOM_HANG, TEN_NHOM_DOI_TUONG, TEN_NHOM_MUC_CP, TEN_NHOM_CONG_VIEC, TEN_NHOM_KHO, TEN_MUC_CHI_PHI, TEN_CONG_VIEC_17, NHOM_HANG, TEN_THUONG_HIEU, DS_THUONG_HIEU,
   DS_HANG_HOA_12, dienGiaiQd, maDvt, maHang, maKho, DS_CHUNG_TU_TIEN, DS_MUC_CHI_PHI_16, DS_CONG_VIEC_17, DS_QUY_TIEN_112 } from './data'
-import { CUA_HANG, DS_DUNG_CHO, KHACH, KHO, NCC, NHAN_VIEN, NHOM_LY_DO, dsNhomChoLyDo, dungCho, nhomMacDinh } from '../../data/mock'
+import { CUA_HANG, DS_DUNG_CHO, KHACH, KHO, NCC, NHAN_VIEN, NHOM_LY_DO, dsNhomChoLyDo, dsDungCho, dungCho, nhomMacDinh } from '../../data/mock'
 import { DS_CUA_HANG_POS, dsKhoCuaHang } from './tham-chieu-kho'
 import { NGANH_NGHE_CON, timNganhNghe } from './nganh-nghe'
 import { DN_AN_UONG, NGANH_NGHE_DN, timNganhNgheDn } from './nganh-nghe-dn'
@@ -85,6 +85,10 @@ export interface NguCanh { goi: Goi; cheDo: CheDo; donVi?: string; tkTheoNhom?: 
 export const tkTheoNhom = (s?: NguCanh) => s?.goi === 'PR' && s.tkTheoNhom?.[s.donVi ?? ''] !== false
 const chiDocTk = (_v: Record<string, any>, s?: NguCanh) => tkTheoNhom(s)
 
+/** Dùng cho có tính chi phí trong kỳ: Chi tiền hoặc các nghiệp vụ bán */
+const tinhCpDung = (d: unknown) => dungCho(d, 'Chi tiền') || dungCho(d, 'Xuất bán') || dungCho(d, 'Hoá đơn bán hàng') || dungCho(d, 'Bán hàng nội bộ')
+const dsMd = (x: unknown): string[] => (x ? dsDungCho(x) : [])
+
 export interface TruongDM {
   k: string
   nhan: string
@@ -104,6 +108,7 @@ export interface TruongDM {
   cheDo?: CheDo[]                              // chỉ hiện ô ở các chế độ/thông tư này (T147)
   pp?: PpThue                                  // chỉ hiện ô khi thuế đó tính theo tỷ lệ % trên doanh thu (TT58, T720)
   nhanDs?: (v: string) => string               // nhãn hiện trong ô chọn khác giá trị lưu, vd đơn vị tính hiện mã và tên (T144)
+  giuChon?: (v: Record<string, any>) => string[]   // ô chonNhieu: các mục luôn giữ tích, không bỏ được (vd Dùng cho mặc định của lý do FABi)
   chiDoc?: boolean | ((v: Record<string, any>, s?: NguCanh) => boolean)   // ô tự sinh, không sửa được; hàm: chỉ đọc theo giá trị form, vd khi sửa thẻ có sẵn (T165)
   chuThich?: string | null | ((v: Record<string, any>, s?: NguCanh) => string | null)   // dòng chú thích nhỏ dưới ô
   goiY?: string                                // chữ mờ khi ô chọn nhiều để trống (T151)
@@ -724,6 +729,8 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
   '1.16': {
     // Sửa được mọi ô trừ Mã, Nguồn; Tên chỉ khoá khi nguồn FABi (ô khoá bằng chiDoc ở từng trường; _sua khác 0 là đang sửa dòng có sẵn)
     moi: () => ({ nguon: 'Thủ công' }),
+    // Chỉ lý do Thủ công xoá được; FABi, Hệ thống không xoá
+    tienIch: { xoa: v => v.nguon === 'Thủ công' },
     // Mã đã tạo không xoá, chỉ tắt Đang sử dụng (T940); trước đây lý do thủ công xoá được (T708)
     khoi: [
       {
@@ -737,16 +744,16 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
           // cùng chữ với danh sách lý do (LY_DO); gói Free chỉ lý do thu, chi (T144)
           // chọn một hoặc nhiều nghiệp vụ (màn chứng từ), lưu "A, B"
           { k: 'dung', nhan: 'Dùng cho nghiệp vụ', kieu: 'chonNhieu', ds: ['Thu tiền', 'Chi tiền'], batBuoc: true, goi: ['S'], goiY: '(Chọn dùng cho nghiệp vụ)',
-            chiDoc: v => v._sua !== 0 && v._sua !== undefined },   // gói Standard: lý do có sẵn không đổi Dùng cho khi sửa
-          { k: 'dung', nhan: 'Dùng cho nghiệp vụ', kieu: 'chonNhieu', ds: DS_DUNG_CHO, batBuoc: true, goi: ['PL', 'PR'], goiY: '(Chọn dùng cho nghiệp vụ)', chiDoc: v => v.nguon === 'Hệ thống' },
+            giuChon: v => dsMd(v.dungMd) },   // gói Standard: nghiệp vụ mặc định của lý do FABi không bỏ tích được
+          { k: 'dung', nhan: 'Dùng cho nghiệp vụ', kieu: 'chonNhieu', ds: DS_DUNG_CHO, batBuoc: true, goi: ['PL', 'PR'], goiY: '(Chọn dùng cho nghiệp vụ)', giuChon: v => dsMd(v.dungMd) },   // lý do FABi, Hệ thống giữ tích nghiệp vụ mặc định, thêm nghiệp vụ khác được
           // Tài khoản của lý do, chỉ gói Pro, đứng ngay sau Dùng cho nghiệp vụ; chỉ lấy tài khoản chi tiết (QD119)
-          { k: 'tk', nhan: 'Tài khoản', kieu: 'chon', goi: ['PR'], hien: v => v.nguon !== 'Hệ thống' },   // lý do hệ thống Bán hàng, Bán hàng nội bộ không cần tài khoản: Tk giá vốn theo hàng hoá
+          { k: 'tk', nhan: 'Tài khoản', kieu: 'chon', goi: ['PR'] },   // lý do hệ thống Bán hàng, Bán hàng nội bộ không cần tài khoản: Tk giá vốn theo hàng hoá
           // Nguồn tự ghi, không sửa: FABi khi đồng bộ, Thủ công khi thêm trên IACC (T708)
           { k: 'nguon', nhan: 'Nguồn', kieu: 'chu', chiDoc: true },
           // Lý do chi tiền là chi phí thì báo cáo chi phí lấy lên (T231)
-          { k: 'chiPhi', nhan: 'Chi phí trong kỳ', kieu: 'tich', caHang: true, hien: v => dungCho(v.dung, 'Chi tiền') || dungCho(v.dung, 'Bán hàng'), chiDoc: v => v.nguon === 'Hệ thống' },
+          { k: 'chiPhi', nhan: 'Chi phí trong kỳ', kieu: 'tich', caHang: true, chiDoc: v => !(dungCho(v.dung, 'Chi tiền') || tinhCpDung(v.dung) || v.nguon === 'Hệ thống') },   // luôn hiện; nghiệp vụ không tính chi phí thì ô tắt, không sửa được
           // Chi phí phân bổ nhiều kỳ: phiếu chi lý do này gợi ý tạo thẻ chi phí; chỉ chọn một trong hai tích với Là chi phí, bỏ cả hai được (T700)
-          { k: 'phanBo', nhan: 'Chi phí phân bổ nhiều kỳ', kieu: 'tich', caHang: false, lop: 'pn-ld-ngang-nhan', hien: v => dungCho(v.dung, 'Chi tiền') },
+          { k: 'phanBo', nhan: 'Chi phí phân bổ nhiều kỳ', kieu: 'tich', caHang: false, lop: 'pn-ld-ngang-nhan', chiDoc: v => !dungCho(v.dung, 'Chi tiền') },   // luôn hiện; chỉ lý do chi tiền mới tích được
           // Tài khoản chi phí trả trước, chỉ gói Pro: phiếu chi lý do này hạch toán Nợ tài khoản này; khi phân bổ mới Nợ tài khoản chi phí của lý do (ô Tài khoản), Có tài khoản này
           { k: 'tkTraTruoc', nhan: 'Tài khoản chi phí trả trước', kieu: 'chon', batBuoc: true, goi: ['PR'], hien: v => dungCho(v.dung, 'Chi tiền') && laTich(v.phanBo) },
         ],
@@ -764,7 +771,8 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
       if (k !== 'chiPhi' && k !== 'phanBo' && k !== 'ten' && k !== 'dung') return {}
       const dung = String(v.dung ?? '')
       let ra: Record<string, unknown> = {}
-      if (!dungCho(dung, 'Chi tiền')) ra = { phanBo: 0, tkTraTruoc: '' }
+      const tinhCp = dungCho(dung, 'Chi tiền') || tinhCpDung(dung) || v.nguon === 'Hệ thống'
+      if (!dungCho(dung, 'Chi tiền')) ra = { phanBo: 0, tkTraTruoc: '', ...(tinhCp ? {} : { chiPhi: 0 }) }   // nghiệp vụ không tính chi phí thì hai ô tích về tắt
       else if (k === 'chiPhi' && laTich(v.chiPhi)) ra = { phanBo: 0, tkTraTruoc: '' }
       else if (k === 'phanBo') ra = laTich(v.phanBo) ? { chiPhi: 0, tkTraTruoc: v.tkTraTruoc || '242' } : { tkTraTruoc: '' }
       const ghep = { ...v, ...ra }
@@ -773,6 +781,20 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
       if (k === 'ten' && hopLe) return ra
       return { ...ra, nhomCp: nhomMacDinh(String(v.ten ?? ''), dung, laTich(ghep.chiPhi) || laTich(ghep.phanBo)) }
     },
+  },
+
+  // Nhóm lý do nghiệp vụ (T473): tên nhóm dài nên nằm riêng một hàng, nhiều dòng
+  'nhom-ly-do': {
+    khoi: [
+      {
+        ten: 'Thông tin chung',
+        truong: [
+          { k: 'ma', nhan: 'Mã', kieu: 'chu', caHang: true, chiDoc: true },
+          { k: 'ten', nhan: 'Tên nhóm', kieu: 'nhieuDong', chiDoc: true },
+          { k: '_tt', nhan: 'Đang sử dụng', kieu: 'tich', caHang: true, chiDoc: true },
+        ],
+      },
+    ],
   },
 
   // Nhóm hàng hoá (chưa đối chiếu bảng DM_)

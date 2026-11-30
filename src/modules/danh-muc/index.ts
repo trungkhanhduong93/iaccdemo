@@ -64,21 +64,18 @@ const nhomDoiTuong: ScreenDef = {
   },
 }
 
-/** Nhóm lý do nghiệp vụ (T473): 6 nhóm chi phí hợp lý theo Sổ S2c-HKD, cố định theo TT152 nên chỉ xem; cột Số lý do đếm lý do là chi phí thuộc nhóm */
+/** Nhóm lý do nghiệp vụ (T473): 6 nhóm chi phí hợp lý theo Sổ S2c-HKD, cố định theo TT152 nên chỉ xem; */
 const nhomLyDo: ScreenDef = {   // lý do lưu tên nhóm nên cột, bộ lọc ở Lý do nghiệp vụ hiện tên nhóm
   slug: 'nhom-ly-do', ten: 'Danh mục nhóm lý do nghiệp vụ', ngan: 'Nhóm lý do nghiệp vụ', nhom: 'Danh mục', kind: 'catalog', icon: 'receipt',
   catalog: {
     them: 'Thêm nhóm lý do nghiệp vụ',
     khongThem: ['S', 'PL', 'PR'],
     chiXem: ['S', 'PL', 'PR'],
-    nhomLoc: 'dung', nhanLoc: 'Dùng cho',
     cols: [
       { k: 'ma', t: 'Mã', cls: 'code', w: 80 },
       { k: 'ten', t: 'Tên nhóm' },
-      { k: 'dung', t: 'Dùng cho', w: 110 },   // nhóm dành cho thu hay chi (T473)
-      { k: 'soLy', t: 'Số lý do', num: true, w: 100 },
     ],
-    rows: () => NHOM_LY_DO.map(n => ({ ...n, soLy: LY_DO.filter(l => l.nhomCp === n.ten).length })),
+    rows: () => NHOM_LY_DO,
   },
 }
 
@@ -348,9 +345,9 @@ const danhMuc: ModuleDef = {
         // Nguồn: lý do có sẵn từ FABi, lý do người dùng thêm là Thủ công (T708)
         { k: 'nguon', t: 'Nguồn', w: 100, r: r => r.nguon === 'FABi' ? 'FABi' : r.nguon === 'Hệ thống' ? 'Hệ thống' : 'Thủ công' },
         // Là chi phí: chỉ lý do chi tiền có ô này (T231)
-        { k: 'chiPhi', t: 'Chi phí trong kỳ', c: true, w: 100, r: r => !(dungCho(r.dung, 'Chi tiền') || dungCho(r.dung, 'Bán hàng')) ? '' : createElement('input', { type: 'checkbox', className: 'o-tich-xem', checked: Boolean(r.chiPhi), readOnly: true, tabIndex: -1, 'aria-label': 'Chi phí trong kỳ' }) },
+        { k: 'chiPhi', t: 'Chi phí trong kỳ', c: true, w: 100, r: r => createElement('input', { type: 'checkbox', className: 'o-tich-xem', checked: Boolean(r.chiPhi), readOnly: true, tabIndex: -1, 'aria-label': 'Chi phí trong kỳ' }) },
         // Chi phí phân bổ nhiều kỳ: loại trừ với Là chi phí, phiếu chi lý do này gợi ý tạo thẻ chi phí (T700)
-        { k: 'phanBo', t: 'Chi phí phân bổ nhiều kỳ', c: true, w: 120, r: r => !dungCho(r.dung, 'Chi tiền') ? '' : createElement('input', { type: 'checkbox', className: 'o-tich-xem', checked: Boolean(r.phanBo), readOnly: true, tabIndex: -1, 'aria-label': 'Chi phí phân bổ nhiều kỳ' }) },
+        { k: 'phanBo', t: 'Chi phí phân bổ nhiều kỳ', c: true, w: 120, r: r => createElement('input', { type: 'checkbox', className: 'o-tich-xem', checked: Boolean(r.phanBo), readOnly: true, tabIndex: -1, 'aria-label': 'Chi phí phân bổ nhiều kỳ' }) },
         // Tài khoản chi phí trả trước của lý do chi phí phân bổ nhiều kỳ, chỉ gói Pro, đứng sau cột tích Chi phí phân bổ nhiều kỳ
         ...(goi === 'PR' ? [{ k: 'tkTraTruoc', t: 'Tài khoản chi phí trả trước', w: 140, cls: 'code' }] : []),
         // Nhóm của lý do là chi phí (T473), tên nhóm dài nên cắt "..." trong ô, rê chuột xem đủ
