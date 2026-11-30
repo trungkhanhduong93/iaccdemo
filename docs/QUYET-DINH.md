@@ -1314,3 +1314,5 @@ Trum chốt, kèm ảnh form Sửa Nhóm hàng hoá (Ngầm định cho hàng ho
 - Đánh số: tiền tố, mã cửa hàng, năm (2 hoặc 4 chữ số), tháng, ngày, số thứ tự, hậu tố; mỗi thành phần có số thứ tự hiển thị (nhỏ trước), dấu ngăn đứng sau thành phần và đi theo thành phần, dấu của thành phần cuối bỏ. Lưu xong đánh lại thứ tự từ 1. Độ dài số thứ tự là tối thiểu, vượt thì tự dài ra (9999 sang 10000). Về 1 theo ngày, tháng, năm hoặc không bao giờ, mặc định theo tháng. Loại chưa lưu mẫu giữ cách sinh số cũ; điện thoại, thẻ thanh toán sinh tự động chưa dùng mẫu này.
 - Mẫu số hoá đơn (sửa QD107): chọn trong 9 mẫu, mở chọn mẫu 1, 2, 5, 6; mẫu 3, 4, 7, 8, 9 hiện mờ. Mặc định vẫn theo phương pháp tính thuế. Tính tiền khi xuất vẫn chia mẫu 2 và các mẫu còn lại.
 - Số ký hiệu hoá đơn theo cửa hàng hiện bảng, cột "Thể hiện trên HDDT"; thông tin mặc định nằm cột trái.
+
+## QD123. Bố cục tab Chứng từ ở Cấu hình kế toán, đánh số riêng theo cửa hàng (đang soạn)
