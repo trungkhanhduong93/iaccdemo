@@ -198,14 +198,33 @@ export const maCongViecCuaHang = (c: { id: string }) => c.id.toUpperCase()
 /** Kho mặc định của danh mục Kho 1.8: mỗi cửa hàng một "Kho chung <tên cửa hàng>", nhóm kho để trống,
  *  công việc ngầm định là công việc Cửa hàng lấy theo mã cửa hàng; không có tài khoản ngầm định */
 export const KHO_CHUNG = CUA_HANG.map((c, i) => ({
-  ma: `K${String(i + 1).padStart(2, '0')}`,
+  ma: `KC${String(i + 1).padStart(2, '0')}`,
   ten: `Kho chung ${c.ten}`,
   cn: c.ten,
   loai: '',
   tk: '',
   congViec: c.ten,
   _tt: 1,
+  _goi: 'S,PL,PR',   // mọi gói đều luôn có Kho chung của từng cửa hàng
 }))
+
+/** Kho thật cho gói Plus, Pro: đúng các kho chứng từ đang dùng (KHO ở mock.ts) — Kho tổng và kho bếp, kho bar của từng cửa hàng */
+export const KHO_THAT = KHO.map((ten, i) => {
+  const ch = CUA_HANG.find(c => c.kho.includes(ten))
+  return {
+    ma: `K${String(i + 1).padStart(2, '0')}`,   // cùng quy tắc maKho bên dưới
+    ten,
+    cn: ch ? ch.ngan : 'Văn phòng',
+    loai: ten.includes('bar') ? 'Kho pha chế' : ten.includes('bếp') ? 'Kho bếp' : 'Kho tổng',
+    tk: '',
+    congViec: ten.includes('bar') || ten.includes('bếp') ? congViecMacDinhKho(ten) : 'Cải tạo bếp Lê Lợi',
+    _tt: 1,
+    _goi: 'PL,PR',
+  }
+})
+
+/** Dòng danh mục Kho 1.8 gồm cả hai bộ; lọc theo gói bằng _goi */
+export const DS_KHO_18 = [...KHO_CHUNG, ...KHO_THAT]
 
 export const TEN_CONG_VIEC_17 = [
   'Khai trương cửa hàng Thảo Điền', 'Sự kiện Trung thu 2026', 'Cải tạo bếp Lê Lợi', 'Tiệc cuối năm khách công ty',

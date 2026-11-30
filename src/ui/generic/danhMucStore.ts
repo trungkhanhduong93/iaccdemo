@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 import type { Row, ScreenDef } from '../../modules/types'
 import { CCDC_HANG, HANG, KHACH, KHO, LY_DO, NCC, NHAN_VIEN, NVL, ganLyDo, dungCho } from '../../data/mock'
 import type { Session } from '../../app/session'
-import { DON_VI_TINH, KHO_CHUNG,DS_CONG_VIEC_17, DS_MUC_CHI_PHI_16, DS_QUY_TIEN_112, NHOM_HANG, NHOM_DOI_TUONG } from '../../modules/danh-muc/data'
+import { DON_VI_TINH, DS_KHO_18,DS_CONG_VIEC_17, DS_MUC_CHI_PHI_16, DS_QUY_TIEN_112, NHOM_HANG, NHOM_DOI_TUONG } from '../../modules/danh-muc/data'
 import { TRUONG_DM, type CauHinhDM } from '../../modules/danh-muc/truong-dm'
 
 const daThemRows = new Map<string, Row[]>()
@@ -49,7 +49,7 @@ export function getBaseCatalogRows(normKey: string): Row[] {
     ]
   }
   if (normKey === '1.8') {
-    return KHO_CHUNG.map(k => ({ ...k }))
+    return DS_KHO_18.map(k => ({ ...k }))
   }
   if (normKey === '1.12') {
     return DS_QUY_TIEN_112.map(q => ({ ...q, _tt: 1 }))
