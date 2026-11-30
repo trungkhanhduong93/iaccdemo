@@ -4,6 +4,8 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T986 | Bán hàng POS gói Standard, chi tiết phiếu: bỏ cột Giá vốn, Tiền vốn (bảng Hàng bán, hộp chọn cột) và bút toán 632 ở tab Hạch toán; Giảm thuế GTGT giữ | Trum | 30/11/2026 | `docs/nhat-ky/2026-11-30-trum-ban-hang-pos-standard.md` |
+| T985 | Bán hàng POS gói Standard, chi tiết phiếu: đầu phiếu 3 khối thẳng hàng (hai hàng ô đôi khối Đơn hàng POS chung lưới; tiêu đề và dòng ô 3 khối cùng hàng) | Trum | 30/11/2026 | `docs/nhat-ky/2026-11-30-trum-ban-hang-pos-standard.md` |
 | T984 | Xuất bán POS Plus, Pro: đầu phiếu 4 khối (Đơn hàng POS, Khách hàng hai dọc, Hoá đơn có mắt xem, Chứng từ), bảng Hàng bán thêm cột Kho xuất sau # | dinhlanphuongipacc | 30/11/2026 | `docs/nhat-ky/2026-11-30-dinhlanphuongipacc-dau-phieu-xuat-ban-pos-4-khoi.md` |
 | T982 | Bán nội bộ (3.1.3) lưu xong tự sinh phiếu Mua nội bộ (4.1.7, Pro) tham chiếu hai chiều, Chờ nhập / Nhập kho; đầu phiếu Kho nhận, Cửa hàng nhận, Kênh bán Nội bộ; cột TK cuối lưới; thu, chi tiền hạch toán Nợ quỹ / Có công nợ; cửa hàng thành đối tượng nội bộ | dinhlanphuongipacc | 30/11/2026 | `docs/nhat-ky/2026-11-30-dinhlanphuongipacc-ban-mua-noi-bo.md` |
 | T981 | Trang chủ Plus/Pro máy tính: 13 thẻ có icon ↗ mở báo cáo liên quan, đặt sẵn tháng đang xem (`moBaoCao.tsx`, `datLocDaXem`) | Trum | 29/11/2026 | 2026-11-29-trum-trang-chu-gon-mo-bao-cao.md |

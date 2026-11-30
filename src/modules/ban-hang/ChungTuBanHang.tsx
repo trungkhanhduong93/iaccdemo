@@ -951,6 +951,7 @@ const AN_POS_MAC_DINH = ['giamThue', 'phiVc', 'giamVat']
 
 function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hienLoc = false, cvTp, khoXuat }: { x: (typeof DAILY)[number]; tab: string; kieu: ReturnType<typeof kieuGhiSo>; an?: string[]; tyLe?: boolean; hienLoc?: boolean; cvTp?: string; khoXuat?: string }) {
   const { s } = useSession()
+  const coPlus = laPlus(s.goi)
   const an = anTheoLoai(an0, tyLe)
   useGiaVonBq()
   // Giá vốn bình quân của tháng bán, áp từ Tính giá vốn (5.1.7); tháng chưa tính thì trống
@@ -958,13 +959,13 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
   const doRong = useDoRongCot(`xuat-ban-pos:${tab}`)   // kéo giãn cột, nhớ riêng từng tab (T618)
   // GTGT theo % doanh thu: giảm thuế GTGT theo từng món đúng QD97 (T780)
   const dong = tyLe ? dong0.map(d => ({ ...d, giamThue: giamThueHang(d.dtTruocThue, d.ma) })) : dong0
-  // Giá vốn hạch toán = tổng Tiền vốn các món (giá vốn bình quân × số lượng); tháng chưa tính giá vốn thì chưa có bút toán 632
-  const tongVon = dong0.some(d => d.tienVon !== undefined) ? dong0.reduce((a, d) => a + (d.tienVon ?? 0), 0) : undefined
+  // Giá vốn hạch toán = tổng Tiền vốn các món (giá vốn bình quân × số lượng); gói Standard không có giá vốn và bút toán 632 (T986)
+  const tongVon = coPlus && dong0.some(d => d.tienVon !== undefined) ? dong0.reduce((a, d) => a + (d.tienVon ?? 0), 0) : undefined
   const ht = [
     { dg: 'Thu tiền mặt', no: '1111', co: tyLe ? '5111' : '5111, 33311', tien: x.tm },
     { dg: 'Thu chuyển khoản, QR, thẻ', no: '1121', co: tyLe ? '5111' : '5111, 33311', tien: x.ck + x.the },
     { dg: 'Phải thu app giao đồ ăn', no: '131', co: tyLe ? '5111' : '5111, 33311', tien: x.app },
-    ...(tongVon === undefined ? [] : [{ dg: 'Giá vốn xuất bán theo định lượng', no: '632', co: '152', tien: tongVon }]),
+    ...(coPlus && tongVon !== undefined ? [{ dg: 'Giá vốn xuất bán theo định lượng', no: '632', co: '152', tien: tongVon }] : []),
   ]
   const rowsSo = [
     { so: 'Sổ doanh thu bán hàng hoá, dịch vụ', tien: x.dt },
@@ -1000,8 +1001,10 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
               k: 'giamVat', t: 'Được giảm thuế', c: true, w: 140,
               r: (r: (typeof dong)[number]) => <input type="checkbox" className="o-tich-xem" checked={hangDuocGiam(s, r.ma)} readOnly tabIndex={-1} aria-label="Được giảm thuế" />,
             }] : []),
-            { k: 'giaVon', t: 'Giá vốn', num: true, w: 110, r: r => r.giaVon === undefined ? '' : money(r.giaVon) },
-            { k: 'tienVon', t: 'Tiền vốn', num: true, w: 120, r: r => r.tienVon === undefined ? '' : money(r.tienVon) },
+            ...(coPlus ? [
+              { k: 'giaVon', t: 'Giá vốn', num: true, w: 110, r: (r: (typeof dong)[number]) => r.giaVon === undefined ? '' : money(r.giaVon) },
+              { k: 'tienVon', t: 'Tiền vốn', num: true, w: 120, r: (r: (typeof dong)[number]) => r.tienVon === undefined ? '' : money(r.tienVon) },
+            ] : []),
             // Tài khoản theo danh mục hàng hoá, chỉ xem, chỉ gói ghi sổ Nợ/Có
             ...(kieu === 'noco' ? [
               { k: 'tkDt', t: 'Tk dthu', cls: 'code', w: 85, r: (r: (typeof dong)[number]) => tkHangBan(r.ma).dt },
@@ -1036,7 +1039,7 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
             ten: `Tổng cộng (${dong.length} dòng)`,   // nhãn ở cột Hàng hoá để cột # cố định không giãn (T106)
             ...Object.fromEntries((['sl', 'thanh', 'giam', 'ck', 'phiDv', 'giamThue', 'phiVc', 'dtTruocThue', 'thue'] as const)
               .map(k => [k, dong.reduce((a, r) => a + r[k], 0)])),
-            ...(dong.some(r => r.tienVon !== undefined) ? { tienVon: dong.reduce((a, r) => a + (r.tienVon ?? 0), 0) } : {}),
+            ...(coPlus && dong.some(r => r.tienVon !== undefined) ? { tienVon: dong.reduce((a, r) => a + (r.tienVon ?? 0), 0) } : {}),
           }}
         />
       )}
@@ -1461,7 +1464,7 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
       {xemHdPos && hdPos && <HopXemHd s={s} r={row} hd={hdPos} toast={toast} onDong={() => setXemHdPos(false)} />}
       {phieuIn && <HopInChungTu ds={phieuIn} onDong={() => setPhieuIn(null)} />}
       {hopTt && <HopThanhToan tieuDe={`Thu tiền ngay cho ${row.so}`} chiTt={false} conLai={conLai} quyTm={quyTmPos} ngay0={dmy(x.date)} dg0={`Thu tiền bán hàng theo ${row.so}`} onDong={() => setHopTt(false)} onLuu={lapThanhToan} />}
-      {hopCot && <HopCotPhieu ds={COT_POS.filter(([k]) => !cotChinh.includes(k))} an={anCot} macDinh={AN_POS_MAC_DINH} onDoi={doiAnCot} onDong={() => setHopCot(false)} />}
+      {hopCot && <HopCotPhieu ds={COT_POS.filter(([k]) => !cotChinh.includes(k) && (coPlus || (k !== 'giaVon' && k !== 'tienVon')))} an={anCot} macDinh={AN_POS_MAC_DINH} onDoi={doiAnCot} onDong={() => setHopCot(false)} />}
     </FormToanMan>
   )
 }

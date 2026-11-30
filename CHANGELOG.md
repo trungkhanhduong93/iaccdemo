@@ -4,6 +4,8 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 30/11/2026
 
+- T986: Bán hàng POS (gói Standard): chi tiết phiếu bỏ cột Giá vốn, Tiền vốn và bút toán giá vốn 632 ở tab Hạch toán.
+- T985: Bán hàng POS (gói Standard): đầu phiếu 3 khối thẳng hàng, các ô đôi cùng cột, tiêu đề và dòng ô các khối cùng hàng.
 - T984: Xuất bán POS: bỏ nhãn trạng thái (Chưa ghi sổ, Đã đồng bộ) ở đầu phiếu, phiếu có mặt ở đây là đã đồng bộ từ FABi.
 - T984: Xuất bán POS (Plus, Pro): đầu phiếu chia 4 khối, Số hoá đơn có mắt xem hoá đơn điện tử, bảng Hàng bán thêm cột Kho xuất sau cột #.
 - T983: Xuất kho định lượng: đầu phiếu thêm Lý do nghiệp vụ "Xuất kho định lượng cho bán hàng" (lý do hệ thống, TK 632, không xoá, chỉ xem) cùng dòng Ghi chú; gói Pro chi tiết thêm cột Tk chi phí, Tk kho, Công việc (theo kho xuất), Thành phẩm (mã món), cột Món bán đổi thành Tên món bán; Tham chiếu bỏ phiếu thu.

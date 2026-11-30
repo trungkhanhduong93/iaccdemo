@@ -51177,3 +51177,10 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
 .xp-so-hd .ph-nut { font-size: 14px; font-weight: 400; padding: 0; }
 /* Số hoá đơn dạng link ở Bán hàng, Bán nội bộ, Hoá đơn bán hàng: cùng cỡ chữ với các ô cạnh nó, như Xuất bán POS (T984) */
 .ct-so-hd .ph-nut { font-size: inherit; font-weight: 400; }
+
+/* ── Bán hàng POS Standard: đầu phiếu 3 khối thẳng hàng (T985) ── */
+.xp637-dau:not(.xp-dau4) .xp637-tieu { position: relative; min-height: 18px; }
+.xp637-dau:not(.xp-dau4) .xp637-nhan-khong { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+.xp637-dau:not(.xp-dau4) .xp637-nhom-pos .xp637-cap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.xp637-dau:not(.xp-dau4) .xp637-nhom-pos .xp637-cap > .xp637-o:only-child { grid-column: 1 / -1; }
+.xp637-dau:not(.xp-dau4) .xp637-nhom-pos .xp637-o-phu .xp637-nhan { width: 72px; }
