@@ -945,7 +945,7 @@ function DanhSach({ sc, mod, rows, tay }: ScreenProps & { rows: Row[]; tay: bool
 const COT_POS: [string, string][] = [
   ['ma', 'Mã hàng'], ['dvt', 'ĐVT'], ['sl', 'Số lượng'], ['gia', 'Đơn giá'], ['thanh', 'Thành tiền'], ['pt', '% Giảm giá'], ['giam', 'Tiền giảm giá'],
   ['ptCk', '% CK'], ['ck', 'Tiền CK'], ['ptPhiDv', '% Phí dịch vụ'], ['phiDv', 'Phí dịch vụ'], ['giamThue', 'Giảm thuế GTGT'], ['phiVc', 'Phí vận chuyển'],
-  ['dtTruocThue', 'Doanh thu tính thuế'], ['ts', 'Thuế suất'], ['thue', 'Tiền thuế'], ['giamVat', 'Được giảm thuế'], ['giaVon', 'Giá vốn'], ['tienVon', 'Tiền vốn'], ['tonKho', 'Theo dõi tồn kho'],
+  ['dtTruocThue', 'Doanh thu tính thuế'], ['ts', 'Thuế suất'], ['thue', 'Tiền thuế'], ['giamVat', 'Được giảm thuế'], ['tongTien', 'Tổng tiền'], ['giaVon', 'Giá vốn'], ['tienVon', 'Tiền vốn'], ['tonKho', 'Theo dõi tồn kho'],
 ]
 const AN_POS_MAC_DINH = ['giamThue', 'phiVc', 'giamVat']
 
@@ -958,14 +958,31 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
   const dong0 = dongCuaPhieu(x).map(d => { const giaVon = giaVonBq(d.ma, x.date); return { ...d, giaVon, tienVon: tienVon(giaVon, d.sl) } })
   const doRong = useDoRongCot(`xuat-ban-pos:${tab}`)   // kéo giãn cột, nhớ riêng từng tab (T618)
   // GTGT theo % doanh thu: giảm thuế GTGT theo từng món đúng QD97 (T780)
-  const dong = tyLe ? dong0.map(d => ({ ...d, giamThue: giamThueHang(d.dtTruocThue, d.ma) })) : dong0
+  const dong1 = tyLe ? dong0.map(d => ({ ...d, giamThue: giamThueHang(d.dtTruocThue, d.ma) })) : dong0
+  const dong = dong1.map(d => ({ ...d, tongTien: Math.max(0, tyLe ? d.dtTruocThue - d.giamThue : d.dtTruocThue + d.thue) }))
   // Giá vốn hạch toán = tổng Tiền vốn các món (giá vốn bình quân × số lượng); gói Standard không có giá vốn và bút toán 632 (T986)
   const tongVon = coPlus && dong0.some(d => d.tienVon !== undefined) ? dong0.reduce((a, d) => a + (d.tienVon ?? 0), 0) : undefined
+  // Tách bút toán theo từng món như chứng từ bán hàng lập tay: mỗi phương thức thanh toán, mỗi món một dòng Doanh thu (Có 5111) và một dòng Thuế GTGT đầu ra (Có 33311)
+  const trongSo = dong.map(d => Math.max(0, tyLe ? d.dtTruocThue - d.giamThue : d.dtTruocThue + d.thue))
+  const tachMon = (no: string, tien: number) => {
+    if (tien <= 0) return []
+    const phan = chiaTheo(tien, trongSo.some(t => t > 0) ? trongSo : trongSo.map(() => 1), 1)
+    return dong.flatMap((d, i) => {
+      const g = phan[i]
+      if (g <= 0) return []
+      const thue = tyLe ? 0 : Math.round(g * d.ts / (100 + d.ts))
+      return [
+        { dg: d.ten, no, co: tkHangBan(d.ma).dt || '5111', tien: g - thue },
+        ...(thue > 0 ? [{ dg: d.ten, no, co: '33311', tien: thue }] : []),
+      ].filter(r => r.tien > 0)
+    })
+  }
   const ht = [
-    { dg: 'Thu tiền mặt', no: '1111', co: tyLe ? '5111' : '5111, 33311', tien: x.tm },
-    { dg: 'Thu chuyển khoản, QR, thẻ', no: '1121', co: tyLe ? '5111' : '5111, 33311', tien: x.ck + x.the },
-    { dg: 'Phải thu app giao đồ ăn', no: '131', co: tyLe ? '5111' : '5111, 33311', tien: x.app },
-    ...(coPlus && tongVon !== undefined ? [{ dg: 'Giá vốn xuất bán theo định lượng', no: '632', co: '152', tien: tongVon }] : []),
+    ...tachMon('1111', x.tm),
+    ...tachMon('1121', x.ck + x.the),
+    ...tachMon('131', x.app),
+    // Giá vốn theo từng món: Nợ Tk giá vốn theo danh mục hàng (mặc định 632) / Có 152
+    ...(coPlus && tongVon !== undefined ? dong0.filter(d => (d.tienVon ?? 0) > 0).map(d => ({ dg: d.ten, no: tkHangBan(d.ma).gv || '632', co: '152', tien: d.tienVon ?? 0 })) : []),
   ]
   const rowsSo = [
     { so: 'Sổ doanh thu bán hàng hoá, dịch vụ', tien: x.dt },
@@ -1001,6 +1018,8 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
               k: 'giamVat', t: 'Được giảm thuế', c: true, w: 140,
               r: (r: (typeof dong)[number]) => <input type="checkbox" className="o-tich-xem" checked={hangDuocGiam(s, r.ma)} readOnly tabIndex={-1} aria-label="Được giảm thuế" />,
             }] : []),
+            // Tổng tiền của dòng = doanh thu tính thuế + tiền thuế (theo % doanh thu: trừ giảm thuế GTGT), như chứng từ bán hàng lập tay; mọi gói
+            { k: 'tongTien', t: 'Tổng tiền', num: true, w: 115 },
             ...(coPlus ? [
               { k: 'giaVon', t: 'Giá vốn', num: true, w: 110, r: (r: (typeof dong)[number]) => r.giaVon === undefined ? '' : money(r.giaVon) },
               { k: 'tienVon', t: 'Tiền vốn', num: true, w: 120, r: (r: (typeof dong)[number]) => r.tienVon === undefined ? '' : money(r.tienVon) },
@@ -1010,6 +1029,7 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
               { k: 'tkDt', t: 'Tk dthu', cls: 'code', w: 85, r: (r: (typeof dong)[number]) => tkHangBan(r.ma).dt },
               { k: 'tkGg', t: 'Tk g.giá', cls: 'code', w: 85, r: (r: (typeof dong)[number]) => tkHangBan(r.ma).giam },
               { k: 'tkCk', t: 'Tk c.khấu', cls: 'code', w: 90, r: (r: (typeof dong)[number]) => tkHangBan(r.ma).ck },
+              { k: 'tkGvhb', t: 'Tk Gvhb', cls: 'code', w: 85, r: (r: (typeof dong)[number]) => tkHangBan(r.ma).gv },
             ] : []),
             // Theo danh mục hàng hoá: tích là mặt hàng theo dõi tồn kho, chỉ xem; cột cuối, cố định phải (T114)
             // Plus, Pro: Công việc theo kho của cửa hàng, Thành phẩm theo mã hàng bán như chứng từ bán hàng lập tay
@@ -1037,7 +1057,7 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
           rows={dongLoc}
           sum={{
             ten: `Tổng cộng (${dong.length} dòng)`,   // nhãn ở cột Hàng hoá để cột # cố định không giãn (T106)
-            ...Object.fromEntries((['sl', 'thanh', 'giam', 'ck', 'phiDv', 'giamThue', 'phiVc', 'dtTruocThue', 'thue'] as const)
+            ...Object.fromEntries((['sl', 'thanh', 'giam', 'ck', 'phiDv', 'giamThue', 'phiVc', 'dtTruocThue', 'thue', 'tongTien'] as const)
               .map(k => [k, dong.reduce((a, r) => a + r[k], 0)])),
             ...(coPlus && dong.some(r => r.tienVon !== undefined) ? { tienVon: dong.reduce((a, r) => a + (r.tienVon ?? 0), 0) } : {}),
           }}
@@ -1060,9 +1080,9 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
           )}
           {kieu === 'noco' && (
             <Table
-              cols={[{ k: 'dg', t: 'Diễn giải' }, { k: 'no', t: 'TK Nợ', cls: 'code' }, { k: 'co', t: 'TK Có', cls: 'code' }, { k: 'tien', t: 'Số tiền', num: true }]}
-              rows={ht}
-              sum={{ dg: `Doanh thu ${moneyD(x.dt)} · thuế ${moneyD(x.vat)}`, tien: x.tm + x.ck + x.the + x.app + (tongVon ?? 0) }}
+              cols={[{ k: 'dg', t: 'Diễn giải' }, { k: 'no', t: 'TK Nợ', cls: 'code' }, { k: 'co', t: 'TK Có', cls: 'code' }, { k: 'tien', t: 'Số tiền', num: true }, { k: 'dt', t: 'Đối tượng', cls: 'dim' }]}
+              rows={ht.map(r => ({ ...r, dt: 'Khách lẻ POS' }))}
+              sum={{ dg: 'Cộng', tien: ht.reduce((a, r) => a + r.tien, 0) }}
             />
           )}
         </div>
