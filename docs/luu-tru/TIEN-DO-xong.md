@@ -4,6 +4,8 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T994 | Công thức chế biến: gói Pro dùng màn Plus; form chi tiết 1 thẻ 2 phần, bảng NVL có cột #, ĐVT in "Tên - MÃ" | Trum | 30/11/2026 | `docs/nhat-ky/2026-11-30-trum-khoa-so-cong-thuc.md` |
+| T993 | Khoá sổ, Mở khoá hàng loạt gọn còn ô Cửa hàng, ô Tháng (chỉ tháng chọn được), lý do; sửa thân hộp lệch mép trái | Trum | 30/11/2026 | `docs/nhat-ky/2026-11-30-trum-khoa-so-cong-thuc.md` |
 | T992 | Danh mục Lý do nghiệp vụ: nguồn FABi, Hệ thống, Thủ công; Dùng cho theo loại chứng từ; bỏ Dùng cho, Số lý do ở Nhóm lý do; ô Lý do nghiệp vụ ở phiếu bán gói Pro | dinhlanphuongipacc | 30/11/2026 | `docs/nhat-ky/2026-11-30-dinhlanphuongipacc-ly-do-nghiep-vu-nguon.md` |
 | T991 | Danh mục: hiện lại tab Công thức chế biến ở gói Plus và Pro (Pro dùng màn công thức của Kho) | dinhlanphuongipacc | 30/11/2026 | `docs/nhat-ky/2026-11-30-dinhlanphuongipacc-hien-lai-cong-thuc-che-bien.md` |
 | T990 | Hệ thống, Cấu hình kế toán gói Standard: chỉ còn tab Cấu hình chung, ẩn Thuế và hóa đơn, Chứng từ (chỉ Plus, Pro) | Trum | 30/11/2026 | `docs/nhat-ky/2026-11-30-trum-standard-an-tab.md` |

@@ -12,12 +12,12 @@ import { NutExcel, NutThemMoiSplit } from '../../ui/CongCuDs'
 import { BoLoc, ChipTrangThai, NutTuyChinhCot, useCauHinhLoc, useCotDs, useLocNhap, type Chip, type OLocDef } from '../../ui/LocNangCao'
 import { fold } from '../../ui/format'
 import { hangCua, apDungCuaHang, TT_CONG_THUC, soLuong, type NvlCongThuc } from './san-xuat'
-import { CongThucScreen, KENH, nvlCua, useDsCongThuc } from './CongThuc'
+import { KENH, nvlCua, useDsCongThuc } from './CongThuc'
 import { FormCongThucPlus } from './CongThucPlusForm'
 
-/** Tab Danh mục: gói Plus dùng màn theo itax, gói Pro giữ màn công thức của Kho */
+/** Tab Danh mục: dùng chung màn công thức cho mọi gói (T994) */
 export function CongThucDanhMucScreen(p: ScreenProps) {
-  return useSession().s.goi === 'PR' ? <CongThucScreen {...p} /> : <CongThucPlusScreen {...p} />
+  return <CongThucPlusScreen {...p} />
 }
 
 export function CongThucPlusScreen({ sc, mod }: ScreenProps) {

@@ -11,8 +11,6 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| T993 | Khoá sổ, Mở khoá hàng loạt gọn còn ô Cửa hàng, ô Tháng (chỉ tháng chọn được), lý do; sửa thân hộp lệch mép trái | Trum | Đang làm | Sửa `KhoaSoStandard.tsx`, `app.css` (dòng 48856-48857, mục cuối T993). Spec `backup/spec-T993-T994.md` |
-| T994 | Công thức chế biến: gói Pro dùng màn Plus; form chi tiết 1 khung 2 phần, bảng NVL có cột #, ĐVT in "Tên - MÃ" | Trum | Đang làm | Sửa `CongThucPlus.tsx`, `CongThucPlusForm.tsx`, `app.css` (mục cuối T994). Spec `backup/spec-T993-T994.md` |
 | T987 | `kiem_tra.py --nhanh` báo 2 lỗi gói PR: `#/app/kho/chung-tu-kho` và `#/app/tong-hop/10-1-3` "không có tiêu đề màn (trắng trang?)" | Trum | Chưa làm | Thấy khi kiểm T985, T986 ngày 30/11/2026. Màn Chứng từ kho cố ý bỏ PageHead (`ReportScreen.tsx:1102`), có thể bộ kiểm báo nhầm; 10-1-3 chưa rõ |
 | T978 | `kiem_tra.py --nhanh` báo 2 lỗi màn Quy trình tiền: bấm ô Thu tiền mặt không thấy `.fsf h1` "Thu tiền mặt" (URL đã sang `2-1-1/moi?loai=thu`), Esc không về Quy trình | Trum | Chưa làm | Thấy khi kiểm T976, T977 ngày 29/11/2026. Kiểm `tools/kiem_tra.py:5823-5832` và tiêu đề form phiếu thu. Lần chạy sau T981 cùng ngày in "Không có lỗi.", có thể chập chờn |
 | T966 | Mua qua sơ chế (4.1.3), Trả lại hàng mua (4.1.4), Chi phí mua hàng (4.1.5), Bổ sung hoá đơn (4.1.6): TK công nợ/thanh toán và TK thuế GTGT ở đầu phiếu như T964, gói Pro | dinhlanphuongipacc | Xong | Làm xong, mới commit local, chưa push. Sửa chung `ChungTuForm.tsx` với T962 (Trum), chỉ vài dòng quanh `coTkPhieu`, `layButToan`, `HachToan`. Còn: điện thoại, nối mặc định vào T962. Xem nhật ký 2026-11-28-dinhlanphuongipacc-tk-cap-phieu-mua-phu |

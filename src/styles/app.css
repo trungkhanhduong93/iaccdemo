@@ -48852,9 +48852,10 @@ textarea.m-tpb-inp { height: auto; padding: 8px 12px; }
 /* Danh sách trùng giá dài: cuộn trong hộp, không đẩy nút ra ngoài màn hình */
 .tb-than:has(> .tb-doi-chieu) { max-height: 50vh; overflow-y: auto; }
 /* ── Nhóm E T889: khoá sổ, tồn đầu, chọn cửa hàng trong ThongBao ── */
-/* Hộp khoá, mở khoá hàng loạt, lịch sử khoá sổ cần rộng hơn 600px: bỏ thụt trái 106px, nới hộp. Sửa selector .tb-than nếu nhóm A đặt tên khác. */
-.tb:has(.ks-tb-rong) { width: min(760px, calc(100vw - 32px)); }
-.tb-than:has(> .ks-tb-rong) { margin-left: 0; padding-left: 0; }
+/* Hộp khoá, mở khoá hàng loạt rộng 600px, thân hộp giữ lề như tiêu đề (T993). Hộp lịch sử giữ rộng 760px, sát lề như cũ. Sửa selector .tb-than nếu nhóm A đặt tên khác. */
+.tb:has(.ks-tb-rong) { width: min(600px, calc(100vw - 32px)); }
+.tb:has(.ks-dem-ls) { width: min(760px, calc(100vw - 32px)); }
+.tb-than:has(> .ks-tb-rong .ks-dem-ls) { margin-left: 0; padding-left: 0; }
 .ks-tb-rong { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .ks-tb-rong .ks-den-thang, .ks-tb-rong .ks-thanh-loc { flex-wrap: wrap; }
 
@@ -51184,3 +51185,161 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
 .xp637-dau:not(.xp-dau4) .xp637-nhom-pos .xp637-cap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .xp637-dau:not(.xp-dau4) .xp637-nhom-pos .xp637-cap > .xp637-o:only-child { grid-column: 1 / -1; }
 .xp637-dau:not(.xp-dau4) .xp637-nhom-pos .xp637-o-phu .xp637-nhan { width: 72px; }
+
+/* ── Form công thức chế biến theo ngôn ngữ chung (T994) ── */
+.ctpl-than { background: var(--bg); }
+.ctpl-hai-khoi {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+.ctpl-hai-khoi .ctpl-khoi {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+}
+.ctpl-hai-khoi .ctpl-khoi-trai {
+  border-right: 1px solid var(--line);
+}
+.ctpl-phan-tieu {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+.ctpl-hang {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px 16px;
+  align-items: center;
+}
+.ctpl-hang-2 {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.ctpl-truong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.ctpl-khoi .ctpl-nhan {
+  flex: none;
+  width: 108px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: none;
+  white-space: nowrap;
+}
+.ctpl-khoi-phai .ctpl-nhan {
+  width: 120px;
+}
+.ctpl-hang-2 .ctpl-truong:last-child .ctpl-nhan {
+  width: auto;
+}
+.ctpl-khoi .ctpl-o {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--white);
+}
+.ctpl-khoi .ctpl-o:focus-within:not(.khoa) {
+  border-color: var(--blue);
+}
+.ctpl-khoi .ctpl-o.khoa {
+  background: var(--soft);
+  color: var(--muted);
+}
+.ctpl-khoi .ctpl-o-tt {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.ctpl-khoi .ctpl-o[data-o="moTa"] {
+  padding: 6px 10px;
+}
+.ctpl-khoi .ctpl-o textarea {
+  min-height: 20px;
+  padding: 0;
+}
+.ctpl-nvl-the {
+  margin-top: 16px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.ctpl-nvl-the .ctpl-nvl-dau {
+  margin: 0;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.ctpl-cot .ctpl-nvl-wrap {
+  margin-top: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.ctpl-nvl thead tr:first-child th {
+  background: var(--th);
+}
+.ctpl-nvl th.c {
+  text-align: center;
+}
+.ctpl-nvl-stt {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ctpl-nvl-chan {
+  padding: 10px 20px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+.ctpl-xoa {
+  color: var(--faint);
+}
+.ctpl-xoa:hover {
+  color: var(--red);
+  background: var(--red-t);
+}
+@media (max-width: 900px) {
+  .ctpl-hai-khoi {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ctpl-hai-khoi .ctpl-khoi-trai {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (max-width: 600px) {
+  .ctpl-hang-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Khoá sổ hàng loạt gọn lại (T993) ── */
+/* Đưa popover Select, ChonHaiCot lên trên hộp ThongBao (z-index 1100) */
+body:has(.ks-tb-rong) .pop { z-index: 1200; }
+.ks-tb-rong .chc-o.chc-the-mode { height: auto; min-height: 36px; padding: 4px 10px; }
+.ks-tb-moc { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; }

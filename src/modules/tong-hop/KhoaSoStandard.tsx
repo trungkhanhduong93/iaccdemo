@@ -14,6 +14,7 @@ import { ThongBao } from '../../ui/ThongBao'
 import { Card, Note, PageHead } from '../../ui/Page'
 import { Table } from '../../ui/Table'
 import { Select } from '../../ui/Dropdown'
+import { ChonHaiCot } from '../../ui/ChonHaiCot'
 import { ChipTrangThai, type Chip } from '../../ui/LocNangCao'
 import { dangLoc, dsGiaTri, khopLoc, type GiaTriLoc, type KieuLoc } from '../../ui/LocCot'
 import { docNgay } from '../../ui/ChonNgay'
@@ -249,34 +250,48 @@ function HopMo({ ids, ky, onDong }: { ids: string[]; ky: KyKhoa; onDong: () => v
   )
 }
 
-/** Khoá sổ hàng loạt: chọn tháng, tìm, lọc rồi tích nhiều cửa hàng; mỗi cửa hàng khoá lần lượt từng tháng còn thiếu tới hết tháng chọn */
+const DS_CH_THE = CUA_HANG.map(c => ({ v: c.id, t: c.ten }))
+const nguonDen = (ids: string[]) => (ids.length ? CUA_HANG.filter(c => ids.includes(c.id)) : CUA_HANG).map(c => khoaSoDenCua(c.id))
+const dsKyKhoa = (ids: string[]): KyKhoa[] => {
+  const thapNhat = nguonDen(ids).reduce((a, b) => (soKy(b) < soKy(a) ? b : a))
+  const ds: KyKhoa[] = []
+  for (let k = kySau(thapNhat); soKy(k) < soKy(KY_MO); k = kySau(k)) ds.unshift(k)
+  return ds
+}
+const dsKyMo = (ids: string[]): KyKhoa[] => {
+  const dsHopLe = nguonDen(ids).filter(k => k.nam > 0 && k.thang > 0)
+  if (!dsHopLe.length) return []
+  const caoNhat = dsHopLe.reduce((a, b) => (soKy(b) > soKy(a) ? b : a))
+  const ds: KyKhoa[] = []
+  for (let k = caoNhat; ds.length < 12 && k.nam > 0; k = kyTruoc(k)) ds.push(k)
+  return ds
+}
+const mocChonChu = (ids: string[]) => CUA_HANG
+  .filter(c => ids.includes(c.id))
+  .map(c => {
+    const d = khoaSoDenCua(c.id)
+    return d.nam > 0 && d.thang > 0 ? `${c.ten} đang khoá tới ${nhanKy(d)}` : `${c.ten} chưa khoá tháng nào`
+  })
+  .join(', ')
+
+/** Khoá sổ hàng loạt: chọn cửa hàng rồi chọn tháng; mỗi cửa hàng khoá lần lượt từng tháng còn thiếu tới hết tháng chọn */
 function HopKhoaDen({ onDong }: { onDong: () => void }) {
   const { s, toast } = useSession()
   const den = (id: string) => khoaSoDenCua(id)
-  const thapNhat = CUA_HANG.map(c => den(c.id)).reduce((a, b) => (soKy(b) < soKy(a) ? b : a))
-  // Tháng chọn được: từ tháng kế của cửa hàng khoá chậm nhất tới tháng trước tháng đang mở
-  const dsKy: KyKhoa[] = []
-  for (let k = kySau(thapNhat); soKy(k) < soKy(KY_MO); k = kySau(k)) dsKy.unshift(k)
-  const [dich, setDich] = useState(soKy(dsKy[0]))
-  const [tim, setTim] = useState('')
-  const [loc, setLoc] = useState('can')
+  const [chon, setChon] = useState<string[]>(() => CUA_HANG.filter(c => sanSang(den(c.id))).map(c => c.id))
+  const dsKy = dsKyKhoa(chon)
+  const [dich, setDich] = useState(() => (dsKy[0] ? soKy(dsKy[0]) : 0))
+  const doiChon = (moi: string[]) => {
+    setChon(moi)
+    const ds = dsKyKhoa(moi)
+    if (!ds.some(k => soKy(k) === dich)) setDich(ds[0] ? soKy(ds[0]) : 0)
+  }
   const kyDich = dsKy.find(k => soKy(k) === dich) ?? dsKy[0]
-  const soThang = (id: string) => { let n = 0; for (let k = kySau(den(id)); soKy(k) <= dich; k = kySau(k)) n++; return n }
-  const [chon, setChon] = useState<string[]>(() => CUA_HANG.filter(c => soThang(c.id) > 0).map(c => c.id))
-  const can = CUA_HANG.filter(c => soThang(c.id) > 0)
-  const chips: Chip[] = [
-    { k: 'all', ten: 'Tất cả', mau: 'var(--blue)', so: CUA_HANG.length },
-    { k: 'can', ten: 'Cần khoá', mau: 'var(--amber)', so: can.length },
-    { k: 'du', ten: 'Đã khoá đủ', mau: 'var(--green)', so: CUA_HANG.length - can.length },
-  ]
-  const boDau = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
-  const hien = CUA_HANG.filter(c => (loc === 'all' || (loc === 'can') === soThang(c.id) > 0) && boDau(c.ten).includes(boDau(tim.trim())))
-  const chonDuoc = hien.filter(c => soThang(c.id) > 0).map(c => c.id)
+  const soThang = (id: string) => { if (!kyDich) return 0; let n = 0; for (let k = kySau(den(id)); soKy(k) <= dich; k = kySau(k)) n++; return n }
   const seKhoa = chon.filter(id => soThang(id) > 0)
-  const tatCaHien = chonDuoc.length > 0 && chonDuoc.every(id => chon.includes(id))
-  const chonHet = (on: boolean) => setChon(x => on ? [...new Set([...x, ...chonDuoc])] : x.filter(id => !chonDuoc.includes(id)))
+  const mocChon = mocChonChu(chon)
   const khoa = () => {
-    if (!seKhoa.length) { toast('Chọn cửa hàng cần khoá', { loai: 'loi' }); return }
+    if (!seKhoa.length || !kyDich) { toast('Chọn cửa hàng cần khoá', { loai: 'loi' }); return }
     for (;;) {
       const con = seKhoa.filter(id => soKy(den(id)) < dich)
       if (!con.length) break
@@ -286,71 +301,46 @@ function HopKhoaDen({ onDong }: { onDong: () => void }) {
     onDong()
   }
   return (
-    <ThongBao loai="hoi" hinh="khoa" nhan="Khoá sổ hàng loạt" tieuDe={`Khoá tháng ${nhanKy(kyDich)} cho ${seKhoa.length} cửa hàng`}
+    <ThongBao loai="hoi" hinh="khoa" nhan="Khoá sổ hàng loạt"
+      tieuDe={kyDich ? `Khoá tháng ${nhanKy(kyDich)} cho ${seKhoa.length} cửa hàng` : `Khoá sổ cho ${seKhoa.length} cửa hàng`}
       nut={{ ten: `Khoá ${seKhoa.length} cửa hàng`, onClick: khoa }} onDong={onDong}>
       <div className="ks-tb-rong">
-      <div className="ks-den-thang">
-        <span>Khoá đến hết</span>
-        <Select aria-label="Tháng khoá đến" value={String(dich)} onChange={e => setDich(Number(e.target.value))} ds={dsKy.map(k => ({ v: String(soKy(k)), t: `Tháng ${nhanKy(k)}` }))} />
-      </div>
-      <div className="ks-thanh-loc ks-loc-hop">
-        <ChipTrangThai ds={chips} chon={loc} onChon={setLoc} />
-        <span className="grow" />
-        <input className="inp ks-tim" placeholder="Tìm cửa hàng" value={tim} onChange={e => setTim(e.target.value)} aria-label="Tìm cửa hàng" />
-      </div>
-      <label className="ks-chon-het">
-        <input type="checkbox" disabled={!chonDuoc.length} checked={tatCaHien} onChange={e => chonHet(e.target.checked)} />
-        <span className="grow">Chọn tất cả {chonDuoc.length} cửa hàng đang hiện cần khoá</span>
-        <small className="muted">Đã chọn {seKhoa.length}</small>
-      </label>
-      <div className="ks-ds-ch">
-        {hien.map(c => {
-          const n = soThang(c.id)
-          return (
-            <label key={c.id} className={n ? undefined : 'muted'}>
-              <input type="checkbox" disabled={!n} checked={!!n && chon.includes(c.id)} onChange={e => setChon(x => e.target.checked ? [...x, c.id] : x.filter(i => i !== c.id))} />
-              <span className="grow">{c.ten}</span>
-              <small>{n > 1 ? `khoá thêm ${n} tháng, ${nhanKy(kySau(den(c.id)))} đến ${nhanKy(kyDich)}` : n ? `khoá thêm tháng ${nhanKy(kyDich)}` : `đã khoá đến ${nhanKy(den(c.id))}`}</small>
-            </label>
-          )
-        })}
-        {!hien.length && <p className="muted">Không có cửa hàng nào</p>}
-      </div>
-      <p className="tb-mota">Cửa hàng còn bước chưa xong vẫn khoá được. Muốn xem từng bước thì khoá từng tháng trên màn Khoá sổ.</p>
+        <div>
+          <span className="ks-tb-nhan">Cửa hàng <i className="f-sao">*</i></span>
+          <ChonHaiCot the ds={DS_CH_THE} value={chon} onChange={doiChon} nhan="Cửa hàng" goiY="Chọn cửa hàng" />
+        </div>
+        <div>
+          <span className="ks-tb-nhan">Khoá đến hết tháng <i className="f-sao">*</i></span>
+          <Select className="inp" disabled={!dsKy.length} aria-label="Khoá đến hết tháng"
+            value={dsKy.length ? String(dich) : ''} onChange={e => setDich(Number(e.target.value))}
+            ds={dsKy.length ? dsKy.map(k => ({ v: String(soKy(k)), t: `Tháng ${nhanKy(k)}` })) : [{ v: '', t: 'Đã khoá hết các tháng' }]} />
+          {mocChon && <p className="muted ks-tb-moc">{mocChon}</p>}
+        </div>
+        <p className="tb-mota">Cửa hàng còn bước chưa xong vẫn khoá được. Muốn xem từng bước thì khoá từng tháng trên màn Khoá sổ.</p>
       </div>
     </ThongBao>
   )
 }
 
-/** Mở khoá hàng loạt: chọn tháng mở từ, tìm, lọc rồi tích nhiều cửa hàng; mỗi cửa hàng mở lùi lần lượt từng tháng tới trước tháng chọn, bắt buộc lý do */
+/** Mở khoá hàng loạt: chọn cửa hàng, tháng mở từ và lý do; mỗi cửa hàng mở lùi lần lượt từng tháng tới trước tháng chọn */
 function HopMoDen({ onDong }: { onDong: () => void }) {
   const { s, toast } = useSession()
   const den = (id: string) => khoaSoDenCua(id)
-  const caoNhat = CUA_HANG.map(c => den(c.id)).reduce((a, b) => (soKy(b) > soKy(a) ? b : a))
-  // Tháng chọn được: từ tháng khoá muộn nhất lùi 12 tháng
-  const dsKy: KyKhoa[] = []
-  for (let k = caoNhat; dsKy.length < 12; k = kyTruoc(k)) dsKy.push(k)
-  const [tu, setTu] = useState(soKy(dsKy[0]))
-  const [tim, setTim] = useState('')
-  const [loc, setLoc] = useState('mo')
-  const [lyDo, setLyDo] = useState('')
-  const kyTu = dsKy.find(k => soKy(k) === tu) ?? dsKy[0]
-  const soThang = (id: string) => { let n = 0; for (let k = den(id); soKy(k) >= tu; k = kyTruoc(k)) n++; return n }
   const [chon, setChon] = useState<string[]>([])
-  const coMo = CUA_HANG.filter(c => soThang(c.id) > 0)
-  const chips: Chip[] = [
-    { k: 'all', ten: 'Tất cả', mau: 'var(--blue)', so: CUA_HANG.length },
-    { k: 'mo', ten: 'Mở khoá được', mau: 'var(--amber)', so: coMo.length },
-    { k: 'chua', ten: 'Chưa khoá tới tháng này', mau: 'var(--muted)', so: CUA_HANG.length - coMo.length },
-  ]
-  const boDau = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
-  const hien = CUA_HANG.filter(c => (loc === 'all' || (loc === 'mo') === soThang(c.id) > 0) && boDau(c.ten).includes(boDau(tim.trim())))
-  const chonDuoc = hien.filter(c => soThang(c.id) > 0).map(c => c.id)
+  const dsKy = dsKyMo(chon)
+  const [tu, setTu] = useState(() => (dsKy[0] ? soKy(dsKy[0]) : 0))
+  const [lyDo, setLyDo] = useState('')
+  const doiChon = (moi: string[]) => {
+    setChon(moi)
+    const ds = dsKyMo(moi)
+    if (!ds.some(k => soKy(k) === tu)) setTu(ds[0] ? soKy(ds[0]) : 0)
+  }
+  const kyTu = dsKy.find(k => soKy(k) === tu) ?? dsKy[0]
+  const soThang = (id: string) => { if (!kyTu) return 0; let n = 0; for (let k = den(id); k.nam > 0 && k.thang > 0 && soKy(k) >= tu; k = kyTruoc(k)) n++; return n }
   const seMo = chon.filter(id => soThang(id) > 0)
-  const tatCaHien = chonDuoc.length > 0 && chonDuoc.every(id => chon.includes(id))
-  const chonHet = (on: boolean) => setChon(x => on ? [...new Set([...x, ...chonDuoc])] : x.filter(id => !chonDuoc.includes(id)))
+  const mocChon = mocChonChu(chon)
   const mo = () => {
-    if (!seMo.length) { toast('Chọn cửa hàng cần mở khoá', { loai: 'loi' }); return }
+    if (!seMo.length || !kyTu) { toast('Chọn cửa hàng cần mở khoá', { loai: 'loi' }); return }
     if (!lyDo.trim()) { toast('Nhập lý do mở khoá', { loai: 'loi' }); return }
     for (;;) {
       const con = seMo.filter(id => soKy(den(id)) >= tu)
@@ -361,40 +351,28 @@ function HopMoDen({ onDong }: { onDong: () => void }) {
     onDong()
   }
   return (
-    <ThongBao loai="hoi" hinh="moKhoa" nhan="Mở khoá hàng loạt" tieuDe={`Mở khoá từ tháng ${nhanKy(kyTu)} cho ${seMo.length} cửa hàng`}
+    <ThongBao loai="hoi" hinh="moKhoa" nhan="Mở khoá hàng loạt"
+      tieuDe={kyTu ? `Mở khoá từ tháng ${nhanKy(kyTu)} cho ${seMo.length} cửa hàng` : `Mở khoá cho ${seMo.length} cửa hàng`}
       moTa="Chứng từ từ tháng chọn trở về sau sửa, xoá được lại. Báo cáo đã nộp có thể khác số trên phần mềm."
       nut={{ ten: `Mở khoá ${seMo.length} cửa hàng`, onClick: mo }} onDong={onDong}>
       <div className="ks-tb-rong">
-      <div className="ks-den-thang">
-        <span>Mở khoá từ</span>
-        <Select aria-label="Tháng mở khoá từ" value={String(tu)} onChange={e => setTu(Number(e.target.value))} ds={dsKy.map(k => ({ v: String(soKy(k)), t: `Tháng ${nhanKy(k)}` }))} />
-        <small className="muted">các tháng từ tháng này trở về sau sẽ sửa, xoá phiếu được lại</small>
-      </div>
-      <div className="ks-thanh-loc ks-loc-hop">
-        <ChipTrangThai ds={chips} chon={loc} onChon={setLoc} />
-        <span className="grow" />
-        <input className="inp ks-tim" placeholder="Tìm cửa hàng" value={tim} onChange={e => setTim(e.target.value)} aria-label="Tìm cửa hàng" />
-      </div>
-      <label className="ks-chon-het">
-        <input type="checkbox" disabled={!chonDuoc.length} checked={tatCaHien} onChange={e => chonHet(e.target.checked)} />
-        <span className="grow">Chọn tất cả {chonDuoc.length} cửa hàng đang hiện mở khoá được</span>
-        <small className="muted">Đã chọn {seMo.length}</small>
-      </label>
-      <div className="ks-ds-ch">
-        {hien.map(c => {
-          const n = soThang(c.id)
-          return (
-            <label key={c.id} className={n ? undefined : 'muted'}>
-              <input type="checkbox" disabled={!n} checked={!!n && chon.includes(c.id)} onChange={e => setChon(x => e.target.checked ? [...x, c.id] : x.filter(i => i !== c.id))} />
-              <span className="grow">{c.ten}</span>
-              <small>{n > 1 ? `mở khoá ${n} tháng, ${nhanKy(kyTu)} đến ${nhanKy(den(c.id))}` : n ? `mở khoá tháng ${nhanKy(kyTu)}` : `mới khoá đến ${nhanKy(den(c.id))}`}</small>
-            </label>
-          )
-        })}
-        {!hien.length && <p className="muted">Không có cửa hàng nào</p>}
-      </div>
-      <label className="ks-tb-nhan" htmlFor="ks-ly-do-den">Lý do mở khoá</label>
-      <textarea id="ks-ly-do-den" className="inp ks-ly-do" rows={2} placeholder={`Vd bổ sung hoá đơn điện tháng ${kyTu.thang}`} value={lyDo} onChange={e => setLyDo(e.target.value)} />
+        <div>
+          <span className="ks-tb-nhan">Cửa hàng <i className="f-sao">*</i></span>
+          <ChonHaiCot the ds={DS_CH_THE} value={chon} onChange={doiChon} nhan="Cửa hàng" goiY="Chọn cửa hàng" />
+        </div>
+        <div>
+          <span className="ks-tb-nhan">Mở khoá từ tháng <i className="f-sao">*</i></span>
+          <Select className="inp" disabled={!dsKy.length} aria-label="Mở khoá từ tháng"
+            value={dsKy.length ? String(tu) : ''} onChange={e => setTu(Number(e.target.value))}
+            ds={dsKy.length ? dsKy.map(k => ({ v: String(soKy(k)), t: `Tháng ${nhanKy(k)}` })) : [{ v: '', t: 'Chưa khoá tháng nào' }]} />
+          {mocChon && <p className="muted ks-tb-moc">{mocChon}</p>}
+        </div>
+        <div>
+          <label className="ks-tb-nhan" htmlFor="ks-ly-do-den">Lý do mở khoá <i className="f-sao">*</i></label>
+          <textarea id="ks-ly-do-den" className="inp ks-ly-do" rows={2}
+            placeholder={kyTu ? `Vd bổ sung hoá đơn điện tháng ${kyTu.thang}` : 'Vd bổ sung hoá đơn điện'}
+            value={lyDo} onChange={e => setLyDo(e.target.value)} />
+        </div>
       </div>
     </ThongBao>
   )
