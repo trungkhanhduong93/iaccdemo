@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T991 | Danh mục: hiện lại tab Công thức chế biến ở gói Plus và Pro (Pro dùng màn công thức của Kho) | dinhlanphuongipacc | 30/11/2026 | `docs/nhat-ky/2026-11-30-dinhlanphuongipacc-hien-lai-cong-thuc-che-bien.md` |
 | T990 | Hệ thống, Cấu hình kế toán gói Standard: chỉ còn tab Cấu hình chung, ẩn Thuế và hóa đơn, Chứng từ (chỉ Plus, Pro) | Trum | 30/11/2026 | `docs/nhat-ky/2026-11-30-trum-standard-an-tab.md` |
 | T989 | Kho gói Standard: ẩn hẳn tab Chứng từ kho (chỉ Plus, Pro) | Trum | 30/11/2026 | `docs/nhat-ky/2026-11-30-trum-standard-an-tab.md` |
 | T988 | Thao tác nhanh Standard: thêm Xuất huỷ, Xuất khác trước Kiểm kê, bỏ Kê khai thuế khỏi mặc định; Plus, Pro bấm logo hoặc Trang chủ vào Tổng quan trước | dinhlanphuongipacc | 30/11/2026 | `docs/nhat-ky/2026-11-30-dinhlanphuongipacc-thao-tac-nhanh-tong-quan.md` |
