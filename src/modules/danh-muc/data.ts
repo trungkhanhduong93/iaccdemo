@@ -104,6 +104,9 @@ export const NHOM_HANG: NhomHang[] = [
   { ma: 'NHH19', ten: 'Thiết bị', dienGiai: 'Tủ lạnh, bếp, máy pha', tkKho: '1531', tkDt: '5111', tkGv: '632', tkTraLai: '5212', tkGiamGia: '5213', tkChietKhau: '5211', mucCp: '', ppGia: 'Bình quân cuối kỳ', ts: '10', nganhNghe: '', nganhNgheDn: '' },
   { ma: 'NHH20', ten: 'Dụng cụ quầy', dienGiai: 'Ly, bình, dụng cụ pha chế', tkKho: '1531', tkDt: '5111', tkGv: '632', tkTraLai: '5212', tkGiamGia: '5213', tkChietKhau: '5211', mucCp: '', ppGia: 'Bình quân cuối kỳ', ts: '10', nganhNghe: '', nganhNgheDn: '' },
   { ma: 'NHH21', ten: 'Đồ ăn vặt', dienGiai: 'Bánh, snack đóng gói bán thẳng', tkKho: '1561', tkDt: '5111', tkGv: '632', tkTraLai: '5212', tkGiamGia: '5213', tkChietKhau: '5211', mucCp: 'Quảng cáo, khuyến mãi', ppGia: 'Bình quân cuối kỳ', ts: '8', nganhNghe: '301-5', nganhNgheDn: 'DN3-5' },
+  // Nhóm còn thiếu của hàng hoá mẫu: Trứng, sữa (nguyên vật liệu), Bán thành phẩm
+  { ma: 'NHH22', ten: 'Trứng, sữa', dienGiai: 'Trứng gà, sữa tươi, bơ, phô mai', tkKho: '152', tkDt: '5111', tkGv: '632', tkTraLai: '5212', tkGiamGia: '5213', tkChietKhau: '5211', mucCp: '', ppGia: 'Bình quân cuối kỳ', ts: '8', nganhNghe: '', nganhNgheDn: '' },
+  { ma: 'NHH23', ten: 'Bán thành phẩm', dienGiai: 'Nước dùng, đồ ướp sẵn dùng chế biến món', tkKho: '155', tkDt: '5111', tkGv: '632', tkTraLai: '5212', tkGiamGia: '5213', tkChietKhau: '5211', mucCp: '', ppGia: 'Bình quân cuối kỳ', ts: '8', nganhNghe: '', nganhNgheDn: '' },
 ]
 export const TEN_NHOM_HANG = NHOM_HANG.map(n => n.ten)
 
