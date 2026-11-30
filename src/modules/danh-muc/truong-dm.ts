@@ -3,6 +3,7 @@
 import { DON_VI_TINH, TEN_DVT, TEN_NHOM_HANG, TEN_NHOM_DOI_TUONG, TEN_NHOM_MUC_CP, TEN_NHOM_CONG_VIEC, TEN_NHOM_KHO, TEN_MUC_CHI_PHI, TEN_CONG_VIEC_17, NHOM_HANG, TEN_THUONG_HIEU, DS_THUONG_HIEU,
   DS_HANG_HOA_12, dienGiaiQd, maDvt, maHang, maKho, DS_CHUNG_TU_TIEN, DS_MUC_CHI_PHI_16, DS_CONG_VIEC_17, DS_QUY_TIEN_112 } from './data'
 import { CUA_HANG, DS_DUNG_CHO, KHACH, KHO, NCC, NHAN_VIEN, NHOM_LY_DO, dsNhomChoLyDo, dungCho, nhomMacDinh } from '../../data/mock'
+import { DS_CUA_HANG_POS, dsKhoCuaHang } from './tham-chieu-kho'
 import { NGANH_NGHE_CON, timNganhNghe } from './nganh-nghe'
 import { DN_AN_UONG, NGANH_NGHE_DN, timNganhNgheDn } from './nganh-nghe-dn'
 import { cauHinhGiamVat, type CauHinhGiamVat } from '../ban-hang/giam-thue'
@@ -284,21 +285,22 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
       // Tài khoản theo nhóm: chọn nhóm là điền thẳng, không hỏi; bỏ chọn nhóm thì xoá tài khoản
       if (tkTheoNhom(s)) {
         const dien: Record<string, any> = {}
-        for (const f of ['tkKho', 'tkDt', 'tkGv', 'tkCp', 'tkTraLai'] as const) dien[f] = nhomMoi?.[f] ?? ''
+        for (const f of ['tkKho', 'tkDt', 'tkGv', 'tkTraLai', 'tkGiamGia', 'tkChietKhau'] as const) dien[f] = nhomMoi?.[f] ?? ''
         if (nhomMoi && (v.ts === undefined || v.ts === null || v.ts === '')) dien.ts = nhomMoi.ts
         return { tieuDe: '', hoi: '', sua: {}, dien }
       }
       if (!nhomMoi) return null
 
       const O_NGAM_DINH: (keyof typeof nhomMoi)[] = [
-        'tkKho', 'tkDt', 'tkGv', 'tkCp', 'tkTraLai', 'ts',   // nhóm không còn loại hàng, tồn kho, kho, mục chi phí, phương pháp giá vốn
+        'tkKho', 'tkDt', 'tkGv', 'tkTraLai', 'tkGiamGia', 'tkChietKhau', 'ts',   // nhóm không còn loại hàng, tồn kho, kho, mục chi phí, phương pháp giá vốn
       ]
       const TEN_O: Record<string, string> = {
         tkKho: 'TK kho',
         tkDt: 'TK doanh thu',
         tkGv: 'TK giá vốn',
-        tkCp: 'TK chi phí',
         tkTraLai: 'TK hàng bán trả lại',
+        tkGiamGia: 'TK giảm giá',
+        tkChietKhau: 'TK chiết khấu',
         ts: 'Thuế suất GTGT',
       }
 
@@ -702,7 +704,7 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
         truong: [
           { k: 'ma', nhan: 'Mã nghiệp vụ', kieu: 'chu', batBuoc: true },
           { k: 'ten', nhan: 'Tên nghiệp vụ', kieu: 'chu', batBuoc: true, caHang: true },
-          { k: 'lct', nhan: 'Loại chứng từ', kieu: 'chon', ds: ['Chứng từ bán hàng FABi', 'Phiếu xuất bán POS', 'Phiếu mua hàng', 'Đối soát sàn'], batBuoc: true },
+          { k: 'lct', nhan: 'Loại chứng từ', kieu: 'chon', ds: ['Chứng từ bán hàng FABi', 'Phiếu bán hàng POS', 'Phiếu mua hàng', 'Đối soát sàn'], batBuoc: true },
           { k: 'loc', nhan: 'Điều kiện lọc', kieu: 'chu' },
           { k: 'no', nhan: 'TK Nợ', kieu: 'chon', batBuoc: true },
           { k: 'co', nhan: 'TK Có', kieu: 'chon', batBuoc: true },
@@ -792,13 +794,20 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
         ten: 'Ngầm định cho hàng hoá',
         goi: ['PR'],   // gói Standard, Plus ẩn (T144)
         truong: [
-          { k: 'tkKho', nhan: 'TK kho', kieu: 'chon', cheDo: ['TT133', 'TT99'] },
-          { k: 'tkDt', nhan: 'TK doanh thu', kieu: 'chon', cheDo: ['TT133', 'TT99'] },
-          { k: 'tkGv', nhan: 'TK giá vốn', kieu: 'chon', cheDo: ['TT133', 'TT99'] },
-          { k: 'tkCp', nhan: 'TK chi phí', kieu: 'chon', cheDo: ['TT133', 'TT99'] },
-          { k: 'tkTraLai', nhan: 'TK hàng bán trả lại', kieu: 'chon', cheDo: ['TT133', 'TT99'] },
-          { k: 'ts', nhan: 'Thuế suất GTGT (%)', kieu: 'chon', ds: DS_GT_THUE_SUAT, nhanDs: nhanThueSuat, cheDo: ['TT133', 'TT99'] },
+          { k: 'tkKho', nhan: 'TK kho', kieu: 'chon', batBuoc: true, cheDo: ['TT133', 'TT99'] },
+          { k: 'tkDt', nhan: 'TK doanh thu', kieu: 'chon', batBuoc: true, cheDo: ['TT133', 'TT99'] },
+          { k: 'tkGv', nhan: 'TK giá vốn', kieu: 'chon', batBuoc: true, cheDo: ['TT133', 'TT99'] },
+          { k: 'tkTraLai', nhan: 'TK hàng bán trả lại', kieu: 'chon', batBuoc: true, cheDo: ['TT133', 'TT99'] },
+          { k: 'tkGiamGia', nhan: 'TK giảm giá', kieu: 'chon', batBuoc: true, cheDo: ['TT133', 'TT99'] },
+          { k: 'tkChietKhau', nhan: 'TK chiết khấu', kieu: 'chon', batBuoc: true, cheDo: ['TT133', 'TT99'] },
           // T154: bỏ theo dõi tồn kho, kho mặc định
+        ],
+      },
+      {
+        ten: 'Thuế suất',
+        goi: ['PR'],
+        truong: [
+          { k: 'ts', nhan: 'Thuế suất GTGT (%)', kieu: 'chon', ds: DS_GT_THUE_SUAT, nhanDs: nhanThueSuat, cheDo: ['TT133', 'TT99'] },
         ],
       },
       {
@@ -896,6 +905,30 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
         ],
       },
     ],
+  },
+
+  // Tham chiếu kho xuất khi đồng bộ bán hàng POS: kho theo cửa hàng, chọn được kho của cửa hàng đã chọn
+  'tham-chieu-kho': {
+    khoi: [
+      {
+        ten: 'Thông tin chung',
+        truong: [
+          { k: 'ma', nhan: 'Mã', kieu: 'chu', chuThich: 'Để trống thì tự sinh mã' },
+          { k: 'cuaHang', nhan: 'POS ID - Cửa hàng', kieu: 'chon', ds: DS_CUA_HANG_POS, batBuoc: true },
+          { k: 'nhomHang', nhan: 'Nhóm hàng hoá', kieu: 'chon', ds: TEN_NHOM_HANG, batBuoc: true },
+          { k: 'khoXuat', nhan: 'Kho xuất', kieu: 'chon', dsTheoForm: v => dsKhoCuaHang(v.cuaHang), batBuoc: true,
+            chuThich: 'Chưa chọn cửa hàng thì chưa có kho để chọn. Nhóm hàng không khai báo xuất ở Kho chung của cửa hàng' },
+        ],
+      },
+      {
+        ten: 'Trạng thái',
+        truong: [
+          { k: '_tt', nhan: 'Đang sử dụng', kieu: 'tich', caHang: true },
+        ],
+      },
+    ],
+    // Đổi cửa hàng thì bỏ kho đã chọn của cửa hàng cũ
+    doi: (k, v) => k === 'cuaHang' && v.khoXuat && !dsKhoCuaHang(v.cuaHang).includes(String(v.khoXuat)) ? { khoXuat: '' } : {},
   },
 
   // Phương thức thanh toán (chưa đối chiếu bảng DM_)

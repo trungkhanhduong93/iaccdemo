@@ -21,6 +21,7 @@ import { luuPtttQuy, ptttCuaQuy, tomTatPttt } from '../tien/dong-bo-fabi'
 import { dauThap } from '../../ui/format'
 import { CongThucPlusScreen } from '../kho/CongThucPlus'
 import { ThemBangGia } from './ThemBangGia'
+import { THAM_CHIEU_KHO_MAU } from './tham-chieu-kho'
 
 /** Nhãn ngắn trên thanh tab */
 const NGAN: Record<string, string> = { '1.1': 'Tài khoản', '1.2': 'Hàng hoá', '1.3': 'Đơn vị tính', '1.4': 'Quy đổi ĐVT', '1.5': 'Đối tượng', '1.6': 'Mục chi phí', '1.7': 'Công việc', '1.8': 'Kho', '1.9': 'Tiền tệ', '1.10': 'Tỷ giá', '1.11': 'Loại thuế', '1.12': 'Quỹ tiền', '1.14': 'Bảng giá', '1.15': 'Bút toán tự động', '1.16': 'Lý do nghiệp vụ' }
@@ -43,7 +44,7 @@ const nhomHangHoa: ScreenDef = {
       { k: 'ma', t: 'Mã', cls: 'code' },
       { k: 'ten', t: 'Tên nhóm' },
       { k: 'dienGiai', t: 'Diễn giải', cls: 'dim' },   // T154: bỏ cột loại hàng
-      ...(kieuGhiSo(cheDo) === 'noco' ? [tkCot('tkKho', 'TK kho'), tkCot('tkDt', 'TK doanh thu'), tkCot('tkGv', 'TK giá vốn')] : []),
+      ...(kieuGhiSo(cheDo) === 'noco' ? [tkCot('tkKho', 'TK kho'), tkCot('tkDt', 'TK doanh thu'), tkCot('tkGv', 'TK giá vốn'), tkCot('tkTraLai', 'TK hàng bán trả lại'), tkCot('tkGiamGia', 'TK giảm giá'), tkCot('tkChietKhau', 'TK chiết khấu')] : []),
     ],
     rows: () => NHOM_HANG,
   },
@@ -108,6 +109,23 @@ const nhomCongViec: ScreenDef = {
       { k: 'dienGiai', t: 'Diễn giải', cls: 'dim' },
     ],
     rows: () => NHOM_CONG_VIEC,
+  },
+}
+
+/** Tham chiếu kho xuất khi đồng bộ chứng từ bán hàng POS về: (POS ID - Cửa hàng, Nhóm hàng hoá) -> Kho xuất; không khai thì xuất Kho chung của cửa hàng */
+const thamChieuKho: ScreenDef = {
+  slug: 'tham-chieu-kho', ten: 'Danh mục tham chiếu kho', ngan: 'Tham chiếu kho', nhom: 'Danh mục', kind: 'catalog', icon: 'khohang',
+  goi: ['PL', 'PR'],   // gói Standard mỗi cửa hàng chỉ có Kho chung nên không cần tham chiếu
+  catalog: {
+    them: 'Thêm tham chiếu kho',
+    nhomLoc: 'cuaHang', nhanLoc: 'Cửa hàng',
+    cols: [
+      { k: 'cuaHang', t: 'POS ID - Cửa hàng' },
+      { k: 'nhomHang', t: 'Nhóm hàng hoá' },
+      { k: 'khoXuat', t: 'Kho xuất' },
+    ],
+    rows: () => THAM_CHIEU_KHO_MAU,
+    note: () => createElement(Note, { kind: 'gray', icon: 'info', children: 'Khi đồng bộ chứng từ bán hàng từ POS về, món thuộc nhóm hàng nào xuất từ kho khai ở đây; nguyên vật liệu theo công thức chế biến ở phiếu Xuất kho định lượng cũng xuất từ kho đó. Nhóm hàng không khai báo thì xuất ở Kho chung của cửa hàng.' }),
   },
 }
 
@@ -205,7 +223,7 @@ const danhMuc: ModuleDef = {
           ? [{ k: 'thueGtgt', t: 'Thuế suất', num: true, r: (r: Row) => r.thueGtgt === undefined || r.thueGtgt === '' ? '—' : `${String(r.thueGtgt).replace('.', dauThap())}%` }]
           : [{ k: 'ts', t: 'Thuế suất', num: true, r: (r: Row) => r.ts ? `${r.ts}%` : 'KCT' }]),
         { k: 'tonKho', t: 'Theo dõi tồn', c: true, w: 110, r: (r: Row) => createElement('input', { type: 'checkbox', className: 'o-tich-xem', checked: Boolean(r.tonKho), readOnly: true, tabIndex: -1, 'aria-label': 'Theo dõi tồn kho' }) },   // T114
-        ...(kieuGhiSo(cheDo) === 'noco' ? [tkCot('tkDt', 'TK doanh thu'), tkCot('tkGv', 'TK giá vốn'), tkCot('tkKho', 'TK kho')] : [])],
+        ...(kieuGhiSo(cheDo) === 'noco' ? [tkCot('tkDt', 'TK doanh thu'), tkCot('tkGv', 'TK giá vốn'), tkCot('tkKho', 'TK kho'), tkCot('tkTraLai', 'TK hàng bán trả lại'), tkCot('tkGiamGia', 'TK giảm giá'), tkCot('tkChietKhau', 'TK chiết khấu')] : [])],
       rows: () => [
         ...HANG.map(h => ({ ...h, loai: BAN_THANG.has(h.ma) ? 'Hàng bán thẳng' : 'Thành phẩm', tkDt: '5111', tkGv: '632', tkKho: '156', ...nganhNghe(BAN_THANG.has(h.ma) ? '101-1' : '301-5'),
           thuongHieu: PHA_CHE.has(h.ma) ? 'Mây Cà Phê' : 'Phố Mây', ...(BAN_THANG.has(h.ma) ? { ncc: 'Công ty TNHH Nước giải khát Nam Bộ' } : {}) })),
@@ -217,7 +235,11 @@ const danhMuc: ModuleDef = {
         { ma: 'NGUNG01', ten: 'Trà sữa trân châu đường đen', loai: 'Thành phẩm', nhom: 'Đồ uống', dvt: 'Ly', gia: 45000, ts: 8, tkDt: '', tkGv: '', tkKho: '', tonKho: false, thuongHieu: 'Mây Cà Phê', _tt: 0 },
         ...NVL.map(h => ({ ...h, loai: 'Nguyên vật liệu', gia: 0, tkDt: '', tkGv: '632', tkKho: '152', tonKho: true })),   // nguyên vật liệu luôn theo dõi tồn (T114)
         ...CCDC_HANG.map(h => ({ ...h, loai: 'Khác (Công cụ dụng cụ)', gia: 0, ts: 10, tkDt: '', tkGv: '', tkKho: '1531', tonKho: false })),   // CCDC: thẻ chi phí phân bổ chọn mã từ đây
-      ],
+      // Hàng hoá thuộc nhóm nào thì lấy tài khoản của nhóm đó (gói Pro kế thừa, chỉ đọc)
+      ].map(h => {
+        const n = NHOM_HANG.find(x => x.ten === h.nhom)
+        return n ? { ...h, tkKho: n.tkKho, tkDt: n.tkDt, tkGv: n.tkGv, tkTraLai: n.tkTraLai, tkGiamGia: n.tkGiamGia, tkChietKhau: n.tkChietKhau } : h
+      }),
       // Ô Giảm thuế theo quy định lưu theo đơn vị, màn bán hàng đọc để tính tiền giảm thuế GTGT từng dòng (T754)
       phien: {
         gan: (r, s) => ({ ...r, giamVat: hangDuocGiam(s, String(r.ma)) ? 1 : 0 }),
@@ -314,7 +336,7 @@ const danhMuc: ModuleDef = {
         ['BT02', 'Doanh thu thu qua QR, chuyển khoản', 'Chứng từ bán hàng FABi', 'Thanh toán QR, chuyển khoản', '1121', '33311', 'Tiền thuế GTGT'],
         ['BT03', 'Doanh thu qua app giao đồ ăn', 'Chứng từ bán hàng FABi', 'Kênh GrabFood, ShopeeFood', '131', '5111', 'Tiền hàng chưa thuế'],
         ['BT03', 'Doanh thu qua app giao đồ ăn', 'Chứng từ bán hàng FABi', 'Kênh GrabFood, ShopeeFood', '131', '33311', 'Tiền thuế GTGT'],
-        ['BT05', 'Giá vốn xuất bán POS', 'Phiếu xuất bán POS', 'Tất cả kho bếp, kho bar', '632', '152', 'Giá vốn theo định lượng'],
+        ['BT05', 'Giá vốn bán hàng POS', 'Phiếu bán hàng POS', 'Tất cả kho bếp, kho bar', '632', '152', 'Giá vốn theo định lượng'],
         ['BT06', 'Hoa hồng app giao đồ ăn', 'Đối soát sàn', 'Kênh GrabFood, ShopeeFood', '6421', '131', 'Tiền hoa hồng'],
         ['BT07', 'Mua nguyên vật liệu chưa trả tiền', 'Phiếu mua hàng', 'Nhóm nhà cung cấp Thịt, cá; Tinh bột; Pha chế', '152', '331', 'Tiền hàng chưa thuế'],
         ['BT07', 'Mua nguyên vật liệu chưa trả tiền', 'Phiếu mua hàng', 'Nhóm nhà cung cấp Thịt, cá; Tinh bột; Pha chế', '1331', '331', 'Tiền thuế GTGT'],
@@ -341,7 +363,7 @@ const danhMuc: ModuleDef = {
     if (sc.code === '1.5') return [sc, nhomDoiTuong]
     if (sc.code === '1.16') return [sc, nhomLyDo]   // Nhóm lý do nghiệp vụ ngay sau Lý do nghiệp vụ (T473)
     if (sc.code === '1.7') return [sc, nhomCongViec]
-    if (sc.code === '1.8') return [sc, nhomKho, cuaHang]   // bỏ danh mục Thương hiệu (T166)
+    if (sc.code === '1.8') return [sc, nhomKho, thamChieuKho, cuaHang]   // bỏ danh mục Thương hiệu (T166)
     if (sc.code === '1.12') return [sc, phuongThucThanhToan]
     return [sc]
   }),
