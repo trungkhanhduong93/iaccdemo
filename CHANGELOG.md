@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 30/11/2026
 
+- T988: Trang chủ gói Standard, Thao tác nhanh mặc định: Thu tiền, Chi tiền, Mua hàng, Xuất huỷ, Xuất khác, Kiểm kê (bỏ Kê khai thuế). Gói Plus, Pro: bấm logo hoặc Trang chủ vào Tổng quan trước, không còn vào Bàn làm việc.
 - T986: Bán hàng POS (gói Standard): chi tiết phiếu bỏ cột Giá vốn, Tiền vốn và bút toán giá vốn 632 ở tab Hạch toán.
 - T985: Bán hàng POS (gói Standard): đầu phiếu 3 khối thẳng hàng, các ô đôi cùng cột, tiêu đề và dòng ô các khối cùng hàng.
 - T984: Xuất bán POS: bỏ nhãn trạng thái (Chưa ghi sổ, Đã đồng bộ) ở đầu phiếu, phiếu có mặt ở đây là đã đồng bộ từ FABi.
