@@ -37,6 +37,8 @@ export const THAO_TAC_UNG_VIEN: ThaoTacUngVien[] = [
   { id: 'so-quy', ten: 'Sổ quỹ', icon: 'wallet', to: '/app/tien/2-2-1', modKey: 'tien', slug: '2-2-1' },
   { id: 'nhap-mua', ten: 'Nhập mua', icon: 'truck', to: '/app/mua-hang/4-1-1/moi', modKey: 'mua-hang', slug: '4-1-1' },
   { id: 'kiem-ke', ten: 'Kiểm kê', icon: 'clipboard', to: '/app/kho/5-1-10/moi', modKey: 'kho', slug: '5-1-10' },
+  { id: 'xuat-huy', ten: 'Xuất huỷ', icon: 'trash', to: '/app/kho/5-1-2-3/moi', modKey: 'kho', slug: '5-1-2-3' },
+  { id: 'xuat-khac', ten: 'Xuất khác', icon: 'more', to: '/app/kho/5-1-2-4/moi', modKey: 'kho', slug: '5-1-2-4' },
   { id: 'bao-co', ten: 'Thu ngân hàng', icon: 'bank', to: '/app/tien/2-1-1/moi?loai=bc', modKey: 'tien', slug: '2-1-1' },
   { id: 'unc', ten: 'Chi ngân hàng', icon: 'bank', to: '/app/tien/2-1-1/moi?loai=unc', modKey: 'tien', slug: '2-1-1' },
   { id: 'so-ngan-hang', ten: 'Sổ ngân hàng', icon: 'book', to: '/app/tien/2-2-3', modKey: 'tien', slug: '2-2-3' },
@@ -44,8 +46,8 @@ export const THAO_TAC_UNG_VIEN: ThaoTacUngVien[] = [
   { id: 'ke-khai-thue', ten: 'Kê khai thuế', icon: 'percent', to: '/app/thue/to-khai', modKey: 'thue', slug: 'to-khai' },
 ]
 
-// Gói Free thay Sổ quỹ bằng Kê khai thuế (T627)
-export const MAC_DINH_STANDARD = ['thu', 'chi', 'nhap-mua', 'kiem-ke', 'ke-khai-thue']
+// Gói Standard: Xuất huỷ, Xuất khác đứng trước Kiểm kê; Kê khai thuế không còn mặc định (vẫn chọn được ở Tuỳ chỉnh)
+export const MAC_DINH_STANDARD = ['thu', 'chi', 'nhap-mua', 'xuat-huy', 'xuat-khac', 'kiem-ke']
 export const MAC_DINH_KHAC = ['thu', 'chi', 'nhap-kho', 'xuat-kho', 'so-quy']
 export const STORAGE_KEY = 'iacc-thao-tac-nhanh'
 export const SU_KIEN_THAY_DOI = 'iacc-thao-tac-nhanh-doi'

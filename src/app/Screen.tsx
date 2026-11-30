@@ -118,8 +118,8 @@ export function ScreenRoute() {
 
 export function HomeRedirect() {
   const { s } = useSession()
-  // Gói Free không có Bàn làm việc nên mọi vai trò vào Tổng quan (T230)
-  return <Navigate to={s.role === 'owner' || s.goi === 'S' ? '/app/trang-chu/tong-quan' : '/app/trang-chu/ban-lam-viec'} replace />
+  // Mọi gói, mọi vai trò vào Tổng quan trước; Bàn làm việc (Plus, Pro) bấm tab để sang
+  return <Navigate to="/app/trang-chu/tong-quan" replace />
 }
 
 /** Trang nâng cấp khi bấm vào tính năng ngoài gói */
