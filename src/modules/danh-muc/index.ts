@@ -19,7 +19,7 @@ import { datSoDuQuy, soDuQuyBanDau } from '../tong-hop/SoDuBanDau'
 import { chiaTheoForm, docTien } from './ChiaSoDuQuy'
 import { luuPtttQuy, ptttCuaQuy, tomTatPttt } from '../tien/dong-bo-fabi'
 import { dauThap } from '../../ui/format'
-import { CongThucPlusScreen } from '../kho/CongThucPlus'
+import { CongThucDanhMucScreen } from '../kho/CongThucPlus'
 import { ThemBangGia } from './ThemBangGia'
 import { THAM_CHIEU_KHO_MAU } from './tham-chieu-kho'
 
@@ -194,7 +194,7 @@ const AN_GOI_PLUS = ['1.1', '1.7', '1.9', '1.10', '1.11']   // 1.6 Mục chi ph�
 /** Công thức chế biến của Kho hiện thêm ở Danh mục gói Plus, cùng dữ liệu với tab ở Kho (T719) */
 const congThucCheBien: ScreenDef = {
   slug: 'cong-thuc-che-bien', ten: 'Công thức chế biến', ngan: 'Công thức chế biến', nhom: 'Danh mục', kind: 'custom', icon: 'book',
-  comp: CongThucPlusScreen, can: ['9.1.3'], goi: ['PL'],
+  comp: CongThucDanhMucScreen, can: ['9.1.3'], goi: ['PL', 'PR'],   // hiện lại cả gói Pro, tab Kho đã ẩn
 }
 
 const danhMuc: ModuleDef = {
