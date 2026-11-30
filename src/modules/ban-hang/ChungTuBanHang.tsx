@@ -52,8 +52,8 @@ export const NGOAI_POS: VoucherCfg = {
   dienGiai: ['Bán tiệc mang về cho khách công ty', 'Bán set quà Trung thu'], noCo: [['1111', '5111', 'Doanh thu'], ['1111', '33311', 'Thuế GTGT đầu ra'], ['632', '152', 'Giá vốn']],
 }
 
-/** Gói Plus (T753): màn Xuất bán POS gọi là Bán hàng, lưu chứng từ FABi, Thủ công, Excel; lập tay theo form chung,
- *  dòng hàng như Xuất bán POS. Chứng từ FABi giữ như gói Standard: chỉ xem */
+/** Gói Plus (T753): màn Bán hàng POS gọi là Bán hàng, lưu chứng từ FABi, Thủ công, Excel; lập tay theo form chung,
+ *  dòng hàng như Bán hàng POS. Chứng từ FABi giữ như gói Standard: chỉ xem */
 export const BAN_TAY: VoucherCfg = { ...NGOAI_POS, them: 'Thêm chứng từ bán hàng', dongPos: true, dienGiai: ['Bán tiệc cho khách công ty', 'Bán set quà Trung thu', 'Bán suất ăn hội nghị'] }
 const laPlus = (goi: string) => goi === 'PL' || goi === 'PR'   // Pro dùng chung thiết kế màn Bán hàng của Plus (T953)
 /** Màn chứng từ bán hàng lập tay gói Plus: nơi lưu hoá đơn thay thế, huỷ bán, hoá đơn điều chỉnh (T787) */
@@ -272,7 +272,7 @@ function dongMon(dt: number) {
 }
 
 // ── Cách đồng bộ bán hàng FABi (T113): mỗi hoá đơn một chứng từ, hoặc tổng hợp theo kênh mỗi ngày, cửa hàng ──
-/** Một chứng từ Xuất bán POS: số liệu của phần doanh thu ngày mà chứng từ gánh; loai 'don' là một hoá đơn FABi */
+/** Một chứng từ Bán hàng POS: số liệu của phần doanh thu ngày mà chứng từ gánh; loai 'don' là một hoá đơn FABi */
 export type XPos = NgayPOS & { kenh: string; gio: string; loai: 'don' | 'kenh'; seed: string }
 const KENH: [string, string][] = [['tq', 'Tại quán'], ['mv', 'Mang về'], ['app', 'App giao đồ ăn']]
 const KT_FABI = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -382,7 +382,7 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
   const [moHd, setMoHd] = useState(false)   // popup xuất hoá đơn điện tử ở chi tiết chứng từ lập tay (T763)
   const tyLe = gtgtTyLe(s)
   const plus = laPlus(s.goi)
-  const dsXdl = useDsPhieuXdl()   // phiếu xuất kho định lượng của đơn POS, để chứng từ Xuất bán POS tham chiếu sang
+  const dsXdl = useDsPhieuXdl()   // phiếu xuất kho định lượng của đơn POS, để chứng từ Bán hàng POS tham chiếu sang
   const xdlCuaPos = useMemo(() => new Map(dsXdl.filter(p => !p.btId && p.so).map(p => [p.posId, p.so])), [dsXdl])
   const scHien = plus ? { ...sc, ten: 'Bán hàng' } : sc   // form lập tay gói Plus, Pro tên Bán hàng; Pro ẩn tab 3.1.7 trên web
   const tabTay = plus && sp.get('tab') === 'tay'   // Plus, Pro: tab Bán hàng (lập tay, Excel) hay Bán hàng POS (T762)
@@ -395,7 +395,7 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
       tenHang: tomTatTenHang(monCua(x).map(m => m.ten)), _tenHangDu: [...new Set(monCua(x).map(m => m.ten))].join(', '),   // cột Diễn giải là tên món trong phiếu (T286)
       // GTGT theo % doanh thu: không tiền thuế, tổng tiền = doanh thu − giảm thuế GTGT (T163, T780)
       tien: x.dt, thue: tyLe ? 0 : x.vat, giamThue: tyLe ? giamThuePhieu(x) : 0, tong: tyLe ? x.dt - giamThuePhieu(x) : x.dt + x.vat, nguon: 'FABi', tt: i < 3 ? 'nhap' : 'ghi',
-      tenLoaiCt: 'Xuất bán POS',   // chứng từ FABi đồng bộ về, cột Loại chứng từ (T791)
+      tenLoaiCt: 'Bán hàng POS',   // chứng từ FABi đồng bộ về, cột Loại chứng từ (T791)
       ...(plus ? { thamChieu: [xdlCuaPos.get(String(i)), i >= 3 ? thuPosCua(String(i))?.so : ''].filter(Boolean).join(', '), _xdlPos: xdlCuaPos.get(String(i)) } : {}),
       ...(plus && i >= 3 ? { _ctTt: thuPosCua(String(i)) } : {}),   // đơn đã thanh toán: phiếu thu tự sinh khi kéo từ POS về   // phiếu xuất kho định lượng của đơn POS
       ngayTao: `${dmy(x.date)} 23:30`, nguoiTao: 'Hệ thống',   // tạo khi đồng bộ FABi cuối ngày (T132)
@@ -417,7 +417,7 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
     return <ChungTuForm key={loc.key} sc={scHien} mod={mod} cfg={BAN_TAY} rows={rows} hdDienTu lapHd={mauTuGoc(gocLap, lap === 'tt' ? 'HDTHAYTHE' : 'HDDIEUCHINH')} />
   }
   if (id === 'moi') return plus ? <ChungTuForm key={loc.key} sc={scHien} mod={mod} cfg={BAN_TAY} rows={rows} hdDienTu xuatDinhLuong />
-    : <Navigate to={duongDan(mod, sc)} replace />   // gói Standard không lập tay Xuất bán POS (T52)
+    : <Navigate to={duongDan(mod, sc)} replace />   // gói Standard không lập tay Bán hàng POS (T52)
   if (dongXem && dongXem.nguon !== 'FABi') {
     const hd = hdCua(dongXem)
     // Hoá đơn gốc: Bị thay thế, Bị điều chỉnh khi hoá đơn mới đã phát hành; còn dự thảo thì nhắc (T787)
@@ -449,7 +449,7 @@ const COT_CHON = new Set(['cn', 'nguon', 'kenh', 'tenLoaiCt', 'ttPh', 'ttTt'])
 /** Ô chọn nhiều kiểu hộp tích như Mua hàng, mảng rỗng là tất cả (T801) */
 interface GtLoc { thoiGian: KhoangNgay; tim: string; cn: string[]; nguon: string[]; loaiCt: string[]; kh: string; kenh: string[]; pttt: string[]; hang: string[]; tonKho: string[]; hddt: string[]; xdl: string[]; ttTt: string[] }
 /** Lựa chọn ô lọc Loại chứng từ (T801) */
-const LOAI_CT_LOC: MucHaiCot[] = [{ v: 'POS', t: 'Xuất bán POS' }, { v: 'XBAN', t: 'Xuất bán' }, { v: 'HDDIEUCHINH', t: 'Hoá đơn điều chỉnh' }, { v: 'HDTHAYTHE', t: 'Hoá đơn thay thế' }, { v: 'HUYBAN', t: 'Huỷ bán hàng' }]
+const LOAI_CT_LOC: MucHaiCot[] = [{ v: 'POS', t: 'Bán hàng POS' }, { v: 'XBAN', t: 'Xuất bán' }, { v: 'HDDIEUCHINH', t: 'Hoá đơn điều chỉnh' }, { v: 'HDTHAYTHE', t: 'Hoá đơn thay thế' }, { v: 'HUYBAN', t: 'Huỷ bán hàng' }]
 const locMacDinh = (): GtLoc => ({ thoiGian: thangMacDinh(), tim: '', cn: [], nguon: [], loaiCt: [], kh: '', kenh: [], pttt: [], hang: [], tonKho: [], hddt: [], xdl: [], ttTt: [] })
 /** Món của chứng từ để lọc theo hàng hoá, theo dõi tồn kho; nhớ lại để không tính lại mỗi lần lọc */
 const MON_CUA = new WeakMap<object, { ma: string; ten: string; tonKho: boolean }[]>()
@@ -582,7 +582,7 @@ function DanhSach({ sc, mod, rows, tay }: ScreenProps & { rows: Row[]; tay: bool
     },
     ...(cnChon ? [] : [{ k: 'cn', ten: 'Cửa hàng', coGiaTri: nhap.cn.length > 0, o: chonO('cn', 'Cửa hàng', CUA_HANG.map(c => ({ v: c.id, t: c.ten }))) }]),
     ...(plus ? [{ k: 'nguon', ten: 'Nguồn', coGiaTri: nhap.nguon.length > 0, o: chonO('nguon', 'Nguồn', [{ v: 'FABi', t: 'FABi' }, { v: 'tay', t: 'Thủ công' }, { v: 'excel', t: 'Excel' }]) }] : []),
-    // Loại chứng từ: Xuất bán POS là chứng từ FABi, còn lại theo loại chứng từ lập tay (T801)
+    // Loại chứng từ: Bán hàng POS là chứng từ FABi, còn lại theo loại chứng từ lập tay (T801)
     ...(plus ? [{ k: 'loaiCt', ten: 'Loại chứng từ', coGiaTri: nhap.loaiCt.length > 0, o: chonO('loaiCt', 'Loại chứng từ', LOAI_CT_LOC) }] : []),
     // Khách hàng, kênh bán, phương thức thanh toán; lựa chọn lấy từ chính các chứng từ (T116)
     { k: 'kh', ten: 'Khách hàng', coGiaTri: Boolean(nhap.kh), o: <OChonMot ds={[...new Set(rows.map(r => String(r.doiTuong ?? '')).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi')).map(v => ({ v, t: v }))}
@@ -711,7 +711,7 @@ function DanhSach({ sc, mod, rows, tay }: ScreenProps & { rows: Row[]; tay: bool
     ...(cnChon ? [] : [{ k: 'cn', t: 'Cửa hàng', cls: 'dim' } as Col]),
     { k: 'tien', t: 'Doanh thu tính thuế', num: true, w: 160 },
     ...(tyLe ? [{ k: 'giamThue', t: 'Giảm thuế GTGT', num: true, w: 130 } as Col] : [{ k: 'thue', t: 'Tiền thuế', num: true, w: 120 } as Col]),   // T163; gói Pro không có giảm thuế
-    // bỏ cột Nguồn: Xuất bán POS chỉ có nguồn FABi (T115); gói Plus có thêm chứng từ lập tay, nhập Excel nên hiện lại (T753)
+    // bỏ cột Nguồn: Bán hàng POS chỉ có nguồn FABi (T115); gói Plus có thêm chứng từ lập tay, nhập Excel nên hiện lại (T753)
     // Hoá đơn điện tử của chứng từ lập tay (T763); hoá đơn FABi xuất tại máy POS lấy theo đơn POS (T802)
     // T765: Số hoá đơn tách cột riêng; Trạng thái phát hành ở cuối, sau Tổng tiền
     // T791: Mẫu số - Ký hiệu và Số hoá đơn tách 2 cột
@@ -941,7 +941,7 @@ function DanhSach({ sc, mod, rows, tay }: ScreenProps & { rows: Row[]; tay: bool
   )
 }
 
-/** Cột bật tắt được của bảng Hàng bán Xuất bán POS (T106, T780); Giảm thuế GTGT, Phí vận chuyển, Giảm thuế theo quy định ẩn sẵn, cần thì bật ở Tuỳ chỉnh giao diện */
+/** Cột bật tắt được của bảng Hàng bán Bán hàng POS (T106, T780); Giảm thuế GTGT, Phí vận chuyển, Giảm thuế theo quy định ẩn sẵn, cần thì bật ở Tuỳ chỉnh giao diện */
 const COT_POS: [string, string][] = [
   ['ma', 'Mã hàng'], ['dvt', 'ĐVT'], ['sl', 'Số lượng'], ['gia', 'Đơn giá'], ['thanh', 'Thành tiền'], ['pt', '% Giảm giá'], ['giam', 'Tiền giảm giá'],
   ['ptCk', '% CK'], ['ck', 'Tiền CK'], ['ptPhiDv', '% Phí dịch vụ'], ['phiDv', 'Phí dịch vụ'], ['giamThue', 'Giảm thuế GTGT'], ['phiVc', 'Phí vận chuyển'],
@@ -1112,7 +1112,7 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
   )
 }
 
-/** Chứng từ Xuất bán POS (T102): vẽ theo form chung IACC, đủ thông tin như chi tiết đơn POS của iFaster.
+/** Chứng từ Bán hàng POS (T102): vẽ theo form chung IACC, đủ thông tin như chi tiết đơn POS của iFaster.
  *  Phiếu đồng bộ từ FABi, chỉ xem: không sửa, trả hàng, huỷ ở đây */
 function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
   const { s, toast } = useSession()

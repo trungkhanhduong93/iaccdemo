@@ -127,7 +127,7 @@ function HopChuyen({ c, tu, onDong }: { c: CuaHangFabi; tu?: string; onDong: () 
           {dvDen && (
             <div className="qldv-tom-tat">
               <span>{c.ten}: {tenTu ? <><b>{tenTu}</b> → </> : ''}<b>{dvDen.ten}</b></span>
-              <span>Từ ngày {ngay}, Xuất bán POS, thu tiền bán hàng và thu chi từ FABi của cửa hàng đồng bộ về đơn vị {tu ? 'mới' : 'này'}.{tu ? ' Chứng từ tự sinh đã có giữ ở đơn vị cũ.' : ''}</span>
+              <span>Từ ngày {ngay}, Bán hàng POS, thu tiền bán hàng và thu chi từ FABi của cửa hàng đồng bộ về đơn vị {tu ? 'mới' : 'này'}.{tu ? ' Chứng từ tự sinh đã có giữ ở đơn vị cũ.' : ''}</span>
             </div>
           )}
         </div>

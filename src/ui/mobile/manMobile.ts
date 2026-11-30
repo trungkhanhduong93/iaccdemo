@@ -79,11 +79,11 @@ export function manMobile(sc: ScreenDef, mod: ModuleDef): ComponentType<ScreenPr
     return MNhatKyThaoTac
   }
 
-  // T186: Xuất bán POS (3.1.1)
+  // T186: Bán hàng POS (3.1.1)
   if (mod.key === 'ban-hang' && (sc.code === '3.1.1' || sc.slug === '3-1-1')) {
     return MXuatBanPos
   }
-  // T833: Bán hàng lập tay gói Pro (3.1.7) giao diện như Xuất bán POS, chi tiết có Trả lại, Xuất HĐĐT
+  // T833: Bán hàng lập tay gói Pro (3.1.7) giao diện như Bán hàng POS, chi tiết có Trả lại, Xuất HĐĐT
   if (mod.key === 'ban-hang' && (sc.code === '3.1.7' || sc.slug === '3-1-7')) {
     return MBanHangPro
   }

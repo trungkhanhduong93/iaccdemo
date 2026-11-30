@@ -9,7 +9,7 @@ import { chungTu } from './gen'
 import { gopLoai } from './VoucherScreen'
 
 let BANG: Map<string, string> | undefined
-const POS: { so: string; to: string }[] = []   // phiếu Xuất bán POS, cho mã hoá đơn FABi tự sinh của sổ
+const POS: { so: string; to: string }[] = []   // phiếu Bán hàng POS, cho mã hoá đơn FABi tự sinh của sổ
 
 /** Bảng số chứng từ → đường dẫn, dựng một lần khi cần; cùng hạt giống với danh sách chứng từ nên số trùng phiếu đang có */
 function bangSo(): Map<string, string> {
@@ -28,7 +28,7 @@ function bangSo(): Map<string, string> {
       }
     }
   }
-  // Xuất bán POS 3.1.1 (màn riêng, không có voucher): id là thứ tự trong danh sách, mỗi hoá đơn một chứng từ như ChungTuBanHang (T247)
+  // Bán hàng POS 3.1.1 (màn riêng, không có voucher): id là thứ tự trong danh sách, mỗi hoá đơn một chứng từ như ChungTuBanHang (T247)
   DAILY.filter(x => x.date.getMonth() >= 8).slice().reverse().flatMap(x => theoDon(x).reverse()).forEach((x, i) => {
     const so = soXb(x.seed)   // số chứng từ XB; mã hoá đơn FABi cũng mở được phiếu (T897)
     if (!BANG!.has(so)) BANG!.set(so, `/app/ban-hang/3-1-1/${i}`)
@@ -68,7 +68,7 @@ export function phieuTheoSo(so: unknown): { so: string; to: string } | undefined
   // Sổ quỹ tiền mặt ghi số ngắn dạng PT09-001 (tháng, thứ tự): coi là năm 2026 (T491)
   const ngan = /^([A-Z]+)(\d{2})-(\d+)$/.exec(so)
   const m = hkd ? [so, hkd[1], hkd[4] + hkd[3].padStart(2, '0'), hkd[2]] : ngan ? [so, ngan[1], '26' + ngan[2], ngan[3]] : MAU_SO.exec(so)
-  // mã hoá đơn FABi 12 ký tự tự sinh (sổ doanh thu hộ kinh doanh): lấy một phiếu Xuất bán POS theo mã ký tự
+  // mã hoá đơn FABi 12 ký tự tự sinh (sổ doanh thu hộ kinh doanh): lấy một phiếu Bán hàng POS theo mã ký tự
   if (!m && /^[A-Z0-9]{12}$/.test(so) && POS.length) return POS[[...so].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 100003, 7) % POS.length]
   if (!m) return undefined
   const ds = (TIEN_TO_KHAC[m[1]] ?? [m[1]]).map(t => theoLoai().get(t + m[2])).find(x => x?.length)

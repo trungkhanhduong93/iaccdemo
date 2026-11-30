@@ -1,5 +1,5 @@
 // Đơn giá vốn bình quân theo tháng của hàng bán. Chạy Tính giá vốn (5.1.7) xong thì ghi đơn giá của tháng đó;
-// phiếu bán hàng trong tháng (gõ tay, Xuất bán POS) áp vào cột Giá vốn, Tiền vốn và phiếu xuất kho in từ phiếu bán.
+// phiếu bán hàng trong tháng (gõ tay, Bán hàng POS) áp vào cột Giá vốn, Tiền vốn và phiếu xuất kho in từ phiếu bán.
 // Tháng chưa tính thì không có đơn giá, hai cột để trống. Chưa có backend nên lưu localStorage, đọc ghi bọc try/catch.
 import { useSyncExternalStore } from 'react'
 import { HANG } from '../../../data/mock'

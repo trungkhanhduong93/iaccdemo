@@ -26,7 +26,7 @@ import { pdfHd, tenFileHd, xmlHd } from '../ban-hang/hddtFile'
 import { luuFile } from '../../ui/luuFile'
 import { taoZip } from '../../ui/zip'
 
-/** Màn chứng từ bán hàng lập tay: gói Plus ở tab Bán hàng của Xuất bán POS, gói Pro ở 3.1.7 */
+/** Màn chứng từ bán hàng lập tay: gói Plus ở tab Bán hàng của Bán hàng POS, gói Pro ở 3.1.7 */
 const MAN_PL = 'ban-hang/3-1-1', MAN_PR = 'ban-hang/3-1-7'
 
 // ── Kho trong phiên: hoá đơn đã gửi CQT, thông báo sai sót ──

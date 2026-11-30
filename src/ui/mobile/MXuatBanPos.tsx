@@ -38,7 +38,7 @@ import { MBanHangTay, layVeTabTay } from './MBanHangTay'
 type KhoaLoc = 'cn' | 'kh' | 'kenh' | 'pttt' | 'hang' | 'tonKho' | 'trangThai' | 'monBan' | 'nguyenNhan'
 const LOC_TRONG: Record<KhoaLoc, string> = { cn: '', kh: '', kenh: '', pttt: '', hang: '', tonKho: '', trangThai: '', monBan: '', nguyenNhan: '' }
 
-/** Gói Plus (T831): web gộp chứng từ FABi và lập tay vào màn 3.1.1 Bán hàng (T753). Điện thoại tách 2 mục: Xuất bán POS giữ chứng từ FABi,
+/** Gói Plus (T831): web gộp chứng từ FABi và lập tay vào màn 3.1.1 Bán hàng (T753). Điện thoại tách 2 mục: Bán hàng POS giữ chứng từ FABi,
  *  mục Bán hàng (?tay=1) mở chứng từ lập tay, nhập Excel của 3.1.1, chung dữ liệu với web.
  *  Danh sách, chi tiết của mục Bán hàng theo khuôn xem phiếu mua, có Trả lại, Xuất HĐĐT (T833); lập, sửa theo form chung */
 export const MXuatBanPos: FC<ScreenProps> = ({ sc, mod }) => {
@@ -77,7 +77,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
 
   // Khoảng ngày lọc
   const [thoiGian, setThoiGian] = useState<KhoangNgay>(() => thangNay())
-  // Ô lọc như danh sách Xuất bán POS trên web (T570); chuỗi rỗng là tất cả
+  // Ô lọc như danh sách Bán hàng POS trên web (T570); chuỗi rỗng là tất cả
   const [tim, setTim] = useState('')
   const [loc, setLoc] = useState<Record<KhoaLoc, string>>(LOC_TRONG)
   const [moLoc, setMoLoc] = useState(false)
@@ -454,7 +454,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
             />
           )
         }}
-        thongBaoTrong={loc.trangThai === 'chua-db' ? 'Không có dòng món lỗi chưa đồng bộ' : 'Không có đơn xuất bán POS'}
+        thongBaoTrong={loc.trangThai === 'chua-db' ? 'Không có dòng món lỗi chưa đồng bộ' : 'Không có đơn bán hàng POS'}
       />
 
       {/* Sheet bộ lọc nâng cao */}
@@ -690,7 +690,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
   )
 }
 
-/** Một ô nhãn trên, giá trị dưới trong thẻ chi tiết Xuất bán POS (T651); trống thì ghi — như web */
+/** Một ô nhãn trên, giá trị dưới trong thẻ chi tiết Bán hàng POS (T651); trống thì ghi — như web */
 function O({ nhan, children, full, ma }: { nhan: string; children?: ReactNode; full?: boolean; ma?: boolean }) {
   const trong = children === undefined || children === null || children === ''
   return (

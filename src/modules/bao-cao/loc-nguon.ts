@@ -43,7 +43,7 @@ const locNhom = (ds: string[]): Loc => ({ k: KHOA_LOC_NGUON.nhom, nhan: 'Nhóm h
 
 /** Mua hàng: kho, hàng hoá, nhóm hàng hoá, đối tượng (nhà cung cấp); nhãn Đối tượng trùng bộ lọc tự sinh từ cột nên chỉ hiện một */
 export const LOC_MUA: Loc[] = [LOC_KHO, locHang(MUA.ten), locNhom(MUA.nhom), { k: KHOA_LOC_NGUON.dt, nhan: 'Đối tượng', kieu: 'chonNhieu', ds: () => NCC.map(n => n.ten) }]
-/** Kênh bán của chứng từ Xuất bán POS, như KENH ở ban-hang/ChungTuBanHang.tsx (file này không import phân hệ) */
+/** Kênh bán của chứng từ Bán hàng POS, như KENH ở ban-hang/ChungTuBanHang.tsx (file này không import phân hệ) */
 const LOC_KENH: Loc = { k: KHOA_LOC_NGUON.kenh, nhan: 'Kênh bán', kieu: 'chonNhieu', ds: () => ['Tại quán', 'Mang về', 'App giao đồ ăn'] }
 /** Bán hàng: kênh bán (T457), hàng hoá, nhóm hàng hoá, đối tượng; không lọc kho vì dòng món của đơn POS không ghi kho xuất (PhuongXT chốt 14/10/2026) */
 export const LOC_BAN: Loc[] = [LOC_KENH, locHang(BAN.ten), locNhom(BAN.nhom), { k: KHOA_LOC_NGUON.dt, nhan: 'Đối tượng', kieu: 'chonNhieu', ds: () => KHACH.map(n => n.ten) }]

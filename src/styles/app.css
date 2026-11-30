@@ -5225,7 +5225,7 @@ table.tbl {
 /* Gói ẩn phân hệ Tiện ích: hàng dưới sơ đồ còn 2 khung (T100) */
 @media (min-width: 1025px) { .qt-hub-grid.hai-cot { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* ── Xuất bán POS: dòng nhắc gọn, dải tổng cố định ở đáy form (T104) ── */
+/* ── Bán hàng POS: dòng nhắc gọn, dải tổng cố định ở đáy form (T104) ── */
 .pos-nhac { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; color: var(--muted); }
 .pos-day { display: flex; align-items: stretch; gap: 0; width: 100%; box-sizing: border-box; padding: 6px 20px; overflow-x: auto; }
 .pos-day-o { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 14px 0 0; margin-right: 14px; border-right: 1px solid var(--line-2); white-space: nowrap; }
@@ -5246,7 +5246,7 @@ table.tbl {
 .ct-than { flex: 1; min-height: 0; overflow: auto; }
 /* bảng không tự cuộn nữa, vùng .ct-than cuộn cả hai chiều để tiêu đề cột dính trên cùng */
 .ct-than .tbl-wrap { overflow: visible !important; border: 0; }
-/* Đầu phiếu Xuất bán POS dạng thông tin gọn (T106) */
+/* Đầu phiếu Bán hàng POS dạng thông tin gọn (T106) */
 .pos-dau { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px 20px; padding: 10px 16px; }
 .pos-dau > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .pos-dau > div.c2 { grid-column: span 2; }
@@ -5307,7 +5307,7 @@ table.tbl {
 /* ── Hộp đồng bộ: dòng giải thích dưới ô tích ở chân hộp (T117) ── */
 .hdb-chu-nho { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; margin-top: 1px; }
 
-/* ── Đối soát đơn POS ở danh sách Xuất bán POS (T118) ── */
+/* ── Đối soát đơn POS ở danh sách Bán hàng POS (T118) ── */
 .pos-ds { flex: none; display: flex; align-items: center; gap: 16px; padding: 10px 12px; border-bottom: 1px solid var(--line-2); background: var(--white); overflow-x: auto; }
 .pos-dsw { flex: none; display: inline-flex; gap: 6px; }
 .pos-dsw button { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; font-weight: 600; color: var(--body); cursor: pointer; white-space: nowrap; }
@@ -13604,9 +13604,9 @@ button.cn-ten {
   }
 }
 
-/* ── Điện thoại: xuất bán POS, công thức, số dư ban đầu (T186, T188, T189) ── */
+/* ── Điện thoại: bán hàng POS, công thức, số dư ban đầu (T186, T188, T189) ── */
 @media (max-width: 767px) {
-  /* Xuất bán POS (T186) */
+  /* Bán hàng POS (T186) */
   .m-pos-khung {
     display: flex;
     flex-direction: column;
@@ -36451,7 +36451,7 @@ a.tx-item:hover {
 }
 
 /* ── Lưới chi tiết mọi phiếu theo bản mẫu B (T516) ── */
-/* Áp cho mọi bảng trong form toàn màn hình (.fsf): phiếu chứng từ, Xuất bán POS, thẻ chi phí phân bổ. Giữ zoom 0.9 (QD28) nên kẻ và chữ đậm hơn 1 bậc cho đỡ mờ */
+/* Áp cho mọi bảng trong form toàn màn hình (.fsf): phiếu chứng từ, Bán hàng POS, thẻ chi phí phân bổ. Giữ zoom 0.9 (QD28) nên kẻ và chữ đậm hơn 1 bậc cho đỡ mờ */
 .fsf .tbl-wrap:not(.ct-than .tbl-wrap) {
   border-color: var(--line);
   border-radius: 10px;
@@ -38504,7 +38504,7 @@ body:has(.m-app) .m-thanh-duoi .m-tab.on .m-tab-ic .ic .l2 {
   background: var(--white) !important;
 }
 
-/* ── Điện thoại: chi tiết phiếu Xuất bán POS theo mẫu B biên lai, bỏ tab (T573) ── */
+/* ── Điện thoại: chi tiết phiếu Bán hàng POS theo mẫu B biên lai, bỏ tab (T573) ── */
 .m-pos-ct-than > * { flex-shrink: 0; }   /* thẻ giữ đủ cao, vùng thân tự cuộn, không đè nhau */
 .m-pos-ct-td small { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.3; margin-top: 2px; }
 .m-pos-b-nhom { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; }
@@ -40679,7 +40679,7 @@ textarea.m-tpb-inp { width: 100%; text-align: left; resize: vertical; }
 }
 
 
-/* ── Chi tiết Xuất bán POS theo bảng B canvas: đầu phiếu 3 cụm, chân phiếu dạng phép tính (T613) ── */
+/* ── Chi tiết Bán hàng POS theo bảng B canvas: đầu phiếu 3 cụm, chân phiếu dạng phép tính (T613) ── */
 .pos-dau3 { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.55fr) minmax(0, 1.15fr); padding: 0; overflow: hidden; }
 .pos-dau3 .pd-cum { display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; min-width: 0; border-right: 1px solid var(--fr-t); }
 .pos-dau3 .pd-cum.pd-hd { border-right: 0; }
@@ -40737,7 +40737,7 @@ textarea.m-tpb-inp { width: 100%; text-align: left; resize: vertical; }
   margin-right: 0;
 }
 
-/* ── Đầu phiếu Xuất bán POS: khách lẻ, không lấy hoá đơn vẫn đủ nhãn, ô trống ghi — (T620) ── */
+/* ── Đầu phiếu Bán hàng POS: khách lẻ, không lấy hoá đơn vẫn đủ nhãn, ô trống ghi — (T620) ── */
 .pos-dau3 b.pd-trong-o { color: var(--muted); font-weight: 500; }
 .pos-dau3 .pd-tieu.pd-tieu-nhan { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pos-dau3 .pd-nhan-khong { font-size: 11px; font-weight: 600; letter-spacing: 0; color: var(--muted); background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
@@ -40897,7 +40897,7 @@ textarea.m-tpb-inp { width: 100%; text-align: left; resize: vertical; }
   text-align: right;
 }
 
-/* ── Xuất bán POS và 3.2.8 mỗi thẻ một dòng hàng (T628) ── */
+/* ── Bán hàng POS và 3.2.8 mỗi thẻ một dòng hàng (T628) ── */
 .m-the-hang-phai {
   display: flex;
   flex-direction: column;
@@ -41137,7 +41137,7 @@ textarea.m-tpb-inp { width: 100%; text-align: left; resize: vertical; }
   font-weight: 500 !important;
 }
 
-/* ── Chi tiết Xuất bán POS: đầu phiếu nhãn trái ô phải, bỏ nút Đóng (T637) ── */
+/* ── Chi tiết Bán hàng POS: đầu phiếu nhãn trái ô phải, bỏ nút Đóng (T637) ── */
 .xp637-dau {
   background: var(--white);
   border: 1px solid var(--fr-t);
@@ -41272,7 +41272,7 @@ textarea.m-tpb-inp { width: 100%; text-align: left; resize: vertical; }
   }
 }
 
-/* ── Đầu phiếu Xuất bán POS: ô ngắn gom 2 ô một hàng, Ghi chú dời vào nhóm Hoá đơn (T641) ── */
+/* ── Đầu phiếu Bán hàng POS: ô ngắn gom 2 ô một hàng, Ghi chú dời vào nhóm Hoá đơn (T641) ── */
 .xp637-nhom-pos .xp637-nhan,
 .xp637-nhom-hd .xp637-nhan {
   width: 88px;
@@ -41392,7 +41392,7 @@ textarea.m-tpb-inp { width: 100%; text-align: left; resize: vertical; }
   font-weight: 600;
 }
 
-/* ── Điện thoại: chi tiết Xuất bán POS theo mẫu A, 3 thẻ như web, dòng hàng có STT và chi tiết thụt vào (T651) ── */
+/* ── Điện thoại: chi tiết Bán hàng POS theo mẫu A, 3 thẻ như web, dòng hàng có STT và chi tiết thụt vào (T651) ── */
 .m-xb651-nhac { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 9px 11px; border-radius: 10px; background: var(--tint); color: var(--body); font-size: 12.5px; line-height: 1.45; }
 .m-xb651-nhac .ic { flex: none; margin-top: 1px; color: var(--blue); }
 .m-xb651-the { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 12px; }
@@ -45604,7 +45604,7 @@ body:has(.ctpl-form) .pn-hop {
   white-space: nowrap;
 }
 
-/* ── Dải phép tính đáy form bán hàng thêm tay, hàng bán trả lại như Xuất bán POS (T758) ── */
+/* ── Dải phép tính đáy form bán hàng thêm tay, hàng bán trả lại như Bán hàng POS (T758) ── */
 .fsf-day:has(.ban-phep) { height: auto; }
 .ban-phep { padding: 8px 22px; }
 
@@ -48259,7 +48259,7 @@ textarea.m-tpb-inp { height: auto; padding: 8px 12px; }
 .m-pb-man .m-pb-day .m-t834-nut { flex: 1 1 0 !important; min-width: 0; padding: 0 8px; }
 .m-pb-man .m-pb-day .m-pb-btn-sua.m-t834-nut { border: 1px solid var(--blue); }
 
-/* ── Điện thoại, Bán hàng và Xuất bán POS: nhãn VAT trên số chứng từ đã xuất HĐĐT, số hoá đơn bấm xem hoá đơn (T835, như web T802) ── */
+/* ── Điện thoại, Bán hàng và Bán hàng POS: nhãn VAT trên số chứng từ đã xuất HĐĐT, số hoá đơn bấm xem hoá đơn (T835, như web T802) ── */
 .m-mh-dong-so .m-t835-vat { display: inline-block; vertical-align: super; margin-left: 3px; padding: 0 4px; border-radius: 4px; background: var(--green-t); color: var(--green); font-size: 9.5px; font-weight: 700; line-height: 14px; letter-spacing: .3px; }
 .m-t835-so-hd { display: inline-flex; align-items: center; gap: 2px; border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--blue); cursor: pointer; }
 /* Hộp Xem hoá đơn của web trên điện thoại: tờ hoá đơn khổ 794px thu nhỏ vừa bề ngang màn (chụm ngón để phóng to), mở từ điện thoại (hdx-dt) chân chỉ hai nút Chia sẻ PDF, Đóng chia đôi */
@@ -50054,7 +50054,7 @@ body:has(.nxh-nen) .pop { z-index: 1001; }
 .qldv-ngay-o.trong { color: var(--faint); }
 .qldv-tom-tat { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; background: var(--tint); color: var(--ink); font-size: 12.5px; line-height: 1.5; }
 
-/* ── Xuất kho định lượng: đầu phiếu 2 nhóm như Xuất bán POS, lưới phẳng, lý do món chưa xuất (T907) ── */
+/* ── Xuất kho định lượng: đầu phiếu 2 nhóm như Bán hàng POS, lưới phẳng, lý do món chưa xuất (T907) ── */
 .xdl-dau.xp637-dau { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .xdl-dau .xp637-nhom:last-child { border-right: 0; }
 .xdl-dau .xp637-nhan { width: 88px; }
@@ -51083,7 +51083,7 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
 }
 .mdnh-kpi-ton { grid-column: 1 / -1; }
 
-/* ── Xuất bán POS Plus, Pro: cặp ô cùng hàng căn thẳng cột (nhãn trái, ô trái, nhãn phải, ô phải) giữa các hàng trong một khối ── */
+/* ── Bán hàng POS Plus, Pro: cặp ô cùng hàng căn thẳng cột (nhãn trái, ô trái, nhãn phải, ô phải) giữa các hàng trong một khối ── */
 .xp637-cap.xp-cap2 {
   display: grid;
   grid-template-columns: var(--cap-w1, 88px) minmax(0, 1fr) var(--cap-w2, 88px) minmax(0, 1fr);
@@ -51144,7 +51144,7 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
 /* ── Xuất kho định lượng: ô gộp kẻ dọc cả bên trái, khỏi mất gạch giữa Công việc và Thành phẩm (T983) ── */
 .xdl-luoi .tbl tbody tr:not(.tbl-spacer):not(.ds-grp-row) td.o-gop { border-left: 1px solid var(--line-2); }
 
-/* ── Đồng nhất chữ đầu phiếu Xuất bán POS với form lập tay (T982): nhãn 12px đậm 600, ô giá trị 14px thường, cao 32px ── */
+/* ── Đồng nhất chữ đầu phiếu Bán hàng POS với form lập tay (T982): nhãn 12px đậm 600, ô giá trị 14px thường, cao 32px ── */
 .xp637-dau .xp637-nhan { font-size: 12px; font-weight: 600; }
 .xp637-dau .xp637-tri { height: 32px; padding: 0 11px; font-size: 14px; }
 .xp637-dau .xp637-code { font-weight: 400; }
@@ -51157,7 +51157,7 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
 .xdl-hop-bang .tbl th.xdl-xu-ly, .xdl-hop-bang .tbl td.xdl-xu-ly { position: sticky; right: 0; background: var(--white); box-shadow: -1px 0 0 var(--line); }
 .xdl-hop-bang .tbl th.xdl-xu-ly { background: #eef1f5; z-index: 2; }
 
-/* ── Xuất bán POS Plus, Pro: đầu phiếu 4 khối, Kho xuất cột đầu bảng Hàng bán (T984) ── */
+/* ── Bán hàng POS Plus, Pro: đầu phiếu 4 khối, Kho xuất cột đầu bảng Hàng bán (T984) ── */
 .xp637-dau.xp-dau4 { grid-template-columns: minmax(0, .95fr) minmax(0, 3fr) minmax(0, .85fr) minmax(0, .75fr); }
 .xp-dau4 .xp637-nhom-hd { border-right: 1px solid var(--fr-t); }
 .xp-dau4 .xp637-nhom-ct { border-right: 0; }
@@ -51175,7 +51175,7 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
   .xp-dau4 .xp637-nhom-khach { grid-column: 1 / -1; }
 }
 .xp-so-hd .ph-nut { font-size: 14px; font-weight: 400; padding: 0; }
-/* Số hoá đơn dạng link ở Bán hàng, Bán nội bộ, Hoá đơn bán hàng: cùng cỡ chữ với các ô cạnh nó, như Xuất bán POS (T984) */
+/* Số hoá đơn dạng link ở Bán hàng, Bán nội bộ, Hoá đơn bán hàng: cùng cỡ chữ với các ô cạnh nó, như Bán hàng POS (T984) */
 .ct-so-hd .ph-nut { font-size: inherit; font-weight: 400; }
 
 /* ── Bán hàng POS Standard: đầu phiếu 3 khối thẳng hàng (T985) ── */

@@ -1,6 +1,6 @@
 // Phiếu thu tự sinh khi kéo đơn POS từ FABi về (mẫu): đơn đã thanh toán tại quầy (tiền mặt, chuyển khoản, thẻ) có phiếu thu bên Thu chi,
 // đơn App giao đồ ăn chưa thu (nền tảng đối soát sau) nên không có. Chỉ sinh cho vài ngày cuối của dữ liệu mẫu để danh sách Thu chi không quá dài.
-// Chứng từ Xuất bán POS giữ _ctTt, phiếu thu trỏ về chứng từ qua _thamChieu và tới phiếu xuất kho định lượng qua _thamChieuThem.
+// Chứng từ Bán hàng POS giữ _ctTt, phiếu thu trỏ về chứng từ qua _thamChieu và tới phiếu xuất kho định lượng qua _thamChieuThem.
 import type { Row } from '../types'
 import { CUA_HANG, DAILY, cnTen } from '../../data/mock'
 import { dmy, pad } from '../../ui/format'
@@ -17,7 +17,7 @@ let daTinh: Map<string, Thu> | undefined
 
 function tinh(): Map<string, Thu> {
   if (daTinh) return daTinh
-  const ds = DAILY.filter(x => x.date.getMonth() >= 8).slice().reverse().flatMap(x => theoDon(x).reverse())   // cùng thứ tự với màn Xuất bán POS: chỉ số là id chứng từ
+  const ds = DAILY.filter(x => x.date.getMonth() >= 8).slice().reverse().flatMap(x => theoDon(x).reverse())   // cùng thứ tự với màn Bán hàng POS: chỉ số là id chứng từ
   const cuoi = DAILY.reduce((a, x) => (x.date > a ? x.date : a), DAILY[0].date)
   const tu = new Date(cuoi.getFullYear(), cuoi.getMonth(), cuoi.getDate() - (SO_NGAY_CO_PHIEU_THU - 1))
   const co = ds.map((p, i) => ({ p, idx: String(i) }))
@@ -35,7 +35,7 @@ function tinh(): Map<string, Thu> {
   return daTinh = ra
 }
 
-/** Phiếu thu của chứng từ Xuất bán POS theo id chứng từ; không có là đơn chưa thu */
+/** Phiếu thu của chứng từ Bán hàng POS theo id chứng từ; không có là đơn chưa thu */
 export const thuPosCua = (idx: string): { id: string; so: string; loai: string } | undefined => {
   const t = tinh().get(idx)
   return t && { id: t.id, so: t.so, loai: t.loai }

@@ -69,7 +69,7 @@ function layTieuDe(pathname: string, search = '', s?: Session): string {
   if (modKey === 'kho' && slug === '5-1-2-3') return 'Xuất huỷ'
   if (modKey === 'kho' && slug === '5-1-10' && parts.length === 3) return 'Kiểm kê'
   if (modKey === 'ccdc' && slug === '8-1-1') return 'Chi phí chờ phân bổ'
-  // Gói Plus: mục Bán hàng là chứng từ lập tay của 3.1.1 (?tay=1, xem, lập theo mã chứng từ); danh sách FABi vẫn là Xuất bán POS (T831)
+  // Gói Plus: mục Bán hàng là chứng từ lập tay của 3.1.1 (?tay=1, xem, lập theo mã chứng từ); danh sách FABi vẫn là Bán hàng POS (T831)
   if (modKey === 'ban-hang' && slug === '3-1-1' && s?.goi === 'PL' && (parts.length > 3 || new URLSearchParams(search).get('tay') === '1')) return 'Bán hàng'
   if (modKey === 'kho' && slug === 'dieu-chinh' && parts.length === 3) return 'Kiểm kê'   // tab Xuất, Nhập điều chỉnh của màn Kiểm kê (T588)
   const { mod, sc } = timMan(modKey, slug)

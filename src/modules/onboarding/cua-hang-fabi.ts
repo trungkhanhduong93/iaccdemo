@@ -36,7 +36,7 @@ export const cuaHangCuaDv = (s: Pick<Session, 'cnThem' | 'cnBo'>, dv: string): C
   ...(s.cnThem?.[dv] ?? []).map(c => ({ id: c.id, ten: c.ten, khuVuc: c.khuVuc, donVi: dv })),
 ]
 
-/** Số chứng từ tạo thủ công mẫu của cửa hàng có sẵn ở đơn vị mẫu (T906): không gồm Xuất bán POS, thu tiền bán hàng, thu chi từ FABi */
+/** Số chứng từ tạo thủ công mẫu của cửa hàng có sẵn ở đơn vị mẫu (T906): không gồm Bán hàng POS, thu tiền bán hàng, thu chi từ FABi */
 const CT_TAY_MAU: Record<string, number> = { q1: 128, q5: 74, td: 96, gn1: 64, tl1: 42, tl2: 17, tl3: 0 }
 
 /** Số chứng từ tạo thủ công của cửa hàng ở đơn vị đang giữ nó: số mẫu (cửa hàng có sẵn của đơn vị mẫu) cộng phiếu lập tay trong phiên.

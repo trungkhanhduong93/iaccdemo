@@ -272,7 +272,7 @@ export function useThemDonVi() {
   }
 }
 
-/** Số chứng từ Xuất bán POS sinh từ ngày tu tới hôm nay: chi tiết thì mỗi đơn một chứng từ, theo kênh thì mỗi ngày, cửa hàng, kênh một chứng từ */
+/** Số chứng từ Bán hàng POS sinh từ ngày tu tới hôm nay: chi tiết thì mỗi đơn một chứng từ, theo kênh thì mỗi ngày, cửa hàng, kênh một chứng từ */
 function demCt(chon: string[], dongBo: Nhap['dongBo'], tu: number) {
   const dem = (ids: string[]) => {
     const ds = DAILY.filter(d => +d.date >= tu && +d.date <= +HOM_NAY && ids.includes(d.cn))
@@ -360,7 +360,7 @@ export function OnboardFabi() {
   // các việc lúc lấy dữ liệu, mỗi việc chạy tới mốc phần trăm của nó
   const viecTai: [number, string, string][] = [
     [MOC_DANH_MUC, 'Danh mục món, kênh bán', ''],
-    [65, 'Doanh thu bán hàng', `${so(soCtDaTao)} chứng từ Xuất bán POS`],
+    [65, 'Doanh thu bán hàng', `${so(soCtDaTao)} chứng từ Bán hàng POS`],
     [100, 'Thu chi tiền', `${so(soTcDaTao)} phiếu thu, phiếu chi lập trên FABi`],   // bỏ dòng Ghi sổ (PhuongXT 28/10/2026)
   ]
   const dmGoi = FEATURES.filter(f => f.m === 0 && f.g.includes(n.goi))   // danh mục của gói, gợi ý khởi tạo ở màn hoàn tất
@@ -768,7 +768,7 @@ export function OnboardFabi() {
                   : <>
                       <div className="ktf-chao-ic ok"><Icon n="check" className="ic lg" /></div>
                       <h1>Dữ liệu đã sẵn sàng</h1>
-                      <p className="muted">Đã lấy {so(soCtDaTao)} chứng từ Xuất bán POS và {so(soTcDaTao)} phiếu thu, phiếu chi từ FABi.</p>
+                      <p className="muted">Đã lấy {so(soCtDaTao)} chứng từ Bán hàng POS và {so(soTcDaTao)} phiếu thu, phiếu chi từ FABi.</p>
                       {!laMobile && <>   {/* điện thoại: bỏ danh sách danh mục, chỉ còn tích, số chứng từ, nút */}
                         <p>Việc nên làm tiếp: khởi tạo các loại danh mục</p>
                         <ul className="ktf-viec">

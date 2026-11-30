@@ -1,4 +1,4 @@
-// Xuất kho định lượng (T849): mỗi phiếu Xuất bán POS sinh một phiếu xuất kho định lượng,
+// Xuất kho định lượng (T849): mỗi phiếu Bán hàng POS sinh một phiếu xuất kho định lượng,
 // T907: lưới phẳng, món không xuất được ghi lý do. T932: tiêu đề như phiếu mua, 3 tab Xuất kho, Lỗi, Lịch sử.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -66,7 +66,7 @@ function DanhSachXuatDinhLuong({ sc, mod, rows }: ScreenProps & { rows: PhieuXdl
     const t = setTimeout(() => setViec(v => v && { ...v, pt: Math.min(100, Math.round(v.pt + buoc)) }), 300)
     return () => clearTimeout(t)
   }, [viec])
-  const doRong = useDoRongCot('xuat-dinh-luong')   // kéo giãn cột như danh sách Xuất bán POS (T907)
+  const doRong = useDoRongCot('xuat-dinh-luong')   // kéo giãn cột như danh sách Bán hàng POS (T907)
 
   const rowsCh = useMemo(() => (cnChon ? rows.filter(r => r.cn === cnChon.ten) : rows), [rows, cnChon])
   const dsThieu = useMemo(() => monThieuXdl(rowsCh), [rowsCh])   // món thiếu hiện từ đầu; tạo lại toàn bộ chỉ làm số này giảm hoặc giữ nguyên
@@ -148,7 +148,7 @@ function DanhSachXuatDinhLuong({ sc, mod, rows }: ScreenProps & { rows: PhieuXdl
           <Link
             to={`/app/ban-hang/3-1-1/${r.posId}`}
             className="ds-link-so"
-            title={String(r.nguon) === 'Xuất bán hàng' ? 'Mở chứng từ bán hàng' : 'Mở chứng từ Xuất bán POS'}
+            title={String(r.nguon) === 'Xuất bán hàng' ? 'Mở chứng từ bán hàng' : 'Mở chứng từ Bán hàng POS'}
             onClick={e => e.stopPropagation()}
           >
             {r.posSo}
@@ -163,7 +163,7 @@ function DanhSachXuatDinhLuong({ sc, mod, rows }: ScreenProps & { rows: PhieuXdl
       k: 'nguon',
       t: 'Nguồn',
       w: 75,
-      r: (r: Row) => <span className="chip info">{String(r.nguon ?? 'Xuất bán POS')}</span>,
+      r: (r: Row) => <span className="chip info">{String(r.nguon ?? 'Bán hàng POS')}</span>,
     },
     { k: 'tong', t: 'Tổng tiền', num: true, w: 115, dinh: 'phai' },
   ]
@@ -302,7 +302,7 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
   const isPro = s.goi === 'PR'
   const lyDo = LY_DO_DM.find(x => x.ma === 'XK03')!.ten   // lý do hệ thống, không xoá, không đổi tên
   const tkCp = tkChiPhiCuaLy(lyDo, s)   // mặc định 632, sửa ở danh mục Lý do nghiệp vụ
-  const ghiChu = `${row.ghiChu} ${row.posSo}`   // ghép số chứng từ bán hàng, Xuất bán POS (số bill POS) vào ghi chú (T983)
+  const ghiChu = `${row.ghiChu} ${row.posSo}`   // ghép số chứng từ bán hàng, Bán hàng POS (số bill POS) vào ghi chú (T983)
   const congThuc = s.goi === 'PL' ? '/app/danh-muc/cong-thuc-che-bien' : '/app/kho/9-1-3'   // gói Plus xem công thức ở Danh mục (T719)
   const diSua: Record<LyDoXdl['loai'], string> = { 1: congThuc, 2: '/app/danh-muc/1-2', 3: '/app/danh-muc/1-4', 4: congThuc, 5: '/app/kho/5-1-7' }
 
@@ -424,7 +424,7 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
         </>
       }
     >
-      <div className="stack ct-co-dinh" style={{ gap: 14 }}>   {/* gọn khoảng thừa như Xuất bán POS (T983) */}
+      <div className="stack ct-co-dinh" style={{ gap: 14 }}>   {/* gọn khoảng thừa như Bán hàng POS (T983) */}
         {/* Thông tin chung như phiếu Nhập kho: ô viền, nhãn bên trái, chỉ xem; dòng Tham chiếu cuối khối (T585, T932) */}
         <section className="card ct-ttc" style={{ padding: '8px 16px' }}>
           <div className="grid" style={{ gridTemplateColumns: 'minmax(0, 1fr) 300px', gap: 16, alignItems: 'start' }}>
@@ -460,7 +460,7 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
           <div className="ct-tham-chieu">
             <span className="dim">Tham chiếu</span>
             <span className="ct-tham-chieu-ds">
-              <Link to={`/app/ban-hang/3-1-1/${row.posId}`} className="ds-link-so" title={row.nguon === 'Xuất bán hàng' ? 'Mở chứng từ bán hàng' : 'Mở chứng từ Xuất bán POS'}>{row.posSo}</Link>
+              <Link to={`/app/ban-hang/3-1-1/${row.posId}`} className="ds-link-so" title={row.nguon === 'Xuất bán hàng' ? 'Mở chứng từ bán hàng' : 'Mở chứng từ Bán hàng POS'}>{row.posSo}</Link>
             </span>
           </div>
         </section>

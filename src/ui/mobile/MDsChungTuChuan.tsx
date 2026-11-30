@@ -65,7 +65,7 @@ export function HangTabsBanHang({
   const is316 = sc.code === '3.1.6' || sc.slug === '3-1-6'
   // Bán hàng, Hàng bán trả lại là mục riêng trong menu Nghiệp vụ (T830): không là tab của màn khác, màn của mình chỉ một tab
   const RIENG = ['3.1.7', '3.1.4']
-  const isXdl = sc.code === '5.1.2' || sc.slug === '5-1-2'   // Xuất kho định lượng: một tab riêng, không phải tab Xuất bán POS
+  const isXdl = sc.code === '5.1.2' || sc.slug === '5-1-2'   // Xuất kho định lượng: một tab riêng, không phải tab Bán hàng POS
   const manRieng = is317 ? '3.1.7' : is314 ? '3.1.4' : tay311 ? '3.1.1-tay' : isXdl ? '5.1.2-xdl' : ''
   // Tab Báo cáo theo dõi giữ ở mọi màn bán hàng như màn mua hàng (T832, người dùng chốt sau T833); tấm báo cáo mở ngay tại đây
   const [moTheoDoi, setMoTheoDoi] = useState(false)
@@ -73,7 +73,7 @@ export function HangTabsBanHang({
   return (
     <>
     <div className="m-tc-tabs" role="tablist" data-hd="tab">
-      {/* Phiếu ngoài gói ẩn như web, gói Free chỉ còn Xuất bán POS (T622) */}
+      {/* Phiếu ngoài gói ẩn như web, gói Free chỉ còn Bán hàng POS (T622) */}
       {([['3.1.1', is311, 'Bán hàng POS'], ['3.1.7', is317, 'Bán hàng'], ['3.1.2', is312, 'Hoá đơn bán hàng'],
         ['3.1.3', is313, 'Bán nội bộ'], ['3.1.4', is314, 'Hàng bán trả lại']] as const)
         .filter(([ma]) => coTrongGoi(ma, s.goi) && (manRieng ? ma === manRieng : !RIENG.includes(ma)))
@@ -130,7 +130,7 @@ export interface MDsDongPhieuProps {
   so: string
   soDongHang?: number
   dongPhu?: string
-  dongPhu2?: string   // dòng phụ thứ hai, vd Thành tiền ở Xuất bán POS (T716)
+  dongPhu2?: string   // dòng phụ thứ hai, vd Thành tiền ở Bán hàng POS (T716)
   tien?: number
   hienTien?: boolean
   onClick: () => void

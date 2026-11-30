@@ -74,7 +74,7 @@ const phieuCua = (m: ModuleDef, ma: string, loai: string): NguonPhieu => {
 const phieuDc = (loai: LoaiDcn): NguonPhieu => ({ loai: DCN[loai].ten, cfg: cauHinhDcn(loai), seed: DCN[loai].man, di: DCN[loai].man, ds: () => phieuMauDcn(loai) })
 const NHAP = () => [phieuCua(muaHang, '4.1.1', 'Nhập mua'), phieuCua(kho, '5.1.1', 'Nhập khác'), phieuCua(banHang, '3.1.4', 'Khách trả lại'), phieuDc('ndc')]
 const nx = (ds: NguonPhieu[], k: 'Nhập' | 'Xuất') => ds.map(x => ({ ...x, nx: k }))
-const XUAT = () => [phieuCua(banHang, '5.1.2', 'Xuất bán POS'),   // Xuất kho định lượng đã sang Bán hàng (T887)
+const XUAT = () => [phieuCua(banHang, '5.1.2', 'Bán hàng POS'),   // Xuất kho định lượng đã sang Bán hàng (T887)
   phieuCua(kho, '5.1.2-2', 'Xuất bán hàng'), phieuCua(kho, '5.1.2-3', 'Xuất huỷ'),
   phieuCua(kho, '5.1.2-4', 'Xuất khác'), phieuDc('xdc'), phieuCua(muaHang, '4.1.4', 'Trả nhà cung cấp')]
 const TRA = () => [phieuCua(banHang, '3.1.4', 'Khách trả lại'), phieuCua(muaHang, '4.1.4', 'Trả nhà cung cấp')]
@@ -82,7 +82,7 @@ const baoCaoMoi = (slug: string, ten: string, report: Omit<ReportCfg, 'kieu'>): 
   ({ code: slug.replace(/-/g, '.'), slug, ten, nhom: 'Sổ sách, báo cáo', kind: 'report', report: { kieu: 'bangke', theoCn: true, ...report } })
 const BAO_CAO_MOI = [
   baoCaoMoi('5-2-9', 'Tổng hợp nhập kho', tongHopKho(NHAP, ['Nhập mua', 'Nhập khác', 'Khách trả lại', 'Nhập điều chuyển'], '5-2-10')), baoCaoMoi('5-2-10', 'Chi tiết nhập kho', chiTietKho(NHAP)),
-  baoCaoMoi('5-2-11', 'Tổng hợp xuất kho', tongHopKho(XUAT, ['Xuất bán POS', 'Xuất bán hàng', 'Xuất huỷ', 'Xuất khác', 'Xuất điều chuyển', 'Trả nhà cung cấp'], '5-2-12')), baoCaoMoi('5-2-12', 'Chi tiết xuất kho', chiTietKho(XUAT)),
+  baoCaoMoi('5-2-11', 'Tổng hợp xuất kho', tongHopKho(XUAT, ['Bán hàng POS', 'Xuất bán hàng', 'Xuất huỷ', 'Xuất khác', 'Xuất điều chuyển', 'Trả nhà cung cấp'], '5-2-12')), baoCaoMoi('5-2-12', 'Chi tiết xuất kho', chiTietKho(XUAT)),
   baoCaoMoi('5-2-13', 'Tổng hợp hàng trả lại', tongHopTra(TRA)), baoCaoMoi('5-2-14', 'Chi tiết hàng trả lại', chiTietKho(TRA)),
   baoCaoMoi('5-2-15', 'Báo cáo kiểm kê', baoCaoKiemKe(() => KK.voucher!)),   // thừa, thiếu theo mặt hàng, kho từ phiếu kiểm kê (T244)
 ]

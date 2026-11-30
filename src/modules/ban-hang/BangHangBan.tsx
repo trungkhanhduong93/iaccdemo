@@ -1,4 +1,4 @@
-// Bảng hàng bán gõ tay của chứng từ Bán hàng gói Plus (T753): cùng cột như chi tiết Xuất bán POS, thêm ô gõ
+// Bảng hàng bán gõ tay của chứng từ Bán hàng gói Plus (T753): cùng cột như chi tiết Bán hàng POS, thêm ô gõ
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Dong } from '../../ui/generic/gen'
 import { DS_LOAI_THUE_DONG, maThueDong, suaThueDong } from '../danh-muc/thue-suat'
@@ -19,7 +19,7 @@ import { thueTachRa, tronVnd } from '../../app/lam-tron-so'
 const tron = (v: number) => tronVnd(v)
 const phanTram = (v: number) => (v ? `${v}%` : '0%')
 
-/** Doanh thu tính thuế của dòng = thành tiền − giảm giá − chiết khấu + phí dịch vụ, như Xuất bán POS */
+/** Doanh thu tính thuế của dòng = thành tiền − giảm giá − chiết khấu + phí dịch vụ, như Bán hàng POS */
 const tienSauKhoan = (d: Dong) => (d.tien || 0) - (d.giam || 0) - (d.ck || 0) + (d.phiDv || 0)
 /** Đơn giá gồm thuế: thành tiền, giảm giá, chiết khấu, phí dịch vụ đã gồm thuế; doanh thu tính thuế = số đó trừ tiền thuế tách ra */
 export const dtDong = (d: Dong) => (d.giaGomThue && d.ts ? tienSauKhoan(d) - thueTachRa(tienSauKhoan(d), d.ts) : tienSauKhoan(d))
@@ -155,7 +155,7 @@ export function ApDauBangBan({ dong, onChange, an, coThue, gomThue, onGomThue, k
   )
 }
 
-/** Cột bật tắt được ở Tuỳ chỉnh giao diện, như bảng Hàng bán Xuất bán POS (T758) */
+/** Cột bật tắt được ở Tuỳ chỉnh giao diện, như bảng Hàng bán Bán hàng POS (T758) */
 export const COT_BHB: [string, string][] = [
   ['ma', 'Mã hàng'], ['dvt', 'ĐVT'], ['sl', 'Số lượng'], ['gia', 'Đơn giá'], ['thanh', 'Thành tiền'], ['pt', '% Giảm giá'], ['giam', 'Tiền giảm giá'],
   ['ptCk', '% CK'], ['ck', 'Tiền CK'], ['ptPhiDv', '% Phí dịch vụ'], ['phiDv', 'Phí dịch vụ'], ['giamThue', 'Giảm thuế GTGT'], ['phiVc', 'Phí vận chuyển'],

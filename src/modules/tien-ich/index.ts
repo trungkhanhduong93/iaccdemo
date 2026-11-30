@@ -36,7 +36,7 @@ const tienIch: ModuleDef = {
     '11.12': { tool: { nut: 'Thêm báo cáo', mota: 'Tự khai báo dòng báo cáo bằng công thức lấy số từ sổ cái, theo tài khoản, đối tượng, cửa hàng. Mỗi mã số thuế có bộ báo cáo riêng.', caiDat: [['Báo cáo', 'Lãi lỗ theo cửa hàng'], ['Nguồn', 'Sổ cái']] } },
     '11.13': { tool: { nut: 'Thêm bộ dữ liệu', mota: 'Một tài khoản FABi gắn nhiều bộ dữ liệu kế toán. Tách theo mã số thuế, theo thương hiệu, hoặc giữ bộ cũ khi đổi thông tư. Đổi bộ ở góc trên bên trái.', caiDat: [['Bộ dữ liệu đang dùng', '3 đơn vị']] } },
     '11.14': { tool: { nut: 'Xuất thử 500.000 dòng', mota: 'Lọc và xuất dữ liệu hàng trăm nghìn dòng, không giới hạn khoảng thời gian. Việc lâu chạy nền, xong thì báo và gửi tệp.', caiDat: [['Định dạng xuất', 'Excel (.xlsx), CSV']] } },
-    '11.15': { tool: { nut: 'Lưu cấu hình', mota: 'Một điểm bán có nhiều kho: kho bếp, kho bar, kho đồ khô. Phiếu xuất bán POS chọn kho theo nhóm món.', caiDat: [['Món nhóm Đồ uống', 'Kho bar'], ['Món còn lại', 'Kho bếp']] } },
+    '11.15': { tool: { nut: 'Lưu cấu hình', mota: 'Một điểm bán có nhiều kho: kho bếp, kho bar, kho đồ khô. Phiếu bán hàng POS chọn kho theo nhóm món.', caiDat: [['Món nhóm Đồ uống', 'Kho bar'], ['Món còn lại', 'Kho bếp']] } },
     '11.16': { kind: 'custom', comp: TongQuan },
     'X1': { tool: { nut: 'Mở hướng dẫn', mota: 'Dùng đủ tính năng của gói trên trình duyệt Chrome, Edge, Safari bản mới. Không cài phần mềm, không dựng máy chủ.' } },
     'X2': { kind: 'custom', comp: NhatKyThaoTac },

@@ -1,4 +1,4 @@
-// Báo cáo bán hàng theo ngày, tổng hợp, chi tiết bán hàng (T157). Lấy đúng dòng món của chứng từ Xuất bán POS 3.1.1
+// Báo cáo bán hàng theo ngày, tổng hợp, chi tiết bán hàng (T157). Lấy đúng dòng món của chứng từ Bán hàng POS 3.1.1
 // (tổng hợp theo kênh mỗi ngày, cửa hàng), nên doanh thu, thuế cộng lại bằng DAILY và ba báo cáo khớp nhau
 import { createElement, type MouseEvent } from 'react'
 import type { Col, Row } from '../types'
@@ -15,7 +15,7 @@ interface DongBan {
   ck: number; phiDv: number; phiVc: number; phieuGg: number   // các khoản của đơn POS theo món (T106, T453)
 }
 
-/** Dòng món của các chứng từ Xuất bán POS trong tháng; cn là tên cửa hàng chọn trên thanh trên.
+/** Dòng món của các chứng từ Bán hàng POS trong tháng; cn là tên cửa hàng chọn trên thanh trên.
  *  Bộ lọc kênh bán (T457), hàng hoá, nhóm hàng hoá, khách hàng lọc dòng món; không lọc kho vì đơn POS không ghi kho xuất (T207) */
 function dongBan(thang: number, cn?: string, loc?: Record<string, string[]>): DongBan[] {
   const f = docLocNguon(loc)

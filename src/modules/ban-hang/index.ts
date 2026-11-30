@@ -25,7 +25,7 @@ const hdbMau = () => chungTu(HDB, '3.1.2').map(r => {
   return { ...r, kenh: 'Tại quán', _lyDo: LY_BAN_HANG, _hd: { mau: '1', kyHieu: t.kyHieuHd.slice(1), so: t.soHd, ngay: t.ngayHd.split(' ')[0], ma: maCqt(n), traCuu: maTraCuu(n), nguoiMua: String(r.doiTuong ?? '') } }
 })
 
-/** Báo cáo bán hàng ngoài Excel (T157): lấy dòng món của chứng từ Xuất bán POS, cửa hàng theo thanh trên; mọi gói, mọi thông tư (T185).
+/** Báo cáo bán hàng ngoài Excel (T157): lấy dòng món của chứng từ Bán hàng POS, cửa hàng theo thanh trên; mọi gói, mọi thông tư (T185).
  *  Mã trên đường dẫn 3-2-6, 3-2-7, 3-2-8 là khoá cấu hình mẫu trong bao-cao/danh-sach.ts */
 // Gói Free tạm ẩn các báo cáo bán hàng (T216), PhuongXT mở lại 19/10/2026 (T452); gói Free chỉ có Tổng hợp bán hàng, Bảng kê chi tiết bán hàng (T458)
 const baoCaoMoi = (slug: string, ten: string, report: Omit<ReportCfg, 'kieu'>, goi?: ScreenDef['goi']): ScreenDef =>
@@ -53,7 +53,7 @@ const banHang: ModuleDef = {
   mota: 'Doanh thu tự về từ FABi, hoá đơn điện tử, hàng bán trả lại',
   quyTrinh,
   screens: [...sauXuatBan(tuExcel(2, {
-    // Xuất bán POS: chứng từ chỉ đổ về từ phần mềm bán hàng, không lập tay (T52)
+    // Bán hàng POS: chứng từ chỉ đổ về từ phần mềm bán hàng, không lập tay (T52)
     // Gói Plus, Pro chia hai tab cùng màn: Bán hàng (lập tay, nhập Excel, T753) và Bán hàng POS (hoá đơn FABi, tab phụ Đã đồng bộ, Chưa đồng bộ); gói Standard chỉ có Bán hàng POS
     '3.1.1': { kind: 'custom', comp: ChungTuBanHang, ten: 'Bán hàng POS', chiaTab: { goi: ['PL', 'PR'], q: 'tab', macDinh: 'pos', ds: [{ k: 'pos', ten: 'Bán hàng POS' }, { k: 'tay', ten: 'Bán hàng' }] } },
     // Bán hàng lập tay ngoài POS: tiệc, khách công ty; từ gói Plus (T52)

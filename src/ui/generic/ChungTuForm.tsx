@@ -324,7 +324,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   // Lập phiếu từ gợi ý sau khi tạo quỹ ở trang chủ: lưu xong hỏi quay lại trang chủ làm tiếp (T250)
   const [goiYVe] = useState(() => Boolean((loc.state as { goiYVeTrangChu?: boolean } | null)?.goiYVeTrangChu))
   const [hoiVe, setHoiVe] = useState<{ moMoi: boolean; idMoi: string } | null>(null)
-  // Chứng từ bán: lý do hệ thống mặc định, không hiện trên form: Bán hàng (Bán hàng, Xuất bán POS, Hoá đơn bán hàng), Bán hàng nội bộ (Bán nội bộ)
+  // Chứng từ bán: lý do hệ thống mặc định, không hiện trên form: Bán hàng (Bán hàng, Bán hàng POS, Hoá đơn bán hàng), Bán hàng nội bộ (Bán nội bộ)
   const lyHtBan = nhom === 'ban' && sc.code !== '3.1.4' ? (laBnb ? LY_BAN_NOI_BO : LY_BAN_HANG) : ''
   const [lyDo, setLyDo] = useState(() => row?._lyDo ? String(row._lyDo) : lyHtBan || lyGoc(dienGiai))
   // Hoá đơn mua mới: dòng đầu có sẵn Diễn giải theo lý do mặc định (T964)
@@ -564,7 +564,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
       return doi ? n : ds
     })
   }, [kho, khoCacDong, dsDong.length, dangSua, s.goi, moi])   // eslint-disable-line react-hooks/exhaustive-deps
-  // Gói Pro, chứng từ bán hàng (Bán hàng, Xuất bán POS, Hoá đơn bán hàng, Bán nội bộ, Hàng bán trả lại): thành phẩm của dòng là mã hàng hoá bán ra
+  // Gói Pro, chứng từ bán hàng (Bán hàng, Bán hàng POS, Hoá đơn bán hàng, Bán nội bộ, Hàng bán trả lại): thành phẩm của dòng là mã hàng hoá bán ra
   const tpTheoMaHang = s.goi === 'PR' && nhom === 'ban' && coTkGoi && !cfg.khongXuatKho   // hoá đơn bán hàng chọn thành phẩm trên dòng
   // Bán nội bộ Pro: dòng chưa có TK doanh thu thì lấy theo danh mục hàng hoá (mặc định 5111)
   useEffect(() => {
@@ -636,7 +636,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const doiDong = (ds: Dong[]) => setDsDong(loaiCt === 'HDDIEUCHINH' ? theoChieu(ds, dauDc, dsDong) : ds)   // gõ âm hay dương ở số lượng, đơn giá, ô tiền đều được, dòng tự theo chiều tăng, giảm
   // Tính tổng
   const tongTien =dsDong.reduce((a, d) => a + (d.tien || 0), 0)
-  // Dòng kiểu Xuất bán POS (T753): giảm giá gộp vào phần trừ cùng chiết khấu, phí dịch vụ cộng vào doanh thu
+  // Dòng kiểu Bán hàng POS (T753): giảm giá gộp vào phần trừ cùng chiết khấu, phí dịch vụ cộng vào doanh thu
   const tongGiamGia = cfg.dongPos ? dsDong.reduce((a, d) => a + (d.giam || 0), 0) : 0
   const tongPhiDv = cfg.dongPos ? dsDong.reduce((a, d) => a + (d.phiDv || 0), 0) : 0
   const tongCk = dsDong.reduce((a, d) => a + (d.ck || 0), 0) + tongGiamGia - tongPhiDv
@@ -1443,7 +1443,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
         : laTien && chiTien ? <TongDay tong={tongThanhToan} soDong={dsDong.length} />
           // Phần tổng thành dải cố định ở đáy form, cuộn bảng vẫn thấy (T105); phiếu mua chỉ Tổng tiền vì số khác đã có trên dòng (T84)
           // Trả lại hàng mua chỉ Tổng tiền, bỏ Tiền hàng, Chiết khấu, Tiền thuế GTGT (T727)
-          // Bán hàng thêm tay, hàng bán trả lại: dải phép tính như chi tiết Xuất bán POS (T758)
+          // Bán hàng thêm tay, hàng bán trả lại: dải phép tính như chi tiết Bán hàng POS (T758)
           : cfg.dongPos || laBnb ? <PhepTinhBan tongTien={phepBoc?.tien ?? tongTien} giam={phepBoc?.giam ?? tongGiamGia} ck={phepBoc?.ck ?? tongCk - tongGiamGia + tongPhiDv} phiDv={phepBoc?.phiDv ?? tongPhiDv} phiVc={tongPhiVc}
             tyLe={Boolean(giamGtgt)} thue={giamGtgt ? tongGiam : tongThue} tong={tongThanhToan} an={[...anCot, ...boCotBan, ...(laBnb ? ['pt', 'giam', 'ptPhiDv', 'phiDv', 'phiVc'] : [])]}   // bán nội bộ không có giảm giá, phí dịch vụ, phí vận chuyển
             trai={coXuatHd ? <NhomTienHd tam={tienHdTam} hd={hdDaXuat} mau2={(hdDaXuat?.mau ?? kyHieuHd[0]) === '2'} /> : undefined} />
@@ -2164,7 +2164,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
             {nhom === 'mua' && dangSua && !laKk && !laSx && !laDcn && (   // giữ ô khi sang tab khác để nhớ mức đã chọn
               <ApDauBang dong={dsDong} onChange={setDsDong} an={tab !== 'ct'} coThue={cfg.thue !== 0 && !anCot.includes('ts')} coCk={Boolean(bo.ck)} />
             )}
-            {/* Chứng từ bán hàng kiểu Xuất bán POS: Chiết khấu, Phí dịch vụ, Thuế GTGT cả bill áp xuống mọi dòng (T753) */}
+            {/* Chứng từ bán hàng kiểu Bán hàng POS: Chiết khấu, Phí dịch vụ, Thuế GTGT cả bill áp xuống mọi dòng (T753) */}
             {(cfg.dongPos || laBnb) && dangSua && <ApDauBangBan dong={dsDong} onChange={doiDong} an={tab !== 'ct'} coThue={!giamGtgt} gomThue={giaGomThue} onGomThue={coGomThue ? setGiaGomThue : undefined} khongPhi={cfg.khongXuatKho || laBnb} />}
             {(cfg.dongPos || laBnb) && !dangSua && coGomThue && (
               <div className="ct-ap-dau" hidden={tab !== 'ct'}><label className="ct-ap-o"><input type="checkbox" className="bat-tat" checked={giaGomThue} disabled /><span>Đơn giá bao gồm thuế</span></label></div>
@@ -2396,7 +2396,7 @@ export function DaiTong({ muc, tong, nhan = 'Tổng tiền', tren = [], trai }: 
   )
 }
 
-/** Dải phép tính ở đáy form như chi tiết Xuất bán POS (T613): Tiền hàng − Giảm giá − Chiết khấu + Phí dịch vụ = Doanh thu tính thuế ± thuế = Tổng thanh toán (T758) */
+/** Dải phép tính ở đáy form như chi tiết Bán hàng POS (T613): Tiền hàng − Giảm giá − Chiết khấu + Phí dịch vụ = Doanh thu tính thuế ± thuế = Tổng thanh toán (T758) */
 function PhepTinhBan({ tongTien, giam, ck, phiDv, phiVc, tyLe, thue, tong, an, trai }: { tongTien: number; giam: number; ck: number; phiDv: number; phiVc: number; tyLe: boolean; thue: number; tong: number; an: string[]; trai?: ReactNode }) {
   // Chỉ hiện mục có cột đang hiện trên bảng hàng (T758); Tiền hàng, Tổng thanh toán luôn hiện
   const hien = (...k: string[]) => k.some(x => !an.includes(x))

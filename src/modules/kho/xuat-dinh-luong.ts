@@ -1,4 +1,4 @@
-// Dữ liệu Xuất kho định lượng (T849): sinh phiếu từ chứng từ Xuất bán POS (FABi),
+// Dữ liệu Xuất kho định lượng (T849): sinh phiếu từ chứng từ Bán hàng POS (FABi),
 // kéo nguyên vật liệu theo công thức chế biến và giá vốn bình quân.
 // File dữ liệu: không import index.ts (BAY.md, vòng import)
 import { useMemo, useSyncExternalStore } from 'react'
@@ -61,7 +61,7 @@ export interface PhieuXdl {
   kenh: string
   ngayTao: string
   nguoiTao: string
-  nguon: 'Xuất bán POS' | 'Xuất bán hàng'   // phiếu bán hàng thủ công sau này ghi "Xuất bán hàng" (T915)
+  nguon: 'Bán hàng POS' | 'Xuất bán hàng'   // phiếu bán hàng thủ công sau này ghi "Xuất bán hàng" (T915)
   tong: number
   dong: DongMonXdl[]
   lichSu: LsXdl[]    // lịch sử xuất bổ sung, tạo lại (T935)
@@ -187,7 +187,7 @@ function monXdl(m: { ma: string; ten: string; dvt: string; sl: number; gia: numb
   return { ...chung, maCt: ct.ma, ctId: ct.id, coCongThuc: true, tienVon: nvl.reduce((sum, item) => sum + item.tien, 0), nvl }
 }
 
-/** Sinh danh sách phiếu Xuất kho định lượng từ Xuất bán POS */
+/** Sinh danh sách phiếu Xuất kho định lượng từ Bán hàng POS */
 export function useDsPhieuXdl(): PhieuXdl[] {
   const verGiaVon = useGiaVonBq()   // tự động vẽ lại khi vừa tính giá vốn xong (5.1.7)
   const verXdl = useVerXdl()        // vẽ lại khi bổ sung hoặc tạo lại (T935)
@@ -219,12 +219,12 @@ export function useDsPhieuXdl(): PhieuXdl[] {
         ghiChu: 'Xuất kho theo định lượng món bán',
         posSo,
         posId,
-        maHd: soFabi(`fabi-${p.seed}`),   // cùng mã hoá đơn với phiếu Xuất bán POS (QD114)
+        maHd: soFabi(`fabi-${p.seed}`),   // cùng mã hoá đơn với phiếu Bán hàng POS (QD114)
         soDon: donPosCua(p).soDon,
         kenh: p.kenh,
         ngayTao: `${dmy(p.date)} 23:30`,
         nguoiTao: 'Hệ thống',
-        nguon: 'Xuất bán POS',
+        nguon: 'Bán hàng POS',
         tong,
         dong,
         lichSu: [],

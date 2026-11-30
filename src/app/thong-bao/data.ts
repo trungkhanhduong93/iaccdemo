@@ -59,7 +59,7 @@ export const DS_THONG_BAO: ThongBao[] = [
   { id: 'v7', the: 'vh', k: 'vuot', loai: 'ct', ago: 2, ngay: '09/11/2026', gio: '14:40', luc: '14:40, 09/11', tieuDe: 'Chứng từ vượt hạn mức', viec: 'Xem chứng từ', di: '/app/mua-hang/4-1-1',
     nd: 'Đặt mua hàng **PO00188/T11** có tổng tiền **95.000 đ**, vượt **85.000 đ** so với hạn mức 10.000 đ/đơn.' },
   { id: 's2', the: 'ht', k: 'moi', loai: 'ht', ago: 2, ngay: '09/11/2026', gio: '07:30', luc: 'Thứ Hai', tieuDe: 'Phiên bản mới 2.14',
-    nd: 'Xuất bán POS tính giảm thuế GTGT theo từng món.' },
+    nd: 'Bán hàng POS tính giảm thuế GTGT theo từng món.' },
   { id: 'v8', the: 'vh', k: 'gia', loai: 'kho', ago: 10, ngay: '01/11/2026', gio: '11:10', luc: '11:10, 01/11', tieuDe: 'Giá nhập tăng',
     nd: 'Hàng hóa **CHOIQUETBUI – Chổi quét bụi** nhập tại **Kho tổng** giá **22.222 đ/Chiếc**, tăng **22.222 đ** so với lần nhập trước.' },
   { id: 'n4', the: 'nn', k: 'han', loai: 'thue', ago: 22, ngay: '20/10/2026', gio: '06:00', luc: '06:00, 20/10', tieuDe: 'Hôm nay hết hạn nộp tờ khai GTGT',

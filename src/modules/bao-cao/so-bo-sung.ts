@@ -239,7 +239,7 @@ function rows528(thang: number): Row[] {
     rows.push({
       ngay: `${pad(d)}/${pad(thang)}/2026`,
       so: `XB26${pad(thang)}-Q1-${pad(d)}`,
-      dienGiai: 'Xuất bán POS theo định lượng',
+      dienGiai: 'Bán hàng POS theo định lượng',
       donGia: gia,
       xuatSl: xSl,
       xuatTien: xTien,

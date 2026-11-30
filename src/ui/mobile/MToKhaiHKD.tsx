@@ -42,7 +42,7 @@ function dsTheoDoi(s: Session): MucTheoDoi[] {
   })
 }
 
-// Ô lọc như Xuất bán POS: bấm dòng mở bảng chọn, chọn là áp dụng ngay
+// Ô lọc như Bán hàng POS: bấm dòng mở bảng chọn, chọn là áp dụng ngay
 interface GtLoc { nam: string; loai: string; tt: string }
 const LOC_MAC_DINH: GtLoc = { nam: '2026', loai: '', tt: '' }
 const DS_NAM = [{ k: '2026', ten: '2026' }, { k: '2025', ten: '2025' }, { k: '2024', ten: '2024' }, { k: 'tat-ca', ten: 'Tất cả các năm' }]

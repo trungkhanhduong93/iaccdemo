@@ -15,7 +15,7 @@ export const quyTrinh: QuyTrinhDef = {
       duoi: [{ ten: 'Thu ngân hàng', icon: 'bank', di: 'tien/2-1-1/moi?loai=bc' }] },
     { chinh: { ten: 'Đối soát với POS', icon: 'scale', di: 'ban-hang/3-2-2' } },
   ],
-  // Gói Free (T98): kiểu hội tụ như Mua hàng, Thu chi; đơn POS từ FABi đồng bộ thành Xuất bán POS rồi về báo cáo.
+  // Gói Free (T98): kiểu hội tụ như Mua hàng, Thu chi; đơn POS từ FABi đồng bộ thành Bán hàng POS rồi về báo cáo.
   // Sổ doanh thu hiện khi gói Free có (T97 của Trum mở 3.2.5); 3.2.1, 3.2.3 đã bỏ ở mọi gói (T99)
   hoiTuStandard: {
     lan: [
@@ -38,7 +38,7 @@ export const quyTrinh: QuyTrinhDef = {
       moTa: 'Đơn bán từ máy thu ngân FABi tự động chuyển thành chứng từ.',
       ghiChu: 'Đơn bán từ máy tính tiền FABi tự động về phần mềm, không cần gõ lại.',
       nut: [
-        // bỏ ô Đơn POS từ FABi, chỉ còn Xuất bán POS (T460)
+        // bỏ ô Đơn POS từ FABi, chỉ còn Bán hàng POS (T460)
         { ten: 'Bán hàng POS', icon: 'cart', di: 'ban-hang/3-1-1', chieu: 'ra', moTa: 'Chứng từ bán hàng tự động đồng bộ' },
       ],
     },

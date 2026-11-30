@@ -613,7 +613,7 @@ export const THE_PHAN_BO: CauHinhDM = {
     ten: 'Thông tin mua',
     truong: [],
     ve: (v, doi, xem) => {
-      // Đang xem, hoặc thẻ ghi tăng (chỉ xem): dạng thông tin gọn như đầu phiếu Xuất bán POS, số chứng từ bấm mở chứng từ gốc (T284)
+      // Đang xem, hoặc thẻ ghi tăng (chỉ xem): dạng thông tin gọn như đầu phiếu Bán hàng POS, số chứng từ bấm mở chứng từ gốc (T284)
       if (xem || !laDau(v)) return (
         <div className="pos-dau tt-mua-xem">
           <div><small>Số chứng từ</small>{v._goc ? <Link className="ds-link-so" to={v._goc} title="Mở chứng từ gốc">{v.soCt}</Link> : <b>{v.soCt}</b>}</div>

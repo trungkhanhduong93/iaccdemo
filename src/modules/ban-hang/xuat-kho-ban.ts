@@ -1,4 +1,4 @@
-// Quy tắc xuất kho của hàng bán (Bán hàng, Xuất bán POS): hàng có tích Theo dõi tồn kho thì xuất kho ngay khi lưu chứng từ;
+// Quy tắc xuất kho của hàng bán (Bán hàng, Bán hàng POS): hàng có tích Theo dõi tồn kho thì xuất kho ngay khi lưu chứng từ;
 // hàng không theo dõi tồn kho là Thành phẩm có công thức chế biến thì xuất ở màn Xuất kho định lượng; hàng khác không xuất kho.
 // Hoá đơn bán hàng 3.1.2 không ghi nhận xuất kho. File nhỏ, chỉ đọc danh mục, để form chung và dữ liệu kho dùng được mà không vòng import.
 import { getAllCatalogRows } from '../../ui/generic/danhMucStore'

@@ -222,7 +222,7 @@ export const CONG_VIEC = [
 const LY_LA_CHI_PHI = ['BH01', 'BH02', 'XK03', 'XK04', 'CHI01', 'CHI03', 'CHI04', 'CHI06', 'CHI07', 'CHI08', 'CHI09', 'CHI12', 'CHI13', 'CHI14', 'CHI15', 'CHI18', 'CHI19', 'CHI20', 'CHI21', 'CHI22', 'CHI24', 'CHI25', 'CHI26', 'CHI27', 'CHI29', 'CHI30', 'CHI31']
 /** Các nghiệp vụ (màn chứng từ) mà lý do được dùng; ô Dùng cho nghiệp vụ chọn một hoặc nhiều, lưu dạng "A, B", chọn hết hoặc để trống thì hiểu là Tất cả */
 export const DS_DUNG_CHO = ['Thu tiền', 'Chi tiền', 'Nhập mua', 'Hoá đơn mua hàng', 'Nhập kho', 'Nhập điều chuyển', 'Xuất huỷ', 'Xuất khác', 'Xuất kho định lượng', 'Xuất điều chuyển', 'Xuất bán', 'Hoá đơn bán hàng', 'Bán hàng nội bộ']
-/** Lý do hệ thống của chứng từ bán: Bán hàng (Bán hàng, Xuất bán POS, Hoá đơn bán hàng), Bán hàng nội bộ (Bán nội bộ). Mặc định, không hiện trên form, không xoá, không cần Tài khoản vì Tk giá vốn theo hàng hoá, tích Chi phí */
+/** Lý do hệ thống của chứng từ bán: Bán hàng (Bán hàng, Bán hàng POS, Hoá đơn bán hàng), Bán hàng nội bộ (Bán nội bộ). Mặc định, không hiện trên form, không xoá, không cần Tài khoản vì Tk giá vốn theo hàng hoá, tích Chi phí */
 export const LY_BAN_HANG = 'Bán hàng'
 export const LY_BAN_NOI_BO = 'Bán hàng nội bộ'
 /** Danh sách nghiệp vụ trong cột Dùng cho của một lý do */
@@ -464,7 +464,7 @@ export function phanBoTheoLoai(thang: number, nam: number): [string, number][] {
   return [['Chi phí trả trước', traTruoc], ['Công cụ dụng cụ', cp.ccdc - traTruoc], ['Tài sản cố định', cp.khauHao]]
 }
 
-/** Số chứng từ Xuất bán POS lấy số hoá đơn FABi (T104): 12 ký tự chữ, số viết hoa, cố định theo cửa hàng và ngày, vd K7QX2PM9WZ4D */
+/** Số chứng từ Bán hàng POS lấy số hoá đơn FABi (T104): 12 ký tự chữ, số viết hoa, cố định theo cửa hàng và ngày, vd K7QX2PM9WZ4D */
 export const soBH = (x: Ngay) => {
   const r = rng(`fabi-${x.cn}-${x.date.getFullYear()}-${x.date.getMonth()}-${x.date.getDate()}`)
   const kt = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'

@@ -34,7 +34,7 @@ function Khung({ sc, mod, children, note }: ScreenProps & { children: (ky: strin
 }
 
 // ── Báo cáo kết quả kinh doanh ──
-/** Doanh thu thuần theo kênh bán của hoá đơn FABi (Xuất bán POS) trong tháng; chia giảm trừ theo tỷ trọng kênh để cộng lại đúng doanh thu thuần (T318) */
+/** Doanh thu thuần theo kênh bán của hoá đơn FABi (Bán hàng POS) trong tháng; chia giảm trừ theo tỷ trọng kênh để cộng lại đúng doanh thu thuần (T318) */
 function dtTheoKenh(thang: number, dtThuan: number): [string, number][] {
   const m = new Map<string, number>()
   for (const x of daysOf(thang, 2026).flatMap(theoDon)) m.set(x.kenh, (m.get(x.kenh) ?? 0) + x.dt)

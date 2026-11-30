@@ -34,7 +34,7 @@ export const dinhMucTon: CatalogCfg = {
 }
 
 /** Thẻ kho một mặt hàng, một kho trong tháng (T157): tồn đầu, tổng nhập, tổng xuất lấy đúng dòng của báo cáo xuất nhập tồn,
- *  chia ra phiếu nhập mua ba ngày một lần và phiếu xuất bán POS mỗi ngày */
+ *  chia ra phiếu nhập mua ba ngày một lần và phiếu bán hàng POS mỗi ngày */
 export function theKho(thang: number, kho: string, ma: string) {
   const x = xnt(thang, kho).find(h => h.ma === ma) ?? xnt(thang, kho)[0]
   const r = rng('thekho' + thang + kho + x.ma)
@@ -65,7 +65,7 @@ export function theKho(thang: number, kho: string, ma: string) {
     if (xuat[d - 1] > 0) {
       const so = `XB26${pad(thang)}-${pad(d)}`
       ton -= xuat[d - 1]
-      rows.push({ ngay, so, soXuat: so, dg: 'Xuất bán POS theo định lượng', dvt: x.dvt, xuat: xuat[d - 1], ton, _z: 1 })
+      rows.push({ ngay, so, soXuat: so, dg: 'Bán hàng POS theo định lượng', dvt: x.dvt, xuat: xuat[d - 1], ton, _z: 1 })
     }
   }
   rows.push({ dg: 'Cộng phát sinh', nhap: x.sln, xuat: x.slx, _t: 1 }, { dg: 'Tồn cuối kỳ', ton: x.sl1, _t: 1, _z: 1 })
@@ -82,7 +82,7 @@ export const nhapXuat = {
   cols: [{ k: 'ngay', t: 'Ngày', w: 90 }, { k: 'so', t: 'Số phiếu', cls: 'code' }, { k: 'loai', t: 'Loại phiếu' }, { k: 'kho', t: 'Kho' }, { k: 'mh', t: 'Số mặt hàng', num: true }, { k: 'gt', t: 'Giá trị', num: true }] as Col[],
   rows: (thang: number): Row[] => {
     const r = rng('nhapxuat' + thang)
-    const loai: [string, string][] = [['MH', 'Nhập mua'], ['XB', 'Xuất bán POS'], ['XH', 'Xuất huỷ'], ['DCK', 'Điều chuyển'], ['NK', 'Nhập khác'], ['XK', 'Xuất khác']]
+    const loai: [string, string][] = [['MH', 'Nhập mua'], ['XB', 'Bán hàng POS'], ['XH', 'Xuất huỷ'], ['DCK', 'Điều chuyển'], ['NK', 'Nhập khác'], ['XK', 'Xuất khác']]
     const out: Row[] = Array.from({ length: 24 }, (_, i) => {
       const [p, l] = loai[Math.floor(r() * loai.length)]
       const d = 1 + Math.floor(r() * (thang === 10 ? 7 : 30))

@@ -1,4 +1,4 @@
-// Tab Bán hàng trên điện thoại (T833): chứng từ bán hàng lập tay như web, giao diện như Xuất bán POS.
+// Tab Bán hàng trên điện thoại (T833): chứng từ bán hàng lập tay như web, giao diện như Bán hàng POS.
 // Gói Plus lưu ở màn 3.1.1 như web (MAN_BAN), gói Pro ở màn 3.1.7. Chi tiết có Trả lại, Xuất HĐĐT như Tiện ích trên web (T763, T815).
 import { useEffect, useMemo, useState, type FC, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -30,7 +30,7 @@ const TEN_LOAI_DS: Record<LoaiCt, string> = { ...TEN_LOAI_CT, XBAN: 'Xuất bán
 const LOAI_DS: LoaiCt[] = ['XBAN', 'HUYBAN', 'HDTHAYTHE', 'HDDIEUCHINH']
 const TEN_HTTT: Record<string, string> = { congno: 'Công nợ', tienmat: 'Tiền mặt', chuyenkhoan: 'Chuyển khoản' }
 
-/** Tab Bán hàng của gói Plus ghi nhớ một lần: lập chứng từ xong bấm Đóng về đúng tab này, không về Xuất bán POS */
+/** Tab Bán hàng của gói Plus ghi nhớ một lần: lập chứng từ xong bấm Đóng về đúng tab này, không về Bán hàng POS */
 let veTabTay = false
 export const datVeTabTay = (v: boolean) => { veTabTay = v }
 export const layVeTabTay = () => { const v = veTabTay; veTabTay = false; return v }
