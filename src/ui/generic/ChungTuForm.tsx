@@ -293,7 +293,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const [dienGiai, setDienGiai] = useState(r0?.dienGiai ? String(r0.dienGiai) : traTu ? nhanTra : (mdDau.dienGiai || cfg.dienGiai[0]))
   const [nguoiGiao, setNguoiGiao] = useState(luuCu('nguoiGiao') ?? mdDau.nguoiGiao ?? nv?.nguoi ?? NHAN_VIEN[0].ten)
   // Nhập kho (T818): phiếu mẫu lấy người tạo làm Người thực hiện, khớp cột danh sách
-  const [nhanVien, setNhanVien] = useState(luuCu('nhanVien') ?? (dcn === 'ndc' ? String(row?._nhanVien ?? row?._nguoiTao ?? s.ten) : laNk && r0?.so ? nguoiTaoMau(r0.so) : mdDau.nhanVien ?? NHAN_VIEN[0].ten))
+  const [nhanVien, setNhanVien] = useState(luuCu('nhanVien') ?? (dcn === 'ndc' || dcn === 'xdc' ? String(row?._nhanVien ?? row?._nguoiTao ?? s.ten) : laNk && r0?.so ? nguoiTaoMau(r0.so) : mdDau.nhanVien ?? NHAN_VIEN[0].ten))
   const [diaChi, setDiaChi] = useState(luuCu('diaChi') ?? traTu?.diaChi ?? nv?.dc ?? '45 Lê Thánh Tôn, Bến Nghé, Quận 1, TP.HCM')
   const [mst, setMst] = useState(luuCu('mst') ?? traTu?.mst ?? nv?.mst ?? '0319880101')
   // Phiếu chi tiền mặt có hoá đơn: tích Có hoá đơn thì đầu phiếu hiện Số hoá đơn, Ký hiệu, Ngày hoá đơn và có tab Kê khai hoá đơn
@@ -413,6 +413,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   // Pro, phiếu thu chi: Nợ, Có theo quỹ, lý do, đối tượng (effect riêng bên dưới), chi tiết đi kèm tài khoản
   const proTk = coTkGoi && laTien && (loaiPhieuTien === 'thu' || loaiPhieuTien === 'chi' || loaiPhieuTien === 'bc' || loaiPhieuTien === 'unc' || loaiPhieuTien === 'cq')
   const dsTkPro = useMemo(() => proTk ? locTkChiTiet(heThongTk(s.cheDo), s.goi).map(t => ({ v: t.so, t: `${t.so} - ${t.ten}` })) : undefined, [proTk, s.cheDo, s.goi])
+  const dsTkKho = useMemo(() => cotKhoPhieu ? locTkChiTiet(heThongTk(s.cheDo), s.goi).map(t => ({ v: t.so, t: `${t.so} - ${t.ten}` })) : undefined, [cotKhoPhieu, s.cheDo, s.goi])   // Tk đ/ứ của phiếu kho Pro chọn từ tài khoản chi tiết
   // Tài khoản cấp phiếu mua, bán (T964): Tk công nợ/thanh toán và Tk thuế hiện ở đầu phiếu (cột dưới Ngày chứng từ), gói Pro, user sửa được.
   // Ô trống nghĩa là theo mặc định (đổi theo hình thức thanh toán); lưu vào phiếu ở _tkTt, _tkThue
   const banTkPhieu = nhom === 'ban' && Boolean(cfg.noCo?.some(([n, c]) => /^(131|136|111|112)/.test(n) || /^(131|136|111|112)/.test(c)))   // bán nội bộ công nợ 136
@@ -1887,10 +1888,10 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
                       <ChonDanhMuc dm="kho" nhan="kho" value={kho} onChange={setKho} ds={!kho || dsKhoCn.includes(kho) ? dsKhoCn : [kho, ...dsKhoCn]} />
                     ) : <input className="inp" readOnly value={kho} />}
                   </div>
-                  {laHuy ? (
+                  {laHuy || laNk ? (   // Nhập kho, xuất huỷ: Người thực hiện gõ text tự do (như mobile T824)
                     <div className="f" style={{ flex: 1 }}>
                       <label>{nhanNv}</label>
-                      <input className="inp" readOnly={!suaTtc} value={nhanVien} onChange={e => setNhanVien(e.target.value)} />
+                      <input className="inp" readOnly={!suaTtc} value={nhanVien} placeholder="Nhập người thực hiện" onChange={e => setNhanVien(e.target.value)} />
                     </div>
                   ) : hienDau('nhanVien') && (
                     <div className="f" style={{ flex: 1 }}>
@@ -1967,6 +1968,13 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
               {(laBnb || laMnb) && oDiaChi}   {/* bán, mua nội bộ: Địa chỉ dưới Người giao dịch, dài bằng Người giao dịch */}
               {lyDuoi && oGhiChu}   {/* Hoá đơn mua hàng: Ghi chú dưới Người giao dịch, rộng một cột (T821) */}
               {banTay && !laBnb && oKenh}
+              {laDcnXuat && (
+                <div className="row" style={{ gap: 10 }}>
+                  <div className="f" style={{ flex: 1, minWidth: 0 }}><label>Người thực hiện</label>
+                    <input className="inp" readOnly={!suaTtc} value={nhanVien} onChange={e => setNhanVien(e.target.value)} /></div>
+                  <div className="f" style={{ flex: 1, minWidth: 0 }}><label>Cửa hàng nhận</label><input className="inp" readOnly value={cnNhan || cnCuaKho(khoNhan)} placeholder="Theo Kho nhận" /></div>
+                </div>
+              )}
               {laDcnXuat && (
                 <div className="row" style={{ gap: 10 }}>
                   {oLyRieng}
@@ -2182,7 +2190,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
               tkTheoLy={coTkTheoLy ? (proTk ? tkTheoLyPro : (ly => tkTheoLyDo(loaiPhieuTien, ly))) : undefined}
               khoDauDong={coChonKhoDau}
               gomThue={giaGomThue}
-              cotKho={cotKhoPhieu ? { xuat: !laNk, tkDu: laNk ? cfg.noCo?.[0]?.[1] ?? '' : tkChiPhiCuaLy(lyDo, s), cv: congViecCuaKho(kho) } : undefined}   // Công việc theo Kho của phiếu
+              cotKho={cotKhoPhieu ? { xuat: !laNk, tkDu: laNk ? cfg.noCo?.[0]?.[1] ?? '' : tkChiPhiCuaLy(lyDo, s), cv: congViecCuaKho(kho), dsTk: dsTkKho } : undefined}   // Công việc theo Kho của phiếu
               cvXem={laMnb && coTkGoi && hienTk}   // Mua nội bộ: cột Công việc theo Kho nhập
               tkBan={laBnb && coTkGoi && hienTk}   // Bán nội bộ Pro: thêm Tk Gvhb, Tk g.giá, Tk c.khấu
               cvTp={nhom === 'ban' && !cfg.dongPos && coTkGoi && hienTk}   // bán hàng Pro: cột Công việc, Thành phẩm

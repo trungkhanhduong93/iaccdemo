@@ -1,6 +1,5 @@
 // Màn xuất điều chuyển, nhập điều chuyển, chuyển kho (T155). Danh sách dùng chung với phiếu sản xuất, form phiếu dùng form chứng từ chung
-import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { useSession } from '../../app/session'
+import { Navigate, useLocation, useParams } from 'react-router-dom'
 import type { Col, ScreenProps } from '../types'
 import { ChungTuForm } from '../../ui/generic/ChungTuForm'
 import { useDsPhieuDcn } from './BangDieuChuyen'
@@ -25,21 +24,10 @@ export function PhieuDieuChuyen({ sc, mod }: ScreenProps) {
   const cfg = sc.voucher!
   const loai = cfg.dieuChuyen!
   const rows = useDsPhieuDcn(loai)
-  const { s } = useSession()
-  const nav = useNavigate()
-  // Gói Plus gộp Xuất, Nhập điều chuyển vào một tab Điều chuyển, chuyển qua lại bằng tab con (T721)
-  const tabCon = (s.goi === 'PL' || s.goi === 'PR') && loai !== 'ck' ? (
-    <div className="tabs dcn-tabs" role="tablist" aria-label="Xuất, nhập điều chuyển">
-      {(['xdc', 'ndc'] as const).map(k => (
-        <button key={k} type="button" role="tab" aria-selected={k === loai} className={k === loai ? 'on' : ''}
-          onClick={() => { if (k !== loai) nav(`/app/${DCN[k].man}`) }}>{DCN[k].ten}</button>
-      ))}
-    </div>
-  ) : undefined
   if (id !== undefined) {
     if (id === 'moi' && loai === 'ndc') return <Navigate to={`/app/${DCN.ndc.man}`} replace />   // phiếu nhập điều chuyển chỉ sinh từ phiếu xuất (T748)
     const row = id === 'moi' ? undefined : rows.find(r => r.id === id)
     return <ChungTuForm key={loc.key + loc.search} sc={sc} mod={mod} cfg={cfg} row={row} rows={rows} />
   }
-  return <DsPhieuTc sc={sc} mod={mod} kieu={{ ...KIEU[loai], tabCon }} rows={rows} />
+  return <DsPhieuTc sc={sc} mod={mod} kieu={KIEU[loai]} rows={rows} />
 }
