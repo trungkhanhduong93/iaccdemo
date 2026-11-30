@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T988 | Thao tác nhanh Standard: thêm Xuất huỷ, Xuất khác trước Kiểm kê, bỏ Kê khai thuế khỏi mặc định; Plus, Pro bấm logo hoặc Trang chủ vào Tổng quan trước | dinhlanphuongipacc | 30/11/2026 | `docs/nhat-ky/2026-11-30-dinhlanphuongipacc-thao-tac-nhanh-tong-quan.md` |
 | T986 | Bán hàng POS gói Standard, chi tiết phiếu: bỏ cột Giá vốn, Tiền vốn (bảng Hàng bán, hộp chọn cột) và bút toán 632 ở tab Hạch toán; Giảm thuế GTGT giữ | Trum | 30/11/2026 | `docs/nhat-ky/2026-11-30-trum-ban-hang-pos-standard.md` |
 | T985 | Bán hàng POS gói Standard, chi tiết phiếu: đầu phiếu 3 khối thẳng hàng (hai hàng ô đôi khối Đơn hàng POS chung lưới; tiêu đề và dòng ô 3 khối cùng hàng) | Trum | 30/11/2026 | `docs/nhat-ky/2026-11-30-trum-ban-hang-pos-standard.md` |
 | T984 | Xuất bán POS Plus, Pro: đầu phiếu 4 khối (Đơn hàng POS, Khách hàng hai dọc, Hoá đơn có mắt xem, Chứng từ), bảng Hàng bán thêm cột Kho xuất sau # | dinhlanphuongipacc | 30/11/2026 | `docs/nhat-ky/2026-11-30-dinhlanphuongipacc-dau-phieu-xuat-ban-pos-4-khoi.md` |
