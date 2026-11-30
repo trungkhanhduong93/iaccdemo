@@ -11,6 +11,8 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
+| T989 | Kho gói Standard: ẩn hẳn tab Chứng từ kho (chỉ Plus, Pro) | Trum | Đang làm | Sửa `src/modules/kho/index.ts` (CT_KHO) |
+| T990 | Hệ thống, Cấu hình kế toán gói Standard: chỉ còn tab Cấu hình chung, ẩn Thuế và hóa đơn, Chứng từ (chỉ Plus, Pro) | Trum | Đang làm | Sửa `src/modules/he-thong/HeThong.tsx` (dsTab) |
 | T987 | `kiem_tra.py --nhanh` báo 2 lỗi gói PR: `#/app/kho/chung-tu-kho` và `#/app/tong-hop/10-1-3` "không có tiêu đề màn (trắng trang?)" | Trum | Chưa làm | Thấy khi kiểm T985, T986 ngày 30/11/2026. Màn Chứng từ kho cố ý bỏ PageHead (`ReportScreen.tsx:1102`), có thể bộ kiểm báo nhầm; 10-1-3 chưa rõ |
 | T978 | `kiem_tra.py --nhanh` báo 2 lỗi màn Quy trình tiền: bấm ô Thu tiền mặt không thấy `.fsf h1` "Thu tiền mặt" (URL đã sang `2-1-1/moi?loai=thu`), Esc không về Quy trình | Trum | Chưa làm | Thấy khi kiểm T976, T977 ngày 29/11/2026. Kiểm `tools/kiem_tra.py:5823-5832` và tiêu đề form phiếu thu. Lần chạy sau T981 cùng ngày in "Không có lỗi.", có thể chập chờn |
 | T966 | Mua qua sơ chế (4.1.3), Trả lại hàng mua (4.1.4), Chi phí mua hàng (4.1.5), Bổ sung hoá đơn (4.1.6): TK công nợ/thanh toán và TK thuế GTGT ở đầu phiếu như T964, gói Pro | dinhlanphuongipacc | Xong | Làm xong, mới commit local, chưa push. Sửa chung `ChungTuForm.tsx` với T962 (Trum), chỉ vài dòng quanh `coTkPhieu`, `layButToan`, `HachToan`. Còn: điện thoại, nối mặc định vào T962. Xem nhật ký 2026-11-28-dinhlanphuongipacc-tk-cap-phieu-mua-phu |
