@@ -736,9 +736,9 @@ export function CauHinh({ sc }: ScreenProps) {
   const tabHt = dsTab.some(x => x.k === tab) ? tab : 'so'
   const cot ={ gridTemplateColumns: 'minmax(0, 1fr)' }   // cột con không nở theo bảng rộng bên trong
   return (
-    <div className="page ch-kt ht-trang">
+    <div className={`page ch-kt ht-trang${tabHt === 'ct' ? ' ch-kt-ct' : ''}`}>
       <h1 className="sr-only">{sc.ten}</h1>
-      <div className="tabs" role="tablist" aria-label="Nhóm cấu hình kế toán" data-hd="tabCauHinh" style={{ marginBottom: 14 }}>
+      <div className="tabs" role="tablist" aria-label="Nhóm cấu hình kế toán" data-hd="tabCauHinh">
         {dsTab.map(x => <button key={x.k} role="tab" aria-selected={tabHt === x.k} className={tabHt === x.k ? 'on' : ''} onClick={() => setTab(x.k)}>{x.t}</button>)}
         {tabHt !== 'ct' && <><span className="grow" /><button className="btn pri" data-hd="luuCh" onClick={luu}>Lưu</button></>}
       </div>

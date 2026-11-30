@@ -291,6 +291,7 @@ export function FormCongThucPlus({ sc, mod, ct, soCt }: ScreenProps & { ct?: Row
                       nhan="Cửa hàng áp dụng"
                       tenDm="cửa hàng"
                       goiY="Để trống nếu áp dụng cho mọi cửa hàng"
+                      the
                       value={cuaHang}
                       onChange={setCuaHang}
                       ds={CUA_HANG.map(c => ({
@@ -311,6 +312,7 @@ export function FormCongThucPlus({ sc, mod, ct, soCt }: ScreenProps & { ct?: Row
                       nhan="Kênh áp dụng"
                       tenDm="kênh bán"
                       goiY="Để trống nếu áp dụng cho mọi kênh"
+                      the
                       value={kenh}
                       onChange={setKenh}
                       ds={KENH.map(k => ({ v: k, t: k }))}
@@ -323,8 +325,8 @@ export function FormCongThucPlus({ sc, mod, ct, soCt }: ScreenProps & { ct?: Row
                 <div className="ctpl-truong">
                   <div className="ctpl-nhan">Mô tả</div>
                   <div className="ctpl-o" data-o="moTa">
-                    <textarea
-                      rows={1}
+                    <input
+                      type="text"
                       value={moTa}
                       onChange={e => setMoTa(e.target.value)}
                       placeholder="Nhập mô tả"
@@ -364,12 +366,12 @@ export function FormCongThucPlus({ sc, mod, ct, soCt }: ScreenProps & { ct?: Row
               <table className="ctpl-nvl">
                 <thead>
                   <tr>
-                    <th className="c" style={{ width: 48 }}>#</th>
-                    <th style={{ width: 140 }}>Mã nguyên vật liệu</th>
-                    <th>Tên nguyên vật liệu</th>
-                    <th style={{ width: 170 }}>Đơn vị tính</th>
-                    <th className="num" style={{ width: 110 }}>Số lượng</th>
-                    <th className="c" style={{ width: 44 }} />
+                    <th className="c ctpl-col-stt">#</th>
+                    <th className="ctpl-col-ma">Mã nguyên vật liệu</th>
+                    <th className="ctpl-col-ten">Tên nguyên vật liệu</th>
+                    <th className="ctpl-col-dvt">Đơn vị tính</th>
+                    <th className="num ctpl-col-sl">Số lượng</th>
+                    <th className="c ctpl-col-xoa" />
                   </tr>
                 </thead>
                 <tbody>
@@ -406,10 +408,10 @@ export function FormCongThucPlus({ sc, mod, ct, soCt }: ScreenProps & { ct?: Row
                       return (
                         <tr key={index}>
                           <td className="c ctpl-nvl-stt">{index + 1}</td>
-                          <td className="ctpl-nvl-ma">
+                          <td className="ctpl-nvl-ma" title={!moi && item.ma ? item.ma : undefined}>
                             {moi ? chonMa : (item.ma ? item.ma : chonMa)}
                           </td>
-                          <td className="ctpl-nvl-ten">
+                          <td className="ctpl-nvl-ten" title={!moi && item.ma ? (h?.ten ?? item.ma) : undefined}>
                             {moi ? chonTen : (item.ma ? (h?.ten ?? item.ma) : chonTen)}
                           </td>
                           <td className="ctpl-nvl-dvt">

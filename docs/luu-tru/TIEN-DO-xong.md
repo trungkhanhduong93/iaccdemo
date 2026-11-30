@@ -4,6 +4,8 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T996 | Hệ thống > Cấu hình kế toán, tab Chứng từ làm lại theo mẫu: hàng tab dính, danh sách loại nhóm thu gọn + ô tìm, bỏ cột giữa, cột phải 3 khung (Tuỳ chọn, Cách đánh số chung, Số chứng từ theo cửa hàng), hộp Sửa cách đánh số nổi 1200px kéo thả thứ tự, gộp độ dài và về 1 vào dòng Số thứ tự, cách đánh số riêng theo cửa hàng | Trum | 01/12/2026 | `docs/nhat-ky/2026-12-01-trum-cong-thuc-tab-chung-tu.md` |
+| T995 | Form Công thức chế biến Plus/Pro: bảng NVL cân cột tỉ lệ cố định, ô Cửa hàng và Kênh áp dụng hiện thẻ có nút x + Bỏ chọn tất cả, ô Mã công thức và Mô tả cao bằng ô Sản phẩm | Trum | 01/12/2026 | `docs/nhat-ky/2026-12-01-trum-cong-thuc-tab-chung-tu.md` |
 | T994 | Công thức chế biến: gói Pro dùng màn Plus; form chi tiết 1 thẻ 2 phần, bảng NVL có cột #, ĐVT in "Tên - MÃ" | Trum | 30/11/2026 | `docs/nhat-ky/2026-11-30-trum-khoa-so-cong-thuc.md` |
 | T993 | Khoá sổ, Mở khoá hàng loạt gọn còn ô Cửa hàng, ô Tháng (chỉ tháng chọn được), lý do; sửa thân hộp lệch mép trái | Trum | 30/11/2026 | `docs/nhat-ky/2026-11-30-trum-khoa-so-cong-thuc.md` |
 | T992 | Danh mục Lý do nghiệp vụ: nguồn FABi, Hệ thống, Thủ công; Dùng cho theo loại chứng từ; bỏ Dùng cho, Số lý do ở Nhóm lý do; ô Lý do nghiệp vụ ở phiếu bán gói Pro | dinhlanphuongipacc | 30/11/2026 | `docs/nhat-ky/2026-11-30-dinhlanphuongipacc-ly-do-nghiep-vu-nguon.md` |

@@ -2,6 +2,11 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 01/12/2026
+
+- T996: Hệ thống, Cấu hình kế toán, tab Chứng từ làm lại: hàng tab dính khi cuộn, danh sách loại chứng từ có ô tìm và nhóm thu gọn, bỏ cột giữa, thêm bảng số chứng từ theo cửa hàng. Sửa cách đánh số mở hộp nổi, kéo thả đổi thứ tự thành phần, đặt cách đánh số riêng cho từng cửa hàng.
+- T995: Công thức chế biến (Plus, Pro): bảng nguyên vật liệu chia cột cân đối, ô Cửa hàng áp dụng và Kênh áp dụng hiện thẻ tên có nút x, bảng chọn có nút Bỏ chọn tất cả, ô Mã công thức và Mô tả cao bằng các ô khác.
+
 ## 30/11/2026
 
 - T994: Công thức chế biến: gói Pro dùng chung màn gói Plus. Form chi tiết gom thành một thẻ hai phần (Công thức, Phạm vi áp dụng), bảng nguyên vật liệu có cột #, dòng đếm cuối bảng, bỏ hàng lọc; đơn vị tính in dạng "Tô - TO".

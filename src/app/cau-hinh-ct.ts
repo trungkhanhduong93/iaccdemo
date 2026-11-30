@@ -46,6 +46,17 @@ type TheoDvDs = { donVi: string; danhSoCt?: Record<string, Record<string, DanhSo
 /** Mẫu đã lưu của loại chứng từ; chưa lưu thì undefined và form giữ cách sinh số cũ */
 export const danhSoDaLuu = (s: TheoDvDs, khoa: string): DanhSoCt | undefined => s.danhSoCt?.[s.donVi]?.[khoa]
 
+/** Khoá lưu cách đánh số riêng của một cửa hàng, cùng map với cách chung (T996) */
+export const khoaRieng = (khoa: string, cnId: string) => `${khoa}@${cnId}`
+/** Cách đánh số dùng cho một cửa hàng: cách riêng trước, không có thì cách chung; chưa lưu gì thì undefined.
+ *  khoaDs là khoá đếm số thứ tự: phiếu cùng khoaDs, cùng kỳ thì nối số (T996) */
+export function khoaDanhSo(s: TheoDvDs, khoa: string, cnId: string): { ds: DanhSoCt; khoaDs: string; rieng: boolean } | undefined {
+  const rieng = cnId ? s.danhSoCt?.[s.donVi]?.[khoaRieng(khoa, cnId)] : undefined
+  const ds = rieng ?? s.danhSoCt?.[s.donVi]?.[khoa]
+  if (!ds) return undefined
+  return { ds, khoaDs: `${rieng ? khoaRieng(khoa, cnId) : khoa}|${ds.on.ch ? cnId : ''}`, rieng: Boolean(rieng) }
+}
+
 /** Thành phần có mặt, xếp theo số thứ tự hiển thị rồi theo thứ tự gốc */
 export function dsThanhPhan(c: DanhSoCt): ThanhPhan[] {
   return THU_TU_GOC.filter(m => m === 'stt' || c.on[m]).sort((a, b) => (c.ord[a] - c.ord[b]) || (THU_TU_GOC.indexOf(a) - THU_TU_GOC.indexOf(b)))

@@ -1315,4 +1315,10 @@ Trum chốt, kèm ảnh form Sửa Nhóm hàng hoá (Ngầm định cho hàng ho
 - Mẫu số hoá đơn (sửa QD107): chọn trong 9 mẫu, mở chọn mẫu 1, 2, 5, 6; mẫu 3, 4, 7, 8, 9 hiện mờ. Mặc định vẫn theo phương pháp tính thuế. Tính tiền khi xuất vẫn chia mẫu 2 và các mẫu còn lại.
 - Số ký hiệu hoá đơn theo cửa hàng hiện bảng, cột "Thể hiện trên HDDT"; thông tin mặc định nằm cột trái.
 
-## QD123. Bố cục tab Chứng từ ở Cấu hình kế toán, đánh số riêng theo cửa hàng (đang soạn)
+## QD123. Bố cục tab Chứng từ ở Cấu hình kế toán, đánh số riêng theo cửa hàng (01/12/2026, Trum duyệt mẫu)
+
+- Sửa bố cục QD122. Hàng tab Cấu hình chung, Thuế và hoá đơn, Chứng từ dính đầu trang khi cuộn. Ở tab Chứng từ trang không cuộn, hai cột tự cuộn.
+- Cột trái: ô tìm loại chứng từ, các nhóm phân hệ thu gọn được, mặc định chỉ mở nhóm chứa loại đang chọn.
+- Bỏ cột giữa. Cột phải có tiêu đề loại, nút Sửa cách đánh số; dưới là khung Tuỳ chọn và khung Cách đánh số chung (bảng Thành phần, Giá trị, Dấu ngăn sau; Số thứ tự và Về số 1 là hai dòng riêng); dưới cùng là bảng Số chứng từ theo cửa hàng (cách chung hay riêng, đã cấp trong kỳ, số gần nhất, số tiếp theo).
+- Sửa cách đánh số mở hộp nổi. Đổi thứ tự thành phần bằng kéo thả, mọi dòng kéo được kể cả dòng tắt. Độ dài tối thiểu và Về số 1 nằm trên dòng Số thứ tự.
+- Mỗi loại chứng từ có một cách đánh số chung; cửa hàng nào cần thì đặt cách riêng ở ô Áp dụng cho của hộp sửa. Danh sách cửa hàng ghi Chung hoặc Riêng cạnh tên. Cửa hàng chưa đặt riêng dùng cách chung. Cách riêng lưu ở khoá `<loại>@<mã cửa hàng>` cùng map `danhSoCt` (`khoaDanhSo` trong `cau-hinh-ct.ts`).

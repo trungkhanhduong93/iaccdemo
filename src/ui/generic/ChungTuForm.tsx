@@ -56,7 +56,7 @@ import { useDongLichSu, nhomTheoNgay, IconLoai } from '../mobile/MLichSu'
 import { lyDoKhongXoaThe } from '../../modules/ccdc/the-phan-bo'
 import { xongViecHuongDan } from '../../modules/home/HuongDan'
 import { KENH_BAN, KENH_NOI_BO } from '../../modules/bao-cao/tt152'
-import { cauHinhCtCua, cungKyDanhSo, danhSoDaLuu, khoaCt, soDanhSo } from '../../app/cau-hinh-ct'
+import { cauHinhCtCua, cungKyDanhSo, khoaCt, khoaDanhSo, soDanhSo } from '../../app/cau-hinh-ct'
 import {
   HopNguoiMua, HopXemHd, OKyHieu, TEN_LOAI_CT, TIEN_TO_CT, cauHinhHddt, dauDong, dsHdMoiCon, hdCua, hdGocCua, huyBanTu, khachTheoTen, kyHieuDung, kyHieuTheoCh,
   laKhachCty, loaiCtCua, phatHanhHd, soCtMoi, thieuKhach, ttHdGoc, type CtLq, type TtKhach,
@@ -276,14 +276,12 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   })
   // Cấu hình chứng từ, mẫu đánh số chọn ở Cấu hình kế toán, tab Chứng từ (chỉ bản web); loại chưa lưu mẫu thì sinh số theo cách cũ
   const khoaCtNay = khoaCt(mod.key, sc.slug, loai?.k)
-  const khoaDsMoi = (): string | undefined => {
-    const ds = danhSoDaLuu(s, khoaCtNay)
-    return ds ? `${khoaCtNay}|${ds.on.ch ? cnId : ''}` : undefined
-  }
+  // Cửa hàng có cách đánh số riêng thì dùng cách riêng, không thì cách chung (T996)
+  const khoaDsMoi = (): string | undefined => khoaDanhSo(s, khoaCtNay, cnId)?.khoaDs
   const soKeMoi = () => {
-    const ds = danhSoDaLuu(s, khoaCtNay)
-    if (!ds) return soKeTiep(`${mod.key}/${sc.slug}`, `${cfg.prefix}2610-`)
-    const khoaDs = khoaDsMoi()
+    const kds = khoaDanhSo(s, khoaCtNay, cnId)
+    if (!kds) return soKeTiep(`${mod.key}/${sc.slug}`, `${cfg.prefix}2610-`)
+    const { ds, khoaDs } = kds
     const stt = demPhieu(`${mod.key}/${sc.slug}`, r => r._khoaDs === khoaDs && cungKyDanhSo(ds.reset, String(r.ngay ?? ''), HOM_NAY)) + 1
     return soDanhSo(ds, HOM_NAY, cnId.toUpperCase(), stt)
   }
