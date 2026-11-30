@@ -1458,3 +1458,5 @@ export function RptTable({ cols, rows, onRow, kyHieuCot, colWidths, toGiay }: {
 }
 
 export { pick }
+
+;(RptTable as unknown as { khoiBang?: boolean }).khoiBang = true   // dấu hiệu để ToGiay nhận ra bảng kể cả khi RptTable được nạp lại (HMR)

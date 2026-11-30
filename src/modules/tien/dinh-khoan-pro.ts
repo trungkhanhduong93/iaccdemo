@@ -1,6 +1,7 @@
 // Phiếu thu, chi bản Pro: tài khoản Nợ, Có của dòng và chi tiết đi kèm tài khoản (đối tượng, công việc, thành phẩm, vật tư hàng hoá).
 // Nợ, Có lấy từ danh mục Quỹ tiền (1.12), Lý do nghiệp vụ (1.16), Đối tượng (1.5); người dùng chọn lại được trên dòng.
-import { CONG_VIEC, ganLyDo, dungCho } from '../../data/mock'
+import { CONG_VIEC, HANG_SX, ganLyDo, dungCho } from '../../data/mock'
+import { loaiHangBan } from '../ban-hang/xuat-kho-ban'
 import type { Session } from '../../app/session'
 import type { Row } from '../types'
 import { fold } from '../../ui/format'
@@ -123,7 +124,7 @@ export function loiDinhKhoanO(dong: Dong[], s: Pick<Session, 'cheDo' | 'goi'>): 
 }
 
 type Muc = { v: string; t: string }
-/** Danh sách chọn của từng loại chi tiết: công việc (danh mục 1.7), thành phẩm (loại Thành phẩm trong danh mục hàng hoá 1.2), vật tư hàng hoá (mọi hàng hoá, nguyên vật liệu 1.2) */
+/** Danh sách chọn của từng loại chi tiết: công việc (danh mục 1.7), thành phẩm (loại Thành phẩm, Bán thành phẩm trong danh mục hàng hoá 1.2), vật tư hàng hoá (mọi hàng hoá, nguyên vật liệu 1.2) */
 export function dsChiTiet(loai: 'dt' | 'cv' | 'tp' | 'vt'): Muc[] {
   const mucMa = (r: { ma?: unknown; ten?: unknown }): Muc => ({ v: chu(r.ma), t: `${chu(r.ma)} · ${chu(r.ten)}` })
   if (loai === 'dt') return getAllCatalogRows('1.5').filter(r => chu(r.ma)).map(mucMa)
@@ -132,7 +133,10 @@ export function dsChiTiet(loai: 'dt' | 'cv' | 'tp' | 'vt'): Muc[] {
     return (ds.length ? ds : CONG_VIEC).map(mucMa)
   }
   const hang = getAllCatalogRows('1.2').filter(r => chu(r.ma))
-  return (loai === 'tp' ? hang.filter(r => r.loai === 'Thành phẩm') : hang).map(mucMa)
+  // Món mẫu chưa khai loại thì theo màn danh mục (loaiHangBan); bán thành phẩm mẫu nằm ngoài danh mục gốc nên nối thêm
+  const tp = [...hang.filter(r => ['Thành phẩm', 'Bán thành phẩm'].includes(chu(r.loai) || loaiHangBan(chu(r.ma)))),
+    ...HANG_SX.filter(h => h.nhom === 'Bán thành phẩm' && !hang.some(r => chu(r.ma) === h.ma))]
+  return (loai === 'tp' ? tp : hang).map(mucMa)
 }
 
 const LOAI_THU_CHI = ['thu', 'chi', 'bc', 'unc', 'cq']

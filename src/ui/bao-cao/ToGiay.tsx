@@ -77,7 +77,7 @@ export function tachKhoi(than: ReactNode): Khoi[] {
   Children.toArray(than).forEach(x => {
     if (isValidElement<{ children?: ReactNode }>(x) && x.type === Fragment) { out.push(...tachKhoi(x.props.children)); return }
     if (isValidElement(x) && x.type === NgatTrang) { out.push({ loai: 'ngat' }); return }
-    if (isValidElement<BangProps>(x) && x.type === RptTable) { out.push({ loai: 'bang', cols: x.props.cols, rows: x.props.rows, onRow: x.props.onRow }); return }
+    if (isValidElement<BangProps>(x) && (x.type === RptTable || (x.type as { khoiBang?: boolean }).khoiBang)) { out.push({ loai: 'bang', cols: x.props.cols, rows: x.props.rows, onRow: x.props.onRow }); return }
     out.push({ loai: 'nguyen', el: x })
   })
   return out
