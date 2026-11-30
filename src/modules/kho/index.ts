@@ -96,7 +96,7 @@ const CHI_GOI_PRO = ['5.1.2-2', '5-1-4-3', '9.1.3', '5.1.8']
 const chiGoiPro = (ds: ScreenDef[]) => ds.map(sc => CHI_GOI_PRO.includes(sc.code ?? sc.slug) ? { ...sc, goi: ['PR' as const] } : sc)
 
 /** Tab Chứng từ kho (đứng sau Quy trình): danh sách mọi chứng từ sinh luồng nhập, xuất kho của mã hàng theo dõi tồn kho, gộp từ các nguồn nhập, xuất */
-const CT_KHO: ScreenDef = { slug: 'chung-tu-kho', ten: 'Chứng từ kho tổng hợp', ngan: 'Chứng từ kho', nhom: 'Chứng từ', kind: 'report', tab: true, icon: 'list',
+const CT_KHO: ScreenDef = { slug: 'chung-tu-kho', ten: 'Chứng từ kho tổng hợp', ngan: 'Chứng từ kho', nhom: 'Chứng từ', kind: 'report', tab: true, icon: 'list', goi: ['PL', 'PR'],   // Standard không có (T989)
   report: { kieu: 'bangke', theoCn: true, ...chungTuKho(() => [...nx(NHAP(), 'Nhập'), ...nx(XUAT(), 'Xuất')]) } }
 
 /** Tab Kho ẩn khỏi thanh tab mọi gói, đường dẫn vẫn mở được (báo cáo, sơ đồ quy trình còn trỏ tới).

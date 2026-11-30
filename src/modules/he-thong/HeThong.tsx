@@ -727,10 +727,11 @@ export function CauHinh({ sc }: ScreenProps) {
   }
   // Hai cột xếp riêng (T784): cột phải là Hoá đơn điện tử, Giảm thuế GTGT; không có hai thẻ này thì Bộ định khoản, Đánh số chứng từ sang cột phải
   // Tab con của Cấu hình kế toán: gom thẻ theo nhóm, tab không có thẻ nào (do gói) thì ẩn
+  // Gói Standard chỉ có Cấu hình chung (T990)
   const dsTab = [
     { k: 'so', t: 'Cấu hình chung' },
-    ...(coHddt || coGiamVat ? [{ k: 'thue', t: 'Thuế và hóa đơn' }] : []),
-    { k: 'ct', t: 'Chứng từ' },
+    ...(s.goi !== 'S' && (coHddt || coGiamVat) ? [{ k: 'thue', t: 'Thuế và hóa đơn' }] : []),
+    ...(s.goi !== 'S' ? [{ k: 'ct', t: 'Chứng từ' }] : []),
   ]
   const tabHt = dsTab.some(x => x.k === tab) ? tab : 'so'
   const cot ={ gridTemplateColumns: 'minmax(0, 1fr)' }   // cột con không nở theo bảng rộng bên trong
