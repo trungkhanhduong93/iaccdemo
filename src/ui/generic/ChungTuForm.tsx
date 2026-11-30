@@ -293,7 +293,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const [dienGiai, setDienGiai] = useState(r0?.dienGiai ? String(r0.dienGiai) : traTu ? nhanTra : (mdDau.dienGiai || cfg.dienGiai[0]))
   const [nguoiGiao, setNguoiGiao] = useState(luuCu('nguoiGiao') ?? mdDau.nguoiGiao ?? nv?.nguoi ?? NHAN_VIEN[0].ten)
   // Nhập kho (T818): phiếu mẫu lấy người tạo làm Người thực hiện, khớp cột danh sách
-  const [nhanVien, setNhanVien] = useState(luuCu('nhanVien') ?? (laNk && r0?.so ? nguoiTaoMau(r0.so) : mdDau.nhanVien ?? NHAN_VIEN[0].ten))
+  const [nhanVien, setNhanVien] = useState(luuCu('nhanVien') ?? (dcn === 'ndc' ? String(row?._nhanVien ?? row?._nguoiTao ?? s.ten) : laNk && r0?.so ? nguoiTaoMau(r0.so) : mdDau.nhanVien ?? NHAN_VIEN[0].ten))
   const [diaChi, setDiaChi] = useState(luuCu('diaChi') ?? traTu?.diaChi ?? nv?.dc ?? '45 Lê Thánh Tôn, Bến Nghé, Quận 1, TP.HCM')
   const [mst, setMst] = useState(luuCu('mst') ?? traTu?.mst ?? nv?.mst ?? '0319880101')
   // Phiếu chi tiền mặt có hoá đơn: tích Có hoá đơn thì đầu phiếu hiện Số hoá đơn, Ký hiệu, Ngày hoá đơn và có tab Kê khai hoá đơn
@@ -755,7 +755,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   // phiếu nhập của phiếu xuất sản xuất, điều chuyển; phiếu gốc của phiếu sinh ra. Phiếu nhập sản xuất, điều chuyển đã có ô chọn tham chiếu
   const dsThamChieu: { so: string; to: string; ten: string; state?: unknown }[] = !row ? [] : [
     // Thứ tự theo lúc phát sinh: chứng từ gốc, chứng từ sinh kèm khi lưu trước, phiếu thu, chi và chứng từ lập sau nối tiếp phía sau
-    ...(row._thamChieu && row._thamChieuDi && !sxNhap && dcn !== 'ndc' ? [{ so: String(row._thamChieu), to: String(row._thamChieuDi), ten: laMnb ? 'Phiếu bán nội bộ' : row._traTuMua ? 'Phiếu mua hàng' : row._traTuBan ? 'Chứng từ bán hàng' : 'Chứng từ gốc' }] : []),
+    ...(row._thamChieu && row._thamChieuDi && !sxNhap ? [{ so: String(row._thamChieu), to: String(row._thamChieuDi), ten: laMnb ? 'Phiếu bán nội bộ' : row._traTuMua ? 'Phiếu mua hàng' : row._traTuBan ? 'Chứng từ bán hàng' : 'Chứng từ gốc' }] : []),
     ...(laBnb && row._phieuMua ? [(p => ({ so: p.so, to: `/app/${MAN_MNB}/${p.id}`, ten: 'Phiếu mua nội bộ' }))(row._phieuMua as { id: string; so: string })] : []),   // bán nội bộ ⇄ mua nội bộ tham chiếu hai chiều
     ...(ctTtCu ? [{ so: ctTtCu.so, to: `/app/tien/2-1-1/${ctTtCu.id}`, ten: TEN_CT_TT[ctTtCu.loai] ?? '' }] : []),
     ...dsTt.map(c => ({ so: c.so, to: `/app/tien/2-1-1/${c.id}`, ten: `${TEN_CT_TT[c.loai] ?? ''} ${money(c.tien)}` })),
@@ -910,7 +910,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
       ...(laDcn ? {
         // Phiếu nhập chờ (sinh kèm phiếu xuất, T748): Nhập kho thì Đã nhập, ghi sổ
         ...(dcn !== 'ck' ? { ttSx: dcn === 'ndc' ? (row?.ttSx === 'huy' ? 'huy' : 'da') : row?.ttSx ?? (nhapLuonDc ? 'da' : 'cho') } : {}),
-        ...(ndcCho ? { tt: 'ghi' } : {}),
+        ...(ndcCho ? { tt: 'ghi', _nhanVien: nhanVien } : {}),
         ...(moi ? {} : { _ngayCapNhat: bayGio(), _nguoiCapNhat: s.ten }),
         ...(dcn === 'xdc' ? { doiTuong: cnNhan, _cnNhan: cnNhan } : {}),
         ...(dcn === 'ndc' ? { doiTuong: nguonDc.cn, _cnXuat: nguonDc.cn, _khoXuat: nguonDc.kho,
@@ -1973,7 +1973,17 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
                   <div style={{ flex: 1, minWidth: 0 }}>{oGhiChu}</div>
                 </div>
               )}
-              {!keoGc && !laHuy && !laXk && !laNk && !laDcnXuat && oGhiChu}
+              {dcn === 'ndc' && (   // nhập điều chuyển: hàng 2 Người thực hiện (gõ sửa được), Cửa hàng xuất (theo phiếu xuất, chỉ xem); hàng 3 Ghi chú
+                <>
+                  <div className="row" style={{ gap: 10 }}>
+                    <div className="f" style={{ flex: 1, minWidth: 0 }}><label>Người thực hiện</label>
+                      <input className="inp" readOnly={!suaTtc} value={nhanVien} onChange={e => setNhanVien(e.target.value)} /></div>
+                    <div className="f" style={{ flex: 1, minWidth: 0 }}><label>Cửa hàng xuất</label><input className="inp" readOnly value={nguonDc.cn} /></div>
+                  </div>
+                  {oGhiChu}
+                </>
+              )}
+              {!keoGc && !laHuy && !laXk && !laNk && !laDcnXuat && dcn !== 'ndc' && oGhiChu}
             </div>
 
             {/* Mua tích Nhận kèm hoá đơn, bán tích Lập kèm hoá đơn: thông tin hoá đơn thành một cột trước cột ngày, số phiếu, ba hàng đều với hai cột trái (T62, T68, T83) */}

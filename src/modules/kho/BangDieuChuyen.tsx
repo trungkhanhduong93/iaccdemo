@@ -60,23 +60,19 @@ export function DauDieuChuyen({ loai, sua, cuaHang, kho, setKho, khoNhan, setKho
       ) : <input className="inp" readOnly value={kho} />}
     </div>
   )
-  // Phiếu nhập chỉ sinh từ phiếu xuất (T748): tham chiếu cố định, chuyển xuống dưới Xuất từ, Kho nhận
+  // Phiếu nhập chỉ sinh từ phiếu xuất (T748): tham chiếu hiện ở dòng Tham chiếu cuối phần thông tin chung như phiếu mua
   if (loai === 'ndc') {
     return (
       <>
       <div className="dcn-dau">
         <div className="f">
-          <label>Xuất từ</label>
-          <input className="inp" readOnly value={nguon.kho ? `${nguon.kho} · ${nguon.cn}` : ''} placeholder={sua ? 'Theo phiếu tham chiếu' : ''} />
-        </div>
-        <div className="f">
           <label>Kho nhận <em>*</em></label>
           <OChon nhan="Kho nhận" value={kho} ds={khoCn} trong="Chọn kho nhận" sua={sua} onChange={setKho} />
         </div>
-      </div>
-      <div className="f">
-        <label>Tham chiếu</label>
-        <div className="sx-tc-xem">{thamChieu.id ? <Link className="ds-link-so" to={`/app/${DCN.xdc.man}/${thamChieu.id}`}>{thamChieu.so}</Link> : <span className="dim">Chưa có</span>}</div>
+        <div className="f">
+          <label>Kho xuất</label>
+          <input className="inp" readOnly value={nguon.kho ? `${nguon.kho} · ${nguon.cn}` : ''} placeholder={sua ? 'Theo phiếu tham chiếu' : ''} />
+        </div>
       </div>
       </>
     )
