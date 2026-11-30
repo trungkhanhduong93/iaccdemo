@@ -961,7 +961,6 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
   const dong1 = tyLe ? dong0.map(d => ({ ...d, giamThue: giamThueHang(d.dtTruocThue, d.ma) })) : dong0
   const dong = dong1.map(d => ({ ...d, tongTien: Math.max(0, tyLe ? d.dtTruocThue - d.giamThue : d.dtTruocThue + d.thue) }))
   // Giá vốn hạch toán = tổng Tiền vốn các món (giá vốn bình quân × số lượng); gói Standard không có giá vốn và bút toán 632 (T986)
-  const tongVon = coPlus && dong0.some(d => d.tienVon !== undefined) ? dong0.reduce((a, d) => a + (d.tienVon ?? 0), 0) : undefined
   // Tách bút toán theo từng món như chứng từ bán hàng lập tay: mỗi phương thức thanh toán, mỗi món một dòng Doanh thu (Có 5111) và một dòng Thuế GTGT đầu ra (Có 33311)
   const trongSo = dong.map(d => Math.max(0, tyLe ? d.dtTruocThue - d.giamThue : d.dtTruocThue + d.thue))
   const tachMon = (no: string, tien: number) => {
@@ -981,8 +980,8 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
     ...tachMon('1111', x.tm),
     ...tachMon('1121', x.ck + x.the),
     ...tachMon('131', x.app),
-    // Giá vốn theo từng món: Nợ Tk giá vốn theo danh mục hàng (mặc định 632) / Có 152
-    ...(coPlus && tongVon !== undefined ? dong0.filter(d => (d.tienVon ?? 0) > 0).map(d => ({ dg: d.ten, no: tkHangBan(d.ma).gv || '632', co: '152', tien: d.tienVon ?? 0 })) : []),
+    // Giá vốn theo từng món: Nợ Tk giá vốn theo danh mục hàng (mặc định 632) / Có 152; tháng chưa tính giá vốn vẫn hiện dòng, tiền 0, như chứng từ lập tay
+    ...(coPlus ? dong0.map(d => ({ dg: d.ten, no: tkHangBan(d.ma).gv || '632', co: '152', tien: d.tienVon ?? 0 })) : []),
   ]
   const rowsSo = [
     { so: 'Sổ doanh thu bán hàng hoá, dịch vụ', tien: x.dt },
