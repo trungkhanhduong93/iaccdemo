@@ -15,6 +15,7 @@ export interface LocBC {
   ds?: (cnId?: string) => string[]   // danh sách chọn cố định theo cửa hàng trên thanh trên, không lấy từ dòng bảng (T54)
   cheDo?: CheDo[]                    // chỉ hiện ở các chế độ này; thiếu là mọi chế độ (T179)
   tatCaCh?: boolean                  // chỉ hiện khi thanh trên chọn Tất cả cửa hàng, vd ô Cửa hàng (T576)
+  goi?: Goi[]                        // chỉ hiện ở các gói này; thiếu là mọi gói (ô lọc theo tài khoản chỉ gói Pro)
 }
 
 /** Bộ lọc Quỹ tiền của sổ thu chi; cửa hàng theo thanh trên. Số liệu sổ tính lại theo lựa chọn để tồn đầu, tồn cuối đúng (T54) */
@@ -109,6 +110,13 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
   '4.2.6': baoCao('ngang', { loc: LOC_MUA, nhomDuoc: ['ngay'], anKhongPS: true }),
   '4.2.8': baoCao('ngang', { loc: LOC_MUA, anKhongPS: true }),   // Tổng hợp mua hàng theo hàng hoá (T910)
   '5.2.1': baoCao('doc', { anKhongPS: true }),   // thẻ kho, xuất nhập tồn là báo cáo quản trị kho kiểu iPOS Inventory, mọi thông tư, không ký hiệu mẫu, Trum chốt 11/10/2026 (T157)
+  // Tab Chứng từ kho: bộ lọc nâng cao theo các cột của danh sách; Cửa hàng, Đối tượng, Hàng hoá do khung lọc tự sinh từ cột, giá trị lấy từ các dòng đang xem
+  'chung.tu.kho': baoCao('ngang', { loc: [
+    ...LOC_KHO_BC.filter(l => l.k === KHOA_LOC_NGUON.nhom),   // Nhóm hàng hoá: lọc dòng hàng ở nguồn (dongKho) theo nhóm của mã hàng
+    { k: 'loai', nhan: 'Loại chứng từ', kieu: 'chonNhieu' }, { k: 'so', nhan: 'Số phiếu', kieu: 'chonNhieu' }, { k: 'nx', nhan: 'Loại NX', kieu: 'chonNhieu' },
+    { k: 'dvt', nhan: 'ĐVT', kieu: 'chonNhieu' }, { k: 'tkKho', nhan: 'Tk kho', kieu: 'chonNhieu', goi: ['PR'] },
+    { k: 'cv', nhan: 'Công việc', kieu: 'chonNhieu', goi: ['PR'] }, { k: 'tp', nhan: 'Thành phẩm', kieu: 'chonNhieu', goi: ['PR'] },
+  ], anKhongPS: true }),
   '5.2.2': baoCao('ngang', { loc: [{ k: 'kho', nhan: 'Kho', kieu: 'chon' }, { k: 'loai', nhan: 'Loại phiếu', kieu: 'chon' }], nhomDuoc: ['kho', 'loai', 'ngay'], anKhongPS: true }),
   '5.2.3': baoCao('ngang', { loc: LOC_KHO_BC, anKhongPS: true }),   // lọc kho chọn nhiều, mặc định tất cả (T412)
   '5.2.4': baoCao('doc', { loc: [{ k: 'kho', nhan: 'Kho', kieu: 'chon' }], nhomDuoc: ['kho'], anKhongPS: true }),

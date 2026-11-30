@@ -60,9 +60,9 @@ export const chiTietKho = (nguon: () => NguonPhieu[]) => ({
 export const chungTuKho = (nguon: () => NguonPhieu[]) => ({
   cols: [cotStt, { k: 'cn', t: 'Cửa hàng', w: 140 }, { k: 'ngay', t: 'Ngày chứng từ', w: 100 }, { k: 'loai', t: 'Loại chứng từ', w: 130 }, cotSo,
     { k: 'ghiChu', t: 'Ghi chú', an: true }, { k: 'doiTuong', t: 'Đối tượng' }, { k: 'nx', t: 'Loại NX', c: true, w: 70 },
-    { k: 'ma', t: 'Mã hàng', cls: 'code', w: 70 }, { k: 'ten', t: 'Tên hàng' }, { k: 'dvt', t: 'ĐVT', c: true, w: 50 }, { k: 'tkKho', t: 'Tk kho', c: true, w: 90 },
+    { k: 'ma', t: 'Mã hàng', cls: 'code', w: 70 }, { k: 'ten', t: 'Tên hàng' }, { k: 'dvt', t: 'ĐVT', c: true, w: 50 }, { k: 'tkKho', t: 'Tk kho', c: true, w: 90, goi: ['PR'] },
     { k: 'sl', t: 'Số lượng', num: true }, { k: 'gia', t: 'Giá vốn', num: true }, { k: 'tien', t: 'Tiền vốn', num: true },
-    { k: 'cv', t: 'Công việc' }, { k: 'tp', t: 'Thành phẩm' }] as Col[],
+    { k: 'cv', t: 'Công việc', goi: ['PR'] }, { k: 'tp', t: 'Thành phẩm', goi: ['PR'] }] as Col[],
   rows: (thang: number, cn?: string, loc?: Record<string, string[]>): Row[] => {
     const ds: Row[] = danSo(dongKho(nguon(), thang, cn, loc).map(({ d: _, ...x }) => x))
     return [...ds, { ten: 'Tổng cộng', tien: cong(ds, 'tien'), _t: 1 }]

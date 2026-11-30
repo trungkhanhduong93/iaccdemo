@@ -762,6 +762,7 @@ export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn 
 
     // 1. Khai tay trong cfg.loc
     for (const l of cfg?.loc ?? []) {
+      if (l.goi && !l.goi.includes(s.goi)) continue   // bộ lọc chỉ có ở một số gói, vd Tk kho chỉ gói Pro
       if (l.cheDo && !l.cheDo.includes(s.cheDo)) continue   // bộ lọc chỉ có ở một số chế độ, vd Kênh bán của sổ doanh thu TT152 (T179)
       if (l.tatCaCh && cuaHangHienTai(s)) continue   // ô Cửa hàng chỉ khi thanh trên xem tất cả cửa hàng (T576)
       res.push({

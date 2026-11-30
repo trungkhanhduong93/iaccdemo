@@ -2181,7 +2181,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
               dong={dsDong}
               onChange={setDsDong}
               cheDo={dangSua ? 'sua' : 'xem'}
-              coTk={(hienTk && !laMuaTk && !(muaPhuTk && coTkPhieu) && !cotKhoPhieu) || proTk}   // phiếu mua dùng 3 cột Tk thanh toán, Tk kho, Tk thuế thay cột TK Nợ/Có chung
+              coTk={coTkGoi && ((hienTk && !laMuaTk && !(muaPhuTk && coTkPhieu) && !cotKhoPhieu) || proTk)}   // phiếu mua dùng 3 cột Tk thanh toán, Tk kho, Tk thuế thay cột TK Nợ/Có chung
               dsTk={dsTkPro}
               nhanTk={nhanTkDong}
               dienGiaiMoi={cfg.khongKho ? lyDo || undefined : undefined}   // dòng thêm mới ăn theo lý do nghiệp vụ (T964)
