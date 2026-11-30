@@ -3,7 +3,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from '
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { Row, ScreenProps, VoucherCfg } from '../../modules/types'
 import { duongDan, moDuoc, tenMan, timMan } from '../../app/registry'
-import { cuaHangHienTai, useSession, cheDoHienTai, ngayDauNam, truocDauNam, donViHienTai, loaiHinhDv, gtgtTyLe } from '../../app/session'
+import { cuaHangHienTai, dsCuaHang, useSession, cheDoHienTai, ngayDauNam, truocDauNam, donViHienTai, loaiHinhDv, gtgtTyLe } from '../../app/session'
 import { coGiamThue, giamThueHang } from '../../modules/ban-hang/giam-thue'
 import { MAN_MNB, dongMuaTuBan, mnbCuaBnb } from '../../modules/ban-hang/noi-bo'
 import { ApDauBangBan, BangHangBan, COT_BHB, dongTuHang, dtDong, theoChieu, tinhDong } from '../../modules/ban-hang/BangHangBan'
@@ -56,7 +56,7 @@ import { useDongLichSu, nhomTheoNgay, IconLoai } from '../mobile/MLichSu'
 import { lyDoKhongXoaThe } from '../../modules/ccdc/the-phan-bo'
 import { xongViecHuongDan } from '../../modules/home/HuongDan'
 import { KENH_BAN, KENH_NOI_BO } from '../../modules/bao-cao/tt152'
-import { cauHinhCtCua, cungKyDanhSo, khoaCt, khoaDanhSo, soDanhSo } from '../../app/cau-hinh-ct'
+import { cauHinhCtCua, cungDaySo, cungKyDanhSo, daCapMau, khoaCt, khoaDanhSo, soDanhSo } from '../../app/cau-hinh-ct'
 import {
   HopNguoiMua, HopXemHd, OKyHieu, TEN_LOAI_CT, TIEN_TO_CT, cauHinhHddt, dauDong, dsHdMoiCon, hdCua, hdGocCua, huyBanTu, khachTheoTen, kyHieuDung, kyHieuTheoCh,
   laKhachCty, loaiCtCua, phatHanhHd, soCtMoi, thieuKhach, ttHdGoc, type CtLq, type TtKhach,
@@ -282,7 +282,9 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     const kds = khoaDanhSo(s, khoaCtNay, cnId)
     if (!kds) return soKeTiep(`${mod.key}/${sc.slug}`, `${cfg.prefix}2610-`)
     const { ds, khoaDs } = kds
-    const stt = demPhieu(`${mod.key}/${sc.slug}`, r => r._khoaDs === khoaDs && cungKyDanhSo(ds.reset, String(r.ngay ?? ''), HOM_NAY)) + 1
+    // Nối sau số liệu mẫu của các cửa hàng chung dãy, để khớp bảng Số chứng từ theo cửa hàng (T996)
+    const truoc = cungDaySo(s, khoaCtNay, khoaDs, dsCuaHang(s).map(c => c.id)).reduce((t, id) => t + daCapMau(khoaCtNay, id), 0)
+    const stt = truoc + demPhieu(`${mod.key}/${sc.slug}`, r => r._khoaDs === khoaDs && cungKyDanhSo(ds.reset, String(r.ngay ?? ''), HOM_NAY)) + 1
     return soDanhSo(ds, HOM_NAY, cnId.toUpperCase(), stt)
   }
   const [soCt, setSoCt] = useState(row?.so ? String(row.so) : lapHd ? soCtMoi(rows ?? [], TIEN_TO_CT[loaiCt]) : soKeMoi())
@@ -888,7 +890,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
       ngay: ngayCt, thang: Number(ngayCt.split('/')[1]) || 10, doiTuong, dienGiai,
       tien: tongTien - tongCk, thue: tongThue + tongThueKk, tong: tongThanhToan, _dong: dongLuu, _lyDo: lyDo, _ghiChu: ghiChu, _quy: quy, _kho: kho,
       _nguoiGiao: nguoiGiao, _nhanVien: nhanVien, _diaChi: diaChi, _mst: mst, _hanTt: hanTt, ...(laBnb ? { _khoNhan: khoNhan, _cnNhan: cnNhanBnb, _cnXuat: cnXuatBnb } : {}),
-      ...(nhom === 'chi' ? { _coHd: coHoaDon, _kkHd: coHoaDon ? kkHd : [] } : {}), _nhanKemHd: nhanKemHd, _soHd: soHd, _ngayHd: ngayHd, _kyHieuHd: kyHieuHd, _giaGomThue: giaGomThue, ...(khoaDsMoi() ? { _khoaDs: khoaDsMoi() } : {}), _httt: hinhThucTt, _ctTt: ctTt,
+      ...(nhom === 'chi' ? { _coHd: coHoaDon, _kkHd: coHoaDon ? kkHd : [] } : {}), _nhanKemHd: nhanKemHd, _soHd: soHd, _ngayHd: ngayHd, _kyHieuHd: kyHieuHd, _giaGomThue: giaGomThue, ...(khoaDsMoi() ? { _khoaDs: khoaDsMoi(), _cn: cnId } : {}), _httt: hinhThucTt, _ctTt: ctTt,
       ...(nhom === 'ban' && hinhThucTt !== 'congno' ? { _pttt: pttt } : {}),
       ...(coTkPhieu ? { _tkTt: tkTtSua, _tkThue: tkThueSua } : {}),   // T964
       ...(nhom === 'cq' ? { _tuQuy: tuQuy, _denQuy: denQuy } : {}),   // T779

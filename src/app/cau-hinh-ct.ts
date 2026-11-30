@@ -57,6 +57,16 @@ export function khoaDanhSo(s: TheoDvDs, khoa: string, cnId: string): { ds: DanhS
   return { ds, khoaDs: `${rieng ? khoaRieng(khoa, cnId) : khoa}|${ds.on.ch ? cnId : ''}`, rieng: Boolean(rieng) }
 }
 
+/** Số liệu mẫu (T996): số phiếu một cửa hàng đã cấp trong kỳ trước phiên này, cố định theo loại và cửa hàng */
+export function daCapMau(khoa: string, cnId: string): number {
+  let h = 7
+  for (const c of `${khoa}@${cnId}`) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  return 8 + h % 37
+}
+/** Cửa hàng chung dãy số khoaDs; loại chưa lưu cách nào thì mọi cửa hàng chung một dãy */
+export const cungDaySo = (s: TheoDvDs, khoa: string, khoaDs: string, cnIds: string[]) =>
+  cnIds.filter(id => (khoaDanhSo(s, khoa, id)?.khoaDs ?? `${khoa}|`) === khoaDs)
+
 /** Thành phần có mặt, xếp theo số thứ tự hiển thị rồi theo thứ tự gốc */
 export function dsThanhPhan(c: DanhSoCt): ThanhPhan[] {
   return THU_TU_GOC.filter(m => m === 'stt' || c.on[m]).sort((a, b) => (c.ord[a] - c.ord[b]) || (THU_TU_GOC.indexOf(a) - THU_TU_GOC.indexOf(b)))

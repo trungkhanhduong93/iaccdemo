@@ -7,7 +7,7 @@ import { HOM_NAY } from '../../data/mock'
 import { demPhieu, useDaXoa } from '../../ui/generic/daXoa'
 import {
   CAU_HINH_CT_MAC_DINH, DS_NGAN, DS_RESET, TEN_THANH_PHAN, THU_TU_GOC,
-  chuanHoaDanhSo, cungKyDanhSo, danhSoMacDinh, dsThanhPhan, ghepDanhSo, khoaDanhSo, khoaRieng, soDanhSo,
+  chuanHoaDanhSo, cungDaySo, cungKyDanhSo, daCapMau, danhSoMacDinh, dsThanhPhan, ghepDanhSo, khoaDanhSo, khoaRieng, soDanhSo,
   type CauHinhCt, type DanhSoCt, type ThanhPhan,
 } from '../../app/cau-hinh-ct'
 import { dsLoaiCt, type LoaiCt } from '../../app/ds-loai-ct'
@@ -76,7 +76,10 @@ function ChonApDung({ value, ds, onChange }: {
         onClick={() => setOpen(o => !o)}
         onKeyDown={e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setOpen(true) } }}
       >
-        <span className="sel-v">{cur?.t}</span>
+        <span className="sel-v cct-ap-v">
+          {cur?.t}
+          {cur?.tag && <span className={`cct-ap-tag${cur.tag === 'Riêng' ? ' rieng' : ''}`}>{cur.tag}</span>}
+        </span>
         <Icon n="chevd" className="ic sm sel-c" />
       </button>
       <Popover anchor={btn} open={open} onClose={dong} role="listbox" className="pop-sel cct-ap-pop">
@@ -87,14 +90,12 @@ function ChonApDung({ value, ds, onChange }: {
             type="button"
             role="option"
             aria-selected={o.v === value}
-            className={`mi${o.v === value ? ' on' : ''}`}
+            className={`mi cct-ap-mi${o.v === value ? ' on' : ''}${o.tag ? '' : ' tat'}`}
             onClick={() => { onChange(o.v); setOpen(false); btn.current?.focus() }}
           >
-            <span className="mi-t cct-ap-opt">
-              <b>{o.t}</b>
-              {o.tag && <span className={`cct-ap-tag${o.tag === 'Riêng' ? ' rieng' : ''}`}>{o.tag}</span>}
-            </span>
-            {o.v === value && <Icon n="check" className="ic sm mi-ok" />}
+            <span className="cct-ap-ten">{o.t}</span>
+            {o.tag && <span className={`cct-ap-tag${o.tag === 'Riêng' ? ' rieng' : ''}`}>{o.tag}</span>}
+            <span className="cct-ap-ok">{o.v === value && <Icon n="check" className="ic sm mi-ok" />}</span>
           </button>
         ))}
       </Popover>
@@ -466,17 +467,26 @@ export function CauHinhChungTu() {
   const maChMau = (cuaHangs[0]?.id ?? 'q1').toUpperCase()
   const dongKySau = dongChanKySau(dsChung, maChMau)
 
+  // Số liệu mẫu: các cửa hàng chung dãy cấp số nối nhau trong kỳ (daCapMau), cộng phiếu mới lưu trong phiên (T996)
+  const idsCh = cuaHangs.map(c => c.id)
   const hangCuaHang = cuaHangs.map(ch => {
     const kds = khoaDanhSo(s, l.k, ch.id)
     const dsCh = kds?.ds ?? dsChung
-    const rieng = kds?.rieng ?? false
-    const loc = (r: (typeof phieuMoi)[number]) => Boolean(kds) && r._khoaDs === kds!.khoaDs && cungKyDanhSo(dsCh.reset, String(r.ngay ?? ''), HOM_NAY)
-    const daCap = kds ? demPhieu(man, loc) : 0
-    const khop = kds ? phieuMoi.filter(loc) : []
-    const soGan = daCap > 0 ? (String(khop[0]?.so ?? '') || soDanhSo(dsCh, HOM_NAY, ch.id.toUpperCase(), daCap)) : '—'
-    const ngayGan = daCap > 0 && khop[0]?.ngay ? String(khop[0].ngay).split(' ')[0] : '—'
-    const soTiep = soDanhSo(dsCh, HOM_NAY, ch.id.toUpperCase(), daCap + 1)
-    return { id: ch.id, ten: ch.ten, rieng, daCap, soGan, ngayGan, soTiep }
+    const khoaDs = kds?.khoaDs ?? `${l.k}|`
+    const day = cungDaySo(s, l.k, khoaDs, idsCh)
+    const loc = (r: (typeof phieuMoi)[number]) => r._khoaDs === khoaDs && cungKyDanhSo(dsCh.reset, String(r.ngay ?? ''), HOM_NAY)
+    const moiDay = demPhieu(man, loc)
+    const moiCh = phieuMoi.filter(r => loc(r) && r._cn === ch.id)
+    const viTri = day.indexOf(ch.id)
+    const sttGan = day.slice(0, viTri + 1).reduce((t, id) => t + daCapMau(l.k, id), 0)
+    const ngayMau = new Date(HOM_NAY)
+    if (dsCh.reset !== 'ngay') ngayMau.setDate(Math.max(1, HOM_NAY.getDate() - (day.length - 1 - viTri)))
+    const daCap = daCapMau(l.k, ch.id) + moiCh.length
+    const soGan = moiCh.length ? String(moiCh[0].so ?? '') : soDanhSo(dsCh, ngayMau, ch.id.toUpperCase(), sttGan)
+    const ngayGan = moiCh.length && moiCh[0].ngay ? String(moiCh[0].ngay).split(' ')[0] : dinhDangNgay(ngayMau)
+    const tong = day.reduce((t, id) => t + daCapMau(l.k, id), 0) + moiDay
+    const soTiep = soDanhSo(dsCh, HOM_NAY, ch.id.toUpperCase(), tong + 1)
+    return { id: ch.id, ten: ch.ten, rieng: kds?.rieng ?? false, daCap, soGan, ngayGan, soTiep }
   })
 
   return (
@@ -499,7 +509,7 @@ export function CauHinhChungTu() {
           {nhomsHien.map(n => {
             const mo = dangTim || Boolean(moNhom[n.nhom])
             return (
-              <div key={n.nhom}>
+              <div key={n.nhom} className="cct-nhom">
                 <button
                   type="button"
                   className="cct-nhom-btn"
@@ -512,17 +522,22 @@ export function CauHinhChungTu() {
                   <span className="cct-nhom-ten">{n.nhom}</span>
                   <span className="cct-nhom-so">{n.ds.length}</span>
                 </button>
-                {mo && n.ds.map(x => (
-                  <button
-                    key={x.k}
-                    type="button"
-                    className={`cct-ct-btn${x.k === l.k ? ' on' : ''}`}
-                    aria-current={x.k === l.k ? 'true' : undefined}
-                    onClick={() => setChon(x.k)}
-                  >
-                    {x.ten}
-                  </button>
-                ))}
+                {mo && (
+                  <div className="cct-nhom-ds">
+                    {n.ds.map(x => (
+                      <button
+                        key={x.k}
+                        type="button"
+                        className={`cct-ct-btn${x.k === l.k ? ' on' : ''}`}
+                        aria-current={x.k === l.k ? 'true' : undefined}
+                        onClick={() => setChon(x.k)}
+                      >
+                        <span className="cct-ct-ma">{s.danhSoCt?.[s.donVi]?.[x.k]?.tienTo || x.tt}</span>
+                        <span className="cct-ct-ten">{x.ten}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )
           })}
