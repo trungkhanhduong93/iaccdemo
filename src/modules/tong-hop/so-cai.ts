@@ -2,6 +2,7 @@
 // KQKD, bảng cân đối số phát sinh, bảng cân đối kế toán, lưu chuyển tiền tệ, Tổng quan đều đọc từ đây nên khớp tới từng đồng.
 import { kqkd } from '../../data/mock'
 import { k } from '../../ui/format'
+import { tonBanDauMau } from '../kho/data'
 import type { CheDo } from '../../app/che-do'
 
 export type BT = [no: string, co: string, tien: number, nhom: string]
@@ -12,10 +13,12 @@ const MO_DAU: Record<string, number> = {
   '211': 1_606_300_000, '214': -427_000_000, '242': 1_250_000_000,
   '331': -352_800_000, '33311': 0, '3334': -96_300_000, '334': -642_000_000, '341': -650_000_000, '411': -1_500_000_000,
 }
+// Tài khoản 152 bằng tổng Tồn kho ban đầu (menu Kho), để số dư tài khoản khớp danh sách tồn kho
+MO_DAU['152'] = tonBanDauMau().reduce((a, r) => a + r.tien, 0)
 MO_DAU['421'] = -Object.values(MO_DAU).reduce((a, v) => a + v, 0)
 
 export const TEN_TK: Record<string, string> = {
-  '1111': 'Tiền mặt', '1121': 'Tiền gửi ngân hàng', '131': 'Phải thu của khách hàng', '1331': 'Thuế GTGT được khấu trừ', '152': 'Nguyên liệu, vật liệu',
+  '1111': 'Tiền mặt', '1121': 'Tiền gửi ngân hàng', '131': 'Phải thu của khách hàng', '1331': 'Thuế GTGT được khấu trừ', '152': 'Nguyên liệu, vật liệu', '154': 'Chi phí sản xuất, kinh doanh dở dang',
   '211': 'Tài sản cố định', '214': 'Hao mòn tài sản cố định', '242': 'Chi phí trả trước', '331': 'Phải trả cho người bán', '33311': 'Thuế GTGT đầu ra',
   '3334': 'Thuế thu nhập doanh nghiệp', '334': 'Phải trả người lao động', '341': 'Vay và nợ thuê tài chính', '411': 'Vốn đầu tư của chủ sở hữu',
   '421': 'Lợi nhuận sau thuế chưa phân phối', '5111': 'Doanh thu bán hàng hoá', '515': 'Doanh thu hoạt động tài chính', '632': 'Giá vốn hàng bán',

@@ -21,7 +21,7 @@ export function PageHead({ crumb: _crumb, title, meta, children }: {
     <div className="ph">
       <div style={{ minWidth: 0 }}>
         {/* T42: Trum bỏ đường dẫn trên tiêu đề */}
-        <h1>{title}</h1>
+        {title && <h1>{title}</h1>}
         {meta && <div className="ph-meta">{meta}</div>}
       </div>
       {children && <div className="ph-act">{children}</div>}

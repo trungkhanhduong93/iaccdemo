@@ -252,6 +252,8 @@ export const tuDongPhanBoHienTai = () => tuDongPbHt
 export const ngayLamViecHienTai = () => ngayLamViecHt
 /** Ngày bắt đầu làm việc của đơn vị: ngày chọn lúc khởi tạo; đơn vị cũ chưa lưu thì lấy ngày lên sổ của cửa hàng khởi tạo, không có thì ngày đầu năm */
 export const ngayLamViec = (s: Session) => s.ngayLamViec?.[s.donVi] ?? s.cnThem?.[s.donVi]?.find(c => c.banDau)?.tuNgay ?? ngayDauNam(s)
+/** Ngày số dư ban đầu của mọi màn số dư: năm đầu là ngày bắt đầu làm việc, các năm sau là ngày bắt đầu năm tài chính */
+export const ngaySoDuBanDau = (s: Session) => Number(ngayLamViec(s).slice(-4)) >= namTaiChinh(s) ? ngayLamViec(s) : ngayDauNam(s)
 /** Ngày bắt đầu làm việc của một đơn vị bất kỳ theo mã, như ngayLamViec; cửa hàng chuyển đến đơn vị lên sổ từ ngày này (T906) */
 export const ngayLamViecDv = (s: Session, dv: string) =>
   s.ngayLamViec?.[dv] ?? s.cnThem?.[dv]?.find(c => c.banDau)?.tuNgay ?? s.ngayDauNam?.[dv] ?? `01/01/${s.namTaiChinh?.[dv] ?? new Date().getFullYear()}`

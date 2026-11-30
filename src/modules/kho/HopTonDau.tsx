@@ -3,13 +3,13 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { KHO } from '../../data/mock'
-import { useSession } from '../../app/session'
+import { ngaySoDuBanDau, useSession } from '../../app/session'
 import { Select } from '../../ui/Dropdown'
 import { Icon } from '../../ui/Icon'
 import { ThongBao } from '../../ui/ThongBao'
 import { fold, money, nhapSoQT, soQT } from '../../ui/format'
 import { MAN_KK } from './dieu-chinh'
-import { NGAY_SO_DU, chepTonDau, dsTonDau, dvtCuaHang, giaNhapGanNhat, khoaTonDau, luuTonDau, xoaTonDau, type LyDoKhoa } from './ton-dau'
+import { chepTonDau, dsTonDau, dvtCuaHang, giaNhapGanNhat, khoaTonDau, luuTonDau, xoaTonDau, type LyDoKhoa } from './ton-dau'
 
 const IconThay = () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3" /></svg>
 const IconPheu = () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8L4 5z" /></svg>
@@ -27,7 +27,8 @@ const COT_LOC: { k: keyof DongTl; t: string }[] = [
 ]
 
 export function HopThietLapTonDau({ kho, ma, tichSan, onDong }: { kho: string; ma: string[]; tichSan: boolean; onDong: () => void }) {
-  const { toast } = useSession()
+  const { s: phien, toast } = useSession()
+  const NGAY_SO_DU = ngaySoDuBanDau(phien)
   const [dong, setDong] = useState<DongTl[]>(() => dsTonDau(kho).filter(d => ma.includes(d.id))
     .map(d => ({ ma: d.ma, ten: d.ten, nhom: d.nhom, nhomMa: d.nhomMa, dvt: d.dvt, sl: d.sl == null ? '' : String(d.sl), gia: d.gia == null ? '' : String(d.gia) })))
   const [tich, setTich] = useState<Set<string>>(() => new Set(tichSan ? ma : []))
@@ -211,6 +212,7 @@ export function HopXoaTonDau({ kho, ma, onDong }: { kho: string; ma: string[]; o
 
 export function HopKhoaTonDau({ lyDo, onDong }: { lyDo: LyDoKhoa; onDong: () => void }) {
   const { s } = useSession()
+  const NGAY_SO_DU = ngaySoDuBanDau(s)
   const nav = useNavigate()
   const toi = (url: string) => { onDong(); nav(url) }
   if (lyDo.loai === 'kiem-ke') {

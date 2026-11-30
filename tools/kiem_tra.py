@@ -1959,9 +1959,8 @@ def kiem_tra_dot_11_b():
         # ── Bước 4: Duyệt mọi màn kind: 'tool' và quytrinh qua địa chỉ: không màn nào còn hiện thẻ "chưa có trên điện thoại" của MChiMayTinh ──
         dia_chi_kiem = [
             'tien/2-1-3', 'kho/5-1-7', 'kho/5-1-8', 'tscd/7-1-3',
-            'gia-thanh/9-1-1', 'gia-thanh/9-1-2', 'tong-hop/10-1-2',
+            'gia-thanh/9-1-1', 'gia-thanh/9-1-2',
             'tong-hop/10-1-4', 'tong-hop/10-1-5', 'tong-hop/10-1-6',
-            'tong-hop/10-1-7', 'tong-hop/10-1-8', 'tong-hop/10-1-9',
             'tien-ich/11-2', 'tien-ich/11-3', 'tien-ich/11-8', 'tien-ich/11-9',
             'tien-ich/11-10', 'tien-ich/11-12', 'tien-ich/11-13', 'tien-ich/11-14',
             'tien-ich/11-15', 'tien-ich/X1', 'tien-ich/X3',

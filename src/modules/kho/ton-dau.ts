@@ -10,7 +10,7 @@ import { apKhoPhieu } from '../../ui/generic/daXoa'
 
 export type TrangThaiTd = 'co' | 'chua'
 /** id = mã hàng|ĐVT: một mặt hàng có nhiều dòng tồn đầu miễn khác ĐVT */
-export interface DongTonDau { id: string; ma: string; ten: string; nhom: string; nhomMa: string; dvt: string; dvtMa: string; sl: number | null; gia: number | null; tien: number | null; xem: boolean; co: boolean }
+export interface DongTonDau { id: string; ma: string; ten: string; nhom: string; nhomMa: string; dvt: string; dvtMa: string; sl: number | null; gia: number | null; tien: number | null; xem: boolean; ngay?: string; co: boolean }
 export type LyDoKhoa = { loai: 'kiem-ke'; so: string; ngay: string; id: string } | { loai: 'khoa-so'; cuaHang: string; ky: string }
 
 /** Ngày số dư tồn kho ban đầu, trùng mẫu đã duyệt; sau mốc khoá sổ chung tháng 8/2026 của dữ liệu mẫu */

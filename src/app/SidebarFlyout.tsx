@@ -267,12 +267,10 @@ export const FLYOUT_CONFIG: Record<string, FlyoutData> = {
       tieuDe: 'Nghiệp vụ',
       items: [
         { ten: 'Chứng từ tổng hợp', di: '/app/tong-hop/10-1-1' },
-        { ten: 'Doanh thu trả trước', di: '/app/tong-hop/10-1-2' },
-        { ten: 'Số dư ban đầu', di: '/app/tong-hop/10-1-3' },
         { ten: 'Kiểm tra cuối kỳ', di: '/app/tong-hop/10-1-4' },
         { ten: 'Kết chuyển cuối kỳ', di: '/app/tong-hop/10-1-5' },
         { ten: 'Khoá sổ kế toán', di: '/app/tong-hop/10-1-6' },
-        { ten: 'Kết chuyển số dư', di: '/app/tong-hop/10-1-9' },
+        { ten: 'Số dư ban đầu', di: '/app/tong-hop/10-1-3' },
         { ten: 'Sơ đồ quy trình', di: '/app/tong-hop/quy-trinh' },
       ],
     },

@@ -192,6 +192,7 @@ export function chuyenMaTaiKhoan(s: SPhien, q: QuyTacChuyen): number {
 }
 
 const COLS_GOC: Col[] = [
+  { k: 'stt', t: 'STT', c: true, w: 50, dinh: 'trai' },
   { k: 'ngay', t: 'Ngày', w: 100 },
   { k: 'so', t: 'Số chứng từ', w: 120, cls: 'code', r: r => r.to ? <Link className="ds-link-so" to={r.to} onClick={e => e.stopPropagation()} title="Mở chứng từ gốc">{r.so}</Link> : r.so },
   { k: 'loaiCt', t: 'Loại chứng từ', w: 150 },
@@ -215,9 +216,9 @@ const COLS: Col[] = COLS_GOC.map(c => ({ ...c, wCung: true }))   // rộng đún
 interface GtLoc { thoiGian: KhoangNgay; tim: string; so: string; tk: string[]; tkDoiUng: string[]; doiTuong: string[]; cv: string[]; tp: string[]; vt: string[]; loaiCt: string[] }
 const locMacDinh = (): GtLoc => ({ thoiGian: thangMacDinh(), tim: '', so: '', tk: [], tkDoiUng: [], doiTuong: [], cv: [], tp: [], vt: [], loaiCt: [] })
 const NGAY = (r: Row) => String(r.ngay).split(' ')[0]
-const CO_DINH = new Set(['ngay', 'so'])
+const CO_DINH = new Set(['stt', 'ngay', 'so'])
 const COT_CONG = ['no', 'co']
-const BO_GOM = new Set(['so', 'dienGiai', 'no', 'co'])
+const BO_GOM = new Set(['stt', 'so', 'dienGiai', 'no', 'co'])
 const chuCot = (k: string, r: Row): string => { const v = r[k]; return typeof v === 'number' ? `${money(v)} ${v}` : String(v ?? '') }
 const kieuCot = (k: string): KieuLoc => k === 'ngay' ? 'ngay' : k === 'no' || k === 'co' ? 'so' : 'chon'
 const congCot = (ds: Row[]) => Object.fromEntries(COT_CONG.map(k => [k, ds.reduce((a, r) => a + (Number(r[k]) || 0), 0)]))
@@ -302,7 +303,7 @@ export function DanhSachButToan({ sc, mod }: ScreenProps) {
   const apLoc = () => { loc0.loc(); setTrang(1) }
   const soTrang = Math.max(1, Math.ceil(ds.length / coTrang))
   const trangHt = Math.min(trang, soTrang)
-  const trangs = useMemo(() => ds.slice((trangHt - 1) * coTrang, trangHt * coTrang), [ds, trangHt, coTrang])
+  const trangs = useMemo(() => ds.slice((trangHt - 1) * coTrang, trangHt * coTrang).map((r, i) => ({ ...r, stt: (trangHt - 1) * coTrang + i + 1 })), [ds, trangHt, coTrang])
   const hien = useMemo(() => nhomCols.length === 0 ? trangs : buildGroupedData(ds, nhomCols, COT_CONG, tenCotMap, expandMap), [ds, trangs, nhomCols, tenCotMap, expandMap])
   const doiNhom = (id: string) => {
     expandMap.set(id, !(expandMap.has(id) ? expandMap.get(id) : true))
@@ -360,7 +361,7 @@ export function DanhSachButToan({ sc, mod }: ScreenProps) {
           </div>
         </div>
         <Table cols={cot.colsHien} rows={hien} motDong keDoc doRong={cot.doRong} onToggleGroup={doiNhom}
-          loc={{ gt: locCot, dat: (k, g) => { setLocCot(x => ({ ...x, [k]: g })); setTrang(1) }, bo: new Set<string>(), kieu: c => kieuCot(c.k), layLuaChon: k => dsGiaTri(tatCa as unknown as Row[], r => chuCot(k, r)) }}
+          loc={{ gt: locCot, dat: (k, g) => { setLocCot(x => ({ ...x, [k]: g })); setTrang(1) }, bo: new Set<string>(['stt']), kieu: c => kieuCot(c.k), layLuaChon: k => dsGiaTri(tatCa as unknown as Row[], r => chuCot(k, r)) }}
           sum={{ ngay: String(nhomCols.length ? ds.length : trangs.length), ...congCot(nhomCols.length ? ds : trangs) }} />
         <PhanTrang tong={ds.length} tongCong={congCot(ds)} trang={trangHt} coTrang={coTrang} dsCoTrang={[50, 100, 200]} onTrang={setTrang} onCoTrang={c => { setCoTrang(c); setTrang(1) }} />
         {ds.length === 0 && <div className="ds-trong-luoi">Không có bút toán khớp bộ lọc. Bỏ điều kiện lọc ở thanh lọc hoặc trên tiêu đề cột để xem lại dữ liệu.</div>}

@@ -8,9 +8,10 @@ import { Dropdown, MenuItem, Select } from '../../ui/Dropdown'
 import { BoLoc, NutTuyChinhCot, useCauHinhLoc, useCotDs, useLocNhap, type OLocDef } from '../../ui/LocNangCao'
 import { IconFigmaSearch } from '../../ui/IconFigma'
 import { NutExcel } from '../../ui/CongCuDs'
+import type { ReactNode } from 'react'
 import { PageHead } from '../../ui/Page'
 import { Icon } from '../../ui/Icon'
-import { cuaHangHienTai, useSession } from '../../app/session'
+import { cuaHangHienTai, ngaySoDuBanDau, useSession } from '../../app/session'
 import { tenMan } from '../../app/registry'
 import { fold, money, nhapSoQT, soQT } from '../../ui/format'
 import { ThemHangLoat } from '../../ui/generic/ThemHangLoat'
@@ -38,7 +39,8 @@ function OSo({ v }: { v: number | null }) {
   return v != null ? <>{soQT(v)}</> : null
 }
 
-export function TonKhoBanDau({ sc, mod }: ScreenProps) {
+/** nhung: màn được đặt trong tab Tồn kho ban đầu của Số dư ban đầu (Kế toán tổng hợp); dauTrang thay cho tiêu đề trang (dải tab) */
+export function TonKhoBanDau({ sc, mod, nhung, dauTrang }: ScreenProps & { nhung?: boolean; dauTrang?: ReactNode }) {
   const { s, toast } = useSession()
   const phienBan = useTonDau()
   // Kho theo cửa hàng đang đứng; chọn Tất cả cửa hàng thì thấy kho của mọi cửa hàng
@@ -64,7 +66,8 @@ export function TonKhoBanDau({ sc, mod }: ScreenProps) {
   const cot = useCotDs('/kho/5-1-12', COLS, COT_CO_DINH)
 
   // Dòng vừa thêm nằm cuối danh sách, tính là có tồn đầu để hiện ở bảng chính dù chưa gõ số
-  const ds = useMemo(() => [...dsTonDau(kho), ...dongMoi], [kho, phienBan, dongMoi])   // eslint-disable-line react-hooks/exhaustive-deps
+  const ngaySoDu = ngaySoDuBanDau(s)   // ngày số dư của hệ thống: danh sách chỉ hiện tồn đầu của ngày này, dòng thêm mới ghi nhận vào ngày này
+  const ds = useMemo(() => [...dsTonDau(kho), ...dongMoi].filter(d => (d.ngay ?? ngaySoDu) === ngaySoDu), [kho, phienBan, dongMoi, ngaySoDu])   // eslint-disable-line react-hooks/exhaustive-deps
   const dsMatHang = useMemo(() => [...new Map(ds.map(d => [d.ma, d])).values()], [ds])   // mỗi mặt hàng một lần dù có nhiều dòng ĐVT
   const dsNhom = useMemo(() => [...new Map(ds.map(d => [d.nhom, d.nhomMa])).entries()].map(([t, m]) => ({ v: t, t: m ? `${m} - ${t}` : t })), [ds])
   // Hàng lọc cột như các màn danh sách khác (T900): cột số lọc theo điều kiện, cột chữ tích giá trị
@@ -151,18 +154,19 @@ export function TonKhoBanDau({ sc, mod }: ScreenProps) {
   const apLoc = () => { loc0.loc(); setTich(new Set()) }
   // Tìm kiếm và Kho hàng hiện ngoài thanh, Nhóm hàng hoá và Hàng hoá nằm trong Bộ lọc nâng cao (phễu)
   const oLoc: OLocDef[] = [
+    { k: 'ngay', ten: 'Ngày số dư', o: <input className="ds-o-inp" value={ngaySoDu} readOnly aria-label="Ngày số dư" title="Ngày bắt đầu làm việc (năm đầu) hoặc ngày bắt đầu năm tài chính" style={{ width: 110, cursor: 'default' }} /> },
     { k: 'tim', ten: 'Tìm kiếm', coGiaTri: Boolean(nhapLoc.tim.trim()), o: <input className="ds-o-inp" value={nhapLoc.tim} placeholder="Nhập mã hoặc tên hàng hoá" aria-label="Tìm hàng hoá"
       onChange={e => dat('tim', e.target.value)} onKeyDown={e => { if (e.key === 'Enter') apLoc() }} /> },
     { k: 'kho', ten: 'Kho hàng', o: <Select className="ds-o-sel" value={kho} aria-label="Kho hàng" onChange={e => doiKho(e.target.value)} ds={DS_KHO} /> },
     { k: 'nhom', ten: 'Nhóm hàng hoá', coGiaTri: Boolean(nhapLoc.nhom), o: <Select className="ds-o-sel" value={nhapLoc.nhom} aria-label="Nhóm hàng hoá" onChange={e => dat('nhom', e.target.value)} ds={[{ v: '', t: 'Tất cả' }, ...dsNhom]} /> },
     { k: 'hang', ten: 'Hàng hoá', coGiaTri: Boolean(nhapLoc.hang), o: <Select className="ds-o-sel" value={nhapLoc.hang} aria-label="Hàng hoá" onChange={e => dat('hang', e.target.value)} ds={[{ v: '', t: 'Tất cả' }, ...dsMatHang.map(d => ({ v: d.ma, t: d.ten }))]} /> },
   ]
-  const [cauHinhLoc, datCauHinhLoc] = useCauHinhLoc('/kho/5-1-12', oLoc.map(x => x.k), ['tim', 'kho'])
+  const [cauHinhLoc, datCauHinhLoc] = useCauHinhLoc('/kho/5-1-12/v2', oLoc.map(x => x.k), ['ngay', 'tim', 'kho'])
   const lenhHien = LENH[chip].filter(l => tich.size > 0 || !CAN_TICH.includes(l))   // Xoá, Sao chép chỉ hiện khi đã tích dòng
 
   return (
     <div className="page page-voucher page-dm">
-      <PageHead crumb={[mod.ten]} title={tenMan(sc)} code={sc.code} />
+      {nhung ? dauTrang : <PageHead crumb={[mod.ten]} title={tenMan(sc)} code={sc.code} />}
       <section className="card td-khung">
         <div className="ds-toolbar-figma">
           <BoLoc ds={oLoc} cauHinh={cauHinhLoc} datCauHinh={datCauHinhLoc} dangLoc={loc0.dangLoc} khacNhap={loc0.khacNhap}
@@ -268,7 +272,7 @@ export function TonKhoBanDau({ sc, mod }: ScreenProps) {
               const dvt = dvtCuaHang(h.ma).find(x => !dung.has(x.ten))
               const goc = ds.find(d => d.ma === h.ma)
               if (!dvt || !goc) { day.push(h.ten); continue }
-              moi.push({ id: `moi:${++demMoi.current}`, ma: h.ma, ten: goc.ten, nhom: goc.nhom, nhomMa: goc.nhomMa, dvt: dvt.ten, dvtMa: dvt.ma, sl: null, gia: null, tien: null, xem: false, co: true })
+              moi.push({ id: `moi:${++demMoi.current}`, ma: h.ma, ten: goc.ten, nhom: goc.nhom, nhomMa: goc.nhomMa, dvt: dvt.ten, dvtMa: dvt.ma, sl: null, gia: null, tien: null, xem: false, co: true, ngay: ngaySoDu })
             }
             if (moi.length) { setDongMoi(t => [...t, ...moi]); setChip('co') }
             toast(day.length ? `${day.join(', ')}: đã dùng hết đơn vị tính, không thêm được dòng` : `Đã thêm ${moi.length} dòng, nhập số lượng và đơn giá ngay trên bảng`)

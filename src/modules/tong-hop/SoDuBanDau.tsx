@@ -3,19 +3,26 @@
 // TT133, TT99 thêm số dư tài khoản và cột Số hiệu TK, Dư Nợ, Dư Có.
 import { useMemo, useState, type ChangeEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import type { CSSProperties, ReactNode } from 'react'
 import type { Col, Row, ScreenProps } from '../types'
-import { tenMan } from '../../app/registry'
 import { kieuGhiSo } from '../../app/plan'
-import { ngayDauNam, useSession, type CnThem, type Session } from '../../app/session'
+import { ngaySoDuBanDau, useSession, type CnThem, type Session } from '../../app/session'
 import { Icon } from '../../ui/Icon'
-import { PageHead } from '../../ui/Page'
+import { DaiCanhBao } from '../../ui/DaiCanhBao'
+import { chiTietTheoTk } from '../danh-muc/he-thong-tk'
 import { Table } from '../../ui/Table'
 import { fold, k, money } from '../../ui/format'
-import { ThanhLoc } from '../../ui/ThanhLoc'
+import { BoLoc, NutTuyChinhCot, useCauHinhLoc, useCotDs, useLocNhap, type OLocDef } from '../../ui/LocNangCao'
+import { NutExcel } from '../../ui/CongCuDs'
+import { IconFigmaSearch } from '../../ui/IconFigma'
 import { Select } from '../../ui/Dropdown'
 import { ThongBao } from '../../ui/ThongBao'
-import { CUA_HANG, DON_VI, KHACH, NCC, NVL } from '../../data/mock'
+import { CONG_VIEC, CUA_HANG, DON_VI, HANG, KHACH, KHO, NCC, NVL } from '../../data/mock'
+import { TonKhoBanDau } from '../kho/TonKhoBanDau'
+import { dsTonDau, useTonDau } from '../kho/ton-dau'
 import { TEN_TK, soCai } from './so-cai'
+const COT_CO_DINH = new Set(['tk', 'ma'])
+
 export type TabKey = 'tk' | 'tien' | 'kh' | 'ncc' | 'kho'
 
 function tach(tong: number, tyLe: number[]) {
@@ -86,7 +93,7 @@ export const THES: { k: TabKey; ten: string; icon: string }[] = [
   { k: 'tien', ten: 'Số dư tiền', icon: 'wallet' },
   { k: 'kh', ten: 'Công nợ khách hàng', icon: 'users' },
   { k: 'ncc', ten: 'Công nợ nhà cung cấp', icon: 'truck' },
-  { k: 'kho', ten: 'Tồn kho vật tư, hàng hoá', icon: 'box' },
+  { k: 'kho', ten: 'Tồn kho ban đầu', icon: 'box' },
 ]
 
 /** Loại số dư khai được: gói Free chỉ tiền; chế độ Nợ/Có thêm số dư tài khoản */
@@ -94,6 +101,31 @@ export function loaiTheo(goi: string, noCo: boolean): TabKey[] {
   if (goi === 'S') return ['tien']
   return noCo ? ['tk', 'tien', 'kh', 'ncc', 'kho'] : ['tien', 'kh', 'ncc', 'kho']
 }
+
+// ── Đối chiếu số dư tài khoản với số dư chi tiết (quỹ tiền, công nợ, tồn kho, công việc/thành phẩm) ──
+interface Tong { no: number; co: number }
+const TONG0: Tong = { no: 0, co: 0 }
+/** Tài khoản đang theo dõi chi tiết (đối tượng, công việc, thành phẩm, vật tư hàng hoá) trong danh mục tài khoản */
+const coChiTiet = (tk: string) => { const c = chiTietTheoTk(tk); return c.dt || c.cv || c.tp || c.vt }
+/** Tài khoản có số dư chi tiết để đối chiếu: tiền mặt, tiền gửi và các tài khoản theo dõi chi tiết */
+const coDoiChieu = (tk: string) => /^(111|112)/.test(tk) || coChiTiet(tk)
+const laCongNo = (tk: string) => /^(131|331)/.test(tk)   // có thể dư cả Nợ lẫn Có: so Nợ với Nợ, Có với Có
+const NHOM_TK: [string, string][] = [['111', 'quỹ tiền mặt'], ['112', 'quỹ ngân hàng'], ['131', 'công nợ khách hàng'], ['331', 'công nợ nhà cung cấp'],
+  ['152', 'tồn kho'], ['153', 'tồn kho'], ['154', 'công việc, thành phẩm'], ['155', 'tồn kho'], ['156', 'tồn kho']]
+const nhanCo = (tk: string) => tk.startsWith('131') ? 'khách đặt cọc' : 'ứng trước nhà cung cấp'
+/** Lệch giữa số dư tài khoản (so) và tổng chi tiết (ct): chuỗi mô tả, null khi khớp */
+function moTaLech(tk: string, so: Tong, ct: Tong): string | null {
+  if (laCongNo(tk)) {
+    const p: string[] = []
+    if (so.no !== ct.no) p.push(`Dư Nợ ${money(so.no)} ≠ tổng nợ chi tiết ${money(ct.no)}`)
+    if (so.co !== ct.co) p.push(`Dư Có ${money(so.co)} ≠ ${nhanCo(tk)} ${money(ct.co)}`)
+    return p.length ? p.join('; ') : null
+  }
+  const a = so.no - so.co, b = ct.no - ct.co
+  return a === b ? null : `Số dư ${money(a)} ≠ tổng chi tiết ${money(b)}`
+}
+/** Thành phẩm để khai số dư 154: hàng hoá loại thành phẩm và bán thành phẩm */
+const THANH_PHAM = [...HANG.map(h => ({ ma: h.ma, ten: h.ten })), ...NVL.filter(x => x.nhom === 'Bán thành phẩm').map(x => ({ ma: x.ma, ten: x.ten }))]
 
 export function SoDuBanDau({ sc, mod }: ScreenProps) {
   const { s, set, toast } = useSession()   // toast báo đã xoá dòng, đã lưu
@@ -120,8 +152,37 @@ export function SoDuBanDau({ sc, mod }: ScreenProps) {
     const quy = Object.fromEntries(all.filter(r => r.loai === 'tien').map(r => [r.ma, { no: Number(r.no) || 0, co: Number(r.co) || 0 }]))
     set({ soDuQuy: { ...s.soDuQuy, [s.donVi]: quy } })
     toast('Đã lưu số dư ban đầu')
+    if (noCo && (tab === 'kh' || tab === 'ncc')) hoiCapNhatTk()
   }
-  const [hoiXoa, setHoiXoa] = useState<Row | null>(null)
+  // Công nợ có thể gồm nhiều tài khoản (131, 1388, 331...): tổng hợp theo tài khoản rồi hỏi có cập nhật sang bảng Số dư tài khoản không
+  const [capNhat, setCapNhat] = useState<{ tk: string; no: number; co: number; hienNo: number; hienCo: number }[] | null>(null)
+  const hoiCapNhatTk = () => {
+    const goc = tab === 'kh' ? '131' : '331'
+    const nhom = new Map<string, Tong>()
+    for (const r of all) if (r.loai === tab && r.tk) { const x = nhom.get(String(r.tk)) ?? { no: 0, co: 0 }; x.no += Number(r.no) || 0; x.co += Number(r.co) || 0; nhom.set(String(r.tk), x) }
+    for (const r of all) if (r.loai === 'tk' && String(r.tk).startsWith(goc) && !nhom.has(String(r.tk))) nhom.set(String(r.tk), { no: 0, co: 0 })   // tài khoản còn số dư nhưng hết chi tiết
+    const ds = [...nhom.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([tk, v]) => {
+      const dong = all.find(r => r.loai === 'tk' && r.tk === tk)
+      return { tk, no: v.no, co: v.co, hienNo: Number(dong?.no) || 0, hienCo: Number(dong?.co) || 0 }
+    }).filter(x => x.no !== x.hienNo || x.co !== x.hienCo)
+    if (ds.length) setCapNhat(ds)
+  }
+  const capNhatTk = () => {
+    if (!capNhat) return
+    setAll(d => {
+      let id = Math.max(0, ...d.map(r => r.id))
+      let kq = [...d]
+      for (const x of capNhat) {
+        const p = { no: x.no, co: x.co, du: x.no - x.co }
+        kq = kq.some(r => r.loai === 'tk' && r.tk === x.tk)
+          ? kq.map(r => r.loai === 'tk' && r.tk === x.tk ? { ...r, ...p } : r)
+          : [...kq, { id: ++id, loai: 'tk', tk: x.tk, ten: TEN_TK[x.tk] ?? '', ...p }]
+      }
+      return kq
+    })
+    toast('Đã cập nhật số dư công nợ sang số dư tài khoản')
+    setCapNhat(null)
+  }
   const suaDong = (id: number, p: Row) => setAll(ds => ds.map(r => r.id === id ? { ...r, ...p } : r))
   const soTien = (v: string) => Number(v.replace(/[^\d-]/g, '')) || 0
   const datSo = (r: Row, k: 'du' | 'no' | 'co', v: number) => {
@@ -132,11 +193,14 @@ export function SoDuBanDau({ sc, mod }: ScreenProps) {
   const loai = loaiTheo(s.goi, noCo)
   const [chon, setTab] = useState<TabKey>(cnMoi.length ? 'tien' : loai[0])
   const tab = loai.includes(chon) ? chon : loai[0]
-  const [q, setQ] = useState('')
+  const ngaySoDu = ngaySoDuBanDau(s)   // năm đầu: ngày bắt đầu làm việc; các năm sau: ngày bắt đầu năm tài chính
+  const loc0 = useLocNhap(() => ({ tim: '', chieu: '', kieu: '', cn: '', tk: '', kho: '' }))   // giá trị lọc chỉ áp khi bấm Lọc
+  const { nhap: nhapLoc, ap: apDung, dat } = loc0
+  const q = apDung.tim
   const themDong = () => {
     const id = Math.max(0, ...all.map(r => r.id)) + 1
-    setAll(ds => [...ds, { id, loai: tab, moi: true, no: 0, co: 0, du: 0 }])
-    setQ('')
+    setAll(ds => [...ds, { id, loai: tab, moi: true, ngay: ngaySoDu, no: 0, co: 0, du: 0 }])
+    loc0.xoaHet()
   }
 
   const theData = useMemo(() => THES.filter(t => loai.includes(t.k)).map(t => {
@@ -149,9 +213,47 @@ export function SoDuBanDau({ sc, mod }: ScreenProps) {
   const curThe = theData.find(t => t.k === tab) ?? theData[0]
   const cardRows = curThe.rows
   const rows = useMemo(() => {
-    if (!q) return cardRows
-    return cardRows.filter(r => fold(Object.values(r).join(' ')).includes(fold(q)))
-  }, [cardRows, q])
+    const du = (r: Row) => Number(r.du ?? (Number(r.no) || 0) - (Number(r.co) || 0))
+    const ds = cardRows.filter(r => (r.ngay ?? ngaySoDu) === ngaySoDu   // chỉ hiện số dư của ngày số dư đang xem
+      && (!q || fold(Object.values(r).join(' ')).includes(fold(q)))
+      && (!apDung.chieu || (apDung.chieu === 'no' ? du(r) > 0 : du(r) < 0))
+      && (!apDung.kieu || r.kieu === apDung.kieu) && (!apDung.cn || r.cn === apDung.cn) && (!apDung.tk || r.tk === apDung.tk) && (!apDung.kho || r.kho === apDung.kho))
+    // Số dư tài khoản xếp theo mã tài khoản; dòng vừa thêm (chưa chọn tài khoản) nằm cuối
+    return tab === 'tk' ? [...ds].sort((a, b) => (a.moi && !a.tk ? 1 : 0) - (b.moi && !b.tk ? 1 : 0) || String(a.tk ?? '').localeCompare(String(b.tk ?? ''))) : ds
+  }, [cardRows, tab, q, apDung.chieu, apDung.kieu, apDung.cn, apDung.tk, apDung.kho, ngaySoDu])
+
+  // Đối chiếu từng tài khoản và từng nhóm tài khoản tổng hợp với số dư chi tiết ở các tab còn lại
+  const phienBanTonDau = useTonDau()
+  const tonKho = useMemo(() => KHO.flatMap(kho => dsTonDau(kho).filter(d => d.co && d.tien != null).map(d => ({
+    tk: String((NVL.find(x => x.ma === d.ma) as { tkKho?: string } | undefined)?.tkKho || (HANG.find(x => x.ma === d.ma) as { tkKho?: string } | undefined)?.tkKho || '152'),
+    kho, ma: d.ma, ten: d.ten, dvt: d.dvt, sl: d.sl, tien: d.tien ?? 0,
+  }))), [phienBanTonDau])
+  const doiChieu = useMemo(() => {
+    const ct: Record<string, Tong> = {}
+    for (const r of tonKho) { const x = ct[r.tk] ??= { no: 0, co: 0 }; x.no += r.tien }
+    for (const r of all) if (r.loai !== 'tk' && r.loai !== 'kho' && r.tk) { const x = ct[String(r.tk)] ??= { no: 0, co: 0 }; x.no += Number(r.no) || 0; x.co += Number(r.co) || 0 }
+    const tkRows = all.filter(r => r.loai === 'tk' && r.tk)
+    const tong = (ds: Tong[]) => ds.reduce((a, x) => ({ no: a.no + x.no, co: a.co + x.co }), { ...TONG0 })
+    const dong: Record<string, string> = {}
+    for (const r of tkRows) {
+      const tk = String(r.tk)
+      if (!coDoiChieu(tk)) continue
+      const m = moTaLech(tk, { no: Number(r.no) || 0, co: Number(r.co) || 0 }, ct[tk] ?? TONG0)
+      if (m) dong[tk] = m
+    }
+    const nhom: string[] = []
+    for (const [p, ten] of NHOM_TK) {
+      const rs = tkRows.filter(r => String(r.tk).startsWith(p))
+      if (rs.length === 1 && String(rs[0].tk) === p) continue   // chỉ có chính tài khoản đó: đã đối chiếu ở dòng
+      const so = tong(rs.map(r => ({ no: Number(r.no) || 0, co: Number(r.co) || 0 })))
+      const chiTiet = tong(Object.entries(ct).filter(([tk]) => tk.startsWith(p)).map(([, v]) => v))
+      const m = moTaLech(p, so, chiTiet)
+      if (m) nhom.push(`TK ${p} (tổng hợp) so với ${ten}: ${m}`)
+    }
+    return { dong, nhom }
+  }, [all, tonKho])
+  const soLech = Object.keys(doiChieu.dong).length + doiChieu.nhom.length
+  const [moCt, setMoCt] = useState<string | null>(null)   // tài khoản đang xem chi tiết
 
   const cols = useMemo((): Col[] => {
     const oSo = (k: 'du' | 'no' | 'co') => (r: Row) => r.id == null ? money(Number(r[k]) || 0) : (
@@ -175,16 +277,48 @@ export function SoDuBanDau({ sc, mod }: ScreenProps) {
         : <span className="muted">Đã khai hết, thêm mới ở danh mục</span>
     }
     const xoa: Col = { k: 'xoa', t: '', w: 44, c: true, r: r => r.id == null ? null : (
-      <button type="button" className="btn ghost sm sdb-xoa" title="Xoá dòng" onClick={() => setHoiXoa(r)}><Icon n="trash" className="ic sm" /></button>
+      <button type="button" className="btn ghost sm sdb-xoa" title="Xoá dòng" onClick={() => { setAll(ds => ds.filter(x => x.id !== r.id)); toast('Đã xoá dòng số dư') }}><Icon n="trash" className="ic sm" /></button>
     ) }
     const oSl: Col['r'] = r => r.id == null ? r.sl : (
       <input className="inp sdb-so" inputMode="numeric" value={Number(r.sl) ? money(Number(r.sl)) : ''} placeholder="0" onChange={(e: ChangeEvent<HTMLInputElement>) => suaDong(r.id, { sl: soTien(e.target.value) })} />
     )
-    if (tab === 'tk') return [{ k: 'tk', t: 'Số hiệu TK', cls: 'code' }, { k: 'ten', t: 'Tên tài khoản', r: oTen('ten') }, ...tien(''), xoa]
+    const canhBao = (r: Row): ReactNode => {
+      const m = r.id == null ? undefined : doiChieu.dong[String(r.tk)]
+      return m ? <div className="sdb-lech" style={{ color: 'var(--red)', fontSize: 12, marginTop: 2 }}>⚠ Không khớp chi tiết: {m}</div> : null
+    }
+    const oTenTk: Col['r'] = r => <>{(oTen('ten') as (x: Row) => ReactNode)(r)}{canhBao(r)}</>
+    const chiTiet: Col = { k: 'chiTiet', t: 'Chi tiết', w: 96, c: true, r: r => r.id == null || !r.tk || !(coChiTiet(String(r.tk)) || /^(111|112)/.test(String(r.tk))) ? null : (
+      <button type="button" className="btn ghost sm" onClick={() => setMoCt(String(r.tk))}>Chi tiết</button>
+    ) }
+    if (tab === 'tk') return [{ k: 'tk', t: 'Số hiệu TK', cls: 'code' }, { k: 'ten', t: 'Tên tài khoản', r: oTenTk }, ...tien(''), chiTiet, xoa]
+
     if (tab === 'tien') return [{ k: 'ma', t: 'Mã quỹ', cls: 'code' }, { k: 'ct', t: 'Tên quỹ', r: oTen('ct') }, { k: 'kieu', t: 'Loại' }, { k: 'cn', t: 'Cửa hàng', cls: 'dim' }, ...tk, ...tien('Số dư')]   // đủ mọi quỹ, không xoá dòng (T160)
     if (tab === 'kho') return [{ k: 'kho', t: 'Kho' }, { k: 'ma', t: 'Mã hàng', cls: 'code' }, { k: 'ct', t: 'Tên hàng', r: oTen('ct') }, { k: 'dvt', t: 'ĐVT' }, { k: 'sl', t: 'Số lượng', num: true, w: 110, r: oSl }, ...tk, ...tien('Giá trị tồn'), xoa]
     return [{ k: 'ma', t: 'Mã', cls: 'code' }, { k: 'ct', t: tab === 'kh' ? 'Khách hàng' : 'Nhà cung cấp', r: oTen('ct') }, ...tk, ...tien(tab === 'kh' ? 'Còn phải thu' : 'Còn phải trả'), xoa]
-  }, [tab, noCo, all])   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tab, noCo, all, doiChieu])   // eslint-disable-line react-hooks/exhaustive-deps
+
+  const cot = useCotDs('/tong-hop/10-1-3', cols, COT_CO_DINH)
+  // Bộ lọc nâng cao theo từng tab: mỗi loại số dư có các ô tìm riêng (loại quỹ, cửa hàng, tài khoản, kho...)
+  const oChon = (k: 'kieu' | 'cn' | 'tk' | 'kho', ten: string): OLocDef => ({
+    k, ten, coGiaTri: Boolean(nhapLoc[k]),
+    o: (
+      <Select className="ds-o-sel" value={nhapLoc[k]} aria-label={ten} onChange={e => dat(k, e.target.value)}>
+        <option value="">Tất cả</option>
+        {[...new Set(cardRows.map(r => String(r[k] ?? '')).filter(Boolean))].sort().map(v => <option key={v} value={v}>{k === 'tk' && TEN_TK[v] ? `${v} · ${TEN_TK[v]}` : v}</option>)}
+      </Select>
+    ),
+  })
+  const oLoc: OLocDef[] = [
+    { k: 'ngay', ten: 'Ngày số dư', o: <input className="ds-o-inp" value={ngaySoDu} readOnly aria-label="Ngày số dư" title="Ngày bắt đầu làm việc (năm đầu) hoặc ngày bắt đầu năm tài chính" style={{ width: 110, cursor: 'default' }} /> },
+    { k: 'tim', ten: 'Tìm kiếm', coGiaTri: Boolean(nhapLoc.tim.trim()), o: <input className="ds-o-inp" value={nhapLoc.tim} placeholder="Tìm theo mã, tên" aria-label="Tìm kiếm"
+      onChange={e => dat('tim', e.target.value)} onKeyDown={e => { if (e.key === 'Enter') loc0.loc() }} /> },
+    ...(tab === 'tien' ? [oChon('kieu', 'Loại quỹ'), oChon('cn', 'Cửa hàng')] : []),
+    ...(tab === 'kh' || tab === 'ncc' || tab === 'kho' ? [oChon('tk', 'Tài khoản')] : []),
+    ...(tab === 'kho' ? [oChon('kho', 'Kho')] : []),
+    ...(tab === 'kho' ? [] : [{ k: 'chieu', ten: 'Chiều số dư', coGiaTri: Boolean(nhapLoc.chieu), o: <Select className="ds-o-sel" value={nhapLoc.chieu} aria-label="Chiều số dư" onChange={e => dat('chieu', e.target.value)}>
+      <option value="">Tất cả</option><option value="no">Dư Nợ</option><option value="co">Dư Có</option></Select> }]),
+  ]
+  const [cauHinhLoc, datCauHinhLoc] = useCauHinhLoc(`/tong-hop/10-1-3/v3/${tab}`, oLoc.map(x => x.k), ['ngay', 'tim'])
 
   const sum = useMemo(() => {
     const no = rows.reduce((a, r) => a + (Number(r.no) || 0), 0)
@@ -193,62 +327,150 @@ export function SoDuBanDau({ sc, mod }: ScreenProps) {
     return noCo ? { [dau]: 'Tổng cộng', no, co } : { [dau]: 'Tổng cộng', du: no - co }
   }, [rows, cols, noCo])
 
+  const dai = theData.length > 1 && (
+    <div className="td-chips" role="tablist" style={{ margin: '0 0 8px' }}>
+      {theData.map(t => (
+        <button key={t.k} type="button" role="tab" aria-selected={t.k === tab} className={`td-chip${t.k === tab ? ' on' : ''}`} style={{ paddingRight: 12 }}
+          onClick={() => { setTab(t.k); loc0.xoaHet() }}>{t.ten}</button>
+      ))}
+    </div>
+  )
+  // Tab Tồn kho ban đầu chính là màn Tồn kho ban đầu trong menu nghiệp vụ Kho
+  if (tab === 'kho') return <TonKhoBanDau sc={sc} mod={mod} nhung dauTrang={dai} />
   return (
-    <div className="page">
-      <PageHead crumb={[mod.ten]} title={tenMan(sc)} code={sc.code} meta={<span className="muted">Số dư tại ngày {ngayDauNam(s)}, ngày bắt đầu năm tài chính</span>}>
-        <button type="button" className="btn"><Icon n="upload" className="ic sm" />Nhập Excel</button>
-        <button type="button" className="btn"><Icon n="download" className="ic sm" />Xuất Excel</button>
-        {tab !== 'tien' && <button type="button" className="btn" onClick={themDong}><Icon n="plus" className="ic sm" />Thêm mới</button>}
-        <button type="button" className="btn pri" onClick={luuSoDu}><Icon n="check" className="ic sm" />Lưu</button>
-      </PageHead>
-      {theData.length > 1 && (
-        <div className="rpt-grid" style={{ gridTemplateColumns: `repeat(${theData.length}, minmax(0, 1fr))`, marginBottom: 14 }}>
-          {theData.map(t => {
-            const sel = t.k === tab
-            return (
-              <button
-                type="button"
-                key={t.k}
-                className="rpt-card"
-                style={{
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  ...(sel ? { borderColor: 'var(--blue)', boxShadow: '0 0 0 1px var(--blue)' } : {}),
-                }}
-                onClick={() => { setTab(t.k); setQ('') }}
-              >
-                <span className="ri"><Icon n={t.icon} /></span>
-                <span className="grow" style={{ minWidth: 0 }}>
-                  <b>{t.ten}</b>
-                  <small>{t.phu}</small>
-                </span>
-              </button>
-            )
-          })}
+    <div className="page page-voucher">
+      <section className="card voucher-top">
+        <div className="ds-toolbar-figma">
+          <BoLoc ds={oLoc} cauHinh={cauHinhLoc} datCauHinh={datCauHinhLoc} dangLoc={loc0.dangLoc} khacNhap={loc0.khacNhap}
+            onLoc={loc0.loc} onXoaHet={loc0.xoaHet} chiNutPheu
+            ngoaiRieng={{
+              tim: (
+                <div key="tim" className="ds-tim-figma">
+                  <IconFigmaSearch size={16} />
+                  <input value={nhapLoc.tim} placeholder="Tìm theo mã, tên" aria-label="Tìm kiếm"
+                    onChange={e => dat('tim', e.target.value)} onKeyDown={e => { if (e.key === 'Enter') loc0.loc() }} />
+                </div>
+              ),
+            }} />
+          <div className="ds-toolbar-phai">
+            {tab !== 'tien' && <button type="button" className="btn" onClick={themDong}><Icon n="plus" className="ic sm" />Thêm mới</button>}
+            <button type="button" className="btn pri" onClick={luuSoDu}><Icon n="check" className="ic sm" />Lưu</button>
+          </div>
         </div>
-      )}
-      <section className="card">
-        <ThanhLoc
-          tim={{
-            value: q,
-            onChange: setQ,
-            placeholder: 'Tìm theo mã, tên',
-          }}
-          phai={<span className="muted" style={{ fontSize: 12 }}>{rows.length}/{cardRows.length} dòng</span>}
-        />
-        {rows.length ? <Table cols={cols} rows={rows} sum={sum} /> : (
-          cardRows.length ? <div className="empty"><b>Không có dòng khớp bộ lọc</b><button type="button" className="btn sm" style={{ marginTop: 10 }} onClick={() => setQ('')}>Xoá bộ lọc</button></div>
+        {tab === 'tk' && soLech > 0 && (
+          <DaiCanhBao cb={{ so: soLech, noiDung: (
+            <span><b>Số dư tài khoản chưa khớp số dư chi tiết ({soLech} chỗ lệch).</b> Dòng tài khoản lệch có cảnh báo đỏ.
+              {doiChieu.nhom.map(m => <span key={m} style={{ display: 'block' }}>⚠ {m}</span>)}</span>
+          ) }} />
+        )}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, margin: '0 0 12px' }}>
+          {theData.length > 1 ? (
+            dai
+          ) : <span />}
+          <div className="ds-toolbar-phai">
+            <NutExcel onNhap={() => toast('Nhập số dư từ Excel')} onXuat={() => toast(`Đã xuất ${rows.length} dòng ra Excel`)} />
+            <NutTuyChinhCot cols={cot.colsDu} an={cot.an} coDinh={COT_CO_DINH} macDinh={cot.macDinh} dongBang={cot.dongBang} onLuu={cot.luu} onDoRongTuDong={cot.datDoRongTuDong} />
+          </div>
+        </div>
+        {rows.length ? <Table cols={cot.colsHien} rows={rows} sum={sum} doRong={cot.doRong} /> : (
+          cardRows.length ? <div className="empty"><b>Không có dòng khớp bộ lọc</b><button type="button" className="btn sm" style={{ marginTop: 10 }} onClick={() => loc0.xoaHet()}>Xoá bộ lọc</button></div>
             : <div className="empty"><b>Chưa có dữ liệu</b></div>
         )}
       </section>
-      {hoiXoa && (
-        <ThongBao loai="xoa" nhan="Xoá số dư ban đầu" tieuDe={hoiXoa.tk ? `Xoá số dư tài khoản ${hoiXoa.tk}?` : 'Xoá dòng số dư?'}
-          anhHuong={khoa(hoiXoa) ? [Number(hoiXoa.co) > 0 ? { nhan: 'Dư Có', gt: money(Number(hoiXoa.co)) } : { nhan: 'Dư Nợ', gt: money(Number(hoiXoa.no) || 0) },
-            { nhan: hoiXoa.ct ? 'Đối tượng' : 'Tên tài khoản', gt: String(hoiXoa.ct || hoiXoa.ten || '') }] : undefined}
-          moTa={khoa(hoiXoa) ? 'Bảng cân đối tài khoản kỳ đầu sẽ lệch Nợ, Có cho tới khi nhập lại.' : 'Dòng mới chưa chọn đối tượng sẽ bị xoá khỏi bảng.'}
-          nut={{ ten: 'Xoá dòng số dư', onClick: () => { setAll(ds => ds.filter(r => r.id !== hoiXoa.id)); toast('Đã xoá dòng số dư'); setHoiXoa(null) } }}
-          onDong={() => setHoiXoa(null)} />
+      {moCt && <ChiTietSoDu tk={moCt} all={all} setAll={setAll} tonKho={tonKho} lech={doiChieu.dong[moCt]} onDong={() => setMoCt(null)} />}
+      {capNhat && (
+        <ThongBao loai="hoi" nhan="Đã lưu số dư công nợ" tieuDe="Cập nhật số dư công nợ sang bảng số dư tài khoản?"
+          moTa={`Số dư công nợ ${tab === 'kh' ? 'khách hàng' : 'nhà cung cấp'} có thể gồm nhiều tài khoản. Tổng theo từng tài khoản đang khác bảng Số dư tài khoản.`}
+          nut={{ ten: 'Cập nhật số dư tài khoản', onClick: capNhatTk }} nutPhu="Để sau" onDong={() => setCapNhat(null)}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+            <thead>
+              <tr>
+                {['Tài khoản', 'Tổng dư Nợ', 'Tổng dư Có', 'Số dư TK hiện tại'].map((t, i) => (
+                  <th key={t} style={{ textAlign: i ? 'right' : 'left', padding: '6px 8px', fontWeight: 600, borderBottom: '1px solid var(--line)' }}>{t}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {capNhat.map(x => (
+                <tr key={x.tk}>
+                  <td style={{ padding: '5px 8px', borderBottom: '1px solid var(--line-2)' }}><b>{x.tk}</b> {TEN_TK[x.tk] ?? ''}</td>
+                  <td style={{ padding: '5px 8px', textAlign: 'right', borderBottom: '1px solid var(--line-2)' }}>{money(x.no)}</td>
+                  <td style={{ padding: '5px 8px', textAlign: 'right', borderBottom: '1px solid var(--line-2)' }}>{money(x.co)}</td>
+                  <td style={{ padding: '5px 8px', textAlign: 'right', borderBottom: '1px solid var(--line-2)', color: 'var(--red)' }}>Nợ {money(x.hienNo)} · Có {money(x.hienCo)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </ThongBao>
       )}
     </div>
+  )
+}
+
+/** Hộp xem số dư chi tiết của một tài khoản: công nợ theo đối tượng, tồn kho theo hàng, công việc và thành phẩm */
+function ChiTietSoDu({ tk, all, setAll, tonKho, lech, onDong }: { tk: string; all: Row[]; setAll: (f: (d: Row[]) => Row[]) => void; tonKho: { tk: string; kho: string; ma: string; ten: string; dvt: string; sl: number | null; tien: number }[]; lech?: string; onDong: () => void }) {
+  const c = chiTietTheoTk(tk)
+  const kieu = /^(111|112)/.test(tk) ? 'tien' : c.dt ? (tk.startsWith('131') ? 'kh' : 'ncc') : c.vt ? 'kho' : 'ct'
+  // Tồn kho lấy từ màn Tồn kho ban đầu (menu Kho), mỗi dòng là một mặt hàng ở một kho
+  const ds: Row[] = kieu === 'kho'
+    ? tonKho.filter(x => x.tk === tk).map((x, i) => ({ id: i, kho: x.kho, ma: x.ma, ct: x.ten, dvt: x.dvt, sl: x.sl, du: x.tien, no: x.tien, co: 0 }))
+    : all.filter(r => r.loai === kieu && (kieu === 'tien' ? String(r.tk).startsWith(tk) : String(r.tk) === tk))
+  const no = ds.reduce((a, r) => a + (Number(r.no) || 0), 0), co = ds.reduce((a, r) => a + (Number(r.co) || 0), 0)
+  const so = (v: unknown) => (Number(v) ? money(Number(v)) : '0')
+  const sua = (id: number, p: Row) => setAll(d => d.map(r => r.id === id ? { ...r, ...p } : r))
+  const them = () => setAll(d => [...d, { id: Math.max(0, ...d.map(r => r.id)) + 1, loai: 'ct', tk, no: 0, co: 0, du: 0 }])
+  const tuSo = (v: string) => Number(v.replace(/[^\d-]/g, '')) || 0
+  const tieuDe = kieu === 'tien' ? 'Số dư quỹ tiền' : kieu === 'kh' ? 'Số dư công nợ khách hàng' : kieu === 'ncc' ? 'Số dư công nợ nhà cung cấp' : kieu === 'kho' ? 'Tồn kho đầu kỳ' : 'Số dư theo công việc, thành phẩm'
+  const th: CSSProperties = { textAlign: 'left', padding: '6px 8px', fontWeight: 600, borderBottom: '1px solid var(--line)' }
+  const td: CSSProperties = { padding: '5px 8px', borderBottom: '1px solid var(--line-2)' }
+  const r2: CSSProperties = { ...td, textAlign: 'right' }
+  const thr: CSSProperties = { ...th, textAlign: 'right' }
+  return (
+    <ThongBao loai="thongTin" nhan={`Tài khoản ${tk}`} tieuDe={`${tieuDe}, TK ${tk}`} nutPhu={null} nut={{ ten: 'Đóng', onClick: onDong }} onDong={onDong}>
+      <div style={{ maxHeight: '55vh', overflow: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+          <thead>
+            {kieu === 'tien'
+              ? <tr><th style={th}>Mã quỹ</th><th style={th}>Tên quỹ</th><th style={th}>Loại</th><th style={th}>Cửa hàng</th><th style={thr}>Số dư</th></tr>
+              : kieu === 'kho'
+              ? <tr><th style={th}>Kho</th><th style={th}>Mã hàng</th><th style={th}>Tên hàng</th><th style={th}>ĐVT</th><th style={thr}>Số lượng</th><th style={thr}>Giá trị</th></tr>
+              : kieu === 'ct'
+                ? <tr><th style={th}>Công việc</th><th style={th}>Thành phẩm</th><th style={thr}>Dư Nợ</th><th style={thr}>Dư Có</th><th style={th} /></tr>
+                : <tr><th style={th}>Mã</th><th style={th}>{kieu === 'kh' ? 'Khách hàng' : 'Nhà cung cấp'}</th><th style={thr}>Dư Nợ</th><th style={thr}>Dư Có</th></tr>}
+          </thead>
+          <tbody>
+            {ds.length === 0 && <tr><td style={{ ...td, color: 'var(--muted)' }} colSpan={5}>Chưa có số dư chi tiết cho tài khoản này</td></tr>}
+            {ds.map(r => kieu === 'tien'
+              ? <tr key={r.id}><td style={td}>{r.ma}</td><td style={td}>{r.ct}</td><td style={td}>{r.kieu}</td><td style={td}>{r.cn}</td><td style={r2}>{so(r.du)}</td></tr>
+              : kieu === 'kho'
+              ? <tr key={r.id}><td style={td}>{r.kho}</td><td style={td}>{r.ma}</td><td style={td}>{r.ct}</td><td style={td}>{r.dvt}</td><td style={r2}>{so(r.sl)}</td><td style={r2}>{so(r.du)}</td></tr>
+              : kieu === 'ct'
+                ? <tr key={r.id}>
+                    <td style={td}><select className="inp" value={String(r.cv ?? '')} onChange={e => sua(r.id, { cv: e.target.value })}><option value="">Chọn công việc</option>{CONG_VIEC.map(x => <option key={x.ma} value={x.ma}>{x.ma} · {x.ten}</option>)}</select></td>
+                    <td style={td}><select className="inp" value={String(r.tpMa ?? '')} onChange={e => sua(r.id, { tpMa: e.target.value })}><option value="">Chọn thành phẩm</option>{THANH_PHAM.map(x => <option key={x.ma} value={x.ma}>{x.ma} · {x.ten}</option>)}</select></td>
+                    <td style={r2}><input className="inp sdb-so" inputMode="numeric" value={Number(r.no) ? money(Number(r.no)) : ''} placeholder="0" onChange={e => { const v = tuSo(e.target.value); sua(r.id, { no: v, du: v - (Number(r.co) || 0) }) }} /></td>
+                    <td style={r2}><input className="inp sdb-so" inputMode="numeric" value={Number(r.co) ? money(Number(r.co)) : ''} placeholder="0" onChange={e => { const v = tuSo(e.target.value); sua(r.id, { co: v, du: (Number(r.no) || 0) - v }) }} /></td>
+                    <td style={td}><button type="button" className="btn ghost sm" title="Xoá dòng" onClick={() => setAll(d => d.filter(x => x.id !== r.id))}><Icon n="trash" className="ic sm" /></button></td>
+                  </tr>
+                : <tr key={r.id}><td style={td}>{r.ma}</td><td style={td}>{r.ct}</td><td style={r2}>{so(r.no)}</td><td style={r2}>{so(r.co)}</td></tr>)}
+          </tbody>
+          <tfoot>
+            <tr style={{ fontWeight: 700 }}>
+              {kieu === 'tien' ? <><td style={td} colSpan={4}>Tổng cộng</td><td style={r2}>{so(no - co)}</td></>
+                : kieu === 'kho' ? <><td style={td} colSpan={5}>Tổng cộng</td><td style={r2}>{so(no - co)}</td></>
+                : kieu === 'ct' ? <><td style={td} colSpan={2}>Tổng cộng</td><td style={r2}>{so(no)}</td><td style={r2}>{so(co)}</td><td style={td} /></>
+                  : <><td style={td} colSpan={2}>Tổng cộng</td><td style={r2}>{so(no)}</td><td style={r2}>{so(co)}</td></>}
+            </tr>
+          </tfoot>
+        </table>
+        {kieu === 'ct' && <button type="button" className="btn sm" style={{ marginTop: 10 }} onClick={them}><Icon n="plus" className="ic sm" />Thêm dòng</button>}
+        {kieu === 'tien' && <div className="muted" style={{ marginTop: 8, fontSize: 12 }}>Khai báo ở tab Số dư tiền.</div>}
+        {kieu === 'kho' && <div className="muted" style={{ marginTop: 8, fontSize: 12 }}>Lấy từ Tồn kho ban đầu (menu Kho). Khai báo ở tab Tồn kho ban đầu.</div>}
+        {(kieu === 'kh' || kieu === 'ncc') && <div className="muted" style={{ marginTop: 8, fontSize: 12 }}>Khai báo ở tab Công nợ {kieu === 'kh' ? 'khách hàng' : 'nhà cung cấp'}.</div>}
+        {lech
+          ? <div style={{ marginTop: 10, color: 'var(--red)', fontSize: 13 }}>⚠ Không khớp số dư tài khoản: {lech}</div>
+          : <div style={{ marginTop: 10, color: 'var(--green)', fontSize: 13 }}>Khớp số dư tài khoản {tk}</div>}
+      </div>
+    </ThongBao>
   )
 }
