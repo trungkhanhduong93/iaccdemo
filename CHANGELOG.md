@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 30/11/2026
 
+- T992: Danh mục Lý do nghiệp vụ: cột Nguồn FABi, Hệ thống, Thủ công; Dùng cho theo loại chứng từ (Xuất huỷ, Xuất khác, Xuất kho định lượng, Xuất điều chuyển, Nhập điều chuyển, Xuất bán, Hoá đơn bán hàng, Bán hàng nội bộ...); lý do FABi, Hệ thống giữ tích Dùng cho mặc định; chỉ lý do Thủ công xoá được; hai ô Chi phí luôn hiện. Nhóm lý do bỏ Dùng cho, Số lý do. Phiếu bán gói Pro, chế độ xem, hiện Lý do nghiệp vụ.
 - T991: Danh mục: hiện lại tab Công thức chế biến ở gói Plus và Pro. Gói Pro dùng màn công thức của Kho.
 - T990: Hệ thống, Cấu hình kế toán (gói Standard): chỉ còn tab Cấu hình chung. Tab Thuế và hóa đơn, Chứng từ chỉ có ở Plus, Pro.
 - T989: Kho (gói Standard): bỏ tab Chứng từ kho, tab này chỉ có ở Plus, Pro.

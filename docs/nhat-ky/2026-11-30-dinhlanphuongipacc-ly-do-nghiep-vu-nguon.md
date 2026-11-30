@@ -1,4 +1,4 @@
-# Danh mục Lý do nghiệp vụ: nguồn, Dùng cho theo loại chứng từ (T991)
+# Danh mục Lý do nghiệp vụ: nguồn, Dùng cho theo loại chứng từ (T992)
 
 - Ngày: 30/11/2026
 - Người: dinhlanphuongipacc, agent: Claude Code
