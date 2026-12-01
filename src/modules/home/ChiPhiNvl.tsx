@@ -51,24 +51,19 @@ export function ChiPhiNvl(_: ScreenProps) {
   const cachTinh: OCachTinh[] = kk
     ? [
         { nhan: 'Tồn đầu kỳ', so: tong.tonDau, phu: `Tồn cuối tháng ${thang - 1}` },
-        { dau: '+', nhan: 'Mua trong tháng', so: tong.mua, phu: <Link to="/app/mua-hang/4-1-1">Xem phiếu mua hàng</Link> },
-        { dau: '−', nhan: 'Tồn cuối kỳ', so: tong.tonCuoi, phu: 'Tồn tới thời điểm xem' },
+        { dau: '+', nhan: 'Mua trong tháng', so: tong.mua, mau: 'cam', phu: <Link to="/app/mua-hang/4-1-1">Xem phiếu mua hàng</Link> },
+        { dau: '−', nhan: 'Tồn cuối kỳ', so: tong.tonCuoi, mau: 'xam' },
       ]
     : [
-        { nhan: 'Mua trong tháng', so: tong.mua, phu: <Link to="/app/mua-hang/4-1-1">Xem phiếu mua hàng</Link> },
         { nhan: 'Tổng chi phí mua hàng trong tháng', phu: 'Chi phí NVL là tổng tiền các phiếu mua hàng NVL trong tháng.', vien: true, rong: true },
       ]
 
-  const phuThe = kk ? (
-    <>
-      Số xuất dùng NVL theo báo cáo nhập xuất tồn, tính tới thời điểm xem
-      {coCanhBao && boQua && (
-        <button type="button" className="nvl-chip-bao" onClick={() => setMoChiTiet(true)}>
-          {dsChuaKk.length} cửa hàng chưa kiểm kê {ngayCuoi}
-        </button>
-      )}
-    </>
-  ) : 'Tổng tiền phiếu mua hàng NVL trong tháng, tính tới thời điểm xem'
+  const phuThe = kk && coCanhBao && boQua ? (
+    <button type="button" className="nvl-chip-bao" onClick={() => setMoChiTiet(true)}>
+      {dsChuaKk.length} cửa hàng chưa kiểm kê {ngayCuoi}
+    </button>
+  ) : undefined
+  const goiY = <>Phương pháp tính chi phí NVL chung cả công ty: <b>{CACH_NVL[tong.cach].ten}</b> · {kk ? 'Tồn đầu kỳ + Mua trong tháng − Tồn cuối kỳ theo báo cáo nhập xuất tồn. Số xuất dùng NVL theo báo cáo nhập xuất tồn' : 'Chi phí NVL là tổng tiền phiếu mua hàng NVL trong tháng'}</>
 
   // Kiểm kê định kỳ: đủ số lượng tồn đầu, mua, tồn cuối, sử dụng; tổng chi phí mua hàng thì giá vốn là tiền mua, chỉ còn số lượng mua
   const cotSl: [keyof typeof dsHang[number], string][] = kk
@@ -82,9 +77,10 @@ export function ChiPhiNvl(_: ScreenProps) {
   ]
   // Hộp chi tiết ghi rõ cột số lượng (T953)
   const TEN_SL: Record<string, string> = { slDau: 'SL tồn đầu', slMua: 'SL mua', slCuoi: 'SL tồn cuối', slDung: 'SL sử dụng' }
-  const cotHop = cotHang.map(c => ({ ...c, t: TEN_SL[c.k] ?? c.t }))
+  const cotHop = cotHang.filter(c => kk || c.k !== 'gia').map(c => ({ ...c, t: c.k === 'gia' ? 'Giá mua gần nhất' : TEN_SL[c.k] ?? c.t }))   // hộp chỉ có cột Giá mua gần nhất khi kiểm kê định kỳ
 
   const cotCn: Col[] = [
+    { k: 'stt', t: 'STT', c: true, w: 56, wCung: true },
     // tên cửa hàng màu liên kết cho biết bấm được; bấm lan lên dòng mở bảng mặt hàng (T491, T768)
     { k: 'ten', t: 'Cửa hàng', r: r => r.id ? (
       <span className="nvl-ten-o">
@@ -136,6 +132,9 @@ export function ChiPhiNvl(_: ScreenProps) {
         nhan={cn ? `Tổng chi phí NVL · ${cn.ten}` : 'Tổng chi phí NVL'}
         tien={tong.tien}
         phu={phuThe}
+        gon
+        goiY={goiY}
+        lienKet={<Link to="/app/mua-hang/4-1-1">Xem phiếu mua hàng</Link>}
         tyLe={dt ? tong.tien / dt : 0}
         dt={dt}
         cachTinh={cachTinh}
@@ -144,24 +143,20 @@ export function ChiPhiNvl(_: ScreenProps) {
       {khoa && <Note kind="gray" icon="lock">Tháng {thang}/2026 đã khoá sổ: chi phí NVL giữ theo cách tính lúc khoá, không sửa được.</Note>}
       <section className="card nvl-bang">
         <div className="nvl-cach">
-          <span>
-            Phương pháp tính chi phí NVL chung cả công ty: <b>{CACH_NVL[tong.cach].ten}</b> ·{' '}
-            {kk ? 'Tồn đầu kỳ + Mua trong tháng − Tồn cuối kỳ theo báo cáo nhập xuất tồn' : 'Chi phí NVL là tổng tiền phiếu mua hàng NVL trong tháng'}
-          </span>
+          <span />
           <Link to={DI_DOI_CACH_NVL} className="btn sm ghost">Đổi cách tính</Link>
         </div>
         {cn ? <>
-        <Table cols={cotHang} rows={dsHang.map(h => ({ ...h }))} sum={{ ma: `${dsHang.length} mặt hàng`, tien: tong.tien }} />
+        <Table cols={[{ k: 'stt', t: 'STT', c: true, w: 56, wCung: true }, ...cotHang]} rows={dsHang.map((h, i) => ({ stt: i + 1, ...h }))} sum={{ ma: `${dsHang.length} mặt hàng`, tien: tong.tien }} />
         <div className="nvl-chan">
           Chi phí NVL{kk ? ' = Sử dụng trong kỳ × Giá gần nhất; sử dụng = tồn đầu + mua − tồn cuối' : ' là tiền phiếu mua hàng của từng mặt hàng'}. <Link to="/app/mua-hang/4-1-1">Xem danh sách phiếu mua hàng</Link>
           {kk && <>. Tồn đầu kỳ, tồn cuối kỳ lấy từ phiếu kiểm kê cuối tháng trước và cuối tháng này: <Link to="/app/kho/5-1-10">Xem phiếu kiểm kê</Link></>}
         </div>
         </> : <>
           <Table cols={cotCn}
-            rows={tong.ds.map(x => ({ id: x.cn, ten: x.ten, tonDau: x.tonDau, mua: x.mua, tonCuoi: x.tonCuoi, dt: x.dt, tien: x.tien, chuaKk: x.chuaKk, tyLe: x.dt ? x.tien / x.dt : 0 }))}
+            rows={tong.ds.map((x, i) => ({ stt: i + 1, id: x.cn, ten: x.ten, tonDau: x.tonDau, mua: x.mua, tonCuoi: x.tonCuoi, dt: x.dt, tien: x.tien, chuaKk: x.chuaKk, tyLe: x.dt ? x.tien / x.dt : 0 }))}
             sum={{ ten: 'Cộng', ...(kk ? { tonDau: tong.tonDau, mua: tong.mua, tonCuoi: tong.tonCuoi } : {}), dt, tien: tong.tien, tyLe: dt ? tong.tien / dt : 0 }}
             onRow={r => setMoCn(String(r.id))} />
-          <div className="nvl-chan">{kk ? 'Bấm cửa hàng để xem chi phí từng mặt hàng NVL.' : 'Bấm cửa hàng để xem tiền mua từng mặt hàng NVL.'}</div>
         </>}
       </section>
       </div>
@@ -169,19 +164,13 @@ export function ChiPhiNvl(_: ScreenProps) {
         <HopChiTietChiPhi
           tieuDe={`Chi phí NVL tháng ${String(thang).padStart(2, '0')}/2026`}
           phu={dongMo.ten}
-          o={[
-            ...(kk ? [{ nhan: 'Tồn đầu kỳ', so: moneyD(dongMo.tonDau ?? 0) }] : []),
-            { nhan: kk ? '+ Mua trong tháng' : 'Mua trong tháng', so: moneyD(dongMo.mua) },
-            ...(kk ? [{ nhan: '− Tồn cuối kỳ', so: moneyD(dongMo.tonCuoi ?? 0) }] : []),
-            { nhan: '= Chi phí NVL', so: moneyD(dongMo.tien) },
-            { nhan: 'Tỷ lệ trên doanh thu', so: dongMo.dt ? pct(dongMo.tien / dongMo.dt) : '–', phu: `Doanh thu ${moneyD(dongMo.dt)}`, cam: true },
-          ]}
-          ghiChu="Chi phí NVL tính theo giá vốn xuất kho, không nhân theo giá gần nhất."
+          cotTong={['tien']}
           cols={cotHop}
           rows={dsHangMo.map(h => ({ ...h }))}
           onXuat={ds => xuatBangExcel(`Chi phí NVL ${dongMo.ten} tháng ${thang}/2026`, CACH_NVL[tong.cach].ten,
-            [{ t: '#', so: true }, { t: 'Mã hàng', rong: 12 }, { t: 'Tên hàng', rong: 30 }, { t: 'ĐVT', rong: 8 }, ...cotSl.map(([k]) => ({ t: TEN_SL[k], so: true })), { t: 'Giá gần nhất', so: true }, { t: 'Chi phí NVL', so: true }],
-            ds.map((h, i) => [i + 1, String(h.ma), String(h.ten), String(h.dvt), ...cotSl.map(([k]) => Number(h[k])), Number(h.gia), Number(h.tien)])).catch(loiXuat)}
+            [{ t: '#', so: true }, { t: 'Mã hàng', rong: 12 }, { t: 'Tên hàng', rong: 30 }, { t: 'ĐVT', rong: 8 }, ...cotSl.map(([k]) => ({ t: TEN_SL[k], so: true })), ...(kk ? [{ t: 'Giá mua gần nhất', so: true }] : []), { t: 'Chi phí NVL', so: true }],
+            ds.map((h, i) => [i + 1, String(h.ma), String(h.ten), String(h.dvt), ...cotSl.map(([k]) => Number(h[k])), ...(kk ? [Number(h.gia)] : []), Number(h.tien)]),
+            ['', 'Cộng', '', '', ...cotSl.map(() => ''), ...(kk ? [''] : []), ds.reduce((a, h) => a + Number(h.tien), 0)]).catch(loiXuat)}
           onDong={() => setMoCn(null)}
         />
       )}

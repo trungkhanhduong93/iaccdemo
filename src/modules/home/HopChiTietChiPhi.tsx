@@ -16,11 +16,12 @@ export interface OTomTat { nhan: string; so: ReactNode; phu?: ReactNode; cam?: b
 
 const kieuCot = (c: Col): KieuLoc => (c.k === 'ngay' ? 'ngay' : c.num ? 'so' : 'chon')
 
-export function HopChiTietChiPhi({ tieuDe, phu, o, ghiChu, cols: cot, rows, onXuat, onDong }: {
+export function HopChiTietChiPhi({ tieuDe, phu, o, ghiChu, cotTong, cols: cot, rows, onXuat, onDong }: {
   tieuDe: string
   phu: string
-  o: OTomTat[]
-  ghiChu: string
+  o?: OTomTat[]            // bỏ trống: không hiện ô tóm tắt
+  ghiChu?: string          // bỏ trống: không hiện dòng ghi chú
+  cotTong?: string[]       // có: dòng chân ghi Cộng và tổng các cột số này (theo dòng đang lọc) thay cho số dòng
   cols: Col[]
   rows: Row[]
   onXuat: (rowsLoc: Row[]) => void
@@ -48,7 +49,9 @@ export function HopChiTietChiPhi({ tieuDe, phu, o, ghiChu, cols: cot, rows, onXu
   const batDau = (Math.min(trang, soTrang) - 1) * coTrang
   const rowsTrang = list.slice(batDau, batDau + coTrang).map((r, i): Row => ({ ...r, stt: batDau + i + 1 }))
   // ô chân rỗng ở mọi cột để số dòng đứng riêng dưới cột #, không trải sang cột bên cạnh
-  const sum: Row = Object.fromEntries(cols.map(c => [c.k, c.k === 'stt' ? String(list.length) : '']))
+  const sum: Row = Object.fromEntries(cols.map((c, i) => [c.k, cotTong
+    ? (i === 1 ? 'Cộng' : cotTong.includes(c.k) ? list.reduce((a, r) => a + Number(r[c.k] ?? 0), 0) : '')
+    : c.k === 'stt' ? String(list.length) : '']))
 
   return createPortal(
     <div className="overlay ds-hop-nen" onMouseDown={e => { if (e.target === e.currentTarget) onDong() }}>
@@ -64,15 +67,17 @@ export function HopChiTietChiPhi({ tieuDe, phu, o, ghiChu, cols: cot, rows, onXu
           </button>
         </div>
         <div className="hct-than">
-          <div className="hct-o-luoi" style={{ gridTemplateColumns: `repeat(${o.length}, minmax(0, 1fr))` }}>
-            {o.map(x => (
-              <div key={x.nhan} className={`hct-o${x.cam ? ' cam' : ''}`}>
-                <span className="hct-o-nhan">{x.nhan}</span>
-                <b className="hct-o-so">{x.so}</b>
-                {x.phu && <span className="hct-o-phu">{x.phu}</span>}
-              </div>
-            ))}
-          </div>
+          {o && o.length > 0 && (
+            <div className="hct-o-luoi" style={{ gridTemplateColumns: `repeat(${o.length}, minmax(0, 1fr))` }}>
+              {o.map(x => (
+                <div key={x.nhan} className={`hct-o${x.cam ? ' cam' : ''}`}>
+                  <span className="hct-o-nhan">{x.nhan}</span>
+                  <b className="hct-o-so">{x.so}</b>
+                  {x.phu && <span className="hct-o-phu">{x.phu}</span>}
+                </div>
+              ))}
+            </div>
+          )}
           <div className="hct-thanh">
             <span className="muted">{ghiChu}</span>
             <span className="grow" />

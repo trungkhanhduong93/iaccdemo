@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 01/12/2026
 
+- T945: Chi phí hoạt động, Chi phí NVL (gói Standard): thẻ tổng gọn một hàng, số tổng và % trên doanh thu bên trái, ô tiền mặt, ngân hàng hoặc tồn đầu, mua, tồn cuối bên phải; giải thích cách tính chuyển vào dấu i cạnh nhãn; bảng thêm cột STT. Hộp chi tiết NVL bỏ ô tóm tắt, thêm dòng Cộng.
 - T996: Hệ thống, Cấu hình kế toán, tab Chứng từ làm lại: hàng tab dính khi cuộn, danh sách loại chứng từ có ô tìm và nhóm thu gọn, bỏ cột giữa, thêm bảng số chứng từ theo cửa hàng. Sửa cách đánh số mở hộp nổi, kéo thả đổi thứ tự thành phần, đặt cách đánh số riêng cho từng cửa hàng.
 - T996: tab Chứng từ: danh sách loại chứng từ có mã tiền tố, dòng đang chọn có vạch màu; ô Áp dụng cho ghi Chung, Riêng dạng thẻ cạnh tên cửa hàng; bảng số theo cửa hàng có số liệu mẫu trong kỳ, số tiếp theo trên phiếu nối đúng dãy đó.
 - T996: hộp Sửa cách đánh số: chọn một cửa hàng thì cạnh ô Áp dụng cho có hai nút Dùng cách chung, Đặt cách riêng. Dùng cách chung thì bảng thành phần chỉ xem; bỏ nút Dùng lại cách chung.

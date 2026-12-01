@@ -25,8 +25,8 @@ export function duLieuTongChiPhi(phieu: PhieuChiPhi[], thang: number, cns: strin
   const nh = ds.reduce((a, x) => a + x.nh, 0)
   const dt = cns.reduce((a, id) => a + tongKy(thang, 2026, id).dt, 0)
   const cachTinh: OCachTinh[] = [
-    { nhan: 'Chi tiền mặt', so: tm, phu: <Link to="/app/tien/2-1-1?loai=chi">Xem phiếu chi tiền mặt</Link> },
-    { dau: '+', nhan: 'Chi ngân hàng', so: nh, phu: <Link to="/app/tien/2-1-1?loai=unc">Xem phiếu chi ngân hàng</Link> },
+    { nhan: 'Chi tiền mặt', so: tm, tyTrong: true, phu: <Link to="/app/tien/2-1-1?loai=chi">Xem phiếu chi tiền mặt</Link> },
+    { dau: '+', nhan: 'Chi ngân hàng', so: nh, mau: 'cam', tyTrong: true, phu: <Link to="/app/tien/2-1-1?loai=unc">Xem phiếu chi ngân hàng</Link> },
     { nhan: 'Số lý do chi', so: `${ds.length} lý do`, phu: 'Chi tiết ở bảng bên dưới', vien: true, anDt: true },
   ]
   return { cpThang, ds, soPhieu, dt, tyLe: dt ? cpThang / dt : 0, cachTinh }
@@ -45,9 +45,10 @@ export function ChiPhiThang(_: ScreenProps) {
   const chon = ds.find(x => x.ly === mo)
 
   const cols: Col[] = [
+    { k: 'stt', t: 'STT', c: true, w: 56, wCung: true },
     { k: 'ly', t: 'Lý do chi', r: r => r.id ? <button type="button" className="ds-link-so nvl-ten-cn" title={`Xem phiếu chi ${String(r.ly).toLowerCase()}`}>{r.ly}</button> : r.ly },
-    { k: 'so', t: 'Số phiếu chi', num: true },
-    { k: 'v', t: 'Số tiền', num: true },
+    { k: 'so', t: 'Số phiếu chi', num: true, w: 110, wCung: true },
+    { k: 'v', t: 'Số tiền', num: true, w: 200, wCung: true },
     { k: 'tlCp', t: 'Tỷ lệ trên tổng chi phí', num: true, r: r => pct(Number(r.tlCp)) },
     { k: 'tlDt', t: 'Tỷ lệ trên doanh thu', num: true, r: r => dt ? pct(Number(r.tlDt)) : '–' },
   ]
@@ -64,8 +65,9 @@ export function ChiPhiThang(_: ScreenProps) {
     { k: 'tien', t: 'Số tiền', num: true },
   ]
 
-  const rows = ds.map(x => ({
+  const rows = ds.map((x, i) => ({
     id: x.ly,
+    stt: i + 1,
     ly: x.ly,
     so: x.so,
     v: x.v,
@@ -88,15 +90,16 @@ export function ChiPhiThang(_: ScreenProps) {
       <TheTongChiPhi
         nhan="Tổng chi phí hoạt động"
         tien={cpThang}
-        phu={`Cộng phiếu chi tiền mặt, ngân hàng có lý do là chi phí · ${soPhieu} phiếu chi`}
         tyLe={tyLe}
         dt={dt}
-        cachTinh={cachTinh}
+        cachTinh={cachTinh.filter(o => !o.vien)}
+        gon
+        goiY={<>Cách tính chi phí hoạt động: <b>Theo phiếu chi</b> · Cộng phiếu chi tiền mặt, ngân hàng có lý do nghiệp vụ là chi phí</>}
       />
       <div className="cpt-cuon">
         <section className="card nvl-bang">
           <div className="nvl-cach">
-            <span>Cách tính chi phí hoạt động: <b>Theo phiếu chi</b> · Cộng phiếu chi tiền mặt, ngân hàng có lý do nghiệp vụ là chi phí</span>
+            <span />
             <Link to="/app/danh-muc/1-16">Lý do nghiệp vụ</Link>
           </div>
           {ds.length ? (
@@ -107,7 +110,6 @@ export function ChiPhiThang(_: ScreenProps) {
                 sum={{ ly: 'Cộng', so: soPhieu, v: cpThang, tlCp: cpThang ? 1 : 0, tlDt: tyLe }}
                 onRow={r => setMo(String(r.ly))}
               />
-              <div className="nvl-chan">Bấm lý do chi để xem các phiếu chi của lý do đó.</div>
             </>
           ) : (
             <p className="muted cpt-trong">Tháng {thang}/2026 chưa có phiếu chi nào có lý do là chi phí.</p>
@@ -125,11 +127,13 @@ export function ChiPhiThang(_: ScreenProps) {
             { nhan: 'Tổng số tiền', so: moneyD(chon.v) },
           ]}
           ghiChu="Bấm số phiếu để mở phiếu chi."
+          cotTong={['tien']}
           cols={cotPhieu}
           rows={chon.phieu.map(p => ({ id: `${p.man ?? ''}${p.id}`, ma: p.id, man: p.man, ngay: p.ngay, so: p.so, loai: tenLoai(p.nhom), cn: p.cn, doiTuong: p.doiTuong, dienGiai: p.dienGiai, tien: p.tien }))}
           onXuat={ds => xuatBangExcel(`Phiếu chi ${chon.ly} tháng ${thang}/2026`, cn ? cn.ten : 'Tất cả cửa hàng',
             [{ t: '#', so: true }, { t: 'Ngày', rong: 12 }, { t: 'Số phiếu', rong: 14 }, { t: 'Loại', rong: 18 }, ...(cn ? [] : [{ t: 'Cửa hàng', rong: 22 }]), { t: 'Đối tượng', rong: 24 }, { t: 'Diễn giải', rong: 36 }, { t: 'Số tiền', so: true }],
-            ds.map((r, i) => [i + 1, String(r.ngay), String(r.so), String(r.loai), ...(cn ? [] : [String(r.cn)]), String(r.doiTuong), String(r.dienGiai), Number(r.tien)])).catch(() => toast('Không xuất được file Excel'))}
+            ds.map((r, i) => [i + 1, String(r.ngay), String(r.so), String(r.loai), ...(cn ? [] : [String(r.cn)]), String(r.doiTuong), String(r.dienGiai), Number(r.tien)]),
+            ['', 'Cộng', '', '', ...(cn ? [] : ['']), '', '', ds.reduce((a, r) => a + Number(r.tien), 0)]).catch(() => toast('Không xuất được file Excel'))}
           onDong={() => setMo(null)}
         />
       )}

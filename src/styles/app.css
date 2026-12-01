@@ -50430,7 +50430,7 @@ body:has(.ds-chuyen-tk) .pop { z-index: 1200; }   /* danh sách thả xuống n�
 }
 
 /* ── Hộp chi tiết Chi phí NVL, Chi phí hoạt động (T953) ── */
-.ds-hop.hct-hop { width: min(1180px, 94vw); max-height: 90vh; }
+.ds-hop.hct-hop { width: min(1480px, 96vw); max-height: 90vh; }
 .hct-hop .ds-hop-dau { border-bottom: 1px solid var(--line); }
 .hct-dau { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .hct-tieu-de { color: var(--muted); font-size: 12.5px; }
@@ -51463,3 +51463,37 @@ body:has(.ks-tb-rong) .pop { z-index: 1200; }
   width: 100%;
   min-width: 0;
 }
+
+/* ── Thẻ tổng Chi phí hoạt động, hướng A: số xanh, chip %, ô có thanh tỷ trọng (T945) ── */
+.ttcp.ttcp-gon { flex-direction: row; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 14px 20px; background-image: linear-gradient(100deg, #eef5fb 0%, var(--white) 46%); }
+.ttcp-gon .ttcp-trai { flex: 0 1 auto; gap: 3px; }
+.ttcp-gon .ttcp-nhan { font-size: 12px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.ttcp-gon .ttcp-so-hang { display: flex; align-items: baseline; gap: 6px; }
+.ttcp-gon .ttcp-so { font-size: 32px; font-weight: 800; color: var(--blue); letter-spacing: -.02em; line-height: 1.1; }
+.ttcp-gon .ttcp-so-hang i { font-style: normal; font-size: 18px; font-weight: 600; color: #6c93b6; }
+.ttcp-gon .ttcp-ty { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.ttcp-gon .ttcp-ty b { color: var(--body); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ttcp-gon .ttcp-chip { background: var(--green-t); color: var(--green); font-weight: 700; padding: 2px 9px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.ttcp-gon .ttcp-hang { grid-template-columns: repeat(2, minmax(250px, 1fr)); flex: 0 1 540px; gap: 10px; }
+.ttcp-gon .ttcp-o { display: flex; flex-direction: column; gap: 4px; background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+.ttcp-gon .ttcp-o-nhan { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 500; color: var(--body); }
+.ttcp-gon .ttcp-o-nhan u { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: 12px; font-weight: 700; text-decoration: none; }
+.ttcp-gon .ttcp-o-xanh .ttcp-o-nhan u { background: var(--blue-t, #e6eff7); color: var(--blue); }
+.ttcp-gon .ttcp-o-cam .ttcp-o-nhan u { background: var(--orange-t); color: var(--orange-d); }
+.ttcp-gon .ttcp-o-so { grid-column: auto; font-size: 17px; }
+.ttcp-gon .ttcp-o-bar { height: 4px; border-radius: 3px; background: #eef0f3; overflow: hidden; }
+.ttcp-gon .ttcp-o-bar s { display: block; height: 100%; border-radius: 3px; }
+.ttcp-gon .ttcp-o-xanh .ttcp-o-bar s { background: var(--blue); }
+.ttcp-gon .ttcp-o-cam .ttcp-o-bar s { background: var(--orange); }
+.ttcp-gon .ttcp-o-chan { white-space: nowrap; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ttcp-gon .ttcp-o-chan a { font-weight: 500; }
+.ttcp-gon .ttcp-nhan { display: inline-flex; align-items: center; gap: 6px; }
+.ttcp-goiy { position: relative; display: inline-flex; color: var(--muted); cursor: help; outline: none; }
+.ttcp-goiy:hover, .ttcp-goiy:focus-visible { color: var(--blue); }
+.ttcp-goiy-nd { display: none; position: absolute; left: -8px; top: calc(100% + 8px); z-index: 20; width: 340px; padding: 10px 12px; border-radius: 10px; background: var(--white); border: 1px solid var(--line); color: var(--body); font-size: 12.5px; font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.5; box-shadow: 0 12px 28px -8px rgba(16, 24, 40, .25); }
+.ttcp-goiy-nd b { color: var(--ink); }
+.ttcp-goiy:hover .ttcp-goiy-nd, .ttcp-goiy:focus-visible .ttcp-goiy-nd { display: block; }
+.ttcp-gon .ttcp-o-xam .ttcp-o-nhan u { background: var(--soft); color: var(--muted); }
+.ttcp-gon .ttcp-o-xam .ttcp-o-bar s { background: var(--faint); }
+.ttcp-gon .ttcp-phu { font-size: 12.5px; color: var(--muted); }
+.ttcp-gon .ttcp-lk { align-self: center; margin-left: auto; font-size: 13px; font-weight: 500; }
