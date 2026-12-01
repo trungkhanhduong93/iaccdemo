@@ -114,7 +114,7 @@ function HopSuaDanhSo({ l, cuaHangs, dsChungDaLuu, layDsRieng, onLuu, onDong }: 
   const dsChung = dsChungDaLuu ?? danhSoMacDinh(l.tt)
   const [cnChon, setCnChon] = useState('')
   const [ds, setDs] = useState<DanhSoCt>(dsChung)
-  const [xoaRieng, setXoaRieng] = useState(false)
+  const [rieng, setRieng] = useState(false)   // cửa hàng đang chọn đặt cách riêng; tắt thì dùng cách chung, bảng chỉ xem
   const [keoM, setKeoM] = useState<ThanhPhan | null>(null)
   const [dichM, setDichM] = useState<ThanhPhan | null>(null)
   const keoRef = useRef<ThanhPhan | null>(null)
@@ -132,32 +132,32 @@ function HopSuaDanhSo({ l, cuaHangs, dsChungDaLuu, layDsRieng, onLuu, onDong }: 
 
   const doiCn = (nextCn: string) => {
     setCnChon(nextCn)
-    setXoaRieng(false)
-    const goc = nextCn ? (layDsRieng(nextCn) ?? dsChung) : dsChung
-    setDs(goc)
+    const daRieng = nextCn ? layDsRieng(nextCn) : undefined
+    setRieng(Boolean(daRieng))
+    setDs(daRieng ?? dsChung)
   }
 
   const doiDs = (p: Partial<DanhSoCt>) => {
-    setXoaRieng(false)
     setDs(prev => ({ ...prev, ...p }))
   }
 
   const doiTp = (m: ThanhPhan, k: 'on' | 'ngan', v: boolean | string) => {
-    setXoaRieng(false)
     setDs(prev => ({ ...prev, [k]: { ...prev[k], [m]: v } }) as DanhSoCt)
   }
 
-  const dungLaiChung = () => {
-    setXoaRieng(true)
-    setDs(dsChung)
+  // Chung: bỏ cách riêng khi lưu, bảng hiện cách chung; Riêng: sửa từ cách riêng đã lưu hoặc bản sao cách chung
+  const chonRieng = (r: boolean) => {
+    setRieng(r)
+    setDs(r ? (layDsRieng(cnChon) ?? dsChung) : dsChung)
   }
+  const khoa = Boolean(cnChon) && !rieng
 
   const thuTu = useMemo(
     () => [...THU_TU_GOC].sort((a, b) => (ds.ord[a] - ds.ord[b]) || (THU_TU_GOC.indexOf(a) - THU_TU_GOC.indexOf(b))),
     [ds.ord],
   )
   const hien = useMemo(() => dsThanhPhan(ds), [ds])
-  const coRiengDangChon = Boolean(cnChon && layDsRieng(cnChon) && !xoaRieng)
+  const coRiengDangChon = Boolean(cnChon) && rieng
 
   const dsApDung = useMemo(() => [
     { v: '', t: 'Tất cả cửa hàng (cách chung)' },
@@ -288,16 +288,21 @@ function HopSuaDanhSo({ l, cuaHangs, dsChungDaLuu, layDsRieng, onLuu, onDong }: 
           <div className="cct-ap-hang">
             <span className="cct-ap-nhan">Áp dụng cho</span>
             <ChonApDung value={cnChon} ds={dsApDung} onChange={doiCn} />
-            {coRiengDangChon && (
-              <button type="button" className="cct-nut-chu" onClick={dungLaiChung}>
-                Dùng lại cách chung
-              </button>
+            {cnChon && (
+              <div className="seg cct-ap-seg" role="radiogroup" aria-label="Cách đánh số của cửa hàng">
+                <button type="button" role="radio" aria-checked={!rieng} className={rieng ? '' : 'on'} onClick={() => chonRieng(false)}>Dùng cách chung</button>
+                <button type="button" role="radio" aria-checked={rieng} className={rieng ? 'on' : ''} onClick={() => chonRieng(true)}>Đặt cách riêng</button>
+              </div>
             )}
           </div>
 
-          <p className="cct-goi-y">Kéo tay nắm ⋮⋮ để đổi thứ tự. Thành phần tắt vẫn giữ chỗ, bật lên là đúng vị trí đã xếp. Dấu ngăn đi kèm thành phần.</p>
+          <p className="cct-goi-y">
+            {khoa
+              ? 'Cửa hàng này dùng cách chung. Muốn sửa thì chọn Tất cả cửa hàng, hoặc bấm Đặt cách riêng.'
+              : 'Kéo tay nắm ⋮⋮ để đổi thứ tự. Thành phần tắt vẫn giữ chỗ, bật lên là đúng vị trí đã xếp. Dấu ngăn đi kèm thành phần.'}
+          </p>
 
-          <div className="cct-sua-bang">
+          <div className={`cct-sua-bang${khoa ? ' khoa' : ''}`} inert={khoa}>
             <div className="cct-sua-dong cct-sua-dau">
               <span />
               <span>Bật</span>
@@ -373,7 +378,7 @@ function HopSuaDanhSo({ l, cuaHangs, dsChungDaLuu, layDsRieng, onLuu, onDong }: 
 
         <footer className="cct-hop-chan">
           <button type="button" className="btn ghost" onClick={onDong}>Huỷ</button>
-          <button type="button" className="btn pri" data-hd="luuCt" onClick={() => onLuu(cnChon, xoaRieng ? null : chuanHoaDanhSo(ds))}>Lưu</button>
+          <button type="button" className="btn pri" data-hd="luuCt" onClick={() => onLuu(cnChon, khoa ? null : chuanHoaDanhSo(ds))}>Lưu</button>
         </footer>
       </div>
     </div>

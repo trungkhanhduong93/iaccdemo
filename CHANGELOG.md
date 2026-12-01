@@ -6,6 +6,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 - T996: Hệ thống, Cấu hình kế toán, tab Chứng từ làm lại: hàng tab dính khi cuộn, danh sách loại chứng từ có ô tìm và nhóm thu gọn, bỏ cột giữa, thêm bảng số chứng từ theo cửa hàng. Sửa cách đánh số mở hộp nổi, kéo thả đổi thứ tự thành phần, đặt cách đánh số riêng cho từng cửa hàng.
 - T996: tab Chứng từ: danh sách loại chứng từ có mã tiền tố, dòng đang chọn có vạch màu; ô Áp dụng cho ghi Chung, Riêng dạng thẻ cạnh tên cửa hàng; bảng số theo cửa hàng có số liệu mẫu trong kỳ, số tiếp theo trên phiếu nối đúng dãy đó.
+- T996: hộp Sửa cách đánh số: chọn một cửa hàng thì cạnh ô Áp dụng cho có hai nút Dùng cách chung, Đặt cách riêng. Dùng cách chung thì bảng thành phần chỉ xem; bỏ nút Dùng lại cách chung.
 - T995: Công thức chế biến (Plus, Pro): bảng nguyên vật liệu chia cột cân đối, ô Cửa hàng áp dụng và Kênh áp dụng hiện thẻ tên có nút x, bảng chọn có nút Bỏ chọn tất cả, ô Mã công thức và Mô tả cao bằng các ô khác.
 
 ## 30/11/2026
