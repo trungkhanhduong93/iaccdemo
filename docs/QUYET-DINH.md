@@ -1322,3 +1322,5 @@ Trum chốt, kèm ảnh form Sửa Nhóm hàng hoá (Ngầm định cho hàng ho
 - Bỏ cột giữa. Cột phải có tiêu đề loại, nút Sửa cách đánh số; dưới là khung Tuỳ chọn và khung Cách đánh số chung (bảng Thành phần, Giá trị, Dấu ngăn sau; Số thứ tự và Về số 1 là hai dòng riêng); dưới cùng là bảng Số chứng từ theo cửa hàng (cách chung hay riêng, đã cấp trong kỳ, số gần nhất, số tiếp theo).
 - Sửa cách đánh số mở hộp nổi. Đổi thứ tự thành phần bằng kéo thả, mọi dòng kéo được kể cả dòng tắt. Độ dài tối thiểu và Về số 1 nằm trên dòng Số thứ tự.
 - Mỗi loại chứng từ có một cách đánh số chung; cửa hàng nào cần thì đặt cách riêng ở ô Áp dụng cho của hộp sửa. Danh sách cửa hàng ghi Chung hoặc Riêng cạnh tên. Cửa hàng chưa đặt riêng dùng cách chung. Cách riêng lưu ở khoá `<loại>@<mã cửa hàng>` cùng map `danhSoCt` (`khoaDanhSo` trong `cau-hinh-ct.ts`).
+
+## QD124. Gói Standard: phiếu bán POS hiện theo mã hóa đơn (đang soạn)
