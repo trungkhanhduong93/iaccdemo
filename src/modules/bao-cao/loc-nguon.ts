@@ -36,8 +36,11 @@ const KHO_HANG = tenDs([...NVL, ...HANG_SX, ...HANG.filter(h => h.tonKho)])
 const BAN = tenDs(HANG)
 
 type Loc = { k: string; nhan: string; kieu: 'chon' | 'chonNhieu'; ds: (cnId?: string) => string[] }
+/** Danh sách kho của cửa hàng đang chọn (rỗng hoặc 'all' thì lấy mọi kho) */
+export const khoCuaCn = (cnId?: string): string[] =>
+  CUA_HANG.filter(c => !cnId || cnId === 'all' || c.id === cnId).flatMap(c => c.kho)
 /** Kho của cửa hàng đang chọn trên thanh trên, xem tất cả cửa hàng thì mọi kho */
-const LOC_KHO: Loc = { k: KHOA_LOC_NGUON.kho, nhan: 'Kho', kieu: 'chonNhieu', ds: id => CUA_HANG.filter(c => !id || c.id === id).flatMap(c => c.kho) }
+const LOC_KHO: Loc = { k: KHOA_LOC_NGUON.kho, nhan: 'Kho', kieu: 'chonNhieu', ds: khoCuaCn }
 const locHang = (ds: string[]): Loc => ({ k: KHOA_LOC_NGUON.hang, nhan: 'Hàng hoá', kieu: 'chonNhieu', ds: () => ds })
 const locNhom = (ds: string[]): Loc => ({ k: KHOA_LOC_NGUON.nhom, nhan: 'Nhóm hàng hoá', kieu: 'chonNhieu', ds: () => ds })
 
@@ -49,3 +52,5 @@ const LOC_KENH: Loc = { k: KHOA_LOC_NGUON.kenh, nhan: 'Kênh bán', kieu: 'chonN
 export const LOC_BAN: Loc[] = [LOC_KENH, locHang(BAN.ten), locNhom(BAN.nhom), { k: KHOA_LOC_NGUON.dt, nhan: 'Đối tượng', kieu: 'chonNhieu', ds: () => KHACH.map(n => n.ten) }]
 /** Kho: kho, hàng hoá, nhóm hàng hoá; hàng gồm nguyên vật liệu, hàng sơ chế và hàng bán theo dõi tồn kho */
 export const LOC_KHO_BC: Loc[] = [LOC_KHO, locHang(KHO_HANG.ten), locNhom(KHO_HANG.nhom)]
+/** Báo cáo kho chọn một kho (5.2.3 Nhập xuất tồn) */
+export const LOC_KHO_BC_MOT: Loc[] = [{ ...LOC_KHO, kieu: 'chon' }, ...LOC_KHO_BC.slice(1)]

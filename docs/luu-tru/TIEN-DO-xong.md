@@ -4,6 +4,9 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T999 | Ô lọc Kho mọi báo cáo kho chỉ hiện kho của cửa hàng đang chọn, đổi cửa hàng thì bỏ kho của cửa hàng cũ, web và điện thoại (IFASTER-689, 692) | Trum | 02/12/2026 | `docs/nhat-ky/2026-12-02-trum-gop-y-design-kho.md` |
+| T998 | Nhập xuất tồn luôn xem một kho, tự chọn kho của cửa hàng đang đứng (Tất cả cửa hàng thì kho đầu tiên); bấm mã hàng sang Thẻ kho ra số ngay, không hiện popup điều kiện (IFASTER-688) | Trum | 02/12/2026 | `docs/nhat-ky/2026-12-02-trum-gop-y-design-kho.md` |
+| T997 | Gói Standard, danh sách Bán hàng bỏ cột Số chứng từ XB, cột Mã hóa đơn `#` 5 ký tự cuối đứng đầu, bấm mở phiếu; Thu chi cột Tham chiếu phiếu bán POS hiện `#` 5 ký tự cuối mã hóa đơn (IFASTER-682, 685) | Trum | 02/12/2026 | `docs/nhat-ky/2026-12-02-trum-gop-y-design-kho.md` |
 | T996 | Hệ thống > Cấu hình kế toán, tab Chứng từ làm lại theo mẫu: hàng tab dính, danh sách loại nhóm thu gọn + ô tìm, bỏ cột giữa, cột phải 3 khung (Tuỳ chọn, Cách đánh số chung, Số chứng từ theo cửa hàng), hộp Sửa cách đánh số nổi 1200px kéo thả thứ tự, gộp độ dài và về 1 vào dòng Số thứ tự, cách đánh số riêng theo cửa hàng | Trum | 01/12/2026 | `docs/nhat-ky/2026-12-01-trum-cong-thuc-tab-chung-tu.md` |
 | T995 | Form Công thức chế biến Plus/Pro: bảng NVL cân cột tỉ lệ cố định, ô Cửa hàng và Kênh áp dụng hiện thẻ có nút x + Bỏ chọn tất cả, ô Mã công thức và Mô tả cao bằng ô Sản phẩm | Trum | 01/12/2026 | `docs/nhat-ky/2026-12-01-trum-cong-thuc-tab-chung-tu.md` |
 | T994 | Công thức chế biến: gói Pro dùng màn Plus; form chi tiết 1 thẻ 2 phần, bảng NVL có cột #, ĐVT in "Tên - MÃ" | Trum | 30/11/2026 | `docs/nhat-ky/2026-11-30-trum-khoa-so-cong-thuc.md` |

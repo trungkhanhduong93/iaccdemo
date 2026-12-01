@@ -1,8 +1,10 @@
 // Trạng thái lọc và tuỳ chỉnh báo cáo (kế hoạch mục 6, 10, T47). Lưu tuỳ chỉnh theo đơn vị, hàm thuần biến đổi bảng.
-import { useSyncExternalStore } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 import type { Col, Row } from '../../modules/types'
 import type { OKy } from '../generic/ReportScreen'
 import { thangLamViec } from '../../app/thangLamViec'
+import { cuaHangHienTai, useSession } from '../../app/session'
+import { KHOA_LOC_NGUON, khoCuaCn } from '../../modules/bao-cao/loc-nguon'
 import { docSoChu } from '../format'
 
 export interface TuyChinhCot {
@@ -225,8 +227,44 @@ export function datLocDaXem(path: string, loc: Record<string, string[]>, ky: str
   phatSong()
 }
 
+const KHOA_KHO = [KHOA_LOC_NGUON.kho, 'kho'] as const
+
+/** Giữ lại các kho thuộc danh sách kho hợp lệ của cửa hàng đang chọn, giữ nguyên tham chiếu nếu không đổi */
+export function locBoKhoNgoaiCn(loc: Record<string, string[]>, dsKho: string[]): Record<string, string[]> {
+  let moi: Record<string, string[]> | null = null
+  for (const k of KHOA_KHO) {
+    const vals = loc[k]
+    if (!vals || vals.length === 0) continue
+    const giu = vals.filter(v => dsKho.includes(v))
+    if (giu.length !== vals.length) {
+      if (!moi) moi = { ...loc }
+      if (giu.length > 0) moi[k] = giu
+      else delete moi[k]
+    }
+  }
+  return moi ?? loc
+}
+
 export function useTrangThaiLoc(path: string): TrangThaiLoc {
-  return useSyncExternalStore(subscribe, () => layTrangThai(path))
+  const s = useSyncExternalStore(subscribe, () => layTrangThai(path))
+  const { s: session } = useSession()
+  const cnId = cuaHangHienTai(session)?.id
+  return useMemo(() => {
+    const dsKho = khoCuaCn(cnId)
+    const locMoi = locBoKhoNgoaiCn(s.loc, dsKho)
+    const nhapLocMoi = locBoKhoNgoaiCn(s.nhap.loc, dsKho)
+    const daXemLocMoi = locBoKhoNgoaiCn(s.daXem.loc, dsKho)
+    if (locMoi === s.loc && nhapLocMoi === s.nhap.loc && daXemLocMoi === s.daXem.loc) return s
+    const nhapMoi: BanLoc = nhapLocMoi === s.nhap.loc ? s.nhap : { ...s.nhap, loc: nhapLocMoi }
+    const daXemMoi: BanLoc = daXemLocMoi === s.daXem.loc ? s.daXem : { ...s.daXem, loc: daXemLocMoi }
+    return {
+      ...s,
+      loc: locMoi,
+      nhap: nhapMoi,
+      daXem: daXemMoi,
+      coThayDoi: coThayDoiLoc(nhapMoi, daXemMoi),
+    }
+  }, [s, cnId])
 }
 
 // ── Lưu trữ localStorage: bc-tuy-chinh:<donVi>:<mã> ──

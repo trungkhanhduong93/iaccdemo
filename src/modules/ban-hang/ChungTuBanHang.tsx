@@ -442,6 +442,7 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
 
 /** Cột cố định hai đầu, không ẩn, không kéo đổi thứ tự */
 const COT_CO_DINH = new Set(['chk', 'stt', 'ngay', 'so'])
+const COT_CO_DINH_S = new Set(['chk', 'stt', 'ngay', 'maHd'])
 /** Cột lọc bằng cách chọn trong danh sách giá trị */
 const COT_CHON = new Set(['cn', 'nguon', 'kenh', 'tenLoaiCt', 'ttPh', 'ttTt'])
 
@@ -675,32 +676,57 @@ function DanhSach({ sc, mod, rows, tay }: ScreenProps & { rows: Row[]; tay: bool
     ...(tay ? [cotChon(pagedRows, chon, setChon)] : []),   // chọn để phát hành HĐĐT, chỉ ở tab Bán hàng (T765)
     { k: 'stt', t: 'STT', w: 46, c: true, dinh: 'trai' },
     { k: 'ngay', t: 'Ngày', w: 100, dinh: 'trai' },
-    {
-      k: 'so',
-      t: 'Số chứng từ',
-      cls: 'code',
-      w: 150,
-      dinh: 'trai',
-      r: r => (
-        <button
-          type="button"
-          className="ds-link-so"
-          title={String(r.so ?? '')}
-          onClick={e => {
-            e.stopPropagation()
-            nav(`${path}/${r.id}`)
-          }}
-        >
-          {r.so}
-          {/* Đã xuất hoá đơn điện tử: nhãn VAT trên số chứng từ, thay cột Trạng thái xuất HĐĐT (T802) */}
-          {hdDong(r) && <span className="ds-so-vat" title={`Đã xuất hoá đơn ${tenHd(hdDong(r)!)}`}>VAT</span>}
-          {/* Hoá đơn thay thế, điều chỉnh chưa phát hành: nhãn đỏ Dự thảo cùng chỗ nhãn VAT (T839) */}
-          {!hdDong(r) && laHdMoiCua(r) && <span className="ds-so-vat nhap" title="Hoá đơn điện tử dự thảo, chưa phát hành">Dự thảo</span>}
-        </button>
-      ),
-    },
-    // Mã hoá đơn FABi tách khỏi số chứng từ: hiện # và 5 ký tự cuối, rê chuột xem đủ; chứng từ lập tay để trống (T897)
-    { k: 'maHd', t: 'Mã hoá đơn', cls: 'code', w: 110, r: r => r.maHd ? <span title={String(r.maHd)}>#{String(r.maHd).slice(-5)}</span> : '' },
+    ...(s.goi === 'S'
+      ? [{
+          k: 'maHd',
+          t: 'Mã hóa đơn',
+          cls: 'code',
+          w: 150,
+          dinh: 'trai',
+          r: r => (
+            <button
+              type="button"
+              className="ds-link-so"
+              title={String(r.maHd ?? '')}
+              onClick={e => {
+                e.stopPropagation()
+                nav(`${path}/${r.id}`)
+              }}
+            >
+              {r.maHd ? `#${String(r.maHd).slice(-5)}` : ''}
+              {hdDong(r) && <span className="ds-so-vat" title={`Đã xuất hoá đơn ${tenHd(hdDong(r)!)}`}>VAT</span>}
+              {!hdDong(r) && laHdMoiCua(r) && <span className="ds-so-vat nhap" title="Hoá đơn điện tử dự thảo, chưa phát hành">Dự thảo</span>}
+            </button>
+          ),
+        } as Col]
+      : [
+          {
+            k: 'so',
+            t: 'Số chứng từ',
+            cls: 'code',
+            w: 150,
+            dinh: 'trai',
+            r: r => (
+              <button
+                type="button"
+                className="ds-link-so"
+                title={String(r.so ?? '')}
+                onClick={e => {
+                  e.stopPropagation()
+                  nav(`${path}/${r.id}`)
+                }}
+              >
+                {r.so}
+                {/* Đã xuất hoá đơn điện tử: nhãn VAT trên số chứng từ, thay cột Trạng thái xuất HĐĐT (T802) */}
+                {hdDong(r) && <span className="ds-so-vat" title={`Đã xuất hoá đơn ${tenHd(hdDong(r)!)}`}>VAT</span>}
+                {/* Hoá đơn thay thế, điều chỉnh chưa phát hành: nhãn đỏ Dự thảo cùng chỗ nhãn VAT (T839) */}
+                {!hdDong(r) && laHdMoiCua(r) && <span className="ds-so-vat nhap" title="Hoá đơn điện tử dự thảo, chưa phát hành">Dự thảo</span>}
+              </button>
+            ),
+          } as Col,
+          // Mã hoá đơn FABi tách khỏi số chứng từ: hiện # và 5 ký tự cuối, rê chuột xem đủ; chứng từ lập tay để trống (T897)
+          { k: 'maHd', t: 'Mã hoá đơn', cls: 'code', w: 110, r: r => r.maHd ? <span title={String(r.maHd)}>#{String(r.maHd).slice(-5)}</span> : '' } as Col,
+        ]),
     // Loại chứng từ: Bán hàng, Hoá đơn thay thế, Huỷ bán, Hoá đơn điều chỉnh, lọc ở hàng lọc của cột (T787)
     ...(plus ? [{ k: 'tenLoaiCt', t: 'Loại chứng từ', w: 150 } as Col] : []),
     // T286: Diễn giải là tên món trong phiếu, diễn giải cũ đổi tên Ghi chú
@@ -747,7 +773,8 @@ function DanhSach({ sc, mod, rows, tay }: ScreenProps & { rows: Row[]; tay: bool
       ) } } as Col] : []),
   ]
   // Thứ tự, ẩn hiện, độ rộng cột lưu theo màn (T41)
-  const cot = useCotDs(khoaDs, cols, COT_CO_DINH)
+  const coDinh = s.goi === 'S' ? COT_CO_DINH_S : COT_CO_DINH
+  const cot = useCotDs(khoaDs, cols, coDinh)
 
   return (
     <div className="page page-voucher">
@@ -821,7 +848,7 @@ function DanhSach({ sc, mod, rows, tay }: ScreenProps & { rows: Row[]; tay: bool
               {!chuaDb && <NutTuyChinhCot
                 cols={cot.colsDu}
                 an={cot.an}
-                coDinh={COT_CO_DINH}
+                coDinh={coDinh}
                 macDinh={cot.macDinh}
                 dongBang={cot.dongBang}
                 onLuu={cot.luu}

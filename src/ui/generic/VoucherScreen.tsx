@@ -55,20 +55,21 @@ function taoCua(r: Row): { ngayTao: string; nguoiTao: string } {
 
 /** Phiếu tham chiếu của chứng từ (T127): phiếu thu, chi sinh từ phiếu mua, bán (trả ngay, thanh toán sau); phiếu điều chỉnh sinh từ kiểm kê;
  *  phiếu gốc của phiếu được sinh ra. Có đường dẫn thì bấm mở được */
-function thamChieuCua(r: Row): { so: string; to?: string }[] {
+function thamChieuCua(r: Row, standard = false): { so: string; hien?: string; to?: string }[] {
   const ct = ctTtCon(r)
+  const maPos = standard && r._maHdPos ? String(r._maHdPos) : ''
   return [
     ...(ct ? [{ so: ct.so, to: `/app/tien/2-1-1/${ct.id}` }] : []),
     ...dsTtCon(r).map(c => ({ so: c.so, to: `/app/tien/2-1-1/${c.id}` })),
     ...dsDcCon(r).map(c => ({ so: c.so, to: `/app/${MAN_DC}/${c.id}` })),
     ...dsTraCon(r).map(c => ({ so: c.so, to: `/app/${MAN_TRA_MUA}/${c.id}` })),   // phiếu trả lại hàng mua của phiếu mua (T727)
-    ...(r._thamChieu ? [{ so: String(r._thamChieu), to: r._thamChieuDi ? String(r._thamChieuDi) : undefined }] : []),
+    ...(r._thamChieu || maPos ? [{ so: maPos || String(r._thamChieu), ...(maPos ? { hien: `#${maPos.slice(-5)}` } : {}), to: r._thamChieuDi ? String(r._thamChieuDi) : undefined }] : []),
     ...((r._thamChieuThem as { so: string; to?: string }[] | undefined) ?? []),   // tham chiếu thêm: phiếu thu ↔ xuất kho định lượng của chứng từ bán hàng
   ]
 }
 
 /** Ô cột Tham chiếu một dòng: 1 mã mở tab mới; từ 2 mã bấm mở popup chọn mã (T270) */
-function OThamChieu({ ds }: { ds: { so: string; to?: string }[] }) {
+function OThamChieu({ ds }: { ds: { so: string; hien?: string; to?: string }[] }) {
   const [mo, setMo] = useState(false)
   const [toaDo, setToaDo] = useState<{ top: number; left: number } | null>(null)
   const btnRef = useRef<HTMLButtonElement>(null)
@@ -128,16 +129,17 @@ function OThamChieu({ ds }: { ds: { so: string; to?: string }[] }) {
             rel="noopener"
             onClick={e => e.stopPropagation()}
           >
-            {x.so}
+            {x.hien ?? x.so}
           </a>
         ) : (
-          <span className="code">{x.so}</span>
+          <span className="code">{x.hien ?? x.so}</span>
         )}
       </span>
     )
   }
 
-  const chuoi = ds.map(x => x.so).join(', ')
+  const chuoi = ds.map(x => x.hien ?? x.so).join(', ')
+  const chuoiDu = ds.map(x => x.so).join(', ')
 
   const moPopup = (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -156,7 +158,7 @@ function OThamChieu({ ds }: { ds: { so: string; to?: string }[] }) {
   }
 
   return (
-    <span className="ds-tc" title={chuoi}>
+    <span className="ds-tc" title={chuoiDu}>
       <button
         ref={btnRef}
         type="button"
@@ -179,6 +181,7 @@ function OThamChieu({ ds }: { ds: { so: string; to?: string }[] }) {
                 <a
                   key={i}
                   className="ds-tc-item"
+                  title={x.so}
                   href={`#${x.to}`}
                   target="_blank"
                   rel="noopener"
@@ -187,11 +190,11 @@ function OThamChieu({ ds }: { ds: { so: string; to?: string }[] }) {
                     setMo(false)
                   }}
                 >
-                  {x.so}
+                  {x.hien ?? x.so}
                 </a>
               ) : (
-                <div key={i} className="ds-tc-item ds-tc-item-plain">
-                  <span className="code">{x.so}</span>
+                <div key={i} className="ds-tc-item ds-tc-item-plain" title={x.so}>
+                  <span className="code">{x.hien ?? x.so}</span>
                 </div>
               )
             ))}
@@ -377,7 +380,7 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
   }), [rowsGoc, nhom, cfg, sc, coKhoDs, khoDong, mod.key, laNk])
   // Cột Tham chiếu (T127): chữ để lọc, tìm theo cột
   // Nhập kho (T818): cột Người thực hiện lấy nhân viên thực hiện đã lưu trên phiếu, phiếu mẫu lấy người tạo như form
-  const rows = useMemo(() => rows0.map((r): Row => ({ ...r, thamChieu: thamChieuCua(r).map(x => x.so).join(', '), ...taoCua(r), ...(laNk && r._nhanVien ? { nguoiTao: String(r._nhanVien) } : {}) })), [rows0, laNk])
+  const rows = useMemo(() => rows0.map((r): Row => ({ ...r, thamChieu: thamChieuCua(r, s.goi === 'S').map(x => x.so).join(', '), ...taoCua(r), ...(laNk && r._nhanVien ? { nguoiTao: String(r._nhanVien) } : {}) })), [rows0, laNk, s.goi])
 
   const [trang, setTrang] = useState(1)
   const [coTrang, setCoTrang] = useState(20)
@@ -602,7 +605,7 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
     // Tham chiếu (T127, T270): các phiếu liên quan, một dòng, mở tab mới hoặc mở popup chọn mã; tab Chuyển quỹ không có (T925)
     ...(tabCq ? [] : [{
       k: 'thamChieu', t: 'Tham chiếu', w: 150,
-      r: (r: Row) => <OThamChieu ds={thamChieuCua(r)} />,
+      r: (r: Row) => <OThamChieu ds={thamChieuCua(r, s.goi === 'S')} />,
     } as Col]),
     // Ngày tạo, người tạo (T132)
     { k: 'ngayTao', t: 'Ngày tạo', w: 140 },

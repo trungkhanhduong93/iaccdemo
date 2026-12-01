@@ -7,7 +7,8 @@ import { Link } from 'react-router-dom'
 import type { Col, Row } from '../../modules/types'
 import { money, rutGonSo } from '../format'
 import { duongPhieu } from '../generic/SoChungTu'
-import { useSession } from '../../app/session'
+import { cuaHangHienTai, useSession } from '../../app/session'
+import { khoCuaCn } from '../../modules/bao-cao/loc-nguon'
 import { MBangKeMua } from './MBangKeMua'
 import { MTongHopBanHang } from './MTongHopBanHang'
 import { MBaoCaoKiemKe } from './MBaoCaoKiemKe'
@@ -433,6 +434,8 @@ const Khuon1ChiTietNgay: FC<{ maBc?: string; rows: Row[]; q?: string; xemTatCaCn
 
 // ── KHUÔN 2: TỔNG HỢP THEO ĐỐI TƯỢNG ──
 const Khuon2TongHopDoiTuong: FC<{ rows: Row[]; q?: string }> = ({ rows, q = '' }) => {
+  const { s } = useSession()
+  const khoMacDinh = khoCuaCn(cuaHangHienTai(s)?.id)[0] ?? ''
   const rTong = rows.find(r => r._t === 1)
   const dsDoiTuong = useMemo(() => rows.filter(r => !r._t && !r._b && !r._con), [rows])   // bỏ dòng cửa hàng con của 4.2.3 (T308)
 
@@ -533,7 +536,7 @@ const Khuon2TongHopDoiTuong: FC<{ rows: Row[]; q?: string }> = ({ rows, q = '' }
             const o3Val = Number(r.chi ?? r.gtx ?? r.psCo ?? r.co ?? r.tra ?? r.giamGia ?? 0)
 
             const isXnt = Boolean(r.gt0 !== undefined || r.gtn !== undefined || r.gtx !== undefined)
-            const khoThe = r._kho ? (Array.isArray(r._kho) ? r._kho[0] : String(r._kho)) : 'Kho bếp Lê Lợi'
+            const khoThe = r._kho ? (Array.isArray(r._kho) ? r._kho[0] : String(r._kho)) : khoMacDinh
             const kyThe = r._ky ? String(r._ky) : '9'
             const linkTheKho = isXnt && ma ? `/app/bao-cao/5-2-1?ma=${ma}&kho=${encodeURIComponent(khoThe)}&ky=${kyThe}` : undefined
 

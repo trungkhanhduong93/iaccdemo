@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState, type FC } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type { ScreenDef } from '../../modules/types'
-import { cuaHangHienTai, dsCuaHang, useSession } from '../../app/session'
+import { dsCuaHang, useSession } from '../../app/session'
 import { CUA_HANG } from '../../data/mock'
 import { HANG_XNT } from '../../modules/kho/data'
 import { CAU_HINH_BC } from '../../modules/bao-cao/danh-sach'
+import { khoCuaCn } from '../../modules/bao-cao/loc-nguon'
 import {
   datKyNhap,
   datLoc,
+  locBoKhoNgoaiCn,
   useTrangThaiLoc,
   xemBaoCao,
   xoaLoc,
@@ -60,7 +62,7 @@ export const MBaoCaoLoc: FC<MBaoCaoLocProps> = ({ mo, onDong, path, sc, onApDung
       if (kho && !o.locKho?.length) o.locKho = [kho]
       if (hang && !o.hang?.length) o.hang = [hang.ten]
     }
-    return o
+    return locBoKhoNgoaiCn(o, khoCuaCn(s.cuaHang))
   }
   const [draftLoc, setDraftLoc] = useState<Record<string, string[]>>(locBanDau)
 
@@ -96,18 +98,18 @@ export const MBaoCaoLoc: FC<MBaoCaoLocProps> = ({ mo, onDong, path, sc, onApDung
   const code = sc?.code ?? (sc?.slug?.includes('-') ? sc.slug.replace(/-/g, '.') : undefined)
   const cfgBc = code ? CAU_HINH_BC[code] : undefined
   const dsLocRieng = useMemo(() => {
-    const res: { k: string; nhan: string; ds?: string[]; batBuoc?: boolean }[] = []
+    const res: { k: string; nhan: string; ds?: string[]; batBuoc?: boolean; chonMot?: boolean }[] = []
     if (laTheKho) {
-      const khoCuaCn = CUA_HANG.filter(c => draftCn === 'all' || c.id === draftCn).flatMap(c => c.kho)
-      res.push({ k: 'locKho', nhan: 'Kho', ds: khoCuaCn, batBuoc: true })
-      res.push({ k: 'hang', nhan: 'Hàng hoá', ds: HANG_XNT.map(h => h.ten), batBuoc: true })
+      res.push({ k: 'locKho', nhan: 'Kho', ds: khoCuaCn(draftCn), batBuoc: true, chonMot: true })
+      res.push({ k: 'hang', nhan: 'Hàng hoá', ds: HANG_XNT.map(h => h.ten), batBuoc: true, chonMot: true })
     }
     for (const l of cfgBc?.loc ?? []) {
       if (l.cheDo && !l.cheDo.includes(s.cheDo)) continue
       res.push({
         k: l.k,
         nhan: l.nhan,
-        ds: l.ds ? l.ds(cuaHangHienTai(s)?.id) : undefined,
+        ds: l.ds ? l.ds(draftCn === 'all' ? undefined : draftCn) : undefined,
+        chonMot: l.kieu === 'chon',
       })
     }
     return res
@@ -150,8 +152,9 @@ export const MBaoCaoLoc: FC<MBaoCaoLocProps> = ({ mo, onDong, path, sc, onApDung
     if (draftCn !== s.cuaHang) {
       set({ cuaHang: draftCn })
     }
+    const draftLocHopLe = locBoKhoNgoaiCn(draftLoc, khoCuaCn(draftCn))
     xoaLoc(path)
-    Object.entries(draftLoc).forEach(([k, vals]) => {
+    Object.entries(draftLocHopLe).forEach(([k, vals]) => {
       if (vals && vals.length > 0) {
         datLoc(path, k, vals)
       }
@@ -170,8 +173,10 @@ export const MBaoCaoLoc: FC<MBaoCaoLocProps> = ({ mo, onDong, path, sc, onApDung
 
   const toggleChonMuc = (k: string, val: string) => {
     const cur = draftLoc[k] ?? []
-    const mot = dsLocRieng.find(l => l.k === k)?.batBuoc   // lọc bắt buộc chỉ chọn một giá trị
-    const next = mot ? [val] : cur.includes(val) ? cur.filter(x => x !== val) : [...cur, val]
+    const item = dsLocRieng.find(l => l.k === k)
+    const next = item?.chonMot
+      ? (cur.includes(val) && !item.batBuoc ? [] : [val])
+      : cur.includes(val) ? cur.filter(x => x !== val) : [...cur, val]
     setDraftLoc(prev => ({ ...prev, [k]: next }))
   }
 
@@ -320,7 +325,10 @@ export const MBaoCaoLoc: FC<MBaoCaoLocProps> = ({ mo, onDong, path, sc, onApDung
             <button
               type="button"
               className="m-loc-btn-apply m-loc-con-btn-xong"
-              onClick={() => setTrangCon(null)}
+              onClick={() => {
+                setDraftLoc(prev => locBoKhoNgoaiCn(prev, khoCuaCn(draftCn)))
+                setTrangCon(null)
+              }}
             >
               Xong
             </button>
@@ -383,10 +391,10 @@ export const MBaoCaoLoc: FC<MBaoCaoLocProps> = ({ mo, onDong, path, sc, onApDung
                       className={`m-loc-muc-dong ${chon ? 'on' : ''}`}
                       onClick={() => {
                         toggleChonMuc(k, val)
-                        if (item.batBuoc) { setTrangCon(null); setTimKiem('') }   // chọn một: chạm là xong
+                        if (item.chonMot) { setTrangCon(null); setTimKiem('') }   // chọn một: chạm là xong
                       }}
                     >
-                      <div className={`m-loc-checkbox ${chon ? 'on' : ''}`} style={item.batBuoc ? { borderRadius: '50%' } : undefined}>
+                      <div className={`m-loc-checkbox ${chon ? 'on' : ''}`} style={item.chonMot ? { borderRadius: '50%' } : undefined}>
                         {chon && <Icon n="check" className="ic sm" />}
                       </div>
                       <span className="m-loc-muc-ten">{val}</span>

@@ -1,5 +1,5 @@
-// Báo cáo xuất nhập tồn: đầu kỳ, nhập, xuất, cuối kỳ theo số lượng và giá trị. Bấm mã hàng mở thẻ kho cùng hàng, kho, kỳ (T157, T412)
-import { useMemo, useState } from 'react'
+// Báo cáo xuất nhập tồn: đầu kỳ, nhập, xuất, cuối kỳ theo số lượng và giá trị. Bấm mã hàng mở thẻ kho cùng hàng, kho, kỳ (T157, T412, T998)
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { Col, Row, ScreenProps } from '../types'
 import { apDung, moDuoc, tenMan, timMan } from '../../app/registry'
@@ -8,8 +8,8 @@ import { CUA_HANG } from '../../data/mock'
 import { PageHead } from '../../ui/Page'
 import { ReportPaper, ReportToolbar, RptTable } from '../../ui/generic/ReportScreen'
 import { xnt } from './data'
-import { useTrangThaiLoc } from '../../ui/bao-cao/tuyChinhBC'
-import { docLocNguon, ganLocNguon, nhomCuaMa } from '../bao-cao/loc-nguon'
+import { datLocDaXem, useTrangThaiLoc } from '../../ui/bao-cao/tuyChinhBC'
+import { KHOA_LOC_NGUON, docLocNguon, ganLocNguon, nhomCuaMa } from '../bao-cao/loc-nguon'
 
 export function XuatNhapTon({ sc, mod }: ScreenProps) {
   const [ky, setKy] = useState('9')
@@ -19,37 +19,39 @@ export function XuatNhapTon({ sc, mod }: ScreenProps) {
   const dsKhoCuaHang = useMemo(() => cn ? cn.kho : CUA_HANG.flatMap(c => c.kho), [cn])
 
   // Hàng hoá, nhóm hàng hoá, kho chọn ở bộ lọc (T207, T412)
-  const daLoc = useTrangThaiLoc(useLocation().pathname).loc
+  const path = useLocation().pathname
+  const tt = useTrangThaiLoc(path)
+  const daLoc = tt.loc
   const f = useMemo(() => docLocNguon(daLoc), [daLoc])
 
+  // Báo cáo Nhập xuất tồn luôn tính theo đúng một kho (T998)
+  const khoXem = (f.kho[0] && dsKhoCuaHang.includes(f.kho[0])) ? f.kho[0] : (dsKhoCuaHang[0] ?? '')
+
+  // Đồng bộ kho đang xem vào store lọc để ô Kho trên thanh lọc hiện đúng kho đang xem (T998)
+  useEffect(() => {
+    if (!khoXem) return
+    if (f.kho.length !== 1 || f.kho[0] !== khoXem) {
+      datLocDaXem(path, { ...daLoc, [KHOA_LOC_NGUON.kho]: [khoXem] }, tt.daXem.ky || ky)
+    }
+  }, [khoXem, f.kho, path, daLoc, tt.daXem.ky, ky])
+
   const rows = useMemo(() => {
-    const dsKho = f.kho.length > 0 ? f.kho : dsKhoCuaHang
-    const raw = xnt(Number(ky), dsKho, dsKhoCuaHang).filter(x =>
+    const raw = xnt(Number(ky), khoXem ? [khoXem] : dsKhoCuaHang, dsKhoCuaHang).filter(x =>
       (f.hang.length === 0 || f.hang.includes(x.ten)) &&
       (f.nhom.length === 0 || f.nhom.includes(nhomCuaMa(x.ma)))
     )
     return ganLocNguon(raw, daLoc)
-  }, [ky, f, daLoc, dsKhoCuaHang])
+  }, [ky, f, daLoc, khoXem, dsKhoCuaHang])
 
   const sum = (k: string) => rows.reduce((a, x) => a + (x as Record<string, any>)[k], 0)
-
-  // Kho hiển thị trên tiêu đề phụ
-  const tenKho = useMemo(() => {
-    if (f.kho.length === 1) return f.kho[0]
-    if (f.kho.length > 1) return f.kho.join(', ')
-    return cn ? `${cn.ngan ?? cn.ten} (Tất cả kho)` : 'Tất cả kho'
-  }, [f.kho, cn])
-
-  // Kho truyền sang thẻ kho: kho đang lọc hoặc kho đầu tiên của phạm vi cửa hàng
-  const khoMoThe = f.kho.length > 0 ? f.kho[0] : (dsKhoCuaHang[0] || 'Kho bếp Lê Lợi')
 
   // Mã hàng thành liên kết khi gói, thông tư đang dùng mở được thẻ kho
   const the = timMan('bao-cao', '5-2-1').sc
   const coThe = Boolean(the && moDuoc(the, s.goi) && apDung(the, s.cheDo, s))
 
-  // Bấm mã hoặc tên hàng mở thẻ kho của hàng đó cùng kỳ và kho đang lọc (T211, T412)
+  // Bấm mã hoặc tên hàng mở thẻ kho của hàng đó cùng kỳ và kho đang lọc (T211, T412, T998)
   const moThe = (ma: string, chu: string) => coThe
-    ? <Link className="nxt-link-hang ds-link-so" style={{ fontSize: 'inherit' }} title="Xem thẻ kho" to={`/app/bao-cao/5-2-1?ma=${ma}&kho=${encodeURIComponent(khoMoThe)}&ky=${ky}`}>{chu}</Link>
+    ? <Link className="nxt-link-hang ds-link-so" style={{ fontSize: 'inherit' }} title="Xem thẻ kho" to={`/app/bao-cao/5-2-1?ma=${ma}&kho=${encodeURIComponent(khoXem)}&ky=${ky}&tu=xnt`}>{chu}</Link>
     : chu
 
   const isStandard = s.goi === 'S'
@@ -73,7 +75,7 @@ export function XuatNhapTon({ sc, mod }: ScreenProps) {
       <PageHead crumb={[mod.ten, sc.nhom ?? '']} title={tenMan(sc)} code={sc.code} meta={<span className="chip">iPOS Accounting tự tính từ phiếu kho đồng bộ</span>} />
       <section className="report">
         <ReportToolbar ky={ky} setKy={setKy} />
-        <ReportPaper title="Báo cáo xuất nhập tồn" sub={`${tenKho} · Tháng ${ky}/2026`}>
+        <ReportPaper title="Báo cáo xuất nhập tồn" sub={`${khoXem} · Tháng ${ky}/2026`}>
           {/* Bảng dữ liệu RptTable (tiêu đề 2 tầng theo nhom) để màn chính hiện dạng bảng như các báo cáo khác, không phải tờ in (T308) */}
           <RptTable cols={cols} rows={[...rows as Row[], {
             ten: 'Tổng cộng',

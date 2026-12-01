@@ -2,6 +2,12 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 02/12/2026
+
+- T997: Gói Standard, danh sách Bán hàng POS bỏ cột Số chứng từ, cột Mã hóa đơn đứng đầu dạng #ABCDE, bấm mở phiếu. Thu chi cột Tham chiếu của phiếu thu từ đơn POS cũng ghi #ABCDE.
+- T998: Nhập xuất tồn luôn xem một kho: đứng ở cửa hàng nào tự chọn kho của cửa hàng đó, Tất cả cửa hàng thì chọn kho đầu tiên. Bấm mã hàng sang Thẻ kho ra số ngay, không hỏi điều kiện.
+- T999: Ô Kho ở các báo cáo kho chỉ liệt kê kho của cửa hàng đang chọn; đổi cửa hàng thì bỏ kho của cửa hàng cũ. Áp cả điện thoại.
+
 ## 01/12/2026
 
 - T945: Chi phí hoạt động, Chi phí NVL (gói Standard): thẻ tổng gọn một hàng, số tổng và % trên doanh thu bên trái, ô tiền mặt, ngân hàng hoặc tồn đầu, mua, tồn cuối bên phải; giải thích cách tính chuyển vào dấu i cạnh nhãn; bảng thêm cột STT. Hộp chi tiết NVL bỏ ô tóm tắt, thêm dòng Cộng.

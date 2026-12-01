@@ -7,7 +7,7 @@ import { dsDonVi, loaiHinhDv, type Session } from '../../app/session'
 import { DON_VI } from '../../data/mock'
 import { thTT58 } from './tt58'
 import { DS_HANG_S2D, DS_NHOM_HANG_S2D, DS_QUY_S2E, KENH_BAN, KENH_NOI_BO } from './tt152'
-import { KHOA_LOC_NGUON, LOC_BAN, LOC_KHO_BC, LOC_MUA } from './loc-nguon'
+import { KHOA_LOC_NGUON, khoCuaCn, LOC_BAN, LOC_KHO_BC, LOC_KHO_BC_MOT, LOC_MUA } from './loc-nguon'
 
 export type LoaiBC = 'so' | 'bctc' | 'baocao' | 'tokhai'
 export interface LocBC {
@@ -117,9 +117,9 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
     { k: 'dvt', nhan: 'ĐVT', kieu: 'chonNhieu' }, { k: 'tkKho', nhan: 'Tk kho', kieu: 'chonNhieu', goi: ['PR'] },
     { k: 'cv', nhan: 'Công việc', kieu: 'chonNhieu', goi: ['PR'] }, { k: 'tp', nhan: 'Thành phẩm', kieu: 'chonNhieu', goi: ['PR'] },
   ], anKhongPS: true }),
-  '5.2.2': baoCao('ngang', { loc: [{ k: 'kho', nhan: 'Kho', kieu: 'chon' }, { k: 'loai', nhan: 'Loại phiếu', kieu: 'chon' }], nhomDuoc: ['kho', 'loai', 'ngay'], anKhongPS: true }),
-  '5.2.3': baoCao('ngang', { loc: LOC_KHO_BC, anKhongPS: true }),   // lọc kho chọn nhiều, mặc định tất cả (T412)
-  '5.2.4': baoCao('doc', { loc: [{ k: 'kho', nhan: 'Kho', kieu: 'chon' }], nhomDuoc: ['kho'], anKhongPS: true }),
+  '5.2.2': baoCao('ngang', { loc: [{ k: 'kho', nhan: 'Kho', kieu: 'chon', ds: khoCuaCn }, { k: 'loai', nhan: 'Loại phiếu', kieu: 'chon' }], nhomDuoc: ['kho', 'loai', 'ngay'], anKhongPS: true }),
+  '5.2.3': baoCao('ngang', { loc: LOC_KHO_BC_MOT, anKhongPS: true }),   // lọc kho chọn một theo cửa hàng (T999)
+  '5.2.4': baoCao('doc', { loc: [{ k: 'kho', nhan: 'Kho', kieu: 'chon', ds: khoCuaCn }], nhomDuoc: ['kho'], anKhongPS: true }),
   '5.2.5': baoCao('ngang', { anKhongPS: true }),
   '5.2.6': baoCao('ngang', { anKhongPS: true }),
   '5.2.7': baoCao('ngang', { anKhongPS: true }),
@@ -136,7 +136,7 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
   '5.2.12': baoCao('ngang', { loc: [...LOC_KHO_BC, { k: 'loai', nhan: 'Loại phiếu', kieu: 'chon' }], nhomDuoc: ['kho', 'loai', 'ngay'], boTuSinh: ['Đối tượng'], anKhongPS: true, phanTrang: 100 }),
   '5.2.13': baoCao('doc', { loc: [{ k: 'loai', nhan: 'Loại', kieu: 'chon' }], nhomDuoc: ['loai'], anKhongPS: true }),
   '5.2.15': baoCao('doc', { loc: LOC_KHO_BC, nhomDuoc: ['kho'], anKhongPS: true }),   // Báo cáo kiểm kê (T244)
-  '5.2.14': baoCao('ngang', { loc: [{ k: 'kho', nhan: 'Kho', kieu: 'chon' }, { k: 'loai', nhan: 'Loại phiếu', kieu: 'chon' }], nhomDuoc: ['kho', 'loai', 'ngay'], anKhongPS: true, phanTrang: 100 }),
+  '5.2.14': baoCao('ngang', { loc: [{ k: 'kho', nhan: 'Kho', kieu: 'chon', ds: khoCuaCn }, { k: 'loai', nhan: 'Loại phiếu', kieu: 'chon' }], nhomDuoc: ['kho', 'loai', 'ngay'], anKhongPS: true, phanTrang: 100 }),
   '6.2.1': baoCao('ngang', { loc: [{ k: 'doiTuong', nhan: 'Người bán', kieu: 'chon' }], nhomDuoc: ['doiTuong', 'ngay'], anKhongPS: true }),
   '6.2.2': baoCao('ngang', { nhomDuoc: ['ngay'], anKhongPS: true }),
   '6.2.3': { loai: 'tokhai', kho: 'doc', anTam: ALL, khoa: true },

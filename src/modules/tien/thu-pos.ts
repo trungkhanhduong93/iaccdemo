@@ -6,7 +6,7 @@ import { CUA_HANG, DAILY, cnTen } from '../../data/mock'
 import { dmy, pad } from '../../ui/format'
 import { DS_QUY_TIEN_112 } from '../danh-muc/data'
 import { xuatTheoDinhLuong } from '../ban-hang/xuat-kho-ban'
-import { donChuaThu, donPosCua, dongCuaPhieu, giamThuePhieu, soXb, theoDon, type XPos } from '../ban-hang/ChungTuBanHang'
+import { donChuaThu, donPosCua, dongCuaPhieu, giamThuePhieu, soFabi, soXb, theoDon, type XPos } from '../ban-hang/ChungTuBanHang'
 
 /** Số ngày cuối của dữ liệu mẫu có phiếu thu tự sinh */
 const SO_NGAY_CO_PHIEU_THU = 1
@@ -53,7 +53,7 @@ export function phieuThuPos(tyLe: boolean): Row[] {
     const quy = loai === 'thu' ? `Quỹ tiền mặt ${ch?.ngan ?? ''}`.trim() : (DS_QUY_TIEN_112.find(q => q.ma === 'NH01')?.ten ?? '')
     return { id, so, loai, tenLoai: TEN[loai], ngay, gio: p.gio, thang: p.date.getMonth() + 1, cn: cnTen(p.cn), doiTuong: dt, dienGiai: dg,
       tien, thue: 0, tong: tien, nguon: 'FABi', tt: 'ghi', _quy: quy, _lyDo: ly, _ghiChu: dg,
-      _thamChieu: soXb(p.seed), _thamChieuDi: `/app/ban-hang/3-1-1/${idx}`, ...(xdl.length ? { _thamChieuThem: xdl } : {}),
+      _thamChieu: soXb(p.seed), _maHdPos: soFabi(`fabi-${p.seed}`), _thamChieuDi: `/app/ban-hang/3-1-1/${idx}`, ...(xdl.length ? { _thamChieuThem: xdl } : {}),
       _dong: [{ ma: '', ten: dg, dvt: '', sl: 1, gia: tien, tien, ts: 0, thue: 0, ly, dt, km: '', cv: '' }] } as Row
   }).reverse()
 }
