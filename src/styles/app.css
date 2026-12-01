@@ -47149,6 +47149,13 @@ body:has(.ctpl-form) .pn-hop {
   font-size: 13.5px;
 }
 
+.page-gia-von > .the-ds {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .the-ds {
   background: var(--white);
   border: 1px solid var(--line);
@@ -47198,8 +47205,8 @@ body:has(.ctpl-form) .pn-hop {
 /* Khung cuộn bảng danh sách tính giá vốn */
 .cuon-ds {
   overflow: auto;
-  max-height: calc(100dvh - 250px);
-  min-height: 320px;
+  flex: 1;
+  min-height: 0;
 }
 
 table.ds-gv {
@@ -47226,7 +47233,7 @@ table.ds-gv {
 .ds-gv th {
   position: sticky;
   top: 0;
-  background: var(--soft);
+  background: var(--th);
   color: var(--ink);
   font-weight: 600;
   z-index: 2;

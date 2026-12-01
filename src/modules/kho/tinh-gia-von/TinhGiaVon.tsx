@@ -8,6 +8,7 @@ import { thangMacDinh } from '../../../ui/ChonNgay'
 import { IconFigmaSearch } from '../../../ui/IconFigma'
 import { NutXuatExcel } from '../../../ui/CongCuDs'
 import { xuatBangExcel, type CotXuat, type ODuLieu } from '../../../ui/xuatBangExcel'
+import { PhanTrang } from '../../../ui/PhanTrang'
 import { fold } from '../../../ui/format'
 import { HANG, KHO, NHOM, taoDsGiaVon, type DongGiaVon, type KetQuaTinh } from './du-lieu'
 import { TinhGiaVonModal } from './TinhGiaVonModal'
@@ -44,7 +45,6 @@ function dinhDangSo2(v: number): React.ReactNode {
   return v.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
-const SO_DONG = 50
 
 export function TinhGiaVon(_props: ScreenProps): JSX.Element {
   const path = useLocation().pathname
@@ -60,6 +60,7 @@ export function TinhGiaVon(_props: ScreenProps): JSX.Element {
 
   const { ap, nhap, dat } = loc0
   const [trang, setTrang] = useState(1)
+  const [coTrang, setCoTrang] = useState(50)
   const [moModal, setMoModal] = useState(false)
 
   // Lưu lịch sử các dòng tính thành công trong modal: key "thang/nam|ma|kho" -> { luc, key }
@@ -205,10 +206,10 @@ export function TinhGiaVon(_props: ScreenProps): JSX.Element {
   const tongGtDau = useMemo(() => dsLoc.reduce((s, x) => s + x.gtDau, 0), [dsLoc])
   const tongGtNhap = useMemo(() => dsLoc.reduce((s, x) => s + x.gtNhap, 0), [dsLoc])
 
-  const soTrang = Math.max(1, Math.ceil(dsLoc.length / SO_DONG))
+  const soTrang = Math.max(1, Math.ceil(dsLoc.length / coTrang))
   const trangHienTai = Math.min(trang, soTrang)
-  const dau = (trangHienTai - 1) * SO_DONG
-  const dsTrang = dsLoc.slice(dau, dau + SO_DONG)
+  const dau = (trangHienTai - 1) * coTrang
+  const dsTrang = dsLoc.slice(dau, dau + coTrang)
 
   const onXongTinhGia = useCallback((kq: KetQuaTinh) => {
     luuGiaVonThang(kq.dieuKien.thang.t, kq.dieuKien.thang.n)   // phiếu bán trong tháng áp đơn giá vốn bình quân
@@ -276,11 +277,6 @@ export function TinhGiaVon(_props: ScreenProps): JSX.Element {
 
   return (
     <div className="page page-voucher page-gia-von">
-      <div className="gia-von-dau">
-        <h1>Tính giá vốn xuất kho</h1>
-        <p>Bình quân gia quyền cuối kỳ. Giá vốn = (giá trị đầu kỳ + giá trị nhập) ÷ (số lượng đầu kỳ + số lượng nhập).</p>
-      </div>
-
       <div className="the-ds">
         <div className="ds-toolbar-figma">
           <BoLoc
@@ -354,9 +350,9 @@ export function TinhGiaVon(_props: ScreenProps): JSX.Element {
               <tr>
                 <th className="so">Số lượng<small>I</small></th>
                 <th className="so">Đơn giá</th>
-                <th className="so">Giá trị<small>II</small></th>
+                <th className="so" data-k="gtDau">Giá trị<small>II</small></th>
                 <th className="so">Số lượng<small>III</small></th>
-                <th className="so">Giá trị<small>IV</small></th>
+                <th className="so" data-k="gtNhap">Giá trị<small>IV</small></th>
               </tr>
             </thead>
             <tbody>
@@ -417,61 +413,18 @@ export function TinhGiaVon(_props: ScreenProps): JSX.Element {
                 </tr>
               )}
             </tbody>
-            <tfoot>
-              <tr>
-                <td colSpan={4}>Cộng {dsLoc.length.toLocaleString('vi-VN')} dòng</td>
-                <td></td>
-                <td></td>
-                <td className="so">
-                  {tongGtDau === 0 ? <span className="khong">0</span> : tongGtDau.toLocaleString('vi-VN')}
-                </td>
-                <td></td>
-                <td className="so">
-                  {tongGtNhap === 0 ? <span className="khong">0</span> : tongGtNhap.toLocaleString('vi-VN')}
-                </td>
-                <td className="gv"></td>
-                <td></td>
-              </tr>
-            </tfoot>
           </table>
         </div>
 
-        <div className="phan-trang">
-          <span>
-            Tổng <b>{dsLoc.length.toLocaleString('vi-VN')}</b> dòng, 50 dòng/trang
-          </span>
-          <div className="trang">
-            <button
-              type="button"
-              aria-label="Trang trước"
-              disabled={trangHienTai <= 1}
-              onClick={() => setTrang(t => Math.max(1, t - 1))}
-            >
-              &lsaquo;
-            </button>
-            {Array.from({ length: soTrang }, (_, i) => {
-              const p = i + 1
-              return (
-                <button
-                  key={p}
-                  type="button"
-                  aria-current={p === trangHienTai ? 'page' : undefined}
-                  onClick={() => setTrang(p)}
-                >
-                  {p}
-                </button>
-              )
-            })}
-            <button
-              type="button"
-              aria-label="Trang sau"
-              disabled={trangHienTai >= soTrang}
-              onClick={() => setTrang(t => Math.min(soTrang, t + 1))}
-            >
-              &rsaquo;
-            </button>
-          </div>
-        </div>
+        <PhanTrang
+          tong={dsLoc.length}
+          tongCong={{ gtDau: tongGtDau, gtNhap: tongGtNhap }}
+          trang={trangHienTai}
+          coTrang={coTrang}
+          dsCoTrang={[20, 50, 100]}
+          onTrang={setTrang}
+          onCoTrang={n => { setCoTrang(n); setTrang(1) }}
+        />
       </div>
 
       {moModal && (
