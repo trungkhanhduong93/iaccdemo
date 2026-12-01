@@ -32,7 +32,7 @@ import { NutDongBoThuChiFabi } from '../../modules/tien/DongBoThuChiFabi'
 
 import { CUA_HANG, HANG, NHAN_VIEN, NVL } from '../../data/mock'
 import { nhanThueDong } from '../../modules/danh-muc/thue-suat'
-import { NGUON, TT_CT, chungTu, dongCua, gioPhieu, loaiThuChiCua, nguoiTaoMau, quyCuaCq, tomTatTenHang, ttNghiepVu, type Dong } from './gen'
+import { NGUON, QUY_TIEN, TT_CT, chungTu, dongCua, gioPhieu, loaiThuChiCua, nguoiTaoMau, quyCuaCq, tomTatTenHang, ttNghiepVu, type Dong } from './gen'
 import { boO, nhomCua, theoLoai, TT_HD, TT_TIEN } from './nhom'
 import { BangKiemKe } from './BangKiemKe'
 import { BangSua } from './BangSua'
@@ -215,8 +215,8 @@ export { ChungTuForm, VoucherDetail, HachToan, LichSu }
 
 /** Giá trị các ô lọc ngoài và trong Bộ lọc nâng cao. Chuỗi rỗng là tất cả */
 // Ô chọn nhiều (nguồn, loại, lý do, kho, hàng, nhóm hàng) giữ mảng, mảng rỗng là không lọc; đối tượng, trạng thái chọn 1 (T510)
-export interface GtLoc { thoiGian: KhoangNgay; tim: string; doiTuong: string; nguon: string[]; loai: string[]; lyDo: string[]; ttTien: string; ttHd: string; kho: string[]; hang: string[]; nhomHang: string[] }
-export const locMacDinh = (): GtLoc => ({ thoiGian: thangMacDinh(), tim: '', doiTuong: '', nguon: [], loai: [], lyDo: [], ttTien: '', ttHd: '', kho: [], hang: [], nhomHang: [] })
+export interface GtLoc { thoiGian: KhoangNgay; tim: string; doiTuong: string; nguon: string[]; loai: string[]; lyDo: string[]; quy: string[]; ttTien: string; ttHd: string; kho: string[]; hang: string[]; nhomHang: string[] }
+export const locMacDinh = (): GtLoc => ({ thoiGian: thangMacDinh(), tim: '', doiTuong: '', nguon: [], loai: [], lyDo: [], quy: [], ttTien: '', ttHd: '', kho: [], hang: [], nhomHang: [] })
 
 const MAC_DINH: VoucherCfg ={ prefix: 'CT', doiTuong: 'none', dienGiai: ['Chứng từ'], tien: [1_000_000, 20_000_000] }
 
@@ -346,8 +346,13 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
   }) : mod.key === 'tien' ? rowsGoc.map((r): Row => {
     const isCq = loaiThuChiCua(cfg, String(r.id ?? '')) === 'cq' || r.loai === 'cq'
     const cq = isCq ? quyCuaCq(r) : null
+    // Quỹ tiền của phiếu để lọc: chuyển quỹ gồm cả Từ quỹ, Đến quỹ; phiếu mẫu chưa lưu quỹ thì suy theo loại phiếu như form
+    const loaiTc = loaiThuChiCua(cfg, String(r.id ?? ''))
+    const ch = CUA_HANG.find(c => c.ten === r.cn)
+    const quyMd = loaiTc === 'thu' || loaiTc === 'chi' ? `Quỹ tiền mặt ${ch?.ngan ?? CUA_HANG[0].ngan}` : QUY_TIEN[CUA_HANG.length]
     return {
       ...r,
+      _quyDs: cq ? [cq.tu, cq.den] : [String(r._quy || quyMd)],
       lyDo: lyDoThuChi(cfg, r),
       ...(cq ? { _tuQuyHien: cq.tu, _denQuyHien: cq.den } : {}),   // T919
     }
@@ -424,7 +429,7 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
   const nhomCuaMa = useMemo(() => new Map<string, string>([...HANG, ...NVL].map(h => [h.ma, h.nhom])), [])
   const dsNhomHangLoc = useMemo(() => [...new Set(dsHangLoc.map(h => nhomCuaMa.get(h.v)).filter((x): x is string => Boolean(x)))].sort(), [dsHangLoc, nhomCuaMa])
   const apLoc = () => { loc0.loc(); setTrang(1) }
-  const chonO = (k: 'nguon' | 'loai' | 'lyDo' | 'kho' | 'hang' | 'nhomHang', ten: string, ds: MucHaiCot[]) => (
+  const chonO = (k: 'nguon' | 'loai' | 'lyDo' | 'quy' | 'kho' | 'hang' | 'nhomHang', ten: string, ds: MucHaiCot[]) => (
     <ChonHaiCot chip ds={ds} value={nhap[k]} onChange={v => dat(k, v)} nhan={ten} goiY={`Chọn ${ten.toLowerCase()}`} btnClass="ds-o-sel" />
   )
   const chonMot = (k: 'doiTuong' | 'ttTien' | 'ttHd', ten: string, ds: MucChonMot[]) => (
@@ -447,6 +452,8 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
     ...(locKhoHang && dsHangLoc.length ? [{ k: 'hang', ten: 'Hàng hoá', coGiaTri: nhap.hang.length > 0, o: chonO('hang', 'Hàng hoá', dsHangLoc) }] : []),
     ...(locKhoHang && dsNhomHangLoc.length ? [{ k: 'nhomHang', ten: 'Nhóm hàng hoá', coGiaTri: nhap.nhomHang.length > 0, o: chonO('nhomHang', 'Nhóm hàng hoá', dsNhomHangLoc.map(v => ({ v }))) }] : []),
     ...(coLyDo ? [{ k: 'lyDo', ten: 'Lý do nghiệp vụ', coGiaTri: nhap.lyDo.length > 0, o: chonO('lyDo', 'Lý do nghiệp vụ', dsLyDo.map(v => ({ v }))) }] : []),
+    // Thu, chi tiền, chuyển quỹ lọc theo Quỹ tiền của phiếu
+    ...(mod.key === 'tien' ? [{ k: 'quy', ten: 'Quỹ tiền', coGiaTri: nhap.quy.length > 0, o: chonO('quy', 'Quỹ tiền', QUY_TIEN.map(v => ({ v }))) }] : []),
     ...(cfg.loai && !cfg.dieuChinh ? [{ k: 'loai', ten: 'Loại phiếu', coGiaTri: nhap.loai.length > 0, o: chonO('loai', 'Loại phiếu', (loaiNhom ?? cfg.loai).map(v => ({ v: v.k, t: v.ten }))) }] : []),
     ...(muaBan ? [
       { k: 'ttTien', ten: nhom === 'mua' ? 'TT thanh toán' : 'TT thu tiền', coGiaTri: Boolean(nhap.ttTien), o: chonMot('ttTien', 'Trạng thái thanh toán', Object.entries(TT_TIEN[nhom as 'mua' | 'ban']).map(([v, x]) => ({ v, t: x[1] }))) },
@@ -470,6 +477,7 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
     const loaiLoc = nhomChon ? ap.loai.filter(l => nhomChon.loai.includes(l)) : ap.loai
     if (loaiLoc.length && !loaiLoc.includes(String(r.loai))) return false
     if (ap.lyDo.length && !ap.lyDo.includes(String(r.lyDo ?? ''))) return false
+    if (ap.quy.length && !((r._quyDs as string[] | undefined) ?? []).some(q => ap.quy.includes(q))) return false
     if (muaBan && (ap.ttTien || ap.ttHd)) {
       const nv = ttNghiepVu(r)
       if (ap.ttTien && ttTienTheoTra(r) !== ap.ttTien) return false

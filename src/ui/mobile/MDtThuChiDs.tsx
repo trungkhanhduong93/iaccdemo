@@ -9,7 +9,7 @@ import { docNgay, trongKhoang } from '../ChonNgay'
 import { money } from '../format'
 import { dsChipTT, khopChipTT } from '../LocNangCao'
 import { chieuTien } from './chieuTien'
-import { quyCuaCq, TT_CT } from '../generic/gen'
+import { quyCuaCq, quyCuaPhieu, TT_CT } from '../generic/gen'
 import { boO, nhomCua, theoLoai } from '../generic/nhom'
 import { lyMacDinh, QUY_TIEN } from '../generic/ChungTuForm'
 import { useDongChungTu } from '../generic/VoucherScreen'
@@ -152,8 +152,7 @@ export const MDtThuChiDs: FC<ScreenProps> = ({ sc, mod }) => {
     : true))
   // Đổi tab thì loại phiếu đã chọn mà tab không có bị bỏ qua, không lọc ra danh sách trống
   const loaiPhieuLoc = (locVal.loaiPhieu ?? []).filter(k => dsLoaiTab.some(l => l.k === k))
-  // Đổi tab khỏi Chuyển quỹ thì lọc Quỹ không được làm rỗng danh sách tab khác (T921)
-  const quyLoc = loaiChon === 'cq' ? (locVal.quy ?? []) : []
+  const quyLoc = locVal.quy ?? []
 
   const kn = tinhKhoangNgay(locVal.thoiGian, locVal.khoangNgay)
   const truocTT = useMemo(() => {
@@ -188,8 +187,7 @@ export const MDtThuChiDs: FC<ScreenProps> = ({ sc, mod }) => {
         if (!locVal.lyDo.includes(String(r.lyDo ?? ''))) return false
       }
       if (quyLoc.length > 0) {
-        const { tu, den } = quyCuaCq(r)
-        if (!quyLoc.includes(tu) && !quyLoc.includes(den)) return false
+        if (!quyCuaPhieu(r).some(q => quyLoc.includes(q))) return false
       }
       return true
     })
@@ -572,7 +570,7 @@ export const MDtThuChiDs: FC<ScreenProps> = ({ sc, mod }) => {
         dsNguon={dsNguon}
         dsLyDo={dsLyDo}
         dsLoaiPhieu={dsLoaiTab}
-        dsQuy={loaiChon === 'cq' ? QUY_TIEN : undefined}
+        dsQuy={QUY_TIEN}
         dsChiNhanh={dsChiNhanh}
         dsTrangThai={chips}
       />

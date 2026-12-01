@@ -227,6 +227,14 @@ export function quyCuaCq(row: Row): { tu: string; den: string } {
   return { tu, den }
 }
 
+/** Các quỹ tiền của một phiếu thu chi để lọc: chuyển quỹ có Từ quỹ và Đến quỹ; phiếu chưa lưu quỹ thì suy theo loại phiếu */
+export function quyCuaPhieu(row: Row): string[] {
+  if (row.loai === 'cq') { const { tu, den } = quyCuaCq(row); return [tu, den] }
+  if (row._quy) return [String(row._quy)]
+  const ch = CUA_HANG.find(c => c.ten === row.cn)
+  return [row.loai === 'thu' || row.loai === 'chi' ? `Quỹ tiền mặt ${ch?.ngan ?? CUA_HANG[0].ngan}` : QUY_TIEN[CUA_HANG.length]]
+}
+
 /** Cặp tài khoản Nợ/Có ngầm định cho dòng thu chi hoặc các màn dong: 'tien' */
 export function dinhKhoanDongTien(cfg: VoucherCfg, id: string, ten: string): { tkNo?: string; tkCo?: string; ly?: string } {
   const loai = loaiThuChiCua(cfg, id)
