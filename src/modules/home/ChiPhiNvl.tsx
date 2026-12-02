@@ -48,13 +48,11 @@ export function ChiPhiNvl(_: ScreenProps) {
   const coCanhBao = canKiemKeCuoiThang(s, thang) && dsChuaKk.length > 0
   const ngayCuoi = `${new Date(2026, thang, 0).getDate()}/${String(thang).padStart(2, '0')}`
 
-  const ngayKk = kk ? ngayKiemKeGanNhat(thang, cn ? [cn.id] : []) : undefined
   const cachTinh: OCachTinh[] = kk
     ? [
         { nhan: 'Tồn đầu kỳ', so: tong.tonDau, phu: `Tồn đầu tháng ${thang}` },
         { dau: '+', nhan: 'Mua trong tháng', so: tong.mua, mau: 'cam', phu: <Link to="/app/mua-hang/4-1-1">Xem phiếu mua hàng</Link> },
         { dau: '−', nhan: 'Tồn cuối kỳ', so: tong.tonCuoi, mau: 'xam', phu: <>
-          <span>{ngayKk ? `Kiểm kê gần nhất ${ngayKk}` : `Chưa kiểm kê tháng ${thang}`}</span>
           <Link to="/app/kho/5-1-10/moi" className="btn sm pri"><Icon n="clipboard" className="ic sm" kieu="net" />Kiểm kê ngay</Link>
         </> },
       ]
@@ -93,19 +91,19 @@ export function ChiPhiNvl(_: ScreenProps) {
       </span>
     ) : r.ten },
     // Kiểm kê định kỳ: đủ ba số của công thức; tổng chi phí mua hàng thì giá vốn chính là tiền mua, không lặp cột
-    ...(kk ? [{ k: 'tonDau', t: 'Tồn đầu kỳ', num: true }, { k: 'mua', t: 'Mua trong tháng', num: true }, { k: 'tonCuoi', t: 'Tồn cuối kỳ', num: true }] : []),
+    ...(kk ? [{ k: 'ngayKk', t: 'Ngày kiểm kê', w: 112, wCung: true }, { k: 'tonDau', t: 'Tồn đầu kỳ', num: true }, { k: 'mua', t: 'Mua trong tháng', num: true }, { k: 'tonCuoi', t: 'Tồn cuối kỳ', num: true }] : []),
     { k: 'tien', t: 'Chi phí NVL', num: true, r: r => <b>{money(Number(r.tien))}</b> },
     { k: 'dt', t: 'Doanh thu', num: true },
-    { k: 'tyLe', t: 'Tỷ lệ trên doanh thu', num: true, r: r => pct(Number(r.tyLe)) },
+    { k: 'tyLe', t: '% Doanh thu', num: true, w: 112, wCung: true, r: r => pct(Number(r.tyLe)) },
   ]
 
   // Xuất Excel bảng đang xem: mọi cửa hàng, hoặc mặt hàng của một cửa hàng
   const loiXuat = () => toast('Không xuất được file Excel')
   const xuat = () => !cn ? xuatBangExcel(`Chi phí NVL tháng ${thang}/2026`, `Tất cả cửa hàng · ${CACH_NVL[tong.cach].ten}`,
-      [{ t: 'Cửa hàng', rong: 28 }, ...(kk ? [{ t: 'Tồn đầu kỳ', so: true }, { t: 'Mua trong tháng', so: true }, { t: 'Tồn cuối kỳ', so: true }] : []),
-        { t: 'Chi phí NVL', so: true }, { t: 'Doanh thu', so: true }, { t: 'Tỷ lệ trên doanh thu', rong: 18 }],
-      tong.ds.map(d => [d.ten, ...(kk ? [d.tonDau ?? 0, d.mua, d.tonCuoi ?? 0] : []), d.tien, d.dt, pct(d.dt ? d.tien / d.dt : 0)]),
-      ['Cộng', ...(kk ? [tong.tonDau, tong.mua, tong.tonCuoi] : []), tong.tien, dt, pct(dt ? tong.tien / dt : 0)]).catch(loiXuat)
+      [{ t: 'Cửa hàng', rong: 28 }, ...(kk ? [{ t: 'Ngày kiểm kê', rong: 14 }, { t: 'Tồn đầu kỳ', so: true }, { t: 'Mua trong tháng', so: true }, { t: 'Tồn cuối kỳ', so: true }] : []),
+        { t: 'Chi phí NVL', so: true }, { t: 'Doanh thu', so: true }, { t: '% Doanh thu', rong: 14 }],
+      tong.ds.map(d => [d.ten, ...(kk ? [ngayKiemKeGanNhat(thang, [d.cn]) ?? 'Chưa kiểm kê', d.tonDau ?? 0, d.mua, d.tonCuoi ?? 0] : []), d.tien, d.dt, pct(d.dt ? d.tien / d.dt : 0)]),
+      ['Cộng', ...(kk ? ['', tong.tonDau, tong.mua, tong.tonCuoi] : []), tong.tien, dt, pct(dt ? tong.tien / dt : 0)]).catch(loiXuat)
     : xuatBangExcel(`Chi phí NVL ${cn.ten} tháng ${thang}/2026`, CACH_NVL[tong.cach].ten,
     [{ t: 'Mã hàng', rong: 12 }, { t: 'Tên hàng', rong: 30 }, { t: 'ĐVT', rong: 8 }, ...cotSl.map(([, t]) => ({ t, so: true })), { t: 'Giá gần nhất', so: true }, { t: 'Chi phí NVL', so: true }],
     dsHang.map(h => [h.ma, h.ten, h.dvt, ...cotSl.map(([k]) => Number(h[k])), h.gia, h.tien]),
@@ -150,8 +148,8 @@ export function ChiPhiNvl(_: ScreenProps) {
         <Table cols={[{ k: 'stt', t: 'STT', c: true, w: 56, wCung: true }, ...cotHang]} rows={dsHang.map((h, i) => ({ stt: i + 1, ...h }))} sum={{ ma: `${dsHang.length} mặt hàng`, tien: tong.tien }} />
         </> : <>
           <Table cols={cotCn}
-            rows={tong.ds.map((x, i) => ({ stt: i + 1, id: x.cn, ten: x.ten, tonDau: x.tonDau, mua: x.mua, tonCuoi: x.tonCuoi, dt: x.dt, tien: x.tien, chuaKk: x.chuaKk, tyLe: x.dt ? x.tien / x.dt : 0 }))}
-            sum={{ ten: 'Cộng', ...(kk ? { tonDau: tong.tonDau, mua: tong.mua, tonCuoi: tong.tonCuoi } : {}), dt, tien: tong.tien, tyLe: dt ? tong.tien / dt : 0 }}
+            rows={tong.ds.map((x, i) => ({ stt: i + 1, id: x.cn, ten: x.ten, ngayKk: kk ? (ngayKiemKeGanNhat(thang, [x.cn]) ?? 'Chưa kiểm kê') : '', tonDau: x.tonDau, mua: x.mua, tonCuoi: x.tonCuoi, dt: x.dt, tien: x.tien, chuaKk: x.chuaKk, tyLe: x.dt ? x.tien / x.dt : 0 }))}
+            sum={{ ten: 'Cộng', ...(kk ? { ngayKk: '', tonDau: tong.tonDau, mua: tong.mua, tonCuoi: tong.tonCuoi } : {}), dt, tien: tong.tien, tyLe: dt ? tong.tien / dt : 0 }}
             onRow={r => setMoCn(String(r.id))} />
         </>}
       </section>

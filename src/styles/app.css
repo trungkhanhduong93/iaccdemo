@@ -51503,4 +51503,4 @@ body:has(.ks-tb-rong) .pop { z-index: 1200; }
 .ttcp-gon .ttcp-lk { display: flex; }
 .ttcp-gon .ttcp-so-hang { align-items: center; gap: 6px; }
 .ttcp-gon .ttcp-ty { flex-direction: column; align-items: flex-start; gap: 3px; margin-left: 14px; padding-left: 16px; border-left: 1px solid var(--line); }
-.ttcp-gon .ttcp-o-xam .ttcp-o-chan { flex-direction: column; align-items: flex-start; white-space: normal; gap: 6px; }
+.ttcp-gon .ttcp-o-xam .ttcp-o-chan { flex-direction: row; align-items: center; justify-content: space-between; white-space: nowrap; gap: 8px; }   /* tối đa 3 dòng: nhãn, số tiền, một dòng ngày kiểm kê kèm nút */
