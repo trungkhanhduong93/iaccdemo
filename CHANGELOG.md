@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 02/12/2026
 
+- T1003: Gói Standard, Xuất kho bán hàng không hiện Giá vốn, Tiền vốn, Mã công thức, Tổng tiền (web và điện thoại). Dòng Tổng cộng của phiếu có tổng số lượng xuất.
 - T1002: Danh sách Thu chi, Bộ lọc nâng cao có thêm ô Quỹ tiền (web và điện thoại); chuyển quỹ khớp cả Từ quỹ, Đến quỹ.
 - T1001: Danh sách Bán hàng POS có cột chọn, cột Trạng thái xuất kho, nút Xuất kho BH và dòng cảnh báo chứng từ chưa xuất kho (bấm xem lý do). Tab Xuất kho định lượng đổi tên Xuất kho bán hàng, mở cho gói Standard, số phiếu XBH. Gói Standard bỏ nút Đồng bộ lại ở danh sách này.
 - T1000: Chi phí NVL (gói Standard, kiểm kê định kỳ): nút Kiểm kê ngay trong ô Tồn cuối kỳ nằm dưới chữ Chưa kiểm kê cuối kỳ, không còn tràn ra ngoài ô.

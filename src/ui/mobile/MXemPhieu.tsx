@@ -588,6 +588,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
     const congThuc = s.goi === 'PL' ? '/app/danh-muc/cong-thuc-che-bien' : '/app/kho/9-1-3'
     const tongSl = ds.reduce((a, m) => a + m.sl, 0)
     const tongVon = ds.reduce((a, m) => a + m.nvl.reduce((b, n) => b + n.tien, 0), 0)
+    const anVon = s.goi === 'S'   // gói Standard ẩn giá vốn, tiền vốn, mã công thức (T1003)
     return (
       <div>
         <div className="m-pb-nhom" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -602,7 +603,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
               </div>
               <div className="m-t449-hang-than">
                 <div className="m-t449-hang-dong"><span className="lbl">Số lượng bán:</span><span className="val bold num">{soLuong(m.sl)}</span></div>
-                {m.maCt && (
+                {m.maCt && !anVon && (
                   <div className="m-t449-hang-dong"><span className="lbl">Công thức:</span>
                     <span className="val">{m.ctId ? <Link to={`${congThuc}/${m.ctId}`} style={{ color: 'var(--blue)', fontWeight: 600, textDecoration: 'none' }}>{m.maCt}</Link> : m.maCt}</span></div>
                 )}
@@ -611,15 +612,15 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
                   <div key={j} style={{ padding: '6px 0', borderBottom: j < m.nvl.length - 1 ? '1px dashed var(--line)' : undefined }}>
                     <div style={{ fontWeight: 600 }}>{n.ten} <span style={{ color: 'var(--muted)', fontWeight: 'normal' }}>· {n.ma}</span></div>
                     <div className="m-t449-hang-dong" style={{ color: 'var(--muted)' }}>
-                      <span className="lbl">{soLuong(n.sl)} {n.dvt} × <span style={n.lyDo ? { color: 'var(--amber)' } : undefined} title={n.lyDo?.text}>{money(n.gia)}</span></span>
-                      <span className="val bold num" style={{ color: 'var(--ink)' }}>{money(n.tien)} đ</span>
+                      <span className="lbl">{soLuong(n.sl)} {n.dvt}{!anVon && <> × <span style={n.lyDo ? { color: 'var(--amber)' } : undefined} title={n.lyDo?.text}>{money(n.gia)}</span></>}</span>
+                      {!anVon && <span className="val bold num" style={{ color: 'var(--ink)' }}>{money(n.tien)} đ</span>}
                     </div>
                   </div>
                 ))}
-                <div className="m-t449-hang-dong" style={{ borderTop: '1px solid var(--line)', paddingTop: 6 }}>
+                {!anVon && <div className="m-t449-hang-dong" style={{ borderTop: '1px solid var(--line)', paddingTop: 6 }}>
                   <span className="lbl">Tiền vốn món:</span>
                   <span className="val bold num">{money(m.nvl.reduce((b, n) => b + n.tien, 0))} đ</span>
-                </div>
+                </div>}
               </div>
             </div>
           ))}
@@ -627,7 +628,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
         <div className="m-t600-the-tong">
           <div className="m-t600-tong-tieu"><span>Tổng cộng ({ds.length} món)</span></div>
           <div className="m-t600-tong-dong"><span>Tổng số lượng món</span><span className="num">{soLuong(tongSl)}</span></div>
-          <div className="m-t600-tong-dong tong-chinh"><span>Tổng tiền vốn</span><span className="bold num">{money(tongVon)} đ</span></div>
+          {!anVon && <div className="m-t600-tong-dong tong-chinh"><span>Tổng tiền vốn</span><span className="bold num">{money(tongVon)} đ</span></div>}
         </div>
       </div>
     )
@@ -855,12 +856,12 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
               </span>
             </div>
 
-            <div>
+            {!(laXdl && s.goi === 'S') && <div>
               <div className="m-t600-tong-tien-nhan">{laCtth ? 'Tổng tiền' : laXdl ? 'Tổng tiền vốn' : 'Tổng giá trị'}</div>
               <div className="m-t600-tong-tien-so">
                 {money(laCtth ? (dsDong.reduce((a, d) => a + (Number(d.tien) || 0), 0) || Number(row.tien) || 0) : (Number(laXdl ? row.tong : row.tien) || 0))} đ
               </div>
-            </div>
+            </div>}
           </div>
         ) : (
         <div className="m-pb-the m-pb-the-tong-quan">

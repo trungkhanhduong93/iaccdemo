@@ -165,7 +165,7 @@ function DanhSachXuatDinhLuong({ sc, mod, rows }: ScreenProps & { rows: PhieuXdl
       w: 75,
       r: (r: Row) => <span className="chip info">{String(r.nguon ?? 'Bán hàng POS')}</span>,
     },
-    { k: 'tong', t: 'Tổng tiền', num: true, w: 115, dinh: 'phai' },
+    ...(s.goi === 'S' ? [] : [{ k: 'tong', t: 'Tổng tiền', num: true, w: 115, dinh: 'phai' } as Col]),   // gói Standard không hiện tiền vốn (T1003)
   ]
 
   const rowsBang: Row[] = rowsTrang.map((r, i) => ({
@@ -239,7 +239,7 @@ function DanhSachXuatDinhLuong({ sc, mod, rows }: ScreenProps & { rows: PhieuXdl
             onRow={r => nav(`${path}/${r.id}`)}
             doRong={doRong}
             loc={{ gt: locCot, dat: (k, g) => { setLocCot(x => ({ ...x, [k]: g })); setTrang(1) }, bo: new Set(['stt']), kieu: c => kieuCot(c.k), layLuaChon }}
-            sum={{ ngay: 'Tổng cộng', tong: tongTien }}
+            sum={{ ngay: 'Tổng cộng', ...(s.goi === 'S' ? {} : { tong: tongTien }) }}
           />
           <PhanTrang trang={trang} tong={rowsLoc.length} coTrang={coTrang} onTrang={setTrang} onCoTrang={ct => { setCoTrang(ct); setTrang(1) }} />
         </section>
@@ -315,10 +315,11 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
 
   // Tổng: tiền vốn cộng mọi dòng NVL; số lượng món bán cộng mỗi món một lần vì phần Món bán lặp theo dòng NVL
   const daDem = new Set<unknown>()
-  const tong = { slMon: 0, tienNvl: 0 }
+  const tong = { slNvl: 0, slMon: 0, tienNvl: 0 }
   for (const r of rowsLoc) {
     if (!daDem.has(r._mon)) { daDem.add(r._mon); tong.slMon += Number(r.slMon) }
     tong.tienNvl += Number(r.tienNvl ?? 0)
+    tong.slNvl += Number(r.slNvl ?? 0)
   }
 
   // Tab Lỗi: món chưa tạo được xuất kho bán hàng (lý do 1 đến 4)
@@ -327,6 +328,7 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
   const tongLoi = dsLoi.reduce((a, m) => a + m.sl, 0)
 
   const tenMa = (ten: unknown, ma: unknown) => ma ? <>{String(ten ?? '')} <span className="xdl-ma">- {String(ma)}</span></> : <>{String(ten ?? '')}</>   // dòng tổng chỉ có nhãn, không có mã
+  const anVon = s.goi === 'S'   // gói Standard ẩn Giá vốn, Tiền vốn, Mã công thức (T1003)
   const cols: Col[] = [
     { k: 'stt', t: '#', w: 45, cls: 'dim' },
     { k: 'khoXuat', t: 'Kho xuất', w: 140 },
@@ -349,6 +351,7 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
       r: r => r._ctId ? <button type="button" className="ds-link-so" title="Mở công thức chế biến" onClick={e => { e.stopPropagation(); nav(`${congThuc}/${String(r._ctId)}`) }}>{String(r.maCt)}</button> : <span className="dim">—</span>,
     },
   ]
+  const colsHien = anVon ? cols.filter(c => !['giaNvl', 'tienNvl', 'maCt'].includes(c.k)) : cols
   const colsLoi: Col[] = [
     { k: 'stt', t: '#', w: 45, cls: 'dim' },
     { k: 'tenMon', t: 'Món bán', w: 260, r: r => tenMa(r.tenMon, r.maMon) },
@@ -390,7 +393,7 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
         </>
       }
       footClass="fsf-f-xem"
-      day={<DaiTong muc={[]} tong={row.tong} />}   // Tổng tiền ở dải trên thanh nút, như phiếu Nhập kho
+      day={anVon ? undefined : <DaiTong muc={[]} tong={row.tong} />}   // Tổng tiền ở dải trên thanh nút, như phiếu Nhập kho
       foot={
         <>
           <div className="xp-footer-trai">
@@ -480,13 +483,13 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
 
           {tab === 'xk' && (
             <Table
-              cols={cols}
+              cols={colsHien}
               rows={rowsBang}
               rowCls={r => (r._lyDo ? 'xdl-dong-loi' : '')}
               gopO={r => (r._mon === undefined ? undefined : String(r._mon))}   // các dòng NVL của cùng một món gộp ô Món bán, Số lượng, Mã công thức
               doRong={doRong}
               loc={moLoc ? { gt: locCot, dat: (k, g) => setLocCot(x => ({ ...x, [k]: g })), bo: new Set(['stt']), kieu: c => kieuCot(c.k), layLuaChon: k => dsGiaTri(dongLuoi, r => String(r[k] ?? '')) } : undefined}
-              sum={{ khoXuat: 'Tổng cộng', ...tong }}
+              sum={{ khoXuat: 'Tổng cộng', ...(anVon ? { slNvl: tong.slNvl, slMon: tong.slMon } : { slMon: tong.slMon, tienNvl: tong.tienNvl }) }}   // Standard: cộng số lượng xuất, không có tiền vốn (T1003)
             />
           )}
 

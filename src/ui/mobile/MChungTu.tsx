@@ -821,7 +821,7 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
             }
 
             const tien = Number(r.tong ?? r.tien ?? 0)
-            const hienTien = !(mod.key === 'kho' && cfg.kiemKe)
+            const hienTien = !(mod.key === 'kho' && cfg.kiemKe) && !(laXdl && s.goi === 'S')   // gói Standard ẩn tiền vốn của phiếu Xuất kho bán hàng (T1003)
             // Nhập kho (T824, như web T818): thẻ ghi Người thực hiện đã lưu trên phiếu, phiếu mẫu lấy người tạo
             const dongPhu2 = sc.code === '5.1.1' ? `Người thực hiện: ${String(r._nhanVien ?? r._nguoiTao ?? nguoiTaoMau(r.so))}` : undefined
 
