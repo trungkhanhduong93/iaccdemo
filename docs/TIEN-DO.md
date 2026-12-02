@@ -11,6 +11,7 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
+| T1004 | Gói Standard, phiếu chi tiết Bán hàng POS có dòng Tham chiếu sang phiếu Xuất kho bán hàng | dinhlanphuongipacc | Xong | Đã đẩy lên main. Kiểm typecheck, xem tay gói Standard trên cổng 5180; chưa chạy kiem_tra, chưa xem điện thoại. Sửa `ChungTuBanHang.tsx` |
 | T1003 | Gói Standard, Xuất kho bán hàng ẩn Giá vốn, Tiền vốn, Mã công thức, Tổng tiền (web và điện thoại); dòng Tổng cộng của phiếu cộng số lượng xuất | dinhlanphuongipacc | Xong | Đã đẩy lên main. Kiểm typecheck, build, xem tay gói Standard trên cổng 5180 (web); chưa xem điện thoại, chưa chạy kiem_tra. Sửa `XuatDinhLuong.tsx`, `MChungTu.tsx`, `MXemPhieu.tsx` |
 | T1002 | Danh sách Thu chi: Bộ lọc nâng cao thêm ô Quỹ tiền, web và điện thoại (việc cũ ghi nhầm mã T997) | dinhlanphuongipacc | Xong | Đã đẩy lên main. Mới kiểm typecheck, build, kiem_van; chưa chạy kiem_tra. Sửa `VoucherScreen.tsx`, `gen.ts`, `MDtThuChiDs.tsx` |
 | T1001 | Bán hàng POS: thêm cột checkbox, cột Trạng thái xuất kho, nút Xuất kho BH, dòng cảnh báo chứng từ chưa xuất kho; tab Xuất kho định lượng đổi tên Xuất kho bán hàng, mở cho gói Standard (xuất hàng theo dõi tồn kho), số phiếu XBH | dinhlanphuongipacc | Dở dang | Đã đẩy lên main. Mới kiểm typecheck, build, kiem_van; chưa chạy kiem_tra, chưa thử gói Plus, Pro trên trình duyệt. Xem nhật ký 2026-12-02-dinhlanphuongipacc-xuat-kho-ban-hang |

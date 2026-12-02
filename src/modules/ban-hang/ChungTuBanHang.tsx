@@ -400,7 +400,8 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
       tien: x.dt, thue: tyLe ? 0 : x.vat, giamThue: tyLe ? giamThuePhieu(x) : 0, tong: tyLe ? x.dt - giamThuePhieu(x) : x.dt + x.vat, nguon: 'FABi', tt: i < 3 ? 'nhap' : 'ghi',
       tenLoaiCt: 'Bán hàng POS',   // chứng từ FABi đồng bộ về, cột Loại chứng từ (T791)
       _xuatTt: xuatPos.get(String(i))?.tt ?? 'khong', _xuatLyDo: xuatPos.get(String(i))?.lyDo ?? '',
-      ...(plus ? { thamChieu: [xdlCuaPos.get(String(i)), i >= 3 ? thuPosCua(String(i))?.so : ''].filter(Boolean).join(', '), _xdlPos: xdlCuaPos.get(String(i)) } : {}),
+      _xdlPos: xdlCuaPos.get(String(i)),   // số phiếu Xuất kho bán hàng của đơn POS, tham chiếu ở phiếu chi tiết cả 3 gói (T1004)
+      ...(plus ? { thamChieu: [xdlCuaPos.get(String(i)), i >= 3 ? thuPosCua(String(i))?.so : ''].filter(Boolean).join(', ') } : {}),
       ...(plus && i >= 3 ? { _ctTt: thuPosCua(String(i)) } : {}),   // đơn đã thanh toán: phiếu thu tự sinh khi kéo từ POS về   // phiếu xuất kho bán hàng của đơn POS
       ngayTao: `${dmy(x.date)} 23:30`, nguoiTao: 'Hệ thống',   // tạo khi đồng bộ FABi cuối ngày (T132)
       ...hdFabi(x, tyLe),
@@ -1458,6 +1459,13 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
                 )}
               </div>
               </>}
+              {/* Gói Standard: tham chiếu sang phiếu Xuất kho bán hàng của đơn POS (T1004) */}
+              {row._xdlPos && (
+                <div className="xp637-o">
+                  <span className="xp637-nhan">Tham chiếu</span>
+                  <div className="xp637-tri"><Link className="ds-link-so" to={`${DI_XDL}/${row.id}`} title="Mở phiếu Xuất kho bán hàng">{String(row._xdlPos)}</Link></div>
+                </div>
+              )}
             </div>
           </div>
 
