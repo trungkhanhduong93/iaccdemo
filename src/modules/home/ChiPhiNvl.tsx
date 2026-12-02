@@ -115,6 +115,7 @@ export function ChiPhiNvl(_: ScreenProps) {
         {ve}
         <h1>Chi phí NVL tháng {thang}/2026</h1>
         <span className="grow" />
+        <Link to={DI_DOI_CACH_NVL} className="btn sm ghost">Đổi cách tính</Link>
         <NutXuatExcel onXuat={xuat} />
         {kk && <Link to="/app/kho/5-1-10/moi" className="btn sm pri"><Icon n="clipboard" className="ic sm" kieu="net" />Kiểm kê ngay</Link>}
       </div>
@@ -129,12 +130,12 @@ export function ChiPhiNvl(_: ScreenProps) {
         </section>
       )}
       <TheTongChiPhi
-        nhan={cn ? `Tổng chi phí NVL · ${cn.ten}` : 'Tổng chi phí NVL'}
+        nhan={`${kk ? 'Tổng chi phí NVL' : 'Tổng chi phí mua hàng'}${cn ? ` · ${cn.ten}` : ''}`}
         tien={tong.tien}
         phu={phuThe}
         gon
         goiY={goiY}
-        lienKet={<Link to="/app/mua-hang/4-1-1">Xem phiếu mua hàng</Link>}
+        lienKet={<Link to="/app/mua-hang/4-1-1" className="btn sm"><Icon n="bill" className="ic sm" />Xem phiếu mua hàng</Link>}
         tyLe={dt ? tong.tien / dt : 0}
         dt={dt}
         cachTinh={cachTinh}
@@ -142,10 +143,6 @@ export function ChiPhiNvl(_: ScreenProps) {
       <div className="cpt-cuon">
       {khoa && <Note kind="gray" icon="lock">Tháng {thang}/2026 đã khoá sổ: chi phí NVL giữ theo cách tính lúc khoá, không sửa được.</Note>}
       <section className="card nvl-bang">
-        <div className="nvl-cach">
-          <span />
-          <Link to={DI_DOI_CACH_NVL} className="btn sm ghost">Đổi cách tính</Link>
-        </div>
         {cn ? <>
         <Table cols={[{ k: 'stt', t: 'STT', c: true, w: 56, wCung: true }, ...cotHang]} rows={dsHang.map((h, i) => ({ stt: i + 1, ...h }))} sum={{ ma: `${dsHang.length} mặt hàng`, tien: tong.tien }} />
         <div className="nvl-chan">

@@ -10,8 +10,9 @@ import { moneyD, pct } from '../../ui/format'
 export interface OCachTinh { dau?: '+' | '−'; nhan: string; so?: ReactNode; phu?: ReactNode; vien?: boolean; rong?: boolean; anDt?: boolean
   mau?: 'xanh' | 'cam' | 'xam'; tyTrong?: boolean }   // bố cục gon: mau của ô; tyTrong: hiện thanh và % trên tổng
 
-export function TheTongChiPhi({ nhan, tien, phu, tyLe, dt, cachTinh, gon, goiY, lienKet }: {
+export function TheTongChiPhi({ nhan, tien, phu, tyLe, dt, cachTinh, gon, goiY, lienKet, tienIch }: {
   nhan: string; tien: number; phu?: ReactNode; tyLe: number; dt: number; cachTinh: OCachTinh[]
+  tienIch?: ReactNode   // bố cục gon: tiện ích phụ, hiện chữ nhỏ mờ cạnh nhãn (vd Đổi cách tính)
   lienKet?: ReactNode   // bố cục gon, không có ô con: liên kết đặt bên phải thẻ
   goiY?: ReactNode   // giải thích hiện khi rê chuột vào dấu i cạnh nhãn (chỉ bố cục gon)
   gon?: boolean   // bố cục gọn một hàng (máy tính, Chi phí hoạt động): số tổng + % bên trái, các ô tiền mặt/ngân hàng bên phải, không tiêu đề Cách tính
@@ -36,9 +37,12 @@ export function TheTongChiPhi({ nhan, tien, phu, tyLe, dt, cachTinh, gon, goiY, 
                 <span className="ttcp-goiy-nd" role="tooltip">{goiY}</span>
               </span>
             )}
+            {tienIch && <span className="ttcp-tienich">{tienIch}</span>}
           </span>
-          <div className="ttcp-so-hang"><b className="ttcp-so">{moneyD(tien).replace(/\s*đ$/, '')}</b><i>đ</i></div>
-          <div className="ttcp-ty"><span className="ttcp-chip">{pct(tyLe)}</span><span>trên doanh thu <b>{moneyD(dt)}</b></span></div>
+          <div className="ttcp-so-hang">
+            <b className="ttcp-so">{moneyD(tien).replace(/\s*đ$/, '')}</b><i>đ</i>
+            <div className="ttcp-ty"><span className="ttcp-chip">{pct(tyLe)}</span><span>trên doanh thu <b>{moneyD(dt)}</b></span></div>
+          </div>
           {phu && <div className="ttcp-phu">{phu}</div>}
         </div>
         {o2.length === 0 ? (lienKet && <div className="ttcp-lk">{lienKet}</div>) : <div className="ttcp-hang" style={{ gridTemplateColumns: `repeat(${o2.length}, minmax(${o2.length > 2 ? 190 : 250}px, 1fr))`, flexBasis: o2.length * (o2.length > 2 ? 200 : 270) }}>
