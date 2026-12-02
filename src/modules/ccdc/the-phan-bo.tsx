@@ -9,7 +9,7 @@ import type { Goi } from '../../app/plan'
 import { goiHienTaiNgoai, ngayLamViecHienTai, tuDongPhanBoHienTai, useSession } from '../../app/session'
 import { St, Table } from '../../ui/Table'
 import { ChonDanhMuc } from '../../ui/ChonDanhMuc'
-import { CCDC_HANG, TK_TRA_TRUOC, daKhoaSo, khoaSoDenCua } from '../../data/mock'
+import { CCDC_HANG, LY_PHAN_BO_TEN, TK_TRA_TRUOC, daKhoaSo, khoaSoDenCua } from '../../data/mock'
 import { chiTietTheoTk, heThongTk, locTkChiTiet, loiTkTongHop } from '../danh-muc/he-thong-tk'
 import { dsChiTiet } from '../tien/dinh-khoan-pro'
 import { ghiNhatKy } from '../../ui/generic/daXoa'
@@ -409,7 +409,7 @@ export const THE_PHAN_BO: CauHinhDM = {
     xoa: () => true,
     chanXoa: v => lyDoKhongXoaThe(v),   // kỳ đã khoá sổ chứa kỳ phân bổ của thẻ thì không xoá (T439)
     saoChep: v => !laDau(v) ? null : {
-      loai: v.loai, ngayPb: v.ngayPb, soCt: v.soCt, ngayCt: v.ngayCt, ghiChuCt: v.ghiChuCt,
+      loai: v.loai, ngayPb: v.ngayPb, soCt: v.soCt, ngayCt: v.ngayCt, ghiChuCt: v.ghiChuCt, lyDoCt: v.lyDoCt,
       dong: (v.dong as DongPb[] ?? []).map(d => ({ ...d, ngung: undefined, ngayNgung: undefined, _pbSua: undefined })),
     },
   },
@@ -434,8 +434,8 @@ export const THE_PHAN_BO: CauHinhDM = {
       { k: 'ngay', nhan: 'Ngày ghi tăng', kieu: 'ngay', batBuoc: true, dauNam: v => laDau(v) ? 'truoc' : 'tu', chiDoc: v => !laDau(v) && Boolean(v._sua) },
       // Số thẻ tự sinh, chỉ hiện ở tiêu đề giữa form, không lặp ô riêng (T647)
       { k: 'soThe', nhan: 'Số thẻ', kieu: 'chu', batBuoc: true, chiDoc: true, hien: () => false },
-      // Lý do nghiệp vụ lấy từ phiếu gốc sang, chỉ xem; thẻ dư đầu kỳ không có phiếu gốc nên ẩn (T1005)
-      { k: 'lyDoCt', nhan: 'Lý do nghiệp vụ', kieu: 'chu', chiDoc: true, hien: v => !laDau(v) && Boolean(v.lyDoCt) },
+      // Lý do nghiệp vụ: thẻ ghi tăng lấy từ phiếu gốc sang, chỉ xem; thẻ dư đầu kỳ không có phiếu gốc nên chọn trong các lý do phân bổ nhiều kỳ (T1005)
+      { k: 'lyDoCt', nhan: 'Lý do nghiệp vụ', kieu: 'chon', batBuoc: true, ds: LY_PHAN_BO_TEN, chiDoc: v => !laDau(v), hien: v => laDau(v) || Boolean(v.lyDoCt) },
     ],
   }, {
     ten: 'Chi tiết phân bổ',
@@ -643,6 +643,7 @@ export const THE_PHAN_BO: CauHinhDM = {
     const ngay = kieu === 'dau' ? `${pad(truoc.getDate())}/${pad(truoc.getMonth() + 1)}/${truoc.getFullYear()}` : homNay()
     const v: V = {
       loai: 'Chi phí trả trước', ngay, ngayPb: kieu === 'dau' ? ngayDauNam : ngay, _kieu: kieu,
+      ...(kieu === 'dau' ? { lyDoCt: LY_PHAN_BO_TEN.find(l => l === 'Chi phí chờ phân bổ') ?? LY_PHAN_BO_TEN[0] } : {}),   // thẻ dư đầu kỳ mặc định Chi phí chờ phân bổ (T1005)
       soThe: soTheKeTiep(rows.map(r => r.soThe), kieu === 'dau' ? 'dau' : 'the', ngay),
       dong: [{ sl: 1, ngayPb: kieu === 'dau' ? ngayDauNam : ngay }],
     }

@@ -4,7 +4,8 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import type { Row, ScreenProps } from '../../modules/types'
 import { cuaHangHienTai, dsKyNam, kyMacDinh, ngayDauNam, ngayLamViec, truocDauNam, useSession } from '../../app/session'
 import { hienMan, laBaoCao } from '../../app/registry'
-import { CUA_HANG } from '../../data/mock'
+import { CUA_HANG, LY_PHAN_BO_TEN } from '../../data/mock'
+import { GOC_THE } from '../../modules/ccdc/goc-mau'
 import { money, fold } from '../format'
 import { Icon } from '../Icon'
 import { ghiNhatKy, laDaXoa, suaPhieu, xoaPhieu } from '../generic/daXoa'
@@ -25,7 +26,7 @@ import {
 } from '../../modules/ccdc/the-phan-bo'
 
 // Dữ liệu thẻ mẫu ccdc
-const THE_MAU_BASE: TheMobile[] = [
+const THE_MAU_BASE: TheMobile[] = ([
   { soThe: 'TPB2601-0001', loai: 'Công cụ dụng cụ', ngay: '05/01/2026', ten: 'Bộ nồi inox 50 lít', cn: 'Phố Mây Lê Lợi', gt: 24_600_000, ky: 12, soCt: 'PC2610-0250', ngayCt: '03/10/2026', ghiChuCt: 'Chi mua rau, củ tại chợ', _goc: '/app/tien/2-1-1/chi-3', dong: [{ ma: 'CCDC0001', ten: 'Bộ nồi inox 50 lít', gt: 24_600_000, ky: 12, sl: 1, dg: 24_600_000, ngayPb: '05/01/2026' }] },
   { soThe: 'TPB2606-0002', loai: 'Công cụ dụng cụ', ngay: '20/06/2026', ten: 'Bàn ghế gỗ khu ngoài trời', cn: 'Phố Mây Thảo Điền', gt: 86_400_000, ky: 24, soCt: 'PC2609-0240', ngayCt: '29/09/2026', ghiChuCt: 'Chi mua rau, củ tại chợ', _goc: '/app/tien/2-1-1/chi-6', dong: [{ ma: 'CCDC0002', ten: 'Bàn ghế gỗ khu ngoài trời', dvt: 'Bộ', gt: 86_400_000, ky: 24, sl: 1, dg: 86_400_000, ngayPb: '20/06/2026', ngung: true, ngayNgung: '31/08/2026' }] },
   { soThe: 'TPB2608-0003', loai: 'Công cụ dụng cụ', ngay: '01/08/2026', ten: 'Máy POS cầm tay và Máy xay', cn: 'Phố Mây Nguyễn Tri Phương', gt: 50_700_000, ky: 18, soCt: 'UNC2610-0256', ngayCt: '05/10/2026', ghiChuCt: 'Trả tiền nhà cung cấp thịt bò', _goc: '/app/tien/2-1-1/unc-1', dong: [{ ma: 'CCDC0003', ten: 'Máy POS cầm tay', gt: 31_800_000, ky: 18, sl: 1, dg: 31_800_000, ngayPb: '01/08/2026' }, { ma: 'CCDC0004', ten: 'Máy xay sinh tố công nghiệp', gt: 18_900_000, ky: 12, sl: 1, dg: 18_900_000, ngayPb: '01/08/2026' }] },
@@ -40,7 +41,14 @@ const THE_MAU_BASE: TheMobile[] = [
   // Thẻ dư đầu kỳ Chi phí trả trước, gói Free cũng thấy; cùng số liệu thẻ TPBDK2512-0001 bên web (T782)
   { soThe: 'TPBDK2512-0001', loai: 'Chi phí trả trước', _kieu: 'dau', ngay: '31/12/2025', ngayPb: '01/01/2026', ten: 'Tiền thuê kho tổng 24 tháng', cn: 'Phố Mây Thảo Điền', gt: 120_000_000, ky: 24, soCt: 'PC2501-0035', ngayCt: '02/01/2025', ghiChuCt: 'Trả trước tiền thuê kho tổng 2 năm', dong: [{ ma: 'CPTT.0005', ten: 'Tiền thuê kho tổng 24 tháng', gt: 120_000_000, da: 60_000_000, ky: 24, kyDa: 12, sl: 1, dg: 120_000_000, ngayPb: '01/01/2026' }] },
   { soThe: 'TPB2610-0011', loai: 'Chi phí trả trước', ngay: '07/10/2026', ten: 'Tiền nhà 6 tháng', cn: 'Phố Mây Lê Lợi', gt: 72_000_000, ky: 6, soCt: 'PC2610-0261', ngayCt: '07/10/2026', ghiChuCt: 'Tiền nhà 6 tháng', _goc: '/app/tien/2-1-1/chi-cpb', dong: [{ ma: 'CPTT.0004', ten: 'Tiền nhà 6 tháng', gt: 72_000_000, ky: 6, sl: 1, dg: 72_000_000, ngayPb: '07/10/2026' }] },
-]
+] as TheMobile[]).map(t => {
+  // Chứng từ gốc, lý do nghiệp vụ cùng số liệu với thẻ mẫu bên web (goc-mau.ts, T1006)
+  const g = GOC_THE.find(x => x[1] === t.soThe)
+  if (g) return { ...t, soCt: g[2], ngayCt: g[3], ghiChuCt: g[4], lyDoCt: g[7], _goc: `/app/tien/2-1-1/${g[0]}` }
+  if (t.soThe === 'TPB2610-0011') return { ...t, soCt: 'PC2610-0260', lyDoCt: 'Chi phí chờ phân bổ' }   // phiếu chi mẫu chi-cpb
+  if (t._kieu === 'dau') return { ...t, lyDoCt: t.soThe === 'TPBDK2512-0001' ? 'Chi tiền thuê nhà' : 'Chi phí chờ phân bổ' }
+  return t
+})
 
 type TheItem = TheMobile & {
   da?: number
@@ -75,6 +83,7 @@ export const MCcdc: FC<ScreenProps> = ({ sc, mod }) => {
     tien?: number | string
     ten?: string
     ghiChuCt?: string
+    lyDoCt?: string
     ngay?: string
     ngayCt?: string
     ngayPb?: string
@@ -113,6 +122,7 @@ export const MCcdc: FC<ScreenProps> = ({ sc, mod }) => {
   // Form state ghi tăng mới
   const [ftLoai, setFtLoai] = useState('Chi phí trả trước')
   const [moChonLoai, setMoChonLoai] = useState(false)
+  const [ftLyDo, setFtLyDo] = useState(() => tuPhieu?.lyDoCt || 'Chi phí chờ phân bổ')   // lý do nghiệp vụ của thẻ mới (T1006)
   const [ftTen, setFtTen] = useState(() => tuPhieu?.ten || tuPhieu?.ghiChuCt || tuPhieu?.dong?.[0]?.ten || '')
   const [ftGt, setFtGt] = useState(() => String(tuPhieu?.gt || tuPhieu?.tien || tuPhieu?.dong?.[0]?.gt || '24000000'))
   const [ftKy, setFtKy] = useState('12')
@@ -352,6 +362,10 @@ export const MCcdc: FC<ScreenProps> = ({ sc, mod }) => {
       toast('Vui lòng nhập tên mục chi phí / CCDC', { loai: 'loi' })
       return
     }
+    if (!ftLyDo) {
+      toast('Vui lòng chọn lý do nghiệp vụ', { loai: 'loi' })
+      return
+    }
     if (valGt <= 0) {
       toast('Số tiền phải lớn hơn 0', { loai: 'loi' })
       return
@@ -372,7 +386,7 @@ export const MCcdc: FC<ScreenProps> = ({ sc, mod }) => {
       const soTheDau = soTheKeTiep(theList.map(t => t.soThe), 'dau', ftNgay)
       const theDau: TheItem = {
         soThe: soTheDau, loai: ftLoai, ngay: ftNgay, ngayPb: ftNgayPb, ten: ftTen.trim(), cn: cnGhiTang || 'Phố Mây Lê Lợi',
-        gt: valGt, ky: valKy, _kieu: 'dau',
+        gt: valGt, ky: valKy, _kieu: 'dau', lyDoCt: ftLyDo,
         ...(ftSoCt.trim() ? { soCt: ftSoCt.trim() } : {}), ...(ftNgayCt ? { ngayCt: ftNgayCt } : {}), ...(ftGhiChuCt.trim() ? { ghiChuCt: ftGhiChuCt.trim() } : {}),
         dong: [{ ten: ftTen.trim(), gt: valGt, da: valDa, ky: valKy, kyDa: valKyDa, sl: 1, dg: valGt, ngayPb: ftNgayPb }],
       }
@@ -419,6 +433,7 @@ export const MCcdc: FC<ScreenProps> = ({ sc, mod }) => {
       soCt: tuPhieu?.soCt || `PC2610-${String(sttMoi + 200).padStart(4, '0')}`,
       ngayCt: tuPhieu?.ngayCt || ftNgay,
       ghiChuCt: tuPhieu?.ghiChuCt || ftTen.trim(),
+      lyDoCt: tuPhieu?.lyDoCt || ftLyDo,
       _goc: tuPhieu?._goc || '',
       dong: [{ ma: `CPTT.${String(sttMoi).padStart(4, '0')}`, ten: ftTen.trim(), gt: valGt, ky: valKy, sl: 1, dg: valGt, ngayPb: ftNgayPb }],
     }
@@ -741,6 +756,15 @@ export const MCcdc: FC<ScreenProps> = ({ sc, mod }) => {
                   </span>
                 </div>
                 {ftDau && <div className="m-gt-ghi-chu">Ngày ghi tăng phải trước ngày bắt đầu năm tài chính ban đầu.</div>}
+
+                {/* Lý do nghiệp vụ: chọn trong các lý do phân bổ nhiều kỳ; thẻ tạo từ phiếu gốc lấy lý do của phiếu, chỉ xem (T1006) */}
+                <label className="m-pb-dong" htmlFor="ft-ly-do">
+                  <span className="m-gt-nhan">Lý do nghiệp vụ <b className="m-gt-sao">*</b></span>
+                  <select id="ft-ly-do" className="m-tpb-sel" value={ftLyDo} disabled={Boolean(tuPhieu?.lyDoCt)} onChange={e => setFtLyDo(e.target.value)}>
+                    <option value="">Chọn lý do</option>
+                    {LY_PHAN_BO_TEN.map(l => <option key={l} value={l}>{l}</option>)}
+                  </select>
+                </label>
 
                 {/* Bắt đầu phân bổ; thẻ dư đầu kỳ theo Ngày bắt đầu làm việc, chỉ xem (T782) */}
                 <div

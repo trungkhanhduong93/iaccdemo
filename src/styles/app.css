@@ -51517,3 +51517,8 @@ body:has(.ks-tb-rong) .pop { z-index: 1200; }
 .btn.ds-nut-dong-bo.ds-nut-phu .ic { color: currentColor; }
 .xdl-canh-bao.xdl-canh-bao-nut.xdl-canh-bao-dong { width: auto; flex: 0 1 auto; padding: 5px 10px; border: 0; border-radius: 6px; flex-wrap: nowrap; white-space: nowrap; gap: 6px; }
 .xdl-canh-bao-dong > span { flex: none; }
+
+/* ── Điện thoại, thẻ chi phí phân bổ: dòng Lý do nghiệp vụ dưới Ngày ghi tăng, ô chọn lý do (T1006) ── */
+.m-tpb-ngay-gt.m-tpb-ly-do { border-top: 0; padding-top: 6px; gap: 12px; }
+.m-tpb-ngay-gt.m-tpb-ly-do b { text-align: right; }
+.m-tpb-sel { border: 0; background: transparent; font: inherit; color: inherit; text-align: right; max-width: 60%; padding: 0; }

@@ -44,7 +44,7 @@ const THE_MAU = ([
 ] as [string, string, string, [string, string, number, number, { sl?: number; soHieu?: string; moTa?: string; da?: number; kyDa?: number }?][], { soCt: string; ngayCt: string; ghiChuCt: string }?][]).map(([soThe, loai, ngay, dong, mua], i) => {
   const dau = soThe.startsWith('TPBDK'), ngayPb = dau ? '01/01/2026' : ngay
   return {
-    soThe, loai, ngay, ngayPb, _kieu: dau ? 'dau' : 'the', cn: CUA_HANG[i % CUA_HANG.length].ten, ...(dau ? mua : GOC_MAU[i]),
+    soThe, loai, ngay, ngayPb, _kieu: dau ? 'dau' : 'the', cn: CUA_HANG[i % CUA_HANG.length].ten, ...(dau ? { ...mua, lyDoCt: soThe === 'TPBDK2512-0001' ? 'Chi tiền thuê nhà' : 'Chi phí chờ phân bổ' } : GOC_MAU[i]),   // thẻ dư đầu kỳ mẫu: lý do nhập tay (T1005)
     dong: dong.map(([ma, ten, gt, ky, them]) => ({ ma, ten, dvt: CCDC_HANG.find(h => h.ma === ma)?.dvt, gt, ky, sl: them?.sl ?? 1, dg: gt / (them?.sl ?? 1), ngayPb,
       da: them?.da, kyDa: them?.kyDa, soHieu: them?.soHieu, moTa: them?.moTa, _maTay: true,
       // Bản Pro (T969): TK chi phí trả trước, TK chi phí; thẻ TPB2611-0007 để trống TK chi phí làm mẫu thẻ cần bổ sung thông tin

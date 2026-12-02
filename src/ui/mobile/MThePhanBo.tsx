@@ -5,6 +5,7 @@ import { useState, type FC, type KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 import type { Goi } from '../../app/plan'
 import { canKichHoat, daPhanBoKy, daPhanBoToiKy, kyNay, lichDong, ngayBd, tinhDong, type DongPb } from '../../modules/ccdc/the-phan-bo'
+import { LY_PHAN_BO_TEN } from '../../data/mock'
 import { docSoQT, money } from '../format'
 import { Icon } from '../Icon'
 import { LichDon } from '../ChonNgay'
@@ -23,6 +24,7 @@ export type TheMobile = {
   soCt?: string
   ngayCt?: string
   ghiChuCt?: string
+  lyDoCt?: string   // lý do nghiệp vụ: thẻ ghi tăng lấy từ phiếu gốc, thẻ dư đầu kỳ chọn tay (T1006)
   _goc?: string
   _kieu?: 'dau'
   dong: DongPb[]
@@ -211,6 +213,7 @@ export const MTheNoiDung: FC<{ t: TheMobile; goi: Goi }> = ({ t, goi }) => {
           <div className="m-pb-o-stat con"><div className="m-pb-o-stat-nhan">Còn lại</div><div className="m-pb-o-stat-so con">{money(con)} đ</div></div>
         </div>
         <div className="m-tpb-ngay-gt"><span>Ngày ghi tăng</span><b>{t.ngay}</b></div>
+        {t.lyDoCt && <div className="m-tpb-ngay-gt m-tpb-ly-do"><span>Lý do nghiệp vụ</span><b>{t.lyDoCt}</b></div>}
       </div>
 
       <div className="m-pb-tabs" role="tablist">
@@ -304,6 +307,7 @@ export const MTheSua: FC<{ t: TheMobile; goi: Goi; onHuy: () => void; onLuu: (mo
 
   const luu = (x: TheMobile) => {
     if (!x.ten.trim()) return baoLoi('Nhập tên thẻ')
+    if (laDau(x) && !x.lyDoCt) return baoLoi('Chọn lý do nghiệp vụ')
     const loi = x.dong.findIndex(d => so(d.gt) <= 0 || so(d.ky) <= 0 || !Number.isFinite(ngaySo(ngayBd(x, d))))
     if (loi >= 0) return baoLoi(`Mục ${loi + 1}: cần số tiền, số tháng và ngày bắt đầu phân bổ`)
     const ng = x.dong.findIndex(d => d.ngung && !(ngaySo(String(d.ngayNgung ?? '')) >= ngaySo(ngayBd(x, d))))
@@ -390,6 +394,14 @@ export const MTheSua: FC<{ t: TheMobile; goi: Goi; onHuy: () => void; onLuu: (mo
           <div className="m-pb-dong"><span className="n">Loại thẻ</span><span className="m-tpb-khoa">{dr.loai}{dau ? ' · Đầu kỳ' : ''}</span></div>
           <label className="m-pb-dong" htmlFor="tpb-ten"><span className="n">Tên thẻ <b className="m-gt-sao">*</b></span><ONhap id="tpb-ten" nhan="Tên thẻ" v={dr.ten} onDoi={s => setDr(x => ({ ...x, ten: s }))} /></label>
           <div className="m-pb-dong m-gt-bam" role="button" tabIndex={0} onClick={() => setLich({ k: 'ngay' })}><span className="n">Ngày ghi tăng</span><ONgayO v={dr.ngay} /></div>
+          {/* Lý do nghiệp vụ: thẻ dư đầu kỳ chọn trong các lý do phân bổ nhiều kỳ, thẻ ghi tăng lấy từ phiếu gốc, chỉ xem (T1006) */}
+          {(dau || dr.lyDoCt) && (dau
+            ? <label className="m-pb-dong" htmlFor="tpb-ly-do"><span className="n">Lý do nghiệp vụ <b className="m-gt-sao">*</b></span>
+              <select id="tpb-ly-do" className="m-tpb-sel" value={dr.lyDoCt ?? ''} onChange={e => setDr(x => ({ ...x, lyDoCt: e.target.value }))}>
+                <option value="">Chọn lý do</option>
+                {LY_PHAN_BO_TEN.map(l => <option key={l} value={l}>{l}</option>)}
+              </select></label>
+            : <div className="m-pb-dong"><span className="n">Lý do nghiệp vụ</span><span className="g">{dr.lyDoCt}</span></div>)}
           <div className="m-pb-dong"><span className="n">Giá trị thẻ</span><span className="g">{money(gtThe(dr))} đ</span></div>
         </div>
 
