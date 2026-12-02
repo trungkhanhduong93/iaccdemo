@@ -1053,7 +1053,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
           // Bản Pro (T969): TK chi phí trả trước của chứng từ gốc, TK chi phí theo lý do nghiệp vụ, công việc, sản phẩm nếu chứng từ gốc có
           ...(s.goi === 'PR' ? dongTheTuGoc(d, d.ly ?? lyDo, s) : {}),
         })),
-        soCt, ngayCt, ghiChuCt: ghiChu, ngay: ngayCt, ngayPb: ngayCt, _goc: `${path}/${idPhieu}`,
+        soCt, ngayCt, ghiChuCt: ghiChu, lyDoCt: lyDo, ngay: ngayCt, ngayPb: ngayCt, _goc: `${path}/${idPhieu}`,
       } })
       return
     }

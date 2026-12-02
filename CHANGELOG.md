@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 02/12/2026
 
+- T1005: Thẻ chi phí phân bổ có ô Lý do nghiệp vụ lấy từ chứng từ gốc. Thẻ mẫu có chứng từ gốc đúng nội dung (phiếu chi, uỷ nhiệm chi) với lý do Chi phí chờ phân bổ hoặc Chi tiền thuê nhà.
 - T1004: Gói Standard, phiếu Bán hàng POS có dòng Tham chiếu, bấm mở phiếu Xuất kho bán hàng của đơn.
 - T1003: Gói Standard, Xuất kho bán hàng không hiện Giá vốn, Tiền vốn, Mã công thức, Tổng tiền (web và điện thoại). Dòng Tổng cộng của phiếu có tổng số lượng xuất.
 - T1002: Danh sách Thu chi, Bộ lọc nâng cao có thêm ô Quỹ tiền (web và điện thoại); chuyển quỹ khớp cả Từ quỹ, Đến quỹ.

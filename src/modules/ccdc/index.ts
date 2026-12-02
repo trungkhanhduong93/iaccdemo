@@ -6,16 +6,13 @@ import { BoSungThongTinThe, GhiTangHangLoat, useCanhBaoCho } from './GhiTangHang
 import { goiHienTaiNgoai, tuDongPhanBoHienTai } from '../../app/session'
 import { THE_PHAN_BO, kyDaHet, thieuThongTin, dongChiTietDs, moRongThe, lichDong, bangPhanBo, bangKePhanBo, loaiTheTheoGoi, boKichHoatPhanBo, daPhanBoKy, daPhanBoToiKy, kichHoatPhanBo, useKyNayTheoGoi, veChiTietThe } from './the-phan-bo'
 import { CCDC_HANG, CUA_HANG, daKhoaSo } from '../../data/mock'
+import { GOC_THE } from './goc-mau'
 
-/** Chứng từ gốc của thẻ mẫu theo thứ tự thẻ: phiếu chi, uỷ nhiệm chi mẫu có sẵn ở Thu, chi tiền (T159) */
+/** Chứng từ gốc của thẻ mẫu theo thứ tự thẻ: phiếu chi, uỷ nhiệm chi mẫu đúng nội dung mua ở goc-mau.ts, riêng thẻ cuối là phiếu chi chờ phân bổ ở tien/index.ts (T168, T1005) */
 const GOC_MAU = ([
-  ['chi-3', 'PC2610-0250', '03/10/2026', 'Chi mua rau, củ tại chợ'], ['chi-6', 'PC2609-0240', '29/09/2026', 'Chi mua rau, củ tại chợ'],
-  ['unc-1', 'UNC2610-0256', '05/10/2026', 'Trả tiền nhà cung cấp thịt bò'], ['unc-8', 'UNC2609-0236', '25/09/2026', 'Trả tiền thuê mặt bằng tháng 10'],
-  ['unc-7', 'UNC2609-0237', '26/09/2026', 'Trả tiền nhà cung cấp thịt bò'], ['chi-8', 'PC2609-0236', '26/09/2026', 'Chi tiền gas tháng 10'],
-  ['chi-0', 'PC2610-0259', '07/10/2026', 'Chi tiền điện tháng 9'], ['unc-2', 'UNC2610-0252', '03/10/2026', 'Trả tiền thuê mặt bằng tháng 10'],
-  ['chi-5', 'PC2609-0243', '30/09/2026', 'Chi tiền gas tháng 10'], ['unc-5', 'UNC2609-0244', '28/09/2026', 'Nộp thuế GTGT tháng 9'],
-  ['chi-cpb', 'PC2610-0260', '07/10/2026', 'Tiền nhà 6 tháng', 'Phố Mây Lê Lợi'],   // phiếu chi mẫu Chi phí chờ phân bổ ở tien/index.ts, thẻ theo cửa hàng của phiếu (T168)
-] as [string, string, string, string, string?][]).map(([id, soCt, ngayCt, ghiChuCt, cn]) => ({ _goc: `/app/tien/2-1-1/${id}`, soCt, ngayCt, ghiChuCt, ...(cn ? { cn } : {}) }))
+  ...GOC_THE.map(([id, , so, ngay, dg, , , ly]) => [id, so, ngay, dg, undefined, ly] as [string, string, string, string, string | undefined, string]),
+  ['chi-cpb', 'PC2610-0260', '07/10/2026', 'Tiền nhà 6 tháng', 'Phố Mây Lê Lợi', 'Chi phí chờ phân bổ'],   // phiếu chi mẫu Chi phí chờ phân bổ ở tien/index.ts, thẻ theo cửa hàng của phiếu (T168)
+] as [string, string, string, string, string | undefined, string][]).map(([id, soCt, ngayCt, ghiChuCt, cn, lyDoCt]) => ({ _goc: `/app/tien/2-1-1/${id}`, soCt, ngayCt, ghiChuCt, lyDoCt, ...(cn ? { cn } : {}) }))
 
 /** Thẻ chi phí phân bổ mẫu: [số thẻ, loại, ngày ghi tăng, các dòng [mã, tên, số tiền, số tháng, thêm?]]; thêm: số lượng (CCDC), số hiệu, mô tả (TSCĐ) */
 const THE_MAU = ([

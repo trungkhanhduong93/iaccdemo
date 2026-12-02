@@ -11,6 +11,7 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
+| T1005 | Thẻ chi phí phân bổ thêm ô Lý do nghiệp vụ, lấy từ phiếu gốc sang; thẻ mẫu có chứng từ gốc mẫu đúng nội dung, lý do thuộc nhóm chi phí phân bổ | dinhlanphuongipacc | Xong | Đã đẩy lên main. Kiểm typecheck, build, xem tay 3 thẻ trên cổng 5180; chưa sửa điện thoại (`MCcdc.tsx` có dữ liệu thẻ mẫu riêng), chưa thử tạo thẻ mới từ phiếu chi thật, chưa chạy kiem_tra. Sửa `the-phan-bo.tsx`, `ccdc/index.ts`, `ccdc/goc-mau.ts`, `tien/index.ts`, `ChungTuForm.tsx` |
 | T1004 | Gói Standard, phiếu chi tiết Bán hàng POS có dòng Tham chiếu sang phiếu Xuất kho bán hàng | dinhlanphuongipacc | Xong | Đã đẩy lên main. Kiểm typecheck, xem tay gói Standard trên cổng 5180; chưa chạy kiem_tra, chưa xem điện thoại. Sửa `ChungTuBanHang.tsx` |
 | T1003 | Gói Standard, Xuất kho bán hàng ẩn Giá vốn, Tiền vốn, Mã công thức, Tổng tiền (web và điện thoại); dòng Tổng cộng của phiếu cộng số lượng xuất | dinhlanphuongipacc | Xong | Đã đẩy lên main. Kiểm typecheck, build, xem tay gói Standard trên cổng 5180 (web); chưa xem điện thoại, chưa chạy kiem_tra. Sửa `XuatDinhLuong.tsx`, `MChungTu.tsx`, `MXemPhieu.tsx` |
 | T1002 | Danh sách Thu chi: Bộ lọc nâng cao thêm ô Quỹ tiền, web và điện thoại (việc cũ ghi nhầm mã T997) | dinhlanphuongipacc | Xong | Đã đẩy lên main. Mới kiểm typecheck, build, kiem_van; chưa chạy kiem_tra. Sửa `VoucherScreen.tsx`, `gen.ts`, `MDtThuChiDs.tsx` |

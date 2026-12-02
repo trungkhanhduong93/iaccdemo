@@ -434,6 +434,8 @@ export const THE_PHAN_BO: CauHinhDM = {
       { k: 'ngay', nhan: 'Ngày ghi tăng', kieu: 'ngay', batBuoc: true, dauNam: v => laDau(v) ? 'truoc' : 'tu', chiDoc: v => !laDau(v) && Boolean(v._sua) },
       // Số thẻ tự sinh, chỉ hiện ở tiêu đề giữa form, không lặp ô riêng (T647)
       { k: 'soThe', nhan: 'Số thẻ', kieu: 'chu', batBuoc: true, chiDoc: true, hien: () => false },
+      // Lý do nghiệp vụ lấy từ phiếu gốc sang, chỉ xem; thẻ dư đầu kỳ không có phiếu gốc nên ẩn (T1005)
+      { k: 'lyDoCt', nhan: 'Lý do nghiệp vụ', kieu: 'chu', chiDoc: true, hien: v => !laDau(v) && Boolean(v.lyDoCt) },
     ],
   }, {
     ten: 'Chi tiết phân bổ',
