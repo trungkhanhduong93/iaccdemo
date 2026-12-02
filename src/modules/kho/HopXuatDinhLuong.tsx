@@ -1,5 +1,5 @@
-// Hộp thoại của danh sách Xuất kho định lượng (T935): popup món chưa tạo xuất kho định lượng, Tạo xuất kho định lượng (xuất bổ sung / tạo lại toàn bộ).
-// Mẫu: artifact "Xuất kho định lượng" bản mẫu tương tác.
+// Hộp thoại của danh sách Xuất kho bán hàng (T935): popup món chưa tạo xuất kho bán hàng, Tạo xuất kho bán hàng (xuất bổ sung / tạo lại toàn bộ).
+// Mẫu: artifact "Xuất kho bán hàng" bản mẫu tương tác.
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { dmy } from '../../ui/format'
@@ -32,13 +32,35 @@ function Khung({ tieuDe, onDong, rong, children, chan }: { tieuDe: string; onDon
   )
 }
 
-/** Popup dải cảnh báo: món chưa có xuất kho định lượng, cửa hàng liên quan, nút xử lý */
+/** Popup dải cảnh báo của danh sách Bán hàng POS: chứng từ chưa xuất kho bán hàng, ghi chú lý do chưa xuất (T1001) */
+export function HopChuaXuatBh({ ds, goi, onDong, onMo }: { ds: { id: string; so: string; ngay: string; cn: string; lyDo: string }[]; goi: string; onDong: () => void; onMo: (id: string) => void }) {
+  return (
+    <Khung tieuDe="Chứng từ chưa xuất kho bán hàng" rong={1000} onDong={onDong}>
+      <p className="dim" style={{ margin: '0 0 10px' }}>{goi === 'S' ? 'Hàng theo dõi tồn kho của các chứng từ này chưa được xuất kho.' : 'Các món có công thức chế biến của các chứng từ này chưa được xuất kho.'} Chọn chứng từ ở danh sách rồi bấm Xuất kho BH.</p>
+      <div className="xdl-hop-bang">
+        <table className="tbl">
+          <thead><tr><th>Số chứng từ</th><th>Ngày</th><th>Cửa hàng</th><th>Ghi chú lý do chưa xuất</th></tr></thead>
+          <tbody>
+            {ds.map(r => (
+              <tr key={r.id}>
+                <td><button type="button" className="ds-link-so" onClick={() => onMo(r.id)}>{r.so}</button></td>
+                <td>{r.ngay}</td><td>{r.cn}</td><td className="xdl-loi">{r.lyDo}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Khung>
+  )
+}
+
+/** Popup dải cảnh báo: món chưa có xuất kho bán hàng, cửa hàng liên quan, nút xử lý */
 export function HopMonThieu({ ds, goi, onDong }: { ds: MonThieuXdl[]; goi: string; onDong: () => void }) {
   const sua = diSua(goi)
   return (
-    <Khung tieuDe="Món chưa tạo xuất kho định lượng" rong={1280} onDong={onDong}>
+    <Khung tieuDe="Món chưa tạo xuất kho bán hàng" rong={1280} onDong={onDong}>
       {ds.length === 0
-        ? <div className="empty"><b>Không còn món thiếu</b>Tất cả món đã tạo xuất kho định lượng.</div>
+        ? <div className="empty"><b>Không còn món thiếu</b>Tất cả món đã tạo xuất kho bán hàng.</div>
         : (
           <div className="xdl-hop-bang">
             <table className="tbl">
@@ -64,7 +86,7 @@ export function HopMonThieu({ ds, goi, onDong }: { ds: MonThieuXdl[]; goi: strin
   )
 }
 
-/** Hộp thoại Tạo xuất kho định lượng. rows: toàn bộ phiếu của người dùng (đã lọc cửa hàng đang chọn). */
+/** Hộp thoại Tạo xuất kho bán hàng. rows: toàn bộ phiếu của người dùng (đã lọc cửa hàng đang chọn). */
 /** Việc tạo chạy nền sau khi xác nhận: màn danh sách hiện thanh tiến trình, chạy xong mới ghi thay đổi (T935) */
 export interface ViecTaoXdl { ten: string; so: number; dieuKien: [string, string][]; mon: string[]; chay: () => string }
 
@@ -109,8 +131,8 @@ export function HopTaoXdl({ rows, dsCn, cnCoDinh, khoangMd, onDong, onTao }: { r
     ]
     const mon = maChon.map(ma => `${ma} - ${dsMon.find(m => m.ma === ma)?.ten ?? ''}`)
     onTao(che === 'bs'
-      ? { ten: 'Đang tạo bổ sung xuất kho định lượng', so: nBoSung, dieuKien, mon, chay: () => { xuatBoSungXdl(trong, maChon); return `Đã xuất bổ sung ${maChon.length} món.` } }
-      : { ten: 'Đang tạo lại toàn bộ xuất kho định lượng', so: nXoa, dieuKien, mon, chay: () => { taoLaiXdl(trong, maChon, tatCaMon); return `Đã tạo lại ${maChon.length} món.` } })
+      ? { ten: 'Đang tạo bổ sung xuất kho bán hàng', so: nBoSung, dieuKien, mon, chay: () => { xuatBoSungXdl(trong, maChon); return `Đã xuất bổ sung ${maChon.length} món.` } }
+      : { ten: 'Đang tạo lại toàn bộ xuất kho bán hàng', so: nXoa, dieuKien, mon, chay: () => { taoLaiXdl(trong, maChon, tatCaMon); return `Đã tạo lại ${maChon.length} món.` } })
     onDong()
   }
 
@@ -119,12 +141,12 @@ export function HopTaoXdl({ rows, dsCn, cnCoDinh, khoangMd, onDong, onTao }: { r
     return (
       <Khung tieuDe={`Xác nhận ${tenChe}`} chan={<>
         <button type="button" className="btn" onClick={() => setBuoc(1)}>Quay lại</button>
-        <button type="button" className={`btn ${che === 'lai' ? 'xdl-nut-xoa' : 'pri'}`} onClick={lam}>Tạo xuất kho định lượng</button>
+        <button type="button" className={`btn ${che === 'lai' ? 'xdl-nut-xoa' : 'pri'}`} onClick={lam}>Tạo xuất kho bán hàng</button>
       </>}>
         <div className={che === 'lai' ? 'xdl-xoa' : 'xdl-hoi'}>
           <Icon n="alert" className="ic sm" />
           <div>
-            <p>Bạn có chắc chắn muốn {tenChe} xuất kho định lượng từ ngày <b>{dmy(khoang.tu)}</b> đến ngày <b>{dmy(khoang.den)}</b> cho {cn ? <>cửa hàng <b>{cn}</b></> : <b>tất cả cửa hàng</b>}, <b>{tatCaMon ? 'toàn bộ các món ăn' : dangChon.size ? `${maChon.length} món` : `nhóm ${[...nhomHieu].join(', ')}`}</b>?</p>
+            <p>Bạn có chắc chắn muốn {tenChe} xuất kho bán hàng từ ngày <b>{dmy(khoang.tu)}</b> đến ngày <b>{dmy(khoang.den)}</b> cho {cn ? <>cửa hàng <b>{cn}</b></> : <b>tất cả cửa hàng</b>}, <b>{tatCaMon ? 'toàn bộ các món ăn' : dangChon.size ? `${maChon.length} món` : `nhóm ${[...nhomHieu].join(', ')}`}</b>?</p>
           </div>
         </div>
       </Khung>
@@ -132,7 +154,7 @@ export function HopTaoXdl({ rows, dsCn, cnCoDinh, khoangMd, onDong, onTao }: { r
   }
 
   return (
-    <Khung tieuDe="Tạo xuất kho định lượng" onDong={onDong} chan={<>
+    <Khung tieuDe="Tạo xuất kho bán hàng" onDong={onDong} chan={<>
       <button type="button" className="btn" onClick={onDong}>Huỷ</button>
       <button type="button" className="btn pri" disabled={!duocLam} onClick={() => setBuoc(2)}>Xác nhận</button>
     </>}>

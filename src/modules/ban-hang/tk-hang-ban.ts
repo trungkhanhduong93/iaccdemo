@@ -108,7 +108,7 @@ export function butToanBan(dong: Dong[], o: { tkCn: string; tkThue: string; soCt
       them(tk.giam, o.tkCn, ten, giamH)
       them(tk.ck, o.tkCn, ten, ckH)
       if (o.coThue) them(o.tkCn, o.tkThue, ten, d.thue || 0, true)
-      // Giá vốn chỉ ghi ở chứng từ cho hàng theo dõi tồn kho (xuất kho ngay khi lưu); thành phẩm không theo dõi tồn ghi ở Xuất kho định lượng.
+      // Giá vốn chỉ ghi ở chứng từ cho hàng theo dõi tồn kho (xuất kho ngay khi lưu); thành phẩm không theo dõi tồn ghi ở Xuất kho bán hàng.
       // Hoá đơn bán hàng 3.1.2 không ghi nhận xuất kho
       if (!o.khongXuatKho && (o.giaVonMoiDong || theoDoiTonKho(d.ma))) them(tk.gv, tkKho, ten, von, false, true)
     }

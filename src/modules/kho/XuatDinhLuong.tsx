@@ -1,4 +1,4 @@
-// Xuất kho định lượng (T849): mỗi phiếu Bán hàng POS sinh một phiếu xuất kho định lượng,
+// Xuất kho bán hàng (T849): mỗi phiếu Bán hàng POS sinh một phiếu xuất kho bán hàng,
 // T907: lưới phẳng, món không xuất được ghi lý do. T932: tiêu đề như phiếu mua, 3 tab Xuất kho, Lỗi, Lịch sử.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -52,7 +52,7 @@ function DanhSachXuatDinhLuong({ sc, mod, rows }: ScreenProps & { rows: PhieuXdl
   const [locCot, setLocCot] = useState<Record<string, GiaTriLoc>>({})
   const [trang, setTrang] = useState(1)
   const [coTrang, setCoTrang] = useState(50)
-  const [hop, setHop] = useState<'' | 'thieu' | 'tao'>('')   // popup món thiếu, hộp thoại Tạo xuất kho định lượng (T935)
+  const [hop, setHop] = useState<'' | 'thieu' | 'tao'>('')   // popup món thiếu, hộp thoại Tạo xuất kho bán hàng (T935)
   // Việc tạo đang chạy: pt là phần trăm; chạy xong ghi thay đổi, giữ khung ở lại với thông báo hoàn thành cho tới khi bấm Đóng
   const [viec, setViec] = useState<(ViecTaoXdl & { pt: number; xong: boolean; ketQua: string }) | null>(null)
   useEffect(() => {
@@ -76,7 +76,7 @@ function DanhSachXuatDinhLuong({ sc, mod, rows }: ScreenProps & { rows: PhieuXdl
 
   const rowsLoc = useMemo(() => {
     return rows.filter(r => {
-      if (r.chuaTao) return false   // chứng từ bán hàng lập tay chưa tạo xuất kho định lượng chỉ tính vào món thiếu
+      if (r.chuaTao) return false   // chứng từ bán hàng lập tay chưa tạo xuất kho bán hàng chỉ tính vào món thiếu
       if (!trongKhoang(docNgay(r.ngay), ap.thoiGian)) return false
       if (cnChon && r.cn !== cnChon.ten) return false
       if (ap.cn && r.cn !== ap.cn) return false
@@ -124,7 +124,7 @@ function DanhSachXuatDinhLuong({ sc, mod, rows }: ScreenProps & { rows: PhieuXdl
         <button
           type="button"
           className="ds-link-so"
-          title="Mở chi tiết phiếu xuất kho định lượng"
+          title="Mở chi tiết phiếu xuất kho bán hàng"
           onClick={e => {
             e.stopPropagation()
             nav(`${path}/${r.id}`)
@@ -211,13 +211,13 @@ function DanhSachXuatDinhLuong({ sc, mod, rows }: ScreenProps & { rows: PhieuXdl
             />
             <div className="ds-toolbar-phai">
               <NutExcel onXuat={() => toast(`Đã xuất ${rowsLoc.length} phiếu ra Excel`)} />
-              <button type="button" className="btn pri" disabled={Boolean(viec && !viec.xong)} onClick={() => setHop('tao')}>Tạo xuất kho định lượng</button>
+              <button type="button" className="btn pri" disabled={Boolean(viec && !viec.xong)} onClick={() => setHop('tao')}>Tạo xuất kho bán hàng</button>
             </div>
           </div>
           {viec && (
             <div className={`xdl-tien-trinh${viec.xong ? ' xong' : ''}`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={viec.pt}>
               <div className="xdl-tt-chu">
-                <b>{viec.xong ? 'Hoàn thành tạo xuất kho định lượng.' : `${viec.ten}…`}</b>
+                <b>{viec.xong ? 'Hoàn thành tạo xuất kho bán hàng.' : `${viec.ten}…`}</b>
                 <span>{viec.pt >= 100 ? viec.mon.length : Math.floor(viec.pt / 100 * viec.mon.length)}/{viec.mon.length} món · {viec.pt}%</span>
                 {viec.xong && <button type="button" className="btn sm" onClick={() => setViec(null)}>Đóng</button>}
               </div>
@@ -229,7 +229,7 @@ function DanhSachXuatDinhLuong({ sc, mod, rows }: ScreenProps & { rows: PhieuXdl
           {dsThieu.length > 0 && (
             <button type="button" className="xdl-canh-bao xdl-canh-bao-nut" aria-haspopup="dialog" onClick={() => setHop('thieu')}>
               <Icon n="alert" className="ic sm" />
-              <span>Có <b>{dsThieu.length}</b> món chưa tạo xuất kho định lượng.</span>
+              <span>Có <b>{dsThieu.length}</b> món chưa tạo xuất kho bán hàng.</span>
               <Icon n="chevr" className="ic sm" />
             </button>
           )}
@@ -293,8 +293,8 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
 
   if (!row) {
     return (
-      <FormToanMan icon={mod.icon} iconNet xem onClose={dongForm} title="Xuất kho định lượng" foot={<button type="button" className="btn" onClick={dongForm}>Đóng</button>}>
-        <div className="p-4 dim">Không tìm thấy phiếu xuất kho định lượng.</div>
+      <FormToanMan icon={mod.icon} iconNet xem onClose={dongForm} title="Xuất kho bán hàng" foot={<button type="button" className="btn" onClick={dongForm}>Đóng</button>}>
+        <div className="p-4 dim">Không tìm thấy phiếu xuất kho bán hàng.</div>
       </FormToanMan>
     )
   }
@@ -321,7 +321,7 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
     tong.tienNvl += Number(r.tienNvl ?? 0)
   }
 
-  // Tab Lỗi: món chưa tạo được xuất kho định lượng (lý do 1 đến 4)
+  // Tab Lỗi: món chưa tạo được xuất kho bán hàng (lý do 1 đến 4)
   const dsLoi = row.dong.filter(m => m.lyDo)
   const rowsLoi: Row[] = dsLoi.map((m, i) => ({ id: String(i), stt: i + 1, tenMon: m.ten, maMon: m.maFabi ? `FABi: ${m.maFabi}` : m.ma, slMon: m.sl, lyDo: m.lyDo!.text, _lyDo: m.lyDo }))
   const tongLoi = dsLoi.reduce((a, m) => a + m.sl, 0)
@@ -342,7 +342,7 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
       { k: 'maMon', t: 'Thành phẩm', w: 110, cls: 'code', gop: true },
     ] as Col[] : []),
     { k: 'tenMon', t: isPro ? 'Tên món bán' : 'Món bán', w: 200, gop: true, r: r => isPro ? String(r.tenMon) : tenMa(r.tenMon, r.maMon) },
-    { k: 'slMon', t: 'Số lượng', num: true, w: 85, gop: true, r: r => soLuong(Number(r.slMon)) },
+    { k: 'slMon', t: 'Số lượng bán', num: true, w: 110, gop: true, r: r => soLuong(Number(r.slMon)) },
     {
       k: 'maCt', t: 'Mã công thức', w: 110, cls: 'code', gop: true,
       // Bấm mã mở công thức chế biến đó (T908)
@@ -352,7 +352,7 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
   const colsLoi: Col[] = [
     { k: 'stt', t: '#', w: 45, cls: 'dim' },
     { k: 'tenMon', t: 'Món bán', w: 260, r: r => tenMa(r.tenMon, r.maMon) },
-    { k: 'slMon', t: 'Số lượng', num: true, w: 90, r: r => soLuong(Number(r.slMon)) },
+    { k: 'slMon', t: 'Số lượng bán', num: true, w: 110, r: r => soLuong(Number(r.slMon)) },
     { k: 'lyDo', t: 'Lý do', w: 360, wCung: true, cls: 'xdl-cat', r: r => <span className="xdl-loi" title={String(r.lyDo)}>{String(r.lyDo)}</span> },
     {
       k: 'xuLy', t: 'Xử lý', w: 130,
@@ -376,7 +376,7 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
       iconNet
       xem
       onClose={dongForm}
-      title="Xuất kho định lượng"
+      title="Xuất kho bán hàng"
       giua={<span className="fsf-tt xem">Chi tiết phiếu <b>{row.so}</b></span>}
       trai={
         <button type="button" className="icon-btn" title="Xem lịch sử thao tác" onClick={() => setTab('ls')}>
@@ -492,7 +492,7 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
 
           {tab === 'loi' && (
             dsLoi.length === 0
-              ? <div className="empty"><b>Không có món lỗi</b>Tất cả món bán đã tạo được xuất kho định lượng.</div>
+              ? <div className="empty"><b>Không có món lỗi</b>Tất cả món bán đã tạo được xuất kho bán hàng.</div>
               : <Table cols={colsLoi} rows={rowsLoi} doRong={doRongLoi} sum={{ tenMon: 'Tổng cộng', slMon: tongLoi }} />
           )}
 

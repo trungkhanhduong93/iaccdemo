@@ -49,7 +49,7 @@ export function phieuThuPos(tyLe: boolean): Row[] {
     const dt = donPosCua(p).khach?.ten ?? 'Khách lẻ POS'
     const ch = CUA_HANG.find(c => cnTen(p.cn) === c.ten)
     const xdl = dongCuaPhieu(p).some(m => xuatTheoDinhLuong(m.ma))
-      ? [{ so: `XDL${String(p.date.getFullYear()).slice(2)}${pad(p.date.getMonth() + 1)}-${pad(Number(idx) + 1, 4)}`, to: `/app/ban-hang/5-1-2/${idx}` }] : []
+      ? [{ so: `XBH${String(p.date.getFullYear()).slice(2)}${pad(p.date.getMonth() + 1)}-${pad(Number(idx) + 1, 4)}`, to: `/app/ban-hang/5-1-2/${idx}` }] : []
     const quy = loai === 'thu' ? `Quỹ tiền mặt ${ch?.ngan ?? ''}`.trim() : (DS_QUY_TIEN_112.find(q => q.ma === 'NH01')?.ten ?? '')
     return { id, so, loai, tenLoai: TEN[loai], ngay, gio: p.gio, thang: p.date.getMonth() + 1, cn: cnTen(p.cn), doiTuong: dt, dienGiai: dg,
       tien, thue: 0, tong: tien, nguon: 'FABi', tt: 'ghi', _quy: quy, _lyDo: ly, _ghiChu: dg,

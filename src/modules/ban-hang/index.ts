@@ -15,7 +15,7 @@ import { XuatDinhLuong } from '../kho/XuatDinhLuong'
 import { chungTu, ttNghiepVu } from '../../ui/generic/gen'
 import { maCqt, maTraCuu } from './hddt'
 
-/** Hoá đơn bán hàng (gói Pro): xử lý như chứng từ bán hàng lập tay, có phát hành HĐĐT; bỏ Kho xuất, bỏ Xuất kho định lượng, không ghi nhận xuất kho, giá vốn */
+/** Hoá đơn bán hàng (gói Pro): xử lý như chứng từ bán hàng lập tay, có phát hành HĐĐT; bỏ Kho xuất, bỏ Xuất kho bán hàng, không ghi nhận xuất kho, giá vốn */
 const HDB: VoucherCfg = { ...BAN_TAY, prefix: 'HDB', them: 'Thêm hoá đơn bán hàng', nguon: 'HĐ', soPhieu: undefined, khongXuatKho: true, hdDienTu: true,
   dienGiai: ['Bán tiệc cho khách công ty', 'Bán suất ăn hội nghị', 'Bán set quà Trung thu'], noCo: [['131', '5111', 'Doanh thu'], ['131', '33311', 'Thuế GTGT đầu ra']] }
 /** Hoá đơn mẫu: phiếu đã ghi sổ là đã phát hành HĐĐT (chỉ xem), phiếu nháp chưa phát hành */
@@ -40,13 +40,13 @@ const NGAN: Record<string, string> = { '3.1.1': 'Bán hàng POS', '3.1.7': 'Bán
 /** Tab Hoá đơn điện tử 3.1.5, Điều chỉnh thay thế 3.1.6 chuyển sang menu Hoá đơn điện tử (QD106, T786) */
 const CHUYEN_DI = ['3.1.5', '3.1.6']
 
-/** Xuất kho định lượng (T849) chuyển từ Kho sang Bán hàng, gói Plus và Pro (T887, QD112): giữ mã Excel 5.1.2 nên gói, quyền như cũ;
+/** Xuất kho bán hàng (T849) chuyển từ Kho sang Bán hàng, gói Plus và Pro (T887, QD112): giữ mã Excel 5.1.2 nên gói, quyền như cũ;
  *  đứng cuối các tab chứng từ */
 const XUAT_DINH_LUONG = tuExcel(4, {
-  '5.1.2': { ten: 'Xuất kho định lượng', kind: 'custom', comp: XuatDinhLuong, voucher: { prefix: 'XDL', them: 'Thêm phiếu xuất kho định lượng', dienGiai: ['Xuất kho theo định lượng món bán'],
+  '5.1.2': { ten: 'Xuất kho bán hàng', kind: 'custom', comp: XuatDinhLuong, voucher: { prefix: 'XBH', them: 'Thêm phiếu xuất kho bán hàng', dienGiai: ['Xuất kho theo định lượng món bán'],
     noCo: [['632', '152', 'Giá vốn xuất bán theo định lượng']], doiTuong: 'cn', nhan: 'Cửa hàng', dong: 'nvl', tien: [0, 0], thue: 0, nguon: 'IVT', soTT58: 'Sổ chi tiết vật liệu, dụng cụ, hàng hoá' } },
-}, { '5.1.2': 'Xuất kho định lượng' }).find(sc => sc.code === '5.1.2')!
-const sauXuatBan = (ds: ScreenDef[]) => [...ds, XUAT_DINH_LUONG]   // tab Xuất kho định lượng đứng cuối
+}, { '5.1.2': 'Xuất kho bán hàng' }).find(sc => sc.code === '5.1.2')!
+const sauXuatBan = (ds: ScreenDef[]) => [...ds, XUAT_DINH_LUONG]   // tab Xuất kho bán hàng đứng cuối, cả 3 gói (T1001)
 
 const banHang: ModuleDef = {
   key: 'ban-hang', ten: 'Kế toán bán hàng', ngan: 'Bán hàng', icon: 'cart', mod: 2,

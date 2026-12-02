@@ -45,6 +45,7 @@ const THEO_ROADMAP: Record<string, Goi[]> = {
   // Gói Free: Bán hàng chỉ có Bán hàng POS 3.1.1; ẩn Tổng hợp (giữ Báo cáo kết quả kinh doanh 10.2.3, xem ở phân hệ Báo cáo);
   // Kho chỉ còn Kiểm kê 5.1.10 và Báo cáo xuất nhập tồn 5.2.3; mở Mua hàng. PhuongXT chốt 09/10/2026 (T52)
   '5.2.4': ['PL', 'PR'],
+  '5.1.2': ['S', 'PL', 'PR'],   // Xuất kho bán hàng mở cho cả 3 gói: Standard xuất hàng theo dõi tồn kho, Plus và Pro xuất món có công thức chế biến (T1001)
   '4.1.1': ['S', 'PL', 'PR'],
   '4.1.2': ['PL', 'PR'],   // Hoá đơn mua hàng (mua hàng không qua kho) mở gói Plus, Pro, dinhlanphuongipacc 13/11/2026 (T821)
   '4.2.1': ['S', 'PL', 'PR'],    // Chi tiết mua hàng mở cho gói Standard, PhuongXT chốt (T63)

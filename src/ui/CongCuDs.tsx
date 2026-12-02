@@ -108,7 +108,7 @@ export function NutThemMoiSplit({
 }
 
 /** Nút đồng bộ cạnh Excel và Tuỳ chỉnh cột (T510); từ T883 là nút xanh "Đồng bộ lại" có chữ, dùng chung Bán hàng, Thu chi, Danh mục */
-export function NutDongBo({ ten, tip = `Đồng bộ từ ${ten}`, onDongBo }: { ten: string; tip?: string; onDongBo: () => void }) {
+export function NutDongBo({ ten, tip = `Đồng bộ từ ${ten}`, onDongBo, phu }: { ten: string; tip?: string; onDongBo: () => void; phu?: boolean }) {   // phu: nền trắng viền, nhường nền xanh cho nút chính khác cùng thanh (T1001)
   // data-hd: chỗ khoanh bước Đồng bộ của Hướng dẫn nhanh (T701)
-  return <button type="button" className="btn pri sm ds-nut-dong-bo" data-hd="dongBo" title={tip} onClick={onDongBo}><Icon n="refresh" className="ic sm" />Đồng bộ lại</button>
+  return <button type="button" className={`btn ${phu ? '' : 'pri '}sm ds-nut-dong-bo${phu ? ' ds-nut-phu' : ''}`} data-hd="dongBo" title={tip} onClick={onDongBo}><Icon n="refresh" className="ic sm" />Đồng bộ lại</button>
 }

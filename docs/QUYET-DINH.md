@@ -1332,4 +1332,9 @@ Trum chốt 02/12/2026 (T997, IFASTER-682, 685), theo góp ý design 01/12/2026.
 - Gói Plus, Pro giữ như QD114: có cả Số chứng từ XB và Mã hóa đơn, Tham chiếu ghi số XB.
 - Báo cáo Nhập xuất tồn luôn xem một kho, mọi gói (T998). Ô Kho ở báo cáo kho chỉ liệt kê kho của cửa hàng đang chọn, đổi cửa hàng thì bỏ kho cũ, web và điện thoại (T999).
 
-## QD125. Xuất kho bán hàng (đang soạn)
+## QD125. Xuất kho bán hàng ở danh sách Bán hàng POS (02/12/2026)
+
+- Tab Xuất kho định lượng (5.1.2) đổi tên Xuất kho bán hàng, mở cho cả 3 gói. Lý do nghiệp vụ XK03 và nhãn Dùng cho cũng đổi theo. Số phiếu mặc định XBH (trước là XDL), trùng tiền tố với phiếu Xuất bán hàng của Kho (5.1.2-2): phía điện thoại nhận phiếu theo mã màn, không theo tiền tố.
+- Danh sách Bán hàng POS cả 3 gói có cột chọn, cột Trạng thái xuất kho (Đã xuất kho, Chưa xuất kho, Không phát sinh), nút Xuất kho BH nền xanh, dòng cảnh báo số chứng từ chưa xuất kho; bấm vào hiện popup kèm ghi chú lý do chưa xuất.
+- Gói Standard xuất kho hàng có tích Theo dõi tồn kho theo số lượng bán, giá vốn bình quân. Gói Plus, Pro xuất món có công thức chế biến như cũ. Đơn có mọi món thiếu công thức, ĐVT hoặc mã hàng thì giữ Chưa xuất kho kèm lý do.
+- Gói Standard không có nút Đồng bộ lại ở danh sách Bán hàng POS; Plus, Pro Đồng bộ lại nền trắng, Xuất kho BH nền xanh bên phải.

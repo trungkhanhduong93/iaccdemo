@@ -1,5 +1,5 @@
 // Tham chiếu kho xuất khi đồng bộ chứng từ bán hàng POS về: mỗi dòng (POS ID - Cửa hàng, Nhóm hàng hoá) trỏ tới một Kho xuất.
-// Món bán thuộc nhóm hàng nào thì nguyên vật liệu theo công thức chế biến ở phiếu Xuất kho định lượng xuất từ kho đó.
+// Món bán thuộc nhóm hàng nào thì nguyên vật liệu theo công thức chế biến ở phiếu Xuất kho bán hàng xuất từ kho đó.
 // Không có dòng khai báo thì xuất ở Kho chung của cửa hàng.
 import { CUA_HANG } from '../../data/mock'
 import { getAllCatalogRows } from '../../ui/generic/danhMucStore'

@@ -922,7 +922,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
   const tyLeBan = khuonMua && cfg.thue !== 0 && gtgtTyLe(s)
   const hdDaXuat = laBanTay && row ? hdCua(row) : undefined
   const [phatHd, setPhatHd] = useState(() => laBanTay && !row && cauHinhHddt(s).bat)
-  // Xuất định lượng (gói Plus, như web T936): bật thì lưu xong sinh luôn phiếu xuất kho định lượng, số phiếu hiện ở Tham chiếu
+  // Xuất định lượng (gói Plus, như web T936): bật thì lưu xong sinh luôn phiếu xuất kho bán hàng, số phiếu hiện ở Tham chiếu
   const coXdl = laBanTay && s.goi === 'PL'
   const xdlDaCo = coXdl && row ? String(row._xdlSo ?? '') : ''
   const [xdl, setXdl] = useState(() => coXdl && !row)
@@ -1997,12 +1997,12 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
       return `, đã xuất hoá đơn ${hd.mau}${hd.kyHieu} số ${hd.so}`
     }
 
-    // Xuất định lượng (T936, như web): sinh phiếu xuất kho định lượng sau khi chứng từ đã ghi, số phiếu vào Tham chiếu
+    // Xuất định lượng (T936, như web): sinh phiếu xuất kho bán hàng sau khi chứng từ đã ghi, số phiếu vào Tham chiếu
     const xuatXdl = () => {
       if (!coXdl || !xdl || xdlDaCo) return ''
       const so = taoXdlBanTay(idLuu, s.ten, ngayChiTiet)
-      ghiNhatKy(man, idLuu, soCt, s.ten, `Tạo xuất kho định lượng ${so}`)
-      return `, đã tạo xuất kho định lượng ${so}`
+      ghiNhatKy(man, idLuu, soCt, s.ten, `Tạo xuất kho bán hàng ${so}`)
+      return `, đã tạo xuất kho bán hàng ${so}`
     }
 
     if (dangSua) {

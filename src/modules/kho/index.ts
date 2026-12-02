@@ -74,7 +74,7 @@ const phieuCua = (m: ModuleDef, ma: string, loai: string): NguonPhieu => {
 const phieuDc = (loai: LoaiDcn): NguonPhieu => ({ loai: DCN[loai].ten, cfg: cauHinhDcn(loai), seed: DCN[loai].man, di: DCN[loai].man, ds: () => phieuMauDcn(loai) })
 const NHAP = () => [phieuCua(muaHang, '4.1.1', 'Nhập mua'), phieuCua(kho, '5.1.1', 'Nhập khác'), phieuCua(banHang, '3.1.4', 'Khách trả lại'), phieuDc('ndc')]
 const nx = (ds: NguonPhieu[], k: 'Nhập' | 'Xuất') => ds.map(x => ({ ...x, nx: k }))
-const XUAT = () => [phieuCua(banHang, '5.1.2', 'Bán hàng POS'),   // Xuất kho định lượng đã sang Bán hàng (T887)
+const XUAT = () => [phieuCua(banHang, '5.1.2', 'Bán hàng POS'),   // Xuất kho bán hàng đã sang Bán hàng (T887)
   phieuCua(kho, '5.1.2-2', 'Xuất bán hàng'), phieuCua(kho, '5.1.2-3', 'Xuất huỷ'),
   phieuCua(kho, '5.1.2-4', 'Xuất khác'), phieuDc('xdc'), phieuCua(muaHang, '4.1.4', 'Trả nhà cung cấp')]
 const TRA = () => [phieuCua(banHang, '3.1.4', 'Khách trả lại'), phieuCua(muaHang, '4.1.4', 'Trả nhà cung cấp')]
@@ -88,7 +88,7 @@ const BAO_CAO_MOI = [
 ]
 
 /** Nhãn ngắn trên thanh tab */
-const NGAN: Record<string, string> = { '5.1.2': 'Xuất kho định lượng', '5.1.2-2': 'Xuất bán hàng', '5.1.2-3': 'Xuất huỷ', '5.1.2-4': 'Xuất khác', '5.1.1': 'Nhập kho', '5.1.4': 'Xuất điều chuyển', '5-1-4-3': 'Xuất chuyển kho', '9.1.3': 'Công thức chế biến', '5.1.3': 'Xuất chế biến', '5.1.5': 'Công thức sơ chế', '5.1.6': 'Xuất sơ chế', '5.1.7': 'Tính giá vốn', '5.1.8': 'Giá thành đơn giản', '5.1.10': 'Kiểm kê', '5.1.11': 'Bổ sung giá nhập', '5.1.12': 'Tồn kho ban đầu', '5.1.13': 'Định mức tồn' }
+const NGAN: Record<string, string> = { '5.1.2': 'Xuất kho bán hàng', '5.1.2-2': 'Xuất bán hàng', '5.1.2-3': 'Xuất huỷ', '5.1.2-4': 'Xuất khác', '5.1.1': 'Nhập kho', '5.1.4': 'Xuất điều chuyển', '5-1-4-3': 'Xuất chuyển kho', '9.1.3': 'Công thức chế biến', '5.1.3': 'Xuất chế biến', '5.1.5': 'Công thức sơ chế', '5.1.6': 'Xuất sơ chế', '5.1.7': 'Tính giá vốn', '5.1.8': 'Giá thành đơn giản', '5.1.10': 'Kiểm kê', '5.1.11': 'Bổ sung giá nhập', '5.1.12': 'Tồn kho ban đầu', '5.1.13': 'Định mức tồn' }
 
 /** Gói Plus bỏ ở Kho (T721, T850, T888): Xuất bán hàng đã có ở Bán hàng; Xuất chuyển kho (Plus dùng Xuất, Nhập điều chuyển, QD112);
  *  Công thức chế biến đã ở Danh mục; Tính giá thành đơn giản. Chỉ còn gói Pro, gói Standard vốn không có */
@@ -142,6 +142,6 @@ const kho: ModuleDef = {
     '5.2.6': { report: { kieu: 'dinhmuc' } },
     '5.2.7': { report: { kieu: 'dinhmuc' } },
     '5.2.8': { report: SO_BO_SUNG['5.2.8'] },
-  }, NGAN).filter(sc => sc.code !== '5.1.2')))), ...BAO_CAO_MOI])),   // Xuất kho định lượng 5.1.2 ở Bán hàng (T887)
+  }, NGAN).filter(sc => sc.code !== '5.1.2')))), ...BAO_CAO_MOI])),   // Xuất kho bán hàng 5.1.2 ở Bán hàng (T887)
 }
 export default kho

@@ -765,8 +765,8 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     ...(((laSx && !sxNhap) || dcn === 'xdc') && row._phieuNhap ? [(pn => ({ so: pn.so, to: `/app/${sx ? manDoi : DCN.ndc.man}/${pn.id}`, ten: 'Phiếu nhập' }))(row._phieuNhap as { id: string; so: string })] : []),
     ...dsTraCon(row).map(c => ({ so: c.so, to: `/app/${MAN_TRA_MUA}/${c.id}`, ten: 'Phiếu trả lại hàng mua' })),   // T727
     ...dsTraBanCon(row).map(c => ({ so: c.so, to: `/app/${MAN_TRA_BAN}/${c.id}`, ten: 'Hàng bán trả lại' })),   // T815
-    ...(xuatDinhLuong && row._xdlSo ? [{ so: String(row._xdlSo), to: `${DI_XDL}/bt-${row.id}`, ten: 'Xuất kho định lượng' }] : []),
-    ...(((row._thamChieuThem as { so: string; to: string }[] | undefined) ?? []).map(c => ({ so: c.so, to: c.to, ten: c.to.includes('/5-1-2/') ? 'Xuất kho định lượng' : c.to.includes('/tien/2-1-1/') ? 'Phiếu thu' : 'Tham chiếu' }))),
+    ...(xuatDinhLuong && row._xdlSo ? [{ so: String(row._xdlSo), to: `${DI_XDL}/bt-${row.id}`, ten: 'Xuất kho bán hàng' }] : []),
+    ...(((row._thamChieuThem as { so: string; to: string }[] | undefined) ?? []).map(c => ({ so: c.so, to: c.to, ten: c.to.includes('/5-1-2/') ? 'Xuất kho bán hàng' : c.to.includes('/tien/2-1-1/') ? 'Phiếu thu' : 'Tham chiếu' }))),
     // Chứng từ gốc, hoá đơn thay thế, huỷ bán, hoá đơn điều chỉnh tham chiếu lẫn nhau (QD107, T787)
     ...(hdGoc ? [{ so: hdGoc.so, to: `${path}/${hdGoc.id}`, ten: 'Chứng từ gốc' }] : []),
     ...([row._huyBan, row._hdTt] as (CtLq | undefined)[]).filter((c): c is CtLq => Boolean(c) && !laDaXoa(`${mod.key}/${sc.slug}`, c!.id))

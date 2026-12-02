@@ -51512,3 +51512,8 @@ body:has(.ks-tb-rong) .pop { z-index: 1200; }
 
 /* ── Chi phí NVL: ô Tồn cuối kỳ không tràn nút Kiểm kê ngay (T1000) ── */
 .nvl-kk-hang { flex-wrap: wrap; white-space: normal; }   /* ô hẹp ~250px: nút xuống dưới chữ đỏ thay vì tràn ra ngoài ô */
+
+/* ── Danh sách Bán hàng POS: Xuất kho BH nền xanh, Đồng bộ lại nền trắng, cảnh báo chưa xuất kho cùng hàng với tab phụ (T1001) ── */
+.btn.ds-nut-dong-bo.ds-nut-phu .ic { color: currentColor; }
+.xdl-canh-bao.xdl-canh-bao-nut.xdl-canh-bao-dong { width: auto; flex: 0 1 auto; padding: 5px 10px; border: 0; border-radius: 6px; flex-wrap: nowrap; white-space: nowrap; gap: 6px; }
+.xdl-canh-bao-dong > span { flex: none; }

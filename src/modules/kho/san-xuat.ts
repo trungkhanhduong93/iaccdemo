@@ -60,12 +60,12 @@ export const CONG_THUC_CB: CongThucCb[] = [
     nvl: [{ ma: 'NVL002', sl: 0.3, tang: 10, giam: 5 }, { ma: 'NVL026', sl: 0.03 }, { ma: 'NVL028', sl: 0.01 }, { ma: 'NVL027', sl: 0.01 }, { ma: 'NVL029', sl: 0.01 }, { ma: 'NVL030', sl: 0.006 }] },
   { id: 'cb6', ma: 'CTCB006', spMa: 'BTP03', ngay: '01/09/2026', kenh: [], cuaHang: [], moTa: 'Ướp tối thiểu 4 giờ trước khi nướng', tt: 'on',
     nvl: [{ ma: 'NVL004', sl: 1, tang: 5, giam: 5 }, { ma: 'NVL027', sl: 0.04 }, { ma: 'NVL026', sl: 0.03 }, { ma: 'NVL029', sl: 0.05 }, { ma: 'NVL030', sl: 0.04 }, { ma: 'NVL012', sl: 0.02 }] },
-  // T907: hai công thức mẫu để Xuất kho định lượng có lý do "thiếu ĐVT" (định lượng theo bình, bán theo ly) và "thiếu giá vốn" (đá viên chưa có giá)
+  // T907: hai công thức mẫu để Xuất kho bán hàng có lý do "thiếu ĐVT" (định lượng theo bình, bán theo ly) và "thiếu giá vốn" (đá viên chưa có giá)
   { id: 'cb7', ma: 'CTCB007', spMa: 'TRA01', dvt: 'Bình', ngay: '01/09/2026', kenh: [], cuaHang: [], moTa: 'Pha theo bình 1 lít, chưa quy đổi ra ly', tt: 'on',
     nvl: [{ ma: 'NVL010', sl: 0.5 }, { ma: 'NVL030', sl: 0.08 }] },
   { id: 'cb8', ma: 'CTCB008', spMa: 'CF01', ngay: '01/09/2026', kenh: [], cuaHang: [], moTa: 'Ly 250 ml', tt: 'on',
     nvl: [{ ma: 'NVL008', sl: 0.025 }, { ma: 'NVL009', sl: 0.1 }, { ma: 'NVL033', sl: 0.2 }] },
-  // Hai công thức mẫu thêm để Xuất kho định lượng có phiếu xuất đủ, không còn món lỗi (phở bò đặc biệt, bún chả)
+  // Hai công thức mẫu thêm để Xuất kho bán hàng có phiếu xuất đủ, không còn món lỗi (phở bò đặc biệt, bún chả)
   { id: 'cb9', ma: 'CTCB009', spMa: 'PHO02', ngay: '01/08/2026', kenh: [], cuaHang: [], moTa: 'Tô đặc biệt 750 ml, thêm tái, nạm, gầu', tt: 'on',
     nvl: [{ ma: 'NVL003', sl: 0.22 }, { ma: 'NVL001', sl: 0.1 }, { ma: 'NVL015', sl: 0.05 }, { ma: 'NVL014', sl: 0.05 }, { ma: 'BTP01', sl: 0.5 }, { ma: 'NVL007', sl: 0.02 }] },
   { id: 'cb10', ma: 'CTCB010', spMa: 'BUN01', ngay: '01/08/2026', kenh: [], cuaHang: [], moTa: 'Phần 1 người: chả nướng, bún, nước chấm', tt: 'on',

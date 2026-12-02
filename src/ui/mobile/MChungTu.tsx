@@ -85,8 +85,8 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
   const { cfg, rows: rowsGoc } = useDongChungTu(sc, mod)
   const rowsDcn = useDsPhieuDcn(cfg.dieuChuyen ?? 'xdc')
   const rowsSx = useDsPhieuSx(cfg.sanXuat ?? 'xsc')
-  // Xuất kho định lượng: đọc danh sách phiếu riêng như bản web, không dùng dữ liệu chứng từ chung
-  const laXdl = cfg.prefix === 'XDL'
+  // Xuất kho bán hàng: đọc danh sách phiếu riêng như bản web, không dùng dữ liệu chứng từ chung
+  const laXdl = sc.code === '5.1.2'
   const phieuXdl = useDsPhieuXdl()
   const rowsXdl = useMemo<Row[]>(() => laXdl ? phieuXdl.filter(p => p.so).map(rowTuPhieuXdl) : [], [laXdl, phieuXdl])
   const rowsGocChung = laXdl ? rowsXdl : cfg.dieuChuyen ? rowsDcn : cfg.sanXuat ? rowsSx : rowsGoc
@@ -104,7 +104,7 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
   const ghi = kieuGhiSoDv(s, mod.key) !== 'khong'   // gói Standard, Plus hộ kinh doanh không ghi sổ (QD81)
   // Phiếu điều chuyển chỉ hiện của cửa hàng mình: chưa chọn cửa hàng thì lấy cửa hàng đầu tiên
   const cnChon = cuaHangHienTai(s) ?? (cfg.dieuChuyen ? CUA_HANG[0] : undefined)
-  // Xuất kho định lượng: dải cảnh báo món chưa tạo xuất kho định lượng như bản web, bấm mở danh sách món, lý do, chỗ xử lý
+  // Xuất kho bán hàng: dải cảnh báo món chưa tạo xuất kho bán hàng như bản web, bấm mở danh sách món, lý do, chỗ xử lý
   const [moThieuXdl, setMoThieuXdl] = useState(false)
   const dsThieuXdl = useMemo(() => laXdl ? monThieuXdl(phieuXdl.filter(p => !cnChon || p.cn === cnChon.ten)) : [], [laXdl, phieuXdl, cnChon])
 
@@ -773,7 +773,7 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
     <>
       {dungKhungChuan ? (
         <MDsChungTuChuan
-          tieuDe={sc.code === '5.1.1' ? 'Nhập kho' : laXdl ? 'Xuất kho định lượng' : cfg.dieuChuyen ? DCN[cfg.dieuChuyen].ten : (mod.key === 'tong-hop' ? (sc.ngan ?? sc.ten ?? 'Chứng từ tổng hợp') : (mod.ngan ?? mod.ten ?? ''))}
+          tieuDe={sc.code === '5.1.1' ? 'Nhập kho' : laXdl ? 'Xuất kho bán hàng' : cfg.dieuChuyen ? DCN[cfg.dieuChuyen].ten : (mod.key === 'tong-hop' ? (sc.ngan ?? sc.ten ?? 'Chứng từ tổng hợp') : (mod.ngan ?? mod.ten ?? ''))}
           hangTabs={hangTabs}
           onQuayLai={quayLai}
           onMoLoc={() => setLocMo(true)}
@@ -784,7 +784,7 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
           theTongThem={laXdl && dsThieuXdl.length > 0 ? () => (
             <button type="button" className="m-t827-canh" onClick={() => setMoThieuXdl(true)}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19z" /><path d="M12 10v4M12 17.5v.01" /></svg>
-              <span className="nd"><b>{dsThieuXdl.length} món chưa tạo xuất kho định lượng</b><small>Bấm để xem lý do và cách xử lý</small></span>
+              <span className="nd"><b>{dsThieuXdl.length} món chưa tạo xuất kho bán hàng</b><small>Bấm để xem lý do và cách xử lý</small></span>
               <span className="nut">Xem</span>
             </button>
           ) : undefined}
@@ -829,7 +829,7 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
               <MDsDongPhieu
                 key={String(r.id ?? r.so ?? i)}
                 so={String(r.so ?? '')}
-                soDongHang={cfg.prefix === 'XDL' ? 0 : soDongHang}   // Xuất kho định lượng: danh sách không ghi số hàng hoá
+                soDongHang={laXdl ? 0 : soDongHang}   // Xuất kho bán hàng: danh sách không ghi số hàng hoá
                 dongPhu={dongPhu}
                 dongPhu2={dongPhu2}
                 tien={tien}
@@ -994,12 +994,12 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
           }
         }}
       />
-      {/* Xuất kho định lượng: món chưa tạo, lý do, chỗ xử lý (như popup bản web) */}
+      {/* Xuất kho bán hàng: món chưa tạo, lý do, chỗ xử lý (như popup bản web) */}
       {moThieuXdl && (
         <div className="m-tam-overlay" onClick={() => setMoThieuXdl(false)}>
           <div className="m-tam-hop m-t600-sheet-85" onClick={e => e.stopPropagation()}>
             <div className="m-tam-dau">
-              <h2 className="m-tam-tieu">Món chưa tạo xuất kho định lượng</h2>
+              <h2 className="m-tam-tieu">Món chưa tạo xuất kho bán hàng</h2>
               <button type="button" className="m-tam-dong-btn" onClick={() => setMoThieuXdl(false)} aria-label="Đóng">×</button>
             </div>
             <div style={{ overflowY: 'auto', padding: '8px 16px 16px' }}>

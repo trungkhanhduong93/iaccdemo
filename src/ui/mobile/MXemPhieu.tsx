@@ -67,8 +67,8 @@ export const MXemPhieu: FC<MXemPhieuProps> = ({ sc, mod, id }) => {
   const { rows: rowsGoc } = useDongChungTu(sc, mod)
   const rowsDcn = useDsPhieuDcn(cfgMan.dieuChuyen ?? 'xdc')
   const rowsSx = useDsPhieuSx(cfgMan.sanXuat ?? 'xsc')
-  // Xuất kho định lượng (T936): phiếu sinh từ chứng từ bán hàng lập tay không nằm trong dữ liệu chung, đọc từ danh sách riêng
-  const laXdl = cfgMan.prefix === 'XDL'
+  // Xuất kho bán hàng (T936): phiếu sinh từ chứng từ bán hàng lập tay không nằm trong dữ liệu chung, đọc từ danh sách riêng
+  const laXdl = sc.code === '5.1.2'
   const phieuXdl = useDsPhieuXdl()
   const rowsXdl = useMemo<Row[]>(() => !laXdl ? [] : phieuXdl.filter(p => p.so).map(rowTuPhieuXdl), [laXdl, phieuXdl])
   const rows = laXdl ? rowsXdl : cfgMan.dieuChuyen ? rowsDcn : cfgMan.sanXuat ? rowsSx : rowsGoc
@@ -121,7 +121,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
   const laDc = Boolean(cfg.dieuChinh)
   const laNk = sc.code === '5.1.1'   // phiếu Nhập kho (T824, như web T818)
   const laHuy = sc.code === '5.1.2-3'   // phiếu Xuất huỷ xem như Nhập kho, phiếu mua: tiêu đề tên phiếu và số, cửa hàng và nguồn lên đầu, có Lý do huỷ (T927)
-  const laXdl = cfgMan.prefix === 'XDL'   // Xuất kho định lượng: xem theo khuôn Nhập kho, ghi theo tiền vốn, chỉ xem không sửa không xoá
+  const laXdl = sc.code === '5.1.2'   // Xuất kho bán hàng: xem theo khuôn Nhập kho, ghi theo tiền vốn, chỉ xem không sửa không xoá
   const kieuVon = laHuy || laXdl
   const khoChuanXem = (mod.key === 'kho' || laXdl) && !laKk   // khuôn xem chuẩn cho phiếu kho (T930)
   const laCtth = mod.key === 'tong-hop'   // Chứng từ tổng hợp theo khuôn Nhập mua (T930)
@@ -579,7 +579,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
     }
   }
 
-  // Xuất kho định lượng: mỗi món bán một thẻ, bên trong các NVL xuất cho món đó, cuối thẻ tiền vốn món
+  // Xuất kho bán hàng: mỗi món bán một thẻ, bên trong các NVL xuất cho món đó, cuối thẻ tiền vốn món
   type NvlXdl = { ma: string; ten: string; dvt: string; sl: number; gia: number; tien: number; lyDo?: { text: string } }
   type MonXdl = { ma: string; ten: string; sl: number; maCt?: string; ctId?: string; nvl: NvlXdl[] }
   const renderMonXdl = () => {
@@ -1226,7 +1226,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
                 </div>
 
                 {renderDsHangHoaMua()}
-                {/* Xuất kho định lượng: món không trừ được NVL, như tab Lỗi trên web */}
+                {/* Xuất kho bán hàng: món không trừ được NVL, như tab Lỗi trên web */}
                 {laXdl && ((row._loi as { ma: string; ten: string; sl: number; lyDo: string }[] | undefined) ?? []).length > 0 && (
                   <div>
                     <div className="m-pb-nhom" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
