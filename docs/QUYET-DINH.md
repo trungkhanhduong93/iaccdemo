@@ -1331,3 +1331,5 @@ Trum chốt 02/12/2026 (T997, IFASTER-682, 685), theo góp ý design 01/12/2026.
 - Gói Standard, Thu chi tab Tiền mặt, Ngân hàng: cột Tham chiếu của phiếu thu từ đơn POS hiện `#` và 5 ký tự cuối mã hóa đơn. Gõ mã đủ vào ô tìm vẫn ra.
 - Gói Plus, Pro giữ như QD114: có cả Số chứng từ XB và Mã hóa đơn, Tham chiếu ghi số XB.
 - Báo cáo Nhập xuất tồn luôn xem một kho, mọi gói (T998). Ô Kho ở báo cáo kho chỉ liệt kê kho của cửa hàng đang chọn, đổi cửa hàng thì bỏ kho cũ, web và điện thoại (T999).
+
+## QD125. Xuất kho bán hàng (đang soạn)
