@@ -136,19 +136,24 @@ export function lyDoChuaXuatBh(p: PhieuXdl): string {
 }
 
 /** Xuất kho bán hàng các đơn POS đã chọn (T1001): đơn có ít nhất một món xuất được thì ghi nhận; đơn mọi món đều thiếu công thức, ĐVT hay mã hàng thì giữ chưa xuất kèm lý do.
+ *  Đơn đã xuất kho thì tạo lại phiếu, giữ số phiếu cũ, đếm vào da (T1009).
  *  Standard xuất hàng theo dõi tồn kho, Plus và Pro xuất món có công thức chế biến. */
 export function xuatKhoBh(rows: PhieuXdl[], posIds: string[]): { ok: number; da: number; loi: { so: string; lyDo: string }[] } {
   const r = { ok: 0, da: 0, loi: [] as { so: string; lyDo: string }[] }
   for (const id of posIds) {
     const p = rows.find(x => x.posId === id && !x.btId)
     if (!p) continue
-    if (!kho.chuaXuat?.has(id)) { r.da++; continue }
+    if (!kho.chuaXuat?.has(id)) {
+      kho.ls.set(p.id, [...(kho.ls.get(p.id) ?? []), { t: bayGio(), nguoi: 'Người dùng', nd: `Tạo lại xuất kho bán hàng từ danh sách Bán hàng POS, giữ số phiếu ${p.so}` }])
+      r.da++
+      continue
+    }
     if (p.dong.length && p.dong.every(m => !m.coCongThuc)) { r.loi.push({ so: p.posSo, lyDo: lyDoChuaXuatBh(p) }); continue }
     kho.chuaXuat.delete(id)
     kho.ls.set(p.id, [...(kho.ls.get(p.id) ?? []), { t: bayGio(), nguoi: 'Người dùng', nd: 'Xuất kho bán hàng từ danh sách Bán hàng POS' }])
     r.ok++
   }
-  if (r.ok) phat()
+  if (r.ok || r.da) phat()
   return r
 }
 

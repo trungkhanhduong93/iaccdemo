@@ -80,7 +80,7 @@ export function HopChuaXuatBh({ ds, goi, onDong, onMo, onTao }: { ds: { id: stri
 }
 
 /** Modal tiến trình Tạo xuất kho BH ở danh sách Bán hàng POS (T1007): chỉ đếm hóa đơn đã xong; đang chạy thì không đóng được */
-export function HopTienTrinhXkbh({ k, n, chay, boQua, loi, onDong, onXem }: { k: number; n: number; chay: boolean; boQua: number; loi: { so: string; lyDo: string }[]; onDong: () => void; onXem: () => void }) {
+export function HopTienTrinhXkbh({ k, n, chay, boQua, lai, loi, onDong, onXem }: { k: number; n: number; chay: boolean; boQua: number; lai: number; loi: { so: string; lyDo: string }[]; onDong: () => void; onXem: () => void }) {
   const pt = n ? Math.round(k / n * 100) : 100
   return (
     <Khung tieuDe="Tạo xuất kho bán hàng" rong={520} onDong={chay ? undefined : onDong}
@@ -92,8 +92,22 @@ export function HopTienTrinhXkbh({ k, n, chay, boQua, loi, onDong, onXem }: { k:
         <div className="xkbh-tt-chu"><span>Đã xong <b>{k}</b>/{n} hóa đơn</span><span className="dim">{pt}%</span></div>
         <div className="xkbh-tt-thanh"><i style={{ width: `${pt}%` }} /></div>
       </div>
-      {!chay && boQua > 0 && <p className="dim xkbh-tt-ghi">Bỏ qua {boQua} chứng từ đã xuất kho hoặc không phát sinh</p>}
+      {!chay && lai > 0 && <p className="dim xkbh-tt-ghi">Tạo lại {lai} phiếu đã có, giữ số phiếu cũ</p>}
+      {!chay && boQua > 0 && <p className="dim xkbh-tt-ghi">Bỏ qua {boQua} chứng từ không phát sinh</p>}
       {!chay && loi.length > 0 && <p className="xdl-loi xkbh-tt-ghi">{loi.length} chứng từ chưa xuất được: {loi[0].lyDo}</p>}
+    </Khung>
+  )
+}
+
+/** Hỏi trước khi tạo lại phiếu Xuất kho bán hàng của chứng từ đã xuất kho (T1009) */
+export function HopTaoLaiXkbh({ soLai, onDong, onDongY }: { soLai: number; onDong: () => void; onDongY: () => void }) {
+  return (
+    <Khung tieuDe="Tạo lại xuất kho bán hàng" rong={460} onDong={onDong}
+      chan={<>
+        <button type="button" className="btn" onClick={onDong}>Hủy</button>
+        <button type="button" className="btn pri" onClick={onDongY}>Đồng ý</button>
+      </>}>
+      <p>{soLai} chứng từ đã có phiếu xuất kho bán hàng. Phiếu cũ sẽ bị xóa và tạo lại, giữ số phiếu cũ.</p>
     </Khung>
   )
 }
