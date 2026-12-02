@@ -15,7 +15,7 @@ import { money, moneyD, pct, soLuong } from '../../ui/format'
 import { useMoTuTrangChu } from '../../app/tuTrangChu'
 import { NutXuatExcel } from '../../ui/CongCuDs'
 import { xuatBangExcel } from '../../ui/xuatBangExcel'
-import { CACH_NVL, DI_DOI_CACH_NVL, canKiemKeCuoiThang, daKhoaThang, nvlHangKy, nvlKy } from './chi-phi-nvl'
+import { CACH_NVL, DI_DOI_CACH_NVL, canKiemKeCuoiThang, daKhoaThang, ngayKiemKeGanNhat, nvlHangKy, nvlKy } from './chi-phi-nvl'
 import { TheTongChiPhi, type OCachTinh } from './TheTongChiPhi'
 import { HopChiTietChiPhi } from './HopChiTietChiPhi'
 
@@ -48,11 +48,15 @@ export function ChiPhiNvl(_: ScreenProps) {
   const coCanhBao = canKiemKeCuoiThang(s, thang) && dsChuaKk.length > 0
   const ngayCuoi = `${new Date(2026, thang, 0).getDate()}/${String(thang).padStart(2, '0')}`
 
+  const ngayKk = kk ? ngayKiemKeGanNhat(thang, cn ? [cn.id] : []) : undefined
   const cachTinh: OCachTinh[] = kk
     ? [
-        { nhan: 'Tồn đầu kỳ', so: tong.tonDau },
+        { nhan: 'Tồn đầu kỳ', so: tong.tonDau, phu: `Tồn đầu tháng ${thang}` },
         { dau: '+', nhan: 'Mua trong tháng', so: tong.mua, mau: 'cam', phu: <Link to="/app/mua-hang/4-1-1">Xem phiếu mua hàng</Link> },
-        { dau: '−', nhan: 'Tồn cuối kỳ', so: tong.tonCuoi, mau: 'xam' },
+        { dau: '−', nhan: 'Tồn cuối kỳ', so: tong.tonCuoi, mau: 'xam', phu: <>
+          <span>{ngayKk ? `Kiểm kê gần nhất ${ngayKk}` : `Chưa kiểm kê tháng ${thang}`}</span>
+          <Link to="/app/kho/5-1-10/moi" className="btn sm pri"><Icon n="clipboard" className="ic sm" kieu="net" />Kiểm kê ngay</Link>
+        </> },
       ]
     : [
         { nhan: 'Tổng chi phí mua hàng trong tháng', phu: 'Chi phí NVL là tổng tiền các phiếu mua hàng NVL trong tháng.', vien: true, rong: true },
@@ -117,7 +121,6 @@ export function ChiPhiNvl(_: ScreenProps) {
         <span className="grow" />
         <Link to={DI_DOI_CACH_NVL} className="btn sm ghost">Đổi cách tính</Link>
         <NutXuatExcel onXuat={xuat} />
-        {kk && <Link to="/app/kho/5-1-10/moi" className="btn sm pri"><Icon n="clipboard" className="ic sm" kieu="net" />Kiểm kê ngay</Link>}
       </div>
       {coCanhBao && !boQua && (
         <section className="nvl-bao" role="alert">

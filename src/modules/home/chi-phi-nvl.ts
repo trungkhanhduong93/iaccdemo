@@ -101,6 +101,12 @@ export function cnChuaKiemKe(thang: number, cns?: string[]): string[] {
   const chua = soLieuKiemKe(thang, new Set(ids.map(tenCh))).chuaKiem
   return ids.filter(id => chua.includes(tenCh(id)))
 }
+/** Ngày phiếu kiểm kê gần nhất trong tháng (dd/mm/yyyy) của các cửa hàng đang xem, không có thì undefined */
+export function ngayKiemKeGanNhat(thang: number, cns?: string[]): string | undefined {
+  const ids = cns?.length ? cns : CUA_HANG.map(c => c.id)
+  const ds = soLieuKiemKe(thang, new Set(ids.map(tenCh))).theoCn.map(x => x.ngayCuoi).filter((n): n is string => Boolean(n))
+  return ds.sort((a, b) => a.split('/').reverse().join('').localeCompare(b.split('/').reverse().join(''))).pop()
+}
 /** Tháng phải có phiếu kiểm kê: cách Kiểm kê định kỳ, tháng đã qua, chưa khoá sổ (T902) */
 export const canKiemKeCuoiThang = (s: SNvl, thang: number) => cachNvlCua(s, thang) === 'kk' && thang < KY_MO.thang && !daKhoaThang(thang)
 
