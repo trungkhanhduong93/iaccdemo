@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 02/12/2026
 
+- T1000: Chi phí NVL (gói Standard, kiểm kê định kỳ): nút Kiểm kê ngay trong ô Tồn cuối kỳ nằm dưới chữ Chưa kiểm kê cuối kỳ, không còn tràn ra ngoài ô.
 - T997: Gói Standard, danh sách Bán hàng POS bỏ cột Số chứng từ, cột Mã hóa đơn đứng đầu dạng #ABCDE, bấm mở phiếu. Thu chi cột Tham chiếu của phiếu thu từ đơn POS cũng ghi #ABCDE.
 - T998: Nhập xuất tồn luôn xem một kho: đứng ở cửa hàng nào tự chọn kho của cửa hàng đó, Tất cả cửa hàng thì chọn kho đầu tiên. Bấm mã hàng sang Thẻ kho ra số ngay, không hỏi điều kiện.
 - T999: Ô Kho ở các báo cáo kho chỉ liệt kê kho của cửa hàng đang chọn; đổi cửa hàng thì bỏ kho của cửa hàng cũ. Áp cả điện thoại.

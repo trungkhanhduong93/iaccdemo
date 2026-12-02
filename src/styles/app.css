@@ -51509,3 +51509,6 @@ body:has(.ks-tb-rong) .pop { z-index: 1200; }
 .nvl-kk-lk { color: var(--blue); font-weight: 500; }
 .nvl-kk-tin { line-height: 1.35; }
 .nvl-kk-hang { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; white-space: nowrap; }
+
+/* ── Chi phí NVL: ô Tồn cuối kỳ không tràn nút Kiểm kê ngay (T1000) ── */
+.nvl-kk-hang { flex-wrap: wrap; white-space: normal; }   /* ô hẹp ~250px: nút xuống dưới chữ đỏ thay vì tràn ra ngoài ô */

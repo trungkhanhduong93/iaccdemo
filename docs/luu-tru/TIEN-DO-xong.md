@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1000 | Chi phí NVL, ô Tồn cuối kỳ ở thẻ tổng: nút Kiểm kê ngay xuống dưới chữ đỏ Chưa kiểm kê cuối kỳ, hết tràn ra ngoài ô | Trum | 02/12/2026 | [nhật ký](../nhat-ky/2026-12-02-trum-nut-kiem-ke-tran-o.md) |
 | T999 | Ô lọc Kho mọi báo cáo kho chỉ hiện kho của cửa hàng đang chọn, đổi cửa hàng thì bỏ kho của cửa hàng cũ, web và điện thoại (IFASTER-689, 692) | Trum | 02/12/2026 | `docs/nhat-ky/2026-12-02-trum-gop-y-design-kho.md` |
 | T998 | Nhập xuất tồn luôn xem một kho, tự chọn kho của cửa hàng đang đứng (Tất cả cửa hàng thì kho đầu tiên); bấm mã hàng sang Thẻ kho ra số ngay, không hiện popup điều kiện (IFASTER-688) | Trum | 02/12/2026 | `docs/nhat-ky/2026-12-02-trum-gop-y-design-kho.md` |
 | T997 | Gói Standard, danh sách Bán hàng bỏ cột Số chứng từ XB, cột Mã hóa đơn `#` 5 ký tự cuối đứng đầu, bấm mở phiếu; Thu chi cột Tham chiếu phiếu bán POS hiện `#` 5 ký tự cuối mã hóa đơn (IFASTER-682, 685) | Trum | 02/12/2026 | `docs/nhat-ky/2026-12-02-trum-gop-y-design-kho.md` |
