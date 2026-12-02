@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 02/12/2026
 
+- T1010: Trang chủ gói Standard, Thao tác nhanh trả về 5 nút Thu tiền, Chi tiền, Mua hàng, Kiểm kê, Kê khai thuế (web và điện thoại).
 - T1009: Bán hàng POS, tích cả chứng từ đã xuất kho rồi bấm Tạo xuất kho BH thì hỏi xác nhận, đồng ý thì tạo lại phiếu xuất kho, giữ số phiếu cũ (cả 3 gói).
 - T1007: Danh sách Bán hàng POS, nút Tạo xuất kho BH chỉ bấm được khi đã tích chứng từ, bấm hiện modal đếm số hóa đơn đã xong. Modal chứng từ chưa xuất kho có cột tích và nút tạo. Gói Standard, tab Xuất kho bán hàng bỏ nút Tạo xuất kho bán hàng, phiếu ghi chú Xuất kho hàng bán thẳng.
 - T1006: Thẻ chi phí phân bổ dư đầu kỳ có ô Lý do nghiệp vụ bắt buộc, chọn trong các lý do phân bổ nhiều kỳ (web và điện thoại). Điện thoại: thẻ ghi tăng hiện lý do lấy từ chứng từ gốc.

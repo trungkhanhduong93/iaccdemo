@@ -46,8 +46,8 @@ export const THAO_TAC_UNG_VIEN: ThaoTacUngVien[] = [
   { id: 'ke-khai-thue', ten: 'Kê khai thuế', icon: 'percent', to: '/app/thue/to-khai', modKey: 'thue', slug: 'to-khai' },
 ]
 
-// Gói Standard: Xuất huỷ, Xuất khác đứng trước Kiểm kê; Kê khai thuế không còn mặc định (vẫn chọn được ở Tuỳ chỉnh)
-export const MAC_DINH_STANDARD = ['thu', 'chi', 'nhap-mua', 'xuat-huy', 'xuat-khac', 'kiem-ke']
+// Gói Standard: 5 nút Thu, Chi, Mua hàng, Kiểm kê, Kê khai thuế; Xuất huỷ, Xuất khác chọn được ở Tuỳ chỉnh (QD127, T1010)
+export const MAC_DINH_STANDARD = ['thu', 'chi', 'nhap-mua', 'kiem-ke', 'ke-khai-thue']
 export const MAC_DINH_KHAC = ['thu', 'chi', 'nhap-kho', 'xuat-kho', 'so-quy']
 export const STORAGE_KEY = 'iacc-thao-tac-nhanh'
 export const SU_KIEN_THAY_DOI = 'iacc-thao-tac-nhanh-doi'

@@ -932,9 +932,8 @@ export const TT_NHANH_STANDARD = [
   { ten: 'Thu tiền', icon: 'cashin', to: '/app/tien/2-1-1/moi?loai=thu', goiY: 'Lập phiếu thu tiền' },
   { ten: 'Chi tiền', icon: 'cashout', to: '/app/tien/2-1-1/moi?loai=chi', goiY: 'Lập phiếu chi tiền' },
   { ten: 'Mua hàng', icon: 'truck', to: '/app/mua-hang/4-1-1/moi', goiY: 'Lập phiếu mua hàng' },
-  { ten: 'Xuất huỷ', icon: 'trash', to: '/app/kho/5-1-2-3/moi', goiY: 'Lập phiếu xuất huỷ' },
-  { ten: 'Xuất khác', icon: 'more', to: '/app/kho/5-1-2-4/moi', goiY: 'Lập phiếu xuất khác' },
   { ten: 'Kiểm kê', icon: 'clipboard', to: '/app/kho/5-1-10/moi', goiY: 'Lập phiếu kiểm kê' },
+  { ten: 'Kê khai thuế', icon: 'percent', to: '/app/thue/to-khai', goiY: 'Mở danh sách tờ khai thuế' },   // Trum chốt 5 nút, QD127 (T1010)
 ]
 
 /** Trang chủ Free theo ba bài toán mẫu E (T272, T274): lọc cửa hàng; 6 thẻ biểu đồ bỏ ở T293; tab Cần theo dõi bỏ ở T309 */

@@ -1349,4 +1349,9 @@ Trum chốt 02/12/2026 (T997, IFASTER-682, 685), theo góp ý design 01/12/2026.
 - Gói Standard: Xuất kho bán hàng chỉ trừ hàng có tích Theo dõi tồn kho, đúng mã, số lượng bằng số lượng bán; ghi chú phiếu "Xuất kho hàng bán thẳng". Trạng thái xuất kho chỉ xét các hàng này; đơn không có hàng nào là Không phát sinh. Tab Xuất kho bán hàng bỏ nút Tạo xuất kho bán hàng.
 - Gói Plus, Pro giữ QD125 lúc này. Tách phiếu xuất kho định lượng riêng cho thành phẩm có công thức làm sau.
 
-## QD127. Thao tác nhanh mặc định gói Standard (đang soạn)
+## QD127. Thao tác nhanh mặc định gói Standard (02/12/2026)
+
+- Trang chủ gói Standard, web và điện thoại, mặc định 5 nút theo thứ tự: Thu tiền, Chi tiền, Mua hàng, Kiểm kê, Kê khai thuế.
+- Xuất huỷ, Xuất khác không nằm trong mặc định, người dùng thêm được ở Tuỳ chỉnh.
+- T988 từng đổi bộ này, Trum cho trả về (T1010). Muốn đổi lại thì hỏi Trum trước.
+- Dashboard nhà hàng gói Plus, Pro dùng chung danh sách `TT_NHANH_STANDARD`, nên đổi theo.
