@@ -50,7 +50,7 @@ export function ChiPhiNvl(_: ScreenProps) {
 
   const cachTinh: OCachTinh[] = kk
     ? [
-        { nhan: 'Tồn đầu kỳ', so: tong.tonDau, phu: `Tồn cuối tháng ${thang - 1}` },
+        { nhan: 'Tồn đầu kỳ', so: tong.tonDau },
         { dau: '+', nhan: 'Mua trong tháng', so: tong.mua, mau: 'cam', phu: <Link to="/app/mua-hang/4-1-1">Xem phiếu mua hàng</Link> },
         { dau: '−', nhan: 'Tồn cuối kỳ', so: tong.tonCuoi, mau: 'xam' },
       ]
@@ -145,10 +145,6 @@ export function ChiPhiNvl(_: ScreenProps) {
       <section className="card nvl-bang">
         {cn ? <>
         <Table cols={[{ k: 'stt', t: 'STT', c: true, w: 56, wCung: true }, ...cotHang]} rows={dsHang.map((h, i) => ({ stt: i + 1, ...h }))} sum={{ ma: `${dsHang.length} mặt hàng`, tien: tong.tien }} />
-        <div className="nvl-chan">
-          Chi phí NVL{kk ? ' = Sử dụng trong kỳ × Giá gần nhất; sử dụng = tồn đầu + mua − tồn cuối' : ' là tiền phiếu mua hàng của từng mặt hàng'}. <Link to="/app/mua-hang/4-1-1">Xem danh sách phiếu mua hàng</Link>
-          {kk && <>. Tồn đầu kỳ, tồn cuối kỳ lấy từ phiếu kiểm kê cuối tháng trước và cuối tháng này: <Link to="/app/kho/5-1-10">Xem phiếu kiểm kê</Link></>}
-        </div>
         </> : <>
           <Table cols={cotCn}
             rows={tong.ds.map((x, i) => ({ stt: i + 1, id: x.cn, ten: x.ten, tonDau: x.tonDau, mua: x.mua, tonCuoi: x.tonCuoi, dt: x.dt, tien: x.tien, chuaKk: x.chuaKk, tyLe: x.dt ? x.tien / x.dt : 0 }))}
