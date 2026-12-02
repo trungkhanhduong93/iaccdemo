@@ -32,17 +32,42 @@ function Khung({ tieuDe, onDong, rong, children, chan }: { tieuDe: string; onDon
   )
 }
 
-/** Popup dải cảnh báo của danh sách Bán hàng POS: chứng từ chưa xuất kho bán hàng, ghi chú lý do chưa xuất (T1001) */
-export function HopChuaXuatBh({ ds, goi, onDong, onMo }: { ds: { id: string; so: string; ngay: string; cn: string; lyDo: string }[]; goi: string; onDong: () => void; onMo: (id: string) => void }) {
+/** Popup dải cảnh báo của danh sách Bán hàng POS: chứng từ chưa xuất kho bán hàng, ghi chú lý do chưa xuất (T1001, T1007) */
+export function HopChuaXuatBh({ ds, goi, onDong, onMo, onTao }: { ds: { id: string; so: string; ngay: string; cn: string; lyDo: string }[]; goi: string; onDong: () => void; onMo: (id: string) => void; onTao?: (ids: string[]) => void }) {
+  const [chon, setChon] = useState<Set<string>>(() => new Set())
+  const tatCa = ds.length > 0 && ds.every(r => chon.has(r.id))
+  const s = chon.size
+  const doiTatCa = () => setChon(tatCa ? new Set() : new Set(ds.map(r => r.id)))
+  const doiDong = (id: string) => setChon(prev => {
+    const next = new Set(prev)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    return next
+  })
   return (
-    <Khung tieuDe="Chứng từ chưa xuất kho bán hàng" rong={1000} onDong={onDong}>
-      <p className="dim" style={{ margin: '0 0 10px' }}>{goi === 'S' ? 'Hàng theo dõi tồn kho của các chứng từ này chưa được xuất kho.' : 'Các món có công thức chế biến của các chứng từ này chưa được xuất kho.'} Chọn chứng từ ở danh sách rồi bấm Xuất kho BH.</p>
+    <Khung tieuDe="Chứng từ chưa xuất kho bán hàng" rong={1000} onDong={onDong}
+      chan={
+        <span className="xkbh-chan">
+          <span className="xkbh-dem">Đã chọn {s}/{ds.length}</span>
+          <span className="row">
+            <button type="button" className="btn" onClick={onDong}>Hủy</button>
+            <button type="button" className="btn pri" disabled={s === 0} onClick={() => onTao?.([...chon])}>
+              {s > 0 ? `Tạo xuất kho BH (${s})` : 'Tạo xuất kho BH'}
+            </button>
+          </span>
+        </span>
+      }>
+      <p className="dim" style={{ margin: '0 0 10px' }}>{goi === 'S' ? 'Hàng theo dõi tồn kho trong các chứng từ này chưa được trừ kho.' : 'Các món có công thức chế biến của các chứng từ này chưa được xuất kho.'} Tích chứng từ rồi bấm Tạo xuất kho BH.</p>
       <div className="xdl-hop-bang">
         <table className="tbl">
-          <thead><tr><th>Số chứng từ</th><th>Ngày</th><th>Cửa hàng</th><th>Ghi chú lý do chưa xuất</th></tr></thead>
+          <thead><tr>
+            <th><input type="checkbox" checked={tatCa} aria-label="Chọn tất cả" onChange={doiTatCa} /></th>
+            <th>Số chứng từ</th><th>Ngày</th><th>Cửa hàng</th><th>Ghi chú lý do chưa xuất</th>
+          </tr></thead>
           <tbody>
             {ds.map(r => (
-              <tr key={r.id}>
+              <tr key={r.id} className={chon.has(r.id) ? 'xkbh-chon' : undefined}>
+                <td><input type="checkbox" checked={chon.has(r.id)} aria-label={`Chọn ${r.so}`} onChange={() => doiDong(r.id)} /></td>
                 <td><button type="button" className="ds-link-so" onClick={() => onMo(r.id)}>{r.so}</button></td>
                 <td>{r.ngay}</td><td>{r.cn}</td><td className="xdl-loi">{r.lyDo}</td>
               </tr>
@@ -50,6 +75,25 @@ export function HopChuaXuatBh({ ds, goi, onDong, onMo }: { ds: { id: string; so:
           </tbody>
         </table>
       </div>
+    </Khung>
+  )
+}
+
+/** Modal tiến trình Tạo xuất kho BH ở danh sách Bán hàng POS (T1007): chỉ đếm hóa đơn đã xong; đang chạy thì không đóng được */
+export function HopTienTrinhXkbh({ k, n, chay, boQua, loi, onDong, onXem }: { k: number; n: number; chay: boolean; boQua: number; loi: { so: string; lyDo: string }[]; onDong: () => void; onXem: () => void }) {
+  const pt = n ? Math.round(k / n * 100) : 100
+  return (
+    <Khung tieuDe="Tạo xuất kho bán hàng" rong={520} onDong={chay ? undefined : onDong}
+      chan={<>
+        <button type="button" className="btn" disabled={chay} onClick={onDong}>Đóng</button>
+        <button type="button" className="btn pri" disabled={chay} onClick={onXem}>Xem phiếu xuất kho</button>
+      </>}>
+      <div className="xkbh-tt" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pt}>
+        <div className="xkbh-tt-chu"><span>Đã xong <b>{k}</b>/{n} hóa đơn</span><span className="dim">{pt}%</span></div>
+        <div className="xkbh-tt-thanh"><i style={{ width: `${pt}%` }} /></div>
+      </div>
+      {!chay && boQua > 0 && <p className="dim xkbh-tt-ghi">Bỏ qua {boQua} chứng từ đã xuất kho hoặc không phát sinh</p>}
+      {!chay && loi.length > 0 && <p className="xdl-loi xkbh-tt-ghi">{loi.length} chứng từ chưa xuất được: {loi[0].lyDo}</p>}
     </Khung>
   )
 }

@@ -211,7 +211,7 @@ function DanhSachXuatDinhLuong({ sc, mod, rows }: ScreenProps & { rows: PhieuXdl
             />
             <div className="ds-toolbar-phai">
               <NutExcel onXuat={() => toast(`Đã xuất ${rowsLoc.length} phiếu ra Excel`)} />
-              <button type="button" className="btn pri" disabled={Boolean(viec && !viec.xong)} onClick={() => setHop('tao')}>Tạo xuất kho bán hàng</button>
+              {s.goi !== 'S' && <button type="button" className="btn pri" disabled={Boolean(viec && !viec.xong)} onClick={() => setHop('tao')}>Tạo xuất kho bán hàng</button>}
             </div>
           </div>
           {viec && (

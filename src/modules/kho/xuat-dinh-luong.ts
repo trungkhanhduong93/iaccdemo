@@ -85,7 +85,7 @@ const kho = {
   ls: new Map<string, LsXdl[]>(),
   soTiep: 0,
   std: null as boolean | null,           // gói Standard hay Plus, Pro: đổi gói thì dữ liệu mẫu dựng lại (T1001)
-  chuaXuat: null as Set<string> | null,  // posId đơn POS chưa bấm Xuất kho BH (T1001)
+  chuaXuat: null as Set<string> | null,  // posId đơn POS chưa bấm Tạo xuất kho BH (T1001)
 }
 const nguoiNghe = new Set<() => void>()
 const phat = () => { kho.ver++; nguoiNghe.forEach(f => f()) }
@@ -132,7 +132,7 @@ export function xuatBoSungXdl(rows: PhieuXdl[], maMon: string[]): number {
 /** Lý do đơn POS chưa xuất kho bán hàng, hiện ở popup cảnh báo của danh sách Bán hàng POS (T1001) */
 export function lyDoChuaXuatBh(p: PhieuXdl): string {
   const loi = p.dong.find(m => m.lyDo && m.lyDo.loai <= 4)
-  return loi ? `${loi.ten}: ${loi.lyDo!.text}` : 'Chưa bấm Xuất kho BH'
+  return loi ? `${loi.ten}: ${loi.lyDo!.text}` : 'Chưa bấm Tạo xuất kho BH'
 }
 
 /** Xuất kho bán hàng các đơn POS đã chọn (T1001): đơn có ít nhất một món xuất được thì ghi nhận; đơn mọi món đều thiếu công thức, ĐVT hay mã hàng thì giữ chưa xuất kèm lý do.
@@ -253,7 +253,7 @@ export function useDsPhieuXdl(): PhieuXdl[] {
         date: p.date,
         thang: p.date.getMonth() + 1,
         cn,
-        ghiChu: 'Xuất kho theo định lượng món bán',
+        ghiChu: std ? 'Xuất kho hàng bán thẳng' : 'Xuất kho theo định lượng món bán',
         posSo,
         posId,
         maHd: soFabi(`fabi-${p.seed}`),   // cùng mã hoá đơn với phiếu Bán hàng POS (QD114)

@@ -51522,3 +51522,12 @@ body:has(.ks-tb-rong) .pop { z-index: 1200; }
 .m-tpb-ngay-gt.m-tpb-ly-do { border-top: 0; padding-top: 6px; gap: 12px; }
 .m-tpb-ngay-gt.m-tpb-ly-do b { text-align: right; }
 .m-tpb-sel { border: 0; background: transparent; font: inherit; color: inherit; text-align: right; max-width: 60%; padding: 0; }
+
+/* ── Tạo xuất kho BH: modal tiến trình, modal chưa xuất có tích (T1007) ── */
+.xkbh-tt-chu { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.xkbh-tt-thanh { height: 8px; background: var(--tint); border-radius: 4px; overflow: hidden; }
+.xkbh-tt-thanh > i { display: block; height: 100%; background: var(--blue); transition: width .25s; }
+.xkbh-tt-ghi { margin: 12px 0 0; }
+.xdl-hop-bang .tbl tr.xkbh-chon td { background: var(--tint); }
+.xkbh-chan { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; flex-wrap: wrap; }
+.xkbh-dem { color: var(--blue-d); font-weight: 600; }

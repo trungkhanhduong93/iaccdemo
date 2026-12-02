@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1007 | Bán hàng POS: nút Tạo xuất kho BH mờ, sáng theo tích chọn, modal tiến trình đếm hóa đơn, modal chứng từ chưa xuất có tích chọn và nút tạo (cả 3 gói); gói Standard ẩn nút Tạo xuất kho bán hàng ở tab Xuất kho bán hàng, ghi chú phiếu "Xuất kho hàng bán thẳng" | Trum | 02/12/2026 | 2026-12-02-trum-tao-xuat-kho-bh.md |
 | T1000 | Chi phí NVL, ô Tồn cuối kỳ ở thẻ tổng: nút Kiểm kê ngay xuống dưới chữ đỏ Chưa kiểm kê cuối kỳ, hết tràn ra ngoài ô | Trum | 02/12/2026 | [nhật ký](../nhat-ky/2026-12-02-trum-nut-kiem-ke-tran-o.md) |
 | T999 | Ô lọc Kho mọi báo cáo kho chỉ hiện kho của cửa hàng đang chọn, đổi cửa hàng thì bỏ kho của cửa hàng cũ, web và điện thoại (IFASTER-689, 692) | Trum | 02/12/2026 | `docs/nhat-ky/2026-12-02-trum-gop-y-design-kho.md` |
 | T998 | Nhập xuất tồn luôn xem một kho, tự chọn kho của cửa hàng đang đứng (Tất cả cửa hàng thì kho đầu tiên); bấm mã hàng sang Thẻ kho ra số ngay, không hiện popup điều kiện (IFASTER-688) | Trum | 02/12/2026 | `docs/nhat-ky/2026-12-02-trum-gop-y-design-kho.md` |

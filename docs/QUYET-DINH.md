@@ -1339,4 +1339,10 @@ Trum chốt 02/12/2026 (T997, IFASTER-682, 685), theo góp ý design 01/12/2026.
 - Gói Standard xuất kho hàng có tích Theo dõi tồn kho theo số lượng bán, giá vốn bình quân. Gói Plus, Pro xuất món có công thức chế biến như cũ. Đơn có mọi món thiếu công thức, ĐVT hoặc mã hàng thì giữ Chưa xuất kho kèm lý do.
 - Gói Standard không có nút Đồng bộ lại ở danh sách Bán hàng POS; Plus, Pro Đồng bộ lại nền trắng, Xuất kho BH nền xanh bên phải.
 
-## QD126. Xuất kho bán hàng gói Standard chỉ trừ hàng theo dõi tồn kho, tạo bằng tích chọn (đang soạn)
+## QD126. Tạo xuất kho bán hàng bằng tích chọn ở Bán hàng POS (02/12/2026)
+
+- Danh sách Bán hàng POS cả 3 gói: nút đổi tên Tạo xuất kho BH. Chưa tích chứng từ nào thì nút mờ; tích từ 1 chứng từ thì nút sáng, ghi số chứng từ đã tích.
+- Bấm nút mở modal tiến trình. Modal chỉ đếm số hóa đơn đã xong, không liệt kê từng hóa đơn. Chứng từ Đã xuất kho, Không phát sinh không đếm, không tạo trùng; chạy xong ghi một dòng số chứng từ bỏ qua. Xem phiếu xuất kho mở tab Xuất kho bán hàng.
+- Modal Chứng từ chưa xuất kho bán hàng có cột tích, Chọn tất cả, nút Tạo xuất kho BH chạy cùng luồng.
+- Gói Standard: Xuất kho bán hàng chỉ trừ hàng có tích Theo dõi tồn kho, đúng mã, số lượng bằng số lượng bán; ghi chú phiếu "Xuất kho hàng bán thẳng". Trạng thái xuất kho chỉ xét các hàng này; đơn không có hàng nào là Không phát sinh. Tab Xuất kho bán hàng bỏ nút Tạo xuất kho bán hàng.
+- Gói Plus, Pro giữ QD125 lúc này. Tách phiếu xuất kho định lượng riêng cho thành phẩm có công thức làm sau.

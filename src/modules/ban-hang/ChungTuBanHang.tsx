@@ -1,5 +1,5 @@
 // Chứng từ bán hàng: mỗi cửa hàng một chứng từ mỗi ngày, gom từ đơn POS trên FABi. Số khớp KQKD, Tổng quan.
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { Col, Row, ScreenProps, VoucherCfg } from '../types'
 import { duongDan, tenMan } from '../../app/registry'
@@ -21,7 +21,7 @@ import { ctTtCon, dsTraBanCon, dsTtCon, soKeTiep, suaPhieu, themPhieu, ttTienThe
 import { canXdlBanTay, DI_XDL, taoXdlBanTay } from './xdl-ban-tay'
 import { congViecCuaKho } from '../kho/cong-viec-cua-kho'
 import { lyDoChuaXuatBh, useDsPhieuXdl, xuatKhoBh, type PhieuXdl } from '../kho/xuat-dinh-luong'
-import { HopChuaXuatBh } from '../kho/HopXuatDinhLuong'
+import { HopChuaXuatBh, HopTienTrinhXkbh } from '../kho/HopXuatDinhLuong'
 import { thuPosCua } from '../tien/thu-pos'
 import { ChonKhoangNgay, docNgay, thangMacDinh, trongKhoang, type KhoangNgay } from '../../ui/ChonNgay'
 import { NutDongBo, NutExcel, NutThemMoiSplit } from '../../ui/CongCuDs'
@@ -538,6 +538,41 @@ function DanhSach({ sc, mod, rows, tay, dsXdl }: ScreenProps & { rows: Row[]; ta
   const [moHd, setMoHd] = useState(false)
   const [chonKho, setChonKho] = useState<Set<string>>(new Set())   // chọn đơn POS để Xuất kho BH (T1001)
   const [moChuaXuat, setMoChuaXuat] = useState(false)
+  const [ttKho, setTtKho] = useState<{ k: number; n: number; chay: boolean; boQua: number; loi: { so: string; lyDo: string }[] } | null>(null)
+  const timerKho = useRef<ReturnType<typeof setInterval> | null>(null)
+  const xongKho = useRef(false)
+  const dsXdlRef = useRef(dsXdl)
+  dsXdlRef.current = dsXdl
+  const dungTimerKho = () => {
+    if (timerKho.current !== null) { clearInterval(timerKho.current); timerKho.current = null }
+  }
+  useEffect(() => dungTimerKho, [])
+  // Tạo xuất kho bán hàng với modal tiến trình đếm từng hoá đơn (T1007)
+  const taoXkbh = (ids: string[]) => {
+    const theoId = new Map(rows.map(r => [String(r.id), r]))
+    const canTao = ids.filter(id => theoId.get(id)?._xuatTt === 'chua')
+    const boQua = ids.length - canTao.length
+    if (!canTao.length) {
+      toast('Các chứng từ đã chọn đều đã xuất kho bán hàng')
+      setChonKho(new Set())
+      return
+    }
+    dungTimerKho()
+    xongKho.current = false
+    const n = canTao.length
+    let k = 0
+    setTtKho({ k: 0, n, chay: true, boQua, loi: [] })
+    timerKho.current = setInterval(() => {
+      k += 1
+      if (k < n) { setTtKho(prev => (prev ? { ...prev, k } : prev)); return }
+      dungTimerKho()
+      if (xongKho.current) return
+      xongKho.current = true
+      const kq = xuatKhoBh(dsXdlRef.current, canTao)
+      setChonKho(new Set())
+      setTtKho(prev => (prev ? { ...prev, k: n, chay: false, loi: kq.loi } : prev))
+    }, 300)
+  }
   const [xuatMot, setXuatMot] = useState<Row | null>(null)   // bấm Xuất trên dòng chưa xuất (T785)
   const [xemHd, setXemHd] = useState<Row | null>(null)   // bấm số hoá đơn ở cột Trạng thái xuất HĐĐT (T785)
   const [trang, setTrang] = useState(1)
@@ -860,17 +895,10 @@ function DanhSach({ sc, mod, rows, tay, dsXdl }: ScreenProps & { rows: Row[]; ta
               )}
               {!tay && s.goi !== 'S' && <NutDongBo ten="máy POS" tip="Đồng bộ dữ liệu bán hàng từ máy POS" onDongBo={() => setMoHopDongBo(true)} phu />}
               {!tay && !chuaDb && (
-                <button type="button" className="btn pri sm ds-nut-dong-bo" title={plus ? 'Xuất kho các món có công thức chế biến của đơn POS đã chọn' : 'Xuất kho hàng theo dõi tồn kho của đơn POS đã chọn'}
-                  onClick={() => {
-                    const ids = hienThiList.filter(r => chonKho.has(String(r.id))).map(r => String(r.id))
-                    if (!ids.length) { toast('Chọn đơn Bán hàng POS cần xuất kho bán hàng', { loai: 'loi' }); return }
-                    const kq = xuatKhoBh(dsXdl, ids)
-                    if (kq.ok) toast(`Đã xuất kho bán hàng ${kq.ok} chứng từ${kq.da ? `, bỏ qua ${kq.da} chứng từ đã xuất kho` : ''}${kq.loi.length ? `, ${kq.loi.length} chứng từ chưa xuất được` : ''}`)
-                    else if (kq.loi.length) toast(`Chưa xuất kho được ${kq.loi.length} chứng từ: ${kq.loi[0].lyDo}`, { loai: 'loi' })
-                    else toast('Các chứng từ đã chọn đều đã xuất kho bán hàng')
-                    setChonKho(new Set())
-                  }}>
-                  <Icon n="khohang" className="ic sm" />Xuất kho BH
+                <button type="button" className="btn pri sm ds-nut-dong-bo" disabled={chonKho.size === 0}
+                  title={plus ? 'Xuất kho các món có công thức chế biến của đơn POS đã chọn' : 'Xuất kho hàng theo dõi tồn kho của đơn POS đã chọn'}
+                  onClick={() => taoXkbh(hienThiList.filter(r => chonKho.has(String(r.id))).map(r => String(r.id)))}>
+                  <Icon n="khohang" className="ic sm" />{chonKho.size > 0 ? `Tạo xuất kho BH (${chonKho.size})` : 'Tạo xuất kho BH'}
                 </button>
               )}
               <NutExcel
@@ -946,7 +974,8 @@ function DanhSach({ sc, mod, rows, tay, dsXdl }: ScreenProps & { rows: Row[]; ta
 
       </div>
       {moChuaXuat && <HopChuaXuatBh ds={dsChuaXuat.map(r => ({ id: String(r.id), so: String(r.so), ngay: String(r.ngay), cn: String(r.cn), lyDo: String(r._xuatLyDo) }))} goi={s.goi} onDong={() => setMoChuaXuat(false)}
-        onMo={id => { setMoChuaXuat(false); nav(`${path}/${id}`) }} />}
+        onMo={id => { setMoChuaXuat(false); nav(`${path}/${id}`) }} onTao={ids => { setMoChuaXuat(false); taoXkbh(ids) }} />}
+      {ttKho && <HopTienTrinhXkbh {...ttKho} onDong={() => setTtKho(null)} onXem={() => { setTtKho(null); nav(DI_XDL) }} />}
       {moHd && <HopXuatHddt s={s} man={`${mod.key}/${sc.slug}`} ds={rows.filter(r => chon.has(String(r.id)))} toast={toast} nhieu
         onDong={() => { setMoHd(false); setChon(new Set()) }} />}
       {xuatMot && <HopXuatHddt s={s} man={`${mod.key}/${sc.slug}`} ds={[xuatMot]} toast={toast} onDong={() => setXuatMot(null)} />}
