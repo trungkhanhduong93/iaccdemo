@@ -48,12 +48,20 @@ export function ChiPhiNvl(_: ScreenProps) {
   const coCanhBao = canKiemKeCuoiThang(s, thang) && dsChuaKk.length > 0
   const ngayCuoi = `${new Date(2026, thang, 0).getDate()}/${String(thang).padStart(2, '0')}`
 
+  const ngayKk = kk ? ngayKiemKeGanNhat(thang, cn ? [cn.id] : []) : undefined
+  // ngày kiểm kê gần nhất chưa phải ngày cuối tháng (hoặc chưa có phiếu): cảnh báo chưa kiểm kê cuối kỳ, trừ tháng đã khoá sổ
+  const ngayCuoiThang = new Date(2026, thang, 0).getDate()
+  const chuaKkCuoiKy = (ngay?: string) => kk && !khoa && (!ngay || Number(ngay.split('/')[0]) !== ngayCuoiThang)
   const cachTinh: OCachTinh[] = kk
     ? [
         { nhan: 'Tồn đầu kỳ', so: tong.tonDau, phu: `Tồn đầu tháng ${thang}` },
         { dau: '+', nhan: 'Mua trong tháng', so: tong.mua, mau: 'cam', phu: <Link to="/app/mua-hang/4-1-1">Xem phiếu mua hàng</Link> },
         { dau: '−', nhan: 'Tồn cuối kỳ', so: tong.tonCuoi, mau: 'xam', phu: <>
-          <Link to="/app/kho/5-1-10/moi" className="btn sm pri"><Icon n="clipboard" className="ic sm" kieu="net" />Kiểm kê ngay</Link>
+          {ngayKk && <span className="nvl-kk-tin">Ngày kiểm kê gần nhất {ngayKk}</span>}
+          <span className="nvl-kk-hang">
+            {chuaKkCuoiKy(ngayKk) && <span className="nvl-kk-do">Chưa kiểm kê cuối kỳ</span>}
+            <Link to="/app/kho/5-1-10/moi" className="btn sm pri"><Icon n="clipboard" className="ic sm" kieu="net" />Kiểm kê ngay</Link>
+          </span>
         </> },
       ]
     : [
@@ -91,9 +99,18 @@ export function ChiPhiNvl(_: ScreenProps) {
       </span>
     ) : r.ten },
     // Kiểm kê định kỳ: đủ ba số của công thức; tổng chi phí mua hàng thì giá vốn chính là tiền mua, không lặp cột
-    ...(kk ? [{ k: 'ngayKk', t: 'Ngày kiểm kê', w: 112, wCung: true }, { k: 'tonDau', t: 'Tồn đầu kỳ', num: true }, { k: 'mua', t: 'Mua trong tháng', num: true }, { k: 'tonCuoi', t: 'Tồn cuối kỳ', num: true }] : []),
-    { k: 'tien', t: 'Chi phí NVL', num: true, r: r => <b>{money(Number(r.tien))}</b> },
-    { k: 'dt', t: 'Doanh thu', num: true },
+    ...(kk ? [{ k: 'ngayKk', t: 'Ngày kiểm kê', w: 270, wCung: true, r: (r: Record<string, unknown>) => r.id ? (
+      <span className="nvl-kk">
+        <span>{String(r.ngayKk)}</span>
+        {Boolean(r.canKk) && (
+          <span className="nvl-kk-do">Chưa kiểm kê cuối kỳ.{' '}
+            <Link to={`/app/kho/5-1-10/moi?cn=${r.id}`} className="nvl-kk-lk" onClick={e => e.stopPropagation()}>Kiểm kê ngay</Link>
+          </span>
+        )}
+      </span>
+    ) : '' }, { k: 'tonDau', t: 'Tồn đầu kỳ', num: true, w: 118, wCung: true }, { k: 'mua', t: 'Mua trong tháng', num: true, w: 140, wCung: true }, { k: 'tonCuoi', t: 'Tồn cuối kỳ', num: true, w: 118, wCung: true }] : []),
+    { k: 'tien', t: 'Chi phí NVL', num: true, w: 118, wCung: true, r: r => <b>{money(Number(r.tien))}</b> },
+    { k: 'dt', t: 'Doanh thu', num: true, w: 118, wCung: true },
     { k: 'tyLe', t: '% Doanh thu', num: true, w: 112, wCung: true, r: r => pct(Number(r.tyLe)) },
   ]
 
@@ -148,7 +165,7 @@ export function ChiPhiNvl(_: ScreenProps) {
         <Table cols={[{ k: 'stt', t: 'STT', c: true, w: 56, wCung: true }, ...cotHang]} rows={dsHang.map((h, i) => ({ stt: i + 1, ...h }))} sum={{ ma: `${dsHang.length} mặt hàng`, tien: tong.tien }} />
         </> : <>
           <Table cols={cotCn}
-            rows={tong.ds.map((x, i) => ({ stt: i + 1, id: x.cn, ten: x.ten, ngayKk: kk ? (ngayKiemKeGanNhat(thang, [x.cn]) ?? 'Chưa kiểm kê') : '', tonDau: x.tonDau, mua: x.mua, tonCuoi: x.tonCuoi, dt: x.dt, tien: x.tien, chuaKk: x.chuaKk, tyLe: x.dt ? x.tien / x.dt : 0 }))}
+            rows={tong.ds.map((x, i) => ({ stt: i + 1, id: x.cn, ten: x.ten, ngayKk: kk ? (ngayKiemKeGanNhat(thang, [x.cn]) ?? 'Chưa kiểm kê') : '', canKk: chuaKkCuoiKy(ngayKiemKeGanNhat(thang, [x.cn])), tonDau: x.tonDau, mua: x.mua, tonCuoi: x.tonCuoi, dt: x.dt, tien: x.tien, chuaKk: x.chuaKk, tyLe: x.dt ? x.tien / x.dt : 0 }))}
             sum={{ ten: 'Cộng', ...(kk ? { ngayKk: '', tonDau: tong.tonDau, mua: tong.mua, tonCuoi: tong.tonCuoi } : {}), dt, tien: tong.tien, tyLe: dt ? tong.tien / dt : 0 }}
             onRow={r => setMoCn(String(r.id))} />
         </>}

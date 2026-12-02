@@ -45,7 +45,7 @@ export function TheTongChiPhi({ nhan, tien, phu, tyLe, dt, cachTinh, gon, goiY, 
           </div>
           {phu && <div className="ttcp-phu">{phu}</div>}
         </div>
-        {o2.length === 0 ? (lienKet && <div className="ttcp-lk">{lienKet}</div>) : <div className="ttcp-hang" style={{ gridTemplateColumns: `repeat(${o2.length}, minmax(${o2.length > 2 ? 225 : 250}px, 1fr))`, flexBasis: o2.length * (o2.length > 2 ? 235 : 270) }}>
+        {o2.length === 0 ? (lienKet && <div className="ttcp-lk">{lienKet}</div>) : <div className="ttcp-hang" style={{ gridTemplateColumns: `repeat(${o2.length}, minmax(${o2.length > 2 ? 250 : 250}px, 1fr))`, flexBasis: o2.length * (o2.length > 2 ? 265 : 270) }}>
           {o2.map((o, i) => (
             <div key={i} className={`ttcp-o ttcp-o-${o.mau ?? 'xanh'}`}>
               <span className="ttcp-o-nhan"><u>₫</u>{o.nhan}</span>

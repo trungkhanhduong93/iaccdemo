@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useSession } from './session'
+import { CUA_HANG } from '../data/mock'
 import { MODULES, duongDan, hienPhanHe, manDau, phanHeKhoa, tenPhanHe } from './registry'
 import { GOI, GOIS, type Goi } from './plan'
 import type { ModuleDef } from '../modules/types'
@@ -41,6 +42,7 @@ export function Shell() {
       if (!href) return
       const pathWithSearch = href.replace(/^#/, '')
       const [p, q = ''] = pathWithSearch.split('?')
+      if (CUA_HANG.some(c => c.id === new URLSearchParams(q).get('cn'))) return   // liên kết đã chỉ rõ cửa hàng (vd Kiểm kê ngay ở Chi phí NVL), khỏi hỏi chọn
       if (laDuongDanTaoPhieu(p, q ? `?${q}` : '')) {
         e.preventDefault()
         e.stopPropagation()
