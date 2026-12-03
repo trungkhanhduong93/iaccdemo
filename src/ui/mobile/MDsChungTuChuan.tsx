@@ -142,6 +142,8 @@ export interface MDsDongPhieuProps {
   vat?: boolean
   /** Hoá đơn thay thế, điều chỉnh chưa phát hành: nhãn Dự thảo cùng chỗ, cùng kiểu nhãn VAT (T837) */
   duThao?: boolean
+  /** Chữ bên phải khi không hiện tiền, vd số chứng từ bán hàng tham chiếu của phiếu Xuất kho bán hàng gói Standard (T1011) */
+  phai?: string
 }
 
 export function MDsDongPhieu({
@@ -158,6 +160,7 @@ export function MDsDongPhieu({
   lyDo,
   vat,
   duThao,
+  phai,
 }: MDsDongPhieuProps) {
   const coSl = slProp !== undefined
   return (
@@ -181,7 +184,8 @@ export function MDsDongPhieu({
           {hienTien && <span className="m-mh-dong-tien">{money(Math.abs(tien))} đ</span>}
         </div>
       ) : (
-        hienTien && <span className="m-mh-dong-tien">{money(Math.abs(tien))} đ</span>
+        hienTien ? <span className="m-mh-dong-tien">{money(Math.abs(tien))} đ</span>
+          : phai && <span className="m-t1011-tc" title="Chứng từ bán hàng tham chiếu">{phai}</span>
       )}
     </button>
   )

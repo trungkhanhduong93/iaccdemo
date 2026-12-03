@@ -87,6 +87,8 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
   const rowsSx = useDsPhieuSx(cfg.sanXuat ?? 'xsc')
   // Xuất kho bán hàng: đọc danh sách phiếu riêng như bản web, không dùng dữ liệu chứng từ chung
   const laXdl = sc.code === '5.1.2'
+  // Gói Standard: phiếu sinh từ Bán hàng POS, không thêm tay, không hiện tiền vốn; bên phải dòng ghi chứng từ bán hàng tham chiếu (T1003, T1011)
+  const xdlStd = laXdl && s.goi === 'S'
   const phieuXdl = useDsPhieuXdl()
   const rowsXdl = useMemo<Row[]>(() => laXdl ? phieuXdl.filter(p => p.so).map(rowTuPhieuXdl) : [], [laXdl, phieuXdl])
   const rowsGocChung = laXdl ? rowsXdl : cfg.dieuChuyen ? rowsDcn : cfg.sanXuat ? rowsSx : rowsGoc
@@ -780,7 +782,7 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
           coLoc={coLocKhacMacDinh(locVal)}
           chipsLoc={chipsLoc}
           chuoiKhoangNgay={chuoiKhoangNgay411}
-          hienTien={!(mod.key === 'kho' && cfg.kiemKe)}
+          hienTien={!(mod.key === 'kho' && cfg.kiemKe) && !xdlStd}
           theTongThem={laXdl && dsThieuXdl.length > 0 ? () => (
             <button type="button" className="m-t827-canh" onClick={() => setMoThieuXdl(true)}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19z" /><path d="M12 10v4M12 17.5v.01" /></svg>
@@ -821,7 +823,7 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
             }
 
             const tien = Number(r.tong ?? r.tien ?? 0)
-            const hienTien = !(mod.key === 'kho' && cfg.kiemKe) && !(laXdl && s.goi === 'S')   // gói Standard ẩn tiền vốn của phiếu Xuất kho bán hàng (T1003)
+            const hienTien = !(mod.key === 'kho' && cfg.kiemKe) && !xdlStd
             // Nhập kho (T824, như web T818): thẻ ghi Người thực hiện đã lưu trên phiếu, phiếu mẫu lấy người tạo
             const dongPhu2 = sc.code === '5.1.1' ? `Người thực hiện: ${String(r._nhanVien ?? r._nguoiTao ?? nguoiTaoMau(r.so))}` : undefined
 
@@ -835,11 +837,12 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
                 tien={tien}
                 hienTien={hienTien}
                 lyDo={cfg.khongKho ? String(r.lyDo ?? '') : undefined}
+                phai={xdlStd ? String(r._thamChieu ?? '') : undefined}
                 onClick={() => nav(`${path}/${r.id}`)}
               />
             )
           }}
-          onThem={handleThem}
+          onThem={xdlStd ? undefined : handleThem}
           nhanThem={cfg.them ?? 'Thêm mới'}
         />
       ) : (
