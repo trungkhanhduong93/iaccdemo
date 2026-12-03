@@ -11,6 +11,7 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
+| T1012 | Điện thoại, xem phiếu Xuất kho bán hàng gói Standard: thẻ hàng lặp tên, mã ở dòng nguyên vật liệu; gộp còn tên, mã, số lượng kèm ĐVT | Trum | Đang làm | Sửa `MXemPhieu.tsx` (renderMonXdl) |
 | T1006 | Thẻ chi phí phân bổ dư đầu kỳ thêm Lý do nghiệp vụ (chọn trong lý do phân bổ, bắt buộc) trên web và điện thoại; điện thoại thẻ ghi tăng hiện lý do lấy từ phiếu gốc | dinhlanphuongipacc | Xong | Đã đẩy lên main. Kiểm typecheck, build, xem tay web và điện thoại trên cổng 5180; chưa bấm Lưu thử trên điện thoại, chưa chạy kiem_tra. Sửa `the-phan-bo.tsx`, `ccdc/index.ts`, `MCcdc.tsx`, `MThePhanBo.tsx`, `app.css` (cuối file) |
 | T1005 | Thẻ chi phí phân bổ thêm ô Lý do nghiệp vụ, lấy từ phiếu gốc sang; thẻ mẫu có chứng từ gốc mẫu đúng nội dung, lý do thuộc nhóm chi phí phân bổ | dinhlanphuongipacc | Xong | Đã đẩy lên main. Kiểm typecheck, build, xem tay 3 thẻ trên cổng 5180; chưa sửa điện thoại (`MCcdc.tsx` có dữ liệu thẻ mẫu riêng), chưa thử tạo thẻ mới từ phiếu chi thật, chưa chạy kiem_tra. Sửa `the-phan-bo.tsx`, `ccdc/index.ts`, `ccdc/goc-mau.ts`, `tien/index.ts`, `ChungTuForm.tsx` |
 | T1004 | Gói Standard, phiếu chi tiết Bán hàng POS có dòng Tham chiếu sang phiếu Xuất kho bán hàng | dinhlanphuongipacc | Xong | Đã đẩy lên main. Kiểm typecheck, xem tay gói Standard trên cổng 5180; chưa chạy kiem_tra, chưa xem điện thoại. Sửa `ChungTuBanHang.tsx` |
