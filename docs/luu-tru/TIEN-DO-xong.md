@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1008 | Hướng dẫn nhanh màn Bán hàng POS gói Standard soạn lại theo màn mới: bỏ 4 bước Đồng bộ (T1001 bỏ nút), thêm bước tích hoá đơn, Tạo xuất kho BH; hết 4 lỗi tour ở kiem_tra | Trum | 03/12/2026 | 2026-12-03-trum-huong-dan-ban-hang-pos.md |
 | T1010 | Thao tác nhanh trang chủ gói Standard trả về 5 nút Thu tiền, Chi tiền, Mua hàng, Kiểm kê, Kê khai thuế (bỏ đổi của T988), web và điện thoại | Trum | 02/12/2026 | 2026-12-02-trum-thao-tac-nhanh-standard.md |
 | T1009 | Bán hàng POS, Tạo xuất kho BH: tích cả chứng từ Đã xuất kho thì hỏi xác nhận rồi tạo lại phiếu, giữ số cũ; Không phát sinh vẫn bỏ qua; cả 3 gói | Trum | 02/12/2026 | 2026-12-02-trum-tao-lai-xuat-kho-bh.md |
 | T1007 | Bán hàng POS: nút Tạo xuất kho BH mờ, sáng theo tích chọn, modal tiến trình đếm hóa đơn, modal chứng từ chưa xuất có tích chọn và nút tạo (cả 3 gói); gói Standard ẩn nút Tạo xuất kho bán hàng ở tab Xuất kho bán hàng, ghi chú phiếu "Xuất kho hàng bán thẳng" | Trum | 02/12/2026 | 2026-12-02-trum-tao-xuat-kho-bh.md |

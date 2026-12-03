@@ -899,7 +899,7 @@ function DanhSach({ sc, mod, rows, tay, dsXdl }: ScreenProps & { rows: Row[]; ta
               )}
               {!tay && s.goi !== 'S' && <NutDongBo ten="máy POS" tip="Đồng bộ dữ liệu bán hàng từ máy POS" onDongBo={() => setMoHopDongBo(true)} phu />}
               {!tay && !chuaDb && (
-                <button type="button" className="btn pri sm ds-nut-dong-bo" disabled={chonKho.size === 0}
+                <button type="button" className="btn pri sm ds-nut-dong-bo" data-hd="xkbh" disabled={chonKho.size === 0}
                   title={plus ? 'Xuất kho các món có công thức chế biến của đơn POS đã chọn' : 'Xuất kho hàng theo dõi tồn kho của đơn POS đã chọn'}
                   onClick={() => taoXkbh(hienThiList.filter(r => chonKho.has(String(r.id))).map(r => String(r.id)))}>
                   <Icon n="khohang" className="ic sm" />{chonKho.size > 0 ? `Tạo xuất kho BH (${chonKho.size})` : 'Tạo xuất kho BH'}

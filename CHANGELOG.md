@@ -2,6 +2,10 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 03/12/2026
+
+- T1008: Gói Standard, Hướng dẫn nhanh màn Bán hàng POS bỏ các bước Đồng bộ, thêm bước tích hoá đơn rồi bấm Tạo xuất kho BH.
+
 ## 02/12/2026
 
 - T1010: Trang chủ gói Standard, Thao tác nhanh trả về 5 nút Thu tiền, Chi tiền, Mua hàng, Kiểm kê, Kê khai thuế (web và điện thoại).

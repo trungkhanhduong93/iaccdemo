@@ -9,19 +9,19 @@ export const huongDan: Record<string, HuongDanMan> = {
       { chu: 'Chọn thời gian, bấm Lọc để xem hoá đơn trong khoảng đó.', o: 'loc', dt: 'Chọn thời gian ở hàng lọc để xem hoá đơn trong khoảng đó.' },
       { chu: 'Bấm số chứng từ để xem từng món đã bán, in phiếu.', o: 'bang', dt: 'Chạm vào hoá đơn để xem từng món đã bán, in phiếu.' },
       { chu: 'Số Tổng cộng dưới bảng là tổng tiền các hoá đơn đang lọc. Đối chiếu với báo cáo bán hàng trên máy POS.', o: 'tong', dt: 'Thẻ Tổng cộng phía trên là tổng tiền các hoá đơn đang lọc. Đối chiếu với báo cáo bán hàng trên máy POS.' },
-      // Đồng bộ hoá đơn FABi (T697, T701, T703); gói Standard bỏ chip Đã, Chưa đồng bộ (T717)
-      { chu: 'Muốn lấy lại hoá đơn một khoảng ngày thì bấm nút Đồng bộ cạnh nút Excel.', o: 'dongBo', dt: 'Hoá đơn trên máy POS tự về. Muốn lấy lại một khoảng ngày thì bấm nút Đồng bộ ở màn Bán hàng POS trên máy tính.' },
-      { chu: 'Chọn khoảng thời gian của hoá đơn cần lấy về.', o: 'hdbNgay', bam: 'dongBo', web: true },
-      { chu: 'Tích cửa hàng cần lấy hoá đơn. Gõ tên vào ô tìm để lọc nhanh.', o: 'hdbDs', bam: 'dongBo', web: true },
-      { chu: 'Bấm Đồng bộ ngay để lấy hoá đơn về sổ kế toán.', o: 'hdbNut', bam: 'dongBo', web: true },
-      { chu: 'Xem sổ doanh thu ở tab Báo cáo.', o: 'tab' },
+      // Gói Standard bỏ nút Đồng bộ (T1001, QD125): hoá đơn tự về, kế toán tích chọn rồi tạo phiếu xuất kho bán hàng (T1007, T1009)
+      { chu: 'Tích ô đầu dòng các hoá đơn cần trừ kho.', o: 'bang', web: true },
+      { chu: 'Bấm Tạo xuất kho BH. Máy lập phiếu xuất kho cho hàng có theo dõi tồn kho trong các hoá đơn đã tích.', o: 'xkbh', web: true },
+      { chu: 'Xem phiếu vừa lập ở tab Xuất kho bán hàng, sổ doanh thu ở tab Báo cáo.', o: 'tab' },
     ],
     luuY: [
       'Số chứng từ là số kế toán dãy XB, vd XB2610-0001. Mã hoá đơn là mã trên FABi, dùng để tra lại trên máy POS.',
+      'Còn hoá đơn chưa xuất kho thì trên bảng hiện dòng cảnh báo nền vàng. Bấm vào để xem hoá đơn nào, vì sao chưa xuất.',
+      'Tích cả hoá đơn đã xuất kho thì máy hỏi lại. Đồng ý thì máy lập lại phiếu xuất kho, giữ số phiếu cũ.',
     ],
     soDo: [
-      [{ k: 'tab', ten: 'Bán hàng POS · Báo cáo', kieu: 'tab' }],
-      [{ k: 'loc', ten: 'Thời gian, Lọc', rong: 3 }, { k: 'dongBo', ten: 'Đồng bộ, Excel', kieu: 'nut' }],
+      [{ k: 'tab', ten: 'Bán hàng POS · Xuất kho bán hàng · Báo cáo', kieu: 'tab' }],
+      [{ k: 'loc', ten: 'Thời gian, Lọc', rong: 3 }, { k: 'xkbh', ten: 'Tạo xuất kho BH, Excel', kieu: 'nut' }],
       [{ k: 'bang', ten: 'Hoá đơn bán từ FABi', kieu: 'bang' }],
       [{ k: 'tong', ten: 'Tổng tiền, chuyển trang' }],
     ],
