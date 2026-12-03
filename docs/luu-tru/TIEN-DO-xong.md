@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1012 | Điện thoại, xem phiếu Xuất kho bán hàng gói Standard: thẻ hàng gộp còn tên, mã, số lượng xuất kèm ĐVT, hết lặp dòng nguyên vật liệu; tiêu đề Hàng hoá xuất | Trum | 03/12/2026 | 2026-12-03-trum-xkbh-xem-phieu-gon.md |
 | T1011 | Điện thoại, danh sách Xuất kho bán hàng gói Standard: bỏ nút Thêm phiếu, bỏ tổng tiền ở thẻ tổng và đầu nhóm ngày, bên phải dòng ghi số chứng từ bán hàng tham chiếu | Trum | 03/12/2026 | 2026-12-03-trum-xkbh-dien-thoai.md |
 | T1008 | Hướng dẫn nhanh màn Bán hàng POS gói Standard soạn lại theo màn mới: bỏ 4 bước Đồng bộ (T1001 bỏ nút), thêm bước tích hoá đơn, Tạo xuất kho BH; hết 4 lỗi tour ở kiem_tra | Trum | 03/12/2026 | 2026-12-03-trum-huong-dan-ban-hang-pos.md |
 | T1010 | Thao tác nhanh trang chủ gói Standard trả về 5 nút Thu tiền, Chi tiền, Mua hàng, Kiểm kê, Kê khai thuế (bỏ đổi của T988), web và điện thoại | Trum | 02/12/2026 | 2026-12-02-trum-thao-tac-nhanh-standard.md |

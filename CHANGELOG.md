@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 03/12/2026
 
+- T1012: Điện thoại gói Standard, xem phiếu Xuất kho bán hàng mỗi hàng một thẻ gọn: tên, mã, số lượng xuất kèm ĐVT, không lặp dòng.
 - T1011: Điện thoại gói Standard, danh sách Xuất kho bán hàng bỏ nút Thêm phiếu và số tiền, bên phải mỗi dòng ghi số chứng từ bán hàng tham chiếu.
 - T1008: Gói Standard, Hướng dẫn nhanh màn Bán hàng POS bỏ các bước Đồng bộ, thêm bước tích hoá đơn rồi bấm Tạo xuất kho BH.
 

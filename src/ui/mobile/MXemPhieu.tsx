@@ -592,15 +592,23 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
     return (
       <div>
         <div className="m-pb-nhom" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span>MÓN BÁN, NGUYÊN VẬT LIỆU XUẤT</span>
+          <span>{anVon ? 'HÀNG HOÁ XUẤT' : 'MÓN BÁN, NGUYÊN VẬT LIỆU XUẤT'}</span>
           <span style={{ color: 'var(--muted)', fontWeight: 'normal', textTransform: 'none', fontSize: 13 }}>{ds.length} món</span>
         </div>
         <div className="m-t449-hang-ds">
-          {ds.map((m, i) => (
+          {ds.map((m, i) => {
+            // Gói Standard xuất thẳng hàng bán: dòng xuất chính là món, gộp một dòng số lượng kèm ĐVT, không lặp tên, mã (T1012)
+            const gon = anVon && m.nvl.length === 1 && m.nvl[0].ma === m.ma
+            return (
             <div key={i} className="m-t449-hang-the">
               <div className="m-t449-hang-dau">
                 <div className="m-t449-hang-ten">{i + 1}. {m.ten} <span className="m-t449-hang-ma" style={{ color: 'var(--muted)', fontWeight: 'normal' }}>{m.ma}</span></div>
               </div>
+              {gon ? (
+                <div className="m-t449-hang-than">
+                  <div className="m-t449-hang-dong"><span className="lbl">Số lượng xuất:</span><span className="val bold num">{soLuong(m.nvl[0].sl)} {m.nvl[0].dvt}</span></div>
+                </div>
+              ) : (
               <div className="m-t449-hang-than">
                 <div className="m-t449-hang-dong"><span className="lbl">Số lượng bán:</span><span className="val bold num">{soLuong(m.sl)}</span></div>
                 {m.maCt && !anVon && (
@@ -622,8 +630,10 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
                   <span className="val bold num">{money(m.nvl.reduce((b, n) => b + n.tien, 0))} đ</span>
                 </div>}
               </div>
+              )}
             </div>
-          ))}
+            )
+          })}
         </div>
         <div className="m-t600-the-tong">
           <div className="m-t600-tong-tieu"><span>Tổng cộng ({ds.length} món)</span></div>
