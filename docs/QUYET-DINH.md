@@ -1355,3 +1355,5 @@ Trum chốt 02/12/2026 (T997, IFASTER-682, 685), theo góp ý design 01/12/2026.
 - Xuất huỷ, Xuất khác không nằm trong mặc định, người dùng thêm được ở Tuỳ chỉnh.
 - T988 từng đổi bộ này, Trum cho trả về (T1010). Muốn đổi lại thì hỏi Trum trước.
 - Dashboard nhà hàng gói Plus, Pro dùng chung danh sách `TT_NHANH_STANDARD`, nên đổi theo.
+
+## QD128. Gói Plus mở Tiện ích, đặt lịch đồng bộ theo IVT Pro (đang soạn)
