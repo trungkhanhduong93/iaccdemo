@@ -33,6 +33,7 @@ export function MNghiepVu() {
   const dsPhanHe = MODULES.filter(
     m =>
       hienPhanHe(m, s.goi) &&
+      !(s.goi === 'PL' && m.key === 'tien-ich') &&   // Tiện ích gói Plus chỉ có trên web (T1013)
       m.key !== 'trang-chu' &&
       m.key !== 'bao-cao' &&
       m.key !== 'danh-muc' &&

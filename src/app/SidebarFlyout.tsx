@@ -345,10 +345,9 @@ export const FLYOUT_CONFIG: Record<string, FlyoutData> = {
     trai: {
       tieuDe: 'Tích hợp & Đồng bộ',
       items: [
-        { ten: 'Đồng bộ kho iPOS Inventory', di: '/app/tien-ich/11-3' },
+        { ten: 'Đặt lịch đồng bộ', di: '/app/tien-ich/11-3' },
         { ten: 'Nhận hoá đơn đầu vào', di: '/app/tien-ich/11-4' },
         { ten: 'Duyệt chứng từ nhiều cấp', di: '/app/tien-ich/11-5' },
-        { ten: 'Sơ đồ tiện ích', di: '/app/tien-ich/quy-trinh' },
       ],
     },
     phai: {

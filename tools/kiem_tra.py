@@ -1961,12 +1961,12 @@ def kiem_tra_dot_11_b():
             'tien/2-1-3', 'kho/5-1-7', 'kho/5-1-8', 'tscd/7-1-3',
             'gia-thanh/9-1-1', 'gia-thanh/9-1-2',
             'tong-hop/10-1-4', 'tong-hop/10-1-5', 'tong-hop/10-1-6',
-            'tien-ich/11-2', 'tien-ich/11-3', 'tien-ich/11-8', 'tien-ich/11-9',
+            'tien-ich/11-2', 'tien-ich/11-8', 'tien-ich/11-9',
             'tien-ich/11-10', 'tien-ich/11-12', 'tien-ich/11-13', 'tien-ich/11-14',
             'tien-ich/11-15', 'tien-ich/X1', 'tien-ich/X3',
             'ban-hang/quy-trinh', 'ccdc/quy-trinh', 'danh-muc/quy-trinh',
             'gia-thanh/quy-trinh', 'kho/quy-trinh', 'mua-hang/quy-trinh',
-            'thue/quy-trinh', 'tien/quy-trinh', 'tien-ich/quy-trinh',
+            'thue/quy-trinh', 'tien/quy-trinh',
             'tong-hop/quy-trinh', 'tscd/quy-trinh',
         ]
         dem_ok = 0

@@ -1,26 +1,24 @@
 // Phân hệ Tiện ích bổ sung: đồng bộ, đối soát, hoá đơn đầu vào, duyệt, cảnh báo, kết nối, AI, báo cáo động
 import type { ModuleDef } from '../types'
 import { tuExcel } from '../types'
-import { quyTrinh } from './quy-trinh'
 import { DoiSoat } from './DoiSoat'
 import { CanhBao, DongBo, DuyetChungTu, HoaDonDauVao, NhatKyThaoTac } from './TienIch'
 import { TongQuan } from '../home/TongQuan'
 import { ThietKeMauIn } from './ThietKeMauIn'
+import { DatLichDongBo } from './DatLichDongBo'
 
 /** Nhãn ngắn trên thanh tab */
-const NGAN: Record<string, string> = { '11.1': 'Đồng bộ bán hàng', '11.2': 'Xuất kho bán hàng', '11.3': 'Đồng bộ kho', '11.4': 'Hoá đơn đầu vào', '11.5': 'Duyệt chứng từ', '11.6': 'Cảnh báo', '11.7': 'Đối soát', '11.8': 'Ngân hàng', '11.9': 'Cơ quan thuế', '11.10': 'AI nhập liệu', '11.11': 'Thiết kế mẫu in', '11.12': 'Báo cáo tự khai báo', '11.13': 'Nhiều bộ dữ liệu', '11.14': 'Dữ liệu lớn', '11.15': 'Nhiều kho một điểm bán', '11.16': 'Dashboard', 'X1': 'Truy cập web', 'X2': 'Nhật ký thao tác', 'X3': 'App điện thoại' }
+const NGAN: Record<string, string> = { '11.1': 'Đồng bộ bán hàng', '11.2': 'Xuất kho bán hàng', '11.3': 'Đặt lịch đồng bộ', '11.4': 'Hoá đơn đầu vào', '11.5': 'Duyệt chứng từ', '11.6': 'Cảnh báo', '11.7': 'Đối soát', '11.8': 'Ngân hàng', '11.9': 'Cơ quan thuế', '11.10': 'AI nhập liệu', '11.11': 'Thiết kế mẫu in', '11.12': 'Báo cáo tự khai báo', '11.13': 'Nhiều bộ dữ liệu', '11.14': 'Dữ liệu lớn', '11.15': 'Nhiều kho một điểm bán', '11.16': 'Dashboard', 'X1': 'Truy cập web', 'X2': 'Nhật ký thao tác', 'X3': 'App điện thoại' }
 
 const tienIch: ModuleDef = {
   key: 'tien-ich', ten: 'Tiện ích bổ sung', ngan: 'Tiện ích', icon: 'tienich', mod: 10,
   mota: 'Đồng bộ, đối soát, kết nối thuế và ngân hàng, AI',
-  quyTrinh,
   screens: tuExcel(10, {
     '11.1': { kind: 'custom', comp: DongBo },
     '11.2': { tool: { nut: 'Chạy xuất kho ngày 07/10', mota: 'Món bán trên FABi tự sinh phiếu xuất kho nguyên vật liệu theo công thức chế biến, ngay khi đơn về. Món chưa có công thức được đưa vào danh sách chờ.',
       caiDat: [['Thời điểm xuất', 'Ngay khi đơn về'], ['Món chưa có công thức', 'Đưa vào danh sách chờ, không xuất']],
       nhatKy: [['07/10/2026 14:20', 'Xuất 1.894 món, 3 cửa hàng', 'Xong'], ['07/10/2026 14:05', '2 món chưa có công thức: Bún bò Huế, Mì Quảng', 'Cảnh báo']] } },
-    '11.3': { tool: { nut: 'Đồng bộ kho ngay', mota: 'Lấy phiếu nhập, xuất, điều chuyển, kiểm kê từ iPOS Inventory về iPOS Accounting. Danh mục kho, nguyên vật liệu không phải nhập lại.',
-      caiDat: [['Lịch', 'Mỗi giờ'], ['Kho áp dụng', '5 kho']] } },
+    '11.3': { kind: 'custom', comp: DatLichDongBo, ten: 'Đặt lịch đồng bộ' },   // 3 tab nhỏ: bán hàng POS, kho iPOS Inventory, hoá đơn đầu vào (T1013)
     '11.4': { kind: 'custom', comp: HoaDonDauVao },
     '11.5': { kind: 'custom', comp: DuyetChungTu },
     '11.6': { kind: 'custom', comp: CanhBao },
@@ -41,6 +39,6 @@ const tienIch: ModuleDef = {
     'X1': { tool: { nut: 'Mở hướng dẫn', mota: 'Dùng đủ tính năng của gói trên trình duyệt Chrome, Edge, Safari bản mới. Không cài phần mềm, không dựng máy chủ.' } },
     'X2': { kind: 'custom', comp: NhatKyThaoTac },
     'X3': { tool: { nut: 'Gửi link tải app', mota: 'App điện thoại cho chủ doanh nghiệp xem báo cáo, biểu đồ và duyệt chứng từ. Bản mẫu này chỉ làm giao diện web.' } },
-  }, NGAN),
+  }, NGAN).map(sc => sc.code === '11.3' ? sc : { ...sc, goi: sc.goi ?? ['S', 'PR'] }),   // gói Plus chỉ thấy Đặt lịch đồng bộ (T1013)
 }
 export default tienIch
