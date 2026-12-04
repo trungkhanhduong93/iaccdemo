@@ -1363,3 +1363,5 @@ Trum chốt 02/12/2026 (T997, IFASTER-682, 685), theo góp ý design 01/12/2026.
 - Hộp Đặt lịch theo IVT Pro: lặp hằng tháng (ngày 1 đến 28, chạy 02:30) hoặc chạy 1 lần; xử lý dữ liệu chọn Từ ngày, Đến ngày trên lịch, lặp hằng tháng thì khoảng tự dời theo tháng chạy.
 - Đồng bộ bán hàng POS chỉ xử lý tối đa 1 tháng. Chọn dài hơn thì báo lỗi, khoá nút Lưu lịch.
 - Áp dụng theo cửa hàng, không theo kho. Chọn cửa hàng cụ thể có ô tìm, nút Đã chọn, Chọn tất cả. Hoá đơn đầu vào không có mục này.
+
+## QD129. Tạo xuất kho bán hàng theo cửa hàng và thời gian, thay tích chọn (đang soạn)
