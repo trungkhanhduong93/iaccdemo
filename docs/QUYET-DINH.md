@@ -1356,4 +1356,10 @@ Trum chốt 02/12/2026 (T997, IFASTER-682, 685), theo góp ý design 01/12/2026.
 - T988 từng đổi bộ này, Trum cho trả về (T1010). Muốn đổi lại thì hỏi Trum trước.
 - Dashboard nhà hàng gói Plus, Pro dùng chung danh sách `TT_NHANH_STANDARD`, nên đổi theo.
 
-## QD128. Gói Plus mở Tiện ích, đặt lịch đồng bộ theo IVT Pro (đang soạn)
+## QD128. Gói Plus mở Tiện ích, chỉ tab Đặt lịch đồng bộ (04/12/2026)
+
+- Phân hệ Tiện ích bổ sung: tab 11.3 đổi thành Đặt lịch đồng bộ, bỏ tab Quy trình. Gói Plus chỉ thấy tab này, gói Pro thấy thêm các tab cũ. Điện thoại gói Plus không có Tiện ích.
+- Trong màn có 3 tab nhỏ chia như Cấu hình kế toán: Đồng bộ bán hàng, Đồng bộ kho, Hoá đơn đầu vào. Chip lịch và nút Đặt lịch đứng bên phải hàng tab, bên dưới là lịch sử chạy.
+- Hộp Đặt lịch theo IVT Pro: lặp hằng tháng (ngày 1 đến 28, chạy 02:30) hoặc chạy 1 lần; xử lý dữ liệu chọn Từ ngày, Đến ngày trên lịch, lặp hằng tháng thì khoảng tự dời theo tháng chạy.
+- Đồng bộ bán hàng POS chỉ xử lý tối đa 1 tháng. Chọn dài hơn thì báo lỗi, khoá nút Lưu lịch.
+- Áp dụng theo cửa hàng, không theo kho. Chọn cửa hàng cụ thể có ô tìm, nút Đã chọn, Chọn tất cả. Hoá đơn đầu vào không có mục này.

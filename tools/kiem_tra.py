@@ -5550,10 +5550,11 @@ def kiem_tra_t742_phan_quyen():
         truoc = o('Thu chi', 1).is_checked()
         o('Thu chi', 1).click()
         chon('Tiện ích bổ sung')
-        if not o('Dashboard', 4).is_disabled():
-            loi.append('T742: Dashboard, ô Ghi sổ phải readonly')
-        if o('Dashboard', 2).is_disabled():
-            loi.append('T742: Dashboard, ô Sửa bị khoá')
+        # gói Plus chỉ có Đặt lịch đồng bộ ở Tiện ích, Dashboard thuộc gói Pro (T1013)
+        if pg.locator('tr.pq-man', has_text='Dashboard').count() > 0:
+            loi.append('T1013: gói Plus, phân quyền Tiện ích còn hiện Dashboard')
+        if pg.locator('tr.pq-man', has_text='Đặt lịch đồng bộ').count() == 0:
+            loi.append('T1013: gói Plus, phân quyền Tiện ích thiếu Đặt lịch đồng bộ')
         chon('Kế toán tổng hợp')
         if not o('Số dư ban đầu', 1).is_disabled() or o('Số dư ban đầu', 4).is_disabled():
             loi.append('T742: Số dư ban đầu phải chỉ có Xem, Sửa, Ghi sổ')
