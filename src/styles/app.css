@@ -51601,3 +51601,25 @@ body:has(.ks-tb-rong) .pop { z-index: 1200; }
   .dlc-o { width: 100%; border-left: 0; border-top: 1px solid var(--line); text-align: left; }
   .dlc-o-so { text-align: left; }
 }
+
+/* ── Tạo xuất kho BH theo cửa hàng, thời gian (T1014) ── */
+.xdl-hop-t.xkbh-chon-than { overflow: visible; gap: 10px; }
+.xkbh-bang { border: 1px solid var(--line); border-radius: var(--r-sm); }
+.xkbh-hang { display: grid; grid-template-columns: 160px minmax(0, 1fr); }
+.xkbh-hang + .xkbh-hang { border-top: 1px solid var(--line); }
+.xkbh-nhan { padding: 10px 12px; background: var(--hdb-chan); font-weight: 600; font-size: 13px; color: var(--ink); border-right: 1px solid var(--line); display: flex; align-items: center; gap: 4px; }
+.xkbh-hang:first-child .xkbh-nhan { border-top-left-radius: var(--r-sm); }
+.xkbh-hang:last-child .xkbh-nhan { border-bottom-left-radius: var(--r-sm); }
+.xkbh-hang:first-child .xkbh-o { border-top-right-radius: var(--r-sm); }
+.xkbh-hang:last-child .xkbh-o { border-bottom-right-radius: var(--r-sm); }
+.xkbh-sao { color: var(--red); }
+.xkbh-o { padding: 4px 10px; display: flex; align-items: center; min-width: 0; background: var(--white); }
+.xkbh-o .chc-wrap { width: 100%; }
+.xkbh-o .ds-o-sel, .xkbh-o .kn-nut { width: 100%; border: 0; background: transparent; box-shadow: none; justify-content: space-between; padding-left: 2px; padding-right: 2px; }
+.xkbh-loi { margin: 0; font-size: 12px; color: var(--red); font-weight: 600; }
+.xkbh-tt-thanh.xong > i { background: var(--green); }
+.xkbh-kq { background: var(--green-t); color: var(--green); border-radius: var(--r-sm); padding: 10px 12px; font-size: 13px; line-height: 1.5; }
+@media (max-width: 560px) {
+  .xkbh-hang { grid-template-columns: 1fr; }
+  .xkbh-nhan { border-right: 0; border-bottom: 1px solid var(--line); }
+}

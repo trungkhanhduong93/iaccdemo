@@ -9,9 +9,8 @@ export const huongDan: Record<string, HuongDanMan> = {
       { chu: 'Chọn thời gian, bấm Lọc để xem hoá đơn trong khoảng đó.', o: 'loc', dt: 'Chọn thời gian ở hàng lọc để xem hoá đơn trong khoảng đó.' },
       { chu: 'Bấm số chứng từ để xem từng món đã bán, in phiếu.', o: 'bang', dt: 'Chạm vào hoá đơn để xem từng món đã bán, in phiếu.' },
       { chu: 'Số Tổng cộng dưới bảng là tổng tiền các hoá đơn đang lọc. Đối chiếu với báo cáo bán hàng trên máy POS.', o: 'tong', dt: 'Thẻ Tổng cộng phía trên là tổng tiền các hoá đơn đang lọc. Đối chiếu với báo cáo bán hàng trên máy POS.' },
-      // Gói Standard bỏ nút Đồng bộ (T1001, QD125): hoá đơn tự về, kế toán tích chọn rồi tạo phiếu xuất kho bán hàng (T1007, T1009)
-      { chu: 'Tích ô đầu dòng các hoá đơn cần trừ kho.', o: 'bang', web: true },
-      { chu: 'Bấm Tạo xuất kho BH. Máy lập phiếu xuất kho cho hàng có theo dõi tồn kho trong các hoá đơn đã tích.', o: 'xkbh', web: true },
+      // Gói Standard bỏ nút Đồng bộ (T1001, QD125): hoá đơn tự về, kế toán chọn cửa hàng, thời gian rồi tạo phiếu xuất kho bán hàng (T1014)
+      { chu: 'Bấm Tạo xuất kho BH, chọn cửa hàng và thời gian bán. Máy lập lại phiếu xuất kho cho hàng có theo dõi tồn kho trong các hoá đơn đó.', o: 'xkbh', web: true },
       { chu: 'Xem phiếu vừa lập ở tab Xuất kho bán hàng, sổ doanh thu ở tab Báo cáo.', o: 'tab' },
     ],
     luuY: [

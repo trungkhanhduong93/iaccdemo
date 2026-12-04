@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { dmy } from '../../ui/format'
-import { HANG } from '../../data/mock'
+import { CUA_HANG, HANG } from '../../data/mock'
 import { ChonHaiCot } from '../../ui/ChonHaiCot'
 import { Icon } from '../../ui/Icon'
 import { Select } from '../../ui/Dropdown'
@@ -19,12 +19,12 @@ const diSua = (goi: string): Record<LyDoXdl['loai'], string> => {
 
 const nhomCua = (ma: string) => HANG.find(h => h.ma === ma)?.nhom ?? 'Khác'
 
-function Khung({ tieuDe, onDong, rong, children, chan }: { tieuDe: string; onDong?: () => void; rong?: number; children: React.ReactNode; chan?: React.ReactNode }) {
+function Khung({ tieuDe, onDong, rong, thanCls, children, chan }: { tieuDe: string; onDong?: () => void; rong?: number; thanCls?: string; children: React.ReactNode; chan?: React.ReactNode }) {
   return createPortal(
     <div className="xdl-phu" onMouseDown={e => { if (e.target === e.currentTarget) onDong?.() }}>
       <div className="xdl-hop" style={{ maxWidth: rong ?? 620 }} role="dialog" aria-modal="true" aria-label={tieuDe}>
         <div className="xdl-hop-d"><b>{tieuDe}</b>{onDong && <button type="button" className="icon-btn" aria-label="Đóng" onClick={onDong}><Icon n="x" className="ic sm" /></button>}</div>
-        <div className="xdl-hop-t">{children}</div>
+        <div className={`xdl-hop-t${thanCls ? ` ${thanCls}` : ''}`}>{children}</div>
         {chan && <div className="xdl-hop-c">{chan}</div>}
       </div>
     </div>,
@@ -79,22 +79,81 @@ export function HopChuaXuatBh({ ds, goi, onDong, onMo, onTao }: { ds: { id: stri
   )
 }
 
-/** Modal tiến trình Tạo xuất kho BH ở danh sách Bán hàng POS (T1007): chỉ đếm hóa đơn đã xong; đang chạy thì không đóng được */
-export function HopTienTrinhXkbh({ k, n, chay, boQua, lai, loi, onDong, onXem }: { k: number; n: number; chay: boolean; boQua: number; lai: number; loi: { so: string; lyDo: string }[]; onDong: () => void; onXem: () => void }) {
+/** Modal tiến trình Tạo xuất kho BH ở danh sách Bán hàng POS (T1007, T1014): đếm từng hóa đơn, hoặc theo từng cửa hàng khi có ch; đang chạy thì không đóng được */
+export function HopTienTrinhXkbh({ k, n, chay, boQua, lai, loi, ch, onDong, onXem }: { k: number; n: number; chay: boolean; boQua: number; lai: number; loi: { so: string; lyDo: string }[]; ch?: { ten: string; n: number }[]; onDong: () => void; onXem: () => void }) {
   const pt = n ? Math.round(k / n * 100) : 100
+  let truoc = 0
+  const dsCh = ch?.map(c => {
+    const kCh = Math.max(0, Math.min(c.n, k - truoc))
+    truoc += c.n
+    const ptCh = c.n ? Math.round(kCh / c.n * 100) : 100
+    const xongCh = kCh >= c.n
+    return { ten: c.ten, n: c.n, kCh, ptCh, xongCh }
+  })
   return (
-    <Khung tieuDe="Tạo xuất kho bán hàng" rong={520} onDong={chay ? undefined : onDong}
+    <Khung tieuDe={dsCh ? (chay ? 'Đang tạo xuất kho bán hàng…' : 'Đã tạo xong xuất kho bán hàng') : 'Tạo xuất kho bán hàng'} rong={520} onDong={chay ? undefined : onDong}
       chan={<>
         <button type="button" className="btn" disabled={chay} onClick={onDong}>Đóng</button>
         <button type="button" className="btn pri" disabled={chay} onClick={onXem}>Xem phiếu xuất kho</button>
       </>}>
-      <div className="xkbh-tt" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pt}>
-        <div className="xkbh-tt-chu"><span>Đã xong <b>{k}</b>/{n} hóa đơn</span><span className="dim">{pt}%</span></div>
-        <div className="xkbh-tt-thanh"><i style={{ width: `${pt}%` }} /></div>
-      </div>
-      {!chay && lai > 0 && <p className="dim xkbh-tt-ghi">Tạo lại {lai} phiếu đã có, giữ số phiếu cũ</p>}
+      {dsCh ? (
+        <>
+          {dsCh.map(c => (
+            <div key={c.ten} className="xkbh-tt" role="progressbar" aria-label={c.ten} aria-valuemin={0} aria-valuemax={100} aria-valuenow={c.ptCh}>
+              <div className="xkbh-tt-chu">
+                <span>{c.ten}</span>
+                <span className="dim">{c.xongCh ? `Xong · ${c.n} hoá đơn` : c.kCh > 0 ? `${c.kCh}/${c.n} hoá đơn` : 'Chờ'}</span>
+              </div>
+              <div className={`xkbh-tt-thanh${c.xongCh ? ' xong' : ''}`}><i style={{ width: `${c.ptCh}%` }} /></div>
+            </div>
+          ))}
+          {!chay && (
+            <div className="xkbh-kq">
+              Đã tạo {n} hoá đơn vào phiếu xuất kho bán hàng của {dsCh.length} cửa hàng.{lai > 0 ? ` Ghi đè ${lai} phiếu cũ, giữ số chứng từ.` : ''}
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <div className="xkbh-tt" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pt}>
+            <div className="xkbh-tt-chu"><span>Đã xong <b>{k}</b>/{n} hóa đơn</span><span className="dim">{pt}%</span></div>
+            <div className="xkbh-tt-thanh"><i style={{ width: `${pt}%` }} /></div>
+          </div>
+          {!chay && lai > 0 && <p className="dim xkbh-tt-ghi">Tạo lại {lai} phiếu đã có, giữ số phiếu cũ</p>}
+        </>
+      )}
       {!chay && boQua > 0 && <p className="dim xkbh-tt-ghi">Bỏ qua {boQua} chứng từ không phát sinh</p>}
       {!chay && loi.length > 0 && <p className="xdl-loi xkbh-tt-ghi">{loi.length} chứng từ chưa xuất được: {loi[0].lyDo}</p>}
+    </Khung>
+  )
+}
+
+/** Hộp chọn cửa hàng và thời gian bán để tạo xuất kho bán hàng ở Bán hàng POS (T1014) */
+export function HopChonXkbh({ cnMd, khoangMd, onDong, onTao }: { cnMd: string[]; khoangMd: KhoangNgay; onDong: () => void; onTao: (cn: string[], khoang: KhoangNgay) => void }) {
+  const [cn, setCn] = useState<string[]>(cnMd)
+  const [khoang, setKhoang] = useState<KhoangNgay>(khoangMd)
+  const thieuCn = cn.length === 0
+  return (
+    <Khung tieuDe="Tạo xuất kho bán hàng" rong={640} thanCls="xkbh-chon-than" onDong={onDong}
+      chan={<>
+        <button type="button" className="btn" onClick={onDong}>Huỷ</button>
+        <button type="button" className="btn pri" disabled={thieuCn} onClick={() => onTao(cn, khoang)}>Tạo xuất kho</button>
+      </>}>
+      <div className="xkbh-bang">
+        <div className="xkbh-hang">
+          <div className="xkbh-nhan">Cửa hàng <span className="xkbh-sao">*</span></div>
+          <div className="xkbh-o">
+            <ChonHaiCot chip ds={CUA_HANG.map(c => ({ v: c.id, t: c.ten }))} value={cn} onChange={setCn} nhan="Cửa hàng" goiY="Chọn cửa hàng" btnClass="ds-o-sel" />
+          </div>
+        </div>
+        <div className="xkbh-hang">
+          <div className="xkbh-nhan">Thời gian bán <span className="xkbh-sao">*</span></div>
+          <div className="xkbh-o">
+            <ChonKhoangNgay value={khoang} onChange={setKhoang} />
+          </div>
+        </div>
+      </div>
+      {thieuCn && <p className="xkbh-loi">Chọn ít nhất 1 cửa hàng.</p>}
     </Khung>
   )
 }

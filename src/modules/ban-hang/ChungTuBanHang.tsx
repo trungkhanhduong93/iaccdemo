@@ -21,7 +21,7 @@ import { ctTtCon, dsTraBanCon, dsTtCon, soKeTiep, suaPhieu, themPhieu, ttTienThe
 import { canXdlBanTay, DI_XDL, taoXdlBanTay } from './xdl-ban-tay'
 import { congViecCuaKho } from '../kho/cong-viec-cua-kho'
 import { lyDoChuaXuatBh, useDsPhieuXdl, xuatKhoBh, type PhieuXdl } from '../kho/xuat-dinh-luong'
-import { HopChuaXuatBh, HopTaoLaiXkbh, HopTienTrinhXkbh } from '../kho/HopXuatDinhLuong'
+import { HopChonXkbh, HopChuaXuatBh, HopTaoLaiXkbh, HopTienTrinhXkbh } from '../kho/HopXuatDinhLuong'
 import { thuPosCua } from '../tien/thu-pos'
 import { ChonKhoangNgay, docNgay, thangMacDinh, trongKhoang, type KhoangNgay } from '../../ui/ChonNgay'
 import { NutDongBo, NutExcel, NutThemMoiSplit } from '../../ui/CongCuDs'
@@ -536,9 +536,9 @@ function DanhSach({ sc, mod, rows, tay, dsXdl }: ScreenProps & { rows: Row[]; ta
   const [moHopDongBo, setMoHopDongBo] = useState(false)
   const [chon, setChon] = useState<Set<string>>(new Set())   // chọn nhiều chứng từ để xuất hoá đơn điện tử (T763)
   const [moHd, setMoHd] = useState(false)
-  const [chonKho, setChonKho] = useState<Set<string>>(new Set())   // chọn đơn POS để Xuất kho BH (T1001)
+  const [moTaoXk, setMoTaoXk] = useState(false)   // hộp chọn cửa hàng và thời gian tạo Xuất kho BH (T1014)
   const [moChuaXuat, setMoChuaXuat] = useState(false)
-  const [ttKho, setTtKho] = useState<{ k: number; n: number; chay: boolean; boQua: number; lai: number; loi: { so: string; lyDo: string }[] } | null>(null)
+  const [ttKho, setTtKho] = useState<{ k: number; n: number; chay: boolean; boQua: number; lai: number; loi: { so: string; lyDo: string }[]; ch?: { ten: string; n: number }[] } | null>(null)
   const [hoiLai, setHoiLai] = useState<{ ids: string[]; soLai: number } | null>(null)   // chứng từ đã xuất kho trong các dòng tích: hỏi trước khi tạo lại (T1009)
   const timerKho = useRef<ReturnType<typeof setInterval> | null>(null)
   const xongKho = useRef(false)
@@ -548,24 +548,44 @@ function DanhSach({ sc, mod, rows, tay, dsXdl }: ScreenProps & { rows: Row[]; ta
     if (timerKho.current !== null) { clearInterval(timerKho.current); timerKho.current = null }
   }
   useEffect(() => dungTimerKho, [])
-  // Tạo xuất kho bán hàng với modal tiến trình đếm từng hoá đơn (T1007)
-  // Chứng từ đã xuất kho thì tạo lại phiếu giữ số cũ, hỏi trước; chứng từ không phát sinh thì bỏ qua (T1009)
-  const taoXkbh = (ids: string[], dongY = false) => {
+  // Tạo xuất kho bán hàng với modal tiến trình đếm từng hoá đơn (T1007, T1014)
+  // Chứng từ đã xuất kho thì tạo lại phiếu giữ số cũ, hỏi trước khi chạy từ danh sách chưa xuất; chứng từ không phát sinh thì bỏ qua (T1009)
+  const taoXkbh = (ids: string[], dongY = false, theoCh = false) => {
     const theoId = new Map(rows.map(r => [String(r.id), r]))
-    const canTao = ids.filter(id => ['chua', 'da'].includes(String(theoId.get(id)?._xuatTt)))
-    const lai = canTao.filter(id => theoId.get(id)?._xuatTt === 'da').length
-    const boQua = ids.length - canTao.length
-    if (!canTao.length) {
-      toast('Các chứng từ đã chọn không phát sinh xuất kho bán hàng')
-      setChonKho(new Set())
+    const canTao0 = ids.filter(id => ['chua', 'da'].includes(String(theoId.get(id)?._xuatTt)))
+    const lai = canTao0.filter(id => theoId.get(id)?._xuatTt === 'da').length
+    const boQua = ids.length - canTao0.length
+    if (!canTao0.length) {
+      toast('Không có chứng từ phát sinh xuất kho bán hàng trong khoảng đã chọn')
       return
     }
     if (lai && !dongY) { setHoiLai({ ids, soLai: lai }); return }
+    const thuTuCn = new Map(CUA_HANG.map((c, i) => [c.id, i]))
+    const canTao = theoCh
+      ? [...canTao0].sort((a, b) => {
+          const ra = theoId.get(a)!, rb = theoId.get(b)!
+          const ca = thuTuCn.get(cnCua(ra)) ?? 999
+          const cb = thuTuCn.get(cnCua(rb)) ?? 999
+          if (ca !== cb) return ca - cb
+          return docNgay(String(ra.ngay).split(' ')[0]).getTime() - docNgay(String(rb.ngay).split(' ')[0]).getTime()
+        })
+      : canTao0
+    const ch = theoCh
+      ? (() => {
+          const dem = new Map<string, number>()
+          for (const id of canTao) {
+            const r = theoId.get(id)!
+            const ten = cnTen(cnCua(r)) || String(r.cn ?? '')
+            dem.set(ten, (dem.get(ten) ?? 0) + 1)
+          }
+          return [...dem].map(([ten, so]) => ({ ten, n: so }))
+        })()
+      : undefined
     dungTimerKho()
     xongKho.current = false
     const n = canTao.length
     let k = 0
-    setTtKho({ k: 0, n, chay: true, boQua, lai, loi: [] })
+    setTtKho({ k: 0, n, chay: true, boQua, lai, loi: [], ch })
     timerKho.current = setInterval(() => {
       k += 1
       if (k < n) { setTtKho(prev => (prev ? { ...prev, k } : prev)); return }
@@ -573,7 +593,6 @@ function DanhSach({ sc, mod, rows, tay, dsXdl }: ScreenProps & { rows: Row[]; ta
       if (xongKho.current) return
       xongKho.current = true
       const kq = xuatKhoBh(dsXdlRef.current, canTao)
-      setChonKho(new Set())
       setTtKho(prev => (prev ? { ...prev, k: n, chay: false, loi: kq.loi } : prev))
     }, 300)
   }
@@ -720,7 +739,7 @@ function DanhSach({ sc, mod, rows, tay, dsXdl }: ScreenProps & { rows: Row[]; ta
     { k: 'lyDo', t: 'Lý do lỗi' },
   ]
   const cols: Col[] = [
-    ...(tay ? [cotChon(pagedRows, chon, setChon)] : [cotChon(pagedRows, chonKho, setChonKho)]),   // tab Bán hàng: chọn để phát hành HĐĐT (T765); tab Bán hàng POS: chọn để Xuất kho BH (T1001)
+    ...(tay ? [cotChon(pagedRows, chon, setChon)] : []),   // tab Bán hàng: chọn để phát hành HĐĐT (T765); tab Bán hàng POS bỏ cột chọn (T1014)
     { k: 'stt', t: 'STT', w: 46, c: true, dinh: 'trai' },
     { k: 'ngay', t: 'Ngày', w: 100, dinh: 'trai' },
     ...(s.goi === 'S'
@@ -899,10 +918,10 @@ function DanhSach({ sc, mod, rows, tay, dsXdl }: ScreenProps & { rows: Row[]; ta
               )}
               {!tay && s.goi !== 'S' && <NutDongBo ten="máy POS" tip="Đồng bộ dữ liệu bán hàng từ máy POS" onDongBo={() => setMoHopDongBo(true)} phu />}
               {!tay && !chuaDb && (
-                <button type="button" className="btn pri sm ds-nut-dong-bo" data-hd="xkbh" disabled={chonKho.size === 0}
-                  title={plus ? 'Xuất kho các món có công thức chế biến của đơn POS đã chọn' : 'Xuất kho hàng theo dõi tồn kho của đơn POS đã chọn'}
-                  onClick={() => taoXkbh(hienThiList.filter(r => chonKho.has(String(r.id))).map(r => String(r.id)))}>
-                  <Icon n="khohang" className="ic sm" />{chonKho.size > 0 ? `Tạo xuất kho BH (${chonKho.size})` : 'Tạo xuất kho BH'}
+                <button type="button" className="btn pri sm ds-nut-dong-bo" data-hd="xkbh"
+                  title={plus ? 'Xuất kho các món có công thức chế biến của đơn POS' : 'Xuất kho hàng theo dõi tồn kho của đơn POS'}
+                  onClick={() => setMoTaoXk(true)}>
+                  <Icon n="khohang" className="ic sm" />Tạo xuất kho BH
                 </button>
               )}
               <NutExcel
@@ -977,6 +996,20 @@ function DanhSach({ sc, mod, rows, tay, dsXdl }: ScreenProps & { rows: Row[]; ta
         </section>
 
       </div>
+      {moTaoXk && (
+        <HopChonXkbh
+          cnMd={cnChon ? [cnChon.id] : CUA_HANG.map(c => c.id)}
+          khoangMd={ap.thoiGian}
+          onDong={() => setMoTaoXk(false)}
+          onTao={(cn, khoang) => {
+            setMoTaoXk(false)
+            const ids = rows
+              .filter(r => laPos(r) && cn.includes(cnCua(r)) && trongKhoang(docNgay(String(r.ngay).split(' ')[0]), khoang))
+              .map(r => String(r.id))
+            taoXkbh(ids, true, true)
+          }}
+        />
+      )}
       {moChuaXuat && <HopChuaXuatBh ds={dsChuaXuat.map(r => ({ id: String(r.id), so: String(r.so), ngay: String(r.ngay), cn: String(r.cn), lyDo: String(r._xuatLyDo) }))} goi={s.goi} onDong={() => setMoChuaXuat(false)}
         onMo={id => { setMoChuaXuat(false); nav(`${path}/${id}`) }} onTao={ids => { setMoChuaXuat(false); taoXkbh(ids) }} />}
       {hoiLai && <HopTaoLaiXkbh soLai={hoiLai.soLai} onDong={() => setHoiLai(null)} onDongY={() => { setHoiLai(null); taoXkbh(hoiLai.ids, true) }} />}

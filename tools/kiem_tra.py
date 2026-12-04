@@ -5748,8 +5748,8 @@ def main():
             nonlocal dem
             dem += 1
             pg.wait_for_timeout(60)
-            # Dashboard nhà hàng Plus/Pro (T956) dùng .dnh .bbt-tt-nhanh, Hệ thống TK dùng .dm-bang .ds-toolbar-figma thay cho h1
-            ok = pg.locator('.main h1, .fsf h1, .dnh .bbt-tt-nhanh, .dm-bang .ds-toolbar-figma').count() > 0
+            # Dashboard nhà hàng Plus/Pro (T956) dùng .dnh .bbt-tt-nhanh; Hệ thống TK, Chứng từ kho, 5.1.7, 10.1.3 dùng thanh .ds-toolbar-figma thay cho h1 (T1014)
+            ok = pg.locator('.main h1, .fsf h1, .dnh .bbt-tt-nhanh, .main .ds-toolbar-figma').count() > 0
             do_tran = """['.main', '.fsf-b', '.mtabs-in'].filter(q => { const e = document.querySelector(q); return e && e.scrollWidth > e.clientWidth + 2 })"""
             tran = pg.evaluate(do_tran)
             # Màn báo cáo mới vẽ có thể lố 3px vài trăm ms rồi tự hết (T684, BAY.md): đo lại mỗi 100ms, hết 1 giây còn tràn mới báo

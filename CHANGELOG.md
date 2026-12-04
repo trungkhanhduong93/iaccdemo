@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 04/12/2026
 
+- T1014: Bán hàng POS bỏ cột tích chọn. Nút Tạo xuất kho BH mở hộp chọn cửa hàng và thời gian bán, rồi tạo lại phiếu xuất kho cho mọi hoá đơn trong khoảng đó, ghi đè phiếu đã có, thanh tiến trình theo từng cửa hàng (cả 3 gói).
 - T1013: Gói Plus có phân hệ Tiện ích với tab Đặt lịch đồng bộ: 3 tab nhỏ Đồng bộ bán hàng, Đồng bộ kho, Hoá đơn đầu vào, mỗi tab có nút Đặt lịch và lịch sử chạy. Bỏ tab Quy trình ở Tiện ích.
 
 ## 03/12/2026

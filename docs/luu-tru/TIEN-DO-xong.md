@@ -4,6 +4,8 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1014 | Bán hàng POS: bỏ cột tích chọn, nút Tạo xuất kho BH mở hộp chọn cửa hàng và thời gian bán, tiến trình theo cửa hàng, ghi đè phiếu đã xuất (QD129) | Trum | 04/12/2026 | `2026-12-04-trum-tao-xuat-kho-theo-cua-hang.md` |
+| T1013 | Gói Plus mở Tiện ích, chỉ tab Đặt lịch đồng bộ (thay tab Đồng bộ kho 11.3) với 3 tab nhỏ Đồng bộ bán hàng, Đồng bộ kho, Hoá đơn đầu vào; nút Đặt lịch theo IVT Pro, lịch sử chạy; bỏ tab Quy trình Tiện ích; chỉ web | Trum | 04/12/2026 | `2026-12-04-trum-dat-lich-dong-bo.md` |
 | T1012 | Điện thoại, xem phiếu Xuất kho bán hàng gói Standard: thẻ hàng gộp còn tên, mã, số lượng xuất kèm ĐVT, hết lặp dòng nguyên vật liệu; tiêu đề Hàng hoá xuất | Trum | 03/12/2026 | 2026-12-03-trum-xkbh-xem-phieu-gon.md |
 | T1011 | Điện thoại, danh sách Xuất kho bán hàng gói Standard: bỏ nút Thêm phiếu, bỏ tổng tiền ở thẻ tổng và đầu nhóm ngày, bên phải dòng ghi số chứng từ bán hàng tham chiếu | Trum | 03/12/2026 | 2026-12-03-trum-xkbh-dien-thoai.md |
 | T1008 | Hướng dẫn nhanh màn Bán hàng POS gói Standard soạn lại theo màn mới: bỏ 4 bước Đồng bộ (T1001 bỏ nút), thêm bước tích hoá đơn, Tạo xuất kho BH; hết 4 lỗi tour ở kiem_tra | Trum | 03/12/2026 | 2026-12-03-trum-huong-dan-ban-hang-pos.md |

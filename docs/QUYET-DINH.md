@@ -1364,4 +1364,10 @@ Trum chốt 02/12/2026 (T997, IFASTER-682, 685), theo góp ý design 01/12/2026.
 - Đồng bộ bán hàng POS chỉ xử lý tối đa 1 tháng. Chọn dài hơn thì báo lỗi, khoá nút Lưu lịch.
 - Áp dụng theo cửa hàng, không theo kho. Chọn cửa hàng cụ thể có ô tìm, nút Đã chọn, Chọn tất cả. Hoá đơn đầu vào không có mục này.
 
-## QD129. Tạo xuất kho bán hàng theo cửa hàng và thời gian, thay tích chọn (đang soạn)
+## QD129. Tạo xuất kho bán hàng theo cửa hàng và thời gian, thay tích chọn (04/12/2026)
+
+- Thay phần tích chọn của QD126. Danh sách Bán hàng POS cả 3 gói bỏ cột tích. Nút Tạo xuất kho BH luôn bấm được.
+- Bấm nút mở hộp Tạo xuất kho bán hàng: Cửa hàng chọn nhiều (mặc định tất cả, hoặc cửa hàng đang chọn trên thanh trên), Thời gian bán chọn trên lịch (mặc định khoảng đang lọc). Không chọn cửa hàng nào thì khoá nút Tạo xuất kho.
+- Bấm Tạo xuất kho thì chạy ngay, không hỏi lại. Mọi chứng từ trong phạm vi đều tạo lại, kể cả chứng từ đã xuất kho: phiếu cũ bị ghi đè, giữ số phiếu cũ. Chứng từ Không phát sinh bỏ qua.
+- Hộp tiến trình chạy lần lượt từng cửa hàng, mỗi cửa hàng một thanh. Xong ghi tổng số hoá đơn, số cửa hàng, số phiếu cũ bị ghi đè.
+- Modal Chứng từ chưa xuất kho bán hàng giữ cột tích và hỏi trước khi tạo lại như QD126.
