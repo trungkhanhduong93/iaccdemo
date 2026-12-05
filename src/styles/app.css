@@ -51623,3 +51623,56 @@ body:has(.ks-tb-rong) .pop { z-index: 1200; }
   .xkbh-hang { grid-template-columns: 1fr; }
   .xkbh-nhan { border-right: 0; border-bottom: 1px solid var(--line); }
 }
+
+/* ── Trang chủ điện thoại Standard: gộp ô kỳ, la bàn vào Thao tác nhanh (T1016) ── */
+.m-tc-std-chip-cn { flex: 1 1 auto; min-width: 0; }
+.m-tc-std-chip-ky { flex: 0 0 auto; }
+.m-tcf-xem-hd {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 1px solid var(--line);
+  color: var(--blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  flex: none;
+}
+.m-tcf-xem-hd:active { background: var(--tint); }
+.m-ky-than { padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 14px; }
+.m-ky-nam-hang { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.m-ky-nam-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.m-ky-nam-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.m-ky-nam-chu { font-size: 16px; font-weight: 700; color: var(--ink); min-width: 56px; text-align: center; }
+.m-ky-luoi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.m-ky-o {
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.m-ky-o.on { background: var(--blue); border-color: var(--blue); color: var(--white); }
+.m-ky-o:disabled { opacity: 0.38; cursor: not-allowed; background: var(--soft); color: var(--muted); }

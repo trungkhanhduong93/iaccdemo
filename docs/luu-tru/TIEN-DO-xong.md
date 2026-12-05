@@ -4,6 +4,8 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1016 | Điện thoại, trang chủ gói Standard: gộp ô Năm, Tháng thành một ô T12/2026 chọn trong một sheet, ô cửa hàng giãn đủ tên; nút Hướng dẫn nhanh chuyển xuống đầu thẻ Thao tác nhanh cạnh ô (i), tên công ty hiện đủ | Trum | 06/12/2026 | `2026-12-06-trum-an-giam-thue-gop-o-ky.md` |
+| T1015 | Gói Standard, form Danh mục hàng hoá ẩn ô Giảm thuế theo quy định trên web và điện thoại; phiếu bán hàng vẫn tính giảm thuế như cũ | Trum | 06/12/2026 | `2026-12-06-trum-an-giam-thue-gop-o-ky.md` |
 | T1014 | Bán hàng POS: bỏ cột tích chọn, nút Tạo xuất kho BH mở hộp chọn cửa hàng và thời gian bán, tiến trình theo cửa hàng, ghi đè phiếu đã xuất (QD129) | Trum | 04/12/2026 | `2026-12-04-trum-tao-xuat-kho-theo-cua-hang.md` |
 | T1013 | Gói Plus mở Tiện ích, chỉ tab Đặt lịch đồng bộ (thay tab Đồng bộ kho 11.3) với 3 tab nhỏ Đồng bộ bán hàng, Đồng bộ kho, Hoá đơn đầu vào; nút Đặt lịch theo IVT Pro, lịch sử chạy; bỏ tab Quy trình Tiện ích; chỉ web | Trum | 04/12/2026 | `2026-12-04-trum-dat-lich-dong-bo.md` |
 | T1012 | Điện thoại, xem phiếu Xuất kho bán hàng gói Standard: thẻ hàng gộp còn tên, mã, số lượng xuất kèm ĐVT, hết lặp dòng nguyên vật liệu; tiêu đề Hàng hoá xuất | Trum | 03/12/2026 | 2026-12-03-trum-xkbh-xem-phieu-gon.md |

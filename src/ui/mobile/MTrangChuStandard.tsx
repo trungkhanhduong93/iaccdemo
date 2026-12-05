@@ -121,8 +121,8 @@ export function MTrangChuStandard(_props?: Partial<ScreenProps>) {
   const [moTimKiem, setMoTimKiem] = useState(false)
   const [moDropdownXemSo, setMoDropdownXemSo] = useState(false)
   const [moChonCn, setMoChonCn] = useState(false)
-  const [moChonNam, setMoChonNam] = useState(false)
-  const [moChonThang, setMoChonThang] = useState(false)
+  const [moChonKy, setMoChonKy] = useState(false)
+  const [namDangXem, setNamDangXem] = useState(namF)
   const [moDsQuy, setMoDsQuy] = useState(false)
   const [moBieuDo, setMoBieuDo] = useState(false)
   const [moThuChi13, setMoThuChi13] = useState(false)
@@ -331,10 +331,6 @@ export function MTrangChuStandard(_props?: Partial<ScreenProps>) {
             </div>
           </div>
           <div className="m-tc-figma-dau-phai">
-            {/* xem lại hướng dẫn từng bước (T138) */}
-            <button type="button" className="m-tc-figma-nut-tron m-tc-xem-hd" onClick={moLaiHuongDan} title="Xem lại hướng dẫn" aria-label="Xem lại hướng dẫn">
-              <Icon n="la-ban" className="ic sm" />
-            </button>
             <button
               type="button"
               className="m-tc-figma-nut-tron"
@@ -356,11 +352,11 @@ export function MTrangChuStandard(_props?: Partial<ScreenProps>) {
           </div>
         </div>
 
-        {/* 3 chips bộ lọc: Cửa hàng, Năm, Tháng */}
+        {/* 2 chips bộ lọc: Cửa hàng, Kỳ */}
         <div className="m-tc-figma-bo-loc">
           <button
             type="button"
-            className="m-tc-figma-chip"
+            className="m-tc-figma-chip m-tc-std-chip-cn"
             onClick={() => setMoChonCn(true)}
             title="Chọn cửa hàng hiển thị"
           >
@@ -370,21 +366,14 @@ export function MTrangChuStandard(_props?: Partial<ScreenProps>) {
 
           <button
             type="button"
-            className="m-tc-figma-chip"
-            onClick={() => setMoChonNam(true)}
-            title="Chọn năm"
+            className="m-tc-figma-chip m-tc-std-chip-ky"
+            onClick={() => {
+              setNamDangXem(namF)
+              setMoChonKy(true)
+            }}
+            title="Chọn kỳ"
           >
-            <span>Năm {namF}</span>
-            <Icon n="chevd" className="ic sm" />
-          </button>
-
-          <button
-            type="button"
-            className="m-tc-figma-chip"
-            onClick={() => setMoChonThang(true)}
-            title="Chọn tháng"
-          >
-            <span>Tháng {thangF}</span>
+            <span>T{thangF}/{namF}</span>
             <Icon n="chevd" className="ic sm" />
           </button>
         </div>
@@ -392,25 +381,34 @@ export function MTrangChuStandard(_props?: Partial<ScreenProps>) {
 
       <div className="m-tcf-than" style={{ padding: '14px 16px 84px', display: 'flex', flexDirection: 'column', gap: 14 }}>
         {/* 2. Thao tác nhanh (5 ô icon gradient vuông bo 10px) */}
-        {thaoTacNhanhDs.length > 0 && (
-          <div className="m-tcf-figma-card">
-            <div className="m-tcf-figma-card-head">
-              <div className="m-tcf-figma-head-trai">
-                <h3 className="m-tcf-figma-card-tieu">Thao tác nhanh</h3>
-                <span className="m-tcf-figma-card-info" title="Các thao tác nhanh thường dùng">
-                  <Icon n="info" className="ic sm" />
-                </span>
-              </div>
+        <div className="m-tcf-figma-card">
+          <div className="m-tcf-figma-card-head">
+            <div className="m-tcf-figma-head-trai">
+              <h3 className="m-tcf-figma-card-tieu">Thao tác nhanh</h3>
+              <span className="m-tcf-figma-card-info" title="Các thao tác nhanh thường dùng">
+                <Icon n="info" className="ic sm" />
+              </span>
               <button
                 type="button"
-                className="m-tcf-figma-link-bc"
-                style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
-                onClick={() => setMoTuyChinhThaoTac(true)}
+                className="m-tcf-xem-hd"
+                onClick={moLaiHuongDan}
+                title="Xem lại hướng dẫn"
+                aria-label="Xem lại hướng dẫn"
               >
-                Tuỳ chỉnh
+                <Icon n="la-ban" className="ic sm" />
               </button>
             </div>
+            <button
+              type="button"
+              className="m-tcf-figma-link-bc"
+              style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+              onClick={() => setMoTuyChinhThaoTac(true)}
+            >
+              Tuỳ chỉnh
+            </button>
+          </div>
 
+          {thaoTacNhanhDs.length > 0 && (
             <div className="m-tcf-nhanh-grid">
               {thaoTacNhanhDs.slice(0, 5).map(item => (
                 <Link
@@ -426,8 +424,8 @@ export function MTrangChuStandard(_props?: Partial<ScreenProps>) {
                 </Link>
               ))}
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
         {/* Nhắc khoá sổ tháng chưa khoá */}
         {(KHOA_SO_DEN.nam < KY_MO.nam ||
@@ -741,29 +739,73 @@ export function MTrangChuStandard(_props?: Partial<ScreenProps>) {
         onDong={() => setMoChonCn(false)}
       />
 
-      <MChon
-        mo={moChonNam}
-        tieuDe="Chọn năm"
-        ds={dsChonNam}
-        chon={String(namF)}
-        onChon={k => {
-          setNamF(Number(k))
-          setMoChonNam(false)
-        }}
-        onDong={() => setMoChonNam(false)}
-      />
-
-      <MChon
-        mo={moChonThang}
-        tieuDe="Chọn tháng"
-        ds={dsChonThang}
-        chon={String(thangF)}
-        onChon={k => {
-          setThangF(Number(k))
-          setMoChonThang(false)
-        }}
-        onDong={() => setMoChonThang(false)}
-      />
+      {moChonKy && (() => {
+        const dsNamSo = dsChonNam.map(x => Number(x.k))
+        const namTruoc = dsNamSo.filter(n => n < namDangXem).sort((a, b) => b - a)[0]
+        const namSau = dsNamSo.filter(n => n > namDangXem).sort((a, b) => a - b)[0]
+        const thangHopLe = new Set(dsChonThang.map(x => Number(x.k)))
+        return (
+          <div className="m-tam-overlay" onClick={() => setMoChonKy(false)}>
+            <div className="m-tam-hop" onClick={e => e.stopPropagation()}>
+              <div className="m-tam-dau">
+                <h2 className="m-tam-tieu">Chọn kỳ</h2>
+                <button
+                  type="button"
+                  className="m-tam-dong-btn"
+                  onClick={() => setMoChonKy(false)}
+                  aria-label="Đóng"
+                >
+                  <Icon n="x" className="ic sm" />
+                </button>
+              </div>
+              <div className="m-ky-than">
+                <div className="m-ky-nam-hang">
+                  <button
+                    type="button"
+                    className="m-ky-nam-btn"
+                    disabled={namTruoc === undefined}
+                    onClick={() => namTruoc !== undefined && setNamDangXem(namTruoc)}
+                    aria-label="Năm trước"
+                  >
+                    ‹
+                  </button>
+                  <span className="m-ky-nam-chu">{namDangXem}</span>
+                  <button
+                    type="button"
+                    className="m-ky-nam-btn"
+                    disabled={namSau === undefined}
+                    onClick={() => namSau !== undefined && setNamDangXem(namSau)}
+                    aria-label="Năm sau"
+                  >
+                    ›
+                  </button>
+                </div>
+                <div className="m-ky-luoi">
+                  {Array.from({ length: 12 }, (_, i) => i + 1).map(t => {
+                    const hopLe = thangHopLe.has(t)
+                    const dangChon = hopLe && t === thangF && namDangXem === namF
+                    return (
+                      <button
+                        key={t}
+                        type="button"
+                        className={`m-ky-o${dangChon ? ' on' : ''}`}
+                        disabled={!hopLe}
+                        onClick={() => {
+                          setThangF(t)
+                          setNamF(namDangXem)
+                          setMoChonKy(false)
+                        }}
+                      >
+                        T{t}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
 
       <MTimKiem mo={moTimKiem} onDong={() => setMoTimKiem(false)} />
 

@@ -220,7 +220,7 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
           // T154: 2 tỷ lệ chỉ đọc, tự điền theo ngành nghề con; chưa chọn ngành nghề thì trống
           { k: 'thueGtgt', nhan: 'Thuế GTGT (%)', kieu: 'so', chiDoc: true },
           { k: 'thueTn', nhan: 'Thuế TNCN (%)', kieu: 'so', chiDoc: true },
-          { k: 'giamVat', nhan: 'Giảm thuế theo quy định', kieu: 'tich', oVuong: true, pp: 'giamVat' },   // không bắt buộc tích (T754)
+          { k: 'giamVat', nhan: 'Giảm thuế theo quy định', kieu: 'tich', oVuong: true, pp: 'giamVat', goi: ['PL', 'PR'] },   // không bắt buộc tích (T754); gói Standard ẩn (T1015)
         ],
       },
       {
@@ -234,7 +234,7 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
           // GTGT khấu trừ: thuế suất không theo bảng ngành nghề, người dùng tự chọn
           { k: 'ts', nhan: 'Thuế suất GTGT (%)', kieu: 'chon', ds: DS_GT_THUE_SUAT, nhanDs: nhanThueSuat, cot: 'VAT_TAX_ID', pp: 'gtgtKt' },
           { k: 'thueTndn', nhan: 'Thuế TNDN (%)', kieu: 'so', chiDoc: true, pp: 'tndn' },
-          { k: 'giamVat', nhan: 'Giảm thuế theo quy định', kieu: 'tich', oVuong: true, pp: 'giamVatDn' },   // T754
+          { k: 'giamVat', nhan: 'Giảm thuế theo quy định', kieu: 'tich', oVuong: true, pp: 'giamVatDn', goi: ['PL', 'PR'] },   // T754; gói Standard ẩn (T1015)
         ],
       },
       {

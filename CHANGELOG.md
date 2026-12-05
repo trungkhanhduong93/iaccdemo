@@ -2,6 +2,11 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 06/12/2026
+
+- T1016: Điện thoại gói Standard, trang chủ gộp ô Năm, Tháng thành một ô kỳ (vd T10/2026), chọn năm và tháng trong một bảng. Ô cửa hàng rộng hơn để hiện đủ tên. Nút Xem lại hướng dẫn chuyển xuống đầu thẻ Thao tác nhanh, tên công ty hiện dài hơn.
+- T1015: Gói Standard, form Danh mục hàng hoá bỏ ô Giảm thuế theo quy định trên web và điện thoại.
+
 ## 04/12/2026
 
 - T1014: Bán hàng POS bỏ cột tích chọn. Nút Tạo xuất kho BH mở hộp chọn cửa hàng và thời gian bán, rồi tạo lại phiếu xuất kho cho mọi hoá đơn trong khoảng đó, ghi đè phiếu đã có, thanh tiến trình theo từng cửa hàng (cả 3 gói).
