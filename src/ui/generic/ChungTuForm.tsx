@@ -1620,6 +1620,12 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
                   <span>{banTay ? 'Sửa' : 'Sửa (Ctrl+E)'}</span>   {/* form bán hàng lập tay bỏ chữ phím tắt trên nút (T785) */}
                 </button>
               )}
+              {/* Chứng từ bán hàng lập tay đã xuất HĐĐT không sửa, xoá được: nút Trả hàng ra chân phải, chỗ nút Sửa, không nằm trong menu ba chấm */}
+              {coTraBan && hdDaXuat && (
+                <button type="button" className="xp-btn-outline" onClick={moTraHang}>
+                  <Icon n="back" className="ic sm" /><span>Trả hàng</span>
+                </button>
+              )}
               <Dropdown
                 btnClass="xp-btn-outline xp-btn-ic"
                 align="end"
@@ -1640,7 +1646,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
                         Sao chép
                       </MenuItem>
                     )}
-                    {(coTraHang || coTraBan) && (
+                    {(coTraHang || coTraBan) && !(coTraBan && hdDaXuat) && (
                       <MenuItem icon="back" onClick={() => { dong(); moTraHang() }}>
                         Trả hàng
                       </MenuItem>
