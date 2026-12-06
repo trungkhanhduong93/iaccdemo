@@ -107,8 +107,8 @@ const anTabKho = (ds: ScreenDef[]) => ds.map(sc => AN_TAB.includes(sc.code ?? sc
 
 const sauKiemKe = (ds: ScreenDef[]) => { const i = ds.findIndex(x => x.slug === '5-1-10'); return [...ds.slice(0, i + 1), DIEU_CHINH, ...ds.slice(i + 1)] }
 
-/** Thứ tự tab Kho: Quy trình, Chứng từ kho, Nhập điều chuyển, Nhập kho, Xuất điều chuyển, Xuất huỷ, Xuất khác, Kiểm kê, Tính giá vốn, Tồn kho ban đầu, Báo cáo */
-const THU_TU_TAB = ['quy-trinh', 'chung-tu-kho', '5-1-4-2', '5-1-1', '5-1-4', '5-1-2-3', '5-1-2-4', '5-1-10', '5-1-7', '5-1-12']
+/** Thứ tự tab Kho: Quy trình, Nhập kho, Nhập điều chuyển, Xuất điều chuyển, Xuất huỷ, Xuất khác, Kiểm kê, Chứng từ kho, Tính giá vốn, Tồn kho ban đầu, Báo cáo */
+const THU_TU_TAB = ['quy-trinh', '5-1-1', '5-1-4-2', '5-1-4', '5-1-2-3', '5-1-2-4', '5-1-10', 'chung-tu-kho', '5-1-7', '5-1-12']
 
 const kho: ModuleDef = {
   key: 'kho', ten: 'Kho hàng', ngan: 'Kho', icon: 'box', mod: 4,

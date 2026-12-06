@@ -66,6 +66,8 @@ const DS_CT: Record<ChiTietKc, { ma: string; ten: string }[]> = {
   hh: HANG.map(x => ({ ma: x.ma, ten: x.ten })),
   sp: HANG_SX.map(x => ({ ma: x.ma, ten: x.ten })),
 }
+/** Tên bút toán bỏ phần số tài khoản trong ngoặc cuối tên, vd "Kết chuyển giảm trừ doanh thu (521)", dùng làm diễn giải chứng từ */
+const tenGon = (ten: string) => ten.replace(/\s*\([^)]*\)\s*$/, '')
 const BAM = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
 
 /** Chia số tiền theo chi tiết đã chọn: mỗi nhóm một dòng, 2 hoặc 3 nhóm, ổn định theo tài khoản (bản mẫu chưa có chi tiết thật trong sổ) */
@@ -90,8 +92,8 @@ export function tinhKetChuyen(cd: CheDo, k: Ky, ds: ButToanKc[]): KqKc[] {
       for (const g of chiaNhom(a, v, bt.chiTiet)) {
         const tien = Math.abs(g.tien)
         const nhan = Object.values(g.ct).join(' · ')
-        dong.push(v > 0 ? { tkNo: bt.denTk, tkCo: a, tien, ten: nhan ? `${bt.ten} · ${nhan}` : bt.ten, ct: g.ct, benNguon: 'Co' }
-          : { tkNo: a, tkCo: bt.denTk, tien, ten: nhan ? `${bt.ten} · ${nhan}` : bt.ten, ct: g.ct, benNguon: 'No' })
+        dong.push(v > 0 ? { tkNo: bt.denTk, tkCo: a, tien, ten: nhan ? `${tenGon(bt.ten)} · ${nhan}` : tenGon(bt.ten), ct: g.ct, benNguon: 'Co' }
+          : { tkNo: a, tkCo: bt.denTk, tien, ten: nhan ? `${tenGon(bt.ten)} · ${nhan}` : tenGon(bt.ten), ct: g.ct, benNguon: 'No' })
       }
       bal[bt.denTk] = (bal[bt.denTk] ?? 0) + v
       bal[a] = 0
@@ -115,7 +117,7 @@ export function ghiChungTu(cd: CheDo, k: Ky, kq: KqKc[]): KqKc[] {
     if (!r.dong.length) continue
     n++
     r.so = `KC${yy}${pad(thang)}-${pad(n, 4)}`
-    const dienGiai = `${r.bt.ten} ${nhanKy(k)}`
+    const dienGiai = `${tenGon(r.bt.ten)} ${nhanKy(k)}`
     const khoa: Record<ChiTietKc, string> = { dt: 'dt', cv: 'cv', hh: 'vt', sp: 'tp' }
     const dongCt = r.dong.map(d => {
       const them: Record<string, string> = {}
