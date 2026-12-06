@@ -9,9 +9,9 @@ import { Select } from '../../../ui/Dropdown'
 import { Note } from '../../../ui/Page'
 import { Table } from '../../../ui/Table'
 import { money } from '../../../ui/format'
-import { cheDoHienTai } from '../../../app/session'
+import { cheDoHienTai, ngayLamViec } from '../../../app/session'
 import { CHI_TIET, PHUONG_PHAP, butToanActive, coKetChuyen, ghiDaChay, useBanKc } from './du-lieu'
-import { NAM_KY, THANG_CO_SO, ghiChungTu, kyMacDinh, maKy, nhanKy, ngayCuoiKy, thangBaoCao, thangCuaKy, tinhKetChuyen, xoaChungTuKy, type Ky, type KqKc, type LoaiKy } from './sinh'
+import { ghiChungTu, kyMacDinh, maKy, nhanKy, ngayCuoiKy, thangBaoCao, thangCuaKy, tinhKetChuyen, xoaChungTuKy, type Ky, type KqKc, type LoaiKy } from './sinh'
 import { DanhMucKetChuyen } from './DanhMuc'
 import '../../../styles/ket-chuyen.css'
 
@@ -95,13 +95,23 @@ export function KetChuyen(_p: ScreenProps) {
     { t: 'Chọn kỳ', k: 'xong' }, { t: 'Chạy kết chuyển', k: pha === 'xong' ? 'xong' : pha === 'chay' ? 'dang' : 'now' },
     { t: 'Kiểm tra chứng từ', k: pha === 'xong' ? 'now' : '' },
   ]
+  // Không chọn được kỳ trước ngày bắt đầu làm việc trên hệ thống
+  const [, tm, tn] = (ngayLamViec(s).match(/(\d+)\/(\d+)\/(\d+)/) ?? []).map(Number)
+  const namBd = tn || 2026, thangBd = tm || 1
+  const kyHopLe = (k: Ky) => k.nam > namBd || (k.nam === namBd && (k.loai === 'nam' || (k.loai === 'thang' ? k.so : 3 * k.so) >= thangBd))
+  const doiKy = (k: Ky) => {
+    if (kyHopLe(k)) { setKy(k); return }
+    const dau = k.loai === 'thang' ? thangBd : Math.ceil(thangBd / 3)
+    setKy({ ...k, so: k.loai === 'nam' ? 0 : dau })
+  }
+  const dsNam = Array.from({ length: Math.max(2026, namBd) - namBd + 1 }, (_, i) => namBd + i)
   const kyChon = (
     <div className="kc-ky">
-      {ky.loai === 'thang' && <Select className="inp" aria-label="Tháng" value={String(ky.so)} onChange={e => setKy({ ...ky, so: Number(e.target.value) })}
-        ds={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => ({ v: String(m), t: `Tháng ${m}`, off: !THANG_CO_SO.includes(m) && ky.nam === 2026 }))} />}
-      {ky.loai === 'quy' && <Select className="inp" aria-label="Quý" value={String(ky.so)} onChange={e => setKy({ ...ky, so: Number(e.target.value) })}
-        ds={[1, 2, 3, 4].map(q => ({ v: String(q), t: `Quý ${q}` }))} />}
-      <Select className="inp" aria-label="Năm" value={String(ky.nam)} onChange={e => setKy({ ...ky, nam: Number(e.target.value) })} ds={NAM_KY.map(n => ({ v: String(n), t: `Năm ${n}` }))} />
+      {ky.loai === 'thang' && <Select className="inp" aria-label="Tháng" value={String(ky.so)} onChange={e => doiKy({ ...ky, so: Number(e.target.value) })}
+        ds={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => ({ v: String(m), t: `Tháng ${m}`, off: !kyHopLe({ ...ky, so: m }) }))} />}
+      {ky.loai === 'quy' && <Select className="inp" aria-label="Quý" value={String(ky.so)} onChange={e => doiKy({ ...ky, so: Number(e.target.value) })}
+        ds={[1, 2, 3, 4].map(q => ({ v: String(q), t: `Quý ${q}`, off: !kyHopLe({ ...ky, so: q }) }))} />}
+      <Select className="inp" aria-label="Năm" value={String(ky.nam)} onChange={e => doiKy({ ...ky, nam: Number(e.target.value) })} ds={dsNam.map(n => ({ v: String(n), t: `Năm ${n}` }))} />
     </div>
   )
 
@@ -137,7 +147,7 @@ export function KetChuyen(_p: ScreenProps) {
         </div>
         <div className="kc-tin">
           <span>{pha === 'xong' ? `Đã kết chuyển ${nhanKy(ky)}: ${soCt} chứng từ${loiNhuan ? `, lợi nhuận sau thuế ${money(loiNhuan)} đ` : ''}.`
-            : pha === 'chay' ? `Đang kết chuyển ${nhanKy(ky)}…` : `Sẵn sàng kết chuyển ${nhanKy(ky)}.`}</span>
+            : pha === 'chay' ? `Đang kết chuyển ${nhanKy(ky)}…` : ''}</span>
           <Link to="/app/he-thong/cau-hinh" className="kc-link">Thay đổi kỳ kết chuyển</Link>
         </div>
         <div className="kc-mota">{ds.length} bút toán active sẽ chạy theo thứ tự kết chuyển.</div>
