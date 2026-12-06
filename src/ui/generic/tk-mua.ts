@@ -12,7 +12,7 @@ export type HinhThucTt = 'congno' | 'tienmat' | 'chuyenkhoan'
 /** Tk thanh toán: trả ngay thì ăn theo quỹ tiền (tiền mặt, ngân hàng); chưa trả thì TK công nợ */
 export function tkThanhToan(httt: HinhThucTt, quy: string, tkCongNoNcc?: string): string {
   if (httt === 'congno') return MAC_DINH_NHAP_MUA.tkCongNo || tkCongNoNcc || TK_CONG_NO_NCC
-  return tkCuaQuy(quy) || (httt === 'tienmat' ? '1111' : '1121')
+  return (quy ? tkCuaQuy(quy) : '') || (httt === 'tienmat' ? '1111' : '1121')   // phiếu mẫu chưa lưu quỹ: theo hình thức tiền mặt hay chuyển khoản
 }
 
 /** Tk cấp phiếu do user tự sửa ở đầu phiếu (T964), dùng chung mua và bán. Không sửa thì trường để undefined, nơi gọi dùng mặc định của mình

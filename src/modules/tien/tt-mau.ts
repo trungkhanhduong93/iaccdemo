@@ -6,13 +6,16 @@ import type { Session } from '../../app/session'
 import { coTrongGoi } from '../../app/plan'
 import { chungTu, ttNghiepVu } from '../../ui/generic/gen'
 import { PHIEU_MUA } from '../mua-hang/bao-cao'
+import { HOA_DON_MUA, hoaDonMuaMau } from '../mua-hang/hoa-don-mua'
 import { NGOAI_POS, phieuThuTay } from '../ban-hang/ChungTuBanHang'
 import { gtgtTyLe } from '../../app/session'
 import { phieuThuPos } from './thu-pos'
 
-interface NguonTt { cfg: () => VoucherCfg; seed: string; man: string; chi: boolean; viec: string; ly: string }
+interface NguonTt { cfg: () => VoucherCfg; rows?: () => Row[]; batDau?: number; seed: string; man: string; chi: boolean; viec: string; ly: string }
 const NGUON: NguonTt[] = [
   { cfg: () => PHIEU_MUA, seed: '4.1.1', man: 'mua-hang/4-1-1', chi: true, viec: 'mua hàng', ly: 'Thanh toán tiền cho nhà cung cấp' },
+  // Hoá đơn mua hàng không qua kho (4.1.2), Plus, Pro: trả ngay có phiếu chi, uỷ nhiệm chi kèm theo như phiếu mua
+  { cfg: () => HOA_DON_MUA, rows: hoaDonMuaMau, batDau: 40, seed: '4.1.2', man: 'mua-hang/4-1-2', chi: true, viec: 'mua hàng', ly: 'Thanh toán tiền cho nhà cung cấp' },
   { cfg: () => NGOAI_POS, seed: '3.1.7', man: 'ban-hang/3-1-7', chi: false, viec: 'bán hàng', ly: 'Thu tiền bán hàng' },
 ]
 const TIEN_TO: Record<string, string> = { thu: 'PT', chi: 'PC', bc: 'BC', unc: 'UNC' }
@@ -35,7 +38,7 @@ function tinh(n: NguonTt): Mau {
   if (cu) return cu
   const goc = new Map<string, Partial<Row>>()
   const tam: (Row & { _sx: string })[] = []
-  for (const r of chungTu(n.cfg(), n.seed)) {
+  for (const r of (n.rows ? n.rows() : chungTu(n.cfg(), n.seed))) {
     const t = ttNghiepVu(r).ttTien
     const tong = Number(r.tong) || 0
     if (t === 'chua' || tong <= 0) continue
@@ -62,7 +65,7 @@ function tinh(n: NguonTt): Mau {
   const phieu: Row[] = tam.map(({ _sx, ...r }) => {
     const [, m, y] = String(r.ngay).split('/')
     const tienTo = `${TIEN_TO[String(r.loai)]}${y.slice(2)}${m}-`
-    const k = (dem.get(tienTo) ?? 0) + 1
+    const k = (dem.get(tienTo) ?? n.batDau ?? 0) + 1   // nguồn thứ hai cùng chi tiền bắt đầu từ số cao hơn để không trùng số với phiếu mua 4.1.1
     dem.set(tienTo, k)
     return { ...r, so: `${tienTo}${String(k).padStart(4, '0')}` }
   })
@@ -80,7 +83,7 @@ function tinh(n: NguonTt): Mau {
 export function phieuGocCoTt(seed: string): Row[] {
   const n = NGUON.find(x => x.seed === seed)!
   const { goc } = tinh(n)
-  return chungTu(n.cfg(), seed).map(r => ({ ...r, ...goc.get(String(r.id)) }))
+  return (n.rows ? n.rows() : chungTu(n.cfg(), seed)).map(r => ({ ...r, ...goc.get(String(r.id)) }))
 }
 
 /** Phiếu thu, chi mẫu bên Thu chi 2.1.1, chỉ của màn mua, bán có trong gói đang dùng */
