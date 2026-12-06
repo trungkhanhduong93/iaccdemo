@@ -69,3 +69,9 @@ export function butToanMua(dong: Dong[], tkTt: string, o: { khongKho?: boolean; 
   })
   return ra
 }
+
+/** Số chứng từ của một bên bút toán khi chứng từ thanh toán ngay (phiếu thu, chi sinh đồng thời): tài khoản hoặc đối ứng thuộc 111, 112 lấy số phiếu thu, chi;
+ *  riêng tài khoản kho (15x) có đối ứng 111, 112 giữ số chứng từ mua, bán */
+export function soChungTuTt(tk: string, doiUng: string, soGoc: string, soTt?: string): string {
+  return soTt && (/^11[12]/.test(tk) || /^11[12]/.test(doiUng)) && !/^15/.test(tk) ? soTt : soGoc
+}

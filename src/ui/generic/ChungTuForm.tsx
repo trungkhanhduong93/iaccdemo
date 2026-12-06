@@ -593,14 +593,16 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   // Bán nội bộ thêm mới: Ghi chú gợi ý "Bán hàng cho <tên Cửa hàng nhận>", đổi Kho nhận thì gợi ý đổi theo, người dùng đã gõ lại thì giữ
   useEffect(() => { if (laBnb && moi && hinhThucTt !== 'congno') setHinhThucTt('congno') }, [laBnb, moi, hinhThucTt])   // bán nội bộ luôn chưa thanh toán, đi qua công nợ nội bộ
   // Bán nội bộ: Công việc của dòng tự lên theo Kho xuất (Danh mục kho); đổi kho thì dòng đang giữ công việc cũ của kho đổi theo, dòng người dùng đã chọn khác thì giữ
-  const cvKhoBnb = laBnb ? congViecCuaKho(kho) : ''
+  // Bán hàng lập tay, hoá đơn bán hàng (dòng hàng kiểu POS) cũng theo Kho xuất như vậy: dòng mới thêm tự lên công việc của kho đang chọn
+  const cvTheoKho = laBnb || (nhom === 'ban' && Boolean(cfg.dongPos) && sc.code !== '3.1.4')
+  const cvKhoBnb = cvTheoKho ? congViecCuaKho(kho) : ''
   const cvKhoTruoc = useRef('')
   useEffect(() => {
-    if (!laBnb || !dangSua) return
+    if (!cvTheoKho || !dangSua) return
     const cu = cvKhoTruoc.current
     cvKhoTruoc.current = cvKhoBnb
     setDsDong(ds => (ds.some(d => (!d.cv || d.cv === cu) && d.cv !== cvKhoBnb) ? ds.map(d => ((!d.cv || d.cv === cu) ? { ...d, cv: cvKhoBnb } : d)) : ds))
-  }, [laBnb, dangSua, cvKhoBnb, dsDong.length])
+  }, [cvTheoKho, dangSua, cvKhoBnb, dsDong.length])
   const ghiChuBnbDaGo = useRef(false)   // người dùng đã tự gõ Ghi chú thì không ghi đè bằng gợi ý
   useEffect(() => {
     if (!laBnb || !moi || ghiChuBnbDaGo.current) return
@@ -1408,7 +1410,8 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   // Chứng từ bán hàng Pro (bảng hàng bán lập tay, trả lại hàng bán): bút toán theo từng dòng như phiếu mua, Tk theo danh mục hàng hoá
   // Bán nội bộ: bút toán theo dòng như chứng từ bán hàng, Tk doanh thu là cột TK doanh thu trên dòng; xuất kho nên dòng nào cũng ghi giá vốn
   const butToanBanDong = nhom === 'ban' && (cfg.dongPos || laBnb) && kieu === 'noco' ? butToanBan(laBnb ? dsDong.map(d => ({ ...d, ...(d.tkCo ? { tkDt: d.tkCo } : {}) })) : dsDong,
-    { tkCn: tkTtHien, tkThue: tkThueHien, soCt, traLai: sc.code === '3.1.4', coThue: !giamGtgt, ngay: ngayCt, khongXuatKho: cfg.khongXuatKho, giaVonMoiDong: laBnb }) : undefined
+    { tkCn: tkTtHien, tkThue: tkThueHien, soCt, traLai: sc.code === '3.1.4', coThue: !giamGtgt, ngay: ngayCt, khongXuatKho: cfg.khongXuatKho, giaVonMoiDong: laBnb,
+    soTt: hinhThucTt !== 'congno' ? ctTtCon(row)?.so || 'Số cấp khi lưu' : undefined }) : undefined
   const butToanMuaDong = laMuaTk ? butToanMua(dsDong, tkTtMua, { khongKho: cfg.khongKho, dvVc: cpCo ? dvVc : '', soMua: soCt, soTt: ctTtCon(row)?.so, thanhToanNgay: hinhThucTt !== 'congno', tkThue: tkThueHien, tkCpGoiY }) : undefined
   // Phiếu nhập, xuất kho Pro: mỗi dòng một bút toán theo tiền vốn. Xuất: Nợ Tk đ/ứ, Có Tk kho; nhập: Nợ Tk kho, Có Tk đ/ứ
   const nhapKhoPro = laNk || dcn === 'ndc'

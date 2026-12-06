@@ -72,11 +72,13 @@ export function dongBocThue(d: Dong): Dong {
   return { ...d, tien, giam, ck, phiDv, gia: d.sl ? Math.round(tien / d.sl * 100) / 100 : d.gia }
 }
 
-export function butToanBan(dong: Dong[], o: { tkCn: string; tkThue: string; soCt: string; traLai?: boolean; coThue: boolean; ngay?: string; khongXuatKho?: boolean; giaVonMoiDong?: boolean }): DongButToan[] {
+export function butToanBan(dong: Dong[], o: { tkCn: string; tkThue: string; soCt: string; traLai?: boolean; coThue: boolean; ngay?: string; khongXuatKho?: boolean; giaVonMoiDong?: boolean; soTt?: string }): DongButToan[] {
   const ra: DongButToan[] = []
+  // Thu tiền ngay (soTt là số phiếu thu, báo có): tài khoản hoặc đối ứng thuộc 111, 112 lấy số phiếu thu, riêng tài khoản kho (15x) giữ số chứng từ bán hàng, như logic mua hàng
+  const soCua = (tk: string, du: string) => o.soTt && (/^11[12]/.test(tk) || /^11[12]/.test(du)) && !/^15/.test(tk) ? o.soTt : o.soCt
   const them = (no: string, co: string, dg: string, tien: number, thue?: boolean, giaVon?: boolean) => {
     // Bút toán giá vốn được đánh dấu: chưa có giá vốn lúc lập (tien 0) vẫn ghi nhận, giá vốn tính sau khi tính giá xuất kho
-    if ((tien > 0 || giaVon) && no && co) ra.push({ no, co, dg, tien, soNo: o.soCt, soCo: o.soCt, ...(thue ? { thue: true } : {}), ...(giaVon ? { giaVon: true } : {}) })
+    if ((tien > 0 || giaVon) && no && co) ra.push({ no, co, dg, tien, soNo: soCua(no, co), soCo: soCua(co, no), ...(thue ? { thue: true } : {}), ...(giaVon ? { giaVon: true } : {}) })
   }
   dong.forEach(d => {
     const tk = tkHangBan(d.ma, d)

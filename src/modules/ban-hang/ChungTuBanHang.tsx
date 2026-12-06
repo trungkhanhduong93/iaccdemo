@@ -397,7 +397,7 @@ export function phieuPosKeToan(tyLe: boolean): Row[] {
       // Không có tong: bút toán lấy tien (doanh thu tính thuế) làm Có 5111, thuế ghi riêng ở Có 33311
       return { id: String(i), so: soXb(x.seed), ngay: `${dmy(x.date)} ${x.gio}`, cn: cnTen(x.cn), doiTuong: donPosCua(x).khach?.ten ?? 'Khách lẻ POS',
         dienGiai: `Hoá đơn FABi ${x.kenh.toLowerCase()} ${x.gio} ngày ${dmy(x.date).slice(0, 5)}`, tenLoai: 'Bán hàng POS',
-        tien: x.dt, thue: tyLe ? 0 : x.vat, _posBan: true,
+        tien: x.dt, thue: tyLe ? 0 : x.vat, _posBan: true, _ctTt: thuPosCua(String(i)),   // đơn đã thu có phiếu thu sinh đồng thời: Tổng hợp lấy số phiếu thu cho tài khoản 111, 112
         _dong: dongCuaPhieu(x).map(d => ({ ...d, tien: d.thanh })) }   // tien của dòng là thành tiền trước giảm giá, chiết khấu, phí dịch vụ, như dòng lập tay
     })
     KE_TOAN_POS.set(tyLe, ds)
