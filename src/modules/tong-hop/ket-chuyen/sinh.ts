@@ -102,6 +102,8 @@ export function tinhKetChuyen(cd: CheDo, k: Ky, ds: ButToanKc[]): KqKc[] {
 
 const pad = (n: number, r = 2) => String(n).padStart(r, '0')
 const tienToKy = (k: Ky) => `kc-${maKy(k)}-`
+/** Mã chứng từ kết chuyển của một bút toán trong kỳ, dùng mở thẳng chứng từ ở Chứng từ khác */
+export const idChungTu = (k: Ky, idBt: string) => `${tienToKy(k)}${idBt}`
 
 /** Ghi chứng từ vào Chứng từ khác: thay toàn bộ chứng từ kết chuyển cũ của kỳ; trả về kết quả kèm số chứng từ */
 export function ghiChungTu(cd: CheDo, k: Ky, kq: KqKc[]): KqKc[] {

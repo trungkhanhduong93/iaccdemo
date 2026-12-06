@@ -1,7 +1,7 @@
 // Tổng hợp › Kết chuyển (10.1.5, T1025): chạy kết chuyển cuối kỳ theo danh mục bút toán active, mỗi bút toán sinh một chứng từ ở Chứng từ khác.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import type { Col, ScreenProps } from '../../types'
 import { useSession } from '../../../app/session'
 import { Icon } from '../../../ui/Icon'
@@ -11,11 +11,12 @@ import { Table } from '../../../ui/Table'
 import { money } from '../../../ui/format'
 import { cheDoHienTai, ngayLamViec } from '../../../app/session'
 import { CHI_TIET, PHUONG_PHAP, butToanActive, coKetChuyen, ghiDaChay, useBanKc } from './du-lieu'
-import { ghiChungTu, kyMacDinh, maKy, nhanKy, ngayCuoiKy, thangBaoCao, thangCuaKy, tinhKetChuyen, xoaChungTuKy, type Ky, type KqKc, type LoaiKy } from './sinh'
+import { ghiChungTu, idChungTu, kyMacDinh, maKy, nhanKy, ngayCuoiKy, thangBaoCao, thangCuaKy, tinhKetChuyen, xoaChungTuKy, type Ky, type KqKc, type LoaiKy } from './sinh'
 import { DanhMucKetChuyen } from './DanhMuc'
 import '../../../styles/ket-chuyen.css'
 
 type Pha = 'chua' | 'chay' | 'xong'
+let kyNho: Ky | undefined   // kỳ đang chọn, giữ khi mở chứng từ rồi quay lại
 const daChay = new Map<string, KqKc[]>()   // kết quả chạy của từng kỳ trong phiên, để vào lại màn vẫn thấy
 
 const TT_CHIP: Record<string, [string, string]> = {
@@ -26,21 +27,30 @@ export function KetChuyen(_p: ScreenProps) {
   const { s, toast } = useSession()
   const cd = s.cheDo
   const loai: LoaiKy = s.kyKetChuyen?.[s.donVi] ?? 'thang'
-  const [ky, setKy] = useState<Ky>(() => kyMacDinh(loai))
+  const nav = useNavigate()
+  const [ky, setKy0] = useState<Ky>(() => kyNho?.loai === loai ? kyNho : kyMacDinh(loai))
+  const setKy = (k: Ky) => { kyNho = k; setKy0(k) }
   const [pha, setPha] = useState<Pha>('chua')
   const [cur, setCur] = useState(-1)
   const [kq, setKq] = useState<KqKc[]>([])
-  const [xem, setXem] = useState<KqKc | null>(null)
   const [hoiXoa, setHoiXoa] = useState(false)
   const [mo, setMo] = useState(false)   // danh mục bút toán
   const hen = useRef<number | undefined>(undefined)
-  const [cao, setCao] = useState(window.innerHeight)   // bảng cuộn trong khung, phần chọn kỳ phía trên đứng yên
-  useEffect(() => { const f = () => setCao(window.innerHeight); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f) }, [])
+  // Bảng cuộn trong khung kéo dài tới đáy màn hình, phần chọn kỳ phía trên đứng yên
+  const khung = useRef<HTMLDivElement>(null)
+  const [cao, setCao] = useState(400)
+  useEffect(() => {
+    const f = () => { const el = khung.current, main = el?.closest('.main') as HTMLElement | null; if (!el || !main) return
+      const zoom = main.getBoundingClientRect().height / main.clientHeight || 1   // app có zoom, toạ độ đo được khác px của CSS
+      setCao((main.getBoundingClientRect().bottom - el.getBoundingClientRect().top) / zoom - 16) }
+    f(); window.addEventListener('resize', f)
+    return () => window.removeEventListener('resize', f)
+  })
   useBanKc()
   const ds = butToanActive(cd)
 
   // Đổi kiểu kỳ ở Cấu hình chung thì chọn lại kỳ mặc định của kiểu đó
-  useEffect(() => { setKy(kyMacDinh(loai)) }, [loai])
+  useEffect(() => { if (ky.loai !== loai) setKy(kyMacDinh(loai)) }, [loai])  // eslint-disable-line react-hooks/exhaustive-deps
   // Đổi kỳ: lấy kết quả đã chạy của kỳ đó nếu có
   useEffect(() => {
     window.clearInterval(hen.current)
@@ -90,7 +100,7 @@ export function KetChuyen(_p: ScreenProps) {
     { k: 'kc', t: 'KC', c: true, w: 52 }, { k: 'ten', t: 'Bút toán' }, { k: 'tk', t: 'TK nguồn → đích', cls: 'code', w: 150 }, { k: 'pp', t: 'Phương pháp', w: 120 },
     { k: 'ct', t: 'Chi tiết theo', r: r => String(r.ct) || <span className="muted">Không</span> },
     { k: 'tt', t: 'Trạng thái', w: 140, r: r => { const [nhan, cls] = TT_CHIP[String(r._tt)]; return <span className={`kc-st ${cls}`}>{nhan}</span> } },
-    { k: 'so', t: 'Chứng từ', w: 130, r: r => { const x = r._r as KqKc | undefined; return x?.so && pha !== 'chay' ? <button className="kc-link" onClick={() => setXem(x)}>{x.so}</button> : <span className="muted">—</span> } },
+    { k: 'so', t: 'Chứng từ', w: 130, r: r => { const x = r._r as KqKc | undefined; return x?.so && pha !== 'chay' ? <button className="kc-link" onClick={() => nav(`/app/tong-hop/chung-tu-khac/${idChungTu(ky, x.bt.id)}`)}>{x.so}</button> : <span className="muted">—</span> } },
     { k: 'tien', t: 'Số tiền', num: true, w: 140, r: r => { const x = r._r as KqKc | undefined; return x?.so && r._tt !== 'dang' && r._tt !== 'cho' ? money(x.tien) : <span className="muted">—</span> } },
   ]
   const buoc = [
@@ -149,10 +159,11 @@ export function KetChuyen(_p: ScreenProps) {
           </button>
           <button className="btn" onClick={() => setHoiXoa(true)} disabled={pha !== 'xong' || !soCt} data-hd="xoaKc"><Icon n="trash" className="ic sm" />Xoá kết chuyển</button>
         </div>
-        {pha !== 'chua' && <div className="kc-tin">
+        {/* Một dòng cố định chiều cao: chưa chạy, đang chạy, chạy xong đều thay chữ tại đây để khung trên không đổi cỡ */}
+        <div className={`kc-tin${pha === 'chua' ? ' nhat' : ''}`}>
           <span>{pha === 'xong' ? `Đã kết chuyển ${nhanKy(ky)}: ${soCt} chứng từ${loiNhuan ? `, lợi nhuận sau thuế ${money(loiNhuan)} đ` : ''}.`
-            : pha === 'chay' ? `Đang kết chuyển ${nhanKy(ky)}…` : ''}</span>
-        </div>}
+            : pha === 'chay' ? `Đang kết chuyển ${nhanKy(ky)}…` : 'Các bút toán kết chuyển sẽ chạy theo thứ tự kết chuyển.'}</span>
+        </div>
         <div className="kc-tien"><span className="kc-thanh"><i style={{ width: `${ds.length ? Math.round(daXong * 100 / ds.length) : 0}%` }} /></span>
           <small>{daXong}/{ds.length} bút toán</small></div>
         {!dsKy.length && <Note kind="warn" icon="alert">Kỳ {nhanKy(ky)} chưa có số liệu sổ cái, các bút toán sẽ không có số dư.</Note>}
@@ -162,22 +173,12 @@ export function KetChuyen(_p: ScreenProps) {
         <button className="kc-link" onClick={() => setMo(true)}>Thiết lập bút toán</button></div>
       </div>
 
-      <Table keDoc motDong maxH={Math.max(260, cao - 340)} cols={cotBang} rows={ds.map((b, i) => ({ id: b.id, kc: i + 1, ten: b.ten, tk: `${b.tuTk} → ${b.denTk}`, pp: PHUONG_PHAP[b.pp],
+      <div ref={khung} className="kc-luoi" style={{ ['--kc-cao' as string]: `${Math.max(240, cao)}px` }}>
+      <Table keDoc motDong cols={cotBang} rows={ds.map((b, i) => ({ id: b.id, kc: i + 1, ten: b.ten, tk: `${b.tuTk} → ${b.denTk}`, pp: PHUONG_PHAP[b.pp],
         ct: b.chiTiet.map(c => CHI_TIET[c]).join(', '), _tt: trangThai(i), _r: kq[i] }))} />
+      </div>
       {!ds.length && <Note kind="gray">Chưa có bút toán active. Bấm Thiết lập bút toán để bật.</Note>}
 
-      {xem && createPortal(
-        <div className="overlay ds-hop-nen" onMouseDown={e => { if (e.target === e.currentTarget) setXem(null) }} onKeyDown={e => { if (e.key === 'Escape') setXem(null) }}>
-          <div className="ds-hop kc-hop" role="dialog" aria-modal="true" aria-label={`Chứng từ ${xem.so}`}>
-            <div className="ds-hop-dau"><b>Chứng từ {xem.so}</b><span className="grow" /><button type="button" className="btn ghost sm" onClick={() => setXem(null)} autoFocus title="Đóng"><Icon n="x" className="ic sm" /></button></div>
-            <div className="kc-hop-than">
-              <p className="muted">{xem.bt.ten} · ngày {ngay} · lý do nghiệp vụ Kết chuyển cuối kỳ</p>
-              <Table keDoc motDong cols={[{ k: 'ten', t: 'Diễn giải' }, { k: 'no', t: 'Tk Nợ', w: 80 }, { k: 'co', t: 'Tk Có', w: 80 }, { k: 'tien', t: 'Số tiền', num: true, w: 130 }]}
-                rows={xem.dong.map((d, i) => ({ id: String(i), ten: d.ten, no: d.tkNo, co: d.tkCo, tien: money(d.tien) }))} sum={{ ten: 'Tổng', tien: money(xem.tien) }} />
-              <Link className="kc-link" to="/app/tong-hop/chung-tu-khac" onClick={() => setXem(null)}>Mở ở Chứng từ khác</Link>
-            </div>
-          </div>
-        </div>, document.body)}
       {hoiXoa && createPortal(
         <div className="overlay ds-hop-nen" onMouseDown={e => { if (e.target === e.currentTarget) setHoiXoa(false) }}>
           <div className="ds-hop ds-hop-nho" role="dialog" aria-modal="true" aria-label="Xoá kết chuyển">
