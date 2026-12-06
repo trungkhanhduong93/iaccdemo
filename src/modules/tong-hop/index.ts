@@ -15,8 +15,8 @@ const NGAN: Record<string, string> = { '10.1.1': 'Chứng từ tổng hợp', '1
 /** Doanh thu trả trước, Kế hoạch tài chính, Kế hoạch sản xuất, Kết chuyển số dư (tạm ẩn): bỏ khỏi menu nghiệp vụ tổng hợp */
 const AN_KHOI_MENU = new Set(['10.1.2', '10.1.7', '10.1.8', '10.1.9'])
 
-/** Thứ tự các tab nhóm 10.1: Chứng từ khác, Kiểm tra cuối kỳ, Kết chuyển, Chứng từ tổng hợp, Khoá sổ, Số dư ban đầu (T1025); màn khác giữ chỗ cũ sau nhóm này */
-const THU_TU = ['chung-tu-khac', '10.1.4', '10.1.5', '10.1.1', '10.1.6', '10.1.3']
+/** Thứ tự các tab nhóm 10.1: Chứng từ khác, Kết chuyển, Chứng từ tổng hợp, Kiểm tra cuối kỳ, Khoá sổ, Số dư ban đầu (T1025); màn khác giữ chỗ cũ sau nhóm này */
+const THU_TU = ['chung-tu-khac', '10.1.5', '10.1.1', '10.1.4', '10.1.6', '10.1.3']
 const hang = (sc: { code?: string; slug: string }) => { const i = THU_TU.indexOf(sc.code ?? sc.slug); return i < 0 ? 50 : i }
 
 const tongHop: ModuleDef = {
