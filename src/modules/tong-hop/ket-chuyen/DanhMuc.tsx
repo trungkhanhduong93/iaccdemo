@@ -42,7 +42,6 @@ export function DanhMucKetChuyen({ onDong }: { onDong: () => void }) {
       <label className="kc-bat" onClick={e => e.stopPropagation()}>
         <input type="checkbox" className="bat-tat" checked={!r._tat} aria-label={`Active: ${String(r.ten)}`}
           onChange={e => { const b = ds.find(x => x.id === r.id); if (b) luuButToanKc(cd, { ...b, active: e.target.checked }) }} />
-        {r._tat ? 'Không active' : 'Active'}
       </label>) },
   ]
   return (
