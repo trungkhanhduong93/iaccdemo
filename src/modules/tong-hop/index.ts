@@ -40,6 +40,6 @@ const tongHop: ModuleDef = {
     '10.4.2': { report: SO_BO_SUNG['10.4.2'] },
     '10.4.3': { report: SO_BO_SUNG['10.4.3'] },
     '10.4.4': { report: SO_BO_SUNG['10.4.4'] },
-  }, NGAN).filter(sc => !AN_KHOI_MENU.has(sc.code ?? '')).flatMap(sc => sc.code === '10.1.1' ? [sc, CHUNG_TU_KHAC] : [sc]).flatMap((sc, i, ds) => sc.code === '10.1.3' ? [] : sc.code === ds.filter(x => x.code?.startsWith('10.1.') && x.code !== '10.1.3').at(-1)?.code ? [sc, ds.find(x => x.code === '10.1.3')!] : [sc]),
+  }, NGAN).filter(sc => !AN_KHOI_MENU.has(sc.code ?? '')).flatMap((sc, _i, ds) => sc.code === '10.1.1' ? [CHUNG_TU_KHAC] : sc.code === '10.1.5' ? [sc, ds.find(x => x.code === '10.1.1')!] : [sc])   // Chứng từ tổng hợp đứng sau Kết chuyển (T1025).flatMap((sc, i, ds) => sc.code === '10.1.3' ? [] : sc.code === ds.filter(x => x.code?.startsWith('10.1.') && x.code !== '10.1.3').at(-1)?.code ? [sc, ds.find(x => x.code === '10.1.3')!] : [sc]),
 }
 export default tongHop
