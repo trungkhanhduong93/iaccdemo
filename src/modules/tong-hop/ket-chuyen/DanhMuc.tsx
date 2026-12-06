@@ -26,7 +26,7 @@ export function DanhMucKetChuyen({ onDong }: { onDong: () => void }) {
   const [q, setQ] = useState('')
   const hien = ds.filter(b => (!q.trim() || `${b.ten} ${b.tuTk} ${b.denTk}`.toLowerCase().includes(q.trim().toLowerCase())))
 
-  const them = () => setForm({ moi: true, bt: { id: `tk-${Date.now()}`, stt: ds.length, ten: '', tuTk: '', denTk: '', pp: 'DEB', chiTiet: [], active: true, macDinh: false } })
+  const them = () => setForm({ moi: true, bt: { id: `tk-${Date.now()}`, stt: ds.length + 1, ten: '', tuTk: '', denTk: '', pp: 'DEB', chiTiet: [], active: true, macDinh: false } })
   const xoa = (b: ButToanKc) => {
     if (b.macDinh) { toast('Bút toán mặc định không xoá được. Bỏ tích Active nếu không dùng', { loai: 'loi' }); return }
     if (daTungChay(b.id)) { toast('Bút toán đã chạy kết chuyển, chỉ bỏ tích Active được, không xoá', { loai: 'loi' }); return }
@@ -98,7 +98,7 @@ function FormBt({ cd, bt, moi, onDong, onLuu, onXoa }: { cd: Parameters<typeof h
         <div className="pn-than kc-form-than">
           <div className="kc-f kc-hang">
             <div className="f"><label>Thứ tự KC</label>
-              <input className="inp num" inputMode="numeric" value={v.stt || ''} disabled={v.cuoi} onFocus={e => e.target.select()} onChange={e => dat('stt', Number(e.target.value.replace(/\D/g, '')) || 0)} /></div>
+              <input className="inp num" inputMode="numeric" value={v.stt || ''} onFocus={e => e.target.select()} onChange={e => dat('stt', Number(e.target.value.replace(/\D/g, '')) || 0)} /></div>
             <div className="f"><label>Tên bút toán</label>
               <input className="inp" value={v.ten} maxLength={150} onChange={e => dat('ten', e.target.value)} /></div>
           </div>

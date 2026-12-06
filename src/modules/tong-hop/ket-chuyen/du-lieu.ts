@@ -21,7 +21,7 @@ export interface ButToanKc {
   chiTiet: ChiTietKc[]
   active: boolean
   macDinh: boolean         // bút toán trong bộ mặc định: không xoá, chỉ tắt active; không đổi tên, tài khoản, phương pháp
-  cuoi?: boolean           // 911 → 4212: luôn nằm cuối
+  cuoi?: boolean           // bút toán kết chuyển lãi lỗ 911 sang 4212 của bộ mặc định
 }
 
 /** Chế độ có danh mục bút toán kết chuyển: TT99 và TT133 (TT152, TT58 không có sổ chi phí, doanh thu theo tài khoản) */
@@ -87,19 +87,13 @@ export const butToanActive = (cd: CheDo) => danhMucKc(cd).filter(b => b.active)
 export const daTungChay = (id: string) => daChay.has(id)
 export const ghiDaChay = (ids: string[]) => ids.forEach(i => daChay.add(i))
 
-function danhLai(ds: ButToanKc[]): ButToanKc[] {
-  const cuoi = ds.filter(b => b.cuoi), dau = ds.filter(b => !b.cuoi)
-  return [...dau, ...cuoi].map((b, i) => ({ ...b, stt: i + 1 }))
-}
+const danhLai = (ds: ButToanKc[]): ButToanKc[] => ds.map((b, i) => ({ ...b, stt: i + 1 }))
 
 /** Lưu bút toán thêm mới hoặc sửa: đặt vào đúng thứ tự, các dòng sau đánh số lại */
 export function luuButToanKc(cd: CheDo, bt: ButToanKc) {
   const k = cheDoKc(cd)
   const ds = danhMucKc(cd).filter(b => b.id !== bt.id)
-  const cu = danhMucKc(cd).find(b => b.id === bt.id)
-  const nhoNhat = ds.filter(b => !b.cuoi).length + 1
-  const vt = Math.min(Math.max(1, bt.stt), bt.cuoi ? ds.length + 1 : nhoNhat) - 1
-  ds.splice(vt, 0, { ...bt, cuoi: cu?.cuoi ?? bt.cuoi })
+  ds.splice(Math.min(Math.max(1, bt.stt), ds.length + 1) - 1, 0, bt)
   kho[k] = danhLai(ds)
   phat()
 }
@@ -130,6 +124,9 @@ export function kiemTraButToan(cd: CheDo, bt: Partial<ButToanKc>, laMoi: boolean
     if (bt.tuTk === '911' && bt.denTk !== '4212') canhBao.push('Bút toán từ 911 thường kết chuyển sang 4212 (lợi nhuận sau thuế chưa phân phối năm nay)')
     if (bt.denTk === '911' && bt.pp === 'DEB' && tu && tu.tinhChat === 'Dư Có') canhBao.push(`Tài khoản ${bt.tuTk} có tính chất dư Có, phương pháp Số dư nợ có thể không có số để kết chuyển`)
     if (bt.denTk === '911' && bt.pp === 'CRD' && tu && tu.tinhChat === 'Dư Nợ') canhBao.push(`Tài khoản ${bt.tuTk} có tính chất dư Nợ, phương pháp Số dư có có thể không có số để kết chuyển`)
+    // Bút toán kết chuyển vào 911 mà chạy sau bút toán 911 → 4212 thì lãi lỗ đã kết chuyển trước khi có số này
+    const sauLaiLo = danhMucKc(cd).find(b => b.id !== bt.id && b.tuTk === '911' && b.stt < (bt.stt ?? 0))
+    if (bt.denTk === '911' && sauLaiLo) canhBao.push(`Bút toán chạy sau bút toán ${sauLaiLo.stt} (911 → ${sauLaiLo.denTk}), số này chưa được kết chuyển vào lợi nhuận. Đặt Thứ tự KC nhỏ hơn ${sauLaiLo.stt}`)
     if (laMoi && bt.active === false) canhBao.push('Bút toán không active sẽ không chạy khi kết chuyển')
   }
   return { loi, canhBao }
