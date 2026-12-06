@@ -7,7 +7,7 @@ import { Select } from '../../../ui/Dropdown'
 import { Icon } from '../../../ui/Icon'
 import { Note } from '../../../ui/Page'
 import { Table } from '../../../ui/Table'
-import { LocO, ThanhLoc } from '../../../ui/ThanhLoc'
+import { ThanhLoc } from '../../../ui/ThanhLoc'
 import type { Col } from '../../types'
 import {
   CHI_TIET, DS_CHI_TIET, PHUONG_PHAP, danhMucKc, daTungChay, kiemTraButToan, luuButToanKc, useBanKc, xoaButToanKc,
@@ -22,10 +22,7 @@ export function DanhMucKetChuyen({ onDong }: { onDong: () => void }) {
   const [form, setForm] = useState<{ bt: ButToanKc; moi: boolean } | null>(null)
   const [hoiXoa, setHoiXoa] = useState<ButToanKc | null>(null)
   const [q, setQ] = useState('')
-  const [tt, setTt] = useState('all'), [pp, setPp] = useState('all'), [loai, setLoai] = useState('all')
-  const soLoc = [tt, pp, loai].filter(x => x !== 'all').length
-  const hien = ds.filter(b => (tt === 'all' || (tt === 'on') === b.active) && (pp === 'all' || b.pp === pp) && (loai === 'all' || (loai === 'md') === b.macDinh)
-    && (!q.trim() || `${b.ten} ${b.tuTk} ${b.denTk}`.toLowerCase().includes(q.trim().toLowerCase())))
+  const hien = ds.filter(b => (!q.trim() || `${b.ten} ${b.tuTk} ${b.denTk}`.toLowerCase().includes(q.trim().toLowerCase())))
 
   const them = () => setForm({ moi: true, bt: { id: `tk-${Date.now()}`, stt: ds.length, ten: '', tuTk: '', denTk: '', pp: 'DEB', chiTiet: [], active: true, macDinh: false } })
   const xoa = (b: ButToanKc) => {
@@ -50,13 +47,6 @@ export function DanhMucKetChuyen({ onDong }: { onDong: () => void }) {
       <section className="card">
         <ThanhLoc
           tim={{ value: q, onChange: setQ, placeholder: 'Tìm bút toán, tài khoản' }}
-          dangLoc={soLoc > 0} soLoc={soLoc}
-          onLamMoi={() => { setTt('all'); setPp('all'); setLoai('all') }}
-          boLoc={<>
-            <LocO nhan="Trạng thái"><Select className="inp" value={tt} onChange={e => setTt(e.target.value)} ds={[{ v: 'all', t: 'Tất cả' }, { v: 'on', t: 'Active' }, { v: 'off', t: 'Không active' }]} /></LocO>
-            <LocO nhan="Phương pháp"><Select className="inp" value={pp} onChange={e => setPp(e.target.value)} ds={[{ v: 'all', t: 'Tất cả' }, ...(Object.keys(PHUONG_PHAP) as PhuongPhap[]).map(k => ({ v: k, t: PHUONG_PHAP[k] }))]} /></LocO>
-            <LocO nhan="Loại"><Select className="inp" value={loai} onChange={e => setLoai(e.target.value)} ds={[{ v: 'all', t: 'Tất cả' }, { v: 'md', t: 'Mặc định' }, { v: 'tk', t: 'Tự khai' }]} /></LocO>
-          </>}
           phai={<><button className="btn pri" onClick={them}>Thêm mới</button><button className="btn" onClick={onDong}>Đóng</button></>}
         />
         <Table keDoc motDong cols={cols} rowCls={r => r._tat ? 'dim' : ''} onRow={r => { const b = ds.find(x => x.id === r.id); if (b) setForm({ moi: false, bt: { ...b } }) }}
