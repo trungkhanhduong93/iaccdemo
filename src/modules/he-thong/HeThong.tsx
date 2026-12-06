@@ -5,7 +5,7 @@ import type { Col, Row, ScreenDef, ScreenProps } from '../types'
 import { MODULES, duongDan, hienMan, laBaoCao } from '../../app/registry'
 import { donViHienTai, dsCuaHang, dsDonVi, gtgtTyLe, loaiHinhDv, useSession, cheDoHienTai, namTaiChinh, ngayDauNam, ngayLamViec, type PpGtgt, type PpTndn, type Session } from '../../app/session'
 import { ChonKenh, KENH_ONLINE, KENH_SAN, NHOM_HKD, type LoaiHinh, type PpHkd } from '../onboarding/OnboardFabi'
-import { FEATURE, FEATURES, GOI, GOIS, MODS, demTheoGoi, kieuGhiSo, type Goi } from '../../app/plan'
+import { FEATURE, FEATURES, GOI, GOIS, MODS, coTrongGoi, demTheoGoi, kieuGhiSo, type Goi } from '../../app/plan'
 import { ThongBao } from '../../ui/ThongBao'
 import { CHE_DO, CHE_DO_HOP_LE, cheDoCuaGoi, type CheDo } from '../../app/che-do'
 import { CUA_HANG, NGUOI_DUNG, type Role } from '../../data/mock'
@@ -715,6 +715,9 @@ export function CauHinh({ sc }: ScreenProps) {
   const [tuDongPb, setTuDongPb] = useState(Boolean(s.tuDongPhanBo?.[s.donVi]))
   // Quy định làm tròn số: số thập phân từng loại số, dùng khi tính, làm tròn (bóc tách thuế khi đơn giá gồm thuế) và hiện số tiền VND
   const [lt, setLt] = useState<LamTronSo>({ ...LAM_TRON_MAC_DINH, ...s.lamTronSo?.[s.donVi] })
+  // Kỳ kết chuyển cuối kỳ (T1025): tháng, quý hoặc năm; màn Tổng hợp › Kết chuyển chỉ cho chọn kỳ theo kiểu này
+  const coKetChuyen = coTrongGoi('10.1.5', s.goi) && (s.cheDo === 'TT99' || s.cheDo === 'TT133')
+  const [kyKc, setKyKc] = useState<'thang' | 'quy' | 'nam'>(s.kyKetChuyen?.[s.donVi] ?? 'thang')
   const [tab, setTab] = useState('so')
   const luu = () => {
     const loi = loiGv() ?? (coHddt ? loiHddt(hd) : null)
@@ -723,7 +726,8 @@ export function CauHinh({ sc }: ScreenProps) {
     set({ kieuSo: { ...s.kieuSo, [s.donVi]: kieu }, lamTronSo: { ...s.lamTronSo, [s.donVi]: lt }, ...(suaGiamVat ? { giamVat: { ...s.giamVat, [s.donVi]: gvLuu } } : {}),
       ...(coHddt ? { hddt: { ...s.hddt, [s.donVi]: hd } } : {}),
       ...(coTkNhom ? { tkTheoNhom: { ...s.tkTheoNhom, [s.donVi]: tkNhom } } : {}),
-      ...(coTuDongPb ? { tuDongPhanBo: { ...s.tuDongPhanBo, [s.donVi]: tuDongPb } } : {}) }); toast('Đã lưu cấu hình')
+      ...(coTuDongPb ? { tuDongPhanBo: { ...s.tuDongPhanBo, [s.donVi]: tuDongPb } } : {}),
+      ...(coKetChuyen ? { kyKetChuyen: { ...s.kyKetChuyen, [s.donVi]: kyKc } } : {}) }); toast('Đã lưu cấu hình')
   }
   // Hai cột xếp riêng (T784): cột phải là Hoá đơn điện tử, Giảm thuế GTGT; không có hai thẻ này thì Bộ định khoản, Đánh số chứng từ sang cột phải
   // Tab con của Cấu hình kế toán: gom thẻ theo nhóm, tab không có thẻ nào (do gói) thì ẩn
@@ -785,6 +789,16 @@ export function CauHinh({ sc }: ScreenProps) {
                 Tài khoản hàng hoá theo nhóm hàng hoá</label>
             </div>
             <Note kind="gray">{tkNhom ? 'Chọn nhóm hàng hoá thì hàng hoá lấy tài khoản của nhóm, không sửa được ở hàng hoá.' : 'Không tích: sửa được tài khoản kho, doanh thu, giá vốn, chi phí, hàng bán trả lại ngay ở hàng hoá.'}</Note>
+          </Card>
+        )}
+        {coKetChuyen && (
+          <Card title="Kết chuyển cuối kỳ">
+            <div className="form-grid ch-so" data-hd="kyKetChuyen">
+              <div className="f c2"><label>Kỳ kết chuyển cuối kỳ</label>
+                <Select className="inp" value={kyKc} aria-label="Kỳ kết chuyển cuối kỳ" onChange={e => setKyKc(e.target.value as 'thang' | 'quy' | 'nam')}
+                  ds={[{ v: 'thang', t: 'Theo tháng' }, { v: 'quy', t: 'Theo quý' }, { v: 'nam', t: 'Theo năm' }]} /></div>
+            </div>
+            <Note kind="gray">Màn Tổng hợp, Kết chuyển chọn kỳ theo cách này. Ngày chứng từ kết chuyển là ngày cuối của kỳ.</Note>
           </Card>
         )}
         {coTuDongPb && (

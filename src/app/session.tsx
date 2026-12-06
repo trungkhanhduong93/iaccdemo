@@ -37,6 +37,7 @@ export interface Session {
   thuGon?: boolean       // sidebar thu gọn còn biểu tượng
   ngayDauNam?: Record<string, string>   // ngày đầu năm từng đơn vị (dd/mm/yyyy), khai ở Thông tin đơn vị
   ngayLamViec?: Record<string, string>   // ngày bắt đầu làm việc trên IACC từng đơn vị (dd/mm/yyyy), chọn lúc khởi tạo, sửa ở Thông tin đơn vị (T767)
+  kyKetChuyen?: Record<string, 'thang' | 'quy' | 'nam'>   // kỳ kết chuyển cuối kỳ từng đơn vị, chọn ở Cấu hình kế toán > Cấu hình chung; chưa đặt là tháng (T1025)
   namTaiChinh?: Record<string, number>  // năm tài chính từng đơn vị, khai ở Thông tin đơn vị
   ppGtgt: PpGtgt         // phương pháp tính thuế GTGT (TT58): 'tyLe' hoặc 'khauTru', mặc định 'tyLe'
   ppTndn: PpTndn         // phương pháp tính thuế TNDN (TT58): 'tyLe' hoặc 'thuNhap', mặc định 'thuNhap'

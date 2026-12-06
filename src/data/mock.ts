@@ -365,6 +365,7 @@ export const LY_DO = [
   ['KHAC04', 'Kết chuyển thuế GTGT đầu ra, đầu vào', 'Chứng từ khác'],
   ['KHAC05', 'Ghi nhận thu nhập khác', 'Chứng từ khác'],
   ['KHAC06', 'Ghi nhận chi phí khác', 'Chứng từ khác'],
+  ['KHAC07', 'Kết chuyển cuối kỳ', 'Chứng từ khác'],   // chứng từ do Tổng hợp › Kết chuyển sinh ra (T1025)
   ['KHAC99', 'Nghiệp vụ khác (tự định khoản)', 'Chứng từ khác'],
 // phanBo: lý do Chi phí phân bổ nhiều kỳ, loại trừ với Là chi phí; phiếu chi lý do này gợi ý tạo thẻ chi phí (T700)
 // nguon: lý do có sẵn đồng bộ từ FABi, không xoá, chỉ sửa các ô tích; lý do người dùng thêm là Thủ công (T708)

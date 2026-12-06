@@ -5,6 +5,7 @@ import { quyTrinh } from './quy-trinh'
 import { BaoCaoQuanTri, CanDoiKeToan, CanDoiPhatSinh, KetQuaKinhDoanh, LuuChuyenTien } from './BaoCaoTaiChinh'
 import { KhoaSo, KiemTraCuoiKy } from './CuoiKy'
 import { SoDuBanDau } from './SoDuBanDau'
+import { KetChuyen } from './ket-chuyen/KetChuyen'
 import { SO_BO_SUNG } from '../bao-cao/so-bo-sung'
 import { CHUNG_TU_KHAC } from './chung-tu-khac'
 
@@ -23,8 +24,7 @@ const tongHop: ModuleDef = {
       dienGiai: ['Phân bổ tiền thuê mặt bằng tháng 9', 'Trích khấu hao TSCĐ tháng 9', 'Kết chuyển thuế GTGT được khấu trừ', 'Hạch toán lương tháng 9'], noCo: [['6421', '242', 'Phân bổ chi phí trả trước']] } },
     '10.1.3': { kind: 'custom', comp: SoDuBanDau },
     '10.1.4': { kind: 'custom', comp: KiemTraCuoiKy },
-    '10.1.5': { tool: { nut: 'Kết chuyển kỳ 9/2026', mota: 'Kết chuyển doanh thu, giá vốn, chi phí sang tài khoản 911 và kết chuyển lãi lỗ sang 421. Chạy lại được trước khi khoá sổ.',
-      caiDat: [['Kỳ', 'Tháng 9/2026'], ['Bộ kết chuyển', 'Mặc định theo chế độ kế toán']] } },
+    '10.1.5': { kind: 'custom', comp: KetChuyen },
     '10.1.6': { kind: 'custom', comp: KhoaSo, goi: ['PR'] },   // gói Plus khoá sổ ở Hệ thống như gói Standard (T721)
     '10.1.9': { tool: { nut: 'Kết chuyển số dư sang năm 2027', mota: 'Chuyển số dư cuối năm tài chính sang đầu năm mới, kể cả khi đổi chế độ kế toán hoặc tách dữ liệu đơn vị.', caiDat: [['Từ năm', '2026'], ['Sang năm', '2027']] } },
     '10.2.1': { kind: 'custom', comp: CanDoiPhatSinh },

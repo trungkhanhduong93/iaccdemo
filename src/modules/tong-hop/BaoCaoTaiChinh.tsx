@@ -1,7 +1,7 @@
 // Báo cáo tài chính: KQKD, cân đối kế toán, cân đối số phát sinh, lưu chuyển tiền tệ, báo cáo quản trị F&B.
 // Mẫu đổi theo chế độ kế toán: TT152 bản đơn giản, TT58 dạng tinh gọn, TT133 B0x-DNN, TT99 B0x-DN.
 import { useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { Col, Row, ScreenProps } from '../types'
 import { tenMan } from '../../app/registry'
 import { useSession } from '../../app/session'
@@ -23,7 +23,8 @@ const kyTen = (ky: string) => KY_CHON.find(x => x[0] === ky)?.[1] ?? `Tháng ${k
 export const truoc = (ky: string) => String(Math.max(8, Number(ky) - 1))
 
 function Khung({ sc, mod, children, note }: ScreenProps & { children: (ky: string) => ReactNode; note?: ReactNode }) {
-  const [ky, setKy] = useState('9')
+  const [q] = useSearchParams()   // ?ky=<tháng>: Tổng hợp › Kết chuyển mở báo cáo đúng kỳ đang kết chuyển (T1025)
+  const [ky, setKy] = useState(KY_CHON.some(x => x[0] === q.get('ky')) ? q.get('ky')! : '9')
   return (
     <div className="page">
       <PageHead crumb={[mod.ten, sc.nhom ?? '']} title={tenMan(sc)} code={sc.code} />

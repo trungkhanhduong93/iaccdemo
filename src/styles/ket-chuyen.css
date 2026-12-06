@@ -1,0 +1,64 @@
+/* ── Tổng hợp › Kết chuyển cuối kỳ (T1025) ── */
+.kc { max-width: 1280px; }
+.kc-dau { display: flex; align-items: center; gap: 24px; min-height: 40px; margin-bottom: 12px; flex-wrap: wrap; }
+.kc-dau h1 { margin: 0; font-size: 20px; color: var(--ink); white-space: nowrap; }
+.kc-buoc { display: flex; align-items: center; list-style: none; margin: 0 0 0 auto; padding: 0; font-size: 13px; color: var(--muted); }
+.kc-b { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.kc-b.now, .kc-b.dang { color: var(--blue-d); font-weight: 600; }
+.kc-b.xong { color: var(--green); }
+.kc-so { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); font-size: 12px; font-weight: 600; background: #fff; }
+.kc-b.now .kc-so, .kc-b.dang .kc-so { border-color: var(--blue); color: var(--blue); }
+.kc-b.xong .kc-so { border-color: var(--green); background: var(--green-t); color: var(--green); }
+.kc-noi { width: 36px; height: 2px; background: var(--line); margin: 0 8px; }
+.kc-b.xong + .kc-b .kc-noi, .kc-b.xong .kc-noi { background: var(--green); }
+.kc-bc { margin-left: 18px; padding-left: 18px; border-left: 1px solid var(--line); }
+.kc-link { background: none; border: 0; padding: 0; color: var(--blue); font: inherit; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; text-decoration: none; }
+.kc-link:hover:not(:disabled) { text-decoration: underline; }
+.kc-link:disabled { color: var(--faint); cursor: not-allowed; }
+.kc-the { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; margin-bottom: 14px; }
+.kc-the-tren { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.kc-the-tren label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.kc-ky { display: flex; gap: 8px; }
+.kc-ky .inp { min-width: 130px; }
+.kc-ngay { font-size: 13px; color: var(--muted); padding-bottom: 8px; }
+.kc-ngay b { color: var(--ink); margin-left: 4px; }
+.kc-tin { display: flex; align-items: center; gap: 14px; margin-top: 12px; font-size: 13.5px; color: var(--ink); font-weight: 600; }
+.kc-mota { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+.kc-tien { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.kc-thanh { flex: 1; height: 8px; border-radius: 4px; background: var(--soft); overflow: hidden; }
+.kc-thanh i { display: block; height: 100%; background: var(--blue); transition: width .3s; }
+.kc-tien small { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.kc-luoi-dau { display: flex; align-items: center; margin-bottom: 8px; font-size: 14px; }
+.kc-bang-bao { background: #fff; border: 1px solid var(--line); border-radius: var(--r); overflow: auto; }
+.kc-bang { width: 100%; border-collapse: collapse; font-size: 13px; }
+.kc-bang th { text-align: left; background: var(--th); color: var(--muted); font-weight: 600; font-size: 12px; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.kc-bang td { padding: 9px 10px; border-bottom: 1px solid var(--line-2); color: var(--ink); vertical-align: middle; }
+.kc-bang tfoot td { font-weight: 700; border-bottom: 0; }
+.kc-bang .num { text-align: right; font-variant-numeric: tabular-nums; }
+.kc-bang .c { text-align: center; }
+.kc-bang .code { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kc-bang tr.dang td { background: var(--tint); }
+.kc-bang tr.tat td { color: var(--faint); }
+.kc-chon tbody tr { cursor: default; user-select: none; }
+.kc-chon tbody tr:hover td { background: var(--soft); }
+.kc-chon tbody tr.sel td { background: var(--tint); }
+.kc-trong { text-align: center; color: var(--muted); padding: 24px !important; }
+.kc-st { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.kc-st-chua { background: var(--soft); color: var(--muted); }
+.kc-st-dang { background: var(--tint); color: var(--blue-d); }
+.kc-st-xong { background: var(--green-t); color: var(--green); }
+.kc-st-khong { background: var(--amber-t); color: var(--amber); }
+.kc-hop { width: 720px; }
+.kc-hop-than { padding: 4px 16px 16px; overflow: auto; }
+.kc-hop-nut { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.kc-tool { display: flex; gap: 8px; margin-bottom: 10px; }
+.kc-form { width: 560px; }
+.kc-form-than { padding: 0 16px; overflow: auto; display: grid; gap: 12px; }
+.kc-form-chan { padding: 12px 16px 16px; margin: 0; justify-content: flex-start; }
+.kc-f { display: grid; gap: 12px; align-items: end; }
+.kc-f2 { grid-template-columns: 1fr 1fr; }
+.kc-chk, .kc-radio label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.kc-radio { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.kc-nhom { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 12px 12px; margin: 0; }
+.kc-nhom legend { font-size: 12px; color: var(--muted); padding: 0 6px; }
+.kc-ds { margin: 0 0 6px; padding-left: 16px; }

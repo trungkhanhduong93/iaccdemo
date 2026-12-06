@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 06/12/2026
 
+- T1025: Gói Pro, Tổng hợp › Kết chuyển làm thật: chọn kỳ theo Cấu hình chung (tháng, quý, năm), Chạy kết chuyển sinh mỗi bút toán một chứng từ ở Chứng từ khác (lý do Kết chuyển cuối kỳ, ngày cuối kỳ), Xoá kết chuyển, Xem báo cáo, Thiết lập bút toán (thêm, sửa, xoá, Active) theo TT99, TT133.
 - Gói Pro, Tổng hợp: thêm tab Chứng từ khác sau Chứng từ tổng hợp. Form như phiếu thu, Lý do nghiệp vụ bắt buộc (lý do cấu hình sẵn cho màn này). Lý do có định khoản sẵn thì tự điền TK Nợ, TK Có; lý do Nghiệp vụ khác thì tự định khoản Nợ, Có và chi tiết đi kèm tài khoản.
 - T1024: Gói Pro, Thuế GTGT: Kê khai mua vào, bán ra lấy từ chứng từ gốc có hoá đơn (hoá đơn, phiếu mua hàng, phiếu chi có hoá đơn, bán hàng lập tay, Excel, POS), mỗi dòng hàng một dòng kê khai, hàng KCT, thuế 0% vẫn kê khai; số chứng từ bấm mở chứng từ gốc. Bỏ nút Thêm mới, Đồng bộ lại; Excel, Tuỳ chỉnh cột, Thao tác hàng loạt lên hàng lọc; có tổng Tiền trước thuế; bộ lọc thêm Số hoá đơn, Ký hiệu HĐ, Hàng hoá; thêm 4 phiếu chi mẫu có hoá đơn.
 - T1022: Chứng từ bán hàng tự lập đã xuất hoá đơn điện tử (không sửa, xoá được): nút Trả hàng ra chân phiếu bên phải, cạnh nút ba chấm, không còn nằm trong menu ba chấm.

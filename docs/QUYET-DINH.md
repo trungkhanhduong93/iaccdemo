@@ -1372,4 +1372,10 @@ Trum chốt 02/12/2026 (T997, IFASTER-682, 685), theo góp ý design 01/12/2026.
 - Hộp tiến trình chạy lần lượt từng cửa hàng, mỗi cửa hàng một thanh. Xong ghi tổng số hoá đơn, số cửa hàng, số phiếu cũ bị ghi đè.
 - Modal Chứng từ chưa xuất kho bán hàng giữ cột tích và hỏi trước khi tạo lại như QD126.
 
-## QD130. Kết chuyển cuối kỳ: chạy theo kỳ, mỗi bút toán một chứng từ (đang soạn)
+## QD130. Kết chuyển cuối kỳ: chạy theo kỳ, mỗi bút toán một chứng từ (06/12/2026)
+
+- Tổng hợp › Kết chuyển (10.1.5) làm thật cho TT99, TT133 gói Pro. Kỳ theo Cấu hình kế toán > Cấu hình chung, mục Kết chuyển cuối kỳ: tháng (chọn tháng, năm), quý (chọn quý, năm), năm. Ngày chứng từ là ngày cuối kỳ.
+- Mỗi bút toán active sinh một chứng từ liên tục theo Thứ tự KC vào Chứng từ khác, lý do Kết chuyển cuối kỳ (KHAC07). Số dư Nợ: Nợ tài khoản đích, Có tài khoản nguồn. Số dư Có: ngược lại. Nguồn tổng hợp lấy cả tài khoản con. Có chi tiết thì mỗi nhóm một dòng. Không có số dư thì bỏ qua. Chạy lại thay chứng từ cũ của kỳ; Xoá kết chuyển xoá hết chứng từ của kỳ.
+- Danh mục bút toán: bộ mặc định theo TT99, TT133 không xoá, chỉ tắt Active, chỉ sửa Thứ tự KC, Chi tiết, Active. Bút toán tự khai sửa hết; xoá được khi chưa chạy lần nào. 911 → 4212 luôn cuối.
+- Xem báo cáo mở tab mới Bảng cân đối số phát sinh (10.2.1) theo tháng cuối của kỳ. Báo cáo 10.2.1 đang ẩn tạm theo QD45, nên tới khi Trum mở lại thì màn báo "chưa có mẫu".
+- Chờ xác nhận: (1) QD119 cho Từ tài khoản chọn tài khoản tổng hợp là ngoại lệ do người dùng chọn, Trum xác nhận. (2) Tài khoản con của 511, 521, 154, 421 theo TT99, TT133 chưa đối chiếu Phụ lục II, kế toán duyệt; hệ thống tài khoản của bản mẫu chưa có 1541 nên chi phí sản xuất kết chuyển về 154. (3) Repo không có TT200; chỉ TT99, TT133 có danh mục.
