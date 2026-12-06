@@ -7,7 +7,9 @@ import { ThongBao } from '../ThongBao'
 import { Select } from '../Dropdown'
 import type { Col, ModuleDef, Row, ScreenDef, ScreenProps } from '../../modules/types'
 import { MODULES, tenMan } from '../../app/registry'
-import { useSession } from '../../app/session'
+import { gtgtTyLe, useSession } from '../../app/session'
+import { butToanBan } from '../../modules/ban-hang/tk-hang-ban'
+import { NGOAI_POS, phieuPosKeToan } from '../../modules/ban-hang/ChungTuBanHang'
 import { bosungDinhKhoan, tkChiPhiCuaLy } from '../../modules/tien/dinh-khoan-pro'
 import { Note } from '../Page'
 import { Table } from '../Table'
@@ -92,6 +94,15 @@ function duyetPhieu(s: SPhien, cb: (p: PhieuGoc) => void, boPcTuSinh = false) {
       cb({ mod, sc, r, ma, cfgR, ds, goc })
     }
   }
+  // Bán hàng POS 3.1.1 là màn tự viết, không có cấu hình voucher: đưa đơn POS vào như chứng từ Bán hàng lập tay (NGOAI_POS)
+  const modBh = MODULES.find(m => m.key === 'ban-hang'), scPos = modBh?.screens.find(x => x.code === '3.1.1')
+  if (modBh && scPos) {
+    const cfgR = theoLoai(NGOAI_POS, undefined)
+    for (const r of apKhoPhieu(`${modBh.key}/${scPos.slug}`, phieuPosKeToan(gtgtTyLe(s as never)))) {
+      const goc = { to: `/app/${modBh.key}/${scPos.slug}/${r.id}`, ngay: String(r.ngay ?? ''), so: String(r.so ?? ''), loaiCt: String(r.tenLoai ?? 'Bán hàng POS'), doiTuong: String(r.doiTuong ?? ''), dienGiai: String(r.dienGiai ?? ''), ghiChu: '' }
+      cb({ mod: modBh, sc: scPos, r, ma: '3.1.1', cfgR, ds: (r._dong as Dong[] | undefined) ?? [], goc })
+    }
+  }
 }
 
 /** Quy tắc Chuyển mã tài khoản đã xác nhận trong phiên: áp lên danh sách bút toán (phiếu mẫu dựng từ mẫu hạch toán không có dòng để sửa) */
@@ -156,6 +167,15 @@ export function gomButToan(s: SPhien): DongButToan[] {
         const laTt = (so: string) => so !== goc.so   // khác số phiếu mua là số chứng từ thanh toán
         const dg = b.thue ? `Thuế GTGT - ${b.dg}` : b.dg   // diễn giải theo tên hàng, dòng thuế thêm Thuế GTGT
         out.push({ ...n, ...(laTt(b.soNo) ? gocTt : {}), dienGiai: dg, so: b.soNo }, { ...c, ...(laTt(b.soCo) ? gocTt : {}), dienGiai: dg, so: b.soCo })
+      })
+      return
+    }
+    // Bán hàng POS: bút toán theo từng dòng hàng như chứng từ bán lập tay; Nợ 131 vì tiền thu ghi ở phiếu thu tự sinh (Nợ 111x, 112x / Có 131)
+    if (r._posBan) {
+      const bt = butToanBan(ds, { tkCn: '131', tkThue: '33311', soCt: goc.so, coThue: !gtgtTyLe(s as never), ngay: goc.ngay })
+      bt.forEach((b, i) => {
+        const [n, c] = capDong(goc, `${mod.key}-${ma}-${r.id}-${i}`, tkTheoCheDo(b.no, s.cheDo).so, tkTheoCheDo(b.co, s.cheDo).so, b.tien)
+        out.push({ ...n, dienGiai: b.dg }, { ...c, dienGiai: b.dg })
       })
       return
     }

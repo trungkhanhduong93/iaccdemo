@@ -232,10 +232,19 @@ function dongMonDon(x: XPos) {
     return { h, sl, tien }
   }).filter(d => d.tien > 0)
   const thue = chiaTheo(x.vat, ds.map(d => d.tien), 1)
-  return ds.map((d, i) => ({
-    ...d.h, stt: i + 1, sl: d.sl, tien: d.tien, thanh: d.tien, giam: 0, pt: 0, ghiChu: '', thue: thue[i],
-    ptCk: 0, ck: 0, ptPhiDv: 0, phiDv: 0, giamThue: 0, phiVc: 0, dtTruocThue: d.tien,
-  }))
+  // Một phần đơn mẫu có giảm giá, chiết khấu, phí dịch vụ để kiểm tra hạch toán: doanh thu tính thuế mỗi dòng (d.tien) giữ nguyên,
+  // thành tiền suy ngược: thành tiền − giảm giá − chiết khấu + phí dịch vụ = d.tien; giảm giá nhận phần lẻ làm tròn
+  const kieu = rng(`gg-${x.seed}`)()
+  const day = kieu < 0.2, chiGiam = !day && kieu < 0.3
+  return ds.map((d, i) => {
+    const base = { ...d.h, stt: i + 1, thue: thue[i], giamThue: 0, phiVc: 0, dtTruocThue: d.tien, ghiChu: '' }
+    if (!day && !chiGiam) return { ...base, sl: d.sl, tien: d.tien, thanh: d.tien, giam: 0, pt: 0, ptCk: 0, ck: 0, ptPhiDv: 0, phiDv: 0 }
+    const pt = i % 2 ? 5 : 10, ptCk = day ? 5 : 0, ptPhiDv = day ? 5 : 0
+    const thanh = Math.round(d.tien / (1 - (pt + ptCk - ptPhiDv) / 100))
+    const ck = Math.round(thanh * ptCk / 100), phiDv = Math.round(thanh * ptPhiDv / 100)
+    return { ...base, sl: Math.max(1, Math.round(thanh / d.h.gia)), tien: d.tien, thanh, giam: thanh - ck + phiDv - d.tien, pt, ptCk, ck, ptPhiDv, phiDv,
+      ghiChu: day ? 'Giảm giá, chiết khấu, phí dịch vụ' : 'Khuyến mãi' }
+  })
 }
 
 export type NgayPOS = (typeof DAILY)[number]
@@ -374,6 +383,28 @@ export function soXb(seed: string): string {
   return SO_XB.get(seed) ?? ''
 }
 
+/** Mọi đơn POS đã đồng bộ, ngày mới nhất trước; vị trí trong danh sách là id của chứng từ Bán hàng POS */
+export const dsDonPos = (): XPos[] => DAILY.filter(x => x.date.getMonth() >= 8).slice().reverse().flatMap(x => theoDon(x).reverse())
+
+const KE_TOAN_POS = new Map<boolean, Row[]>()
+/** Chứng từ Bán hàng POS dạng phiếu để Tổng hợp (10.1.1) sinh bút toán theo từng dòng hàng như chứng từ Bán hàng lập tay (butToanBan):
+ *  Nợ 131 / Có doanh thu (kèm phí dịch vụ), Nợ giảm giá, chiết khấu / Có 131, Nợ 131 / Có thuế GTGT đầu ra, Nợ giá vốn / Có kho (hàng theo dõi tồn kho).
+ *  Khoản bằng 0 không có bút toán, trừ giá vốn. id trùng id chứng từ ở màn 3.1.1 */
+export function phieuPosKeToan(tyLe: boolean): Row[] {
+  let ds = KE_TOAN_POS.get(tyLe)
+  if (!ds) {
+    ds = dsDonPos().map((x, i) => {
+      // Không có tong: bút toán lấy tien (doanh thu tính thuế) làm Có 5111, thuế ghi riêng ở Có 33311
+      return { id: String(i), so: soXb(x.seed), ngay: `${dmy(x.date)} ${x.gio}`, cn: cnTen(x.cn), doiTuong: donPosCua(x).khach?.ten ?? 'Khách lẻ POS',
+        dienGiai: `Hoá đơn FABi ${x.kenh.toLowerCase()} ${x.gio} ngày ${dmy(x.date).slice(0, 5)}`, tenLoai: 'Bán hàng POS',
+        tien: x.dt, thue: tyLe ? 0 : x.vat, _posBan: true,
+        _dong: dongCuaPhieu(x).map(d => ({ ...d, tien: d.thanh })) }   // tien của dòng là thành tiền trước giảm giá, chiết khấu, phí dịch vụ, như dòng lập tay
+    })
+    KE_TOAN_POS.set(tyLe, ds)
+  }
+  return ds
+}
+
 export function ChungTuBanHang({ sc, mod }: ScreenProps) {
   const { id } = useParams()
   const { s, toast } = useSession()
@@ -389,8 +420,7 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
   const xuatPos = useMemo(() => new Map(dsXdl.filter(p => !p.btId).map(p => [p.posId, p.chuaTao ? { tt: 'chua', lyDo: lyDoChuaXuatBh(p) } : { tt: 'da', lyDo: '' }])), [dsXdl])
   const scHien = plus ? { ...sc, ten: 'Bán hàng' } : sc   // form lập tay gói Plus, Pro tên Bán hàng; Pro ẩn tab 3.1.7 trên web
   const tabTay = plus && sp.get('tab') === 'tay'   // Plus, Pro: tab Bán hàng (lập tay, Excel) hay Bán hàng POS (T762)
-  const tatCa = useMemo(() => DAILY.filter(x => x.date.getMonth() >= 8).slice().reverse().flatMap(x => theoDon(x).reverse())   // đồng bộ FABi chỉ kéo chi tiết, mỗi hoá đơn một chứng từ (T247)
-   
+  const tatCa = useMemo(() => dsDonPos()   // đồng bộ FABi chỉ kéo chi tiết, mỗi hoá đơn một chứng từ (T247)
     .map((x, i) => ({
       id: String(i), so: soXb(x.seed), maHd: soFabi(`fabi-${x.seed}`), ngay: dmy(x.date), gio: x.gio, thang: x.date.getMonth() + 1, cn: cnTen(x.cn), x, kenh: x.kenh,
       dienGiai: x.loai === 'don' ? `Hoá đơn FABi ${x.kenh.toLowerCase()} ${x.gio} ngày ${dmy(x.date).slice(0, 5)}` : `Doanh thu ${x.kenh.toLowerCase()} ${x.don} đơn POS ngày ${dmy(x.date).slice(0, 5)}`,
