@@ -71,6 +71,9 @@ export interface CatalogCfg {
   tabTheo?: { k: string; ds: string[]; anCot?: Record<string, string[]> }
   // Cột khoảng ngày "dd/mm/yyyy - dd/mm/yyyy" lọc bằng hai ô Từ ngày, Đến ngày gõ được, giữ dòng có khoảng giao khoảng lọc (vd Bảng giá, T812)
   locKhoangNgay?: string[]
+  // Danh sách kiểu chứng từ (dsChungTu): trường ngày đơn lọc bằng Từ ngày, Đến ngày trong Bộ lọc (vd thẻ phân bổ: Ngày ghi tăng)
+  locChonDs?: { k: string; t: string; goi?: Goi[]; tab?: string; kemTen?: boolean }[]   // trường chọn một giá trị trong Bộ lọc (vd Lý do nghiệp vụ); goi: chỉ các gói này; tab: chỉ ở tab này; kemTen: nhãn giá trị kèm Tên
+  locNgayDs?: { k: string; t: string }[]
 }
 
 /** Chứng từ: danh sách + form chi tiết */

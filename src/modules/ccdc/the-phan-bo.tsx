@@ -228,7 +228,7 @@ export function dongChiTietDs(t: V, i: number, ky: number, goi?: Goi): Row {
   const thangK = (k: { ngay: string }) => Math.floor(ngaySo(k.ngay) / 100)
   const kyDaPb = (laDau(t) ? so(d.kyDa) : 0) + lichDong(the, d).filter(k => !k.ngung && thangK(k) <= ky && kyTinh(the, goi, thangK(k))).length
   return { ...t, _xem: 'Chi tiết', _d: i, _ky: ky, ma: d.ma, ten: d.ten, gt, da, con: gt - da, kyNay: da - daPhanBoToiKy(the, kyTr, goi),
-    kyPb: so(d.ky), kyDaPb, kyConPb: Math.max(0, so(d.ky) - kyDaPb), ngayBdPb: ngayBd(t, d), _k: `${t.soThe}#${i}` }
+    kyPb: so(d.ky), kyDaPb, kyConPb: Math.max(0, so(d.ky) - kyDaPb), ngayBdPb: ngayBd(t, d), tkTt: tkTtCua(d), tkCp: tkCpCua(d), _k: `${t.soThe}#${i}` }
 }
 
 /** Thẻ thêm trong phiên ở danh sách: một hàng Tổng hợp rồi mỗi dòng một hàng Chi tiết (T969) */

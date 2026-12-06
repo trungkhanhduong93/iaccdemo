@@ -96,7 +96,9 @@ const ccdc: ModuleDef = {
   mota: 'Công cụ dụng cụ, chi phí trả trước, phân bổ theo kỳ',
   quyTrinh,
   screens: [...tuExcel(7, {
-    '8.1.1': { kind: 'catalog', catalog: { them: 'Ghi tăng', nhomLoc: 'loai', nhanLoc: 'Loại thẻ', truong: THE_PHAN_BO, stt: true, kySoLieu: true,
+    '8.1.1': { kind: 'catalog', catalog: { them: 'Ghi tăng', nhomLoc: 'loai', nhanLoc: 'Loại thẻ', truong: THE_PHAN_BO, stt: true, kySoLieu: true, locChonDs: [{ k: 'lyDoCt', t: 'Lý do nghiệp vụ' },
+        // Tab Chi tiết: gói Plus, Pro lọc theo CCDC; gói Pro lọc thêm theo TK chi phí trả trước
+        { k: 'ma', t: 'Mã CCDC', goi: ['PL', 'PR'], tab: 'Chi tiết', kemTen: true }, { k: 'tkTt', t: 'TK chi phí trả trước', goi: ['PR'], tab: 'Chi tiết' }],
       // Như danh sách chứng từ: phân trang, dòng Tổng, xem nhanh các dòng của thẻ ở khung dưới
       // Ghi tăng bổ sung: tạo thẻ cho các dòng phiếu chi chờ phân bổ còn sót (T159); nút chính Ghi tăng mở form thẻ mới (T421)
       hangLoat: { nhan: 'Ghi tăng bổ sung', nhanChinh: 'Ghi tăng', Form: GhiTangHangLoat },   // nhanChinh: chữ khi là nút chính (gói trên Free, T436)
@@ -132,10 +134,15 @@ const ccdc: ModuleDef = {
           return bo ? `Đã xoá phân bổ ${tenKy(ky)}: ${bo} thẻ` : `Tháng ${ky % 100}/${Math.floor(ky / 100)} chưa có khoản nào đã phân bổ`
         },
       }],
-      dsChungTu: { cotCong: ['gt', 'kyNay', 'da', 'con'], cotSo: 'soThe', so: r => r.soThe, moTa: r => `(${r.ngay}) — ${r.ten}`, chiTiet: veChiTietThe }, cols: [{ k: 'soThe', t: 'Số thẻ', cls: 'code' }, { k: 'ten', t: 'Tên' }, { k: 'loai', t: 'Loại' }, { k: 'ngay', t: 'Ngày ghi tăng' },
+      dsChungTu: { cotCong: ['gt', 'kyNay', 'da', 'con'], cotSo: 'soThe', so: r => r.soThe, moTa: r => `(${r.ngay}) — ${r.ten}`, chiTiet: veChiTietThe }, cols: goi => [{ k: 'soThe', t: 'Số thẻ', cls: 'code' }, { k: 'ten', t: 'Tên' },
+      // Gói Plus, Pro, tab Chi tiết: thêm Mã CCDC
+      ...(goi === 'PL' || goi === 'PR' ? [{ k: 'ma', t: 'Mã CCDC' }] : []),
+      { k: 'loai', t: 'Loại' }, { k: 'lyDoCt', t: 'Lý do nghiệp vụ' }, { k: 'ngay', t: 'Ngày ghi tăng' },
       // Phân bổ trong kỳ: số phân bổ đúng tháng đang lọc ở tab Đã phân bổ, thẻ nhiều dòng cộng các dòng (T296)
       { k: 'gt', t: 'Giá trị', num: true },
       { k: 'kyPb', t: 'Số tháng PB', num: true }, { k: 'kyDaPb', t: 'Số tháng đã PB', num: true }, { k: 'kyConPb', t: 'Số tháng PB còn lại', num: true }, { k: 'ngayBdPb', t: 'Ngày bắt đầu phân bổ' },
+      // Gói Pro, tab Chi tiết: thêm TK chi phí trả trước, TK chi phí
+      ...(goi === 'PR' ? [{ k: 'tkTt', t: 'TK chi phí trả trước' }, { k: 'tkCp', t: 'TK chi phí' }] : []),
       { k: 'kyNay', t: 'Phân bổ trong kỳ', num: true }, { k: 'da', t: 'Đã phân bổ', num: true }, { k: 'con', t: 'Còn lại', num: true }],
       // Mặc định ẩn thẻ hết phân bổ: chỉ hiện thẻ còn phân bổ ở kỳ này hoặc còn giá trị sau kỳ này
       tich: { nhan: 'Ẩn thẻ hết phân bổ', macDinh: true, loc: r => r.kyNay > 0 || r.con > 0 },
@@ -151,7 +158,7 @@ const ccdc: ModuleDef = {
       }),
       // Tab Tổng hợp (mỗi thẻ một hàng), Chi tiết (mỗi dòng của thẻ một hàng, thêm số tháng phân bổ, ngày bắt đầu) (T969)
       moRong: moRongThe,
-      tabTheo: { k: '_xem', ds: ['Tổng hợp', 'Chi tiết'], anCot: { 'Tổng hợp': ['kyPb', 'kyDaPb', 'kyConPb', 'ngayBdPb'] } } } },
+      tabTheo: { k: '_xem', ds: ['Tổng hợp', 'Chi tiết'], anCot: { 'Tổng hợp': ['kyPb', 'kyDaPb', 'kyConPb', 'ngayBdPb', 'ma', 'tkTt', 'tkCp'] } } } },
     '8.1.2': { voucher: { prefix: 'DCCC', doiTuong: 'cn', nhan: 'Cửa hàng nhận', them: 'Thêm chứng từ CCDC', dong: 'tien', tien: [2_000_000, 40_000_000],
       dienGiai: ['Điều chuyển bàn ghế sang Thảo Điền', 'Ghi giảm nồi hỏng', 'Ghi tăng máy POS cầm tay'], noCo: [['242', '153', 'Ghi tăng CCDC đang dùng']],
       loai: [

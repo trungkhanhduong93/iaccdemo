@@ -49,6 +49,13 @@ import { HopNhapExcel } from './HopNhapExcel'
 import { CAT_KEYS_NHAP_EXCEL, taiDuLieuDm } from './mauNhapDm'
 
 
+/** Ngày đơn "dd/mm/yyyy" nằm trong khoảng lọc "tu|den" (để trống một đầu là không giới hạn đầu đó) */
+function trongKhoangLoc(oDong: unknown, loc: string): boolean {
+  const d = docNgay(String(oDong ?? '').split(' ')[0])
+  if (isNaN(d.getTime())) return false
+  const [tu, den] = loc.split('|').map(x => docNgay(x ?? ''))
+  return (isNaN(tu?.getTime()) || d >= tu) && (isNaN(den?.getTime()) || d <= den)
+}
 /** Dòng có khoảng ngày "dd/mm/yyyy - dd/mm/yyyy" giao khoảng lọc "tu|den" (để trống một đầu là không giới hạn đầu đó, T812) */
 function giaoKhoangLoc(oDong: unknown, loc: string): boolean {
   const m = String(oDong ?? '').match(/(\d{1,2}\/\d{1,2}\/\d{4})\s*-\s*(\d{1,2}\/\d{1,2}\/\d{4})/)
@@ -117,9 +124,11 @@ export function CatalogScreen({ sc }: ScreenProps) {
   const [q, setQ] = useState('')
   const [nhom, setNhom] = useState('')
   // danh sách kiểu chứng từ: giá trị đang gõ trên thanh lọc, bấm Lọc mới áp (T361)
-  const [nhapLoc, setNhapLoc] = useState(() => ({ ky, q: '', nhom: '' }))
-  const khacNhap = nhapLoc.ky !== ky || nhapLoc.q !== q || nhapLoc.nhom !== nhom
-  const apLoc = () => { setKy(nhapLoc.ky); setQ(nhapLoc.q); setNhom(nhapLoc.nhom) }
+  const [nhapLoc, setNhapLoc] = useState(() => ({ ky, q: '', nhom: '', ngay: {} as Record<string, string>, chon: {} as Record<string, string> }))
+  const [chonAp, setChonAp] = useState<Record<string, string>>({})   // lọc chọn một giá trị đã áp (cfg.locChonDs)
+  const [ngayAp, setNgayAp] = useState<Record<string, string>>({})   // lọc theo trường ngày đã áp (cfg.locNgayDs)
+  const khacNhap = nhapLoc.ky !== ky || nhapLoc.q !== q || nhapLoc.nhom !== nhom || JSON.stringify(nhapLoc.ngay) !== JSON.stringify(ngayAp) || JSON.stringify(nhapLoc.chon) !== JSON.stringify(chonAp)
+  const apLoc = () => { setKy(nhapLoc.ky); setQ(nhapLoc.q); setNhom(nhapLoc.nhom); setNgayAp(nhapLoc.ngay); setChonAp(nhapLoc.chon) }
   const [edit, setEdit] = useState<Row | null>(null)
 
   // Danh sách, cột và bảng ghi nhớ lại: mở panel hay gõ trong panel không vẽ lại cả bảng danh sách phía sau (T81)
@@ -134,6 +143,8 @@ export function CatalogScreen({ sc }: ScreenProps) {
   // Tab theo giá trị một cột (cfg.tabTheo, vd Bảng giá: Giá nhập, Giá bán, T724)
   const tabTheo = cfg.tabTheo
   const [tabGt, setTabGt] = useState(tabTheo?.ds[0] ?? '')
+  // Ô lọc chọn đang hiện: theo gói và tab đang xem
+  const locChonHien = useMemo(() => (cfg.locChonDs ?? []).filter(f => (!f.goi || f.goi.includes(s.goi)) && (!f.tab || f.tab === tabGt)), [cfg.locChonDs, s.goi, tabGt])
   const anTheoTab = useMemo(() => new Set(tabTheo?.anCot?.[tabGt] ?? []), [tabTheo, tabGt])
   // Danh mục thường: dùng useLocNhap để đổi điều kiện chỉ ghi nháp, bấm Lọc mới lọc (T511)
   const locDm = useLocNhap(() => ({
@@ -204,6 +215,8 @@ export function CatalogScreen({ sc }: ScreenProps) {
       if (dsct) {
         if (nhom && r[cfg.nhomLoc!] !== nhom) return false
         if (q && !fold(Object.values(r).join(' ')).includes(fold(q))) return false
+        for (const [k, v] of Object.entries(ngayAp)) if (v && !trongKhoangLoc(r[k], v)) return false
+        for (const f of locChonHien) if (chonAp[f.k] && String(r[f.k] ?? '') !== chonAp[f.k]) return false
       } else {
         if (locDm.ap.nhom && r[cfg.nhomLoc!] !== locDm.ap.nhom) return false
         if (locDm.ap.q && !fold(Object.values(r).join(' ')).includes(fold(locDm.ap.q))) return false
@@ -232,7 +245,7 @@ export function CatalogScreen({ sc }: ScreenProps) {
       }
       return true
     })
-  }, [all, dsct, nhom, q, locDm.ap, tichLoc, daXoaDm, xoaTheoPhieu.ban, coTrangThai, laHangHoa, tabPhanLoai, tabTheo, tabGt, cfg])
+  }, [all, dsct, nhom, q, ngayAp, chonAp, locChonHien, locDm.ap, tichLoc, daXoaDm, xoaTheoPhieu.ban, coTrangThai, laHangHoa, tabPhanLoai, tabTheo, tabGt, cfg])
   const cols: Col[] = useMemo(() => [
     ...(cfg.stt ? [{ k: '_stt', t: 'STT', w: 60, c: true }] : []),
     ...cols0.map(c => {
@@ -386,7 +399,30 @@ export function CatalogScreen({ sc }: ScreenProps) {
           ds={[{ v: '', t: 'Tất cả' }, ...nhoms.map(n => ({ v: String(n), t: String(n) }))]} />
       ),
     }] : []),
-  ], [nhapLoc, cfg.kySoLieu, s, nhoms, cfg.nhanLoc])
+    // Lọc chọn một giá trị của cột (vd Lý do nghiệp vụ)
+    ...locChonHien.map(f => ({
+      k: `chon_${f.k}`, ten: f.t, coGiaTri: Boolean(nhapLoc.chon[f.k]),
+      o: (
+        <Select className="ds-o-sel" value={nhapLoc.chon[f.k] ?? ''} aria-label={f.t} onChange={e => setNhapLoc(n => ({ ...n, chon: { ...n.chon, [f.k]: e.target.value } }))}
+          ds={[{ v: '', t: 'Tất cả' }, ...[...new Set(all.map(r => String(r[f.k] ?? '')).filter(Boolean))].sort().map(v => ({ v, t: f.kemTen ? `${v} - ${all.find(r => String(r[f.k]) === v)?.ten ?? ''}` : v }))]} />
+      ),
+    })),
+    // Lọc theo trường ngày (vd Ngày ghi tăng): hai ô Từ ngày, Đến ngày, giá trị lọc lưu "tu|den"
+    ...(cfg.locNgayDs ?? []).map(f => {
+      const [tu = '', den = ''] = String(nhapLoc.ngay[f.k] ?? '').split('|')
+      const dat = (t: string, d: string) => setNhapLoc(n => ({ ...n, ngay: { ...n.ngay, [f.k]: t || d ? `${t}|${d}` : '' } }))
+      return {
+        k: `ngay_${f.k}`, ten: f.t, coGiaTri: Boolean(nhapLoc.ngay[f.k]),
+        o: (
+          <div className="ds-o-khoang">
+            <ONgay value={tu} onChange={v => dat(v, den)} placeholder="Từ ngày" ariaLabel={`${f.t} từ ngày`} />
+            <span aria-hidden="true">–</span>
+            <ONgay value={den} onChange={v => dat(tu, v)} placeholder="Đến ngày" ariaLabel={`${f.t} đến ngày`} />
+          </div>
+        ),
+      }
+    }),
+  ], [nhapLoc, cfg.kySoLieu, cfg.locNgayDs, locChonHien, all, s, nhoms, cfg.nhanLoc])
   const [cauHinhLocDsct, datCauHinhLocDsct] = useCauHinhLoc(pathDsct, oLocDsct.map(o => o.k), [cfg.kySoLieu ? 'ky' : '', 'tim'].filter(Boolean))
 
   const pathDm = `/danh-muc/${sc.slug ?? sc.code ?? 'chung'}`
@@ -466,13 +502,13 @@ export function CatalogScreen({ sc }: ScreenProps) {
                 ds={oLocDsct}
                 cauHinh={cauHinhLocDsct}
                 datCauHinh={datCauHinhLocDsct}
-                dangLoc={nhapLoc.ky !== kyMacDinh(s) || Boolean(nhapLoc.q) || Boolean(nhapLoc.nhom)}
+                dangLoc={nhapLoc.ky !== kyMacDinh(s) || Boolean(nhapLoc.q) || Boolean(nhapLoc.nhom) || Object.values(nhapLoc.ngay).some(Boolean) || locChonHien.some(f => nhapLoc.chon[f.k])}
                 khacNhap={khacNhap}
                 onLoc={apLoc}
                 onXoaHet={() => {
-                  const md = { ky: kyMacDinh(s), q: '', nhom: '' }
+                  const md = { ky: kyMacDinh(s), q: '', nhom: '', ngay: {} as Record<string, string>, chon: {} as Record<string, string> }
                   setNhapLoc(md)
-                  setKy(md.ky); setQ(md.q); setNhom(md.nhom)
+                  setKy(md.ky); setQ(md.q); setNhom(md.nhom); setNgayAp({}); setChonAp({})
                 }}
                 chiNutPheu
                 ngoaiRieng={{
@@ -654,7 +690,7 @@ export function CatalogScreen({ sc }: ScreenProps) {
           all.length ? (
             <div className="empty">
               <b>Không có dòng khớp bộ lọc</b>
-              <button type="button" className="btn sm empty-btn" onClick={() => { setQ(''); setNhom(''); setNhapLoc(n => ({ ...n, q: '', nhom: '' })); locDm.xoaHet(); setTrang(1) }}>Xoá bộ lọc</button>
+              <button type="button" className="btn sm empty-btn" onClick={() => { setQ(''); setNhom(''); setNgayAp({}); setChonAp({}); setNhapLoc(n => ({ ...n, q: '', nhom: '', ngay: {}, chon: {} })); locDm.xoaHet(); setTrang(1) }}>Xoá bộ lọc</button>
             </div>
           ) : (
             <div className="empty">
