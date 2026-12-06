@@ -111,7 +111,7 @@ export function KetChuyen(_p: ScreenProps) {
     const dau = k.loai === 'thang' ? thangBd : Math.ceil(thangBd / 3)
     setKy({ ...k, so: k.loai === 'nam' ? 0 : dau })
   }
-  const dsNam = Array.from({ length: Math.max(2026, namBd) - namBd + 1 }, (_, i) => namBd + i)
+  const dsNam = Array.from({ length: Math.max(2027, namBd + 1) - namBd + 1 }, (_, i) => namBd + i)
   const kyChon = (
     <div className="kc-ky">
       {ky.loai === 'thang' && <Select className="inp" aria-label="Tháng" value={String(ky.so)} onChange={e => doiKy({ ...ky, so: Number(e.target.value) })}
