@@ -1371,3 +1371,5 @@ Trum chốt 02/12/2026 (T997, IFASTER-682, 685), theo góp ý design 01/12/2026.
 - Bấm Tạo xuất kho thì chạy ngay, không hỏi lại. Mọi chứng từ trong phạm vi đều tạo lại, kể cả chứng từ đã xuất kho: phiếu cũ bị ghi đè, giữ số phiếu cũ. Chứng từ Không phát sinh bỏ qua.
 - Hộp tiến trình chạy lần lượt từng cửa hàng, mỗi cửa hàng một thanh. Xong ghi tổng số hoá đơn, số cửa hàng, số phiếu cũ bị ghi đè.
 - Modal Chứng từ chưa xuất kho bán hàng giữ cột tích và hỏi trước khi tạo lại như QD126.
+
+## QD130. Kết chuyển cuối kỳ: chạy theo kỳ, mỗi bút toán một chứng từ (đang soạn)
