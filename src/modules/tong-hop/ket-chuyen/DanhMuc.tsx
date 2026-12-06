@@ -92,10 +92,9 @@ function FormBt({ cd, bt, moi, onDong, onLuu, onXoa }: { cd: Parameters<typeof h
           <button type="button" className="icon-btn" onClick={onDong} aria-label="Đóng"><Icon n="x" /></button>
         </div>
         <div className="pn-than kc-form-than">
-          <div className="kc-f kc-f2">
+          <div className="kc-f">
             <div className="f"><label>Thứ tự KC</label>
               <input className="inp num" inputMode="numeric" value={v.stt || ''} disabled={v.cuoi} onFocus={e => e.target.select()} onChange={e => dat('stt', Number(e.target.value.replace(/\D/g, '')) || 0)} /></div>
-            <label className="kc-chk"><input type="checkbox" className="bat-tat" checked={v.active} onChange={e => dat('active', e.target.checked)} />Active</label>
           </div>
           <div className="f"><label>Tên bút toán</label>
             <input className="inp" value={v.ten} maxLength={150} onChange={e => dat('ten', e.target.value)} /></div>
@@ -129,6 +128,7 @@ function FormBt({ cd, bt, moi, onDong, onLuu, onXoa }: { cd: Parameters<typeof h
           </Note>
           {loi.length > 0 && <Note kind="err" icon="alert"><ul className="kc-ds">{loi.map(x => <li key={x}>{x}</li>)}</ul></Note>}
           {canh.length > 0 && <Note kind="warn" icon="alert"><ul className="kc-ds">{canh.map(x => <li key={x}>{x}</li>)}</ul>Bấm Vẫn lưu nếu đúng ý.</Note>}
+          <label className="kc-chk"><input type="checkbox" className="bat-tat" checked={v.active} onChange={e => dat('active', e.target.checked)} />Active</label>
         </div>
         <div className="pn-chan">
           {!moi && <button type="button" className="btn" onClick={() => onXoa(bt)}><Icon n="trash" className="ic sm" />Xoá</button>}
