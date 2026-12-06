@@ -1,5 +1,5 @@
 /* ── Tổng hợp › Kết chuyển cuối kỳ (T1025) ── */
-.kc { max-width: 1280px; }
+.kc { max-width: none; }
 .kc-dau { display: flex; align-items: center; gap: 24px; min-height: 40px; margin-bottom: 12px; flex-wrap: wrap; }
 .kc-dau h1 { margin: 0; font-size: 20px; color: var(--ink); white-space: nowrap; }
 .kc-buoc { display: flex; align-items: center; list-style: none; margin: 0 0 0 auto; padding: 0; font-size: 13px; color: var(--muted); }
