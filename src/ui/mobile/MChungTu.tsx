@@ -467,7 +467,7 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
               className={`m-tc-tab-btn${isXcb ? ' on' : ''}`}
               onClick={() => nav('/app/kho/5-1-3')}
             >
-              Xuất chế biến
+              Xuất sản xuất
             </button>
             <button
               type="button"
@@ -476,7 +476,7 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
               className={`m-tc-tab-btn${isNcb ? ' on' : ''}`}
               onClick={() => nav('/app/kho/5-1-3-2')}
             >
-              Nhập chế biến
+              Nhập sản phẩm
             </button>
             <button
               type="button"

@@ -10,6 +10,11 @@ import { Select } from '../../ui/Dropdown'
 import { Icon } from '../../ui/Icon'
 import { money } from '../../ui/format'
 import { OSoGo } from '../../ui/OSoGo'
+import { ThKeo, useDoRongCot } from '../../ui/Table'
+import { congViecCuaKho } from './cong-viec-cua-kho'
+import { dsDvtCuaHang } from './BangDieuChuyen'
+import { dsChiTiet } from '../tien/dinh-khoan-pro'
+import { heThongTk, locTkChiTiet } from '../danh-muc/he-thong-tk'
 import { useDaXoa } from '../../ui/generic/daXoa'
 import {
   CONG_THUC_CB, CONG_THUC_SC, SX, chiaGia, ctCbCua, ctScCua, dongXuatSc, hangCua, keoNvlCb, phieuMauSx, soLuong, tenMa, tron3,
@@ -80,6 +85,8 @@ export function BangSanXuat({ loai, dong, onChange, cheDo, coTk, an = [], khongT
   const doiThucNhan = (i: number, sl: number) => onChange?.(chiaGia(dong.map((d, j) => (j === i ? { ...d, sl } : d))))
   const xoaDong = (i: number) => onChange?.(nhap ? chiaGia(dong.filter((_, j) => j !== i)) : dong.filter((_, j) => j !== i))
   const tongTien = dong.reduce((a, d) => a + (d.tien || 0), 0)
+  const tongSl = dong.reduce((a, d) => a + (d.sl || 0), 0)
+  const tongSlKh = dong.reduce((a, d) => a + (d.slKh || 0), 0)
 
   // Xuất sơ chế chọn NVL gốc có công thức sơ chế đang hoạt động; xuất chế biến chọn thành phẩm có công thức chế biến đang hoạt động
   const dsGoc = CONG_THUC_SC.filter(c => c.tt === 'on').map(c => ({ v: c.gocMa, t: tenMa(c.gocMa) }))
@@ -87,13 +94,50 @@ export function BangSanXuat({ loai, dong, onChange, cheDo, coTk, an = [], khongT
   const [tpMoi, setTpMoi] = useState('')
 
   const thamTk = coTk ? [tkTheoCheDo(no, cd).so, tkTheoCheDo(co, cd).so] : null
-  const oTk = thamTk && <><td className="code c">{thamTk[0]}</td><td className="code c">{thamTk[1]}</td></>
-  const thTk = thamTk && <><th className="c" style={{ width: 70 }} rowSpan={2}>TK Nợ</th><th className="c" style={{ width: 70 }} rowSpan={2}>TK Có</th></>
+  // Gói Pro: TK 154 theo dõi chi tiết theo Công việc (lấy theo Kho của phiếu) và Thành phẩm (chế biến); sơ chế chỉ có Công việc
+  const coTp = loai === 'xcb' || loai === 'ncb'
+  const nTk = thamTk ? 3 + Number(coTp) : 0
+  const cvMacDinh = congViecCuaKho(kho)
+  // Tài khoản và chi tiết đi kèm chọn lại được ở từng dòng, mặc định theo cấu hình phiếu: TK Nợ, TK Có, Công việc theo Kho; Thành phẩm ăn theo dòng, không chọn lại
+  const dsTk = useMemo(() => thamTk ? locTkChiTiet(heThongTk(s.cheDo), s.goi).map(t => ({ v: t.so, t: `${t.so} - ${t.ten}` })) : [], [thamTk, s.cheDo, s.goi])
+  const tpMacDinh = (d: DongSx) => (loai === 'xcb' ? d.tpMa : d.ma) || ''
+  const oTk = (d: DongSx, i: number) => thamTk && <>
+    {([['tkNo', d.tkNo ?? thamTk[0]], ['tkCo', d.tkCo ?? thamTk[1]]] as const).map(([k, v]) => (
+      <td key={k} className="code c">{sua
+        ? <ChonDanhMuc dm="taiKhoan" nhan="tài khoản" className="inp sm" chiMa khongThem trong="—" value={v} onChange={x => capNhat(i, { [k]: x })} ds={dsTk} />
+        : v}</td>
+    ))}
+    <td className="code" title="Công việc theo Kho của phiếu">{sua
+      ? <ChonDanhMuc dm="ct-cv" nhan="công việc" coMa chiMa khongThem className="inp sm" trong="—" value={d.cv ?? cvMacDinh} onChange={v => capNhat(i, { cv: v })} ds={dsChiTiet('cv')} />
+      : (d.cv ?? cvMacDinh) || '—'}</td>
+    {coTp && <td className="code" title="Thành phẩm theo dòng, không đổi">{tpMacDinh(d) || '—'}</td>}
+  </>
+  const doRong = useDoRongCot(`kho/san-xuat:${loai}`)   // kéo giãn độ rộng cột, nhớ trên trình duyệt (như lưới chứng từ T618)
+  const thTk = thamTk && <>
+    <ThKeo k="tkNo" className="c" w={sua ? 150 : 70} rowSpan={2} doRong={doRong}>TK Nợ</ThKeo>
+    <ThKeo k="tkCo" className="c" w={sua ? 150 : 70} rowSpan={2} doRong={doRong}>TK Có</ThKeo>
+    <ThKeo k="cv" w={150} rowSpan={2} doRong={doRong}>Công việc</ThKeo>
+    {coTp && <ThKeo k="tp" w={130} rowSpan={2} doRong={doRong}>Thành phẩm</ThKeo>}
+  </>
 
   const trong = !nhap && !kho ? <><b>Chưa có thông tin xuất</b>Chọn <b>Kho xuất</b> ở đầu phiếu để thêm hàng hoá.</>
     : nhap && !coThamChieu ? <><b>Chưa có thông tin nhập</b>Chọn phiếu <b>Tham chiếu</b> ở đầu phiếu, hàng cần nhập tự điền theo phiếu xuất và công thức.</>
       : dong.length ? null : <><b>Chưa có dòng nào</b>{sua ? (loai === 'xcb' ? 'Chọn thành phẩm bên dưới, nguyên vật liệu tự kéo theo công thức chế biến.' : 'Bấm Thêm dòng để chọn nguyên vật liệu gốc.') : ''}</>
 
+  /** Đổi ĐVT: giá theo ĐVT mới quy từ giá ĐVT chính, thành tiền tính lại; số lượng giữ nguyên */
+  const doiDvt = (i: number, dvt: string) => {
+    const d = dong[i], { h, qd } = dsDvtCuaHang(d.ma, d.dvt)
+    const q = qd.find(x => x.dv === dvt)
+    const giaChinh = h?.gia ?? d.gia
+    const gia = dvt === h?.dvt || !q || !q.tl ? giaChinh : Math.round(q.nguoc ? giaChinh * q.tl : giaChinh / q.tl)
+    capNhat(i, { dvt, gia, tien: Math.round(d.sl * gia) })
+  }
+  const oDvt = (d: DongSx, i: number) => {
+    const { ds } = dsDvtCuaHang(d.ma, d.dvt)   // chỉ hiện ĐVT chính và ĐVT có quy đổi trong danh mục Quy đổi ĐVT
+    return sua && !nhap
+      ? <Select className="inp sm" value={d.dvt} aria-label="Đơn vị tính" onChange={e => doiDvt(i, e.target.value)} ds={ds.map(v => ({ v, t: v }))} />
+      : d.dvt
+  }
   const oSl = (d: DongSx, i: number) => sua ? <OSo val={d.sl} onChange={v => (nhap ? doiThucNhan(i, v) : capNhat(i, { sl: v, tien: Math.round(v * d.gia) }))} /> : soLuong(d.sl)
   const oGia = (d: DongSx, i: number) => sua && loai === 'xsc' ? <OSo tien val={d.gia} onChange={v => capNhat(i, { gia: v, tien: Math.round(v * d.sl) })} /> : money(d.gia)
   const nutXoa = (i: number) => sua && (
@@ -101,28 +145,30 @@ export function BangSanXuat({ loai, dong, onChange, cheDo, coTk, an = [], khongT
   )
   const coSlKh = loai !== 'xsc'
   const soCot = 1 + (loai === 'nsc' || loai === 'xcb' ? 2 : 1) + Number(hien('dvt')) + (coSlKh ? Number(hien('slKh')) + 1 : 1)
-    + Number(hien('gia')) + Number(loai === 'xsc' && hien('ncc')) + Number(hien('tien')) + (thamTk ? 2 : 0) + Number(sua)
+    + Number(hien('gia')) + Number(loai === 'xsc' && hien('ncc')) + Number(hien('tien')) + nTk + Number(sua)
 
+  const cotTruocSl = 1 + (loai === 'nsc' || loai === 'xcb' ? 2 : 1) + Number(hien('dvt'))   // #, cột hàng, ĐVT đứng trước cột số lượng
+  const cotSauSl = Number(hien('gia')) + Number(loai === 'xsc' && hien('ncc'))   // Đơn giá, Nhà cung cấp đứng giữa Số lượng và Thành tiền
   // Hàng tiêu đề: cột Số lượng chia Kế hoạch, Thực nhận (hoặc Thực tế); nhập sơ chế chia Nguyên vật liệu thành Đầu vào, Đầu ra
   const tieuDe = (
     <thead>
       <tr>
-        <th className="dim c" style={{ width: 40 }} rowSpan={2}>#</th>
+        <ThKeo k="stt" className="dim c" w={40} rowSpan={2} doRong={doRong}>#</ThKeo>
         {loai === 'nsc' && <th className="c" colSpan={2}>Nguyên vật liệu</th>}
-        {loai === 'xcb' && <><th style={{ minWidth: 220 }} rowSpan={2}>Thành phẩm</th><th style={{ minWidth: 200 }} rowSpan={2}>Nguyên vật liệu</th></>}
-        {loai === 'xsc' && <th style={{ minWidth: 240 }} rowSpan={2}>Hàng hoá</th>}
-        {loai === 'ncb' && <th style={{ minWidth: 240 }} rowSpan={2}>Thành phẩm</th>}
-        {hien('dvt') && <th style={{ width: 90 }} rowSpan={2}>Đơn vị tính</th>}
-        {coSlKh ? <th className="c" colSpan={1 + Number(hien('slKh'))}>Số lượng</th> : <th className="num" style={{ width: 120 }} rowSpan={2}>Số lượng</th>}
-        {hien('gia') && <th className="num" style={{ width: 120 }} rowSpan={2}>Đơn giá</th>}
-        {loai === 'xsc' && hien('ncc') && <th style={{ minWidth: 200 }} rowSpan={2}>Nhà cung cấp</th>}
-        {hien('tien') && <th className="num" style={{ width: 130 }} rowSpan={2}>Thành tiền</th>}
+        {loai === 'xcb' && <><ThKeo k="tpHang" minW={220} rowSpan={2} doRong={doRong}>Thành phẩm</ThKeo><ThKeo k="nvl" minW={200} rowSpan={2} doRong={doRong}>Nguyên vật liệu</ThKeo></>}
+        {loai === 'xsc' && <ThKeo k="hang" minW={240} rowSpan={2} doRong={doRong}>Hàng hoá</ThKeo>}
+        {loai === 'ncb' && <ThKeo k="tpHang" minW={240} rowSpan={2} doRong={doRong}>Thành phẩm</ThKeo>}
+        {hien('dvt') && <ThKeo k="dvt" w={90} rowSpan={2} doRong={doRong}>Đơn vị tính</ThKeo>}
+        {coSlKh ? <th className="c" colSpan={1 + Number(hien('slKh'))}>Số lượng</th> : <ThKeo k="sl" className="num" w={120} rowSpan={2} doRong={doRong}>Số lượng</ThKeo>}
+        {hien('gia') && <ThKeo k="gia" className="num" w={120} rowSpan={2} doRong={doRong}>Đơn giá</ThKeo>}
+        {loai === 'xsc' && hien('ncc') && <ThKeo k="ncc" minW={200} rowSpan={2} doRong={doRong}>Nhà cung cấp</ThKeo>}
+        {hien('tien') && <ThKeo k="tien" className="num" w={130} rowSpan={2} doRong={doRong}>Thành tiền</ThKeo>}
         {thTk}
         {sua && <th style={{ width: 44 }} rowSpan={2} />}
       </tr>
       <tr>
-        {loai === 'nsc' && <><th style={{ minWidth: 190 }}>Đầu vào</th><th style={{ minWidth: 190 }}>Đầu ra</th></>}
-        {coSlKh && <>{hien('slKh') && <th className="num" style={{ width: 110 }}>Kế hoạch</th>}<th className="num" style={{ width: 120 }}>{loai === 'xcb' ? 'Thực tế' : 'Thực nhận'}</th></>}
+        {loai === 'nsc' && <><ThKeo k="vao" minW={190} doRong={doRong}>Đầu vào</ThKeo><ThKeo k="ra" minW={190} doRong={doRong}>Đầu ra</ThKeo></>}
+        {coSlKh && <>{hien('slKh') && <ThKeo k="slKh" className="num" w={110} doRong={doRong}>Kế hoạch</ThKeo>}<ThKeo k="slTt" className="num" w={120} doRong={doRong}>{loai === 'xcb' ? 'Thực tế' : 'Thực nhận'}</ThKeo></>}
       </tr>
     </thead>
   )
@@ -130,7 +176,7 @@ export function BangSanXuat({ loai, dong, onChange, cheDo, coTk, an = [], khongT
   const oHang = (ma: string) => <span className="sx-ten">{hangCua(ma)?.ten ?? ma}<small> - {ma}</small></span>
   const oSlKh = (d: DongSx) => hien('slKh') && <td className="num dim">{soLuong(d.slKh ?? 0)}</td>
   const giuaCot = (d: DongSx, i: number) => <>
-    {hien('dvt') && <td>{d.dvt}</td>}
+    {hien('dvt') && <td>{oDvt(d, i)}</td>}
     {coSlKh && oSlKh(d)}
     <td className={`num${lechCt(d) ? ' sx-lech' : ''}`} title={lechCt(d) || undefined}>{oSl(d, i)}</td>
     {hien('gia') && <td className="num">{oGia(d, i)}</td>}
@@ -153,7 +199,7 @@ export function BangSanXuat({ loai, dong, onChange, cheDo, coTk, an = [], khongT
             {hien('ncc') && <td>{sua ? <ChonDanhMuc dm="ncc" nhan="nhà cung cấp" className="inp sm" trong="Chọn" value={d.ncc ?? ''} ds={NCC.map(x => x.ten)}
               onChange={v => capNhat(i, { ncc: v })} /> : d.ncc}</td>}
             {hien('tien') && <td className="num">{money(d.tien)}</td>}
-            {oTk}
+            {oTk(d, i)}
             {nutXoa(i)}
           </tr>
         )
@@ -166,7 +212,7 @@ export function BangSanXuat({ loai, dong, onChange, cheDo, coTk, an = [], khongT
           <td>{oHang(d.ma)}</td>
           {giuaCot(d, i)}
           {hien('tien') && <td className="num">{money(d.tien)}</td>}
-          {oTk}
+          {oTk(d, i)}
           {nutXoa(i)}
         </tr>
       ))
@@ -186,7 +232,7 @@ export function BangSanXuat({ loai, dong, onChange, cheDo, coTk, an = [], khongT
                   {oHang(d.tpMa ?? '')}
                   <div className="sx-tp-sl">
                     {sua ? <>
-                      <span>Số lượng làm</span>
+                      <span>Số lượng SX</span>
                       <OSo val={d.tpSl ?? 0} onChange={v => onChange?.([...dong.slice(0, dau), ...keoNvlCb(d.tpMa ?? '', v), ...dong.slice(dau + n)])} />
                       <span>{d.tpDvt}</span>
                       <button type="button" className="icon-btn sm" title="Bỏ thành phẩm này" onClick={() => onChange?.([...dong.slice(0, dau), ...dong.slice(dau + n)])}>
@@ -198,7 +244,7 @@ export function BangSanXuat({ loai, dong, onChange, cheDo, coTk, an = [], khongT
               <td>{oHang(d.ma)}</td>
               {giuaCot(d, i)}
               {hien('tien') && <td className="num">{money(d.tien)}</td>}
-              {oTk}
+              {oTk(d, i)}
               {nutXoa(i)}
             </tr>
           )
@@ -218,9 +264,12 @@ export function BangSanXuat({ loai, dong, onChange, cheDo, coTk, an = [], khongT
           {!khongTong && !trong && (
             <tfoot>
               <tr className="sum">
-                <td colSpan={soCot - Number(hien('tien')) - (thamTk ? 2 : 0) - Number(sua)}>Tổng cộng ({dong.length} dòng)</td>
+                <td colSpan={cotTruocSl}>Tổng cộng ({dong.length} dòng)</td>
+                {coSlKh && hien('slKh') && <td className="num">{soLuong(tongSlKh)}</td>}
+                <td className="num">{soLuong(tongSl)}</td>
+                {cotSauSl > 0 && <td colSpan={cotSauSl} />}
                 {hien('tien') && <td className="num">{money(tongTien)}</td>}
-                {thamTk && <td colSpan={2} />}
+                {thamTk && <td colSpan={nTk} />}
                 {sua && <td />}
               </tr>
             </tfoot>
@@ -233,8 +282,8 @@ export function BangSanXuat({ loai, dong, onChange, cheDo, coTk, an = [], khongT
             <button type="button" className="btn sm ghost" onClick={() => onChange?.([...dong, dongXuatSc(dsGoc[0]?.v ?? '', 0)])}><Icon n="plus" className="ic sm" />Thêm dòng</button>
           ) : (
             <>
-              <Select className="inp sm" value={tpMoi} aria-label="Thành phẩm cần làm" onChange={e => setTpMoi(e.target.value)}
-                ds={[{ v: '', t: 'Chọn thành phẩm cần làm' }, ...dsTp.filter(x => ctCbCua(x.v))]} />
+              <Select className="inp sm" value={tpMoi} aria-label="Sản phẩm cần sản xuất" onChange={e => setTpMoi(e.target.value)}
+                ds={[{ v: '', t: 'Chọn sản phẩm cần sản xuất' }, ...dsTp.filter(x => ctCbCua(x.v))]} />
               <button type="button" className="btn sm" disabled={!tpMoi} onClick={() => { onChange?.([...dong, ...keoNvlCb(tpMoi, 1)]); setTpMoi('') }}>
                 <Icon n="plus" className="ic sm" />Thêm thành phẩm
               </button>

@@ -2,6 +2,7 @@
 import type { Col, ModuleDef, Row } from '../types'
 import { tuExcel } from '../types'
 import { quyTrinh } from './quy-trinh'
+import { PHIEU_SX_GIA_THANH } from '../kho'
 import { CUA_HANG, HANG, chiPhiThang, tongKy } from '../../data/mock'
 
 const tongHopChiPhi = {
@@ -40,13 +41,13 @@ const giaThanh: ModuleDef = {
   key: 'gia-thanh', ten: 'Chi phí, giá thành', ngan: 'Giá thành', icon: 'giathanh', mod: 8,
   mota: 'Tập hợp chi phí, phân bổ, giá thành nhiều cấp cho món và bán thành phẩm',
   quyTrinh,
-  screens: tuExcel(8, {
+  screens: [...PHIEU_SX_GIA_THANH, ...tuExcel(8, {
     '9.1.1': { tool: { nut: 'Phân bổ chi phí tháng 9/2026', mota: 'Phân bổ chi phí chung cho từng món: nhân công bếp, điện, gas, khấu hao bếp. Tiêu thức là nguyên vật liệu trực tiếp hoặc số lượng bán.',
       caiDat: [['Kỳ', 'Tháng 9/2026'], ['Tiêu thức', 'Chi phí nguyên vật liệu trực tiếp'], ['Khoản mục phân bổ', 'Nhân công bếp, điện, gas, khấu hao bếp']] } },
     '9.1.2': { tool: { nut: 'Tính giá thành tháng 9/2026', mota: 'Tính giá thành theo thứ tự cấp: nguyên liệu sơ chế, bán thành phẩm (nước dùng, sốt), rồi món bán. Giá thành cấp dưới làm giá xuất cho cấp trên.',
       caiDat: [['Kỳ', 'Tháng 9/2026'], ['Số cấp', '3 cấp: sơ chế, bán thành phẩm, món'], ['Phương pháp', 'Định mức kết hợp hệ số']] } },
     '9.2.1': { report: { kieu: 'bangke', ...tongHopChiPhi } },
     '9.2.2': { report: { kieu: 'bangke', ...giaThanhMon } },
-  }, NGAN),
+  }, NGAN)],
 }
 export default giaThanh

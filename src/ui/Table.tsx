@@ -106,15 +106,15 @@ export function useDoRongCot(khoa: string): DoRong {
 
 /** Ô tiêu đề của bảng tự vẽ (BangSua, BangKiemKe) có tay nắm kéo giãn như Table (T618).
  *  w: độ rộng mặc định; cột đã kéo thì cố định đúng độ rộng đó, tối thiểu 60px */
-export function ThKeo({ k, w, minW, doRong, className, children }: {
-  k: string; w?: number | string; minW?: number; doRong?: DoRong; className?: string; children?: ReactNode
+export function ThKeo({ k, w, minW, doRong, className, rowSpan, colSpan, children }: {
+  k: string; w?: number | string; minW?: number; doRong?: DoRong; className?: string; rowSpan?: number; colSpan?: number; children?: ReactNode
 }) {
   const keo = doRong?.gt[k]
   const style: CSSProperties = keo
     ? { width: Math.max(60, keo), minWidth: Math.max(60, keo), maxWidth: Math.max(60, keo) }
     : { ...(w !== undefined ? { width: w } : {}), ...(minW ? { minWidth: minW } : {}) }
   return (
-    <th className={[className, keo ? 'da-keo' : ''].filter(Boolean).join(' ') || undefined} style={style} data-k={k}>
+    <th className={[className, keo ? 'da-keo' : ''].filter(Boolean).join(' ') || undefined} style={style} data-k={k} rowSpan={rowSpan} colSpan={colSpan}>
       {children}
       {doRong && <span className="ds-keo-rong" aria-hidden onPointerDown={e => keoRong(e, k, doRong.dat, doRong.xong)} />}
     </th>

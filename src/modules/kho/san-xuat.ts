@@ -23,9 +23,9 @@ interface ThongTinSx { ten: string; man: string; nhap: boolean; soChe: boolean; 
 export const SX: Record<LoaiSx, ThongTinSx> = {
   xsc: { ten: 'Xuất sơ chế', man: 'kho/5-1-6', nhap: false, soChe: true, doi: 'nsc', noCo: [['154', '152', 'Xuất nguyên liệu đem sơ chế']] },
   nsc: { ten: 'Nhập sơ chế', man: 'kho/5-1-6-2', nhap: true, soChe: true, doi: 'xsc', noCo: [['152', '154', 'Nhập nguyên liệu sau sơ chế']] },
-  xcb: { ten: 'Xuất chế biến', man: 'kho/5-1-3', nhap: false, soChe: false, doi: 'ncb', noCo: [['154', '152', 'Xuất nguyên liệu chế biến']] },
+  xcb: { ten: 'Xuất sản xuất', man: 'kho/5-1-3', nhap: false, soChe: false, doi: 'ncb', noCo: [['154', '152', 'Xuất nguyên liệu chế biến']] },
   // Bán thành phẩm bếp trung tâm dùng tiếp như nguyên liệu nên nhập 152. Danh mục chưa có hàng nào khai TK kho 155, có thì đổi theo tkKho của hàng
-  ncb: { ten: 'Nhập chế biến', man: 'kho/5-1-3-2', nhap: true, soChe: false, doi: 'xcb', noCo: [['152', '154', 'Nhập bán thành phẩm chế biến']] },
+  ncb: { ten: 'Nhập sản phẩm', man: 'kho/5-1-3-2', nhap: true, soChe: false, doi: 'xcb', noCo: [['152', '154', 'Nhập bán thành phẩm chế biến']] },
 }
 
 /** Mọi hàng tra được theo mã: nguyên vật liệu, hàng sản xuất, món */

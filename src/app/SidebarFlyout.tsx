@@ -16,6 +16,8 @@ export interface FlyoutItem {
   icon?: string
   khoa?: boolean
   ma?: string
+  /** Hiện kể cả khi màn bị ẩn khỏi thanh tab của phân hệ gốc */
+  hienDu?: boolean
 }
 
 export interface FlyoutData {
@@ -246,6 +248,8 @@ export const FLYOUT_CONFIG: Record<string, FlyoutData> = {
       items: [
         { ten: 'Công thức chế biến món', di: '/app/kho/9-1-3' },
         { ten: 'Tính giá vốn NVL', di: '/app/kho/5-1-7' },
+        { ten: 'Xuất sản xuất', di: '/app/kho/5-1-3', hienDu: true },
+        { ten: 'Nhập sản phẩm', di: '/app/kho/5-1-3-2', hienDu: true },
         { ten: 'Tập hợp chi phí sản xuất', di: '/app/gia-thanh/9-2-1' },
         { ten: 'Phân bổ chi phí chung', di: '/app/gia-thanh/9-1-1' },
         { ten: 'Tính giá thành nhiều cấp', di: '/app/gia-thanh/9-1-2' },
@@ -421,7 +425,7 @@ export function SidebarFlyout({
         const slug = parts[1]
         const { sc } = timMan(modK, slug)
         if (sc) {
-          if (sc.anTab?.includes(s.goi) || !hienMan(sc, s.goi, s.cheDo, s)) return null
+          if ((!it.hienDu && sc.anTab?.includes(s.goi)) || !hienMan(sc, s.goi, s.cheDo, s)) return null
           const khoa = !moDuoc(sc, s.goi)
           const ma = maKhoa(sc)
           return { ...it, khoa, ma }

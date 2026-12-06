@@ -38,7 +38,7 @@ import { NGUON, QUY_TIEN, dongCua, nguoiTaoMau, tkCuaQuy, tkTheoLyDo, ttNghiepVu
 import { boO, nhomCua, theoLoai, TT_TIEN } from './nhom'
 import { BangKiemKe, COT_KK } from './BangKiemKe'
 import { MAN_DC, phieuDieuChinh, type LoaiDc } from '../../modules/kho/dieu-chinh'
-import { BangSanXuat, OThamChieuSx, cotSx } from '../../modules/kho/BangSanXuat'
+import { BangSanXuat, OThamChieuSx, cotSx, useDsPhieuSx } from '../../modules/kho/BangSanXuat'
 import { SX, TT_SX, dongNhapTuXuat, type DongSx } from '../../modules/kho/san-xuat'
 import { BangDieuChuyen, DauDieuChuyen, cotDcn } from '../../modules/kho/BangDieuChuyen'
 import { DCN, cnCuaKho, dongNhapDc, type DongDcn } from '../../modules/kho/dieu-chuyen'
@@ -145,7 +145,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const laHuy = sc.code === '5.1.2-3'   // xuất huỷ: hàng 1 Kho xuất, Lý do huỷ; hàng 2 Người thực hiện, Ghi chú (T914)
   const laXk = sc.code === '5.1.2-4'   // xuất khác: thêm Lý do nghiệp vụ cùng hàng Ghi chú
   const laDcnXuat = dcn === 'xdc'   // xuất điều chuyển: Lý do nghiệp vụ mặc định Điều chuyển
-  const nhanNv = laNk || laHuy ? 'Người thực hiện' : 'Nhân viên thực hiện'   // Nhập kho ghi Người thực hiện (T818), xuất huỷ (T914)
+  const nhanNv = laNk || laHuy || laSx ? 'Người thực hiện' : 'Nhân viên thực hiện'   // Nhập kho ghi Người thực hiện (T818), xuất huỷ (T914)
   const khoGon = laNk || laXh  // một kho ở đầu phiếu, bỏ đối tượng, bỏ thuế
   const giaVon = laXh || laDc   // xuất huỷ, xuất khác, xuất và nhập điều chỉnh: Đơn giá, Thành tiền gọi là Giá vốn, Tiền vốn (T741, T747)
   const gonDau = laKk || laDc || laSx || laDcn || khoGon    // đầu phiếu gọn: Kho, Nhân viên thực hiện; Ghi chú
@@ -182,7 +182,11 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const dsLyXk = laXk ? LY_DO.filter(x => dungCho(x.dung, 'Xuất khác')).map(x => x.ten) : []
   const dsLyDc = laDcnXuat ? LY_DO.filter(x => dungCho(x.dung, 'Xuất điều chuyển')).map(x => x.ten) : []
   const dsLyNk = laNk ? LY_DO.filter(x => dungCho(x.dung, 'Nhập kho')).map(x => x.ten) : []   // nhập khác: Lý do nghiệp vụ dùng cho Nhập kho, đứng trước Ghi chú
-  const dsLyRieng = laHuy ? dsLyHuy : laXk ? dsLyXk : laNk ? dsLyNk : dsLyDc   // lý do của phiếu kho xuất, ô riêng ở hàng Ghi chú
+  // Xuất sản xuất (Xuất chế biến): Lý do nghiệp vụ mặc định Xuất sản xuất, đổi sang lý do khác có Dùng cho Xuất sản xuất
+  // Nhập sản phẩm (Nhập chế biến) tương tự: mặc định Nhập sản phẩm, lý do khác có Dùng cho Nhập sản phẩm
+  const laXsx = sx === 'xcb' || sx === 'ncb'
+  const dsLySx = laXsx ? LY_DO.filter(x => dungCho(x.dung, sx === 'xcb' ? 'Xuất sản xuất' : 'Nhập sản phẩm')).map(x => x.ten) : []
+  const dsLyRieng = laHuy ? dsLyHuy : laXk ? dsLyXk : laNk ? dsLyNk : laXsx ? dsLySx : dsLyDc   // lý do của phiếu kho xuất, ô riêng ở hàng Ghi chú
   const dsLy = laHuy ? dsLyHuy : (oLy?.ds ?? [])
 
   /** Lọc giá trị mặc định đầu phiếu theo danh sách chọn hợp lệ của cửa hàng và loại chứng từ (T962) */
@@ -215,6 +219,8 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const mdDau = locMacDinhDau(md, cuaHang, (r0?._httt as 'congno' | 'tienmat' | 'chuyenkhoan' | undefined) ?? traTu?.httt ?? (nv?.ttTien === 'da' ? 'tienmat' : 'congno'))
 
   const path = duongDan(mod, sc)
+  // Phiếu sản xuất mở từ tab Giá thành vẫn lưu, đọc theo màn gốc của Kho để danh sách, xem phiếu thấy cùng một phiếu
+  const manLuu = cfg.sanXuat ? SX[cfg.sanXuat].man : `${mod.key}/${sc.slug}`
   const dongForm = useDong(path)
   // Độ rộng cột đã kéo: lưới chi tiết nhớ theo màn, bảng ở tab khác nhớ riêng từng tab (T618)
   const doRongCt = useDoRongCot(path)
@@ -281,11 +287,11 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const khoaDsMoi = (): string | undefined => khoaDanhSo(s, khoaCtNay, cnId)?.khoaDs
   const soKeMoi = () => {
     const kds = khoaDanhSo(s, khoaCtNay, cnId)
-    if (!kds) return soKeTiep(`${mod.key}/${sc.slug}`, `${cfg.prefix}2610-`)
+    if (!kds) return soKeTiep(manLuu, `${cfg.prefix}2610-`)
     const { ds, khoaDs } = kds
     // Nối sau số liệu mẫu của các cửa hàng chung dãy, để khớp bảng Số chứng từ theo cửa hàng (T996)
     const truoc = cungDaySo(s, khoaCtNay, khoaDs, dsCuaHang(s).map(c => c.id)).reduce((t, id) => t + daCapMau(khoaCtNay, id), 0)
-    const stt = truoc + demPhieu(`${mod.key}/${sc.slug}`, r => r._khoaDs === khoaDs && cungKyDanhSo(ds.reset, String(r.ngay ?? ''), HOM_NAY)) + 1
+    const stt = truoc + demPhieu(manLuu, r => r._khoaDs === khoaDs && cungKyDanhSo(ds.reset, String(r.ngay ?? ''), HOM_NAY)) + 1
     return soDanhSo(ds, HOM_NAY, cnId.toUpperCase(), stt)
   }
   const [soCt, setSoCt] = useState(row?.so ? String(row.so) : lapHd ? soCtMoi(rows ?? [], TIEN_TO_CT[loaiCt]) : soKeMoi())
@@ -320,7 +326,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   }, [hdDienTu])   // eslint-disable-line react-hooks/exhaustive-deps
   // Lý do mặc định khi thêm mới: theo mã lý do trên đường dẫn (?ly=mã lý do Chi phí chờ phân bổ, vd mở từ sơ đồ Chi phí phân bổ), không có thì lấy mặc định cửa hàng hoặc đoán từ diễn giải
   const lyUrl = moi ? LY_DO.find(x => x.ma === sp.get('ly'))?.ten : undefined
-  const lyGoc = (dg: string, lyMd = mdDau.lyDo) => laCtk ? '' : laHuy || laXk || laNk || laDcnXuat ? (lyMd && dsLyRieng.includes(lyMd) ? lyMd : dsLyRieng[0] ?? '') : lyUrl && oLy?.ds?.includes(lyUrl) ? lyUrl : (lyMd ?? lyMacDinh(oLy?.ds ?? [], dg))
+  const lyGoc = (dg: string, lyMd = mdDau.lyDo) => laCtk ? '' : laHuy || laXk || laNk || laDcnXuat || laXsx ? (lyMd && dsLyRieng.includes(lyMd) ? lyMd : dsLyRieng[0] ?? '') : lyUrl && oLy?.ds?.includes(lyUrl) ? lyUrl : (lyMd ?? lyMacDinh(oLy?.ds ?? [], dg))
   const [hoiThe, setHoiThe] = useState<{ moMoi: boolean; idMoi: string; tu: Record<string, unknown> } | null>(null)
   // Lập phiếu từ gợi ý sau khi tạo quỹ ở trang chủ: lưu xong hỏi quay lại trang chủ làm tiếp (T250)
   const [goiYVe] = useState(() => Boolean((loc.state as { goiYVeTrangChu?: boolean } | null)?.goiYVeTrangChu))
@@ -658,6 +664,14 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     setKho(String(px._kho ?? ''))
     setDsDong(dongNhapTuXuat(sx!, px))
   }
+  // Nút Nhập chế biến ở phiếu Xuất sản xuất mở sang phiếu nhập mới (?tc=<id phiếu xuất>): tự chọn phiếu xuất làm tham chiếu
+  const dsPhieuXuatSx = useDsPhieuSx(sx ? SX[sx].doi ?? 'xcb' : 'xcb')
+  useEffect(() => {
+    const tc = sp.get('tc')
+    if (!sxNhap || !moi || !tc || thamChieuSx.id) return
+    const px = dsPhieuXuatSx.find(x => String(x.id) === tc && x.ttSx === 'cho')
+    if (px) chonThamChieuSx(px)
+  }, [])   // eslint-disable-line react-hooks/exhaustive-deps
   const truocThue = nhom === 'mua' && Boolean(bo.tongNhap)   // phiếu mua: các số tiền ở dòng, khối tổng chỉ Tổng tiền (T84)
   const coHdDau = hdDienTu ? Boolean(hdDaXuat) || ((dangSua || laHdMoi) && phatHd) : ((nhom === 'mua' || nhom === 'ban') && Boolean(bo.hd) && nhanKemHd) || (nhom === 'chi' && coHoaDon)
   const coThangLl = laTien && tcNhuStandard(s.goi) && nhom !== 'cq'   // chuyển quỹ không ảnh hưởng lãi lỗ
@@ -789,7 +803,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   // phiếu nhập của phiếu xuất sản xuất, điều chuyển; phiếu gốc của phiếu sinh ra. Phiếu nhập sản xuất, điều chuyển đã có ô chọn tham chiếu
   const dsThamChieu: { so: string; to: string; ten: string; state?: unknown }[] = !row ? [] : [
     // Thứ tự theo lúc phát sinh: chứng từ gốc, chứng từ sinh kèm khi lưu trước, phiếu thu, chi và chứng từ lập sau nối tiếp phía sau
-    ...(row._thamChieu && row._thamChieuDi && !sxNhap ? [{ so: String(row._thamChieu), to: String(row._thamChieuDi), ten: laMnb ? 'Phiếu bán nội bộ' : row._traTuMua ? 'Phiếu mua hàng' : row._traTuBan ? 'Chứng từ bán hàng' : 'Chứng từ gốc' }] : []),
+    ...(row._thamChieu && row._thamChieuDi ? [{ so: String(row._thamChieu), to: String(row._thamChieuDi), ten: sxNhap ? 'Phiếu xuất' : laMnb ? 'Phiếu bán nội bộ' : row._traTuMua ? 'Phiếu mua hàng' : row._traTuBan ? 'Chứng từ bán hàng' : 'Chứng từ gốc' }] : []),
     ...(laBnb && row._phieuMua ? [(p => ({ so: p.so, to: `/app/${MAN_MNB}/${p.id}`, ten: 'Phiếu mua nội bộ' }))(row._phieuMua as { id: string; so: string })] : []),   // bán nội bộ ⇄ mua nội bộ tham chiếu hai chiều
     ...(ctTtCu ? [{ so: ctTtCu.so, to: `/app/tien/2-1-1/${ctTtCu.id}`, ten: TEN_CT_TT[ctTtCu.loai] ?? '' }] : []),
     ...dsTt.map(c => ({ so: c.so, to: `/app/tien/2-1-1/${c.id}`, ten: `${TEN_CT_TT[c.loai] ?? ''} ${money(c.tien)}` })),
@@ -802,9 +816,9 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     ...(((row._thamChieuThem as { so: string; to: string }[] | undefined) ?? []).map(c => ({ so: c.so, to: c.to, ten: c.to.includes('/5-1-2/') ? 'Xuất kho bán hàng' : c.to.includes('/tien/2-1-1/') ? 'Phiếu thu' : 'Tham chiếu' }))),
     // Chứng từ gốc, hoá đơn thay thế, huỷ bán, hoá đơn điều chỉnh tham chiếu lẫn nhau (QD107, T787)
     ...(hdGoc ? [{ so: hdGoc.so, to: `${path}/${hdGoc.id}`, ten: 'Chứng từ gốc' }] : []),
-    ...([row._huyBan, row._hdTt] as (CtLq | undefined)[]).filter((c): c is CtLq => Boolean(c) && !laDaXoa(`${mod.key}/${sc.slug}`, c!.id))
+    ...([row._huyBan, row._hdTt] as (CtLq | undefined)[]).filter((c): c is CtLq => Boolean(c) && !laDaXoa(manLuu, c!.id))
       .map(c => ({ so: c.so, to: `${path}/${c.id}`, ten: TEN_LOAI_CT[c.loai] })),
-    ...(hdDienTu ? dsHdMoiCon(`${mod.key}/${sc.slug}`, row).map(c => ({ so: c.so, to: `${path}/${c.id}`, ten: TEN_LOAI_CT[c.loai] })) : []),
+    ...(hdDienTu ? dsHdMoiCon(manLuu, row).map(c => ({ so: c.so, to: `${path}/${c.id}`, ten: TEN_LOAI_CT[c.loai] })) : []),
   ]
   // Tiện ích Trả hàng ở phiếu mua có dòng hàng (T727): mở Thêm phiếu trả lại hàng mua điền sẵn từ phiếu này
   const manTra = timMan('mua-hang', '4-1-4').sc
@@ -812,12 +826,12 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   // Chứng từ bán hàng lập tay (T815): Trả hàng mở Thêm hàng bán trả lại; trừ huỷ bán, hoá đơn điều chỉnh, hoá đơn đã bị thay thế
   const manTraBan = timMan('ban-hang', '3-1-4').sc
   const coTraBan = Boolean(row) && Boolean(hdDienTu) && (loaiCt === 'XBAN' || loaiCt === 'HDTHAYTHE') && row?.nguon !== 'FABi'
-    && ttHdGoc(`${mod.key}/${sc.slug}`, row!) !== 'Bị thay thế' && Boolean(manTraBan) && moDuoc(manTraBan!, s.goi)
+    && ttHdGoc(manLuu, row!) !== 'Bị thay thế' && Boolean(manTraBan) && moDuoc(manTraBan!, s.goi)
   function moTraHang() {
     if (!row) return
     // Hàng bán trả lại chép mọi thông tin trừ ngày, số chứng từ, số hoá đơn; số lượng tối đa mỗi dòng là số lượng đã bán
     const tu: TraTu = {
-      id: String(row.id), so: soCt, man: `${mod.key}/${sc.slug}`, di: `${path}/${row.id}`, cn: cuaHang,
+      id: String(row.id), so: soCt, man: manLuu, di: `${path}/${row.id}`, cn: cuaHang,
       doiTuong, mst, diaChi, kho, dong: dsDong.filter(d => d.sl > 0).map(d => ({ ...d, slMax: d.sl })),
       dsTra: coTraBan ? dsTraBanCon(row) : dsTraCon(row), ...(coTraBan ? { ban: true, httt: hinhThucTt, pttt } : {}),
     }
@@ -842,7 +856,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
       _dong: [{ ma: '', ten: dg, dvt: '', sl: 1, gia: tien, tien, ts: 0, thue: 0, ly: lyTt, dt: doiTuong, km: '', cv: '' }],
     }, s.ten)
     ghiNhatKy(MAN_THU_CHI, id, so, s.ten, `Thêm mới chứng từ, thanh toán cho ${soCt}`)
-    const man = `${mod.key}/${sc.slug}`
+    const man = manLuu
     suaPhieu(man, String(row.id), { _dsTt: [...((row._dsTt as PhieuTt[] | undefined) ?? []), { id, so, loai, tien }] })
     ghiNhatKy(man, String(row.id), soCt, s.ten, `${tenThanhToan} ${money(tien)} bằng ${so}`)
     toast(`Đã lập ${so}, ${chiTt ? 'trả' : 'thu'} ${money(tien)} đ`)
@@ -886,7 +900,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     }
     if (traNoNcc && !traNo.length) { toast('Chọn phiếu mua cần thanh toán ở tab Chi tiết', { loai: 'loi' }); return }   // T718
     if (khoGon && !kho) { toast(laNk ? 'Chọn Kho nhập' : 'Chọn Kho xuất', { loai: 'loi' }); return }   // T737, T741
-    if ((laHuy || laXk || laNk) && !lyDo) { toast(laHuy ? 'Chọn Lý do huỷ' : 'Chọn Lý do nghiệp vụ', { loai: 'loi' }); return }   // T914
+    if ((laHuy || laXk || laNk || laXsx) && !lyDo) { toast(laHuy ? 'Chọn Lý do huỷ' : 'Chọn Lý do nghiệp vụ', { loai: 'loi' }); return }   // T914
     if (khoDau && !kho) { toast((nhom === 'ban') !== (cfg.prefix === 'TLN' || cfg.prefix === 'TL') ? 'Chọn Kho xuất' : 'Chọn Kho nhập', { loai: 'loi' }); return }   // kho đầu phiếu mua, bán có dấu * (T790)
     if (laBnb && !khoNhan) { toast('Chọn Kho nhận', { loai: 'loi' }); return }
     if (laBnb && cnNhanBnb === cnXuatBnb) { toast('Kho nhận phải thuộc cửa hàng khác kho xuất', { loai: 'loi' }); return }
@@ -957,7 +971,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
           _thamChieu: thamChieuSx.so, _thamChieuId: thamChieuSx.id, _thamChieuDi: `/app/${manDoi}/${thamChieuSx.id}` } : { _khoNhan: khoNhan }),
       } : {}),
     }
-    const man = `${mod.key}/${sc.slug}`
+    const man = manLuu
     if (moi) {
       themPhieu(man, {
         id: idMoi, so: soCt, cn: cuaHang, nguon: 'tay', tt: coGhiSo && cauHinhCtCua(s, khoaCtNay).chuaGhiSo ? 'nhap' : 'ghi',
@@ -1172,7 +1186,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     const thieuNm = khongLayHd ? null : thieuKhach(khachHd)
     const thieu = !ngayHd ? 'Chọn Ngày hoá đơn' : !kyHieuDung(kyHieuHd) ? 'Ký hiệu hoá đơn gồm 7 ký tự, vd 1C26TAA' : thieuNm ? `${thieuNm} trên hoá đơn, bấm Sửa rồi Thay đổi thông tin VAT` : ''
     if (thieu) { toast(thieu, { loai: 'loi' }); return }
-    const man = `${mod.key}/${sc.slug}`
+    const man = manLuu
     const hd = phatHanhHd(s, man, String(row.id), kyHieuHd, ngayHd, khachHd, khongLayHd, tienHdTam)
     ghiNhatKy(man, String(row.id), soCt, s.ten, `Phát hành hoá đơn ${hd.mau}${hd.kyHieu} số ${hd.so}`)
     toast(`Đã phát hành hoá đơn ${hd.mau}${hd.kyHieu} số ${hd.so}`)
@@ -1419,7 +1433,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     </div>
   )
 
-  const oLyRieng = (laHuy || laXk || laNk || laDcnXuat) && (
+  const oLyRieng = (laHuy || laXk || laNk || laDcnXuat || laXsx) && (
     <div className="f" style={{ flex: 1 }}>
       <label>{laHuy ? 'Lý do huỷ' : 'Lý do nghiệp vụ'} {!laDcnXuat && <em>*</em>}</label>
       {suaTtc && !laDcnXuat ? (
@@ -1626,6 +1640,12 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
                   <span>In phiếu</span>
                 </button>
               )}
+              {sx === 'xcb' && row && !dangSua && row.ttSx === 'cho' && (   // phiếu Xuất sản xuất chờ nhập: mở nhanh phiếu Nhập sản phẩm (Nhập chế biến) tham chiếu phiếu này
+                <button type="button" className="xp-btn-outline" onClick={() => nav(`/app/${mod.key}/5-1-3-2/moi?tc=${row.id}`)}>
+                  <Icon n="filein" className="ic sm" />
+                  <span>Nhập sản phẩm</span>
+                </button>
+              )}
               {chanThem}
             </div>
             <div className="xp-footer-phai">
@@ -1726,7 +1746,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
             {hoiXoa && row && (
               (kem => <ThongBao loai="xoa" tieuDe={`Xoá phiếu ${row.so}?`}
                 moTa={kem.length ? 'Xoá xong không lấy lại được. Các chứng từ dưới đây xoá theo:' : 'Xoá xong không lấy lại được.'} duKien={kem}
-                nut={{ ten: kem.length ? `Xoá phiếu và ${kem.length} chứng từ kèm` : 'Xoá phiếu', onClick: () => { setHoiXoa(false); xoaPhieu(`${mod.key}/${sc.slug}`, [{ id: String(row.id), so: soCt }, ...(row._huyBan ? [{ id: (row._huyBan as CtLq).id, so: (row._huyBan as CtLq).so }] : [])], s.ten); xoaTheCuaPhieu([row], s.ten); if (coTcNhap && row._thamChieuId) suaPhieu(manDoi, String(row._thamChieuId), { ttSx: 'cho', _phieuNhap: undefined }); if (laKk) xoaPhieu(MAN_DC, dsDcCon(row).map(c => ({ id: c.id, so: c.so })), s.ten); if (dcn === 'xdc' && row._phieuNhap) xoaPhieu(DCN.ndc.man, [row._phieuNhap as CtTt], s.ten); if (laBnb && row._phieuMua) xoaPhieu(MAN_MNB, [row._phieuMua as CtTt], s.ten); toast(`Đã xoá ${row.so}`); dongForm() } }} onDong={() => setHoiXoa(false)} />)([
+                nut={{ ten: kem.length ? `Xoá phiếu và ${kem.length} chứng từ kèm` : 'Xoá phiếu', onClick: () => { setHoiXoa(false); xoaPhieu(manLuu, [{ id: String(row.id), so: soCt }, ...(row._huyBan ? [{ id: (row._huyBan as CtLq).id, so: (row._huyBan as CtLq).so }] : [])], s.ten); xoaTheCuaPhieu([row], s.ten); if (coTcNhap && row._thamChieuId) suaPhieu(manDoi, String(row._thamChieuId), { ttSx: 'cho', _phieuNhap: undefined }); if (laKk) xoaPhieu(MAN_DC, dsDcCon(row).map(c => ({ id: c.id, so: c.so })), s.ten); if (dcn === 'xdc' && row._phieuNhap) xoaPhieu(DCN.ndc.man, [row._phieuNhap as CtTt], s.ten); if (laBnb && row._phieuMua) xoaPhieu(MAN_MNB, [row._phieuMua as CtTt], s.ten); toast(`Đã xoá ${row.so}`); dongForm() } }} onDong={() => setHoiXoa(false)} />)([
                 ...theCuaPhieu(row).map(so => ({ nhan: 'Thẻ chi phí phân bổ', gt: so })),
                 ...(row._huyBan ? [{ nhan: 'Huỷ bán', gt: (row._huyBan as CtLq).so }] : []),
                 ...(laKk ? dsDcCon(row).map(c => ({ nhan: 'Phiếu điều chỉnh', gt: c.so })) : []),
@@ -1951,7 +1971,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
                       <ChonDanhMuc dm="kho" nhan="kho" value={kho} onChange={setKho} ds={!kho || dsKhoCn.includes(kho) ? dsKhoCn : [kho, ...dsKhoCn]} />
                     ) : <input className="inp" readOnly value={kho} />}
                   </div>
-                  {laHuy || laNk ? (   // Nhập kho, xuất huỷ: Người thực hiện gõ text tự do (như mobile T824)
+                  {laHuy || laNk || laSx ? (   // Nhập kho, xuất huỷ, phiếu sản xuất: Người thực hiện gõ text tự do (như mobile T824)
                     <div className="f" style={{ flex: 1 }}>
                       <label>{nhanNv}</label>
                       <input className="inp" readOnly={!suaTtc} value={nhanVien} placeholder="Nhập người thực hiện" onChange={e => setNhanVien(e.target.value)} />
@@ -1968,7 +1988,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
                 </div>
               )}
               {/* Hàng Lý do nghiệp vụ, Ghi chú: xuất huỷ, xuất khác, xuất điều chuyển (T914); lý do đứng trước ghi chú */}
-              {(laHuy || laXk || laNk) && (
+              {(laHuy || laXk || laNk || laXsx) && (
                 <div className="row" style={{ gap: 10 }}>
                   {oLyRieng}
                   <div style={{ flex: 1, minWidth: 0 }}>{oGhiChu}</div>
@@ -1978,14 +1998,6 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
               {laDcn && (
                 <DauDieuChuyen loai={dcn!} sua={suaTtc} cuaHang={cuaHang} kho={kho} setKho={setKho} khoNhan={khoNhan} setKhoNhan={setKhoNhan}
                   setCnNhan={setCnNhan} nguon={nguonDc} thamChieu={thamChieuSx} />
-              )}
-              {/* Phiếu nhập sản xuất: tham chiếu bắt buộc, chọn phiếu xuất cùng loại đang chờ nhập (T152) */}
-              {sxNhap && (
-                <div className="f">
-                  <label>Tham chiếu <em>*</em></label>
-                  {suaTtc ? <OThamChieuSx loai={sx!} cn={cuaHang} value={thamChieuSx.id} onChon={chonThamChieuSx} />
-                    : <div className="sx-tc-xem">{thamChieuSx.id ? <Link className="ds-link-so" to={`/app/${SX[SX[sx!].doi!].man}/${thamChieuSx.id}`}>{thamChieuSx.so}</Link> : <span className="dim">Chưa có</span>}</div>}
-                </div>
               )}
               {!gonDau && !laTien && !muaBan && hienDau('nhanVien') && (
                 <div className="f">
@@ -2054,7 +2066,15 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
                   {oGhiChu}
                 </>
               )}
-              {!keoGc && !laHuy && !laXk && !laNk && !laDcnXuat && dcn !== 'ndc' && oGhiChu}
+              {!keoGc && !laHuy && !laXk && !laNk && !laXsx && !laDcnXuat && dcn !== 'ndc' && oGhiChu}
+              {/* Phiếu nhập sản xuất: Tham chiếu đứng dưới Ghi chú, bắt buộc, chọn phiếu xuất cùng loại đang chờ nhập (T152) */}
+              {sxNhap && suaTtc && (   // xem phiếu: Tham chiếu hiện ở dòng Tham chiếu chung cuối phần thông tin, như phiếu thu chi
+                <div className="f">
+                  <label>Tham chiếu <em>*</em></label>
+                  {suaTtc ? <OThamChieuSx loai={sx!} cn={cuaHang} value={thamChieuSx.id} onChon={chonThamChieuSx} />
+                    : <div className="sx-tc-xem">{thamChieuSx.id ? <Link className="ds-link-so" to={`/app/${SX[SX[sx!].doi!].man}/${thamChieuSx.id}`}>{thamChieuSx.so}</Link> : <span className="dim">Chưa có</span>}</div>}
+                </div>
+              )}
             </div>
 
             {/* Mua tích Nhận kèm hoá đơn, bán tích Lập kèm hoá đơn: thông tin hoá đơn thành một cột trước cột ngày, số phiếu, ba hàng đều với hai cột trái (T62, T68, T83) */}
@@ -2106,7 +2126,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
             {/* Cột 3: Ngày chứng từ; số chứng từ chỉ hiện ở tiêu đề giữa, không lặp ô riêng (T647). Cửa hàng hiện trên đầu form. Ghi chú kéo dài thì cột này chiếm cả hàng Ghi chú (T78) */}
             <div className="stack" style={{ gap: 10, gridRow: keoGc ? 'span 2' : undefined }}>
               <div className="f">
-                <label>{laSx ? (sxNhap ? 'Ngày nhập' : 'Ngày xuất') : laKk ? 'Thời gian kiểm kê' : 'Ngày chứng từ'} <em>*</em></label>
+                <label>{laKk ? 'Thời gian kiểm kê' : 'Ngày chứng từ'} <em>*</em></label>
                 {/* Mọi màn chọn ngày bằng lịch (T464); phiếu kiểm kê kèm giờ (T823): chọn ngày trên lịch thì giữ giờ đang có, giờ gõ ngay trong ô */}
                 {dangSua ? (
                   <ONgay
@@ -2338,7 +2358,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
           )}
 
           {/* Tab 5: Lịch sử thao tác */}
-          {tab === 'ls' && <LichSu goi={s.goi} moi={moi} man={`${mod.key}/${sc.slug}`} id={String(row?.id ?? '')} />}
+          {tab === 'ls' && <LichSu goi={s.goi} moi={moi} man={manLuu} id={String(row?.id ?? '')} />}
           </BaoCaoDoRongCtx.Provider>
           </div>
 

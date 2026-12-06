@@ -46,8 +46,13 @@ const DIEU_CHINH: ScreenDef = {
  *  Phiếu nhập không có mã Excel riêng, mở theo gói của phiếu xuất cùng loại */
 const phieuSx = (loai: LoaiSx, ten: string, icon: string): Partial<ScreenDef> => ({ ten, icon, kind: 'custom', comp: PhieuSanXuat, voucher: cauHinhSx(loai) })
 const NHAP_SC: ScreenDef = { slug: '5-1-6-2', can: ['5.1.6'], ngan: 'Nhập sơ chế', nhom: 'Chứng từ', ...phieuSx('nsc', 'Nhập sơ chế', 'chef'), kind: 'custom' }
-const NHAP_CB: ScreenDef = { slug: '5-1-3-2', can: ['5.1.3'], ngan: 'Nhập chế biến', nhom: 'Chứng từ', ...phieuSx('ncb', 'Nhập chế biến', 'flask'), kind: 'custom' }
+const NHAP_CB: ScreenDef = { slug: '5-1-3-2', can: ['5.1.3'], ngan: 'Nhập sản phẩm', nhom: 'Chứng từ', ...phieuSx('ncb', 'Nhập sản phẩm', 'flask'), kind: 'custom' }
 /** Thứ tự tab như IVT: Xuất sơ chế, Nhập sơ chế, Xuất chế biến, Nhập chế biến, Công thức sơ chế, Công thức chế biến; đứng ở chỗ Công thức chế biến cũ */
+/** Hai phiếu sản xuất hiện thêm ở tab phân hệ Giá thành (mã Excel 5.1.3 nên gói, quyền như Kho): Xuất sản xuất, Nhập kho sản phẩm */
+export const PHIEU_SX_GIA_THANH: ScreenDef[] = [
+  { slug: '5-1-3', code: '5.1.3', nhom: 'Chứng từ', ngan: 'Xuất sản xuất', ...phieuSx('xcb', 'Xuất sản xuất', 'flask'), kind: 'custom' },
+  NHAP_CB,
+]
 const SAN_XUAT = ['5-1-6', '5-1-6-2', '5-1-3', '5-1-3-2', '5-1-5', '9-1-3']
 const xepSanXuat = (ds: ScreenDef[]) => {
   const i = ds.findIndex(x => x.slug === '9-1-3')
@@ -88,7 +93,7 @@ const BAO_CAO_MOI = [
 ]
 
 /** Nhãn ngắn trên thanh tab */
-const NGAN: Record<string, string> = { '5.1.2': 'Xuất kho bán hàng', '5.1.2-2': 'Xuất bán hàng', '5.1.2-3': 'Xuất huỷ', '5.1.2-4': 'Xuất khác', '5.1.1': 'Nhập kho', '5.1.4': 'Xuất điều chuyển', '5-1-4-3': 'Xuất chuyển kho', '9.1.3': 'Công thức chế biến', '5.1.3': 'Xuất chế biến', '5.1.5': 'Công thức sơ chế', '5.1.6': 'Xuất sơ chế', '5.1.7': 'Tính giá vốn', '5.1.8': 'Giá thành đơn giản', '5.1.10': 'Kiểm kê', '5.1.11': 'Bổ sung giá nhập', '5.1.12': 'Tồn kho ban đầu', '5.1.13': 'Định mức tồn' }
+const NGAN: Record<string, string> = { '5.1.2': 'Xuất kho bán hàng', '5.1.2-2': 'Xuất bán hàng', '5.1.2-3': 'Xuất huỷ', '5.1.2-4': 'Xuất khác', '5.1.1': 'Nhập kho', '5.1.4': 'Xuất điều chuyển', '5-1-4-3': 'Xuất chuyển kho', '9.1.3': 'Công thức chế biến', '5.1.3': 'Xuất sản xuất', '5.1.5': 'Công thức sơ chế', '5.1.6': 'Xuất sơ chế', '5.1.7': 'Tính giá vốn', '5.1.8': 'Giá thành đơn giản', '5.1.10': 'Kiểm kê', '5.1.11': 'Bổ sung giá nhập', '5.1.12': 'Tồn kho ban đầu', '5.1.13': 'Định mức tồn' }
 
 /** Gói Plus bỏ ở Kho (T721, T850, T888): Xuất bán hàng đã có ở Bán hàng; Xuất chuyển kho (Plus dùng Xuất, Nhập điều chuyển, QD112);
  *  Công thức chế biến đã ở Danh mục; Tính giá thành đơn giản. Chỉ còn gói Pro, gói Standard vốn không có */
@@ -125,7 +130,7 @@ const kho: ModuleDef = {
     '5.1.1': { ten: 'Nhập kho', voucher: { ...phieu('NK', 'Thêm phiếu nhập kho', ['Nhập bán thành phẩm nước dùng', 'Nhập bán thành phẩm sốt ướp', 'Nhập lại nguyên liệu sơ chế dùng không hết'], [['152', '154', 'Nhập kho bán thành phẩm']]).voucher!, nguon: 'tay' } },
     '5.1.4': phieuDcn('xdc', 'dieuchuyen'),   // tab Xuất điều chuyển riêng, Nhập điều chuyển một tab khác
     '9.1.3': { kind: 'custom', comp: CongThucScreen, icon: 'book' },
-    '5.1.3': phieuSx('xcb', 'Xuất chế biến', 'flask'),
+    '5.1.3': phieuSx('xcb', 'Xuất sản xuất', 'flask'),
     '5.1.5': { kind: 'custom', comp: CongThucScreen, icon: 'book' },
     '5.1.6': phieuSx('xsc', 'Xuất sơ chế', 'chef'),
     '5.1.7': { kind: 'custom', comp: TinhGiaVon },

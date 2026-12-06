@@ -106,7 +106,7 @@ const DS_NVL = NVL.map(n => ({ v: n.ma, t: `${n.ma} - ${n.ten}` }))   // ô Mã 
 const DS_HANG_LOAT: HangChon[] = NVL.map(n => ({ ma: n.ma, ten: n.ten, dvt: n.dvt, nhom: n.nhom, loai: 'Nguyên vật liệu' }))
 
 /** ĐVT chọn được của một hàng: ĐVT chính và các ĐVT có quy đổi trong danh mục Quy đổi ĐVT (1.4) */
-function dsDvtCuaHang(ma: string, dvtDong: string) {
+export function dsDvtCuaHang(ma: string, dvtDong: string) {
   const h = NVL.find(n => n.ma === ma)
   const qd = h ? quyDoiTuDanhMuc(h.ten, h.dvt) : []
   const ds = [...new Set([h?.dvt ?? dvtDong, ...qd.map(q => q.dv), dvtDong].filter(Boolean))]

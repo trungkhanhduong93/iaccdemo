@@ -20,33 +20,6 @@ import { ChungTuForm } from '../../ui/generic/ChungTuForm'
 import { useDsPhieuSx } from './BangSanXuat'
 import { SX } from './san-xuat'
 
-/** Dải giải thích đầu màn sản xuất, đóng được, nhớ trên máy người dùng */
-export function DaiGiaiThich({ soChe }: { soChe: boolean }) {
-  const khoa = `iacc-sx-giai-thich:${soChe ? 'so-che' : 'che-bien'}`
-  const [mo, setMo] = useState(() => { try { return localStorage.getItem(khoa) !== 'dong' } catch { return true } })
-  const [viDu, setViDu] = useState(false)
-  if (!mo) return null
-  const dong = () => { setMo(false); try { localStorage.setItem(khoa, 'dong') } catch { /* trình duyệt chặn lưu thì chỉ đóng trong phiên */ } }
-  return (
-    <div className="sx-giai" role="note">
-      <Icon n="info" className="ic sm" />
-      <div className="sx-giai-nd">
-        {soChe ? <>
-          <b>Sơ chế là tách: một nguyên liệu ra nhiều mã hàng</b>
-          <span>Bạn đang ở Sơ chế. Phiếu gộp nhiều nguyên liệu thành một thành phẩm thì lập ở Chế biến.</span>
-          {viDu && <span className="sx-giai-vd">Ví dụ: xuất 25 kg thịt bò nguyên tảng. Theo công thức sơ chế, nhập lại 11,25 kg thăn, 5 kg gầu, 3,75 kg nạm, 3 kg xương ống.</span>}
-        </> : <>
-          <b>Chế biến là gộp: nhiều nguyên liệu ra một thành phẩm</b>
-          <span>Bạn đang ở Chế biến. Phiếu tách một nguyên liệu ra nhiều mã hàng thì lập ở Sơ chế.</span>
-          {viDu && <span className="sx-giai-vd">Ví dụ: xuất xương ống, nạm bò, quế hồi, hành tím theo công thức cho 200 lít, nhập lại 200 lít nước dùng phở.</span>}
-        </>}
-      </div>
-      <button type="button" className="btn sm" onClick={() => setViDu(v => !v)}>{viDu ? 'Ẩn ví dụ' : 'Xem ví dụ'}</button>
-      <button type="button" className="icon-btn sm" title="Đóng giải thích" aria-label="Đóng giải thích" onClick={dong}><Icon n="x" className="ic sm" /></button>
-    </div>
-  )
-}
-
 export function PhieuSanXuat({ sc, mod }: ScreenProps) {
   const { id } = useParams()
   const loc = useLocation()
@@ -60,8 +33,7 @@ export function PhieuSanXuat({ sc, mod }: ScreenProps) {
   const t = SX[loai]
   const nhanKho = t.nhap ? 'Kho nhập' : 'Kho xuất'
   const kieu: KieuDs = {
-    ten: t.ten, nhap: t.nhap, manDoi: SX[t.doi!].man, chips: t.nhap ? ['da', 'huy'] : ['cho', 'da', 'huy'], nhanKho, coTien: true,
-    dai: <DaiGiaiThich soChe={t.soChe} />,
+    ten: t.ten, nhap: t.nhap, manDoi: SX[t.doi!].man, chips: t.nhap ? ['da'] : ['cho', 'da'], nhanKho, coTien: true,
     cot: [
       { k: 'kho', t: nhanKho, w: 170 },
       { k: 'ngay', t: t.nhap ? 'Ngày nhập' : 'Ngày xuất', w: 110 },   // chứng từ chỉ ghi ngày, không ghi giờ phút (T823)
@@ -149,7 +121,8 @@ export function DsPhieuTc({ sc, mod, kieu: t, rows: rowsGoc }: ScreenProps & { k
     return true
   })
   const chips: Chip[] = (t.chips ?? []).map(k => ({ k, ten: MAU_TT[k][0], mau: MAU_TT[k][1], so: truocChip.filter(r => r.ttSx === k).length }))
-  const list = chip ? truocChip.filter(r => r.ttSx === chip) : truocChip
+  const hienHuy = !t.chips || t.chips.includes('huy')   // màn không có chip Đã huỷ thì cũng không liệt kê phiếu đã huỷ khi bỏ chọn chip
+  const list = (chip ? truocChip.filter(r => r.ttSx === chip) : truocChip).filter(r => hienHuy || r.ttSx !== 'huy')
   const soTrang = Math.max(1, Math.ceil(list.length / coTrang))
   const trangHt = Math.min(trang, soTrang)
   const batDau = (trangHt - 1) * coTrang
@@ -210,7 +183,7 @@ export function DsPhieuTc({ sc, mod, kieu: t, rows: rowsGoc }: ScreenProps & { k
             </div>
           </div>
           <div className="ds-hang-trang-thai">
-            {t.chips && <ChipTrangThai ds={chips} chon={chip} onChon={k => { setChip(c => (c === k ? '' : k)); setTrang(1) }} />}
+            {t.chips && t.chips.length > 1 && <ChipTrangThai ds={chips} chon={chip} onChon={k => { setChip(c => (c === k ? '' : k)); setTrang(1) }} />}
             <div className="ds-toolbar-phai ds-cong-cu-h2">
               <NutExcel onNhap={() => toast(`Nhập phiếu ${t.ten.toLowerCase()} từ Excel`)} onXuat={() => toast(`Đã xuất ${list.length} phiếu ra Excel`)} />
               <NutTuyChinhCot cols={cot.colsDu} an={cot.an} coDinh={COT_CO_DINH} macDinh={cot.macDinh} dongBang={cot.dongBang}
