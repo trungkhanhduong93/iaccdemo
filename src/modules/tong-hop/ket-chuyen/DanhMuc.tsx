@@ -97,18 +97,18 @@ function FormBt({ cd, bt, moi, onDong, onLuu, onXoa }: { cd: Parameters<typeof h
         </div>
         <div className="pn-than kc-form-than">
           <div className="kc-f kc-hang">
-            <div className="f"><label>Thứ tự KC</label>
+            <div className="f"><label>Thứ tự KC <em>*</em></label>
               <input className="inp num" inputMode="numeric" value={v.stt || ''} onFocus={e => e.target.select()} onChange={e => dat('stt', Number(e.target.value.replace(/\D/g, '')) || 0)} /></div>
-            <div className="f"><label>Tên bút toán</label>
+            <div className="f"><label>Tên bút toán <em>*</em></label>
               <input className="inp" value={v.ten} maxLength={150} onChange={e => dat('ten', e.target.value)} /></div>
           </div>
           <fieldset className="kc-nhom"><legend>Nội dung kết chuyển</legend>
             <div className="kc-f kc-f2">
-              <div className="f"><label>Từ tài khoản</label><Select className="inp" ds={tkTu} value={v.tuTk} aria-label="Từ tài khoản" onChange={e => dat('tuTk', e.target.value)} tim /></div>
-              <div className="f"><label>Đến tài khoản</label><Select className="inp" ds={tkDen} value={v.denTk} aria-label="Đến tài khoản" onChange={e => dat('denTk', e.target.value)} tim /></div>
+              <div className="f"><label>Từ tài khoản <em>*</em></label><Select className="inp" ds={tkTu} value={v.tuTk} aria-label="Từ tài khoản" onChange={e => dat('tuTk', e.target.value)} tim /></div>
+              <div className="f"><label>Đến tài khoản <em>*</em></label><Select className="inp" ds={tkDen} value={v.denTk} aria-label="Đến tài khoản" onChange={e => dat('denTk', e.target.value)} tim /></div>
             </div>
           </fieldset>
-          <fieldset className="kc-nhom"><legend>Phương pháp</legend>
+          <fieldset className="kc-nhom"><legend>Phương pháp <em>*</em></legend>
             <div className="kc-radio">
               {(Object.keys(PHUONG_PHAP) as PhuongPhap[]).map(k => (
                 <label key={k}><input type="radio" name="kc-pp" checked={v.pp === k} onChange={() => dat('pp', k)} />{PHUONG_PHAP[k]}</label>

@@ -76,3 +76,4 @@
 .kc-tin { min-height: 22px; }
 .kc-tin.nhat { font-weight: 400; color: var(--muted); font-size: 12.5px; }
 .kc-tin.loi { color: var(--red); }
+.kc-nhom legend em { color: var(--red); font-style: normal; }
