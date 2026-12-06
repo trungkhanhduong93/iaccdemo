@@ -139,17 +139,17 @@ export function KetChuyen(_p: ScreenProps) {
         <div className="kc-the-tren">
           <div><label>Kỳ kết chuyển</label>{kyChon}</div>
           <div className="kc-ngay">Ngày chứng từ <b>{ngay}</b></div>
+          <div className="kc-ngay"><Link to="/app/he-thong/cau-hinh" className="kc-link">Thay đổi kỳ kết chuyển</Link></div>
           <span className="grow" />
           <button className="btn pri" onClick={chay} disabled={pha === 'chay'} data-hd="chayKc">
             <Icon n={chayLai ? 'refresh' : 'play'} className="ic sm" />{chayLai ? 'Chạy lại' : 'Chạy kết chuyển'}
           </button>
           <button className="btn" onClick={() => setHoiXoa(true)} disabled={pha !== 'xong' || !soCt} data-hd="xoaKc"><Icon n="trash" className="ic sm" />Xoá kết chuyển</button>
         </div>
-        <div className="kc-tin">
+        {pha !== 'chua' && <div className="kc-tin">
           <span>{pha === 'xong' ? `Đã kết chuyển ${nhanKy(ky)}: ${soCt} chứng từ${loiNhuan ? `, lợi nhuận sau thuế ${money(loiNhuan)} đ` : ''}.`
             : pha === 'chay' ? `Đang kết chuyển ${nhanKy(ky)}…` : ''}</span>
-          <Link to="/app/he-thong/cau-hinh" className="kc-link">Thay đổi kỳ kết chuyển</Link>
-        </div>
+        </div>}
         <div className="kc-mota">{ds.length} bút toán active sẽ chạy theo thứ tự kết chuyển.</div>
         <div className="kc-tien"><span className="kc-thanh"><i style={{ width: `${ds.length ? Math.round(daXong * 100 / ds.length) : 0}%` }} /></span>
           <small>{daXong}/{ds.length} bút toán</small></div>
