@@ -7,6 +7,8 @@ import { Select } from '../../../ui/Dropdown'
 import { Icon } from '../../../ui/Icon'
 import { Note } from '../../../ui/Page'
 import { Table } from '../../../ui/Table'
+import { LocO, ThanhLoc } from '../../../ui/ThanhLoc'
+import type { Col } from '../../types'
 import {
   CHI_TIET, DS_CHI_TIET, PHUONG_PHAP, danhMucKc, daTungChay, kiemTraButToan, luuButToanKc, useBanKc, xoaButToanKc,
   type ButToanKc, type ChiTietKc, type PhuongPhap,
@@ -17,51 +19,66 @@ export function DanhMucKetChuyen({ onDong }: { onDong: () => void }) {
   const cd = s.cheDo
   useBanKc()
   const ds = danhMucKc(cd)
-  const [chon, setChon] = useState<string | null>(null)
   const [form, setForm] = useState<{ bt: ButToanKc; moi: boolean } | null>(null)
   const [hoiXoa, setHoiXoa] = useState<ButToanKc | null>(null)
-  const dang = ds.find(b => b.id === chon)
+  const [q, setQ] = useState('')
+  const [tt, setTt] = useState('all'), [pp, setPp] = useState('all'), [loai, setLoai] = useState('all')
+  const soLoc = [tt, pp, loai].filter(x => x !== 'all').length
+  const hien = ds.filter(b => (tt === 'all' || (tt === 'on') === b.active) && (pp === 'all' || b.pp === pp) && (loai === 'all' || (loai === 'md') === b.macDinh)
+    && (!q.trim() || `${b.ten} ${b.tuTk} ${b.denTk}`.toLowerCase().includes(q.trim().toLowerCase())))
 
   const them = () => setForm({ moi: true, bt: { id: `tk-${Date.now()}`, stt: ds.length, ten: '', tuTk: '', denTk: '', pp: 'DEB', chiTiet: [], active: true, macDinh: false } })
-  const sua = () => { if (dang) setForm({ moi: false, bt: { ...dang } }); else toast('Chọn một bút toán để sửa', { loai: 'loi' }) }
-  const xoa = () => {
-    if (!dang) { toast('Chọn một bút toán để xoá', { loai: 'loi' }); return }
-    if (dang.macDinh) { toast('Bút toán mặc định không xoá được. Bỏ tích Active nếu không dùng', { loai: 'loi' }); return }
-    if (daTungChay(dang.id)) { toast('Bút toán đã chạy kết chuyển, chỉ bỏ tích Active được, không xoá', { loai: 'loi' }); return }
-    setHoiXoa(dang)
+  const xoa = (b: ButToanKc) => {
+    if (b.macDinh) { toast('Bút toán mặc định không xoá được. Bỏ tích Active nếu không dùng', { loai: 'loi' }); return }
+    if (daTungChay(b.id)) { toast('Bút toán đã chạy kết chuyển, chỉ bỏ tích Active được, không xoá', { loai: 'loi' }); return }
+    setForm(null); setHoiXoa(b)
   }
-
+  const cols: Col[] = [
+    { k: 'stt', t: 'Thứ tự KC', c: true, w: 90 },
+    { k: 'ten', t: 'Tên bút toán', r: r => <span className="code">{String(r.ten)}</span> },
+    { k: 'tu', t: 'Từ TK', w: 90 }, { k: 'den', t: 'Đến TK', w: 90 }, { k: 'pp', t: 'Phương pháp', w: 120 },
+    { k: 'ct', t: 'Chi tiết kết chuyển', r: r => String(r.ct) || <span className="muted">Không</span> }, { k: 'loai', t: 'Loại', w: 90 },
+    { k: 'tt', t: 'Trạng thái', w: 140, r: r => (
+      <label className="kc-bat" onClick={e => e.stopPropagation()}>
+        <input type="checkbox" className="bat-tat" checked={!r._tat} aria-label={`Active: ${String(r.ten)}`}
+          onChange={e => { const b = ds.find(x => x.id === r.id); if (b) luuButToanKc(cd, { ...b, active: e.target.checked }) }} />
+        {r._tat ? 'Không active' : 'Active'}
+      </label>) },
+  ]
   return (
     <div className="page kc kc-dm">
       <div className="kc-dau"><h1>Danh mục bút toán kết chuyển</h1></div>
-      <div className="kc-tool">
-        <button className="btn" onClick={them}>Thêm</button>
-        <button className="btn" onClick={sua} disabled={!dang}>Sửa</button>
-        <button className="btn" onClick={xoa} disabled={!dang}>Xoá</button>
-        <span className="grow" />
-        <button className="btn" onClick={onDong}>Đóng</button>
-      </div>
-      <Table keDoc motDong sel={r => r.id === chon} onRow={r => setChon(String(r.id))} onDbl={r => { const b = ds.find(x => x.id === r.id); if (b) setForm({ moi: false, bt: { ...b } }) }}
-        rowCls={r => r._tat ? 'dim' : ''}
-        cols={[{ k: 'stt', t: 'Thứ tự KC', c: true, w: 90 }, { k: 'act', t: 'Active', c: true, w: 70, r: r => r._tat ? '' : <Icon n="check" className="ic sm" /> },
-          { k: 'ten', t: 'Tên bút toán' }, { k: 'tu', t: 'Từ TK', w: 90 }, { k: 'den', t: 'Đến TK', w: 90 }, { k: 'pp', t: 'Phương pháp', w: 120 },
-          { k: 'ct', t: 'Chi tiết kết chuyển', r: r => String(r.ct) || <span className="muted">Không</span> }, { k: 'loai', t: 'Loại', w: 90 }]}
-        rows={ds.map(b => ({ id: b.id, stt: b.stt, _tat: !b.active, ten: b.ten, tu: b.tuTk, den: b.denTk, pp: PHUONG_PHAP[b.pp], ct: b.chiTiet.map(c => CHI_TIET[c]).join(', '), loai: b.macDinh ? 'Mặc định' : 'Tự khai' }))} />
-      {form && <FormBt cd={cd} {...form} onDong={() => setForm(null)} onLuu={bt => { luuButToanKc(cd, bt); setChon(bt.id); setForm(null); toast('Đã lưu bút toán kết chuyển') }} />}
+      <section className="card">
+        <ThanhLoc
+          tim={{ value: q, onChange: setQ, placeholder: 'Tìm bút toán, tài khoản' }}
+          dangLoc={soLoc > 0} soLoc={soLoc}
+          onLamMoi={() => { setTt('all'); setPp('all'); setLoai('all') }}
+          boLoc={<>
+            <LocO nhan="Trạng thái"><Select className="inp" value={tt} onChange={e => setTt(e.target.value)} ds={[{ v: 'all', t: 'Tất cả' }, { v: 'on', t: 'Active' }, { v: 'off', t: 'Không active' }]} /></LocO>
+            <LocO nhan="Phương pháp"><Select className="inp" value={pp} onChange={e => setPp(e.target.value)} ds={[{ v: 'all', t: 'Tất cả' }, ...(Object.keys(PHUONG_PHAP) as PhuongPhap[]).map(k => ({ v: k, t: PHUONG_PHAP[k] }))]} /></LocO>
+            <LocO nhan="Loại"><Select className="inp" value={loai} onChange={e => setLoai(e.target.value)} ds={[{ v: 'all', t: 'Tất cả' }, { v: 'md', t: 'Mặc định' }, { v: 'tk', t: 'Tự khai' }]} /></LocO>
+          </>}
+          phai={<><button className="btn pri" onClick={them}>Thêm mới</button><button className="btn" onClick={onDong}>Đóng</button></>}
+        />
+        <Table keDoc motDong cols={cols} rowCls={r => r._tat ? 'dim' : ''} onRow={r => { const b = ds.find(x => x.id === r.id); if (b) setForm({ moi: false, bt: { ...b } }) }}
+          rows={hien.map(b => ({ id: b.id, stt: b.stt, _tat: !b.active, ten: b.ten, tu: b.tuTk, den: b.denTk, pp: PHUONG_PHAP[b.pp], ct: b.chiTiet.map(c => CHI_TIET[c]).join(', '), loai: b.macDinh ? 'Mặc định' : 'Tự khai' }))} />
+        {!hien.length && <div className="empty"><b>Không có bút toán</b>Đổi bộ lọc hoặc bấm Thêm mới.</div>}
+      </section>
+      {form && <FormBt cd={cd} {...form} onXoa={xoa} onDong={() => setForm(null)} onLuu={bt => { luuButToanKc(cd, bt); setForm(null); toast('Đã lưu bút toán kết chuyển') }} />}
       {hoiXoa && createPortal(
         <div className="overlay ds-hop-nen" onMouseDown={e => { if (e.target === e.currentTarget) setHoiXoa(null) }}>
           <div className="ds-hop ds-hop-nho" role="dialog" aria-modal="true" aria-label="Xoá bút toán">
             <div className="ds-hop-dau"><b>Xoá bút toán?</b></div>
             <div className="kc-hop-than"><p>Xoá bút toán “{hoiXoa.ten}”. Các bút toán sau được đánh số lại thứ tự kết chuyển.</p>
               <div className="kc-hop-nut"><button className="btn" onClick={() => setHoiXoa(null)}>Không xoá</button>
-                <button className="btn acc" autoFocus onClick={() => { xoaButToanKc(cd, hoiXoa.id); setChon(null); setHoiXoa(null); toast('Đã xoá bút toán kết chuyển') }}>Xoá</button></div></div>
+                <button className="btn acc" autoFocus onClick={() => { xoaButToanKc(cd, hoiXoa.id); setHoiXoa(null); toast('Đã xoá bút toán kết chuyển') }}>Xoá</button></div></div>
           </div>
         </div>, document.body)}
     </div>
   )
 }
 
-function FormBt({ cd, bt, moi, onDong, onLuu }: { cd: Parameters<typeof heThongTk>[0]; bt: ButToanKc; moi: boolean; onDong: () => void; onLuu: (b: ButToanKc) => void }) {
+function FormBt({ cd, bt, moi, onDong, onLuu, onXoa }: { cd: Parameters<typeof heThongTk>[0]; bt: ButToanKc; moi: boolean; onDong: () => void; onLuu: (b: ButToanKc) => void; onXoa: (b: ButToanKc) => void }) {
   const [v, setV] = useState(bt)
   const [loi, setLoi] = useState<string[]>([])
   const [canh, setCanh] = useState<string[]>([])
@@ -119,6 +136,7 @@ function FormBt({ cd, bt, moi, onDong, onLuu }: { cd: Parameters<typeof heThongT
         <div className="kc-hop-nut kc-form-chan">
           <button className="btn pri" onClick={luu}>{canh.length ? 'Vẫn lưu' : 'Lưu và đóng'}</button>
           <button className="btn" onClick={onDong}>Đóng</button>
+          {!moi && <><span className="grow" /><button className="btn" onClick={() => onXoa(bt)}>Xoá</button></>}
         </div>
       </div>
     </div>, document.body)
