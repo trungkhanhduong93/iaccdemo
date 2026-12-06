@@ -6,6 +6,7 @@ import { BaoCaoQuanTri, CanDoiKeToan, CanDoiPhatSinh, KetQuaKinhDoanh, LuuChuyen
 import { KhoaSo, KiemTraCuoiKy } from './CuoiKy'
 import { SoDuBanDau } from './SoDuBanDau'
 import { SO_BO_SUNG } from '../bao-cao/so-bo-sung'
+import { CHUNG_TU_KHAC } from './chung-tu-khac'
 
 /** Nhãn ngắn trên thanh tab */
 const NGAN: Record<string, string> = { '10.1.1': 'Chứng từ tổng hợp', '10.1.3': 'Số dư ban đầu', '10.1.4': 'Kiểm tra cuối kỳ', '10.1.5': 'Kết chuyển', '10.1.6': 'Khoá sổ', '10.1.9': 'Kết chuyển số dư' }
@@ -39,6 +40,6 @@ const tongHop: ModuleDef = {
     '10.4.2': { report: SO_BO_SUNG['10.4.2'] },
     '10.4.3': { report: SO_BO_SUNG['10.4.3'] },
     '10.4.4': { report: SO_BO_SUNG['10.4.4'] },
-  }, NGAN).filter(sc => !AN_KHOI_MENU.has(sc.code ?? '')).flatMap((sc, i, ds) => sc.code === '10.1.3' ? [] : sc.code === ds.filter(x => x.code?.startsWith('10.1.') && x.code !== '10.1.3').at(-1)?.code ? [sc, ds.find(x => x.code === '10.1.3')!] : [sc]),
+  }, NGAN).filter(sc => !AN_KHOI_MENU.has(sc.code ?? '')).flatMap(sc => sc.code === '10.1.1' ? [sc, CHUNG_TU_KHAC] : [sc]).flatMap((sc, i, ds) => sc.code === '10.1.3' ? [] : sc.code === ds.filter(x => x.code?.startsWith('10.1.') && x.code !== '10.1.3').at(-1)?.code ? [sc, ds.find(x => x.code === '10.1.3')!] : [sc]),
 }
 export default tongHop

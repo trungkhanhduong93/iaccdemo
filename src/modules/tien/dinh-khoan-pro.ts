@@ -1,6 +1,6 @@
 // Phiếu thu, chi bản Pro: tài khoản Nợ, Có của dòng và chi tiết đi kèm tài khoản (đối tượng, công việc, thành phẩm, vật tư hàng hoá).
 // Nợ, Có lấy từ danh mục Quỹ tiền (1.12), Lý do nghiệp vụ (1.16), Đối tượng (1.5); người dùng chọn lại được trên dòng.
-import { CONG_VIEC, HANG_SX, ganLyDo, dungCho } from '../../data/mock'
+import { CONG_VIEC, HANG_SX, DINH_KHOAN_CTK, ganLyDo, dungCho } from '../../data/mock'
 import { loaiHangBan } from '../ban-hang/xuat-kho-ban'
 import type { Session } from '../../app/session'
 import type { Row } from '../types'
@@ -70,6 +70,8 @@ export function tkCongNoCuaGoc(r: Row | undefined): string {
 
 /** Tài khoản Nợ, Có của dòng phiếu thu (thu, bc) hoặc chi (chi, unc) */
 export function dinhKhoanThuChi({ loai, ly, doiTuong, quy, s }: DauVao): { tkNo: string; tkCo: string } {
+  // Chứng từ khác: lý do có định khoản sẵn thì Nợ, Có theo lý do, không thì để trống cho người dùng tự định khoản
+  if (loai === 'ctk') { const sn = DINH_KHOAN_CTK[ly]; return { tkNo: sn?.[0] ?? '', tkCo: sn?.[1] ?? '' } }
   const r = getAllCatalogRows('1.16').find(x => chu(x.ten) === ly)
   const tkLy = chu(r ? ganLyDo(r, s).tk : '')
   const tkDt = tkCongNoDoiTuong(doiTuong)

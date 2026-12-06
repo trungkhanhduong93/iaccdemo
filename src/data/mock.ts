@@ -221,7 +221,7 @@ export const CONG_VIEC = [
 // Lý do chi tính là chi phí (Sổ chi phí, Chi phí trong tháng) theo đề xuất PhuongXT duyệt; trả nợ, nhà cung cấp, tạm ứng, vay, nộp thuế, TSCĐ, đầu tư không tính
 const LY_LA_CHI_PHI = ['BH01', 'BH02', 'XK03', 'XK04', 'CHI01', 'CHI03', 'CHI04', 'CHI06', 'CHI07', 'CHI08', 'CHI09', 'CHI12', 'CHI13', 'CHI14', 'CHI15', 'CHI18', 'CHI19', 'CHI20', 'CHI21', 'CHI22', 'CHI24', 'CHI25', 'CHI26', 'CHI27', 'CHI29', 'CHI30', 'CHI31']
 /** Các nghiệp vụ (màn chứng từ) mà lý do được dùng; ô Dùng cho nghiệp vụ chọn một hoặc nhiều, lưu dạng "A, B", chọn hết hoặc để trống thì hiểu là Tất cả */
-export const DS_DUNG_CHO = ['Thu tiền', 'Chi tiền', 'Nhập mua', 'Hoá đơn mua hàng', 'Nhập kho', 'Nhập điều chuyển', 'Xuất huỷ', 'Xuất khác', 'Xuất kho bán hàng', 'Xuất điều chuyển', 'Xuất bán', 'Hoá đơn bán hàng', 'Bán hàng nội bộ']
+export const DS_DUNG_CHO = ['Thu tiền', 'Chi tiền', 'Nhập mua', 'Hoá đơn mua hàng', 'Nhập kho', 'Nhập điều chuyển', 'Xuất huỷ', 'Xuất khác', 'Xuất kho bán hàng', 'Xuất điều chuyển', 'Xuất bán', 'Hoá đơn bán hàng', 'Bán hàng nội bộ', 'Chứng từ khác']
 /** Lý do hệ thống của chứng từ bán: Bán hàng (Bán hàng, Bán hàng POS, Hoá đơn bán hàng), Bán hàng nội bộ (Bán nội bộ). Mặc định, không hiện trên form, không xoá, không cần Tài khoản vì Tk giá vốn theo hàng hoá, tích Chi phí */
 export const LY_BAN_HANG = 'Bán hàng'
 export const LY_BAN_NOI_BO = 'Bán hàng nội bộ'
@@ -295,6 +295,16 @@ export const TK_LY_DO: Record<string, string> = {
   'Chi tiền thuê nhà': '6422', 'Chi phí công cụ dụng cụ': '153', 'Chi phí tài sản cố định': '211', 'Chi phí chờ phân bổ': '242',
   'Chi phí khác': '6422', 'Xuất kho bán hàng': '632', 'Điều chuyển': '1368',
 }
+/** Định khoản sẵn của lý do màn Chứng từ khác: [TK Nợ, TK Có]; lý do không có ở đây thì người dùng tự định khoản Nợ, Có và chi tiết đi kèm.
+ *  Chỉ dùng tài khoản chi tiết có ở cả TT133 và TT99 (QD119) */
+export const DINH_KHOAN_CTK: Record<string, [string, string]> = {
+  'Trích khấu hao tài sản cố định': ['6422', '2141'],
+  'Phân bổ chi phí trả trước': ['6422', '242'],
+  'Bù trừ công nợ phải thu, phải trả': ['331', '131'],
+  'Kết chuyển thuế GTGT đầu ra, đầu vào': ['33311', '1331'],
+  'Ghi nhận thu nhập khác': ['1388', '711'],
+  'Ghi nhận chi phí khác': ['811', '3388'],
+}
 export const LY_DO = [
   ['THU01', 'Khách hàng đặt cọc', 'Thu tiền'],
   ['THU02', 'Thu Nợ', 'Thu tiền'],
@@ -348,13 +358,21 @@ export const LY_DO = [
   ['NK01', 'Nhập hàng khách trả lại', 'Nhập kho'],
   ['BH01', 'Bán hàng', 'Xuất bán, Hoá đơn bán hàng'],   // lý do hệ thống của chứng từ bán, tích Chi phí, không cần Tài khoản (Tk giá vốn theo hàng hoá), không xoá
   ['BH02', 'Bán hàng nội bộ', 'Bán hàng nội bộ'],
+  // Lý do của màn Chứng từ khác (Tổng hợp, bản Pro): chỉ dùng cho màn này; định khoản sẵn ở DINH_KHOAN_CTK, lý do KHAC99 không có định khoản sẵn
+  ['KHAC01', 'Trích khấu hao tài sản cố định', 'Chứng từ khác'],
+  ['KHAC02', 'Phân bổ chi phí trả trước', 'Chứng từ khác'],
+  ['KHAC03', 'Bù trừ công nợ phải thu, phải trả', 'Chứng từ khác'],
+  ['KHAC04', 'Kết chuyển thuế GTGT đầu ra, đầu vào', 'Chứng từ khác'],
+  ['KHAC05', 'Ghi nhận thu nhập khác', 'Chứng từ khác'],
+  ['KHAC06', 'Ghi nhận chi phí khác', 'Chứng từ khác'],
+  ['KHAC99', 'Nghiệp vụ khác (tự định khoản)', 'Chứng từ khác'],
 // phanBo: lý do Chi phí phân bổ nhiều kỳ, loại trừ với Là chi phí; phiếu chi lý do này gợi ý tạo thẻ chi phí (T700)
 // nguon: lý do có sẵn đồng bộ từ FABi, không xoá, chỉ sửa các ô tích; lý do người dùng thêm là Thủ công (T708)
 ].map(([ma, ten, dung]) => {
   const phanBo = LY_PHAN_BO.includes(ma), chiPhi = !phanBo && LY_LA_CHI_PHI.includes(ma)
   // Nguồn: THU, CHI là FABi; Bán hàng, Bán hàng nội bộ, Xuất kho bán hàng là Hệ thống; còn lại Thủ công, sửa xoá được.
   // dungMd: nghiệp vụ mặc định của lý do FABi, Hệ thống, ô Dùng cho không bỏ tích được, chỉ thêm nghiệp vụ khác
-  const nguon = ma.startsWith('BH') || ma === 'XK03' || ma === 'XK04' ? 'Hệ thống' : /^(THU|CHI)/.test(ma) && ma !== MA_LY_CHO_PHAN_BO ? 'FABi' : 'Thủ công'
+  const nguon = ma.startsWith('BH') || ma.startsWith('KHAC') || ma === 'XK03' || ma === 'XK04' ? 'Hệ thống' : /^(THU|CHI)/.test(ma) && ma !== MA_LY_CHO_PHAN_BO ? 'FABi' : 'Thủ công'
   return { ma, ten, dung, dungMd: nguon === 'Thủ công' ? '' : dung, nguon, tk: TK_LY_DO[ten] ?? (dung === 'Chi tiền' ? '6422' : ''), tkTraTruoc: phanBo ? TK_TRA_TRUOC : '', chiPhi, phanBo, nhomCp: nhomMacDinh(ten, dung, chiPhi || phanBo) }
 })
 /** Tên lý do thu, chi bắt buộc chọn đối tượng: Thu nợ, Đi vay, Thanh toán công nợ nhà cung cấp, Cho vay; lý do khác để trống được (T330) */

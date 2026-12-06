@@ -8,7 +8,7 @@ export function theoLoai(cfg: VoucherCfg, k?: string | null): VoucherCfg {
   return v ? { ...cfg, ...v } : cfg
 }
 
-export type Nhom = 'mua' | 'ban' | 'thu' | 'chi' | 'cq' | 'nhthu' | 'nhchi' | 'nhap' | 'xuat' | 'dc' | 'kk' | 'cb' | 'ts' | 'thue' | 'th' | 'khac'
+export type Nhom = 'mua' | 'ban' | 'thu' | 'chi' | 'cq' | 'nhthu' | 'nhchi' | 'nhap' | 'xuat' | 'dc' | 'kk' | 'cb' | 'ts' | 'thue' | 'th' | 'ctk' | 'khac'
 
 /** Một ô trên form. k quyết định cách vẽ: dt mã đối tượng, ten tên đối tượng, nv chọn nhân viên, ly chọn lý do, kem số chứng từ gốc, tknh tài khoản ngân hàng, kho chọn kho; còn lại là ô chữ */
 export interface O { k: string; nhan: string; ds?: string[] }
@@ -33,10 +33,13 @@ export const LY_CHI = LY_DO.filter(x => dungCho(x.dung, 'Chi tiền') && x.ten !
 /** Lý do nghiệp vụ của Hoá đơn mua hàng không qua kho (T821): lý do chi, bỏ các lý do chỉ là chuyển tiền (trả nợ, tạm ứng, cho vay...) vì hoá đơn ghi nhận khoản phải trả */
 const LY_CHI_TIEN_THUAN = ['CHI02', 'CHI10', 'CHI16', 'CHI23', 'CHI32', 'CHI33', 'CHI34']
 export const LY_HD_MUA = LY_CHI.filter(t => !LY_DO.some(x => x.ten === t && LY_CHI_TIEN_THUAN.includes(x.ma)))
+/** Lý do nghiệp vụ của Chứng từ khác: chỉ lý do ghi Dùng cho Chứng từ khác (không tính lý do để trống, Tất cả) */
+export const LY_CTK = LY_DO.filter(x => String(x.dung ?? '').split(',').map(v => v.trim()).includes('Chứng từ khác')).map(x => x.ten)
 export const LY_XUAT = ['Xuất bán', 'Xuất huỷ', 'Xuất dùng nội bộ', 'Xuất khác']
 
 export function nhomCua(mod: string, cfg: VoucherCfg, loai?: string): Nhom {
   const p = cfg.prefix
+  if (cfg.ctk) return 'ctk'
   if (mod === 'tien') return ({ thu: 'thu', chi: 'chi', cq: 'cq', bc: 'nhthu', unc: 'nhchi' } as Record<string, Nhom>)[loai ?? ''] ?? 'khac'
   if (mod === 'mua-hang') return 'mua'
   if (mod === 'ban-hang') return 'ban'
@@ -133,6 +136,11 @@ export function boO(nhom: Nhom, cfg: VoucherCfg): BoO {
     case 'thue': return {
       a: [...dt, { k: 'mst', nhan: 'Mã số thuế' }, kem], b: [...tenDt, { k: 'dc', nhan: 'Địa chỉ' }, dg],
       so: 'Số chứng từ', hd: true, tabDau: 'Chứng từ', tk: tkNo, inMau: ['Bảng kê hoá đơn'],
+    }
+    // Chứng từ khác: như phiếu thu, Lý do nghiệp vụ bắt buộc chọn từ lý do dùng cho màn này
+    case 'ctk': return {
+      a: [{ k: 'dt', nhan: 'Mã đối tượng' }, { k: 'nguoi', nhan: 'Người giao dịch' }, { k: 'ly', nhan: 'Lý do nghiệp vụ', ds: LY_CTK }, { k: 'nv', nhan: 'Nhân viên lập' }],
+      b: [{ k: 'ten', nhan: 'Tên đối tượng' }, { k: 'dc', nhan: 'Địa chỉ' }, dg, kem], so: 'Số chứng từ', tk: tkNo, inMau: ['Chứng từ kế toán'],
     }
     case 'th': return {
       a: [{ k: 'nv', nhan: 'Người lập' }, kem], b: [dg, tc], so: 'Số chứng từ', coDt: true, tk: tkNo, inMau: ['Chứng từ kế toán'],

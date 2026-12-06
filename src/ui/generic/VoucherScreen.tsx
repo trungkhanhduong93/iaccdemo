@@ -347,7 +347,7 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
     const dsKhoCn = CUA_HANG.find(c => c.ten === r.cn)?.kho ?? []
     const khoPhieu = String(r._kho ?? (laNk ? dsDong.find(d => d.kho)?.kho ?? dsKhoCn[0] ?? '' : ''))
     return { ...r, kho: khoPhieu, _khoDs: khoPhieu ? [khoPhieu] : [], _maHang: dsDong.map(d => d.ma).filter(Boolean), ...(cfg.kiemKe ? { soMat: dsDong.length } : {}) }
-  }) : mod.key === 'tien' ? rowsGoc.map((r): Row => {
+  }) : cfg.ctk ? rowsGoc.map((r): Row => ({ ...r, lyDo: String(r._lyDo ?? '') })) : mod.key === 'tien' ? rowsGoc.map((r): Row => {
     const isCq = loaiThuChiCua(cfg, String(r.id ?? '')) === 'cq' || r.loai === 'cq'
     const cq = isCq ? quyCuaCq(r) : null
     // Quỹ tiền của phiếu để lọc: chuyển quỹ gồm cả Từ quỹ, Đến quỹ; phiếu mẫu chưa lưu quỹ thì suy theo loại phiếu như form
@@ -440,7 +440,7 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
     <OChonMot ds={ds} value={nhap[k]} onChange={v => dat(k, v)} nhan={ten} goiY={`Chọn ${ten.toLowerCase()}`} />
   )
   // Lọc Lý do nghiệp vụ ở danh sách Thu, chi tiền (T283): lựa chọn lấy từ lý do của chính các phiếu; chuyển quỹ không có lý do
-  const dsLyDo = useMemo(() => mod.key === 'tien' || cfg.khongKho ? [...new Set(rows.map(r => String(r.lyDo ?? '')).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi')) : [], [rows, mod.key, cfg.khongKho])
+  const dsLyDo = useMemo(() => mod.key === 'tien' || cfg.khongKho || cfg.ctk ? [...new Set(rows.map(r => String(r.lyDo ?? '')).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi')) : [], [rows, mod.key, cfg.khongKho])
   const coLyDo = dsLyDo.length > 0
   const oLoc: OLocDef[] = [
     { k: 'thoiGian', ten: 'Thời gian', o: <ChonKhoangNgay value={nhap.thoiGian} onChange={k => dat('thoiGian', k)} /> },
@@ -574,7 +574,7 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
       { k: '_tuQuyHien', t: 'Từ quỹ', w: 190 } as Col,
       { k: '_denQuyHien', t: 'Đến quỹ', w: 190 } as Col,
     ] : []),   // T919: cột Từ quỹ, Đến quỹ cho tab Chuyển quỹ
-    ...((mod.key === 'tien' && !tabCq) || cfg.khongKho ? [{ k: 'lyDo', t: 'Lý do', w: 170 } as Col] : []),   // tab Chuyển quỹ không có Lý do (T925)   // Hoá đơn mua hàng cũng có cột Lý do (T821)   // T96; tên cột ngắn Lý do (T168)
+    ...((mod.key === 'tien' && !tabCq) || cfg.khongKho || cfg.ctk ? [{ k: 'lyDo', t: 'Lý do', w: 170 } as Col] : []),   // tab Chuyển quỹ không có Lý do (T925)   // Hoá đơn mua hàng cũng có cột Lý do (T821)   // T96; tên cột ngắn Lý do (T168)
     ...(cfg.doiTuong !== 'none' && !laNk ? [{ k: 'doiTuong', t: cfg.nhan ?? 'Đối tượng' } as Col] : []),
     // Đang chọn một cửa hàng trên thanh trên thì cột cửa hàng thừa
     ...(cnChon ? [] : [{ k: 'cn', t: 'Cửa hàng', cls: 'dim', w: 130 } as Col]),
