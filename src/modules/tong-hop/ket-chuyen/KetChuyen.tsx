@@ -34,6 +34,8 @@ export function KetChuyen(_p: ScreenProps) {
   const [hoiXoa, setHoiXoa] = useState(false)
   const [mo, setMo] = useState(false)   // danh mục bút toán
   const hen = useRef<number | undefined>(undefined)
+  const [cao, setCao] = useState(window.innerHeight)   // bảng cuộn trong khung, phần chọn kỳ phía trên đứng yên
+  useEffect(() => { const f = () => setCao(window.innerHeight); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f) }, [])
   useBanKc()
   const ds = butToanActive(cd)
 
@@ -117,6 +119,7 @@ export function KetChuyen(_p: ScreenProps) {
 
   return (
     <div className="page kc">
+      <div className="kc-co-dinh">
       <div className="kc-dau">
         <h1>Kết chuyển cuối kỳ</h1>
         <ol className="kc-buoc" aria-label="Tiến trình kết chuyển">
@@ -158,7 +161,9 @@ export function KetChuyen(_p: ScreenProps) {
 
       <div className="kc-luoi-dau"><b>Danh sách bút toán kết chuyển</b><span className="grow" />
         <button className="kc-link" onClick={() => setMo(true)}>Thiết lập bút toán</button></div>
-      <Table keDoc motDong cols={cotBang} rows={ds.map((b, i) => ({ id: b.id, kc: i + 1, ten: b.ten, tk: `${b.tuTk} → ${b.denTk}`, pp: PHUONG_PHAP[b.pp],
+      </div>
+
+      <Table keDoc motDong maxH={Math.max(260, cao - 340)} cols={cotBang} rows={ds.map((b, i) => ({ id: b.id, kc: i + 1, ten: b.ten, tk: `${b.tuTk} → ${b.denTk}`, pp: PHUONG_PHAP[b.pp],
         ct: b.chiTiet.map(c => CHI_TIET[c]).join(', '), _tt: trangThai(i), _r: kq[i] }))} />
       {!ds.length && <Note kind="gray">Chưa có bút toán active. Bấm Thiết lập bút toán để bật.</Note>}
 

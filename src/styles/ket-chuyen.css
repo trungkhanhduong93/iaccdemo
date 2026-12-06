@@ -70,3 +70,5 @@
 .kc-form-than > .note > div { line-height: 1.9; }
 .kc-form-than > .note > div > div { margin-top: 2px; }
 .kc-hang { grid-template-columns: 96px minmax(0, 1fr); }
+/* Tiêu đề, tiến trình và khung chọn kỳ đứng yên khi cuộn danh sách bút toán */
+.kc-co-dinh { position: sticky; top: -18px; z-index: 5; margin: -18px -24px 8px; padding: 18px 24px 0; background: var(--bg); }
