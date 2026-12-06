@@ -2,6 +2,10 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 07/12/2026
+
+- Kho gói Plus, Pro: Nhập kho đứng trước Nhập điều chuyển; tab Chứng từ kho chuyển xuống đứng ngay trước Tính giá vốn.
+
 ## 06/12/2026
 
 - T1025: Gói Pro, Tổng hợp › Kết chuyển làm thật: chọn kỳ theo Cấu hình chung (tháng, quý, năm), Chạy kết chuyển sinh mỗi bút toán một chứng từ ở Chứng từ khác (lý do Kết chuyển cuối kỳ, ngày cuối kỳ), Xoá kết chuyển, Xem báo cáo, Thiết lập bút toán (thêm, sửa, xoá, Active) theo TT99, TT133.
