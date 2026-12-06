@@ -51706,3 +51706,7 @@ body:has(.ks-tb-rong) .pop { z-index: 1200; }
 .m-nen-tc .m-bc-hdr-tim-x { color: var(--muted); }
 .m-nen-tc .m-bc-hdr-tim-inp { color: var(--ink); }
 .m-nen-tc .m-bc-hdr-tim-inp::placeholder { color: var(--faint); }
+
+/* ── Phiếu Bán hàng POS gói Plus, Pro: khối Chứng từ nới vừa đủ để ngày hiện trọn; nhãn Thông tin VAT không bị cắt (T1020) ── */
+.xp637-dau.xp-dau4 { grid-template-columns: minmax(0, .95fr) minmax(0, 3fr) minmax(0, .85fr) minmax(276px, .8fr); }   /* khối Chứng từ tối thiểu 276px để ngày dd/mm/yyyy hiện đủ ở màn hẹp */
+.xp-dau4 .xp-2doc > .xp637-ds:first-child .xp637-nhan { width: 96px; }

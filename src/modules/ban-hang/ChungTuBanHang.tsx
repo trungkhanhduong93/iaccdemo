@@ -394,7 +394,7 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
     .map((x, i) => ({
       id: String(i), so: soXb(x.seed), maHd: soFabi(`fabi-${x.seed}`), ngay: dmy(x.date), gio: x.gio, thang: x.date.getMonth() + 1, cn: cnTen(x.cn), x, kenh: x.kenh,
       dienGiai: x.loai === 'don' ? `Hoá đơn FABi ${x.kenh.toLowerCase()} ${x.gio} ngày ${dmy(x.date).slice(0, 5)}` : `Doanh thu ${x.kenh.toLowerCase()} ${x.don} đơn POS ngày ${dmy(x.date).slice(0, 5)}`,
-      doiTuong: donPosCua(x).khach?.ten ?? 'Khách lẻ POS',
+      doiTuong: plus ? khachBillCua(x, i) : donPosCua(x).khach?.ten ?? 'Khách lẻ POS',   // Plus, Pro: khách trên bill POS (T1020)
       tenHang: tomTatTenHang(monCua(x).map(m => m.ten)), _tenHangDu: [...new Set(monCua(x).map(m => m.ten))].join(', '),   // cột Diễn giải là tên món trong phiếu (T286)
       // GTGT theo % doanh thu: không tiền thuế, tổng tiền = doanh thu − giảm thuế GTGT (T163, T780)
       tien: x.dt, thue: tyLe ? 0 : x.vat, giamThue: tyLe ? giamThuePhieu(x) : 0, tong: tyLe ? x.dt - giamThuePhieu(x) : x.dt + x.vat, nguon: 'FABi', tt: i < 3 ? 'nhap' : 'ghi',
@@ -467,6 +467,14 @@ function monCua(x: NgayPOS) {
 /** Phương thức thanh toán của chứng từ theo số tiền thu được (T116, T137) */
 /** Đơn POS chưa thu tiền (mẫu): đơn App giao đồ ăn nền tảng đối soát sau, và một phần đơn khách chưa trả tại quầy (ghi nợ). Chứng từ nháp đầu danh sách cũng chưa thu */
 export const donChuaThu = (x: XPos, i: number) => i < 3 || x.app > 0 || i % 8 === 5
+/** Khách hàng ghi trên bill POS (Plus, Pro, T1020): mặc định Khách lẻ POS; đơn ghi công nợ lấy khách nợ (đơn App giao đồ ăn là sàn giao đồ ăn, đơn khác là khách công ty).
+ *  Khác với Thông tin VAT là đơn vị mua ghi trên hoá đơn VAT. */
+export function khachBillCua(x: XPos, i: number): string {
+  if (!donChuaThu(x, i) || i < 3) return KHACH[0].ten   // chứng từ nháp đầu danh sách chưa chốt công nợ
+  if (x.app > 0) return KHACH.find(k => k.nhom === 'Sàn giao đồ ăn')?.ten ?? KHACH[0].ten
+  const no = KHACH.filter(k => k.nhom === 'Khách công ty')
+  return no.length ? no[Math.floor(rng(`kh-no-${x.seed}`)() * no.length)].ten : KHACH[0].ten
+}
 /** Trạng thái thanh toán của dòng danh sách (Plus, Pro): đơn POS theo phiếu thu đã có, chứng từ lập tay theo số đã thu */
 function ttThanhToanCua(r: Row): string {
   if (r.nguon !== 'FABi') return { da: 'Đã thanh toán', mot: 'Thanh toán một phần', chua: 'Chưa thanh toán' }[ttTienTheoTra(r)]
@@ -1422,8 +1430,9 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
           <div className="xp637-nhom xp637-nhom-khach">
             <div className="xp-2doc">
               <div className="xp637-ds">
-                {o('Khách hàng', tx(dp.khach?.ten ?? 'Khách lẻ POS'))}
-                {o('Địa chỉ', tx(dp.khach?.diaChi))}
+                {o('Khách hàng', tx(String(row.doiTuong ?? 'Khách lẻ POS')))}
+                {/* Plus, Pro: Thông tin VAT là tên đơn vị mua hàng ghi trên hoá đơn VAT; đơn không có hoá đơn thì trống (T1020) */}
+                {o('Thông tin VAT', tx((row._khachHd as { tenDv?: string } | undefined)?.tenDv))}
                 {o('Ghi chú', tx(row.dienGiai ? String(row.dienGiai) : ''))}
               </div>
               <div className="xp637-ds">

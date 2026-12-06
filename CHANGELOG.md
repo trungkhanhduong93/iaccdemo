@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 06/12/2026
 
+- T1020: Phiếu Bán hàng POS gói Plus, Pro: trường Địa chỉ đổi thành Thông tin VAT (tên đơn vị mua trên hoá đơn VAT); Khách hàng hiện theo bill POS, mặc định Khách lẻ POS, đơn công nợ hiện khách nợ; khối Chứng từ rộng vừa đủ để ngày không bị cắt.
 - T1017, T1018, T1019: Điện thoại gói Plus, Pro, trang chủ có ô kỳ (vd T10/2026) cạnh ô cửa hàng thay cho hai ô Năm, Tháng, ô cửa hàng giãn hết hàng, nút Xem lại hướng dẫn ở đầu thẻ Thao tác nhanh. 8 thẻ biểu đồ có nút mũi tên mở báo cáo của tháng đang xem như trên web. Tab Nghiệp vụ, Báo cáo, Khác dùng dải màu đầu trang như trang chủ.
 - T1016: Điện thoại gói Standard, trang chủ gộp ô Năm, Tháng thành một ô kỳ (vd T10/2026), chọn năm và tháng trong một bảng. Ô cửa hàng rộng hơn để hiện đủ tên. Nút Xem lại hướng dẫn chuyển xuống đầu thẻ Thao tác nhanh, tên công ty hiện dài hơn.
 - T1015: Gói Standard, form Danh mục hàng hoá bỏ ô Giảm thuế theo quy định trên web và điện thoại.
