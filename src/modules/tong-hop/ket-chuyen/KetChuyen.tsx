@@ -60,7 +60,7 @@ export function KetChuyen(_p: ScreenProps) {
   }
   if (mo) return <DanhMucKetChuyen onDong={() => setMo(false)} />
 
-  const [, tm, tn] = (ngayLamViec(s).match(/(\d+)\/(\d+)\/(\d+)/) ?? []).map(Number)
+  const [, , tm, tn] = (ngayLamViec(s).match(/(\d+)\/(\d+)\/(\d+)/) ?? []).map(Number)
   const namBd = tn || 2026, thangBd = tm || 1
   const kyHopLe = (k: Ky) => k.nam > namBd || (k.nam === namBd && (k.loai === 'nam' || (k.loai === 'thang' ? k.so : 3 * k.so) >= thangBd))
   const kyHienHopLe = kyHopLe(ky)
