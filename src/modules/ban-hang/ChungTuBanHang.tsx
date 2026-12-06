@@ -36,7 +36,9 @@ import { giaVonBq, tienVon, useGiaVonBq } from '../kho/tinh-gia-von/giaVonBq'
 import { NGUON, tomTatTenHang, type Dong } from '../../ui/generic/gen'
 import { ChungTuForm, HopThanhToan, TEN_CT_TT, TIEN_TO_CT_TT } from '../../ui/generic/ChungTuForm'
 import { cauHinhCtCua, khoaCt } from '../../app/cau-hinh-ct'
-import { ghiNhatKy } from '../../ui/generic/daXoa'
+import { ghiNhatKy, apKhoPhieu } from '../../ui/generic/daXoa'
+import { dongKkTuChungTu } from '../../ui/generic/kkTheoDong'
+import { dkNguonKk } from '../../ui/generic/kkNguon'
 import { dongTuHang, dtDong, tinhDong } from './BangHangBan'
 import { tkHangBan } from './tk-hang-ban'
 import { HopCotPhieu } from '../../ui/generic/BangSua'
@@ -385,6 +387,21 @@ export function soXb(seed: string): string {
 
 /** Mọi đơn POS đã đồng bộ, ngày mới nhất trước; vị trí trong danh sách là id của chứng từ Bán hàng POS */
 export const dsDonPos = (): XPos[] => DAILY.filter(x => x.date.getMonth() >= 8).slice().reverse().flatMap(x => theoDon(x).reverse())
+
+/** Thuế GTGT bản Pro, Kê khai bán ra (6.1.2): chứng từ Bán hàng lập tay, nhập Excel và Bán hàng POS đã có đủ thông tin hoá đơn,
+ *  mỗi dòng hàng có thuế một dòng kê khai, số chứng từ là số chứng từ bán hàng gốc */
+dkNguonKk('6.1.2', tyLe => {
+  const goc = { mod: 'ban-hang', slug: '3-1-1' }
+  const pos = dsDonPos().map((x, i): Row => ({ id: String(i), so: soXb(x.seed), ngay: dmy(x.date), cn: cnTen(x.cn), doiTuong: khachBillCua(x, i), tt: i < 3 ? 'nhap' : 'ghi', ...hdFabi(x, tyLe) }))
+  const tay = apKhoPhieu(MAN_BAN, mauTay()).map(r => hangTay(r, tyLe))   // gồm cả chứng từ lập trong phiên
+  const idPos = new Set(pos.map(r => String(r.id)))
+  const dsPos = apKhoPhieu(MAN_BAN, pos).filter(r => idPos.has(String(r.id)) && r.nguon !== 'tay')   // apKhoPhieu thêm phiếu mới, đã có ở dòng trên
+  return [...tay, ...dsPos].flatMap((r): Row[] => {
+    const hd = hdCua(r) ?? (r._hdPos as object | undefined)
+    if (!hd || r.tt === 'nhap' || loaiCtCua(r) === 'HUYBAN' || laHdMoiCua(r) && !hdCua(r)) return []   // chưa có hoá đơn, nháp, huỷ bán thì chưa kê khai
+    return dongKkTuChungTu(r, (r._dong as Dong[] | undefined) ?? [], goc, dtDong)
+  })
+})
 
 const KE_TOAN_POS = new Map<boolean, Row[]>()
 /** Chứng từ Bán hàng POS dạng phiếu để Tổng hợp (10.1.1) sinh bút toán theo từng dòng hàng như chứng từ Bán hàng lập tay (butToanBan):

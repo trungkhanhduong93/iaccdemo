@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 06/12/2026
 
+- T1024: Gói Pro, Thuế GTGT: Kê khai mua vào, bán ra lấy từ chứng từ gốc có hoá đơn (hoá đơn, phiếu mua hàng, phiếu chi có hoá đơn, bán hàng lập tay, Excel, POS), mỗi dòng hàng một dòng kê khai, hàng KCT, thuế 0% vẫn kê khai; số chứng từ bấm mở chứng từ gốc. Bỏ nút Thêm mới, Đồng bộ lại; Excel, Tuỳ chỉnh cột, Thao tác hàng loạt lên hàng lọc; có tổng Tiền trước thuế; bộ lọc thêm Số hoá đơn, Ký hiệu HĐ, Hàng hoá; thêm 4 phiếu chi mẫu có hoá đơn.
 - T1022: Chứng từ bán hàng tự lập đã xuất hoá đơn điện tử (không sửa, xoá được): nút Trả hàng ra chân phiếu bên phải, cạnh nút ba chấm, không còn nằm trong menu ba chấm.
 - Gói Pro: menu Kê khai thuế đổi tên thành Thuế GTGT (thanh bên, tìm kiếm, điện thoại). Các gói khác giữ tên cũ.
 - T1021: Danh sách Chi phí chờ phân bổ thêm cột Lý do nghiệp vụ và ô lọc Lý do nghiệp vụ. Tab Chi tiết gói Plus, Pro thêm cột và ô lọc Mã CCDC; gói Pro thêm cột TK chi phí trả trước, TK chi phí và ô lọc TK chi phí trả trước.

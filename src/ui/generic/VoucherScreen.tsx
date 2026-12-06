@@ -26,6 +26,7 @@ import { dangLoc, dsGiaTri, khopLoc, type GiaTriLoc, type KieuLoc } from '../Loc
 import {
   BoLoc, ChipTrangThai, NutHangLoat, NutTuyChinhCot, cotChon, dsChipTT, khopChipTT, useCauHinhLoc, useCotDs, useLocNhap, type OLocDef,
 } from '../LocNangCao'
+import { kkTheoDong, laKkTheoDong } from './kkTheoDong'
 import { ctTtCon, dsDcCon, dsTraCon, dsTtCon, MAN_TRA_MUA, soDaTra, ttTienTheoTra, useDaXoa, xoaPhieu } from './daXoa'
 import { MAN_DC, MAN_KK, TEN_DC } from '../../modules/kho/dieu-chinh'
 import { NutDongBoThuChiFabi } from '../../modules/tien/DongBoThuChiFabi'
@@ -215,8 +216,8 @@ export { ChungTuForm, VoucherDetail, HachToan, LichSu }
 
 /** Giá trị các ô lọc ngoài và trong Bộ lọc nâng cao. Chuỗi rỗng là tất cả */
 // Ô chọn nhiều (nguồn, loại, lý do, kho, hàng, nhóm hàng) giữ mảng, mảng rỗng là không lọc; đối tượng, trạng thái chọn 1 (T510)
-export interface GtLoc { thoiGian: KhoangNgay; tim: string; doiTuong: string; nguon: string[]; loai: string[]; lyDo: string[]; quy: string[]; ttTien: string; ttHd: string; kho: string[]; hang: string[]; nhomHang: string[] }
-export const locMacDinh = (): GtLoc => ({ thoiGian: thangMacDinh(), tim: '', doiTuong: '', nguon: [], loai: [], lyDo: [], quy: [], ttTien: '', ttHd: '', kho: [], hang: [], nhomHang: [] })
+export interface GtLoc { thoiGian: KhoangNgay; tim: string; doiTuong: string; nguon: string[]; loai: string[]; lyDo: string[]; quy: string[]; ttTien: string; ttHd: string; kho: string[]; hang: string[]; nhomHang: string[]; soHd: string; kyHieuHd: string; hangHoa: string }
+export const locMacDinh = (): GtLoc => ({ thoiGian: thangMacDinh(), tim: '', doiTuong: '', nguon: [], loai: [], lyDo: [], quy: [], ttTien: '', ttHd: '', kho: [], hang: [], nhomHang: [], soHd: '', kyHieuHd: '', hangHoa: '' })
 
 const MAC_DINH: VoucherCfg ={ prefix: 'CT', doiTuong: 'none', dienGiai: ['Chứng từ'], tien: [1_000_000, 20_000_000] }
 
@@ -237,14 +238,17 @@ export function useDongChungTu(sc: ScreenDef, mod: ModuleDef): { cfg: VoucherCfg
   // Hàng bán trả lại (T885): số tổng lấy từ dòng chi tiết của chính phiếu để danh sách, form web, điện thoại cùng một số
   const theoDong = sc.code === '3.1.4'
   const dongCt = (r: Row) => (r._dong as Dong[] | undefined) ?? dongCua(cfg, `${sc.code ?? sc.slug}-${r.id}`)
-  const rows = useMemo(() => [...phieuMoi, ...tatCa].filter(r => !laDaXoa(r.id)).map(apSua)
+  // Bản Pro: Kê khai mua vào, bán ra lấy từ chứng từ gốc, mỗi dòng hàng có thuế một dòng; phiếu kê khai sinh từ phiếu chi vẫn giữ
+  const kkPro = s.goi === 'PR' && laKkTheoDong(mod.key, sc.code)
+  const nguonRows = useMemo(() => kkPro ? [...phieuMoi, ...kkTheoDong(sc.code!, gtgtTyLe(s)).filter(r => !phieuMoi.some(p => p.id === r.id))] : [...phieuMoi, ...tatCa], [tatCa, ban, kkPro])   // eslint-disable-line react-hooks/exhaustive-deps
+  const rows = useMemo(() => nguonRows.filter(r => !laDaXoa(r.id)).map(apSua)
     .map(r => {
       if (!giam) return r
       if (!theoDong) return { ...r, thue: 0, giamThue: giamThueHkd(r.tien || 0), tong: (r.tien || 0) - giamThueHkd(r.tien || 0) }
       const ds = dongCt(r)
       const g = giamThueTheoDong(ds, cfg.dongPos)
       return { ...r, thue: 0, giamThue: g, tong: ds.reduce((a, d) => a + (cfg.dongPos ? dtDong(d) : (d.tien || 0) - (d.ck || 0)), 0) - g }
-    }), [tatCa, ban, giam])   // eslint-disable-line react-hooks/exhaustive-deps
+    }), [nguonRows, ban, giam])   // eslint-disable-line react-hooks/exhaustive-deps
   return { cfg, rows }
 }
 
@@ -445,6 +449,12 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
         onChange={e => dat('tim', e.target.value)} onKeyDown={e => { if (e.key === 'Enter') apLoc() }} />,
     },
     ...(cfg.doiTuong !== 'none' && dsDoiTuong.length ? [{ k: 'doiTuong', ten: cfg.nhan ?? 'Đối tượng', coGiaTri: Boolean(nhap.doiTuong), o: chonMot('doiTuong', cfg.nhan ?? 'Đối tượng', dsDoiTuong.map(v => ({ v, t: v }))) }] : []),
+    // Kê khai thuế (Thuế GTGT): lọc theo số hoá đơn, ký hiệu, hàng hoá
+    ...(laKkThue ? [
+      { k: 'soHd', ten: 'Số hoá đơn', coGiaTri: Boolean(nhap.soHd ?? ''), o: <input className="ds-o-inp" value={nhap.soHd ?? ''} placeholder="Nhập số hoá đơn" aria-label="Số hoá đơn" onChange={e => dat('soHd', e.target.value)} onKeyDown={e => { if (e.key === 'Enter') apLoc() }} /> },
+      { k: 'kyHieuHd', ten: 'Ký hiệu HĐ', coGiaTri: Boolean(nhap.kyHieuHd ?? ''), o: <input className="ds-o-inp" value={nhap.kyHieuHd ?? ''} placeholder="Nhập ký hiệu hoá đơn" aria-label="Ký hiệu hoá đơn" onChange={e => dat('kyHieuHd', e.target.value)} onKeyDown={e => { if (e.key === 'Enter') apLoc() }} /> },
+      { k: 'hangHoa', ten: 'Hàng hoá', coGiaTri: Boolean(nhap.hangHoa ?? ''), o: <input className="ds-o-inp" value={nhap.hangHoa ?? ''} placeholder="Tên hoặc mã hàng hoá" aria-label="Hàng hoá" onChange={e => dat('hangHoa', e.target.value)} onKeyDown={e => { if (e.key === 'Enter') apLoc() }} /> },
+    ] : []),
     { k: 'nguon', ten: 'Nguồn', coGiaTri: nhap.nguon.length > 0, o: chonO('nguon', 'Nguồn', dsNguon.map(v => ({ v, t: (NGUON[v] ?? NGUON.tay)[1] }))) },
     // Kiểm kê, điều chỉnh kho, nhập khác lọc theo kho của phiếu (T130, T738)
     ...(locKhoHang && dsKhoLoc.length ? [{ k: 'kho', ten: 'Kho', coGiaTri: nhap.kho.length > 0, o: chonO('kho', 'Kho', dsKhoLoc.map(v => ({ v }))) }] : []),
@@ -472,6 +482,9 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
     if (cnChon && r.cn !== cnChon.ten) return false
     if (ap.tim.trim() && !fold(`${r.so} ${r.doiTuong ?? ''} ${r.dienGiai ?? ''} ${r._tenHangDu ?? ''}`).includes(fold(ap.tim.trim()))) return false
     if (ap.doiTuong && r.doiTuong !== ap.doiTuong) return false
+    if ((ap.soHd ?? '').trim() && !fold(String(r.soHd ?? '')).includes(fold((ap.soHd ?? '').trim()))) return false
+    if ((ap.kyHieuHd ?? '').trim() && !fold(String(r.kyHieuHd ?? '')).includes(fold((ap.kyHieuHd ?? '').trim()))) return false
+    if ((ap.hangHoa ?? '').trim() && !fold(`${r.dienGiai ?? ''} ${r.tenHang ?? ''} ${((r._dong as Dong[] | undefined) ?? []).map(d => `${d.ma} ${d.ten}`).join(' ')}`).includes(fold((ap.hangHoa ?? '').trim()))) return false
     if (ap.nguon.length && !ap.nguon.includes(String(r.nguon ?? 'tay'))) return false
     // loại đã lọc không thuộc tab đang mở thì bỏ qua (T386)
     const loaiLoc = nhomChon ? ap.loai.filter(l => nhomChon.loai.includes(l)) : ap.loai
@@ -499,7 +512,7 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
 
   const tong = list.reduce((a, r) => a + r.tong, 0)
   // Cột số được cộng ở dòng tổng; mua, bán thêm Đã trả, Còn phải trả (T93)
-  const cotCong = cfg.kiemKe ? ['soMat'] : cfg.dieuChinh && s.goi === 'S' ? [] : nhom === 'mua' || nhom === 'ban' ? ['tong', 'thue', 'giamThue', 'daTra', 'conNo'] : ['tong', 'thue']
+  const cotCong = cfg.kiemKe ? ['soMat'] : laKkThue ? ['tien', 'thue', 'tong'] : cfg.dieuChinh && s.goi === 'S' ? [] : nhom === 'mua' || nhom === 'ban' ? ['tong', 'thue', 'giamThue', 'daTra', 'conNo'] : ['tong', 'thue']
   const congCot = (ds: Row[]) => Object.fromEntries(cotCong.map(k => [k, ds.reduce((a, r) => a + (Number(r[k]) || 0), 0)]))
   // Phiếu đem in: màn nhiều loại phiếu thì lấy loại và cấu hình theo loại của dòng
   const phieuCua = (r: Row): PhieuIn => ({ sc, row: r, cfg: theoLoai(cfg, r.loai), loai: cfg.loai?.find(x => x.k === r.loai) })
@@ -546,7 +559,7 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
           title={String(r.so ?? '')}
           onClick={e => {
             e.stopPropagation()
-            nav(`${path}/${r.id}`)
+            nav((r._kkTheoDong || r._chiKeKhai) && r._thamChieuDi ? String(r._thamChieuDi) : `${path}/${r.id}`)   // Pro: dòng kê khai mở chứng từ gốc
           }}
         >
           {r.so}
@@ -676,6 +689,48 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
     return () => window.removeEventListener('keydown', onKey)
   }, [activeRow, path, nav])
 
+  // Excel, Tuỳ chỉnh cột, Thao tác hàng loạt: ở hàng trạng thái; Kê khai thuế đặt lên hàng lọc (thay nút Thêm mới)
+  const congCuNut = (
+    <>
+          {/* FABi chỉ đẩy phiếu thu, chi: tab Chuyển quỹ không có nút Đồng bộ lại (T899) */}
+          {mod.key === 'tien' && nhomChon?.k !== 'cq' && <NutDongBoThuChiFabi />}
+          <NutExcel
+            label={<IconExcel />}
+            onNhap={() => toast('Nhập chứng từ từ file Excel')}
+            onXuat={() => toast(`Đã xuất ${list.length} chứng từ ra Excel`)}
+          />
+          <NutTuyChinhCot
+            icon={<IconFigmaSliders />}
+            cols={cot.colsDu}
+            an={cot.an}
+            coDinh={COT_CO_DINH}
+            macDinh={cot.macDinh}
+            dongBang={cot.dongBang}
+            gom={{ duoc: dsCotGomNhom, ds: nhomCols, dat: setNhomCols }}
+            onLuu={cot.luu}
+            onDoRongTuDong={cot.datDoRongTuDong}
+          />
+          <NutHangLoat
+            selectedRows={selectedRows}
+            ghi={ghi}
+            onBoChon={() => setSelectedIds(new Set())}
+            onXoa={ids => {
+              xoaPhieu(`${mod.key}/${sc.slug}`, ids.map(id => ({ id, so: String(rows.find(r => String(r.id) === id)?.so ?? '') })), s.ten)
+              xoaTheCuaPhieu(ids.map(id => rows.find(r => String(r.id) === id)), s.ten)
+              if (cfg.prefix === 'BNB') xoaPhieu(MAN_MNB, ids.flatMap(id => { const p = rows.find(r => String(r.id) === id)?._phieuMua as { id: string; so: string } | undefined; return p ? [p] : [] }), s.ten)   // xoá phiếu bán nội bộ thì xoá luôn phiếu mua nội bộ đang Chờ nhập
+              if (cfg.kiemKe) xoaPhieu(MAN_DC, ids.flatMap(id => dsDcCon(rows.find(r => String(r.id) === id)).map(c => ({ id: c.id, so: c.so }))), s.ten)
+            }}
+            open={moHangLoat}
+            onOpenChange={setMoHangLoat}
+            onIn={() => setPhieuIn(selectedRows.map(phieuCua))}
+            khongXoa={cfg.dieuChinh}
+            khoaXoa={mod.key === 'tien' ? { la: r => r.nguon === 'FABi' || Boolean(lyDoKhongXoaTheCuaPhieu(r)), ly: 'đồng bộ từ FABi hoặc có thẻ chi phí thuộc kỳ đã khoá sổ' }
+              : cfg.prefix === 'MNB' ? { la: () => true, ly: 'phiếu mua nội bộ do phiếu bán nội bộ sinh ra, không sửa, không xoá' }
+                : cfg.prefix === 'BNB' ? { la: r => Boolean(r._phieuMua) && mnbCuaBnb(r)?.tt !== 'nhap', ly: 'phiếu mua nội bộ tương ứng đã nhập kho' } : undefined}
+          />
+    </>
+  )
+
   return (
     <div className="page page-voucher">
       <h1 className="sr-only">{title ?? tenMan(sc)}</h1>
@@ -715,8 +770,8 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
             />
 
             <div className="ds-toolbar-phai">
-              {/* Bán hàng: chỉ Bán hàng POS (màn riêng) có Đồng bộ lại; Hoá đơn bán hàng, Bán nội bộ, Hàng bán trả lại không có */}
-              {cfg.nguon && cfg.nguon !== 'tay' && cfg.nguon !== 'excel' && !cfg.kiemKe && mod.key !== 'ban-hang' && (
+              {/* Bán hàng: chỉ Bán hàng POS (màn riêng) có Đồng bộ lại; Hoá đơn bán hàng, Bán nội bộ, Hàng bán trả lại không có; Kê khai mua vào, bán ra lấy từ chứng từ gốc nên không có */}
+              {cfg.nguon && cfg.nguon !== 'tay' && cfg.nguon !== 'excel' && !cfg.kiemKe && mod.key !== 'ban-hang' && !laKkThue && (
                 dangDongBo ? (
                   <button type="button" className="btn pri sm ds-nut-dong-bo" disabled>
                     <Icon n="refresh" className="ic sm hdb-spin" />
@@ -726,7 +781,7 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
                   <NutDongBo ten={NGUON[cfg.nguon][1]} onDongBo={() => setDangDongBo(true)} />
                 )
               )}
-              {!cfg.khongThem && (() => {
+              {laKkThue ? congCuNut : !cfg.khongThem && (() => {
                 const dsLoai = nhomChon ? loaiNhom : cfg.loai
                 return (
                   <NutThemMoiSplit
@@ -764,44 +819,7 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
                 <ChipTrangThai ds={chips} chon={chipTT} onChon={k => { setChipTT(k); setTrang(1) }} />
               )}
               {/* Excel, Tuỳ chỉnh cột, Thao tác hàng loạt nằm dưới nút Thêm mới (T510) */}
-              <div className="ds-toolbar-phai ds-cong-cu-h2">
-                {/* FABi chỉ đẩy phiếu thu, chi: tab Chuyển quỹ không có nút Đồng bộ lại (T899) */}
-                {mod.key === 'tien' && nhomChon?.k !== 'cq' && <NutDongBoThuChiFabi />}
-                <NutExcel
-                  label={<IconExcel />}
-                  onNhap={() => toast('Nhập chứng từ từ file Excel')}
-                  onXuat={() => toast(`Đã xuất ${list.length} chứng từ ra Excel`)}
-                />
-                <NutTuyChinhCot
-                  icon={<IconFigmaSliders />}
-                  cols={cot.colsDu}
-                  an={cot.an}
-                  coDinh={COT_CO_DINH}
-                  macDinh={cot.macDinh}
-                  dongBang={cot.dongBang}
-                  gom={{ duoc: dsCotGomNhom, ds: nhomCols, dat: setNhomCols }}
-                  onLuu={cot.luu}
-                  onDoRongTuDong={cot.datDoRongTuDong}
-                />
-                <NutHangLoat
-                  selectedRows={selectedRows}
-                  ghi={ghi}
-                  onBoChon={() => setSelectedIds(new Set())}
-                  onXoa={ids => {
-                    xoaPhieu(`${mod.key}/${sc.slug}`, ids.map(id => ({ id, so: String(rows.find(r => String(r.id) === id)?.so ?? '') })), s.ten)
-                    xoaTheCuaPhieu(ids.map(id => rows.find(r => String(r.id) === id)), s.ten)
-                    if (cfg.prefix === 'BNB') xoaPhieu(MAN_MNB, ids.flatMap(id => { const p = rows.find(r => String(r.id) === id)?._phieuMua as { id: string; so: string } | undefined; return p ? [p] : [] }), s.ten)   // xoá phiếu bán nội bộ thì xoá luôn phiếu mua nội bộ đang Chờ nhập
-                    if (cfg.kiemKe) xoaPhieu(MAN_DC, ids.flatMap(id => dsDcCon(rows.find(r => String(r.id) === id)).map(c => ({ id: c.id, so: c.so }))), s.ten)
-                  }}
-                  open={moHangLoat}
-                  onOpenChange={setMoHangLoat}
-                  onIn={() => setPhieuIn(selectedRows.map(phieuCua))}
-                  khongXoa={cfg.dieuChinh}
-                  khoaXoa={mod.key === 'tien' ? { la: r => r.nguon === 'FABi' || Boolean(lyDoKhongXoaTheCuaPhieu(r)), ly: 'đồng bộ từ FABi hoặc có thẻ chi phí thuộc kỳ đã khoá sổ' }
-                    : cfg.prefix === 'MNB' ? { la: () => true, ly: 'phiếu mua nội bộ do phiếu bán nội bộ sinh ra, không sửa, không xoá' }
-                      : cfg.prefix === 'BNB' ? { la: r => Boolean(r._phieuMua) && mnbCuaBnb(r)?.tt !== 'nhap', ly: 'phiếu mua nội bộ tương ứng đã nhập kho' } : undefined}
-                />
-              </div>
+              {!laKkThue && <div className="ds-toolbar-phai ds-cong-cu-h2">{congCuNut}</div>}
             </div>
 
           {dangDongBo && cfg.nguon && (

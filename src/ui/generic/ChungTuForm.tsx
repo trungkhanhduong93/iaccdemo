@@ -1025,7 +1025,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     if (nhom === 'chi') {
       const idLk = moi ? idMoi : String(row!.id)
       thayPhieuLienKet(MAN_KE_KHAI_MUA, `kkmv-${idLk}-`, !coHoaDon ? [] : kkHd.map((d, i) => ({
-        id: `kkmv-${idLk}-${i}`, so: `KKV-${soCt}${kkHd.length > 1 ? `-${i + 1}` : ''}`, cn: cuaHang, nguon: 'HĐ', tt: 'ghi', ngay: ngayHd,
+        id: `kkmv-${idLk}-${i}`, so: soCt, cn: cuaHang, nguon: 'HĐ', tt: 'ghi', ngay: ngayHd,
         thang: Number(ngayHd.split('/')[1]) || 10, doiTuong, dienGiai: `${d.hhdv} · HĐ ${kyHieuHd} ${soHd}`,
         tien: d.tien, thue: d.thue, tong: d.tien + d.thue,
         _dong: [{ ma: '', ten: d.hhdv, dvt: '', sl: 1, gia: d.tien, tien: d.tien, ts: tyLeThue(d.loaiThue), ltn: d.loaiThue, thue: d.thue }],
