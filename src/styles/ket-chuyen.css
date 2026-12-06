@@ -69,3 +69,4 @@
 .kc-form-than > .note { align-items: flex-start; }
 .kc-form-than > .note > div { line-height: 1.9; }
 .kc-form-than > .note > div > div { margin-top: 2px; }
+.kc-hang { grid-template-columns: 96px minmax(0, 1fr); }

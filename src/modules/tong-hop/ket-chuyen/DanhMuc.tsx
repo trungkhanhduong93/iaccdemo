@@ -92,12 +92,12 @@ function FormBt({ cd, bt, moi, onDong, onLuu, onXoa }: { cd: Parameters<typeof h
           <button type="button" className="icon-btn" onClick={onDong} aria-label="Đóng"><Icon n="x" /></button>
         </div>
         <div className="pn-than kc-form-than">
-          <div className="kc-f">
+          <div className="kc-f kc-hang">
             <div className="f"><label>Thứ tự KC</label>
               <input className="inp num" inputMode="numeric" value={v.stt || ''} disabled={v.cuoi} onFocus={e => e.target.select()} onChange={e => dat('stt', Number(e.target.value.replace(/\D/g, '')) || 0)} /></div>
+            <div className="f"><label>Tên bút toán</label>
+              <input className="inp" value={v.ten} maxLength={150} onChange={e => dat('ten', e.target.value)} /></div>
           </div>
-          <div className="f"><label>Tên bút toán</label>
-            <input className="inp" value={v.ten} maxLength={150} onChange={e => dat('ten', e.target.value)} /></div>
           <fieldset className="kc-nhom"><legend>Nội dung kết chuyển</legend>
             <div className="kc-f kc-f2">
               <div className="f"><label>Từ tài khoản</label><Select className="inp" ds={tkTu} value={v.tuTk} aria-label="Từ tài khoản" onChange={e => dat('tuTk', e.target.value)} tim /></div>
