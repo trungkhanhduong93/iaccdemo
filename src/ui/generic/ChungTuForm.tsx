@@ -2086,7 +2086,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
                 </>
               )}
               {/* Phiếu chi tiền mặt: tích Có hoá đơn thì đầu phiếu hiện thông tin hoá đơn, thêm tab Kê khai hoá đơn */}
-              {nhom === 'chi' && (dangSua || coHoaDon) && (
+              {nhom === 'chi' && s.goi !== 'PL' && (
                 <label className="row" style={{ gap: 6, cursor: dangSua ? 'pointer' : 'default', fontSize: 13, marginTop: 22 }}>
                   <input type="checkbox" className="bat-tat" checked={coHoaDon} disabled={!dangSua}
                     onChange={e => {
