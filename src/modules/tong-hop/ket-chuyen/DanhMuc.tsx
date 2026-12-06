@@ -7,6 +7,7 @@ import { Select } from '../../../ui/Dropdown'
 import { Icon } from '../../../ui/Icon'
 import { Note } from '../../../ui/Page'
 import { Table } from '../../../ui/Table'
+import { useCaoDenDay } from './useCaoDenDay'
 import { ThanhLoc } from '../../../ui/ThanhLoc'
 import type { Col } from '../../types'
 import {
@@ -21,6 +22,7 @@ export function DanhMucKetChuyen({ onDong }: { onDong: () => void }) {
   const ds = danhMucKc(cd)
   const [form, setForm] = useState<{ bt: ButToanKc; moi: boolean } | null>(null)
   const [hoiXoa, setHoiXoa] = useState<ButToanKc | null>(null)
+  const { khung, cao } = useCaoDenDay(48)
   const [q, setQ] = useState('')
   const hien = ds.filter(b => (!q.trim() || `${b.ten} ${b.tuTk} ${b.denTk}`.toLowerCase().includes(q.trim().toLowerCase())))
 
@@ -49,8 +51,10 @@ export function DanhMucKetChuyen({ onDong }: { onDong: () => void }) {
           tim={{ value: q, onChange: setQ, placeholder: 'Tìm bút toán, tài khoản' }}
           phai={<><button className="btn pri" onClick={them}>Thêm mới</button><button className="btn" onClick={onDong}>Đóng</button></>}
         />
+        <div ref={khung} className="kc-luoi" style={{ ['--kc-cao' as string]: `${cao}px` }}>
         <Table keDoc motDong cols={cols} rowCls={r => r._tat ? 'dim' : ''} onRow={r => { const b = ds.find(x => x.id === r.id); if (b) setForm({ moi: false, bt: { ...b } }) }}
           rows={hien.map(b => ({ id: b.id, stt: b.stt, _tat: !b.active, ten: b.ten, tu: b.tuTk, den: b.denTk, pp: PHUONG_PHAP[b.pp], ct: b.chiTiet.map(c => CHI_TIET[c]).join(', '), loai: b.macDinh ? 'Mặc định' : 'Tự khai' }))} />
+        </div>
         {!hien.length && <div className="empty"><b>Không có bút toán</b>Đổi bộ lọc hoặc bấm Thêm mới.</div>}
       </section>
       {form && <FormBt cd={cd} {...form} onXoa={xoa} onDong={() => setForm(null)} onLuu={bt => { luuButToanKc(cd, bt); setForm(null); toast('Đã lưu bút toán kết chuyển') }} />}

@@ -13,6 +13,7 @@ import { cheDoHienTai, ngayLamViec } from '../../../app/session'
 import { CHI_TIET, PHUONG_PHAP, butToanActive, coKetChuyen, ghiDaChay, useBanKc } from './du-lieu'
 import { ghiChungTu, idChungTu, kyMacDinh, maKy, nhanKy, ngayCuoiKy, thangBaoCao, thangCuaKy, tinhKetChuyen, xoaChungTuKy, type Ky, type KqKc, type LoaiKy } from './sinh'
 import { DanhMucKetChuyen } from './DanhMuc'
+import { useCaoDenDay } from './useCaoDenDay'
 import '../../../styles/ket-chuyen.css'
 
 type Pha = 'chua' | 'chay' | 'xong'
@@ -36,16 +37,7 @@ export function KetChuyen(_p: ScreenProps) {
   const [hoiXoa, setHoiXoa] = useState(false)
   const [mo, setMo] = useState(false)   // danh mục bút toán
   const hen = useRef<number | undefined>(undefined)
-  // Bảng cuộn trong khung kéo dài tới đáy màn hình, phần chọn kỳ phía trên đứng yên
-  const khung = useRef<HTMLDivElement>(null)
-  const [cao, setCao] = useState(400)
-  useEffect(() => {
-    const f = () => { const el = khung.current, main = el?.closest('.main') as HTMLElement | null; if (!el || !main) return
-      const zoom = main.getBoundingClientRect().height / main.clientHeight || 1   // app có zoom, toạ độ đo được khác px của CSS
-      setCao((main.getBoundingClientRect().bottom - el.getBoundingClientRect().top) / zoom - 16) }
-    f(); window.addEventListener('resize', f)
-    return () => window.removeEventListener('resize', f)
-  })
+  const { khung, cao } = useCaoDenDay()
   useBanKc()
   const ds = butToanActive(cd)
 
