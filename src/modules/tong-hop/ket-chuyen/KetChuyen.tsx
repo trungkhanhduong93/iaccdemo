@@ -2,11 +2,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import type { ScreenProps } from '../../types'
+import type { Col, ScreenProps } from '../../types'
 import { useSession } from '../../../app/session'
 import { Icon } from '../../../ui/Icon'
 import { Select } from '../../../ui/Dropdown'
 import { Note } from '../../../ui/Page'
+import { Table } from '../../../ui/Table'
 import { money } from '../../../ui/format'
 import { cheDoHienTai } from '../../../app/session'
 import { CHI_TIET, PHUONG_PHAP, butToanActive, coKetChuyen, ghiDaChay, useBanKc } from './du-lieu'
@@ -83,6 +84,13 @@ export function KetChuyen(_p: ScreenProps) {
   const loiNhuan = kq.find(r => r.bt.cuoi)?.tien ?? 0
   const moBaoCao = () => window.open(`${location.origin}${location.pathname}#/app/tong-hop/10-2-1?ky=${thangBaoCao(ky)}`, '_blank', 'noopener')
 
+  const cotBang: Col[] = [
+    { k: 'kc', t: 'KC', c: true, w: 52 }, { k: 'ten', t: 'Bút toán' }, { k: 'tk', t: 'TK nguồn → đích', cls: 'code', w: 150 }, { k: 'pp', t: 'Phương pháp', w: 120 },
+    { k: 'ct', t: 'Chi tiết theo', r: r => String(r.ct) || <span className="muted">Không</span> },
+    { k: 'tt', t: 'Trạng thái', w: 140, r: r => { const [nhan, cls] = TT_CHIP[String(r._tt)]; return <span className={`kc-st ${cls}`}>{nhan}</span> } },
+    { k: 'so', t: 'Chứng từ', w: 130, r: r => { const x = r._r as KqKc | undefined; return x?.so && pha !== 'chay' ? <button className="kc-link" onClick={() => setXem(x)}>{x.so}</button> : <span className="muted">—</span> } },
+    { k: 'tien', t: 'Số tiền', num: true, w: 140, r: r => { const x = r._r as KqKc | undefined; return x?.so && r._tt !== 'dang' && r._tt !== 'cho' ? money(x.tien) : <span className="muted">—</span> } },
+  ]
   const buoc = [
     { t: 'Chọn kỳ', k: 'xong' }, { t: 'Chạy kết chuyển', k: pha === 'xong' ? 'xong' : pha === 'chay' ? 'dang' : 'now' },
     { t: 'Kiểm tra chứng từ', k: pha === 'xong' ? 'now' : '' },
@@ -140,26 +148,9 @@ export function KetChuyen(_p: ScreenProps) {
 
       <div className="kc-luoi-dau"><b>Danh sách bút toán kết chuyển</b><span className="grow" />
         <button className="kc-link" onClick={() => setMo(true)}>Thiết lập bút toán</button></div>
-      <div className="kc-bang-bao">
-        <table className="kc-bang">
-          <thead><tr><th style={{ width: 52 }}>KC</th><th>Bút toán</th><th>TK nguồn → đích</th><th>Phương pháp</th><th>Chi tiết theo</th><th>Trạng thái</th><th>Chứng từ</th><th className="num">Số tiền</th></tr></thead>
-          <tbody>
-            {ds.map((b, i) => {
-              const tt = trangThai(i), r = kq[i], [nhan, cls] = TT_CHIP[tt]
-              return (
-                <tr key={b.id} className={tt === 'dang' ? 'dang' : ''}>
-                  <td className="c">{i + 1}</td><td>{b.ten}</td><td className="code">{b.tuTk} → {b.denTk}</td><td>{PHUONG_PHAP[b.pp]}</td>
-                  <td>{b.chiTiet.length ? b.chiTiet.map(c => CHI_TIET[c]).join(', ') : <span className="muted">Không</span>}</td>
-                  <td><span className={`kc-st ${cls}`}>{nhan}</span></td>
-                  <td>{r?.so && pha !== 'chay' ? <button className="kc-link code" onClick={() => setXem(r)}>{r.so}</button> : <span className="muted">—</span>}</td>
-                  <td className="num">{r?.so && tt !== 'dang' && tt !== 'cho' ? money(r.tien) : <span className="muted">—</span>}</td>
-                </tr>
-              )
-            })}
-            {!ds.length && <tr><td colSpan={8} className="kc-trong">Chưa có bút toán active. Bấm Thiết lập bút toán để bật.</td></tr>}
-          </tbody>
-        </table>
-      </div>
+      <Table keDoc motDong cols={cotBang} rows={ds.map((b, i) => ({ id: b.id, kc: i + 1, ten: b.ten, tk: `${b.tuTk} → ${b.denTk}`, pp: PHUONG_PHAP[b.pp],
+        ct: b.chiTiet.map(c => CHI_TIET[c]).join(', '), _tt: trangThai(i), _r: kq[i] }))} />
+      {!ds.length && <Note kind="gray">Chưa có bút toán active. Bấm Thiết lập bút toán để bật.</Note>}
 
       {xem && createPortal(
         <div className="overlay ds-hop-nen" onMouseDown={e => { if (e.target === e.currentTarget) setXem(null) }} onKeyDown={e => { if (e.key === 'Escape') setXem(null) }}>
@@ -167,9 +158,8 @@ export function KetChuyen(_p: ScreenProps) {
             <div className="ds-hop-dau"><b>Chứng từ {xem.so}</b><span className="grow" /><button type="button" className="btn ghost sm" onClick={() => setXem(null)} autoFocus title="Đóng"><Icon n="x" className="ic sm" /></button></div>
             <div className="kc-hop-than">
               <p className="muted">{xem.bt.ten} · ngày {ngay} · lý do nghiệp vụ Kết chuyển cuối kỳ</p>
-              <table className="kc-bang"><thead><tr><th>Diễn giải</th><th>Tk Nợ</th><th>Tk Có</th><th className="num">Số tiền</th></tr></thead>
-                <tbody>{xem.dong.map((d, i) => <tr key={i}><td>{d.ten}</td><td className="code">{d.tkNo}</td><td className="code">{d.tkCo}</td><td className="num">{money(d.tien)}</td></tr>)}</tbody>
-                <tfoot><tr><td colSpan={3}>Tổng</td><td className="num">{money(xem.tien)}</td></tr></tfoot></table>
+              <Table keDoc motDong cols={[{ k: 'ten', t: 'Diễn giải' }, { k: 'no', t: 'Tk Nợ', w: 80 }, { k: 'co', t: 'Tk Có', w: 80 }, { k: 'tien', t: 'Số tiền', num: true, w: 130 }]}
+                rows={xem.dong.map((d, i) => ({ id: String(i), ten: d.ten, no: d.tkNo, co: d.tkCo, tien: money(d.tien) }))} sum={{ ten: 'Tổng', tien: money(xem.tien) }} />
               <Link className="kc-link" to="/app/tong-hop/chung-tu-khac" onClick={() => setXem(null)}>Mở ở Chứng từ khác</Link>
             </div>
           </div>

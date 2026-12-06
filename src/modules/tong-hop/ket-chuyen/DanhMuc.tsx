@@ -6,6 +6,7 @@ import { heThongTk } from '../../danh-muc/he-thong-tk'
 import { Select } from '../../../ui/Dropdown'
 import { Icon } from '../../../ui/Icon'
 import { Note } from '../../../ui/Page'
+import { Table } from '../../../ui/Table'
 import {
   CHI_TIET, DS_CHI_TIET, PHUONG_PHAP, danhMucKc, daTungChay, kiemTraButToan, luuButToanKc, useBanKc, xoaButToanKc,
   type ButToanKc, type ChiTietKc, type PhuongPhap,
@@ -40,20 +41,12 @@ export function DanhMucKetChuyen({ onDong }: { onDong: () => void }) {
         <span className="grow" />
         <button className="btn" onClick={onDong}>Đóng</button>
       </div>
-      <div className="kc-bang-bao">
-        <table className="kc-bang kc-chon">
-          <thead><tr><th style={{ width: 70 }}>Thứ tự KC</th><th style={{ width: 60 }}>Active</th><th>Tên bút toán</th><th>Từ TK</th><th>Đến TK</th><th>Phương pháp</th><th>Chi tiết kết chuyển</th><th style={{ width: 90 }}>Loại</th></tr></thead>
-          <tbody>
-            {ds.map(b => (
-              <tr key={b.id} className={`${chon === b.id ? 'sel' : ''}${b.active ? '' : ' tat'}`} onClick={() => setChon(b.id)} onDoubleClick={() => setForm({ moi: false, bt: { ...b } })}>
-                <td className="c">{b.stt}</td><td className="c">{b.active && <Icon n="check" className="ic sm" />}</td><td>{b.ten}</td><td className="code">{b.tuTk}</td><td className="code">{b.denTk}</td>
-                <td>{PHUONG_PHAP[b.pp]}</td><td>{b.chiTiet.map(c => CHI_TIET[c]).join(', ') || <span className="muted">Không</span>}</td><td>{b.macDinh ? 'Mặc định' : 'Tự khai'}</td>
-              </tr>
-            ))}
-            {!ds.length && <tr><td colSpan={8} className="kc-trong">Chưa có bút toán</td></tr>}
-          </tbody>
-        </table>
-      </div>
+      <Table keDoc motDong sel={r => r.id === chon} onRow={r => setChon(String(r.id))} onDbl={r => { const b = ds.find(x => x.id === r.id); if (b) setForm({ moi: false, bt: { ...b } }) }}
+        rowCls={r => r._tat ? 'dim' : ''}
+        cols={[{ k: 'stt', t: 'Thứ tự KC', c: true, w: 90 }, { k: 'act', t: 'Active', c: true, w: 70, r: r => r._tat ? '' : <Icon n="check" className="ic sm" /> },
+          { k: 'ten', t: 'Tên bút toán' }, { k: 'tu', t: 'Từ TK', w: 90 }, { k: 'den', t: 'Đến TK', w: 90 }, { k: 'pp', t: 'Phương pháp', w: 120 },
+          { k: 'ct', t: 'Chi tiết kết chuyển', r: r => String(r.ct) || <span className="muted">Không</span> }, { k: 'loai', t: 'Loại', w: 90 }]}
+        rows={ds.map(b => ({ id: b.id, stt: b.stt, _tat: !b.active, ten: b.ten, tu: b.tuTk, den: b.denTk, pp: PHUONG_PHAP[b.pp], ct: b.chiTiet.map(c => CHI_TIET[c]).join(', '), loai: b.macDinh ? 'Mặc định' : 'Tự khai' }))} />
       {form && <FormBt cd={cd} {...form} onDong={() => setForm(null)} onLuu={bt => { luuButToanKc(cd, bt); setChon(bt.id); setForm(null); toast('Đã lưu bút toán kết chuyển') }} />}
       {hoiXoa && createPortal(
         <div className="overlay ds-hop-nen" onMouseDown={e => { if (e.target === e.currentTarget) setHoiXoa(null) }}>
