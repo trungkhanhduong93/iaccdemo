@@ -4,6 +4,9 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1019 | Điện thoại gói Plus, Pro: tab Nghiệp vụ, Báo cáo, Khác dùng nền đầu trang như trang chủ; Standard không đổi | Trum | 06/12/2026 | `2026-12-06-trum-trang-chu-plus-pro.md` |
+| T1018 | Điện thoại, trang chủ Plus, Pro: 8 thẻ biểu đồ có nút mũi tên mở báo cáo đúng tháng như web | Trum | 06/12/2026 | `2026-12-06-trum-trang-chu-plus-pro.md` |
+| T1017 | Điện thoại, trang chủ Plus, Pro: ô kỳ T10/2026 cạnh ô cửa hàng (bỏ hàng Năm, Tháng), ô cửa hàng giãn hết hàng, nút la bàn ở đầu thẻ Thao tác nhanh; bảng chọn kỳ tách thành MChonKy dùng chung với Standard | Trum | 06/12/2026 | `2026-12-06-trum-trang-chu-plus-pro.md` |
 | T1016 | Điện thoại, trang chủ gói Standard: gộp ô Năm, Tháng thành một ô T12/2026 chọn trong một sheet, ô cửa hàng giãn đủ tên; nút Hướng dẫn nhanh chuyển xuống đầu thẻ Thao tác nhanh cạnh ô (i), tên công ty hiện đủ | Trum | 06/12/2026 | `2026-12-06-trum-an-giam-thue-gop-o-ky.md` |
 | T1015 | Gói Standard, form Danh mục hàng hoá ẩn ô Giảm thuế theo quy định trên web và điện thoại; phiếu bán hàng vẫn tính giảm thuế như cũ | Trum | 06/12/2026 | `2026-12-06-trum-an-giam-thue-gop-o-ky.md` |
 | T1014 | Bán hàng POS: bỏ cột tích chọn, nút Tạo xuất kho BH mở hộp chọn cửa hàng và thời gian bán, tiến trình theo cửa hàng, ghi đè phiếu đã xuất (QD129) | Trum | 04/12/2026 | `2026-12-04-trum-tao-xuat-kho-theo-cua-hang.md` |

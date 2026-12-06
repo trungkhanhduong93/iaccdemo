@@ -230,7 +230,7 @@ export const MBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
   const dangTim = q.trim().length > 0
 
   return (
-    <div className="m-bc m-bc-figma">
+    <div className={`m-bc m-bc-figma${s.goi !== 'S' ? ' m-nen-tc' : ''}`}>
       {/* Header gradient xanh theo Figma T500 */}
       <header className="m-bc-hdr-gradient">
         <div className="m-bc-hdr-top">

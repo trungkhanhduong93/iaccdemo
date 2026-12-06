@@ -145,7 +145,7 @@ export function MNghiepVu() {
     : dsNhomDayDu
 
   return (
-    <div className="m-t498-nv-trang">
+    <div className={`m-t498-nv-trang${s.goi !== 'S' ? ' m-nen-tc' : ''}`}>
       {/* ── Header gradient xanh theo MBaoCao (T505) ── */}
       <header className="m-bc-hdr-gradient">
         <div className="m-bc-hdr-top">

@@ -1,24 +1,26 @@
 // Dashboard nhà hàng trên điện thoại, gói Plus, Pro (T956, nâng từ T943). Mẫu: docs/thiet-ke/T956-dashboard-plus-pro.html
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { cuaHangHienTai, useSession } from '../../app/session'
-import { datThangLamViec, thangLamViec } from '../../app/thangLamViec'
 import { CUA_HANG } from '../../data/mock'
 import { money, moneyD } from '../format'
-import { Select } from '../Dropdown'
 import { CotDuongChart, SparkDinhMuc } from '../Charts'
 import {
   CONG_NO, NGUON_HAO_HUT, THANG, chiaTheoTy, chuoiThang, coCauThang, dinhMuc, haoHut, ketQuaCuaHang, noQuaHan, thuChi,
 } from '../../modules/home/soLieuDashboardNhaHang'
 import { ChipTonKho, Chu, ChuDuong, Doi, KhoiNoQuaHan, SoDinhMuc, so1 } from '../../modules/home/DashboardNhaHang'
 import { IconKpi, VanhKhuyen } from '../../modules/home/VanhKhuyenNhaHang'
+import { NutMoBaoCao } from '../../modules/home/moBaoCao'
 import { tonKhoTrangChu } from '../../modules/kho/data'
 
 const RONG = 360   // bề rộng khung vẽ biểu đồ trên điện thoại
 
-function The({ tieu, children }: { tieu: string; children: ReactNode }) {
+function The({ tieu, act, children }: { tieu: string; act?: ReactNode; children: ReactNode }) {
   return (
     <div className="m-tc-the-ivt">
-      <div className="m-tc-the-head"><div className="m-tc-the-tieu-hop"><h3 className="m-tc-the-tieu">{tieu}</h3></div></div>
+      <div className="m-tc-the-head">
+        <div className="m-tc-the-tieu-hop"><h3 className="m-tc-the-tieu">{tieu}</h3></div>
+        {act}
+      </div>
       {children}
     </div>
   )
@@ -50,13 +52,10 @@ function DongCuaHang({ r, tDt, dm, lnTruoc, nhanTruoc, chon }: {
   )
 }
 
-export function MDashboardNhaHang() {
+export function MDashboardNhaHang({ thangF }: { thangF: number }) {
   const { s } = useSession()
   const k = CUA_HANG.findIndex(ch => ch.id === cuaHangHienTai(s)?.id)
-  const [namF, setNamF] = useState(2026)
-  const [thangF, setThangFGoc] = useState(() => thangLamViec() ?? 10)
   const [moNguonHh, setMoNguonHh] = useState(false)
-  const setThangF = (t: number) => { setThangFGoc(t); datThangLamViec(t) }
   const c = chuoiThang(k), hh = haoHut(k, c), tc = thuChi(k), cc = coCauThang(k, iOrIdx(thangF))
   const i = iOrIdx(thangF), j = i - 1   // chuỗi 13 tháng kết thúc ở T10/2026
   const nhanT = `T${thangF}`, nhanTruoc = `T${thangF - 1}`
@@ -93,15 +92,6 @@ export function MDashboardNhaHang() {
 
   return (
     <div className="m-dnh">
-      <div className="m-dnh-loc">
-        <Select className="sel-mini" value={String(namF)} aria-label="Năm" onChange={e => setNamF(Number(e.target.value))}>
-          <option value="2026">Năm 2026</option>
-        </Select>
-        <Select className="sel-mini" value={String(thangF)} aria-label="Tháng" onChange={e => setThangF(Number(e.target.value))}>
-          {[10, 9, 8, 7].map(m => <option key={m} value={m}>Tháng {m}</option>)}
-        </Select>
-      </div>
-
       <div className="mdnh-kpi-luoi">
         {kpiCards.map(card => (
           <div key={card.loai} className={`mdnh-kpi${card.loai === 'ton' ? ' mdnh-kpi-ton' : ''}`} style={{ '--k': card.mau } as CSSProperties}>
@@ -121,19 +111,19 @@ export function MDashboardNhaHang() {
         ))}
       </div>
 
-      <The tieu="Doanh thu theo kênh">
+      <The tieu="Doanh thu theo kênh" act={<NutMoBaoCao ma="doanhThu" thang={thangF} />}>
         <VanhKhuyen phan={cc.kenh} nhan="Doanh thu" tenCot="Kênh" />
       </The>
 
-      <The tieu="Cơ cấu chi phí">
+      <The tieu="Cơ cấu chi phí" act={<NutMoBaoCao ma="chiPhi" thang={thangF} />}>
         <VanhKhuyen phan={cc.chiPhi} nhan="Tổng chi phí" tenCot="Khoản" />
       </The>
 
-      <The tieu="Tiền và ngân hàng">
+      <The tieu="Tiền và ngân hàng" act={<NutMoBaoCao ma="tien" thang={thangF} />}>
         <VanhKhuyen phan={cc.quy} nhan="Tổng số dư" tenCot="Quỹ" />
       </The>
 
-      <The tieu="Kết quả kinh doanh 13 tháng">
+      <The tieu="Kết quả kinh doanh 13 tháng" act={<NutMoBaoCao ma="kqkd" thang={thangF} />}>
         <div className="dnh-lg">
           <Chu mau="var(--blue)" ten="Doanh thu" /><Chu mau="var(--amber)" ten="Chi phí NVL" />
           <ChuDuong mau="var(--green)" ten="Lợi nhuận" /><ChuDuong mau="var(--orange)" ten="Biên LN ròng (%)" net />
@@ -143,7 +133,7 @@ export function MDashboardNhaHang() {
           duong={[{ ten: 'Lợi nhuận', mau: '#138a52', v: c.ln }, { ten: 'Biên LN ròng', mau: '#f28020', v: c.bien, phai: true, net: true }]} />
       </The>
 
-      <The tieu="Thu chi 13 tháng">
+      <The tieu="Thu chi 13 tháng" act={<NutMoBaoCao ma="thuChi" thang={thangF} />}>
         <div className="dnh-lg">
           <Chu mau="var(--blue)" ten="Thu" /><Chu mau="var(--faint)" ten="Chi" />
           <ChuDuong mau="var(--green)" ten="Chênh lệch thu chi" net /><ChuDuong mau="var(--orange)" ten="Số dư cuối kỳ" />
@@ -153,7 +143,7 @@ export function MDashboardNhaHang() {
           duong={[{ ten: 'Chênh lệch thu chi', mau: '#138a52', v: tc.chenh, net: true }, { ten: 'Số dư cuối kỳ', mau: '#f28020', v: tc.soDu }]} />
       </The>
 
-      <The tieu="Công nợ phải thu và phải trả">
+      <The tieu="Công nợ phải thu và phải trả" act={<NutMoBaoCao ma="congNo" thang={thangF} />}>
         {congNo.map(n => {
           const ty = n.daThanhToan / (n.dau + n.phatSinh) * 100
           const doi = n.cuoi - n.dau
@@ -180,7 +170,7 @@ export function MDashboardNhaHang() {
         })}
       </The>
 
-      <The tieu="Hao hụt NVL">
+      <The tieu="Hao hụt NVL" act={<NutMoBaoCao ma="haoHut" thang={thangF} />}>
         <div className="mdnh-hh-dau">
           <div className="dnh-l mdnh-hh-nhan">
             <span>Giá trị hao hụt {nhanT}</span>
@@ -215,7 +205,7 @@ export function MDashboardNhaHang() {
         <VanhKhuyen phan={cc.haoHut} nhan="Hao hụt" tenCot="Nhóm" />
       </The>
 
-      <The tieu="Kết quả kinh doanh theo cửa hàng">
+      <The tieu="Kết quả kinh doanh theo cửa hàng" act={<NutMoBaoCao ma="cuaHang" thang={thangF} />}>
         {kq.map((r, n) => (
           <DongCuaHang
             key={r.id}

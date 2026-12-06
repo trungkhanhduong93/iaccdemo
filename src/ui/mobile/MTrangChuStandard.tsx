@@ -19,6 +19,7 @@ import { ModalQuy } from '../../modules/home/quyThuChi'
 import { useThaoTacNhanh, TOI_DA_THAO_TAC, type ThaoTacMuc } from '../../app/thaoTacNhanh'
 import { MTimKiem } from './MTimKiem'
 import { MChon } from './MChon'
+import { MChonKy } from './MChonKy'
 import { useChonLoaiTien } from './MChonLoaiTien'
 import { MODULES, tenPhanHe } from '../../app/registry'
 import { anNgoaiGoi, minGoi } from '../../app/plan'
@@ -122,7 +123,6 @@ export function MTrangChuStandard(_props?: Partial<ScreenProps>) {
   const [moDropdownXemSo, setMoDropdownXemSo] = useState(false)
   const [moChonCn, setMoChonCn] = useState(false)
   const [moChonKy, setMoChonKy] = useState(false)
-  const [namDangXem, setNamDangXem] = useState(namF)
   const [moDsQuy, setMoDsQuy] = useState(false)
   const [moBieuDo, setMoBieuDo] = useState(false)
   const [moThuChi13, setMoThuChi13] = useState(false)
@@ -367,10 +367,7 @@ export function MTrangChuStandard(_props?: Partial<ScreenProps>) {
           <button
             type="button"
             className="m-tc-figma-chip m-tc-std-chip-ky"
-            onClick={() => {
-              setNamDangXem(namF)
-              setMoChonKy(true)
-            }}
+            onClick={() => setMoChonKy(true)}
             title="Chọn kỳ"
           >
             <span>T{thangF}/{namF}</span>
@@ -739,73 +736,19 @@ export function MTrangChuStandard(_props?: Partial<ScreenProps>) {
         onDong={() => setMoChonCn(false)}
       />
 
-      {moChonKy && (() => {
-        const dsNamSo = dsChonNam.map(x => Number(x.k))
-        const namTruoc = dsNamSo.filter(n => n < namDangXem).sort((a, b) => b - a)[0]
-        const namSau = dsNamSo.filter(n => n > namDangXem).sort((a, b) => a - b)[0]
-        const thangHopLe = new Set(dsChonThang.map(x => Number(x.k)))
-        return (
-          <div className="m-tam-overlay" onClick={() => setMoChonKy(false)}>
-            <div className="m-tam-hop" onClick={e => e.stopPropagation()}>
-              <div className="m-tam-dau">
-                <h2 className="m-tam-tieu">Chọn kỳ</h2>
-                <button
-                  type="button"
-                  className="m-tam-dong-btn"
-                  onClick={() => setMoChonKy(false)}
-                  aria-label="Đóng"
-                >
-                  <Icon n="x" className="ic sm" />
-                </button>
-              </div>
-              <div className="m-ky-than">
-                <div className="m-ky-nam-hang">
-                  <button
-                    type="button"
-                    className="m-ky-nam-btn"
-                    disabled={namTruoc === undefined}
-                    onClick={() => namTruoc !== undefined && setNamDangXem(namTruoc)}
-                    aria-label="Năm trước"
-                  >
-                    ‹
-                  </button>
-                  <span className="m-ky-nam-chu">{namDangXem}</span>
-                  <button
-                    type="button"
-                    className="m-ky-nam-btn"
-                    disabled={namSau === undefined}
-                    onClick={() => namSau !== undefined && setNamDangXem(namSau)}
-                    aria-label="Năm sau"
-                  >
-                    ›
-                  </button>
-                </div>
-                <div className="m-ky-luoi">
-                  {Array.from({ length: 12 }, (_, i) => i + 1).map(t => {
-                    const hopLe = thangHopLe.has(t)
-                    const dangChon = hopLe && t === thangF && namDangXem === namF
-                    return (
-                      <button
-                        key={t}
-                        type="button"
-                        className={`m-ky-o${dangChon ? ' on' : ''}`}
-                        disabled={!hopLe}
-                        onClick={() => {
-                          setThangF(t)
-                          setNamF(namDangXem)
-                          setMoChonKy(false)
-                        }}
-                      >
-                        T{t}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
-        )
-      })()}
+      <MChonKy
+        mo={moChonKy}
+        nam={namF}
+        thang={thangF}
+        dsNam={dsChonNam.map(x => Number(x.k))}
+        dsThang={dsChonThang.map(x => Number(x.k))}
+        onChon={(n, t) => {
+          setNamF(n)
+          setThangF(t)
+          setMoChonKy(false)
+        }}
+        onDong={() => setMoChonKy(false)}
+      />
 
       <MTimKiem mo={moTimKiem} onDong={() => setMoTimKiem(false)} />
 

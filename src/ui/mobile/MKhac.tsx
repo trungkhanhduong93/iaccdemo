@@ -60,7 +60,7 @@ export function MKhac() {
   ].filter(h => !tuKhoa || fold(h.ten).includes(tuKhoa))
 
   return (
-    <div className="m-khac">
+    <div className={`m-khac${s.goi !== 'S' ? ' m-nen-tc' : ''}`}>
       {/* ── Header gradient xanh theo MBaoCao (T505) ── */}
       <header className="m-bc-hdr-gradient">
         <div className="m-bc-hdr-top">

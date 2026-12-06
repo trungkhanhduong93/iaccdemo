@@ -28,9 +28,11 @@ import {
 import { MTimKiem } from './MTimKiem'
 import { MDashboardNhaHang } from './MDashboardNhaHang'
 import { MChon } from './MChon'
+import { MChonKy } from './MChonKy'
 import { useChonLoaiTien } from './MChonLoaiTien'
 import { MTrangChuStandard } from './MTrangChuStandard'
-import { HuongDan } from '../../modules/home/HuongDan'
+import { HuongDan, moLaiHuongDan } from '../../modules/home/HuongDan'
+import { datThangLamViec, thangLamViec } from '../../app/thangLamViec'
 
 function SoSanhDong({ tang, label }: { tang: number | null; label?: string }) {
   if (tang === null) {
@@ -69,6 +71,10 @@ function MTrangChuCoPhi() {
   const [tabActive, setTabActive] = useState<0 | 1>(tabUrl === 'theo-doi' ? 1 : 0)
   const [moTimKiem, setMoTimKiem] = useState(false)
   const [moChonCn, setMoChonCn] = useState(false)
+  const [moChonKy, setMoChonKy] = useState(false)
+  const [namF, setNamF] = useState(2026)
+  const [thangF, setThangFGoc] = useState(() => thangLamViec() ?? 10)
+  const setThangF = (t: number) => { setThangFGoc(t); datThangLamViec(t) }
   const [khoChon] = useState<string>('Tất cả')
   const snapRef = useRef<HTMLDivElement>(null)
   const thacNuocRef = useRef<HTMLDivElement>(null)
@@ -589,11 +595,21 @@ function MTrangChuCoPhi() {
         <div className="m-tc-hang-chip">
           <button
             type="button"
-            className="m-tc-chip-cn m-tc-chip-kho"
+            className="m-tc-chip-cn m-tc-chip-kho m-tc-std-chip-cn"
             onClick={() => setMoChonCn(true)}
             title="Chọn cửa hàng hiển thị"
           >
             <span className="m-tc-chip-cn-nhan m-tc-chip-kho-nhan">CH: {nhanCn}</span>
+            <Icon n="chevd" className="ic sm" />
+          </button>
+
+          <button
+            type="button"
+            className="m-tc-figma-chip m-tc-std-chip-ky"
+            onClick={() => setMoChonKy(true)}
+            title="Chọn kỳ"
+          >
+            <span>T{thangF}/{namF}</span>
             <Icon n="chevd" className="ic sm" />
           </button>
         </div>
@@ -611,6 +627,15 @@ function MTrangChuCoPhi() {
                 <span className="m-tc-the-info" title="Các thao tác nhanh thường dùng">
                   <Icon n="info" className="ic sm" />
                 </span>
+                <button
+                  type="button"
+                  className="m-tcf-xem-hd"
+                  onClick={moLaiHuongDan}
+                  title="Xem lại hướng dẫn"
+                  aria-label="Xem lại hướng dẫn"
+                >
+                  <Icon n="la-ban" className="ic sm" />
+                </button>
               </div>
               <button
                 type="button"
@@ -643,7 +668,7 @@ function MTrangChuCoPhi() {
           </div>
 
           {/* Gói Plus, Pro: dashboard nhà hàng như web (T943), thay các thẻ tổng quan, biểu đồ, tồn kho cũ */}
-          <MDashboardNhaHang />
+          <MDashboardNhaHang thangF={thangF} />
         </div>
 
         {/* TRANG 2: CẦN THEO DÕI */}
@@ -690,6 +715,20 @@ function MTrangChuCoPhi() {
         ds={dsChonCn}
         chon={s.cuaHang || 'all'}
         onChon={k => set({ cuaHang: k })}
+      />
+
+      <MChonKy
+        mo={moChonKy}
+        nam={namF}
+        thang={thangF}
+        dsNam={[2026]}
+        dsThang={[7, 8, 9, 10]}
+        onChon={(n, t) => {
+          setNamF(n)
+          setThangF(t)
+          setMoChonKy(false)
+        }}
+        onDong={() => setMoChonKy(false)}
       />
 
       {/* Tấm trượt tuỳ chỉnh thao tác nhanh (T266, T280) */}

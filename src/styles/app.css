@@ -51676,3 +51676,33 @@ body:has(.ks-tb-rong) .pop { z-index: 1200; }
 }
 .m-ky-o.on { background: var(--blue); border-color: var(--blue); color: var(--white); }
 .m-ky-o:disabled { opacity: 0.38; cursor: not-allowed; background: var(--soft); color: var(--muted); }
+
+/* ── Trang chủ điện thoại Plus, Pro (T1017, T1018, T1019) ── */
+.m-tc-hang-chip .m-tc-std-chip-cn { justify-content: space-between; }
+.m-tc-hang-chip .m-tc-std-chip-cn .m-tc-chip-cn-nhan { max-width: none; }
+.m-tc-hang-chip .m-tc-figma-chip.m-tc-std-chip-ky {
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+.m-tc-hang-chip .m-tc-figma-chip.m-tc-std-chip-ky:active { background: var(--soft); }
+.m-dnh .dnh-mo-bc { width: 32px; height: 32px; min-width: 32px; min-height: 32px; }
+.m-nen-tc { background: var(--bg); }
+.m-nen-tc > .m-bc-hdr-gradient {
+  background: linear-gradient(180deg, #F6E4BE 0%, #FFFFFF 85%, var(--bg, #f8fafc) 100%);
+  color: var(--ink);
+}
+.m-nen-tc .m-bc-hdr-tieu-de { color: var(--ink); }
+.m-nen-tc .m-bc-hdr-phu { color: var(--muted); }
+.m-nen-tc .m-bc-hdr-back { color: var(--blue); }
+.m-nen-tc .m-bc-hdr-chip-goi { background: var(--orange); color: var(--white); }
+.m-nen-tc .m-bc-hdr-tim { background: var(--white); border-color: var(--line); }
+.m-nen-tc .m-bc-hdr-tim-ic,
+.m-nen-tc .m-bc-hdr-tim-x { color: var(--muted); }
+.m-nen-tc .m-bc-hdr-tim-inp { color: var(--ink); }
+.m-nen-tc .m-bc-hdr-tim-inp::placeholder { color: var(--faint); }
