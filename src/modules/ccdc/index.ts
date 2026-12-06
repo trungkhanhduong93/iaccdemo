@@ -109,6 +109,14 @@ const ccdc: ModuleDef = {
       nutKichHoat: [{ nhan: 'Phân bổ', icon: 'phanbo', goi: ['PL', 'PR'], lam: (tatCa, ky) => {
         const rows = tatCa.filter(r => r._xem !== 'Chi tiết')   // hàng chi tiết là dòng của thẻ, không tính lại
         if (kyKhoa(ky)) return `Tháng ${ky % 100}/${Math.floor(ky / 100)} thuộc kỳ đã khoá sổ, không phân bổ được`
+        // Bản Pro: còn thẻ thiếu chi tiết phân bổ, TK chi phí thì chặn cả lượt, nút Xem nhảy tới thẻ đầu tiên để bổ sung (T969)
+        const thieuHet = goiHienTaiNgoai() === 'PR' ? rows.filter(r => thieuThongTin(r)) : []
+        if (thieuHet.length) {
+          // Tab Chi tiết: chấm đúng dòng thiếu của thẻ (khoá số thẻ#dòng); thẻ chưa có dòng nào thì chỉ có ở tab Tổng hợp
+          const khoa = thieuHet.map(r => { const n = Number(thieuThongTin(r)?.match(/Dòng (\d+)/)?.[1]); return n ? `${r.soThe}#${n - 1}` : String(r.soThe) })
+          return { loi: 'Tồn tại thẻ chi phí có thông tin chưa hợp lệ, vui lòng bổ sung.',
+            xem: { ky, chamThan: khoa, chuThich: 'Dòng có thông tin chưa hợp lệ, bấm số thẻ để bổ sung', tab: khoa[0].includes('#') ? 'Chi tiết' : 'Tổng hợp' } }
+        }
         // Kỳ trước còn thẻ chờ phân bổ thì chặn, nêu tháng xa nhất còn tồn (T969)
         const ton = tonKyTruoc(rows, ky)
         if (ton) return { loi: `Tồn tại thẻ chưa phân bổ kỳ trước. Kiểm tra từ tháng ${ton.tuKy % 100}/${Math.floor(ton.tuKy / 100)}`, xem: { ky: ton.tuKy, chamThan: ton.soThe } }

@@ -51710,3 +51710,9 @@ body:has(.ks-tb-rong) .pop { z-index: 1200; }
 /* ── Phiếu Bán hàng POS gói Plus, Pro: khối Chứng từ nới vừa đủ để ngày hiện trọn; nhãn Thông tin VAT không bị cắt (T1020) ── */
 .xp637-dau.xp-dau4 { grid-template-columns: minmax(0, .95fr) minmax(0, 3fr) minmax(0, .85fr) minmax(276px, .8fr); }   /* khối Chứng từ tối thiểu 276px để ngày dd/mm/yyyy hiện đủ ở màn hẹp */
 .xp-dau4 .xp-2doc > .xp637-ds:first-child .xp637-nhan { width: 96px; }
+
+/* Thẻ chi phí có thông tin chưa hợp lệ: nền cam nhạt để user thấy ngay dòng cần bổ sung (nút Xem ở hộp chặn Phân bổ) */
+.tbl tr.dong-chua-hop-le td,
+.tbl tr.dong-chua-hop-le td.dinh { background: #fff4e5; }
+.tbl tbody tr.dong-chua-hop-le:hover td,
+.tbl tbody tr.dong-chua-hop-le:hover td.dinh { background: #ffe9cc; }

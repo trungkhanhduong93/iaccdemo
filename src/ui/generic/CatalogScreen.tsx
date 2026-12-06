@@ -100,6 +100,8 @@ export function CatalogScreen({ sc }: ScreenProps) {
   // Nút phụ bị chặn (KetQuaNut): hộp báo, nút Xem về kỳ cần xem và gắn chấm than ở số thẻ còn tồn (T969)
   const [chanNut, setChanNut] = useState<KetQuaNut | null>(null)
   const [chamThan, setChamThan] = useState<Set<string>>(new Set())
+  const [chuThichCham, setChuThichCham] = useState('')   // chữ rê chuột của chấm than, mỗi lý do chặn một chữ
+  const [tieuDiem, setTieuDiem] = useState<string | null>(null)   // số thẻ cần nhảy tới: đổi trang, cuộn vào giữa, nháy dòng
   const chayNut = (kq: string | KetQuaNut) => { if (typeof kq === 'string') { setChamThan(new Set()); toast(kq) } else setChanNut(kq) }
   const bamNutPhu = (n: NonNullable<typeof cfg.nutKichHoat>[number]) => {
     const k = nhapLoc.ky
@@ -319,6 +321,16 @@ export function CatalogScreen({ sc }: ScreenProps) {
   const rowsTrang = useMemo(() => rowsHien.slice((trangHt - 1) * coTrang, trangHt * coTrang), [rowsHien, trangHt, coTrang])
   // Đổi danh mục, tìm, lọc thì về trang 1 (T153)
   useEffect(() => { setTrang(1) }, [sc, q, nhom, tichLoc, locDm.ap, tabPhanLoai, tabGt])
+  // Nút Xem của hộp chặn: tới trang có thẻ, bỏ ô Ẩn thẻ hết phân bổ nếu đang che thẻ đó, rồi cuộn dòng vào giữa màn
+  useEffect(() => {
+    if (!tieuDiem || !dsct?.cotSo) return
+    const i = rowsHien.findIndex(r => String(r._k ?? r[dsct.cotSo!]) === tieuDiem)
+    if (i < 0) { if (tichLoc) setTichLoc(false); return }
+    const t = Math.floor(i / coTrang) + 1
+    if (trangHt !== t) { setTrang(t); return }
+    setTieuDiem(null)
+    setTimeout(() => document.querySelector(`.dong-chua-hop-le`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 50)
+  }, [tieuDiem, rowsHien, dsct, coTrang, trangHt, tichLoc])
   const cong = (ds: Row[]) => Object.fromEntries((dsct?.cotCong ?? []).map(k => [k, ds.reduce((a, r) => a + (Number(r[k]) || 0), 0)]))
   // Dòng đang xem ở khung dưới: dòng đã chọn nếu còn trong danh sách, không thì dòng đầu
   const dangChon = (chon && rowsHien.find(r => r[cols0[0].k] === chon[cols0[0].k])) ?? rowsHien[0]
@@ -326,17 +338,18 @@ export function CatalogScreen({ sc }: ScreenProps) {
     const ma = String(r.ma ?? '')
     const dsCls: string[] = []
     if (dsct && dangChon && r[cols0[0].k] === dangChon[cols0[0].k]) dsCls.push('dang-chon')
+    if (chuThichCham && chamThan.has(String(r._k ?? r.soThe))) dsCls.push('dong-chua-hop-le')
     if (ma && danhDau.moi.has(ma)) dsCls.push('dm-vua-them')
     else if (ma && danhDau.sua.has(ma)) dsCls.push('dm-vua-sua')
     return dsCls.join(' ')
-  }, [dsct, dangChon, cols0, danhDau])
+  }, [dsct, dangChon, cols0, danhDau, chamThan, chuThichCham])
   const bang = useMemo(() => dsct
     ? <Table cols={(anTheoTab.size ? cot.colsHien.filter(c => !anTheoTab.has(c.k)) : cot.colsHien).map(c => c.k === dsct.cotSo ? { ...c, r: (r: Row) => (
-          <button type="button" className="ds-link-so" title={String(r[c.k] ?? '')} onClick={e => { e.stopPropagation(); moSua(r) }}>{r[c.k]}{chamThan.has(String(r[c.k])) && <span className="hd-canh-bao" title="Chưa phân bổ kỳ này, kiểm tra lịch phân bổ" aria-label="Chưa phân bổ kỳ này, kiểm tra lịch phân bổ"><Icon n="alert" className="ic sm" /></span>}</button>
+          <button type="button" className="ds-link-so" title={String(r[c.k] ?? '')} onClick={e => { e.stopPropagation(); moSua(r) }}>{r[c.k]}{chamThan.has(String(r._k ?? r[c.k])) && <span className="hd-canh-bao" title={chuThichCham || 'Chưa phân bổ kỳ này, kiểm tra lịch phân bổ'} aria-label={chuThichCham || 'Chưa phân bổ kỳ này, kiểm tra lịch phân bổ'}><Icon n="alert" className="ic sm" /></span>}</button>
         ) } : c)} doRong={cot.doRong} rows={rowsTrang} motDong keDoc onRow={setChon} onDbl={moSua}
         rowCls={layRowCls}
         sum={{ [cols[0].k]: `Tổng: ${rowsTrang.length}`, ...cong(rowsTrang) }} />
-    : <Table cols={anTheoTab.size ? cot.colsHien.filter(c => !anTheoTab.has(c.k)) : cot.colsHien} doRong={cot.doRong} rows={rowsTrang} motDong onRow={moSua} rowCls={layRowCls} />, [dsct, anTheoTab, cot.colsHien, cot.doRong, rowsTrang, dangChon, cols0, cols, moSua, layRowCls, chamThan])
+    : <Table cols={anTheoTab.size ? cot.colsHien.filter(c => !anTheoTab.has(c.k)) : cot.colsHien} doRong={cot.doRong} rows={rowsTrang} motDong onRow={moSua} rowCls={layRowCls} />, [dsct, anTheoTab, cot.colsHien, cot.doRong, rowsTrang, dangChon, cols0, cols, moSua, layRowCls, chamThan, chuThichCham])
   const ten = tenMan(sc)
   const gocTenDm = (sc.ngan ?? (ten !== sc.slug ? ten : '')).replace(/^Danh mục\s+/i, '').trim()
   const tenDmDongBo = gocTenDm ? thuongDau(gocTenDm) : 'danh mục'
@@ -769,7 +782,7 @@ export function CatalogScreen({ sc }: ScreenProps) {
       {quyVuaTao && <GoiYLapPhieu quy={quyVuaTao} onDong={() => setQuyVuaTao(null)} />}
       {chanNut && (
         <ThongBao loai="chan" nhan="Chưa phân bổ được" tieuDe={chanNut.loi}
-          nut={chanNut.xem ? { ten: 'Xem', onClick: () => { const x = chanNut.xem!; setChanNut(null); setNhapLoc(l => ({ ...l, ky: x.ky })); setKy(x.ky); setChamThan(new Set(x.chamThan)) } } : undefined}
+          nut={chanNut.xem ? { ten: 'Xem', onClick: () => { const x = chanNut.xem!; setChanNut(null); setNhapLoc(l => ({ ...l, ky: x.ky })); setKy(x.ky); setChamThan(new Set(x.chamThan)); setChuThichCham(x.chuThich ?? ''); if (x.tab) setTabGt(x.tab); setTieuDiem(x.chamThan[0] ?? null) } } : undefined}
           nutPhu="Đóng" onDong={() => setChanNut(null)} />
       )}
       {moBoSung && cfg.boSung && <cfg.boSung.Form onDong={() => setMoBoSung(false)} />}
