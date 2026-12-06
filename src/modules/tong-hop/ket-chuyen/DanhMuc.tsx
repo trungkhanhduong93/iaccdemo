@@ -71,7 +71,6 @@ function FormBt({ cd, bt, moi, onDong, onLuu, onXoa }: { cd: Parameters<typeof h
   const [v, setV] = useState(bt)
   const [loi, setLoi] = useState<string[]>([])
   const [canh, setCanh] = useState<string[]>([])
-  const khoa = bt.macDinh, daChay = daTungChay(bt.id)
   const dsTk = heThongTk(cd)
   const tkTu = [{ v: '', t: 'Chọn tài khoản' }, ...dsTk.map(t => ({ v: t.so, t: `${t.so} - ${t.ten}${t.laCha ? ' (tổng hợp)' : ''}` }))]
   const tkDen = [{ v: '', t: 'Chọn tài khoản' }, ...dsTk.filter(t => !t.laCha).map(t => ({ v: t.so, t: `${t.so} - ${t.ten}` }))]
@@ -99,17 +98,17 @@ function FormBt({ cd, bt, moi, onDong, onLuu, onXoa }: { cd: Parameters<typeof h
             <label className="kc-chk"><input type="checkbox" className="bat-tat" checked={v.active} onChange={e => dat('active', e.target.checked)} />Active</label>
           </div>
           <div className="f"><label>Tên bút toán</label>
-            <input className="inp" value={v.ten} disabled={khoa} maxLength={150} onChange={e => dat('ten', e.target.value)} /></div>
+            <input className="inp" value={v.ten} maxLength={150} onChange={e => dat('ten', e.target.value)} /></div>
           <fieldset className="kc-nhom"><legend>Nội dung kết chuyển</legend>
             <div className="kc-f kc-f2">
-              <div className="f"><label>Từ tài khoản</label><Select className="inp" ds={tkTu} value={v.tuTk} disabled={khoa || daChay} aria-label="Từ tài khoản" onChange={e => dat('tuTk', e.target.value)} tim /></div>
-              <div className="f"><label>Đến tài khoản</label><Select className="inp" ds={tkDen} value={v.denTk} disabled={khoa || daChay} aria-label="Đến tài khoản" onChange={e => dat('denTk', e.target.value)} tim /></div>
+              <div className="f"><label>Từ tài khoản</label><Select className="inp" ds={tkTu} value={v.tuTk} aria-label="Từ tài khoản" onChange={e => dat('tuTk', e.target.value)} tim /></div>
+              <div className="f"><label>Đến tài khoản</label><Select className="inp" ds={tkDen} value={v.denTk} aria-label="Đến tài khoản" onChange={e => dat('denTk', e.target.value)} tim /></div>
             </div>
           </fieldset>
           <fieldset className="kc-nhom"><legend>Phương pháp</legend>
             <div className="kc-radio">
               {(Object.keys(PHUONG_PHAP) as PhuongPhap[]).map(k => (
-                <label key={k}><input type="radio" name="kc-pp" checked={v.pp === k} disabled={khoa || daChay} onChange={() => dat('pp', k)} />{PHUONG_PHAP[k]}</label>
+                <label key={k}><input type="radio" name="kc-pp" checked={v.pp === k} onChange={() => dat('pp', k)} />{PHUONG_PHAP[k]}</label>
               ))}
             </div>
           </fieldset>
@@ -121,8 +120,13 @@ function FormBt({ cd, bt, moi, onDong, onLuu, onXoa }: { cd: Parameters<typeof h
               ))}
             </div>
           </fieldset>
-          {khoa && <Note kind="gray">Bút toán mặc định chỉ sửa được Thứ tự KC, Chi tiết kết chuyển và Active.</Note>}
-          {!khoa && daChay && <Note kind="gray">Bút toán đã chạy kết chuyển nên không đổi được tài khoản, phương pháp.</Note>}
+          <Note kind="gray" icon="info">
+            <b>Bút toán sau kết chuyển</b>
+            {v.pp === 'DEBCRD'
+              ? <><div>Số dư Nợ: Nợ tài khoản {v.denTk || '...'}, Có tài khoản {v.tuTk || '...'}</div><div>Số dư Có: Nợ tài khoản {v.tuTk || '...'}, Có tài khoản {v.denTk || '...'}</div></>
+              : <><div>Nợ tài khoản: {(v.pp === 'DEB' ? v.denTk : v.tuTk) || '...'}</div><div>Có tài khoản: {(v.pp === 'DEB' ? v.tuTk : v.denTk) || '...'}</div></>}
+            <div>Chi tiết theo: {v.chiTiet.length ? v.chiTiet.map(c => CHI_TIET[c]).join(', ') : 'Không'}</div>
+          </Note>
           {loi.length > 0 && <Note kind="err" icon="alert"><ul className="kc-ds">{loi.map(x => <li key={x}>{x}</li>)}</ul></Note>}
           {canh.length > 0 && <Note kind="warn" icon="alert"><ul className="kc-ds">{canh.map(x => <li key={x}>{x}</li>)}</ul>Bấm Vẫn lưu nếu đúng ý.</Note>}
         </div>
