@@ -60,9 +60,15 @@ export function KetChuyen(_p: ScreenProps) {
   }
   if (mo) return <DanhMucKetChuyen onDong={() => setMo(false)} />
 
+  const [, tm, tn] = (ngayLamViec(s).match(/(\d+)\/(\d+)\/(\d+)/) ?? []).map(Number)
+  const namBd = tn || 2026, thangBd = tm || 1
+  const kyHopLe = (k: Ky) => k.nam > namBd || (k.nam === namBd && (k.loai === 'nam' || (k.loai === 'thang' ? k.so : 3 * k.so) >= thangBd))
+  const kyHienHopLe = kyHopLe(ky)
+  const ngayBd = ngayLamViec(s)
   const ngay = ngayCuoiKy(ky)
   const chayLai = pha === 'xong'
   const chay = () => {
+    if (!kyHienHopLe) { toast(`Không chạy được kết chuyển kỳ trước ngày bắt đầu làm việc ${ngayBd}`, { loai: 'loi' }); return }
     if (!ds.length) { toast('Chưa có bút toán nào active, vào Thiết lập bút toán để bật', { loai: 'loi' }); return }
     const kqMoi = tinhKetChuyen(cd, ky, ds)
     setKq(kqMoi); setPha('chay'); setCur(0)
@@ -100,9 +106,6 @@ export function KetChuyen(_p: ScreenProps) {
     { t: 'Kiểm tra chứng từ', k: pha === 'xong' ? 'now' : '' },
   ]
   // Không chọn được kỳ trước ngày bắt đầu làm việc trên hệ thống
-  const [, tm, tn] = (ngayLamViec(s).match(/(\d+)\/(\d+)\/(\d+)/) ?? []).map(Number)
-  const namBd = tn || 2026, thangBd = tm || 1
-  const kyHopLe = (k: Ky) => k.nam > namBd || (k.nam === namBd && (k.loai === 'nam' || (k.loai === 'thang' ? k.so : 3 * k.so) >= thangBd))
   const doiKy = (k: Ky) => {
     if (kyHopLe(k)) { setKy(k); return }
     const dau = k.loai === 'thang' ? thangBd : Math.ceil(thangBd / 3)
@@ -146,19 +149,19 @@ export function KetChuyen(_p: ScreenProps) {
           <div className="kc-ngay">Ngày chứng từ <b>{ngay}</b></div>
           <div className="kc-ngay"><Link to="/app/he-thong/cau-hinh" className="kc-link">Thay đổi kỳ kết chuyển</Link></div>
           <span className="grow" />
-          <button className="btn pri" onClick={chay} disabled={pha === 'chay'} data-hd="chayKc">
+          <button className="btn pri" onClick={chay} disabled={pha === 'chay' || !kyHienHopLe} title={kyHienHopLe ? undefined : `Kỳ trước ngày bắt đầu làm việc ${ngayBd}`} data-hd="chayKc">
             <Icon n={chayLai ? 'refresh' : 'play'} className="ic sm" />{chayLai ? 'Chạy lại' : 'Chạy kết chuyển'}
           </button>
           <button className="btn" onClick={() => setHoiXoa(true)} disabled={pha !== 'xong' || !soCt} data-hd="xoaKc"><Icon n="trash" className="ic sm" />Xoá kết chuyển</button>
         </div>
         {/* Một dòng cố định chiều cao: chưa chạy, đang chạy, chạy xong đều thay chữ tại đây để khung trên không đổi cỡ */}
-        <div className={`kc-tin${pha === 'chua' ? ' nhat' : ''}`}>
-          <span>{pha === 'xong' ? `Đã kết chuyển ${nhanKy(ky)}: ${soCt} chứng từ${loiNhuan ? `, lợi nhuận sau thuế ${money(loiNhuan)} đ` : ''}.`
+        <div className={`kc-tin${pha === 'chua' && kyHienHopLe ? ' nhat' : ''}${kyHienHopLe ? '' : ' loi'}`}>
+          <span>{!kyHienHopLe ? `Kỳ ${nhanKy(ky)} trước ngày bắt đầu làm việc trên hệ thống (${ngayBd}), không chạy được kết chuyển.` : pha === 'xong' ? `Đã kết chuyển ${nhanKy(ky)}: ${soCt} chứng từ${loiNhuan ? `, lợi nhuận sau thuế ${money(loiNhuan)} đ` : ''}.`
             : pha === 'chay' ? `Đang kết chuyển ${nhanKy(ky)}…` : 'Các bút toán kết chuyển sẽ chạy theo thứ tự kết chuyển.'}</span>
         </div>
         <div className="kc-tien"><span className="kc-thanh"><i style={{ width: `${ds.length ? Math.round(daXong * 100 / ds.length) : 0}%` }} /></span>
           <small>{daXong}/{ds.length} bút toán</small></div>
-        {!dsKy.length && <Note kind="warn" icon="alert">Kỳ {nhanKy(ky)} chưa có số liệu sổ cái, các bút toán sẽ không có số dư.</Note>}
+        {kyHienHopLe && !dsKy.length && <Note kind="warn" icon="alert">Kỳ {nhanKy(ky)} chưa có số liệu sổ cái, các bút toán sẽ không có số dư.</Note>}
       </div>
 
       <div className="kc-luoi-dau"><b>Danh sách bút toán kết chuyển</b><span className="grow" />
