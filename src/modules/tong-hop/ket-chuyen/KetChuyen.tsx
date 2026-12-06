@@ -153,7 +153,6 @@ export function KetChuyen(_p: ScreenProps) {
           <span>{pha === 'xong' ? `Đã kết chuyển ${nhanKy(ky)}: ${soCt} chứng từ${loiNhuan ? `, lợi nhuận sau thuế ${money(loiNhuan)} đ` : ''}.`
             : pha === 'chay' ? `Đang kết chuyển ${nhanKy(ky)}…` : ''}</span>
         </div>}
-        <div className="kc-mota">{ds.length} bút toán active sẽ chạy theo thứ tự kết chuyển.</div>
         <div className="kc-tien"><span className="kc-thanh"><i style={{ width: `${ds.length ? Math.round(daXong * 100 / ds.length) : 0}%` }} /></span>
           <small>{daXong}/{ds.length} bút toán</small></div>
         {!dsKy.length && <Note kind="warn" icon="alert">Kỳ {nhanKy(ky)} chưa có số liệu sổ cái, các bút toán sẽ không có số dư.</Note>}
