@@ -34,7 +34,7 @@ export function DanhMucKetChuyen({ onDong }: { onDong: () => void }) {
     { k: 'stt', t: 'Thứ tự KC', c: true, w: 90 },
     { k: 'ten', t: 'Tên bút toán', r: r => <span className="code">{String(r.ten)}</span> },
     { k: 'tu', t: 'Từ TK', w: 90 }, { k: 'den', t: 'Đến TK', w: 90 }, { k: 'pp', t: 'Phương pháp', w: 120 },
-    { k: 'ct', t: 'Chi tiết kết chuyển', r: r => String(r.ct) || <span className="muted">Không</span> }, { k: 'loai', t: 'Loại', w: 90 },
+    { k: 'ct', t: 'Chi tiết kết chuyển', r: r => String(r.ct) || <span className="muted">Không</span> },
     { k: 'tt', t: 'Trạng thái', w: 140, r: r => (
       <label className="kc-bat" onClick={e => e.stopPropagation()}>
         <input type="checkbox" className="bat-tat" checked={!r._tat} aria-label={`Active: ${String(r.ten)}`}
@@ -84,11 +84,15 @@ function FormBt({ cd, bt, moi, onDong, onLuu, onXoa }: { cd: Parameters<typeof h
     if (kt.canhBao.length && canh.join('|') !== kt.canhBao.join('|')) { setCanh(kt.canhBao); return }
     onLuu(v)
   }
-  return createPortal(
-    <div className="overlay ds-hop-nen" onKeyDown={e => { if (e.key === 'Escape') onDong() }}>
-      <div className="ds-hop kc-form" role="dialog" aria-modal="true" aria-label={moi ? 'Thêm bút toán kết chuyển' : 'Sửa bút toán kết chuyển'}>
-        <div className="ds-hop-dau"><b>{moi ? 'Thêm bút toán kết chuyển' : 'Sửa bút toán kết chuyển'}</b></div>
-        <div className="kc-form-than">
+  return (
+    <>
+      <div className="overlay" onClick={onDong} />
+      <aside className="pn-hop" role="dialog" aria-label={moi ? 'Thêm bút toán kết chuyển' : 'Sửa bút toán kết chuyển'} onKeyDown={e => { if (e.key === 'Escape') onDong() }}>
+        <div className="pn-dau">
+          <div><h3>{moi ? 'Thêm bút toán kết chuyển' : 'Sửa bút toán kết chuyển'}</h3>{!moi && <small className="muted">{bt.macDinh ? 'Bút toán mặc định' : 'Bút toán tự khai'}</small>}</div>
+          <button type="button" className="icon-btn" onClick={onDong} aria-label="Đóng"><Icon n="x" /></button>
+        </div>
+        <div className="pn-than kc-form-than">
           <div className="kc-f kc-f2">
             <div className="f"><label>Thứ tự KC</label>
               <input className="inp num" inputMode="numeric" value={v.stt || ''} disabled={v.cuoi} onFocus={e => e.target.select()} onChange={e => dat('stt', Number(e.target.value.replace(/\D/g, '')) || 0)} /></div>
@@ -122,11 +126,13 @@ function FormBt({ cd, bt, moi, onDong, onLuu, onXoa }: { cd: Parameters<typeof h
           {loi.length > 0 && <Note kind="err" icon="alert"><ul className="kc-ds">{loi.map(x => <li key={x}>{x}</li>)}</ul></Note>}
           {canh.length > 0 && <Note kind="warn" icon="alert"><ul className="kc-ds">{canh.map(x => <li key={x}>{x}</li>)}</ul>Bấm Vẫn lưu nếu đúng ý.</Note>}
         </div>
-        <div className="kc-hop-nut kc-form-chan">
-          <button className="btn pri" onClick={luu}>{canh.length ? 'Vẫn lưu' : 'Lưu và đóng'}</button>
-          <button className="btn" onClick={onDong}>Đóng</button>
-          {!moi && <><span className="grow" /><button className="btn" onClick={() => onXoa(bt)}>Xoá</button></>}
+        <div className="pn-chan">
+          {!moi && <button type="button" className="btn" onClick={() => onXoa(bt)}><Icon n="trash" className="ic sm" />Xoá</button>}
+          <span className="grow" />
+          <button type="button" className="btn" onClick={onDong}>Huỷ</button>
+          <button type="button" className="btn pri" onClick={luu}>{canh.length ? 'Vẫn lưu' : 'Lưu'}</button>
         </div>
-      </div>
-    </div>, document.body)
+      </aside>
+    </>
+  )
 }
