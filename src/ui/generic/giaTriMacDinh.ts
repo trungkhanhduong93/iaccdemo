@@ -245,13 +245,14 @@ export function maMacDinh(code: string, loaiK?: string): string {
 /** Dữ liệu demo: giá trị mặc định đặt sẵn cho đơn vị demo 'tl' (chép từ bản online). Chỉ dùng khi trình duyệt chưa lưu gì cho mã đó */
 const tk = (o: Record<string, string>): GiaTriMacDinh => ({ q1: { ...o }, q5: { ...o }, td: { ...o } })
 const MAU_GT: Record<string, { gt: GiaTriMacDinh; o: string[] }> = {
-  '3.1.1': { gt: tk({ 'dau:tkThue': '33311' }), o: ['dau:tkThue', 'luoi:cv'] },
+  '3.1.1': { gt: tk({ 'dau:tkThue': '33311', 'dau:tkCn': '131' }), o: ['dau:tkThue', 'luoi:cv', 'dau:tkCn'] },
   '3.1.2': { gt: tk({ 'dau:tkThue': '33311' }), o: ['dau:tkThue', 'luoi:cv'] },
   '3.1.3': { gt: tk({ 'dau:tkCn': '1368', 'dau:tkThue': '33311' }), o: ['dau:tkCn', 'dau:tkThue', 'luoi:cv'] },
   '3.1.4': { gt: tk({ 'dau:tkThue': '33311' }), o: ['dau:tkThue', 'luoi:cv'] },
   '4.1.1': { gt: tk({ 'dau:tkThue': '1331' }), o: ['dau:tkThue'] },
   '4.1.2': { gt: tk({ 'dau:tkCn': '331', 'dau:tkThue': '1331' }), o: ['dau:tkThue', 'dau:tkCn'] },
   '4.1.3': { gt: tk({ 'dau:tkCn': '331', 'dau:tkThue': '1331' }), o: ['dau:tkCn', 'dau:tkThue'] },
+  '4.1.7': { gt: { q1: { 'dau:tkCn': '3368', 'dau:tkThue': '1331' } }, o: ['dau:tkCn', 'dau:tkThue'] },   // Mua nội bộ: chỉ đặt cho Lê Lợi
 }
 const mauCua = (donVi: string, ma: string) => (donVi === 'tl' ? MAU_GT[ma] : undefined)
 
