@@ -153,6 +153,17 @@ export const TRUONG_MAC_DINH: Record<string, TruongMacDinh[]> = {
   ],
   '4.1.3': muaKho('Kho nhập'),
   '4.1.4': muaKho('Kho xuất'),
+  '4.1.7': [   // Mua nội bộ: bên bán là cửa hàng khác trong chuỗi
+    { nhom: 'dau', k: 'dt', ten: 'Cửa hàng bán', ds: dsCnKhac, theoCn: true },
+    { nhom: 'dau', k: 'kho', ten: 'Kho nhập', ds: khoCn, theoCn: true },
+    ...tkMua(),
+    { nhom: 'dau', k: 'dienGiai', ten: 'Diễn giải' },
+    { nhom: 'dau', k: 'nguoiGiao', ten: 'Người giao hàng', ds: dsNv },
+    { nhom: 'luoi', k: 'ma', ten: 'Mã hàng', ds: dsMaHang },
+    { nhom: 'luoi', k: 'kho', ten: 'Kho nhập', ds: khoCn, theoCn: true },
+    luoiTk(),
+    { nhom: 'luoi', k: 'ts', ten: 'Thuế suất', ds: dsTs },
+  ],
   '4.1.5': muaDichVu('Nhà cung cấp dịch vụ'),
   '4.1.6': muaDichVu('Nhà cung cấp'),
 
@@ -202,6 +213,17 @@ export const TRUONG_MAC_DINH: Record<string, TruongMacDinh[]> = {
   '5-1-4-3': [
     { nhom: 'dau', k: 'kho', ten: 'Kho xuất', ds: khoCn, theoCn: true },
     { nhom: 'dau', k: 'khoNhan', ten: 'Kho nhận', ds: khoCn, theoCn: true },
+    { nhom: 'dau', k: 'dienGiai', ten: 'Diễn giải' },
+  ],
+  // Xuất, nhập điều chỉnh kho (phiếu do kiểm kê sinh ra, khai báo nếu cần)
+  'dieu-chinh:xdc': [
+    { nhom: 'dau', k: 'kho', ten: 'Kho xuất', ds: khoCn, theoCn: true },
+    { nhom: 'dau', k: 'nguoiGiao', ten: 'Người thực hiện', ds: dsNv },
+    { nhom: 'dau', k: 'dienGiai', ten: 'Diễn giải' },
+  ],
+  'dieu-chinh:ndc': [
+    { nhom: 'dau', k: 'kho', ten: 'Kho nhập', ds: khoCn, theoCn: true },
+    { nhom: 'dau', k: 'nguoiGiao', ten: 'Người thực hiện', ds: dsNv },
     { nhom: 'dau', k: 'dienGiai', ten: 'Diễn giải' },
   ],
   '5.1.10': [
@@ -264,6 +286,9 @@ const O_BAN_DAU: Record<string, string[]> = {
   '4.1.4': ['dau:kho', 'luoi:ma', 'luoi:kho', 'luoi:tkCp', 'dau:tkCn', 'dau:tkThue'],
   '4.1.5': ['luoi:tkCp', 'dau:tkCn', 'dau:tkThue'],
   '4.1.6': ['luoi:tkCp', 'dau:tkCn', 'dau:tkThue'],
+  '4.1.7': ['dau:kho', 'dau:tkCn', 'dau:tkThue'],
+  'dieu-chinh:xdc': ['dau:kho'],
+  'dieu-chinh:ndc': ['dau:kho'],
   '3.1.1': O_BAN,
   '3.1.7': O_BAN,
   '3.1.2': O_BAN,
