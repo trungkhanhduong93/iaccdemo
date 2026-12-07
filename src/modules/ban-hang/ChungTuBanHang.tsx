@@ -1134,10 +1134,18 @@ const COT_POS: [string, string][] = [
 ]
 const AN_POS_MAC_DINH = ['giamThue', 'phiVc', 'giamVat']
 
+/** Gói Pro: TK thuế GTGT, TK công nợ của phiếu POS lấy theo Giá trị mặc định của cửa hàng (dùng chung mã 3.1.1 với Bán hàng lập thủ công); chưa đặt thì giữ 33311, 131 */
+function tkMacDinhPos(s: { goi: string; donVi: string }, cn: unknown): { thue: string; congNo: string } {
+  const ch = CUA_HANG.find(c => c.ten === cn || c.id === cn)
+  const md = s.goi === 'PR' && ch ? macDinhCuaHang(s.donVi, '3.1.1', ch.id) : {}
+  return { thue: md['dau:tkThue'] || '33311', congNo: md['dau:tkCn'] || '131' }
+}
+
 function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hienLoc = false, cvTp, khoXuat }: { x: (typeof DAILY)[number]; tab: string; kieu: ReturnType<typeof kieuGhiSo>; an?: string[]; tyLe?: boolean; hienLoc?: boolean; cvTp?: string; khoXuat?: string }) {
   const { s } = useSession()
   const coPlus = laPlus(s.goi)
   const an = anTheoLoai(an0, tyLe)
+  const tkMd = tkMacDinhPos(s, x.cn)
   useGiaVonBq()
   // Giá vốn bình quân của tháng bán, áp từ Tính giá vốn (5.1.7); tháng chưa tính thì trống
   const dong0 = dongCuaPhieu(x).map(d => { const giaVon = giaVonBq(d.ma, x.date); return { ...d, giaVon, tienVon: tienVon(giaVon, d.sl) } })
@@ -1157,14 +1165,14 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
       const thue = tyLe ? 0 : Math.round(g * d.ts / (100 + d.ts))
       return [
         { dg: d.ten, no, co: tkHangBan(d.ma).dt || '5111', tien: g - thue },
-        ...(thue > 0 ? [{ dg: d.ten, no, co: '33311', tien: thue }] : []),
+        ...(thue > 0 ? [{ dg: d.ten, no, co: tkMd.thue, tien: thue }] : []),
       ].filter(r => r.tien > 0)
     })
   }
   const ht = [
     ...tachMon('1111', x.tm),
     ...tachMon('1121', x.ck + x.the),
-    ...tachMon('131', x.app),
+    ...tachMon(tkMd.congNo, x.app),
     // Giá vốn theo từng món: Nợ Tk giá vốn theo danh mục hàng (mặc định 632) / Có 152; tháng chưa tính giá vốn vẫn hiện dòng, tiền 0, như chứng từ lập tay
     ...(coPlus ? dong0.map(d => ({ dg: d.ten, no: tkHangBan(d.ma).gv || '632', co: '152', tien: d.tienVon ?? 0 })) : []),
   ]
@@ -1353,7 +1361,8 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
     : Number(x.tm) > 0 ? 'tienmat' : Number(x.ck) > 0 || Number(x.the) > 0 ? 'chuyenkhoan' : 'congno'
   const quyTmPos = `Quỹ tiền mặt ${CUA_HANG.find(c => c.ten === row.cn)?.ngan ?? CUA_HANG[0].ngan}`
   const quyPos = htttPos === 'tienmat' ? quyTmPos : (DS_QUY_TIEN_112.find(q => q.ma === 'NH01')?.ten ?? '')
-  const tkThanhToan = htttPos === 'tienmat' ? '1111' : htttPos === 'chuyenkhoan' ? '1121' : '131'
+  const tkMdPos = tkMacDinhPos(s, row.cn)
+  const tkThanhToan = htttPos === 'tienmat' ? '1111' : htttPos === 'chuyenkhoan' ? '1121' : tkMdPos.congNo
   const [hopTt, setHopTt] = useState(false)
   // Kho xuất của cửa hàng, hiện ở cột đầu bảng Hàng bán và cho Công việc của dòng (Plus, Pro)
   const khoXuat: string = CUA_HANG.find(c => c.ten === row.cn)?.kho?.[0] ?? ''
@@ -1518,7 +1527,7 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
               {o('Ngày chứng từ', tx(dmy(x.date)))}
               {kieu === 'noco' && <>
                 {o(htttPos === 'congno' ? 'Tk công nợ' : 'Tk thanh toán', <span className="xp637-code">{tkThanhToan}</span>)}
-                {o('Tk thuế', tyLe ? <span className="xp637-trong">—</span> : <span className="xp637-code">33311</span>)}
+                {o('Tk thuế', tyLe ? <span className="xp637-trong">—</span> : <span className="xp637-code">{tkMdPos.thue}</span>)}
               </>}
             </div>
           </div>
