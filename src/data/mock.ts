@@ -219,7 +219,7 @@ export const CONG_VIEC = [
 // Lý do nghiệp vụ thu, chi theo danh sách FABi PhuongXT gửi 15/10/2026 (T269): tên, thu hay chi như FABi; mã đánh lại THU01.., CHI01.. theo thứ tự,
 // lý do kho XK01.., NK01... Giữ thêm Chi phí chờ phân bổ (phiếu chi sinh thẻ chi phí phân bổ) và 3 lý do kho.
 // Lý do chi tính là chi phí (Sổ chi phí, Chi phí trong tháng) theo đề xuất PhuongXT duyệt; trả nợ, nhà cung cấp, tạm ứng, vay, nộp thuế, TSCĐ, đầu tư không tính
-const LY_LA_CHI_PHI = ['BH01', 'BH02', 'XK03', 'XK04', 'CHI01', 'CHI03', 'CHI04', 'CHI06', 'CHI07', 'CHI08', 'CHI09', 'CHI12', 'CHI13', 'CHI14', 'CHI15', 'CHI18', 'CHI19', 'CHI20', 'CHI21', 'CHI22', 'CHI24', 'CHI25', 'CHI26', 'CHI27', 'CHI29', 'CHI30', 'CHI31']
+const LY_LA_CHI_PHI = ['BH01', 'BH02', 'XK03', 'XK04', 'CHI01', 'CHI03', 'CHI04', 'CHI06', 'CHI07', 'CHI08', 'CHI09', 'CHI12', 'CHI13', 'CHI14', 'CHI15', 'CHI17', 'CHI18', 'CHI19', 'CHI20', 'CHI21', 'CHI22', 'CHI24', 'CHI25', 'CHI26', 'CHI27', 'CHI29', 'CHI30', 'CHI31']
 /** Các nghiệp vụ (màn chứng từ) mà lý do được dùng; ô Dùng cho nghiệp vụ chọn một hoặc nhiều, lưu dạng "A, B", chọn hết hoặc để trống thì hiểu là Tất cả */
 export const DS_DUNG_CHO = ['Thu tiền', 'Chi tiền', 'Nhập mua', 'Hoá đơn mua hàng', 'Nhập kho', 'Nhập điều chuyển', 'Xuất huỷ', 'Xuất khác', 'Xuất kho bán hàng', 'Xuất điều chuyển', 'Xuất sản xuất', 'Nhập sản phẩm', 'Xuất bán', 'Hoá đơn bán hàng', 'Bán hàng nội bộ', 'Chứng từ khác']
 /** Lý do hệ thống của chứng từ bán: Bán hàng (Bán hàng, Bán hàng POS, Hoá đơn bán hàng), Bán hàng nội bộ (Bán nội bộ). Mặc định, không hiện trên form, không xoá, không cần Tài khoản vì Tk giá vốn theo hàng hoá, tích Chi phí */
@@ -288,12 +288,18 @@ const LY_PHAN_BO = [MA_LY_CHO_PHAN_BO, 'CHI14']
 /** Tài khoản của lý do nghiệp vụ gói Pro (số hiệu TT133); lý do chưa khai thì chi tiền lấy 6422, loại khác để trống */
 /** Tài khoản chi phí trả trước mặc định của lý do Chi phí phân bổ nhiều kỳ (gói Pro): phiếu chi hạch toán Nợ tài khoản này, khi phân bổ mới Nợ tài khoản chi phí của lý do, Có tài khoản này */
 export const TK_TRA_TRUOC = '242'
-export const TK_LY_DO: Record<string, string> = {
-  'Thu tiền bán hàng': '5111', 'Thu Nợ': '131', 'Thu tiền hoàn ứng của nhân viên': '141', 'Thu khác': '711',
-  'Chi phí nguyên liệu phụ': '152', 'Thanh toán tiền cho nhà cung cấp': '331', 'Thanh Toán Công Nợ Nhà Cung Cấp': '331',
-  'Thanh toán tiền lương': '334', 'Tạm ứng cho nhân viên': '141',
-  'Chi tiền thuê nhà': '6422', 'Chi phí công cụ dụng cụ': '153', 'Chi phí tài sản cố định': '211', 'Chi phí chờ phân bổ': '242',
-  'Chi phí khác': '6422', 'Xuất kho bán hàng': '632', 'Điều chuyển': '1368',
+export const TK_LY_DO: Record<string, string> = {   // theo sheet Lý do nghiệp vụ của LOGIC-HACH-TOAN-PRO.xlsx (07/12/2026); '' = chủ ý để trống
+  'Khách hàng đặt cọc': '131', 'Thu Nợ': '131', 'Thu tiền bán hàng': '131', 'Thu tiền bán phế liệu': '711', 'Thu tiền hoàn ứng của nhân viên': '141',
+  'Thu tiền từ thanh lý tài sản cố định': '711', 'Đi vay': '3411', 'Chi mua đồ thắp hương': '6422', 'Thanh Toán Công Nợ Nhà Cung Cấp': '331',
+  'Chi phí công cụ dụng cụ': '6422', 'Chi phí đồng phục nhân viên': '6422', 'Chi phí đầu tư mở rộng': '6422', 'Chi phí giặt là': '6422',
+  'Chi phí in ấn tài liệu': '6427', 'Chi phí khác': '6428', 'Chi phí vận chuyển': '6427', 'Chuyển tiền cho nhà hàng': '6428',
+  'Chi tiền nộp thuế': '3334', 'Công tác phí': '6428', 'Chi tiền quảng cáo, marketing': '6428', 'Chi tiền thuê nhà': '6428', 'Phí ngân hàng': '635',
+  'Trả nợ': '341', 'Chi phí tài sản cố định': '6424', 'Chi phí nguyên liệu phụ': '632', 'Chi phí sửa chữa': '6422', 'Chi phí tư vấn, setup': '6422',
+  'Trả lãi vay': '635', 'Thanh toán tiền bảo hiểm': '6427', 'Thanh toán tiền cho nhà cung cấp': '331', 'Thanh toán tiền điện': '6427',
+  'Thanh toán tiền điện thoại': '6427', 'Thanh toán tiền internet': '6427', 'Thanh toán tiền lương': '334',
+  'Chi tiền khác (Không đưa vào chi phí)': '', 'Chi tiền tiếp khách': '6428', 'Phí an ninh': '6428', 'Thanh toán tiền nước': '6427',
+  'Thanh toán tiền vay': '341', 'Tạm ứng cho nhân viên': '141', 'Cho vay': '1283', 'Chi phí chờ phân bổ': '6422', 'Xuất huỷ hàng hỏng': '6422',
+  'Xuất dùng nội bộ': '6422', 'Điều chuyển': '1368', 'Xuất sản xuất': '154', 'Xuất kho bán hàng': '632', 'Nhập sản phẩm': '154',
 }
 /** Định khoản sẵn của lý do màn Chứng từ khác: [TK Nợ, TK Có]; lý do không có ở đây thì người dùng tự định khoản Nợ, Có và chi tiết đi kèm.
  *  Chỉ dùng tài khoản chi tiết có ở cả TT133 và TT99 (QD119) */
@@ -376,7 +382,7 @@ export const LY_DO = [
   // Nguồn: THU, CHI là FABi; Bán hàng, Bán hàng nội bộ, Xuất kho bán hàng là Hệ thống; còn lại Thủ công, sửa xoá được.
   // dungMd: nghiệp vụ mặc định của lý do FABi, Hệ thống, ô Dùng cho không bỏ tích được, chỉ thêm nghiệp vụ khác
   const nguon = ma.startsWith('BH') || ma.startsWith('KHAC') || ma === 'XK03' || ma === 'XK04' || ma === 'XK05' || ma === 'NK02' ? 'Hệ thống' : /^(THU|CHI)/.test(ma) && ma !== MA_LY_CHO_PHAN_BO ? 'FABi' : 'Thủ công'
-  return { ma, ten, dung, dungMd: nguon === 'Thủ công' ? '' : dung, nguon, tk: TK_LY_DO[ten] ?? (dung === 'Chi tiền' ? '6422' : ''), tkTraTruoc: phanBo ? TK_TRA_TRUOC : '', chiPhi, phanBo, nhomCp: nhomMacDinh(ten, dung, chiPhi || phanBo) }
+  return { ma, ten, dung, dungMd: nguon === 'Thủ công' ? '' : dung, nguon, tk: ten in TK_LY_DO ? TK_LY_DO[ten] : (dung === 'Chi tiền' ? '6422' : ''), tkTraTruoc: phanBo ? TK_TRA_TRUOC : '', chiPhi, phanBo, nhomCp: nhomMacDinh(ten, dung, chiPhi || phanBo) }
 })
 /** Tên lý do thu, chi bắt buộc chọn đối tượng: Thu nợ, Đi vay, Thanh toán công nợ nhà cung cấp, Cho vay; lý do khác để trống được (T330) */
 export const LY_CAN_DOI_TUONG = LY_DO.filter(x => ['THU02', 'THU10', 'CHI02', 'CHI34'].includes(x.ma)).map(x => x.ten)

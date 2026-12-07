@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 07/12/2026
 
+- Gói Pro, Danh mục Lý do nghiệp vụ: cập nhật Tài khoản mặc định theo bảng rà soát (Thu tiền bán hàng và Khách hàng đặt cọc 131, Đi vay 3411, Chi nhóm 6427 và 6428, Phí ngân hàng và Trả lãi vay 635, Chi phí tài sản cố định 6424, Chi tiền nộp thuế 3334, Cho vay 1283, Xuất huỷ và Xuất dùng nội bộ 6422...). Lý do Chi tiền khác (Không đưa vào chi phí) để trống; Chi phí tài sản cố định tích Là chi phí.
 - Kho gói Plus, Pro: Nhập kho đứng trước Nhập điều chuyển; tab Chứng từ kho chuyển xuống đứng ngay trước Tính giá vốn.
 
 ## 06/12/2026
