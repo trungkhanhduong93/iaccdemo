@@ -42,6 +42,8 @@ import { dkNguonKk } from '../../ui/generic/kkNguon'
 import { dongTuHang, dtDong, tinhDong } from './BangHangBan'
 import { tkHangBan } from './tk-hang-ban'
 import { HopCotPhieu } from '../../ui/generic/BangSua'
+import { HopGiaTriMacDinh } from '../../ui/generic/HopGiaTriMacDinh'
+import { macDinhCuaHang } from '../../ui/generic/giaTriMacDinh'
 import { DS_PTTT, DS_QUY_TIEN_112 } from '../danh-muc/data'
 import { cauHinhGiamVat, coGiamThue, giamThueHang, giamThueHkd, hangDuocGiam } from './giam-thue'
 import {
@@ -1313,6 +1315,9 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
   // Giảm thuế theo quy định chỉ có khi theo % doanh thu và bật giảm thuế, không thì bỏ khỏi hộp chọn cột (T780)
   const cotChinh = [...['ts', 'thue', 'giamThue'], ...(tyLe && cauHinhGiamVat(s).bat ? [] : ['giamVat'])]
   const [hopCot, setHopCot] = useState(false)
+  const [hopGt, setHopGt] = useState(false)   // Giá trị mặc định theo cửa hàng, gói Pro, dùng chung mã 3.1.1 với tab Bán hàng lập thủ công
+  const cnIdGt = CUA_HANG.find(c => c.ten === row.cn)?.id ?? ''
+  const coGtDaDat = Boolean(cnIdGt) && Object.values(macDinhCuaHang(s.donVi, '3.1.1', cnIdGt)).some(Boolean)
   const doiAnCot = (an: string[]) => {
     setAnCot(an)
     try { localStorage.setItem(khoaCot, JSON.stringify(an)) } catch { /* trình duyệt chặn lưu thì chỉ giữ trong phiên */ }
@@ -1392,6 +1397,13 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
       meta={<><span className="src">FABi</span><span className="chip info"><Icon n="cuahang" className="ic sm" />{row.cn}</span></>}
       // Tuỳ chỉnh giao diện: nút vuông nhỏ ở góc trên phải như form chứng từ khác (T297)
       phai={<>
+        {s.goi === 'PR' && (
+          <button type="button" className={`nut-vuong ds-nut-cot${hopGt ? ' on' : ''}`} onClick={() => setHopGt(true)}
+            title="Giá trị mặc định theo cửa hàng" aria-label="Giá trị mặc định theo cửa hàng">
+            <Icon n="clipboard" kieu="net" className="ic sm" />
+            {coGtDaDat && <span className="nut-vuong-dot" />}
+          </button>
+        )}
         <button type="button" className={`nut-vuong ds-nut-cot${hopCot ? ' on' : ''}`} onClick={() => setHopCot(true)}
           title="Tuỳ chỉnh giao diện: bật tắt cột bảng Hàng bán" aria-label="Tuỳ chỉnh giao diện"><Icon n="chinh" className="ic sm" /></button>
         {/* Phiếu POS chỉ xem: phím tắt chỉ có Esc đóng (T297) */}
@@ -1674,6 +1686,7 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
       {xemHdPos && hdPos && <HopXemHd s={s} r={row} hd={hdPos} toast={toast} onDong={() => setXemHdPos(false)} />}
       {phieuIn && <HopInChungTu ds={phieuIn} onDong={() => setPhieuIn(null)} />}
       {hopTt && <HopThanhToan tieuDe={`Thu tiền ngay cho ${row.so}`} chiTt={false} conLai={conLai} quyTm={quyTmPos} ngay0={dmy(x.date)} dg0={`Thu tiền bán hàng theo ${row.so}`} onDong={() => setHopTt(false)} onLuu={lapThanhToan} />}
+      {hopGt && s.goi === 'PR' && <HopGiaTriMacDinh ma="3.1.1" tenPhieu="Chứng từ bán hàng" anTruong={['luoi:km', 'luoi:cv']} onDong={() => setHopGt(false)} />}
       {hopCot && <HopCotPhieu ds={COT_POS.filter(([k]) => !cotChinh.includes(k) && (coPlus || (k !== 'giaVon' && k !== 'tienVon')))} an={anCot} macDinh={AN_POS_MAC_DINH} onDoi={doiAnCot} onDong={() => setHopCot(false)} />}
     </FormToanMan>
   )

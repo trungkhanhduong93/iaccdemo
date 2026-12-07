@@ -220,13 +220,29 @@ export function maMacDinh(code: string, loaiK?: string): string {
   return loaiK && TRUONG_MAC_DINH[`${code}:${loaiK}`] ? `${code}:${loaiK}` : code
 }
 
+/** Dữ liệu demo: giá trị mặc định đặt sẵn cho đơn vị demo 'tl' (chép từ bản online). Chỉ dùng khi trình duyệt chưa lưu gì cho mã đó */
+const tk = (o: Record<string, string>): GiaTriMacDinh => ({ q1: { ...o }, q5: { ...o }, td: { ...o } })
+const MAU_GT: Record<string, { gt: GiaTriMacDinh; o: string[] }> = {
+  '3.1.1': { gt: tk({ 'dau:tkThue': '33311' }), o: ['dau:tkThue', 'luoi:cv'] },
+  '3.1.2': { gt: tk({ 'dau:tkThue': '33311' }), o: ['dau:tkThue', 'luoi:cv'] },
+  '3.1.3': { gt: tk({ 'dau:tkCn': '1368', 'dau:tkThue': '33311' }), o: ['dau:tkCn', 'dau:tkThue', 'luoi:cv'] },
+  '3.1.4': { gt: tk({ 'dau:tkThue': '33311' }), o: ['dau:tkThue', 'luoi:cv'] },
+  '4.1.1': { gt: tk({ 'dau:tkThue': '1331' }), o: ['dau:tkThue'] },
+  '4.1.2': { gt: tk({ 'dau:tkCn': '331', 'dau:tkThue': '1331' }), o: ['dau:tkThue', 'dau:tkCn'] },
+  '4.1.3': { gt: tk({ 'dau:tkCn': '331', 'dau:tkThue': '1331' }), o: ['dau:tkCn', 'dau:tkThue'] },
+}
+const mauCua = (donVi: string, ma: string) => (donVi === 'tl' ? MAU_GT[ma] : undefined)
+
 const khoa = (donVi: string, ma: string) => `iacc-gt-mac-dinh:${donVi}/${ma}`
 
 export function docMacDinh(donVi: string, ma: string): GiaTriMacDinh {
+  const mau = mauCua(donVi, ma)?.gt ?? {}
   try {
-    const v: unknown = JSON.parse(localStorage.getItem(khoa(donVi, ma)) ?? '{}')
+    const raw = localStorage.getItem(khoa(donVi, ma))
+    if (raw === null) return mau
+    const v: unknown = JSON.parse(raw)
     return v && typeof v === 'object' && !Array.isArray(v) ? v as GiaTriMacDinh : {}
-  } catch { return {} }
+  } catch { return mau }
 }
 
 export function luuMacDinh(donVi: string, ma: string, gt: GiaTriMacDinh) {
@@ -275,7 +291,7 @@ export function docODaChon(donVi: string, ma: string): string[] {
     const v: unknown = JSON.parse(localStorage.getItem(khoaO(donVi, ma)) ?? 'null')
     if (Array.isArray(v)) return v.filter((x): x is string => typeof x === 'string')
   } catch { /* hỏng thì dùng danh sách ban đầu */ }
-  return O_BAN_DAU[ma] ?? []
+  return mauCua(donVi, ma)?.o ?? O_BAN_DAU[ma] ?? []
 }
 
 export function luuODaChon(donVi: string, ma: string, ds: string[]) {
