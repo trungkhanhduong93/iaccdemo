@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 09/12/2026
 
+- T1036: Danh mục tài khoản 1.1: thêm cột Tiền tệ (VND, tài khoản ngoại tệ hiện USD) và 6 cột chi tiết dạng bật tắt (Đối tượng, Vật tư hàng hoá, Công việc công trình, Thành phẩm, Thuế GTGT, TK ngoài bảng); cột Tên tiếng Anh ẩn mặc định, hiện khi xem English; bỏ chữ Đang dùng ở cột Trạng thái, bỏ Cách tính tỷ giá xuất ở form tài khoản. Cấu hình kế toán thêm Tiền tệ chính, mặc định VND; danh mục tiền tệ có sẵn VND, USD, EUR, GBP, JPY, CNY, KRW, SGD, AUD, THB.
 - T1033: Điện thoại gói Standard, Kết quả kinh doanh 10.2.3: bấm dòng Doanh thu bán hàng, Chi phí trong tháng, Chi phí phân bổ hàng tháng mở ra từng kênh bán, lý do chi, loại phân bổ; bấm Chi phí NVL mở màn Chi phí NVL. Ô tìm tìm được cả dòng con.
 
 ## 08/12/2026

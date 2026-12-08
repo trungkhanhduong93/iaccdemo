@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1036 | Danh mục tài khoản 1.1: thêm cột Tiền tệ, Tên tiếng Anh (ẩn, hiện khi xem English), 6 cột chi tiết bật tắt; Cấu hình kế toán thêm Tiền tệ chính (mặc định VND); danh mục tiền tệ có sẵn | LPhuong | 09/12/2026 | docs/nhat-ky/2026-12-09-lphuong-dm-tai-khoan-cot-chi-tiet.md |
 | T1033 | Điện thoại 10.2.3 Kết quả kinh doanh gói Standard: Doanh thu, Chi phí trong tháng, Chi phí phân bổ bấm thả xuống dòng con như web; Chi phí NVL bấm mở màn Chi phí NVL (QD131) | Trum | 09/12/2026 | `docs/nhat-ky/2026-12-09-trum-kqkd-tha-xuong.md` |
 | T1029 | Điện thoại 10.2.3 Kết quả kinh doanh gói Standard: thẻ lợi nhuận lớn đủ số, doanh thu, chi phí kèm % so kỳ trước, danh sách % doanh thu (QD131) | Trum | 08/12/2026 | `docs/nhat-ky/2026-12-08-trum-bao-cao-dien-thoai-standard.md` |
 | T1030 | Điện thoại sổ doanh thu 3.2.5 (S1a-HKD, S2a-HKD, S1-DNSN) một khuôn bảng 2 cột, tiêu đề ghi ký hiệu sổ, nút Excel cạnh phễu lọc (QD77) | Trum | 08/12/2026 | `docs/nhat-ky/2026-12-08-trum-bao-cao-dien-thoai-standard.md` |
