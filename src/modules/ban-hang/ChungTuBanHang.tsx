@@ -1,5 +1,5 @@
 // Chứng từ bán hàng: mỗi cửa hàng một chứng từ mỗi ngày, gom từ đơn POS trên FABi. Số khớp KQKD, Tổng quan.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { Col, Row, ScreenProps, VoucherCfg } from '../types'
 import { duongDan, tenMan } from '../../app/registry'
@@ -20,7 +20,8 @@ import { PhanTrang } from '../../ui/PhanTrang'
 import { ctTtCon, dsTraBanCon, dsTtCon, soKeTiep, suaPhieu, themPhieu, ttTienTheoTra, useDaXoa } from '../../ui/generic/daXoa'
 import { canXdlBanTay, DI_XDL, taoXdlBanTay } from './xdl-ban-tay'
 import { congViecCuaKho } from '../kho/cong-viec-cua-kho'
-import { lyDoChuaXuatBh, useDsPhieuXdl, xuatKhoBh, type PhieuXdl } from '../kho/xuat-dinh-luong'
+import { useDsPhieuXdl, type PhieuXdl } from '../kho/xuat-dinh-luong'
+import { trangThaiXuatPos, useTaoXkbh } from './taoXkbh'
 import { HopChonXkbh, HopChuaXuatBh, HopTaoLaiXkbh, HopTienTrinhXkbh } from '../kho/HopXuatDinhLuong'
 import { thuPosCua } from '../tien/thu-pos'
 import { ChonKhoangNgay, docNgay, thangMacDinh, trongKhoang, type KhoangNgay } from '../../ui/ChonNgay'
@@ -438,7 +439,7 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
   const dsXdl = useDsPhieuXdl()   // phiếu xuất kho bán hàng của đơn POS, để chứng từ Bán hàng POS tham chiếu sang
   const xdlCuaPos = useMemo(() => new Map(dsXdl.filter(p => !p.btId && p.so).map(p => [p.posId, p.so])), [dsXdl])
   // Trạng thái xuất kho bán hàng của đơn POS: da, chua (kèm lý do), khong là đơn không có hàng cần xuất kho (T1001)
-  const xuatPos = useMemo(() => new Map(dsXdl.filter(p => !p.btId).map(p => [p.posId, p.chuaTao ? { tt: 'chua', lyDo: lyDoChuaXuatBh(p) } : { tt: 'da', lyDo: '' }])), [dsXdl])
+  const xuatPos = useMemo(() => trangThaiXuatPos(dsXdl), [dsXdl])
   const scHien = plus ? { ...sc, ten: 'Bán hàng' } : sc   // form lập tay gói Plus, Pro tên Bán hàng; Pro ẩn tab 3.1.7 trên web
   const tabTay = plus && sp.get('tab') === 'tay'   // Plus, Pro: tab Bán hàng (lập tay, Excel) hay Bán hàng POS (T762)
   const tatCa = useMemo(() => dsDonPos()   // đồng bộ FABi chỉ kéo chi tiết, mỗi hoá đơn một chứng từ (T247)
@@ -597,64 +598,8 @@ function DanhSach({ sc, mod, rows, tay, dsXdl }: ScreenProps & { rows: Row[]; ta
   const [moHd, setMoHd] = useState(false)
   const [moTaoXk, setMoTaoXk] = useState(false)   // hộp chọn cửa hàng và thời gian tạo Xuất kho BH (T1014)
   const [moChuaXuat, setMoChuaXuat] = useState(false)
-  const [ttKho, setTtKho] = useState<{ k: number; n: number; chay: boolean; boQua: number; lai: number; loi: { so: string; lyDo: string }[]; ch?: { ten: string; n: number }[] } | null>(null)
-  const [hoiLai, setHoiLai] = useState<{ ids: string[]; soLai: number } | null>(null)   // chứng từ đã xuất kho trong các dòng tích: hỏi trước khi tạo lại (T1009)
-  const timerKho = useRef<ReturnType<typeof setInterval> | null>(null)
-  const xongKho = useRef(false)
-  const dsXdlRef = useRef(dsXdl)
-  dsXdlRef.current = dsXdl
-  const dungTimerKho = () => {
-    if (timerKho.current !== null) { clearInterval(timerKho.current); timerKho.current = null }
-  }
-  useEffect(() => dungTimerKho, [])
-  // Tạo xuất kho bán hàng với modal tiến trình đếm từng hoá đơn (T1007, T1014)
-  // Chứng từ đã xuất kho thì tạo lại phiếu giữ số cũ, hỏi trước khi chạy từ danh sách chưa xuất; chứng từ không phát sinh thì bỏ qua (T1009)
-  const taoXkbh = (ids: string[], dongY = false, theoCh = false) => {
-    const theoId = new Map(rows.map(r => [String(r.id), r]))
-    const canTao0 = ids.filter(id => ['chua', 'da'].includes(String(theoId.get(id)?._xuatTt)))
-    const lai = canTao0.filter(id => theoId.get(id)?._xuatTt === 'da').length
-    const boQua = ids.length - canTao0.length
-    if (!canTao0.length) {
-      toast('Không có chứng từ phát sinh xuất kho bán hàng trong khoảng đã chọn')
-      return
-    }
-    if (lai && !dongY) { setHoiLai({ ids, soLai: lai }); return }
-    const thuTuCn = new Map(CUA_HANG.map((c, i) => [c.id, i]))
-    const canTao = theoCh
-      ? [...canTao0].sort((a, b) => {
-          const ra = theoId.get(a)!, rb = theoId.get(b)!
-          const ca = thuTuCn.get(cnCua(ra)) ?? 999
-          const cb = thuTuCn.get(cnCua(rb)) ?? 999
-          if (ca !== cb) return ca - cb
-          return docNgay(String(ra.ngay).split(' ')[0]).getTime() - docNgay(String(rb.ngay).split(' ')[0]).getTime()
-        })
-      : canTao0
-    const ch = theoCh
-      ? (() => {
-          const dem = new Map<string, number>()
-          for (const id of canTao) {
-            const r = theoId.get(id)!
-            const ten = cnTen(cnCua(r)) || String(r.cn ?? '')
-            dem.set(ten, (dem.get(ten) ?? 0) + 1)
-          }
-          return [...dem].map(([ten, so]) => ({ ten, n: so }))
-        })()
-      : undefined
-    dungTimerKho()
-    xongKho.current = false
-    const n = canTao.length
-    let k = 0
-    setTtKho({ k: 0, n, chay: true, boQua, lai, loi: [], ch })
-    timerKho.current = setInterval(() => {
-      k += 1
-      if (k < n) { setTtKho(prev => (prev ? { ...prev, k } : prev)); return }
-      dungTimerKho()
-      if (xongKho.current) return
-      xongKho.current = true
-      const kq = xuatKhoBh(dsXdlRef.current, canTao)
-      setTtKho(prev => (prev ? { ...prev, k: n, chay: false, loi: kq.loi } : prev))
-    }, 300)
-  }
+  const cnCua = (r: Row) => String(r.x?.cn ?? r._cnId ?? '')
+  const { ttKho, setTtKho, hoiLai, setHoiLai, taoXkbh } = useTaoXkbh(rows, dsXdl, cnCua)
   const [xuatMot, setXuatMot] = useState<Row | null>(null)   // bấm Xuất trên dòng chưa xuất (T785)
   const [xemHd, setXemHd] = useState<Row | null>(null)   // bấm số hoá đơn ở cột Trạng thái xuất HĐĐT (T785)
   const [trang, setTrang] = useState(1)
@@ -665,7 +610,6 @@ function DanhSach({ sc, mod, rows, tay, dsXdl }: ScreenProps & { rows: Row[]; ta
   const cnChon = cuaHangHienTai(s)
   const plus = laPlus(s.goi)
   // Chứng từ lập tay, nhập Excel không có dữ liệu đơn POS: cửa hàng, món, phương thức lấy từ chứng từ (T753)
-  const cnCua = (r: Row) => String(r.x?.cn ?? r._cnId ?? '')
   const monR = (r: Row) => r.x ? monCua(r.x) : ((r._dong as Dong[] | undefined) ?? []).map(d => ({ ma: d.ma, ten: d.ten, tonKho: Boolean(HANG.find(h => h.ma === d.ma)?.tonKho) }))
   const ptttR = (r: Row) => r.x ? ptttCua(r.x) : r._pttt ? [String(r._pttt)] : []
 

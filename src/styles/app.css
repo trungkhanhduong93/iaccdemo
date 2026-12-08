@@ -51716,3 +51716,68 @@ body:has(.ks-tb-rong) .pop { z-index: 1200; }
 .tbl tr.dong-chua-hop-le td.dinh { background: #fff4e5; }
 .tbl tbody tr.dong-chua-hop-le:hover td,
 .tbl tbody tr.dong-chua-hop-le:hover td.dinh { background: #ffe9cc; }
+
+/* ── Điện thoại: tấm Tạo xuất kho bán hàng gói Standard (T1027) ── */
+.m-t1027-overlay { background: rgba(15, 23, 42, .45); }
+.m-t1027-overlay-duoi { z-index: 250; background: rgba(15, 23, 42, .45); }
+.m-t1027-hop { padding-bottom: 0; font-size: 14px; color: var(--ink); }
+.m-t1027-hop.m-t1027-cao { height: 88dvh; max-height: 88dvh; }
+.m-t1027-hop.m-t1027-vua { max-height: 85dvh; }
+.m-t1027-dau { align-items: flex-start; gap: 8px; padding: 6px 8px 10px 16px; }
+.m-t1027-dau-giua { align-items: center; gap: 8px; padding: 6px 8px 6px 16px; }
+.m-t1027-dau-chu { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding-top: 4px; }
+.m-t1027-dau .m-tam-tieu, .m-t1027-dau-giua .m-tam-tieu { font-size: 16px; }
+.m-t1027-dong-btn { width: 44px; height: 44px; padding: 0; flex: none; }
+.m-t1027-phu { font-size: 12.5px; color: var(--muted); }
+.m-t1027-chon-all { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line-2); font-weight: 600; cursor: pointer; flex: none; }
+.m-t1027-chon-all-chu { flex: 1; }
+.m-t1027-chon-all-dem { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.m-t1027-cb { width: 20px; height: 20px; margin: 0; accent-color: var(--blue); flex: none; }
+.m-t1027-ds { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.m-t1027-dong { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line-2); background: var(--white); cursor: pointer; }
+.m-t1027-dong.on { background: var(--hdb-chan); }
+.m-t1027-dong .m-t1027-cb { margin-top: 1px; }
+.m-t1027-dong-nd { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.m-t1027-dong-tren { display: flex; justify-content: space-between; gap: 8px; }
+.m-t1027-dong-so { font-size: 14px; font-weight: 600; min-width: 0; }
+.m-t1027-dong-tien { font-size: 14px; font-weight: 700; }
+.m-t1027-dong-phu { font-size: 12.5px; color: var(--muted); }
+.m-t1027-dong-lydo { font-size: 12.5px; color: var(--amber); }
+.m-t1027-than-chon { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.m-t1027-o { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line-2); background: var(--white); text-align: left; }
+.m-t1027-o:active { background: var(--soft); }
+.m-t1027-o-chu { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.m-t1027-o-nhan { font-size: 12.5px; color: var(--muted); }
+.m-t1027-o-tri { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+.m-t1027-o-ic { color: var(--faint); }
+.m-t1027-dem { margin: 14px 16px 0; padding: 12px; border-radius: 10px; background: var(--soft); display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; color: var(--body); }
+.m-t1027-dem b { font-size: 15px; color: var(--ink); }
+.m-t1027-canh-bao { margin: 12px 16px 14px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--amber-t); color: var(--ink); font-size: 12.5px; line-height: 1.45; }
+.m-t1027-day { flex: none; padding: 12px 16px calc(20px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--white); display: flex; flex-direction: column; gap: 8px; }
+.m-t1027-than-tt { padding: 4px 16px calc(20px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+.m-t1027-than-tt .m-tam-tieu { font-size: 16px; margin-top: 4px; }
+.m-t1027-td-nhom { display: flex; flex-direction: column; gap: 3px; }
+.m-t1027-tiendo { display: flex; flex-direction: column; gap: 8px; }
+.m-t1027-tiendo-chu { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--body); }
+.m-t1027-pct { color: var(--blue); font-weight: 600; }
+.m-t1027-hoantat { color: var(--green); font-weight: 600; }
+.m-t1027-thanh { height: 8px; border-radius: 4px; background: var(--tint); overflow: hidden; }
+.m-t1027-thanh-muc { height: 100%; background: var(--blue); transition: width .2s ease; }
+.m-t1027-giu { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.m-t1027-kq-xanh { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 10px; background: var(--green-t); color: var(--ink); font-size: 13.5px; line-height: 1.45; }
+.m-t1027-kq-vang { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 10px; background: var(--amber-t); color: var(--ink); font-size: 13.5px; line-height: 1.45; }
+.m-t1027-kq-ic { flex: none; }
+.m-t1027-kq-nd { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.m-t1027-loi-ds { display: flex; flex-direction: column; gap: 2px; max-height: 160px; overflow-y: auto; color: var(--muted); }
+.m-t1027-link { align-self: flex-start; color: var(--blue); font-weight: 500; text-align: left; }
+.m-t1027-link:hover { color: var(--blue-d); text-decoration: underline; }
+.m-t1027-hai-nut { display: flex; gap: 10px; padding-top: 4px; }
+.m-t1027-btn-chinh { width: 100%; height: 48px; border-radius: 10px; background: var(--blue); color: var(--white); font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.m-t1027-btn-chinh:disabled { background: var(--line); color: var(--muted); cursor: default; }
+.m-t1027-btn-vien { flex: 1; height: 48px; border: 1px solid var(--blue); border-radius: 10px; background: var(--white); color: var(--blue); font-size: 14.5px; font-weight: 600; }
+.m-t1027-hai-nut .m-t1027-btn-chinh { flex: 1; font-size: 14.5px; }
+.m-t1027-btn-cho { width: 100%; height: 48px; border-radius: 10px; background: var(--line); color: var(--muted); font-size: 14.5px; font-weight: 600; cursor: default; }
+.m-t1027-nhan { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; line-height: 1.35; }
+.m-t1027-nhan.chua { background: var(--amber-t); color: var(--amber); }
+.m-t1027-nhan.da { background: var(--green-t); color: var(--green); }
+.m-t1027-nhan.khong { background: var(--soft); color: var(--muted); }
