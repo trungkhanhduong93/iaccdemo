@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1026 | Gói Pro, bán hàng (POS, lập tay, hoá đơn, nội bộ) và mua hàng hạch toán qua Tk công nợ; thu, chi ngay sinh phiếu thu, phiếu chi riêng; đồng bộ khách mới từ POS; Tham chiếu Xuất bán POS | dinhlanphuongipacc | 08/12/2026 | `2026-12-08-dinhlanphuongipacc-hach-toan-cong-no-ban-mua.md` |
 | T1024 | Gói Pro, Thuế GTGT: Kê khai mua vào, bán ra theo chứng từ gốc có hoá đơn, mỗi dòng hàng có thuế (kể cả KCT, 0%) một dòng, số chứng từ mở chứng từ gốc; bỏ Thêm mới, Đồng bộ lại; nút công cụ lên hàng lọc; tổng Tiền trước thuế; lọc Số hoá đơn, Ký hiệu, Hàng hoá; 4 phiếu chi mẫu có hoá đơn | dinhlanphuongipacc | 06/12/2026 | `2026-12-06-dinhlanphuongipacc-ke-khai-thue-pro.md` |
 | T1019 | Điện thoại gói Plus, Pro: tab Nghiệp vụ, Báo cáo, Khác dùng nền đầu trang như trang chủ; Standard không đổi | Trum | 06/12/2026 | `2026-12-06-trum-trang-chu-plus-pro.md` |
 | T1018 | Điện thoại, trang chủ Plus, Pro: 8 thẻ biểu đồ có nút mũi tên mở báo cáo đúng tháng như web | Trum | 06/12/2026 | `2026-12-06-trum-trang-chu-plus-pro.md` |

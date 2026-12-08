@@ -12,7 +12,7 @@ import { congViecCuaKho } from '../../modules/kho/cong-viec-cua-kho'
 import { butToanBan, dongBocThue, dongMacDinhBan, loiChiTietBan, tkHangBan } from '../../modules/ban-hang/tk-hang-ban'
 import { loaiHangBan } from '../../modules/ban-hang/xuat-kho-ban'
 import { kieuGhiSo, type Goi, kieuGhiSoDv, tcNhuStandard } from '../../app/plan'
-import { bosungDinhKhoan, dongTheTuGoc, tkChiPhiCuaLy, chuanChiTiet, dinhKhoanThuChi, loiDinhKhoanO, tkQuyCua } from '../../modules/tien/dinh-khoan-pro'
+import { tkCongNoDoiTuong, bosungDinhKhoan, dongTheTuGoc, tkChiPhiCuaLy, chuanChiTiet, dinhKhoanThuChi, loiDinhKhoanO, tkQuyCua } from '../../modules/tien/dinh-khoan-pro'
 import { heThongTk, locTkChiTiet } from '../../modules/danh-muc/he-thong-tk'
 import { CHE_DO, type CheDo } from '../../app/che-do'
 import { tkTheoCheDo } from '../../modules/tong-hop/so-cai'
@@ -266,13 +266,16 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
 
   // Cập nhật TK nợ/có trên dòng theo hình thức thanh toán
   const laBnb = nhom === 'ban' && cfg.prefix === 'BNB'   // bán nội bộ: công nợ phải thu nội bộ 136
+  // Bán hàng lập tay, hoá đơn bán hàng, bán nội bộ: luôn hạch toán qua Tk công nợ (thu tiền ngay đã có phiếu thu riêng). Mặc định theo đối tượng rồi 131 (bán nội bộ 136)
+  const tkCnBanTay = nhom === 'ban' && sc.code !== '3.1.4' && (Boolean(cfg.dongPos) || laBnb)
+  const tkCnTheoDt = (dt: string) => tkCongNoDoiTuong(dt) || (laBnb ? '136' : nhom === 'mua' ? (cfg.prefix === 'MNB' ? '336' : '331') : '131')
   const laMnb = nhom === 'mua' && cfg.prefix === 'MNB'   // mua nội bộ: công nợ phải trả nội bộ 336, tự sinh từ bán nội bộ
   const tkDoiUng = hinhThucTt === 'tienmat' ? '1111' : hinhThucTt === 'chuyenkhoan' ? '1121' : (laMnb ? '336' : nhom === 'mua' ? '331' : laBnb ? '136' : '131')
   const nhanTkDong: [string, string] = laTien
     ? ['TK Nợ', 'TK Có']
     : nhom === 'mua'
       ? [bo.tk[0], hinhThucTt === 'congno' ? (laMnb ? 'TK công nợ (336)' : 'TK công nợ (331)') : hinhThucTt === 'tienmat' ? 'TK tiền mặt (1111)' : 'TK tiền gửi (1121)']
-      : [hinhThucTt === 'congno' ? `TK công nợ (${tkDoiUng})` : hinhThucTt === 'tienmat' ? 'TK tiền mặt (1111)' : 'TK tiền gửi (1121)', bo.tk[1]]
+      : [hinhThucTt === 'congno' || tkCnBanTay ? `TK công nợ (${tkDoiUng})` : hinhThucTt === 'tienmat' ? 'TK tiền mặt (1111)' : 'TK tiền gửi (1121)', bo.tk[1]]
 
   // Thông tin chung
   // Chứng từ chỉ ghi ngày, không ghi giờ phút; riêng phiếu kiểm kê ghi cả giờ phút lúc kiểm (T823)
@@ -441,6 +444,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const banTkPhieu = nhom === 'ban' && Boolean(cfg.noCo?.some(([n, c]) => /^(131|136|111|112)/.test(n) || /^(131|136|111|112)/.test(c)))   // bán nội bộ công nợ 136
   const muaPhuTk = mod.key === 'mua-hang' && ['MSC', 'TLN', 'CPM', 'BSHD', 'MNB'].includes(cfg.prefix)   // T966: mua qua sơ chế, trả lại, chi phí mua hàng, bổ sung hoá đơn: bút toán theo mẫu, TK cấp phiếu ở đầu phiếu
   const coTkPhieu = coTkGoi && ((mod.key === 'mua-hang' && (cfg.prefix === 'MH' || cfg.prefix === 'HDM')) || muaPhuTk || banTkPhieu)
+  const tkCnMua = nhom === 'mua' && coTkPhieu   // mua hàng: luôn hạch toán qua Tk công nợ; trả ngay thì phiếu chi tự sinh Nợ Tk công nợ, Có quỹ tiền
   const [tkTtSua, setTkTtSua] = useState(String(row?._tkTt ?? (moi && !traTu && coTkPhieu ? md['dau:tkCn'] ?? '' : '')))
   const [tkThueSua, setTkThueSua] = useState(String(row?._tkThue ?? (moi && !traTu && coTkPhieu ? md['dau:tkThue'] ?? '' : '')))
   const dsTkPhieu = useMemo(() => coTkPhieu ? locTkChiTiet(heThongTk(s.cheDo), s.goi).map(t => ({ v: t.so, t: `${t.so} - ${t.ten}` })) : undefined, [coTkPhieu, s.cheDo, s.goi])
@@ -749,7 +753,8 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   // Chi phí vận chuyển do nhà cung cấp tự chở thì trả cùng tiền hàng; đơn vị vận chuyển khác thì ghi công nợ 331 cho đơn vị đó
   const tienTtNcc = tongThanhToan + (nhom === 'mua' && cpCo && !dvVc ? cpMua : 0)
   // Tk công nợ người dùng chọn ở đầu chứng từ (nếu có) ghi theo phiếu thu, chi; không chọn thì theo loại chứng từ gốc (bán 131, bán nội bộ 136, mua 331, mua nội bộ 336)
-  const tkCongNoGoc = coTkPhieu && /^(13|33)\d*$/.test(tkTtSua) ? tkTtSua : ''
+  const tkCnGoc = tkCnBanTay || tkCnMua ? tkTtSua || tkCnTheoDt(doiTuong) : tkTtSua
+  const tkCongNoGoc = coTkPhieu && /^(13|33)\d*$/.test(tkCnGoc) ? tkCnGoc : ''
   function dongBoCtTt(idGoc: string): CtTt | undefined {
     if (!bo.tt) return ctTtCu
     if (ctTtCu && ctTtCu.loai !== loaiTt) xoaPhieu(MAN_THU_CHI, [{ id: ctTtCu.id, so: ctTtCu.so }], s.ten)
@@ -1454,7 +1459,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
 
   // Phiếu mua hàng, hoá đơn mua: Tk thanh toán theo quỹ tiền hoặc công nợ, Tk kho theo hàng, Tk thuế mặc định cửa hàng
   const laMuaTk = mod.key === 'mua-hang' && (cfg.prefix === 'MH' || cfg.prefix === 'HDM') && kieu === 'noco'   // chỉ gói Pro có ghi sổ Nợ/Có (QD81): Standard, Plus không hiện cột tài khoản
-  const macDinhTt = laMnb && hinhThucTt === 'congno' ? '336' : nhom === 'mua' ? tkThanhToan(hinhThucTt, quy) : tkDoiUng   // mặc định đổi theo hình thức thanh toán (mua 331, bán 131, trả ngay 1111, 1121)
+  const macDinhTt = tkCnBanTay || tkCnMua ? tkCnTheoDt(doiTuong) : laMnb && hinhThucTt === 'congno' ? '336' : nhom === 'mua' ? tkThanhToan(hinhThucTt, quy) : tkDoiUng   // mặc định đổi theo hình thức thanh toán (mua 331, bán 131, trả ngay 1111, 1121)
   const macDinhThue = nhom === 'mua' ? MAC_DINH_NHAP_MUA.tkThue : '33311'   // mẫu bán ghi thuế đầu ra ở 33311
   const tkTtHien = tkTtSua || macDinhTt
   const tkThueHien = tkThueSua || macDinhThue
@@ -1464,8 +1469,8 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   // Bán nội bộ: bút toán theo dòng như chứng từ bán hàng, Tk doanh thu là cột TK doanh thu trên dòng; xuất kho nên dòng nào cũng ghi giá vốn
   const butToanBanDong = nhom === 'ban' && (cfg.dongPos || laBnb) && kieu === 'noco' ? butToanBan(laBnb ? dsDong.map(d => ({ ...d, ...(d.tkCo ? { tkDt: d.tkCo } : {}) })) : dsDong,
     { tkCn: tkTtHien, tkThue: tkThueHien, soCt, traLai: sc.code === '3.1.4', coThue: !giamGtgt, ngay: ngayCt, khongXuatKho: cfg.khongXuatKho, giaVonMoiDong: laBnb,
-    soTt: hinhThucTt !== 'congno' ? ctTtCon(row)?.so || 'Số cấp khi lưu' : undefined }) : undefined
-  const butToanMuaDong = laMuaTk ? butToanMua(dsDong, tkTtMua, { khongKho: cfg.khongKho, dvVc: cpCo ? dvVc : '', soMua: soCt, soTt: ctTtCon(row)?.so, thanhToanNgay: hinhThucTt !== 'congno', tkThue: tkThueHien, tkCpGoiY }) : undefined
+    soTt: !tkCnBanTay && hinhThucTt !== 'congno' ? ctTtCon(row)?.so || 'Số cấp khi lưu' : undefined }) : undefined
+  const butToanMuaDong = laMuaTk ? butToanMua(dsDong, tkTtMua, { khongKho: cfg.khongKho, dvVc: cpCo ? dvVc : '', soMua: soCt, thanhToanNgay: false, tkThue: tkThueHien, tkCpGoiY }) : undefined
   // Phiếu nhập, xuất kho Pro: mỗi dòng một bút toán theo tiền vốn. Xuất: Nợ Tk đ/ứ, Có Tk kho; nhập: Nợ Tk kho, Có Tk đ/ứ
   const nhapKhoPro = laNk || dcn === 'ndc'
   const butToanKho: DongButToan[] | undefined = kieu === 'noco' && (laNk || laXh || dcn === 'xdc' || dcn === 'ndc')
@@ -2142,7 +2147,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
               {coTkPhieu && hienTk && (
                 <>
                   <div className="f ct-tk-phieu">
-                    <label>{hinhThucTt === 'congno' ? 'TK công nợ' : 'TK thanh toán'}</label>
+                    <label>{hinhThucTt === 'congno' || tkCnBanTay || tkCnMua ? 'TK công nợ' : 'TK thanh toán'}</label>
                     {suaTtc ? <ChonDanhMuc dm="taiKhoan" nhan="tài khoản" className="inp code" chiMa khongThem trong="—" value={tkTtHien} onChange={v => setTkTtSua(v === macDinhTt ? '' : v)} ds={dsTkPhieu ?? []} />
                       : <input className="inp code" readOnly value={tkTtHien} />}
                   </div>
@@ -2342,7 +2347,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
                 cn={cuaHang}
                 tkDoiUng={tkDoiUng}
                 tkThue={coTkPhieu ? tkThueSua || undefined : undefined}
-                tkTtSua={coTkPhieu ? tkTtSua || (muaPhuTk ? macDinhTt : undefined) : undefined}   // T966: phiếu mua phụ luôn thay công nợ, tiền theo hình thức thanh toán
+                tkTtSua={coTkPhieu ? tkTtSua || (muaPhuTk || tkCnBanTay || tkCnMua ? macDinhTt : undefined) : undefined}   // T966: phiếu mua phụ luôn thay công nợ, tiền theo hình thức thanh toán
                 dongHt={butToanMuaDong ?? butToanBanDong ?? butToanKho}
               />
             </div>

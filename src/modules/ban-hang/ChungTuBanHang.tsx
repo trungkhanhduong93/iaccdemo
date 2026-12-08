@@ -44,6 +44,8 @@ import { tkHangBan } from './tk-hang-ban'
 import { HopCotPhieu } from '../../ui/generic/BangSua'
 import { HopGiaTriMacDinh } from '../../ui/generic/HopGiaTriMacDinh'
 import { macDinhCuaHang } from '../../ui/generic/giaTriMacDinh'
+import { dongBoKhachTuPos } from '../danh-muc/doi-tuong-pos'
+import { tkCongNoDoiTuong } from '../tien/dinh-khoan-pro'
 import { DS_PTTT, DS_QUY_TIEN_112 } from '../danh-muc/data'
 import { cauHinhGiamVat, coGiamThue, giamThueHang, giamThueHkd, hangDuocGiam } from './giam-thue'
 import {
@@ -458,7 +460,7 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
   // Gói Plus: thêm chứng từ lập tay, nhập Excel; xếp chung với chứng từ FABi theo ngày mới nhất trước (T753)
   const rows = useMemo(() => {
     const tay = plus ? [...phieuMoi, ...mauTay()].map(apSua).map(r => hangTay(r, tyLe)) : []
-    const ds = [...tay, ...tatCa.map(apSua)].filter(r => !laDaXoa(r.id)).map(r => (plus ? { ...r, ttTt: ttThanhToanCua(r) } : r))
+    const ds = [...tay, ...tatCa.map(apSua).map(r => (plus ? { ...r, thamChieu: [r._xdlPos as string | undefined, ...[ctTtCon(r), ...dsTtCon(r)].map(c => c?.so)].filter(Boolean).join(', ') } : r))].filter(r => !laDaXoa(r.id)).map(r => (plus ? { ...r, ttTt: ttThanhToanCua(r) } : r))
     if (!tay.length) return ds
     const t = (r: Row) => { const [d, g = ''] = String(r.ngay).split(' '); return docNgay(d).getTime() + (Number(g.slice(0, 2)) * 60 + Number(g.slice(3, 5)) || 0) * 60000 }
     return ds.map((r, i) => ({ r, i, t: t(r) })).sort((a, b) => b.t - a.t || a.i - b.i).map(x => x.r)
@@ -1086,7 +1088,7 @@ function DanhSach({ sc, mod, rows, tay, dsXdl }: ScreenProps & { rows: Row[]; ta
           nutChinh="Đồng bộ ngay"
           donVi="hoá đơn"
           onDong={() => setMoHopDongBo(false)}
-          onDongBo={() => {}}
+          onDongBo={() => { dongBoKhachTuPos(dsDonPos().map(x => donPosCua(x).khach)) }}   // khách mới trên đơn POS chưa có ở Danh mục đối tượng thì tự thêm
           taoKetQua={({ tu, den, chon }) => {
             const khoang = `${dmy(tu)} – ${dmy(den)}`
             if (chon.length === 1) {
@@ -1135,17 +1137,17 @@ const COT_POS: [string, string][] = [
 const AN_POS_MAC_DINH = ['giamThue', 'phiVc', 'giamVat']
 
 /** Gói Pro: TK thuế GTGT, TK công nợ của phiếu POS lấy theo Giá trị mặc định của cửa hàng (dùng chung mã 3.1.1 với Bán hàng lập thủ công); chưa đặt thì giữ 33311, 131 */
-function tkMacDinhPos(s: { goi: string; donVi: string }, cn: unknown): { thue: string; congNo: string } {
+function tkMacDinhPos(s: { goi: string; donVi: string }, cn: unknown, doiTuong?: unknown): { thue: string; congNo: string } {
   const ch = CUA_HANG.find(c => c.ten === cn || c.id === cn)
   const md = s.goi === 'PR' && ch ? macDinhCuaHang(s.donVi, '3.1.1', ch.id) : {}
-  return { thue: md['dau:tkThue'] || '33311', congNo: md['dau:tkCn'] || '131' }
+  return { thue: md['dau:tkThue'] || '33311', congNo: md['dau:tkCn'] || tkCongNoDoiTuong(String(doiTuong ?? '')) || '131' }   // ưu tiên 1 Giá trị mặc định của chứng từ, ưu tiên 2 Tk công nợ ở danh mục Đối tượng
 }
 
 function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hienLoc = false, cvTp, khoXuat }: { x: (typeof DAILY)[number]; tab: string; kieu: ReturnType<typeof kieuGhiSo>; an?: string[]; tyLe?: boolean; hienLoc?: boolean; cvTp?: string; khoXuat?: string }) {
   const { s } = useSession()
   const coPlus = laPlus(s.goi)
   const an = anTheoLoai(an0, tyLe)
-  const tkMd = tkMacDinhPos(s, x.cn)
+  const tkMd = tkMacDinhPos(s, x.cn, donPosCua(x as XPos).khach?.ten)
   useGiaVonBq()
   // Giá vốn bình quân của tháng bán, áp từ Tính giá vốn (5.1.7); tháng chưa tính thì trống
   const dong0 = dongCuaPhieu(x).map(d => { const giaVon = giaVonBq(d.ma, x.date); return { ...d, giaVon, tienVon: tienVon(giaVon, d.sl) } })
@@ -1170,9 +1172,7 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
     })
   }
   const ht = [
-    ...tachMon('1111', x.tm),
-    ...tachMon('1121', x.ck + x.the),
-    ...tachMon(tkMd.congNo, x.app),
+    ...tachMon(tkMd.congNo, x.tm + x.ck + x.the + x.app),   // mọi phương thức đều Nợ Tk công nợ, phần thu ngay có phiếu thu riêng (Nợ quỹ, Có Tk công nợ)
     // Giá vốn theo từng món: Nợ Tk giá vốn theo danh mục hàng (mặc định 632) / Có 152; tháng chưa tính giá vốn vẫn hiện dòng, tiền 0, như chứng từ lập tay
     ...(coPlus ? dong0.map(d => ({ dg: d.ten, no: tkHangBan(d.ma).gv || '632', co: '152', tien: d.tienVon ?? 0 })) : []),
   ]
@@ -1361,8 +1361,8 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
     : Number(x.tm) > 0 ? 'tienmat' : Number(x.ck) > 0 || Number(x.the) > 0 ? 'chuyenkhoan' : 'congno'
   const quyTmPos = `Quỹ tiền mặt ${CUA_HANG.find(c => c.ten === row.cn)?.ngan ?? CUA_HANG[0].ngan}`
   const quyPos = htttPos === 'tienmat' ? quyTmPos : (DS_QUY_TIEN_112.find(q => q.ma === 'NH01')?.ten ?? '')
-  const tkMdPos = tkMacDinhPos(s, row.cn)
-  const tkThanhToan = htttPos === 'tienmat' ? '1111' : htttPos === 'chuyenkhoan' ? '1121' : tkMdPos.congNo
+  const tkMdPos = tkMacDinhPos(s, row.cn, row.doiTuong)
+  const tkThanhToan = tkMdPos.congNo   // luôn hạch toán qua Tk công nợ, thu tiền ngay có phiếu thu riêng
   const [hopTt, setHopTt] = useState(false)
   // Kho xuất của cửa hàng, hiện ở cột đầu bảng Hàng bán và cho Công việc của dòng (Plus, Pro)
   const khoXuat: string = CUA_HANG.find(c => c.ten === row.cn)?.kho?.[0] ?? ''
@@ -1382,7 +1382,7 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
     themPhieu('tien/2-1-1', {
       id, so, cn: row.cn, nguon: 'tay', tt: kieu !== 'khong' && cauHinhCtCua(s, khoaCt('tien', '2-1-1', loai)).chuaGhiSo ? 'nhap' : 'ghi', loai, tenLoai: TEN_CT_TT[loai],
       ngay, thang: Number(ngay.split('/')[1]) || 10, doiTuong: row.doiTuong, dienGiai: dg, tien, thue: 0, tong: tien,
-      _quy: quyTt, _lyDo: 'Thu tiền bán hàng', _ghiChu: dg, _thamChieu: String(row.so), _thamChieuDi: `/app/${MAN_BAN}/${row.id}`,
+      _quy: quyTt, _lyDo: 'Thu tiền bán hàng', _ghiChu: dg, _thamChieu: String(row.so), _thamChieuDi: `/app/${MAN_BAN}/${row.id}`, _tkCongNo: tkMdPos.congNo,
       ...(row._xdlPos ? { _thamChieuThem: [{ so: String(row._xdlPos), to: `${DI_XDL}/${row.id}` }] } : {}),
       _dong: [{ ma: '', ten: dg, dvt: '', sl: 1, gia: tien, tien, ts: 0, thue: 0, ly: 'Thu tiền bán hàng', dt: row.doiTuong, km: '', cv: '' }],
     }, s.ten)
@@ -1526,7 +1526,7 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
             <div className="xp637-ds">
               {o('Ngày chứng từ', tx(dmy(x.date)))}
               {kieu === 'noco' && <>
-                {o(htttPos === 'congno' ? 'Tk công nợ' : 'Tk thanh toán', <span className="xp637-code">{tkThanhToan}</span>)}
+                {o('Tk công nợ', <span className="xp637-code">{tkThanhToan}</span>)}
                 {o('Tk thuế', tyLe ? <span className="xp637-trong">—</span> : <span className="xp637-code">{tkMdPos.thue}</span>)}
               </>}
             </div>

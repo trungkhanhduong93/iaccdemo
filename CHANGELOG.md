@@ -2,6 +2,10 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 08/12/2026
+
+- T1026: Gói Pro, bán hàng (POS, lập tay, hoá đơn, nội bộ) và mua hàng hạch toán qua Tk công nợ, không qua Tk thanh toán; thu, chi tiền ngay sinh phiếu thu, phiếu chi có bút toán riêng cùng Tk công nợ. Đồng bộ máy POS tự thêm khách mới vào Danh mục đối tượng; Tham chiếu của Xuất bán POS hiện phiếu thu thanh toán sau; sửa bấm số phiếu thu ở Bán hàng ra màn Thêm mới.
+
 ## 07/12/2026
 
 - Gói Pro, Danh mục Lý do nghiệp vụ: cập nhật Tài khoản mặc định theo bảng rà soát (Thu tiền bán hàng và Khách hàng đặt cọc 131, Đi vay 3411, Chi nhóm 6427 và 6428, Phí ngân hàng và Trả lãi vay 635, Chi phí tài sản cố định 6424, Chi tiền nộp thuế 3334, Cho vay 1283, Xuất huỷ và Xuất dùng nội bộ 6422...). Lý do Chi tiền khác (Không đưa vào chi phí) để trống; Chi phí tài sản cố định tích Là chi phí.

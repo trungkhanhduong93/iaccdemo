@@ -10,7 +10,9 @@ import { MODULES, tenMan } from '../../app/registry'
 import { gtgtTyLe, useSession } from '../../app/session'
 import { butToanBan } from '../../modules/ban-hang/tk-hang-ban'
 import { NGOAI_POS, phieuPosKeToan } from '../../modules/ban-hang/ChungTuBanHang'
-import { bosungDinhKhoan, tkChiPhiCuaLy } from '../../modules/tien/dinh-khoan-pro'
+import { bosungDinhKhoan, tkChiPhiCuaLy, tkCongNoDoiTuong } from '../../modules/tien/dinh-khoan-pro'
+import { macDinhCuaHang } from './giaTriMacDinh'
+import { CUA_HANG } from '../../data/mock'
 import { Note } from '../Page'
 import { Table } from '../Table'
 import { heThongTk, locTkChiTiet } from '../../modules/danh-muc/he-thong-tk'
@@ -66,26 +68,15 @@ type SPhien = Parameters<typeof bosungDinhKhoan>[2] & { cheDo: Parameters<typeof
 interface PhieuGoc { mod: ModuleDef; sc: ScreenDef; r: Row; ma: string; cfgR: ReturnType<typeof theoLoai>; ds: Dong[]; goc: Omit<DongButToan, 'id' | 'tk' | 'tenTk' | 'tkDoiUng' | 'dt' | 'dtDu' | 'cv' | 'cvDu' | 'tp' | 'tpDu' | 'vt' | 'vtDu' | 'tinhChat' | 'no' | 'co'> }
 
 /** Duyệt mọi chứng từ ở mọi phân hệ, kèm dòng chi tiết đã bổ sung Nợ, Có (thu chi) */
-function duyetPhieu(s: SPhien, cb: (p: PhieuGoc) => void, boPcTuSinh = false) {
+function duyetPhieu(s: SPhien, cb: (p: PhieuGoc) => void) {
   const layRows = (mod: ModuleDef, sc: ScreenDef, cfg: NonNullable<ScreenDef['voucher']>, ma: string): Row[] =>
     apKhoPhieu(`${mod.key}/${sc.slug}`, [...(cfg.phieuThem?.(s as never) ?? []), ...(cfg.rowsMau ? cfg.rowsMau() : cfg.loai ? gopLoai(cfg, ma) : chungTu(cfg, ma))])
-  // Phiếu mua trả tiền ngay: bút toán nằm ở chính phiếu mua (Nợ Tk kho, Có quỹ tiền), phiếu chi tự sinh kèm không liệt kê lần nữa
-  const pcTuSinh = new Set<string>()
-  if (boPcTuSinh) for (const mod of MODULES) if (mod.key === 'mua-hang') for (const sc of mod.screens) {
-    const cfg = sc.voucher
-    if (!cfg || (cfg.prefix !== 'MH' && cfg.prefix !== 'HDM')) continue
-    for (const r of layRows(mod, sc, cfg, sc.code ?? sc.slug)) {
-      const id = (r._ctTt as { id?: string } | undefined)?.id
-      if (id && r._httt && r._httt !== 'congno') pcTuSinh.add(id)
-    }
-  }
   for (const mod of MODULES) for (const sc of mod.screens) {
     const cfg = sc.voucher
     if (!cfg || cfg.kiemKe || cfg.dieuChinh) continue
     const ma = sc.code ?? sc.slug
     const rows: Row[] = layRows(mod, sc, cfg, ma)   // gồm phiếu lập trong phiên, bỏ phiếu đã xoá, áp phần đã sửa
     for (const r of rows) {
-      if (mod.key === 'tien' && pcTuSinh.has(String(r.id))) continue
       if (r._chiKeKhai) continue   // dòng kê khai mua vào sinh kèm phiếu chi: bút toán thuế đã nằm ở phiếu chi
       const cfgR = theoLoai(cfg, r.loai)
       let ds: Dong[] = (r._dong as Dong[] | undefined) ?? dongCua(cfgR, `${ma}-${r.id}`)
@@ -123,6 +114,24 @@ const muaSinhButToan = (modKey: string, prefix: string, ds: Dong[]) => modKey ==
 const banSinhButToan = (modKey: string, code: string | undefined, cfgR: { dongPos?: boolean }, ds: Dong[], r: Row) =>
   modKey === 'ban-hang' && ds.length > 0 && Boolean(r._posBan || cfgR.dongPos || code === '3.1.1')   // 3.1.1 gồm đơn POS và phiếu Bán hàng lập tay lưu cùng màn
 
+/** Chứng từ bán hàng POS, lập tay, hoá đơn bán hàng, bán nội bộ (không gồm trả lại): hạch toán luôn qua Tk công nợ, thu tiền ngay thì phiếu thu tự sinh ghi riêng */
+const banTayCongNo = (modKey: string, cfgR: { prefix?: string; dongPos?: boolean }, r: Row) => modKey === 'ban-hang' && cfgR.prefix !== 'TL' && Boolean(r._posBan || cfgR.dongPos || cfgR.prefix === 'BNB')
+
+/** Tk công nợ của chứng từ bán hàng lập tay: ưu tiên 1 Tk user chọn ở đầu phiếu, hoặc Giá trị mặc định của chứng từ tại cửa hàng; ưu tiên 2 Tk công nợ ở danh mục Đối tượng; cuối cùng 131 */
+function tkCongNoBanTay(s: { donVi: string; goi?: string }, r: Row, prefix?: string, tkSua?: string): string {
+  if (tkSua) return tkSua
+  const ch = CUA_HANG.find(c => c.ten === r.cn || c.id === r.cn)
+  const md = ch ? macDinhCuaHang(s.donVi, prefix === 'BNB' ? '3.1.3' : prefix === 'HDB' ? '3.1.2' : '3.1.1', ch.id) : {}
+  return md['dau:tkCn'] || tkCongNoDoiTuong(String(r.doiTuong ?? '')) || (prefix === 'BNB' ? '136' : '131')
+}
+
+/** Tk công nợ mặc định của phiếu mua khi user chưa chọn ở đầu phiếu: Giá trị mặc định của chứng từ tại cửa hàng, rồi Tk công nợ của NCC ở danh mục Đối tượng, rồi 331 (mua nội bộ 336) */
+function tkCnMuaMd(s: { donVi: string }, r: Row, code: string | undefined, prefix?: string): string {
+  const ch = CUA_HANG.find(c => c.ten === r.cn || c.id === r.cn)
+  const md = ch && code ? macDinhCuaHang(s.donVi, code, ch.id) : {}
+  return md['dau:tkCn'] || tkCongNoDoiTuong(String(r.doiTuong ?? '')) || (prefix === 'MNB' ? '336' : '331')
+}
+
 /** Bút toán phân bổ chi phí trả trước, bản Pro (T969): kỳ của thẻ chi phí phân bổ đã chuyển Đã phân bổ (bấm Phân bổ hoặc tự động) sinh bút toán
  *  theo từng dòng chi tiết của thẻ: Nợ TK chi phí, Có TK chi phí trả trước trên thẻ, mang công việc, sản phẩm nếu tài khoản có chi tiết đó */
 function butToanPhanBoThe(): DongButToan[] {
@@ -154,7 +163,7 @@ export function gomButToan(s: SPhien): DongButToan[] {
   const ctTtMua = new Set<string>()
   duyetPhieu(s, ({ mod, sc, r, cfgR, ds, goc }) => {
     if (mod.key === 'tien') thongTinTt.set(String(r.id), { so: goc.so, ngay: goc.ngay, loaiCt: goc.loaiCt, dienGiai: goc.dienGiai, ghiChu: goc.ghiChu, to: goc.to })
-    else if ((muaSinhButToan(mod.key, cfgR.prefix, ds) && r._httt !== 'congno') || (banSinhButToan(mod.key, sc.code, cfgR, ds, r) && r._httt !== 'congno')) { const id = (r._ctTt as { id?: string } | undefined)?.id; if (id) ctTtMua.add(id) }
+    else if ((banSinhButToan(mod.key, sc.code, cfgR, ds, r) && !banTayCongNo(mod.key, cfgR, r) && r._httt !== 'congno')) { const id = (r._ctTt as { id?: string } | undefined)?.id; if (id) ctTtMua.add(id) }
   })
   const xuLy = ({ mod, sc, r, ma, cfgR, ds, goc }: PhieuGoc) => {
     if (mod.key === 'tien' && ctTtMua.has(String(r.id))) return
@@ -164,8 +173,8 @@ export function gomButToan(s: SPhien): DongButToan[] {
     if (muaSinhButToan(mod.key, cfgR.prefix, ds) && !dsRieng.length) {
       const httt = (r._httt as 'congno' | 'tienmat' | 'chuyenkhoan' | undefined) ?? 'congno'
       const ctTt = r._ctTt as { id?: string; so?: string } | undefined
-      const tkPhieu = tkPhieuMua(r, httt, String(r._quy ?? ''))   // Tk thanh toán, Tk thuế user đã sửa ở đầu phiếu (T964)
-      const bt = butToanMua(ds, tkPhieu.tt, { khongKho: cfgR.khongKho, dvVc: String(r._dvVc ?? ''), soMua: goc.so, soTt: ctTt?.so, soChuaCo: goc.so, thanhToanNgay: httt !== 'congno', tkThue: tkPhieu.thue, tkCpGoiY: cfgR.khongKho ? tkChiPhiCuaLy(String(r._lyDo ?? ''), s) : undefined })
+      const tkPhieu = tkPhieuMua(r, httt, String(r._quy ?? ''), tkCnMuaMd(s, r, sc.code, cfgR.prefix))   // luôn Tk công nợ (user sửa ở đầu phiếu, Giá trị mặc định, đối tượng), Tk thuế (T964)
+      const bt = butToanMua(ds, tkPhieu.tt, { khongKho: cfgR.khongKho, dvVc: String(r._dvVc ?? ''), soMua: goc.so, soChuaCo: goc.so, thanhToanNgay: false, tkThue: tkPhieu.thue, tkCpGoiY: cfgR.khongKho ? tkChiPhiCuaLy(String(r._lyDo ?? ''), s) : undefined })
       const tt = ctTt?.id ? thongTinTt.get(ctTt.id) : undefined
       const gocTt = tt ? { ngay: tt.ngay, loaiCt: tt.loaiCt, dienGiai: tt.dienGiai, ghiChu: tt.ghiChu, to: tt.to } : {}
       bt.forEach((b, i) => {
@@ -178,12 +187,14 @@ export function gomButToan(s: SPhien): DongButToan[] {
     }
     // Bán hàng POS, bán hàng lập tay, hoá đơn bán hàng: bút toán theo từng dòng hàng (butToanBan). Thu tiền ngay thì phiếu thu sinh đồng thời không liệt kê lần nữa:
     // Nợ 111x, 112x ghi ở chính chứng từ bán. Tài khoản hoặc đối ứng 111, 112 lấy số phiếu thu (ngày, loại, diễn giải theo phiếu thu), tài khoản kho giữ số chứng từ bán. Chưa thu: Nợ 131
-    if (banSinhButToan(mod.key, sc.code, cfgR, ds, r) && (r._posBan || !dsRieng.length)) {
+    if ((banSinhButToan(mod.key, sc.code, cfgR, ds, r) || (cfgR.prefix === 'BNB' && ds.length > 0)) && (r._posBan || !dsRieng.length)) {
       const ctTt = r._ctTt as { id?: string; so?: string; loai?: string } | undefined
       const httt = (r._httt as 'congno' | 'tienmat' | 'chuyenkhoan' | undefined) ?? (r._posBan && ctTt ? (ctTt.loai === 'thu' ? 'tienmat' : 'chuyenkhoan') : 'congno')
       const tkSua = tkPhieuSua(r)
-      const tkCn = tkSua.tt || (httt === 'congno' ? '131' : tkThanhToan(httt, String(r._quy ?? '')))
-      const bt = butToanBan(ds, { tkCn, tkThue: tkSua.thue || '33311', soCt: goc.so, coThue: !gtgtTyLe(s as never), ngay: goc.ngay, khongXuatKho: cfgR.khongXuatKho, traLai: sc.code === '3.1.4', soTt: httt !== 'congno' ? ctTt?.so || goc.so : undefined })
+      const tay = banTayCongNo(mod.key, cfgR, r)   // bán lập tay: luôn Tk công nợ, mọi bút toán ghi cho chứng từ bán; phiếu thu tự sinh có bút toán riêng
+      const tkCn = tay ? tkCongNoBanTay(s, r, cfgR.prefix, tkSua.tt) : tkSua.tt || (httt === 'congno' ? '131' : tkThanhToan(httt, String(r._quy ?? '')))
+      const laBnb = cfgR.prefix === 'BNB'   // bán nội bộ: Tk doanh thu là cột Tk có của dòng, dòng nào cũng ghi giá vốn như form
+      const bt = butToanBan(laBnb ? ds.map(d => ({ ...d, ...(d.tkCo ? { tkDt: d.tkCo } : {}) })) : ds, { giaVonMoiDong: laBnb, tkCn, tkThue: tkSua.thue || '33311', soCt: goc.so, coThue: !gtgtTyLe(s as never), ngay: goc.ngay, khongXuatKho: cfgR.khongXuatKho, traLai: sc.code === '3.1.4', soTt: !tay && httt !== 'congno' ? ctTt?.so || goc.so : undefined })
       const tt = ctTt?.id ? thongTinTt.get(ctTt.id) : undefined
       const gocTt = tt ? { ngay: tt.ngay, loaiCt: tt.loaiCt, dienGiai: tt.dienGiai, ghiChu: tt.ghiChu, to: tt.to } : {}
       bt.forEach((b, i) => {
@@ -199,7 +210,7 @@ export function gomButToan(s: SPhien): DongButToan[] {
       const ttGop = Boolean(ctTt?.id && ctTt.so && r._httt && r._httt !== 'congno')   // thanh toán ngay: phiếu thu, chi sinh đồng thời
       const tt = ttGop && ctTt?.id ? thongTinTt.get(ctTt.id) : undefined
       const gocTt = tt ? { ngay: tt.ngay, loaiCt: tt.loaiCt, dienGiai: tt.dienGiai, ghiChu: tt.ghiChu, to: tt.to } : {}
-      const bt = tinhButToan(cfgR, ds, Number(r.tong ?? r.tien) || 0, 0, Number(r.thue) || 0, goc.doiTuong, String(r.cn ?? ''), s.cheDo, mod.key === 'mua-hang' ? 'mua' : 'ban', undefined, mod.key === 'mua-hang' && ['MSC', 'TLN', 'CPM', 'BSHD'].includes(cfgR.prefix) ? tkPhieuMua(r, (r._httt as 'congno' | 'tienmat' | 'chuyenkhoan' | undefined) ?? 'congno', String(r._quy ?? '')) : tkPhieuSua(r))   // T966: phiếu mua phụ mặc định theo hình thức thanh toán
+      const bt = tinhButToan(cfgR, ds, Number(r.tong ?? r.tien) || 0, 0, Number(r.thue) || 0, goc.doiTuong, String(r.cn ?? ''), s.cheDo, mod.key === 'mua-hang' ? 'mua' : 'ban', undefined, mod.key === 'mua-hang' && ['MSC', 'TLN', 'CPM', 'BSHD', 'MNB'].includes(cfgR.prefix) ? tkPhieuMua(r, (r._httt as 'congno' | 'tienmat' | 'chuyenkhoan' | undefined) ?? 'congno', String(r._quy ?? ''), tkCnMuaMd(s, r, sc.code, cfgR.prefix)) : tkPhieuSua(r))   // T966: phiếu mua phụ mặc định theo hình thức thanh toán
       for (let i = 0; i + 1 < bt.length; i += 2) {
         const no = bt[i].so, co = bt[i + 1].so
         const soNo = ttGop ? soChungTuTt(no, co, goc.so, ctTt?.so) : goc.so, soCo = ttGop ? soChungTuTt(co, no, goc.so, ctTt?.so) : goc.so
@@ -220,7 +231,7 @@ export function gomButToan(s: SPhien): DongButToan[] {
     xuLy(p)
     out = chinh
     bufTien.set(String(p.r.id), buf)
-  }, true)
+  })
   for (const [id, buf] of bufTien) if (!daDung.has(id)) out.push(...buf)
   out.push(...butToanPhanBoThe())
   // Ngày mới nhất lên đầu; sort ổn định nên cặp Nợ, Có và thứ tự phân hệ trong cùng ngày giữ nguyên

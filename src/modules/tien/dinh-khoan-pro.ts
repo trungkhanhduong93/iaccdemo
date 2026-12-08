@@ -1,12 +1,13 @@
 // Phiếu thu, chi bản Pro: tài khoản Nợ, Có của dòng và chi tiết đi kèm tài khoản (đối tượng, công việc, thành phẩm, vật tư hàng hoá).
 // Nợ, Có lấy từ danh mục Quỹ tiền (1.12), Lý do nghiệp vụ (1.16), Đối tượng (1.5); người dùng chọn lại được trên dòng.
-import { CONG_VIEC, HANG_SX, DINH_KHOAN_CTK, ganLyDo, dungCho } from '../../data/mock'
+import { CUA_HANG, CONG_VIEC, HANG_SX, DINH_KHOAN_CTK, ganLyDo, dungCho } from '../../data/mock'
 import { loaiHangBan } from '../ban-hang/xuat-kho-ban'
 import type { Session } from '../../app/session'
 import type { Row } from '../types'
 import { fold } from '../../ui/format'
 import { getAllCatalogRows, laLyPhanBo } from '../../ui/generic/danhMucStore'
 import { tkCuaQuy, type Dong } from '../../ui/generic/gen'
+import { macDinhCuaHang } from '../../ui/generic/giaTriMacDinh'
 import { chiTietTheoTk, locTkChiTiet, heThongTk } from '../danh-muc/he-thong-tk'
 
 type Chu = (v: unknown) => string
@@ -57,12 +58,26 @@ interface DauVao { loai: string; ly: string; doiTuong: string; quy: string; s: P
 
 /** Tài khoản công nợ của phiếu thu, chi sinh từ chứng từ bán, mua (đường dẫn tham chiếu trỏ về chứng từ gốc): bán 131, bán nội bộ 136, mua 331,
  *  mua nội bộ 336; chứng từ gốc có Tk công nợ riêng thì ghi ở _tkCongNo. Không phải phiếu sinh từ bán, mua thì trả về rỗng */
-export function tkCongNoCuaGoc(r: Row | undefined): string {
+export function tkCongNoCuaGoc(r: Row | undefined, s?: Pick<Session, 'donVi'>): string {
   const rieng = chu(r?._tkCongNo)
   if (rieng) return rieng
   const di = chu(r?._thamChieuDi)
   if (/\/ban-hang\/3-1-3\//.test(di)) return '136'
+  // Bán hàng POS, lập tay, hoá đơn: cùng Tk công nợ với chứng từ bán (Giá trị mặc định của cửa hàng, rồi Tk công nợ của đối tượng, rồi 131)
+  const ma = /\/ban-hang\/3-1-(\d)\//.exec(di)?.[1]
+  if (ma && s) {
+    const ch = CUA_HANG.find(c => c.ten === chu(r?.cn) || c.id === chu(r?.cn))
+    const md = ch ? macDinhCuaHang(s.donVi, ma === '2' ? '3.1.2' : '3.1.1', ch.id) : {}
+    return md['dau:tkCn'] || tkCongNoDoiTuong(chu(r?.doiTuong)) || '131'
+  }
   if (/\/ban-hang\//.test(di)) return '131'
+  // Phiếu chi của phiếu mua: cùng Tk công nợ với phiếu mua (Giá trị mặc định của cửa hàng, rồi Tk công nợ của NCC, rồi 331; mua nội bộ 336)
+  const mua = /\/mua-hang\/4-1-(\d)\//.exec(di)?.[1]
+  if (mua && s) {
+    const ch = CUA_HANG.find(c => c.ten === chu(r?.cn) || c.id === chu(r?.cn))
+    const md = ch ? macDinhCuaHang(s.donVi, `4.1.${mua}`, ch.id) : {}
+    return md['dau:tkCn'] || tkCongNoDoiTuong(chu(r?.doiTuong)) || (mua === '7' ? '336' : '331')
+  }
   if (/\/mua-hang\/4-1-7\//.test(di)) return '336'
   if (/\/mua-hang\//.test(di)) return '331'
   return ''
@@ -161,7 +176,7 @@ export function bosungDinhKhoan(dong: Dong[], r: Row | undefined, s: Pick<Sessio
       } else {
         const tk = dinhKhoanThuChi({ loai, ly: d.ly ?? chu(r?._lyDo), doiTuong: dt, quy, s })
         // Thu, chi tiền của chứng từ bán, mua: thu Nợ quỹ tiền / Có Tk công nợ, chi Nợ Tk công nợ / Có quỹ tiền, theo Tk công nợ của chứng từ gốc
-        const cn = tkCongNoCuaGoc(r)
+        const cn = tkCongNoCuaGoc(r, s)
         if (cn) n = { ...d, tkNo: d.tkNo || (thu ? tkQuyCua(quy) : cn), tkCo: d.tkCo || (thu ? cn : tkQuyCua(quy)) }
         else n = { ...d, tkNo: d.tkNo || tk.tkNo || (thu ? tkQuyCua(quy) : '6422'), tkCo: d.tkCo || tk.tkCo || (thu ? '711' : tkQuyCua(quy)) }
       }

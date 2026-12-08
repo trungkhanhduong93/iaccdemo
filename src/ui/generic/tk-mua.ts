@@ -24,10 +24,10 @@ export function tkPhieuSua(r: Record<string, unknown> | undefined): { tt?: strin
 
 /** Tài khoản cấp phiếu mua (T964): Tk thanh toán/công nợ và Tk thuế hiện ở đầu phiếu, user sửa được, lưu vào phiếu ở _tkTt, _tkThue.
  *  Phiếu chưa lưu hai trường này (hoặc user để trống) thì dùng mặc định theo hình thức thanh toán và giá trị mặc định cửa hàng */
-export function tkPhieuMua(r: Record<string, unknown> | undefined, httt: HinhThucTt, quy: string, tkCongNoNcc?: string): { tt: string; thue: string } {
+export function tkPhieuMua(r: Record<string, unknown> | undefined, _httt: HinhThucTt, _quy: string, tkCongNoNcc?: string): { tt: string; thue: string } {
   const tuRow = (k: string) => (typeof r?.[k] === 'string' ? (r[k] as string).trim() : '')
   return {
-    tt: tuRow('_tkTt') || tkThanhToan(httt, quy, tkCongNoNcc),
+    tt: tuRow('_tkTt') || MAC_DINH_NHAP_MUA.tkCongNo || tkCongNoNcc || TK_CONG_NO_NCC,   // luôn Tk công nợ; trả ngay thì phiếu chi tự sinh ghi Nợ Tk công nợ, Có quỹ tiền
     thue: tuRow('_tkThue') || MAC_DINH_NHAP_MUA.tkThue,
   }
 }

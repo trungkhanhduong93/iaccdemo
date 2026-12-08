@@ -1,5 +1,5 @@
 // Dựng dữ liệu in từ một phiếu trong danh sách chứng từ (dữ liệu giả của gen.ts)
-import { tkKhoCua, tkThanhToan } from '../generic/tk-mua'
+import { tkKhoCua } from '../generic/tk-mua'
 import type { Row, VoucherCfg, LoaiCT } from '../../modules/types'
 import type { MauIn } from '../../app/mau-in'
 import { dongCua, nguoiTaoMau, tongDong, ttNghiepVu, quyCuaCq, tkCuaQuy, loaiThuChiCua, type Dong } from '../generic/gen'
@@ -110,8 +110,8 @@ export function duLieuIn(
   // Phiếu mua hàng, hoá đơn mua: Tk kho theo từng hàng, Có theo Tk thanh toán (quỹ tiền nếu trả ngay, ngược lại giữ TK công nợ của mẫu)
   if ((cfg.prefix === 'MH' || cfg.prefix === 'HDM') && mau.id === 'phieu-nhap-kho') {
     if (dsGoc.length) no = duyNhat(dsGoc.map(d => tkKhoCua(d, cfg.khongKho)))
-    const httt = row._httt as 'congno' | 'tienmat' | 'chuyenkhoan' | undefined
-    if (httt && httt !== 'congno') co = [tkThanhToan(httt, String(row._quy ?? ''))]
+    const tkCn = typeof row._tkTt === 'string' ? row._tkTt.trim() : ''   // Có Tk công nợ user chọn ở đầu phiếu; trả ngay đã có phiếu chi riêng
+    if (tkCn) co = [tkCn]
   }
   const laCq = loai?.k === 'cq' || row.loai === 'cq' || mau.id === 'phieu-chuyen-quy' || loaiThuChiCua(cfg, String(row.id ?? '')) === 'cq'
   if (laCq) {
