@@ -52081,6 +52081,19 @@ a.m-kqkd-con:active {
   }
 }
 
+/* Dòng không có mũi tên chừa chỗ mũi tên (16px + khoảng cách 12px) để cột số tiền mọi dòng thẳng hàng (T1033) */
+.m-kqkd-dong:not(:has(> .m-kqkd-mui)),
+.m-kqkd-con {
+  padding-right: 44px;
+}
+
+@media screen and (max-width: 370px) {
+  .m-kqkd-dong:not(:has(> .m-kqkd-mui)),
+  .m-kqkd-con {
+    padding-right: 42px;
+  }
+}
+
 /* ── Điện thoại: sổ doanh thu 3.2.5 một khuôn bảng 2 cột (T1030) ── */
 /* Sổ doanh thu 3.2.5 điện thoại: một khuôn bảng 2 cột (T1030, QD77) */
 .m-app.m-cap-2:has(.m-sdt-wrap) .m-than {

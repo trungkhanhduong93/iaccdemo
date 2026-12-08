@@ -11,13 +11,14 @@
 - Dòng con thụt vào, chữ nhỏ hơn, ghi % doanh thu và % so kỳ trước qua `lech()`. Con của chi phí tăng là đỏ, con của doanh thu tăng là xanh. Bấm dòng con mở `_drill`.
 - Chi phí NVL bấm mở màn Chi phí NVL theo `_drill` của dòng.
 - Ô tìm khớp cả tên dòng con, dòng con khớp thì hiện dòng cha và tự mở.
-- `src/styles/app.css`: lớp `m-kqkd-mui`, `m-kqkd-con`, nút dòng cha, thêm cuối mục T1029.
+- `src/styles/app.css`: lớp `m-kqkd-mui`, `m-kqkd-con`, nút dòng cha, thêm cuối mục T1029. Dòng không có mũi tên và dòng con chừa chỗ mũi tên bên phải để cột số tiền thẳng hàng.
 - `docs/QUYET-DINH.md`: thêm một ý vào QD131.
 
 ## Đã kiểm
 
 - `npm run typecheck`, `npm run build`: không lỗi.
-- `python tools/kiem_tra.py --nhanh` chạy 2 lần, cả 2 lần báo 3 lỗi. Hai lỗi Quy trình tiền gói Pro web là T978, đã gặp từ trước. Lỗi thứ ba "Sổ quỹ: kiểm tour điện thoại lỗi Locator.click: Timeout" là lỗi mới. Lỗi này không dính phần sửa: CSS mới chỉ dùng lớp `m-kqkd-`, code mới chỉ chạy ở 10.2.3. Đã ghi việc T1034.
+- `python tools/kiem_tra.py --nhanh` chạy 2 lần, cả 2 lần báo 3 lỗi. Hai lỗi Quy trình tiền gói Pro web là T978, đã gặp từ trước. Lỗi thứ ba "Sổ quỹ: kiểm tour điện thoại lỗi Locator.click: Timeout" là lỗi mới. Lỗi này không dính phần sửa: CSS mới chỉ dùng lớp `m-kqkd-`, code mới chỉ chạy ở 10.2.3. Đã ghi việc T1034. Lần chạy thứ 3, sau khi sửa thẳng cột, chỉ còn 2 lỗi T978, lỗi Sổ quỹ không lặp lại.
+- Thẳng cột: Playwright đo mép phải 29 ô số tiền khi mở hết dòng cha, cùng một chỗ (333px ở 390px, 305px ở 360px), không ô nào tràn, không rớt dòng.
 - `python tools/kiem_van.py src/ui/mobile/MKetQuaKinhDoanh.tsx`: sạch.
 - Playwright 390px gói S, doanh nghiệp TT58: mở, đóng dòng cha; bấm dòng con đổi đường dẫn; Chi phí NVL mở `chi-phi-nvl`; tìm tên lý do chi tự mở Chi phí trong tháng. Ở 360px không dòng con nào tràn ngang.
 - Tổng dòng con bằng số dòng cha (tháng 9/2026): Doanh thu 2.776.634.000, Chi phí trong tháng 1.322.250.000, Chi phí phân bổ 49.850.000.
@@ -25,7 +26,6 @@
 ## Dở dang, việc tiếp theo
 
 - T1034: tour điện thoại màn Sổ quỹ trong `kiem_tra.py` (khoảng dòng 5474-5506) hết giờ khi bấm. Cần tìm xem lỗi ở bộ kiểm hay ở màn.
-- Dòng có mũi tên làm cột số tiền lùi vào khoảng 28px so với dòng không có mũi tên (Lãi gộp, Lợi nhuận). Trum muốn thẳng cột thì chừa chỗ mũi tên cho mọi dòng.
 
 ## Bẫy, quyết định mới
 
