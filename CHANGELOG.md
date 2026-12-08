@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 08/12/2026
 
+- T1027: Điện thoại, Bán hàng POS gói Standard: dải cảnh báo số chứng từ chưa xuất kho, bấm mở tấm tích chọn để tạo xuất kho; nút Tạo xuất kho BH chọn cửa hàng, thời gian, tạo lại hết, giữ số phiếu cũ; tấm tiến trình, kết quả; nhãn Chưa xuất kho, Đã xuất kho, Không phát sinh trên từng dòng.
 - T1026: Gói Pro, trả lại hàng bán hạch toán qua Tk công nợ, hoàn tiền sinh phiếu chi riêng; mua nội bộ hạch toán Tk công nợ 336.
 - T1026: Gói Pro, bán hàng (POS, lập tay, hoá đơn, nội bộ) và mua hàng hạch toán qua Tk công nợ, không qua Tk thanh toán; thu, chi tiền ngay sinh phiếu thu, phiếu chi có bút toán riêng cùng Tk công nợ. Đồng bộ máy POS tự thêm khách mới vào Danh mục đối tượng; Tham chiếu của Xuất bán POS hiện phiếu thu thanh toán sau; sửa bấm số phiếu thu ở Bán hàng ra màn Thêm mới.
 
