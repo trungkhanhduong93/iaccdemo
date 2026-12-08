@@ -59,6 +59,7 @@ export interface Session {
   danhSoCt?: Record<string, Record<string, DanhSoCt>>   // mẫu đánh số chứng từ theo đơn vị rồi theo loại chứng từ (khoaCt), lưu ở Cấu hình kế toán; chưa lưu thì sinh số theo cách cũ. Chỉ bản web
   lamTronSo?: Record<string, LamTronSo>   // quy định làm tròn số theo đơn vị, chọn ở Cấu hình kế toán; chưa đặt là đơn giá 2, tiền ngoại tệ 2, tiền VND 0, số lượng 2, định lượng 2, tỷ lệ 2
   kieuSo?: Record<string, KieuSo>   // quy định chữ số và dấu phân cách theo đơn vị, chọn ở Cấu hình kế toán: 'vn' 1.234.567,89 (mặc định), 'qt' 1,234,567.89 (T710)
+  tienTeChinh?: Record<string, string>   // tiền tệ chính theo đơn vị, chọn ở Cấu hình kế toán > Cấu hình chung; chưa đặt là VND
   lyDoGhiDe?: Record<string, Record<string, { chiPhi: number; phanBo: number; nhomCp: string; tk?: string; tkTraTruoc?: string }>>   // lý do nghiệp vụ có sẵn sửa tích Là chi phí, Chi phí phân bổ nhiều kỳ, nhóm lý do theo đơn vị; khoá mã lý do (T700)
   giamVat?: Record<string, CauHinhGiamVat>   // giảm thuế GTGT theo nghị quyết theo đơn vị, chọn ở Cấu hình kế toán; chưa đặt là giảm 20% theo nghị quyết mới nhất (T754)
   tuDongPhanBo?: Record<string, boolean>   // gói Plus, Pro: Tự động phân bổ chi phí trả trước, theo đơn vị; chưa đặt là tắt, bật thì tới ngày cuối kỳ kỳ phân bổ tự chuyển Đã phân bổ (T969)

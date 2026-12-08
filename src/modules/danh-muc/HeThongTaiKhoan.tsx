@@ -16,6 +16,8 @@ import { heThongTk, type TaiKhoanDef, type TinhChatTk } from './he-thong-tk'
 /** Cột luôn hiện, không ẩn được ở Tuỳ chỉnh cột (T148) */
 const COT_CO_DINH = new Set(['so', 'ten'])
 import { TEN_ANH } from './he-thong-tk-en'
+import { DS_TIEN_TE, TIEN_TE_MAC_DINH } from './tien-te'
+import { useThongBao } from '../../app/thong-bao/data'
 
 /** Các ô đánh dấu theo dõi chi tiết suy theo số tài khoản */
 export function dsTheoDoiChiTiet(so: string): string[] {
@@ -30,6 +32,14 @@ export function dsTheoDoiChiTiet(so: string): string[] {
   return ds
 }
 
+/** Cột theo dõi chi tiết ở danh sách: khoá là ô tích cùng tên trong FormState */
+const COT_CHI_TIET: [CtKey, string, number][] = [
+  ['doiTuong', 'Đối tượng', 100], ['vatTu', 'Vật tư, hàng hoá', 130], ['congViec', 'Công việc, công trình', 150],
+  ['thanhPham', 'Thành phẩm', 110], ['thueVat', 'Thuế GTGT', 100], ['ngoaiBang', 'TK ngoài bảng', 120],
+]
+
+const ctTuForm = (f: FormState): Record<CtKey, boolean> => Object.fromEntries(COT_CHI_TIET.map(([k]) => [k, f[k]])) as Record<CtKey, boolean>
+
 /** Loại tài khoản theo chữ số đầu của số tài khoản (T154); form lưu chữ số */
 const LOAI_TK: { v: string; t: string }[] = [
   ['1', 'Tài sản ngắn hạn'], ['2', 'Tài sản dài hạn'], ['3', 'Nợ phải trả'], ['4', 'Vốn chủ sở hữu'], ['5', 'Doanh thu'],
@@ -38,7 +48,8 @@ const LOAI_TK: { v: string; t: string }[] = [
 const loaiTheoSo = (so: string) => (/^\d/.test(so) ? so[0] : '')
 
 /** Dòng đang hiện: thêm cờ Tổng hợp (khai báo) và Đang dùng. Tổng hợp phải khớp việc có tài khoản con, lệch thì báo sai tính chất */
-type TkHien = TaiKhoanDef & { tongHop: boolean; dangDung: boolean }
+type CtKey = 'doiTuong' | 'vatTu' | 'congViec' | 'thanhPham' | 'thueVat' | 'ngoaiBang'
+type TkHien = TaiKhoanDef & { tongHop: boolean; dangDung: boolean; ct?: Partial<Record<CtKey, boolean>>; ngoaiTe?: boolean; tienTe?: string }
 const saiTinhChat = (t: TkHien) => t.tongHop !== t.laCha
 const LY_DO_SAI = (t: TkHien) => (t.laCha ? 'Có tài khoản con nhưng đang là Chi tiết' : 'Là Tổng hợp nhưng chưa có tài khoản con')
 
@@ -54,7 +65,6 @@ interface FormState {
   dangDung: boolean
   coNgoaiTe: boolean
   loaiTien: string
-  tyGiaXuat: string
   doiTuong: boolean
   vatTu: boolean
   soLuong: boolean
@@ -87,7 +97,6 @@ function taoMacDinh(tk?: TkHien | null): FormState {
       dangDung: true,
       coNgoaiTe: false,
       loaiTien: 'USD',
-      tyGiaXuat: 'Bình quân gia quyền',
       doiTuong: false,
       vatTu: false,
       soLuong: false,
@@ -130,18 +139,17 @@ function taoMacDinh(tk?: TkHien | null): FormState {
     loai: loaiTheoSo(tk.so),
     dienGiai: '',
     dangDung: tk.dangDung,
-    coNgoaiTe: isNgoaiTe,
-    loaiTien: isNgoaiTe ? 'USD' : 'VND',
-    tyGiaXuat: 'Bình quân gia quyền',
-    doiTuong: isDoiTuong,
-    vatTu: isVatTu,
+    coNgoaiTe: tk.ngoaiTe ?? isNgoaiTe,
+    loaiTien: tk.tienTe ?? (isNgoaiTe ? 'USD' : 'VND'),
+    doiTuong: tk.ct?.doiTuong ?? isDoiTuong,
+    vatTu: tk.ct?.vatTu ?? isVatTu,
     soLuong: isSoLuong,
     khoanMuc: isKhoanMuc,
-    congViec: isCongViec,
-    thanhPham: isThanhPham,
-    thueVat: isThueVat,
+    congViec: tk.ct?.congViec ?? isCongViec,
+    thanhPham: tk.ct?.thanhPham ?? isThanhPham,
+    thueVat: tk.ct?.thueVat ?? isThueVat,
     thanhToan: isThanhToan,
-    ngoaiBang: s.startsWith('00'),
+    ngoaiBang: tk.ct?.ngoaiBang ?? s.startsWith('00'),
     nganHang: isNganHang,
     tenNganHang: isNganHang ? 'Vietcombank' : '',
     cuaHang: isNganHang ? 'Sở giao dịch' : '',
@@ -154,10 +162,12 @@ function taoMacDinh(tk?: TkHien | null): FormState {
 
 export function HeThongTaiKhoan({ sc, mod }: ScreenProps) {
   const { s, toast } = useSession()
+  const tiengAnh = useThongBao().nn === 'en'
+  const tienTeChinh = s.tienTeChinh?.[s.donVi] ?? TIEN_TE_MAC_DINH
   const base = useMemo(() => heThongTk(s.cheDo), [s.cheDo])
   // Tài khoản thêm trong phiên và chỉnh sửa (Tổng hợp, Đang dùng, tên, kiểu số dư); đổi chế độ thì làm lại
   const [them, setThem] = useState<TaiKhoanDef[]>([])
-  const [chinh, setChinh] = useState<Record<string, Partial<Pick<TkHien, 'tongHop' | 'dangDung' | 'ten' | 'tinhChat' | 'loai' | 'cha' | 'cap'>>>>({})
+  const [chinh, setChinh] = useState<Record<string, Partial<Pick<TkHien, 'tongHop' | 'dangDung' | 'ten' | 'tinhChat' | 'loai' | 'cha' | 'cap' | 'ct' | 'ngoaiTe' | 'tienTe'>>>>({})
   useEffect(() => { setThem([]); setChinh({}) }, [s.cheDo])
   const all: TkHien[] = useMemo(() => {
     const ds0 = them.length ? [...base, ...them].sort((a, b) => a.so.localeCompare(b.so)) : base
@@ -374,10 +384,10 @@ export function HeThongTaiKhoan({ sc, mod }: ScreenProps) {
     const so = form.so.trim()
     const coCon = dangSua ? all.some(t => t.cha === dangSua.so) : false
     if (dangSua) {
-      setChinh(c => ({ ...c, [so]: { ...c[so], ten: form.ten.trim(), tinhChat: form.tinhChat, tongHop: form.laCha, dangDung: form.dangDung, loai: LOAI_TK.find(l => l.v === form.loai)?.t ?? dangSua.loai, cha: form.cha || undefined, cap: form.cap } }))
+      setChinh(c => ({ ...c, [so]: { ...c[so], ten: form.ten.trim(), tinhChat: form.tinhChat, tongHop: form.laCha, dangDung: form.dangDung, loai: LOAI_TK.find(l => l.v === form.loai)?.t ?? dangSua.loai, cha: form.cha || undefined, cap: form.cap, ct: ctTuForm(form), ngoaiTe: form.coNgoaiTe, tienTe: form.loaiTien } }))
     } else {
       setThem(d => [...d, { so, ten: form.ten.trim(), cap: form.cap, cha: form.cha || undefined, laCha: false, tinhChat: form.tinhChat, loai: LOAI_TK.find(l => l.v === form.loai)?.t ?? '' }])
-      setChinh(c => ({ ...c, [so]: { tongHop: form.laCha, dangDung: form.dangDung } }))
+      setChinh(c => ({ ...c, [so]: { tongHop: form.laCha, dangDung: form.dangDung, ct: ctTuForm(form), ngoaiTe: form.coNgoaiTe, tienTe: form.loaiTien } }))
     }
     // Có tài khoản con thì phải là Tổng hợp; chưa có thì Tổng hợp là sai tính chất
     const lech = form.laCha !== coCon
@@ -394,6 +404,9 @@ export function HeThongTaiKhoan({ sc, mod }: ScreenProps) {
 
   const doiTongHop = useCallback((so: string, v: boolean) => {
     setChinh(c => ({ ...c, [so]: { ...c[so], tongHop: v } }))
+  }, [])
+  const doiChiTiet = useCallback((tk: TkHien, k: CtKey, v: boolean) => {
+    setChinh(c => ({ ...c, [tk.so]: { ...c[tk.so], ct: { ...Object.fromEntries(COT_CHI_TIET.map(([x]) => [x, taoMacDinh(tk)[x]])), ...c[tk.so]?.ct, [k]: v } } }))
   }, [])
   const doiDangDung = useCallback((so: string, v: boolean) => {
     setChinh(c => ({ ...c, [so]: { ...c[so], dangDung: v } }))
@@ -442,9 +455,29 @@ export function HeThongTaiKhoan({ sc, mod }: ScreenProps) {
       ),
     },
     {
+      k: 'tenAnh',
+      t: 'Tên tiếng Anh',
+      w: 230,
+      an: !tiengAnh,   // chỉ hiện khi xem tiếng Anh; ngôn ngữ khác ẩn, khách tự bật ở Tuỳ chỉnh cột
+      r: (r: Row) => <span className="muted">{TEN_ANH[r.so as string] || ''}</span>,
+    },
+    {
       k: 'loai',
       t: 'Loại tài khoản',
       w: 190,
+    },
+    {
+      k: 'cha',
+      t: 'Tài khoản cha',
+      w: 120,
+      an: true,
+      r: (r: Row) => <span className="code">{(r.cha as string) || ''}</span>,
+    },
+    {
+      k: 'cap',
+      t: 'Cấp',
+      w: 70,
+      an: true,
     },
     {
       k: 'tongHop',
@@ -469,9 +502,32 @@ export function HeThongTaiKhoan({ sc, mod }: ScreenProps) {
       w: 130,
     },
     {
+      k: 'tienTe',
+      t: 'Tiền tệ',
+      w: 90,
+      c: true,
+      // Tài khoản ngoại tệ (1112, 1122…) hiện loại tiền của tài khoản; còn lại là tiền tệ chính của đơn vị, mặc định VND
+      r: (r: Row) => { const f = taoMacDinh(r as unknown as TkHien); return <span className="muted">{f.coNgoaiTe ? f.loaiTien : tienTeChinh}</span> },
+    },
+    // Mỗi chi tiết theo dõi một cột, tích hoặc để trống; suy theo số tài khoản như ô tích trong panel sửa
+    ...COT_CHI_TIET.map(([k, t, w]): Col => ({
+      k, t, w, c: true,
+      r: (r: Row) => {
+        const tk = r as unknown as TkHien
+        const bat = taoMacDinh(tk)[k]
+        return (
+          <span className="tk-cong-tac">
+            <button type="button" role="switch" aria-checked={bat} aria-label={`${t} ${tk.so}`}
+              className={`ds-ct${bat ? ' on' : ''}`}
+              onClick={e => { e.stopPropagation(); doiChiTiet(tk, k, !bat) }}><i /></button>
+          </span>
+        )
+      },
+    })),
+    {
       k: 'trangThai',
       t: 'Trạng thái',
-      w: 160,
+      w: 110,
       r: (r: Row) => {
         const tk = r as unknown as TkHien
         return (
@@ -479,12 +535,11 @@ export function HeThongTaiKhoan({ sc, mod }: ScreenProps) {
             <button type="button" role="switch" aria-checked={tk.dangDung} aria-label={`Đang sử dụng ${tk.so}`}
               className={`ds-ct${tk.dangDung ? ' on' : ''}`}
               onClick={e => { e.stopPropagation(); doiDangDung(tk.so, !tk.dangDung) }}><i /></button>
-            <span className="muted">{tk.dangDung ? 'Đang dùng' : 'Ngừng dùng'}</span>
           </span>
         )
       },
     },
-  ], [q, moRong, all, doiTongHop, doiDangDung])
+  ], [q, moRong, all, doiTongHop, doiDangDung, doiChiTiet, tiengAnh, tienTeChinh])
 
   const cot = useCotDs('/danh-muc/1-1', cols, COT_CO_DINH)
 
@@ -713,22 +768,7 @@ export function HeThongTaiKhoan({ sc, mod }: ScreenProps) {
                           value={form.loaiTien}
                           onChange={e => setForm(f => ({ ...f, loaiTien: e.target.value }))}
                         >
-                          <option value="USD">USD</option>
-                          <option value="EUR">EUR</option>
-                          <option value="VND">VND</option>
-                        </Select>
-                      </div>
-                      <div className="f">
-                        <label>Cách tính tỷ giá xuất</label>
-                        <Select
-                          className="inp"
-                          disabled={!form.coNgoaiTe}
-                          value={form.tyGiaXuat}
-                          onChange={e => setForm(f => ({ ...f, tyGiaXuat: e.target.value }))}
-                        >
-                          <option value="Bình quân gia quyền">Bình quân gia quyền</option>
-                          <option value="Đích danh">Đích danh</option>
-                          <option value="Nhập trước xuất trước">Nhập trước xuất trước</option>
+                          {DS_TIEN_TE.map(x => <option key={x.ma} value={x.ma}>{x.ma}</option>)}
                         </Select>
                       </div>
                     </div>

@@ -23,6 +23,7 @@ import type { CauHinhDM } from '../danh-muc/truong-dm'
 import type { KieuSo } from '../../ui/format'
 import { LAM_TRON_MAC_DINH, O_LAM_TRON, type LamTronSo } from '../../app/lam-tron-so'
 import { CauHinhChungTu } from './CauHinhChungTu'
+import { DS_TIEN_TE, TIEN_TE_MAC_DINH } from '../danh-muc/tien-te'
 import { TheCauHinhHddt, cauHinhHddt, loiHddt, type CauHinhHddt } from '../ban-hang/hddt'
 import { CACH_NVL, DS_CACH_NVL, cachNvlHienTai, datCachNvl, type CachNvl } from '../home/chi-phi-nvl'
 import { NGHI_QUYET_GIAM_VAT, cauHinhGiamVat, coCauHinhGiamVat, coGiamThue, type CauHinhGiamVat, type DongGiamVat } from '../ban-hang/giam-thue'
@@ -718,12 +719,14 @@ export function CauHinh({ sc }: ScreenProps) {
   // Kỳ kết chuyển cuối kỳ (T1025): tháng, quý hoặc năm; màn Tổng hợp › Kết chuyển chỉ cho chọn kỳ theo kiểu này
   const coKetChuyen = coTrongGoi('10.1.5', s.goi) && (s.cheDo === 'TT99' || s.cheDo === 'TT133')
   const [kyKc, setKyKc] = useState<'thang' | 'quy' | 'nam'>(s.kyKetChuyen?.[s.donVi] ?? 'thang')
+  // Tiền tệ chính của đơn vị: mặc định VND; danh sách lấy từ danh mục tiền tệ (1.9)
+  const [tienTe, setTienTe] = useState(s.tienTeChinh?.[s.donVi] ?? TIEN_TE_MAC_DINH)
   const [tab, setTab] = useState('so')
   const luu = () => {
     const loi = loiGv() ?? (coHddt ? loiHddt(hd) : null)
     if (loi) { toast(loi, { loai: 'loi' }); return }
     const gvLuu = { ...gv, ds: [dongGv] }
-    set({ kieuSo: { ...s.kieuSo, [s.donVi]: kieu }, lamTronSo: { ...s.lamTronSo, [s.donVi]: lt }, ...(suaGiamVat ? { giamVat: { ...s.giamVat, [s.donVi]: gvLuu } } : {}),
+    set({ kieuSo: { ...s.kieuSo, [s.donVi]: kieu }, tienTeChinh: { ...s.tienTeChinh, [s.donVi]: tienTe }, lamTronSo: { ...s.lamTronSo, [s.donVi]: lt }, ...(suaGiamVat ? { giamVat: { ...s.giamVat, [s.donVi]: gvLuu } } : {}),
       ...(coHddt ? { hddt: { ...s.hddt, [s.donVi]: hd } } : {}),
       ...(coTkNhom ? { tkTheoNhom: { ...s.tkTheoNhom, [s.donVi]: tkNhom } } : {}),
       ...(coTuDongPb ? { tuDongPhanBo: { ...s.tuDongPhanBo, [s.donVi]: tuDongPb } } : {}),
@@ -748,6 +751,14 @@ export function CauHinh({ sc }: ScreenProps) {
       </div>
       {tabHt === 'so' && <div className="grid g2" style={{ alignItems: 'start' }}>
         <div className="grid" style={cot}>
+        <Card title="Tiền tệ">
+          <div className="form-grid ch-so" data-hd="tienTeChinh">
+            <div className="f c2"><label>Tiền tệ chính</label>
+              <Select className="inp" value={tienTe} aria-label="Tiền tệ chính" onChange={e => setTienTe(e.target.value)}
+                ds={DS_TIEN_TE.map(t => ({ v: t.ma, t: `${t.ma} - ${t.ten}` }))} /></div>
+          </div>
+          <Note kind="gray">Mặc định VND. Các tiền tệ khác trong danh mục tiền tệ được coi là ngoại tệ khi hạch toán.</Note>
+        </Card>
         <Card title="Quy định chữ số và dấu phân cách">
           <div className="form-grid ch-so" data-hd="kieuSo">
             <div className="f c2"><label>Tiêu chuẩn định dạng số</label>
