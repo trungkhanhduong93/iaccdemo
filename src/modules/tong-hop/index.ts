@@ -30,7 +30,7 @@ const tongHop: ModuleDef = {
     '10.1.3': { kind: 'custom', comp: SoDuBanDau },
     '10.1.4': { kind: 'custom', comp: KiemTraCuoiKy },
     '10.1.5': { kind: 'custom', comp: KetChuyen },
-    '10.1.6': { kind: 'custom', comp: KhoaSo, goi: ['PR'] },   // gói Plus khoá sổ ở Hệ thống như gói Standard (T721)
+    '10.1.6': { kind: 'custom', comp: KhoaSo, goi: ['PR'], anTab: ['PR'] },   // gói Plus khoá sổ ở Hệ thống như gói Standard (T721); ẩn khỏi menu tổng hợp, đường dẫn và nút Mở màn khoá sổ vẫn mở được
     '10.1.9': { tool: { nut: 'Kết chuyển số dư sang năm 2027', mota: 'Chuyển số dư cuối năm tài chính sang đầu năm mới, kể cả khi đổi chế độ kế toán hoặc tách dữ liệu đơn vị.', caiDat: [['Từ năm', '2026'], ['Sang năm', '2027']] } },
     '10.2.1': { kind: 'custom', comp: CanDoiPhatSinh },
     '10.2.2': { kind: 'custom', comp: CanDoiKeToan, ten: 'Báo cáo tình hình tài chính' },

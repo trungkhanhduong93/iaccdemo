@@ -22,12 +22,6 @@ export const quyTrinh: QuyTrinhDef = {
       { ten: 'Chuyển quỹ', tone: 'info', nut: [
         { ten: 'Chuyển quỹ', icon: 'swap', di: 'tien/2-1-1/moi?loai=cq' },
       ] },
-      { ten: 'Đối chiếu công nợ', tone: 'ad', nut: [
-        { ten: 'Biên bản đối chiếu công nợ', icon: 'scale', di: 'tien/2-1-2/moi' },
-      ] },
-      { ten: 'Phân bổ chi phí chuỗi', tone: 'st', nut: [
-        { ten: 'Phân bổ chi phí chuỗi', icon: 'layers', di: 'tien/2-1-3' },
-      ] },
     ],
     ra: { ten: 'Sổ sách, báo cáo', nut: [
       { ten: 'Sổ quỹ tiền mặt', icon: 'wallet', di: 'tien/2-2-1' },

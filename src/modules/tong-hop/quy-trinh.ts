@@ -9,7 +9,6 @@ export const quyTrinh: QuyTrinhDef = {
     { chinh: { ten: 'Kiểm tra cuối kỳ', icon: 'check', di: 'tong-hop/10-1-4' },
       duoi: [{ ten: 'Cảnh báo số liệu', icon: 'alert', di: 'tien-ich/11-6' }] },
     { chinh: { ten: 'Kết chuyển cuối kỳ', icon: 'swap', di: 'tong-hop/10-1-5' } },
-    { chinh: { ten: 'Khoá sổ', icon: 'shield', di: 'tong-hop/10-1-6' } },
     { chinh: { ten: 'Báo cáo tài chính', icon: 'chart', di: 'tong-hop/10-2-2' },
       tren: [{ ten: 'Báo cáo quản trị F&B', icon: 'pulse', di: 'tong-hop/10-3-1' }] },
   ],
