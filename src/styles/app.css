@@ -52560,3 +52560,6 @@ a.m-kqkd-con:active {
   color: var(--blue, #0560a6);
   white-space: nowrap;
 }
+
+/* ── Bảng số dư chi tiết tài khoản (Số dư ban đầu) ── */
+body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống của ô chọn nằm trên hộp (hộp z-index 1000) */

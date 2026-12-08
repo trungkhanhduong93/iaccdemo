@@ -10,7 +10,7 @@ import { apKhoPhieu } from '../../ui/generic/daXoa'
 
 export type TrangThaiTd = 'co' | 'chua'
 /** id = mã hàng|ĐVT: một mặt hàng có nhiều dòng tồn đầu miễn khác ĐVT */
-export interface DongTonDau { id: string; ma: string; ten: string; nhom: string; nhomMa: string; dvt: string; dvtMa: string; sl: number | null; gia: number | null; tien: number | null; xem: boolean; ngay?: string; co: boolean }
+export interface DongTonDau { id: string; ma: string; ten: string; nhom: string; nhomMa: string; dvt: string; dvtMa: string; sl: number | null; gia: number | null; tien: number | null; xem: boolean; ngay?: string; co: boolean; tkKho?: string; cn?: string }
 export type LyDoKhoa = { loai: 'kiem-ke'; so: string; ngay: string; id: string } | { loai: 'khoa-so'; cuaHang: string; ky: string }
 
 /** Ngày số dư tồn kho ban đầu, trùng mẫu đã duyệt; sau mốc khoá sổ chung tháng 8/2026 của dữ liệu mẫu */
@@ -47,7 +47,8 @@ export function dsTonDau(kho: string): DongTonDau[] {
     return (ls?.length ? ls : [{ dvt: h.dvt, sl: null, gia: null }]).map(l => {
       const sl = l.sl, gia = l.gia
       return { id: `${h.ma}|${l.dvt}`, ma: h.ma, ten: h.ten, nhom: h.nhom, nhomMa: maNhom(h.nhom), dvt: l.dvt, dvtMa: maDvt(l.dvt), sl, gia,
-        tien: sl != null && gia != null ? sl * gia : null, co: sl != null || gia != null, xem: (sl == null) !== (gia == null) }
+        tien: sl != null && gia != null ? sl * gia : null, co: sl != null || gia != null, xem: (sl == null) !== (gia == null),
+        tkKho: String((h as { tkKho?: string }).tkKho || '152') }   // tài khoản kho theo danh mục hàng hoá, như bảng đối chiếu Số dư tài khoản
     })
   })
 }

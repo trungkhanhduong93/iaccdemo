@@ -157,6 +157,7 @@ export function Table({
   virtual,
   onToggleGroup,
   gopO,
+  nhanDem = 'chứng từ',
 }: {
   cols: Col[]
   rows: (Row | GroupNode)[]
@@ -172,6 +173,7 @@ export function Table({
   keDoc?: boolean                       // kẻ dọc giữa các cột
   virtual?: boolean                     // bật cuộn ảo cho danh sách lớn
   onToggleGroup?: (id: string) => void  // đóng mở nhóm
+  nhanDem?: string                      // đơn vị đếm ở dòng nhóm, mặc định chứng từ
   gopO?: (r: Row) => string | undefined  // khoá nhóm dòng: các dòng liền nhau cùng khoá gộp chung một ô ở cột có gop (T828); không dùng khi cuộn ảo
 }) {
   const doRongCtx = useContext(BaoCaoDoRongCtx)
@@ -438,7 +440,7 @@ export function Table({
                         >
                           <span className="ds-grp-icon">{grp.expanded ? '▼' : '▶'}</span>
                           <span className="ds-grp-title">{grp.colTen}: <b>{grp.name}</b></span>
-                          <span className="ds-grp-count">({grp.count} chứng từ)</span>
+                          <span className="ds-grp-count">({grp.count} {nhanDem})</span>
                         </td>
                       )
                     }
