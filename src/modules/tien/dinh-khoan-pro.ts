@@ -67,7 +67,7 @@ export function tkCongNoCuaGoc(r: Row | undefined, s?: Pick<Session, 'donVi'>): 
   const ma = /\/ban-hang\/3-1-(\d)\//.exec(di)?.[1]
   if (ma && s) {
     const ch = CUA_HANG.find(c => c.ten === chu(r?.cn) || c.id === chu(r?.cn))
-    const md = ch ? macDinhCuaHang(s.donVi, ma === '2' ? '3.1.2' : '3.1.1', ch.id) : {}
+    const md = ch ? macDinhCuaHang(s.donVi, ma === '2' || ma === '4' ? `3.1.${ma}` : '3.1.1', ch.id) : {}
     return md['dau:tkCn'] || tkCongNoDoiTuong(chu(r?.doiTuong)) || '131'
   }
   if (/\/ban-hang\//.test(di)) return '131'

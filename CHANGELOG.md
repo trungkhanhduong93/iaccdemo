@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 08/12/2026
 
+- T1026: Gói Pro, trả lại hàng bán hạch toán qua Tk công nợ, hoàn tiền sinh phiếu chi riêng; mua nội bộ hạch toán Tk công nợ 336.
 - T1026: Gói Pro, bán hàng (POS, lập tay, hoá đơn, nội bộ) và mua hàng hạch toán qua Tk công nợ, không qua Tk thanh toán; thu, chi tiền ngay sinh phiếu thu, phiếu chi có bút toán riêng cùng Tk công nợ. Đồng bộ máy POS tự thêm khách mới vào Danh mục đối tượng; Tham chiếu của Xuất bán POS hiện phiếu thu thanh toán sau; sửa bấm số phiếu thu ở Bán hàng ra màn Thêm mới.
 
 ## 07/12/2026

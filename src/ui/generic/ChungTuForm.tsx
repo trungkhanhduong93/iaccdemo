@@ -267,7 +267,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   // Cập nhật TK nợ/có trên dòng theo hình thức thanh toán
   const laBnb = nhom === 'ban' && cfg.prefix === 'BNB'   // bán nội bộ: công nợ phải thu nội bộ 136
   // Bán hàng lập tay, hoá đơn bán hàng, bán nội bộ: luôn hạch toán qua Tk công nợ (thu tiền ngay đã có phiếu thu riêng). Mặc định theo đối tượng rồi 131 (bán nội bộ 136)
-  const tkCnBanTay = nhom === 'ban' && sc.code !== '3.1.4' && (Boolean(cfg.dongPos) || laBnb)
+  const tkCnBanTay = nhom === 'ban' && (Boolean(cfg.dongPos) || laBnb)   // gồm trả lại hàng bán 3.1.4: Có Tk công nợ, hoàn tiền thì phiếu chi riêng
   const tkCnTheoDt = (dt: string) => tkCongNoDoiTuong(dt) || (laBnb ? '136' : nhom === 'mua' ? (cfg.prefix === 'MNB' ? '336' : '331') : '131')
   const laMnb = nhom === 'mua' && cfg.prefix === 'MNB'   // mua nội bộ: công nợ phải trả nội bộ 336, tự sinh từ bán nội bộ
   const tkDoiUng = hinhThucTt === 'tienmat' ? '1111' : hinhThucTt === 'chuyenkhoan' ? '1121' : (laMnb ? '336' : nhom === 'mua' ? '331' : laBnb ? '136' : '131')

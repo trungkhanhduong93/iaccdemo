@@ -114,14 +114,14 @@ const muaSinhButToan = (modKey: string, prefix: string, ds: Dong[]) => modKey ==
 const banSinhButToan = (modKey: string, code: string | undefined, cfgR: { dongPos?: boolean }, ds: Dong[], r: Row) =>
   modKey === 'ban-hang' && ds.length > 0 && Boolean(r._posBan || cfgR.dongPos || code === '3.1.1')   // 3.1.1 gồm đơn POS và phiếu Bán hàng lập tay lưu cùng màn
 
-/** Chứng từ bán hàng POS, lập tay, hoá đơn bán hàng, bán nội bộ (không gồm trả lại): hạch toán luôn qua Tk công nợ, thu tiền ngay thì phiếu thu tự sinh ghi riêng */
-const banTayCongNo = (modKey: string, cfgR: { prefix?: string; dongPos?: boolean }, r: Row) => modKey === 'ban-hang' && cfgR.prefix !== 'TL' && Boolean(r._posBan || cfgR.dongPos || cfgR.prefix === 'BNB')
+/** Chứng từ bán hàng POS, lập tay, hoá đơn bán hàng, bán nội bộ, trả lại hàng bán: hạch toán luôn qua Tk công nợ, thu tiền ngay thì phiếu thu tự sinh ghi riêng */
+const banTayCongNo = (modKey: string, cfgR: { prefix?: string; dongPos?: boolean }, r: Row) => modKey === 'ban-hang' && Boolean(r._posBan || cfgR.dongPos || cfgR.prefix === 'BNB')
 
 /** Tk công nợ của chứng từ bán hàng lập tay: ưu tiên 1 Tk user chọn ở đầu phiếu, hoặc Giá trị mặc định của chứng từ tại cửa hàng; ưu tiên 2 Tk công nợ ở danh mục Đối tượng; cuối cùng 131 */
 function tkCongNoBanTay(s: { donVi: string; goi?: string }, r: Row, prefix?: string, tkSua?: string): string {
   if (tkSua) return tkSua
   const ch = CUA_HANG.find(c => c.ten === r.cn || c.id === r.cn)
-  const md = ch ? macDinhCuaHang(s.donVi, prefix === 'BNB' ? '3.1.3' : prefix === 'HDB' ? '3.1.2' : '3.1.1', ch.id) : {}
+  const md = ch ? macDinhCuaHang(s.donVi, prefix === 'BNB' ? '3.1.3' : prefix === 'HDB' ? '3.1.2' : prefix === 'TL' ? '3.1.4' : '3.1.1', ch.id) : {}
   return md['dau:tkCn'] || tkCongNoDoiTuong(String(r.doiTuong ?? '')) || (prefix === 'BNB' ? '136' : '131')
 }
 
