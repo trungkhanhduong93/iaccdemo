@@ -11,12 +11,14 @@ import { MAN_KK, mauDieuChinh, mauKiemKe } from './dieu-chinh'
 import { PhieuSanXuat } from './PhieuSanXuat'
 import { CongThucScreen } from './CongThuc'
 import { TinhGiaVon } from './tinh-gia-von/TinhGiaVon'
-import { cauHinhSx, type LoaiSx } from './san-xuat'
-import { baoCaoKiemKe, chiTietKho, chungTuKho, tongHopKho, tongHopTra, type NguonPhieu } from './bao-cao'
+import { SX, cauHinhSx, phieuMauSx, type LoaiSx } from './san-xuat'
+import { baoCaoKiemKe, chiTietKho, chungTuKho, tongHopKho, tongHopTra, type LoaiPhieu, type NguonPhieu } from './bao-cao'
 import { PhieuDieuChuyen } from './PhieuDieuChuyen'
 import { DCN, cauHinhDcn, phieuMauDcn, type LoaiDcn } from './dieu-chuyen'
 import banHang from '../ban-hang'
 import muaHang from '../mua-hang'
+import { mauMnb } from '../ban-hang/noi-bo'
+import type { Goi } from '../../app/plan'
 
 const phieu = (prefix: string, them: string, dienGiai: string[], noCo: VoucherCfg['noCo'], doiTuong: VoucherCfg['doiTuong'] = 'none', nhan?: string): Partial<ScreenDef> =>
   ({ voucher: { prefix, them, dienGiai, noCo, doiTuong, nhan, dong: 'nvl', tien: [0, 0], thue: 0, nguon: 'IVT', soTT58: 'Sổ chi tiết vật liệu, dụng cụ, hàng hoá' } })
@@ -77,7 +79,17 @@ const phieuCua = (m: ModuleDef, ma: string, loai: string): NguonPhieu => {
   return { loai, cfg: sc.voucher!, seed: ma, di: `${m.key}/${sc.slug}` }
 }
 const phieuDc = (loai: LoaiDcn): NguonPhieu => ({ loai: DCN[loai].ten, cfg: cauHinhDcn(loai), seed: DCN[loai].man, di: DCN[loai].man, ds: () => phieuMauDcn(loai) })
-const NHAP = () => [phieuCua(muaHang, '4.1.1', 'Nhập mua'), phieuCua(kho, '5.1.1', 'Nhập khác'), phieuCua(banHang, '3.1.4', 'Khách trả lại'), phieuDc('ndc')]
+/** Loại phiếu nhập và gói có loại đó (T1028): báo cáo nhập chỉ lên cột, số của loại gói đang dùng lập được */
+const LOAI_NHAP: LoaiPhieu[] = [
+  ['Nhập mua', ['S', 'PL', 'PR']], ['Nhập mua sơ chế', ['PR']], ['Mua nội bộ', ['PR']], ['Nhập kho', ['PL', 'PR']],
+  ['Nhập sơ chế', ['PR']], ['Nhập sản phẩm', ['PR']], ['Nhập điều chuyển', ['PL', 'PR']], ['Nhập điều chỉnh', ['S', 'PL', 'PR']], ['Khách trả lại', ['PL', 'PR']],
+]
+const phieuNsx = (loai: 'nsc' | 'ncb'): NguonPhieu => ({ loai: SX[loai].ten, cfg: cauHinhSx(loai), seed: SX[loai].man, di: SX[loai].man, ds: () => phieuMauSx(loai) })
+const NHAP = (goi?: Goi) => [phieuCua(muaHang, '4.1.1', 'Nhập mua'), phieuCua(muaHang, '4.1.3', 'Nhập mua sơ chế'),
+  { ...phieuCua(muaHang, '4.1.7', 'Mua nội bộ'), ds: mauMnb }, phieuCua(kho, '5.1.1', 'Nhập kho'), phieuNsx('nsc'), phieuNsx('ncb'), phieuDc('ndc'),
+  { loai: 'Nhập điều chỉnh', cfg: DIEU_CHINH.voucher!, seed: 'ndc', di: 'kho/dieu-chinh', ds: () => mauDieuChinh(KK.voucher!).filter(r => r.loai === 'ndc') },
+  phieuCua(banHang, '3.1.4', 'Khách trả lại')]
+  .filter(n => !goi || LOAI_NHAP.some(([l, g]) => l === n.loai && g!.includes(goi)))
 const nx = (ds: NguonPhieu[], k: 'Nhập' | 'Xuất') => ds.map(x => ({ ...x, nx: k }))
 const XUAT = () => [phieuCua(banHang, '5.1.2', 'Bán hàng POS'),   // Xuất kho bán hàng đã sang Bán hàng (T887)
   phieuCua(kho, '5.1.2-2', 'Xuất bán hàng'), phieuCua(kho, '5.1.2-3', 'Xuất huỷ'),
@@ -86,8 +98,8 @@ const TRA = () => [phieuCua(banHang, '3.1.4', 'Khách trả lại'), phieuCua(mu
 const baoCaoMoi = (slug: string, ten: string, report: Omit<ReportCfg, 'kieu'>): ScreenDef =>
   ({ code: slug.replace(/-/g, '.'), slug, ten, nhom: 'Sổ sách, báo cáo', kind: 'report', report: { kieu: 'bangke', theoCn: true, ...report } })
 const BAO_CAO_MOI = [
-  baoCaoMoi('5-2-9', 'Tổng hợp nhập kho', tongHopKho(NHAP, ['Nhập mua', 'Nhập khác', 'Khách trả lại', 'Nhập điều chuyển'], '5-2-10')), baoCaoMoi('5-2-10', 'Chi tiết nhập kho', chiTietKho(NHAP)),
-  baoCaoMoi('5-2-11', 'Tổng hợp xuất kho', tongHopKho(XUAT, ['Bán hàng POS', 'Xuất bán hàng', 'Xuất huỷ', 'Xuất khác', 'Xuất điều chuyển', 'Trả nhà cung cấp'], '5-2-12')), baoCaoMoi('5-2-12', 'Chi tiết xuất kho', chiTietKho(XUAT)),
+  baoCaoMoi('5-2-9', 'Tổng hợp nhập kho', tongHopKho(NHAP, LOAI_NHAP, '5-2-10')), baoCaoMoi('5-2-10', 'Chi tiết nhập kho', chiTietKho(NHAP)),
+  baoCaoMoi('5-2-11', 'Tổng hợp xuất kho', tongHopKho(XUAT, ['Bán hàng POS', 'Xuất bán hàng', 'Xuất huỷ', 'Xuất khác', 'Xuất điều chuyển', 'Trả nhà cung cấp'].map((l): LoaiPhieu => [l]), '5-2-12')), baoCaoMoi('5-2-12', 'Chi tiết xuất kho', chiTietKho(XUAT)),
   baoCaoMoi('5-2-13', 'Tổng hợp hàng trả lại', tongHopTra(TRA)), baoCaoMoi('5-2-14', 'Chi tiết hàng trả lại', chiTietKho(TRA)),
   baoCaoMoi('5-2-15', 'Báo cáo kiểm kê', baoCaoKiemKe(() => KK.voucher!)),   // thừa, thiếu theo mặt hàng, kho từ phiếu kiểm kê (T244)
 ]
@@ -102,7 +114,7 @@ const chiGoiPro = (ds: ScreenDef[]) => ds.map(sc => CHI_GOI_PRO.includes(sc.code
 
 /** Tab Chứng từ kho (đứng sau Quy trình): danh sách mọi chứng từ sinh luồng nhập, xuất kho của mã hàng theo dõi tồn kho, gộp từ các nguồn nhập, xuất */
 const CT_KHO: ScreenDef = { slug: 'chung-tu-kho', ten: 'Chứng từ kho tổng hợp', ngan: 'Chứng từ kho', nhom: 'Chứng từ', kind: 'report', tab: true, icon: 'list', goi: ['PL', 'PR'],   // Standard không có (T989)
-  report: { kieu: 'bangke', theoCn: true, ...chungTuKho(() => [...nx(NHAP(), 'Nhập'), ...nx(XUAT(), 'Xuất')]) } }
+  report: { kieu: 'bangke', theoCn: true, ...chungTuKho(goi => [...nx(NHAP(goi), 'Nhập'), ...nx(XUAT(), 'Xuất')]) } }
 
 /** Tab Kho ẩn khỏi thanh tab mọi gói, đường dẫn vẫn mở được (báo cáo, sơ đồ quy trình còn trỏ tới).
  *  Bỏ hẳn: Xuất bán hàng, Công thức sơ chế, Công thức chế biến, Bổ sung giá nhập, Giá thành đơn giản, Định mức tồn.

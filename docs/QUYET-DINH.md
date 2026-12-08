@@ -1449,3 +1449,8 @@ Trum chốt 14/12/2026 (T1063, T1064, T1065, T1066, T1067):
 - Trình sửa không hiện số từng khoản ở khu Cộng, Trừ. Muốn xem số thì nhìn bảng xem thử bên phải; nhiều cột thì bảng cuộn ngang, Chỉ tiêu và Mã đứng yên.
 - Khu "Dòng trong báo cáo" ở công thức dòng tổng mặc định hiện 2 hàng chip, có nút Xem thêm, Thu gọn.
 - Lọc khoản theo danh mục mà tài khoản theo dõi chi tiết (111 theo Quỹ, 131 theo Đối tượng, 112 theo Tài khoản ngân hàng…). Chọn trong hộp giữa màn hình có ô tìm, tích nhiều. Bản mẫu chỉ lưu điều kiện, số xem thử chưa lọc theo danh mục.
+## QD137. Báo cáo nhập kho lên loại phiếu theo gói (08/12/2026)
+
+- dinhlanphuongipacc chốt: gói nào có chứng từ nhập gì thì Tổng hợp nhập kho lên loại đó. Standard: Nhập mua, Nhập điều chỉnh.
+- Plus: Nhập mua, Nhập kho, Nhập điều chuyển, Nhập điều chỉnh, Khách trả lại. Pro: thêm Nhập mua sơ chế, Mua nội bộ, Nhập sơ chế, Nhập sản phẩm.
+- Danh sách nằm ở `LOAI_NHAP` trong `src/modules/kho/index.ts`. Thêm loại phiếu nhập mới thì thêm ở đó.

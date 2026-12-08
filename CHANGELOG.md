@@ -43,6 +43,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 - T1030: Điện thoại, sổ doanh thu 3.2.5 (S1a-HKD, S2a-HKD, S1-DNSN) chung một bảng 2 cột vừa màn, tiêu đề ghi ký hiệu sổ, nút Excel bên trái phễu lọc; doanh nghiệp TT58 xem được sổ S1-DNSN.
 - T1031: Điện thoại, Bảng kê chi tiết bán hàng 3.2.8 gom hoá đơn theo ngày, bấm mở xem hàng; Mua hàng theo hàng hoá 4.2.8 mỗi mặt hàng một thẻ, chân màn ghi tổng tiền mua hàng.
 - T1027: Điện thoại, Bán hàng POS gói Standard: dải cảnh báo số chứng từ chưa xuất kho, bấm mở tấm tích chọn để tạo xuất kho; nút Tạo xuất kho BH chọn cửa hàng, thời gian, tạo lại hết, giữ số phiếu cũ; tấm tiến trình, kết quả; nhãn Chưa xuất kho, Đã xuất kho, Không phát sinh trên từng dòng.
+- T1028: Tổng hợp nhập kho, Chi tiết nhập kho chỉ lên loại phiếu nhập của gói đang dùng. Standard: Nhập mua, Nhập điều chỉnh. Plus thêm Nhập kho, Nhập điều chuyển, Khách trả lại. Pro thêm Nhập mua sơ chế, Mua nội bộ, Nhập sơ chế, Nhập sản phẩm.
 - T1026: Gói Pro, trả lại hàng bán hạch toán qua Tk công nợ, hoàn tiền sinh phiếu chi riêng; mua nội bộ hạch toán Tk công nợ 336.
 - T1026: Gói Pro, bán hàng (POS, lập tay, hoá đơn, nội bộ) và mua hàng hạch toán qua Tk công nợ, không qua Tk thanh toán; thu, chi tiền ngay sinh phiếu thu, phiếu chi có bút toán riêng cùng Tk công nợ. Đồng bộ máy POS tự thêm khách mới vào Danh mục đối tượng; Tham chiếu của Xuất bán POS hiện phiếu thu thanh toán sau; sửa bấm số phiếu thu ở Bán hàng ra màn Thêm mới.
 

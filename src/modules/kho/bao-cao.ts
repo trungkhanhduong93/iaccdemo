@@ -4,6 +4,7 @@ import { createElement } from 'react'
 import { Link } from 'react-router-dom'
 import type { Col, Row, VoucherCfg } from '../types'
 import { CUA_HANG } from '../../data/mock'
+import type { Goi } from '../../app/plan'
 import { chungTu, dongCua, type Dong } from '../../ui/generic/gen'
 import { KHOA_LOC_NGUON, docLocNguon, quaLocDong } from '../bao-cao/loc-nguon'
 import { datLocDaXem } from '../../ui/bao-cao/tuyChinhBC'
@@ -19,6 +20,9 @@ interface DongKho {
   sl: number; gia: number; tien: number; _di: string
   cn: string; ghiChu: string; nx: string; tkKho: string; cv: string; tp: string
 }
+
+/** Loại phiếu của báo cáo tổng hợp và các gói có cột loại đó; bỏ trống là mọi gói (T1028) */
+export type LoaiPhieu = [string, Goi[]?]
 
 /** Dòng hàng các phiếu trong tháng; cn là tên cửa hàng chọn trên thanh trên. Kho lấy như form phiếu: kho ghi trên phiếu, không có thì kho đầu của cửa hàng.
  *  Bộ lọc kho, hàng hoá, nhóm hàng hoá lọc dòng hàng trước khi cộng (T207) */
@@ -45,33 +49,34 @@ const cotSo: Col = { k: 'so', t: 'Số phiếu', cls: 'code', w: 120,
   r: x => x._di ? createElement(Link, { to: `/app/${x._di}`, className: 'ds-link-so', style: { fontSize: 'inherit' } }, x.so) : x.so }
 
 /** Chi tiết: mỗi dòng hàng của phiếu một dòng; đơn giá, thành tiền ghi là Giá vốn, Tiền vốn (T213) */
-export const chiTietKho = (nguon: () => NguonPhieu[]) => ({
+export const chiTietKho = (nguon: (goi?: Goi) => NguonPhieu[]) => ({
   cols: [cotStt, { k: 'ngay', t: 'Ngày', w: 88 }, cotSo, { k: 'loai', t: 'Loại phiếu', w: 120 }, { k: 'kho', t: 'Kho', w: 130 }, { k: 'doiTuong', t: 'Đối tượng' },
     { k: 'ma', t: 'Mã hàng', cls: 'code', w: 70 }, { k: 'ten', t: 'Tên hàng' }, { k: 'dvt', t: 'ĐVT', c: true, w: 50 },
     { k: 'sl', t: 'Số lượng', num: true }, { k: 'gia', t: 'Giá vốn', num: true }, { k: 'tien', t: 'Tiền vốn', num: true }] as Col[],
-  rows: (thang: number, cn?: string, loc?: Record<string, string[]>): Row[] => {
-    const ds: Row[] = danSo(dongKho(nguon(), thang, cn, loc).map(({ d: _, ...x }) => x))
+  rows: (thang: number, cn?: string, loc?: Record<string, string[]>, _tyLe?: boolean, goi?: Goi): Row[] => {
+    const ds: Row[] = danSo(dongKho(nguon(goi), thang, cn, loc).map(({ d: _, ...x }) => x))
     return [...ds, { ten: 'Tổng cộng', tien: cong(ds, 'tien'), _t: 1 }]
   },
 })
 
 /** Chứng từ kho tổng hợp (tab Chứng từ kho): mọi dòng hàng của chứng từ sinh luồng nhập, xuất kho, mỗi dòng một hàng.
  *  Cột Cửa hàng hiện khi đứng Tất cả cửa hàng (cn rỗng); Ghi chú mặc định ẩn, bật ở Tuỳ chỉnh cột */
-export const chungTuKho = (nguon: () => NguonPhieu[]) => ({
+export const chungTuKho = (nguon: (goi?: Goi) => NguonPhieu[]) => ({
   cols: [cotStt, { k: 'cn', t: 'Cửa hàng', w: 140 }, { k: 'ngay', t: 'Ngày chứng từ', w: 100 }, { k: 'loai', t: 'Loại chứng từ', w: 130 }, cotSo,
     { k: 'ghiChu', t: 'Ghi chú', an: true }, { k: 'doiTuong', t: 'Đối tượng' }, { k: 'nx', t: 'Loại NX', c: true, w: 70 },
     { k: 'ma', t: 'Mã hàng', cls: 'code', w: 70 }, { k: 'ten', t: 'Tên hàng' }, { k: 'dvt', t: 'ĐVT', c: true, w: 50 }, { k: 'tkKho', t: 'Tk kho', c: true, w: 90, goi: ['PR'] },
     { k: 'sl', t: 'Số lượng', num: true }, { k: 'gia', t: 'Giá vốn', num: true }, { k: 'tien', t: 'Tiền vốn', num: true },
     { k: 'cv', t: 'Công việc', goi: ['PR'] }, { k: 'tp', t: 'Thành phẩm', goi: ['PR'] }] as Col[],
-  rows: (thang: number, cn?: string, loc?: Record<string, string[]>): Row[] => {
-    const ds: Row[] = danSo(dongKho(nguon(), thang, cn, loc).map(({ d: _, ...x }) => x))
+  rows: (thang: number, cn?: string, loc?: Record<string, string[]>, _tyLe?: boolean, goi?: Goi): Row[] => {
+    const ds: Row[] = danSo(dongKho(nguon(goi), thang, cn, loc).map(({ d: _, ...x }) => x))
     return [...ds, { ten: 'Tổng cộng', tien: cong(ds, 'tien'), _t: 1 }]
   },
 })
 
 /** Tổng hợp theo mặt hàng: số lượng, giá trị, kèm số lượng, giá trị theo từng loại phiếu (T212).
  *  Dòng tổng không cộng số lượng vì các mặt hàng khác đơn vị tính */
-export const tongHopKho = (nguon: () => NguonPhieu[], dsLoai: string[], chiTiet: string) => {
+export const tongHopKho = (nguon: (goi?: Goi) => NguonPhieu[], loaiPhieu: LoaiPhieu[], chiTiet: string) => {
+  const dsLoai = loaiPhieu.map(([l]) => l)
   const kLoai = (i: number) => `l${i}`
   const kSlLoai = (i: number) => `sl${i}`
   // Bấm mã, tên hàng mở báo cáo chi tiết (slug chiTiet) lọc sẵn hàng đó, cùng kỳ, giữ bộ lọc đang xem (T215)
@@ -82,11 +87,13 @@ export const tongHopKho = (nguon: () => NguonPhieu[], dsLoai: string[], chiTiet:
   return {
     cols: [cotStt, { k: 'ma', t: 'Mã hàng', cls: 'code', w: 80, r: x => moChiTiet(x, x.ma) }, { k: 'ten', t: 'Tên hàng', r: x => moChiTiet(x, x.ten) }, { k: 'dvt', t: 'ĐVT', c: true, w: 55 },
       { k: 'sl', t: 'Số lượng', num: true, nhom: 'Tổng' }, { k: 'tien', t: 'Giá trị', num: true, nhom: 'Tổng' },
-      ...dsLoai.flatMap((l, i) => [{ k: kSlLoai(i), t: 'Số lượng', num: true, nhom: l }, { k: kLoai(i), t: 'Giá trị', num: true, nhom: l }])] as Col[],
-    rows: (thang: number, cn?: string, loc?: Record<string, string[]>): Row[] => {
+      ...loaiPhieu.flatMap(([l, goi], i) => [{ k: kSlLoai(i), t: 'Số lượng', num: true, nhom: l, goi }, { k: kLoai(i), t: 'Giá trị', num: true, nhom: l, goi }])] as Col[],
+    rows: (thang: number, cn?: string, loc?: Record<string, string[]>, _tyLe?: boolean, goi?: Goi): Row[] => {
+      // _loai: cột loại của gói đang xem, bản điện thoại đọc để ghi nhãn (T1028)
+      const _loai = loaiPhieu.flatMap(([l, g], i) => !g || !goi || g.includes(goi) ? [[l, kLoai(i)]] : [])
       const nhom = new Map<string, Row>()
-      for (const x of dongKho(nguon(), thang, cn, loc)) {
-        const g = nhom.get(x.ma) ?? { ma: x.ma, ten: x.ten, dvt: x.dvt, sl: 0, tien: 0, _ky: thang, _loc: loc, ...Object.fromEntries(dsLoai.flatMap((_, i) => [[kSlLoai(i), 0], [kLoai(i), 0]])) }
+      for (const x of dongKho(nguon(goi), thang, cn, loc)) {
+        const g = nhom.get(x.ma) ?? { ma: x.ma, ten: x.ten, dvt: x.dvt, sl: 0, tien: 0, _ky: thang, _loc: loc, _loai, ...Object.fromEntries(dsLoai.flatMap((_, i) => [[kSlLoai(i), 0], [kLoai(i), 0]])) }
         g.sl += x.sl; g.tien += x.tien
         g[kSlLoai(dsLoai.indexOf(x.loai))] += x.sl
         g[kLoai(dsLoai.indexOf(x.loai))] += x.tien

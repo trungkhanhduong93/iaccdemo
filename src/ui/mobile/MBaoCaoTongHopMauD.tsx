@@ -30,10 +30,7 @@ interface ItemChuan {
   // Nhập kho (5.2.9)
   slNhap: number
   tienNhap: number
-  l0?: number
-  l1?: number
-  l2?: number
-  l3?: number
+  loaiNhap: [string, number][]
   // Xuất nhập tồn (5.2.3)
   sl0: number
   gt0: number
@@ -110,10 +107,7 @@ export const MBaoCaoTongHopMauD: FC<MBaoCaoTongHopMauDProps> = ({ maBc, rows, q 
         // 5.2.9 Nhập kho
         const slNhap = Number(r.sl ?? 0)
         const tienNhap = Number(r.tien ?? 0)
-        const l0 = Number(r.l0 ?? 0)
-        const l1 = Number(r.l1 ?? 0)
-        const l2 = Number(r.l2 ?? 0)
-        const l3 = Number(r.l3 ?? 0)
+        const loaiNhap = ((r._loai ?? []) as [string, string][]).map(([t, k]): [string, number] => [t, Number(r[k] ?? 0)]).filter(x => x[1] > 0)
 
         // 5.2.3 Xuất nhập tồn
         const sl0 = Number(r.sl0 ?? 0)
@@ -146,10 +140,7 @@ export const MBaoCaoTongHopMauD: FC<MBaoCaoTongHopMauDProps> = ({ maBc, rows, q 
           cn: r._cn ? String(r._cn) : undefined,
           slNhap,
           tienNhap,
-          l0,
-          l1,
-          l2,
-          l3,
+          loaiNhap,
           sl0,
           gt0,
           sln,
@@ -350,38 +341,14 @@ export const MBaoCaoTongHopMauD: FC<MBaoCaoTongHopMauDProps> = ({ maBc, rows, q 
                                 <span className="m-bkm-hang-tien num">{money(it.tienNhap)}</span>
                               </div>
                             </div>
-                            {(it.l0 ?? 0) > 0 && (
-                              <div className="m-bkm-hang-item">
+                            {it.loaiNhap.map(([ten, tien]) => (
+                              <div className="m-bkm-hang-item" key={ten}>
                                 <div className="m-bkm-hang-top">
-                                  <span className="m-bkm-hang-ten">Nhập mua</span>
-                                  <span className="m-bkm-hang-tien num">{money(it.l0 ?? 0)}</span>
+                                  <span className="m-bkm-hang-ten">{ten}</span>
+                                  <span className="m-bkm-hang-tien num">{money(tien)}</span>
                                 </div>
                               </div>
-                            )}
-                            {(it.l1 ?? 0) > 0 && (
-                              <div className="m-bkm-hang-item">
-                                <div className="m-bkm-hang-top">
-                                  <span className="m-bkm-hang-ten">Nhập khác</span>
-                                  <span className="m-bkm-hang-tien num">{money(it.l1 ?? 0)}</span>
-                                </div>
-                              </div>
-                            )}
-                            {(it.l2 ?? 0) > 0 && (
-                              <div className="m-bkm-hang-item">
-                                <div className="m-bkm-hang-top">
-                                  <span className="m-bkm-hang-ten">Khách trả lại</span>
-                                  <span className="m-bkm-hang-tien num">{money(it.l2 ?? 0)}</span>
-                                </div>
-                              </div>
-                            )}
-                            {(it.l3 ?? 0) > 0 && (
-                              <div className="m-bkm-hang-item">
-                                <div className="m-bkm-hang-top">
-                                  <span className="m-bkm-hang-ten">Nhập điều chuyển</span>
-                                  <span className="m-bkm-hang-tien num">{money(it.l3 ?? 0)}</span>
-                                </div>
-                              </div>
-                            )}
+                            ))}
 
                             {/* Chân thẻ 5.2.9 */}
                             <div className="m-bkm-ct-chan">
