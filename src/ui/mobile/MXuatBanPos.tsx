@@ -34,6 +34,10 @@ import { useDaXoa } from '../generic/daXoa'
 import { MDsChungTuChuan, MDsDongPhieu, HangTabsBanHang, layMaKh } from './MDsChungTuChuan'
 import { quayLaiMobile } from './quayLai'
 import { MBanHangTay, layVeTabTay } from './MBanHangTay'
+import { trangThaiXuatPos, useTaoXkbh } from '../../modules/ban-hang/taoXkbh'
+import { useDsPhieuXdl } from '../../modules/kho/xuat-dinh-luong'
+import { DI_XDL } from '../../modules/ban-hang/xdl-ban-tay'
+import { MTamChonXkbh, MTamChuaXuatXkbh, MTamTienTrinhXkbh } from './MTamXkbh'
 
 type KhoaLoc = 'cn' | 'kh' | 'kenh' | 'pttt' | 'hang' | 'tonKho' | 'trangThai' | 'monBan' | 'nguyenNhan'
 const LOC_TRONG: Record<KhoaLoc, string> = { cn: '', kh: '', kenh: '', pttt: '', hang: '', tonKho: '', trangThai: '', monBan: '', nguyenNhan: '' }
@@ -73,6 +77,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
   const tyLe = gtgtTyLe(s)   // GTGT theo % doanh thu: Giảm thuế GTGT thay VAT (T163, T450)
   const kieu = kieuGhiSoDv(s)
   const ghi = kieu !== 'khong'   // gói Standard, Plus hộ kinh doanh đồng bộ là xong, không ghi sổ (QD81)
+  const laStd = s.goi === 'S'
   const cnChon = cuaHangHienTai(s)
 
   // Khoảng ngày lọc
@@ -82,6 +87,8 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
   const [loc, setLoc] = useState<Record<KhoaLoc, string>>(LOC_TRONG)
   const [moLoc, setMoLoc] = useState(false)
   const [moChon, setMoChon] = useState<KhoaLoc | null>(null)
+  const [moChuaXuat, setMoChuaXuat] = useState(false)
+  const [moChonXkbh, setMoChonXkbh] = useState(false)
   // Lập chứng từ ở tab Bán hàng xong bấm Đóng thì về lại tab Bán hàng (T833)
   useEffect(() => { if (layVeTabTay()) nav('?tay=1', { replace: true }) }, [])   // eslint-disable-line react-hooks/exhaustive-deps
   // Tấm chi tiết đơn
@@ -90,40 +97,71 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
   const [xemHd, setXemHd] = useState(false)   // xem hoá đơn điện tử FABi như web (T835, theo T802)
   const [daChep, setDaChep] = useState(false)   // nút chép mã tra cứu vừa bấm (T651)
 
+  const dsXdl = useDsPhieuXdl()
+  const xuatPos = useMemo(() => trangThaiXuatPos(dsXdl), [dsXdl])
+
   // Danh sách chứng từ theo cách đồng bộ FABi
   const tatCa = useMemo(() => {
     return DAILY.filter(x => x.date.getMonth() >= 8)
       .slice()
       .reverse()
       .flatMap(x => theoDon(x).reverse())   // FABi kéo chi tiết theo hoá đơn (T247)
-      .map((x, i) => ({
-        id: String(i),
-        so: soXb(x.seed),   // số chứng từ kế toán dãy XB; mã hoá đơn FABi ở maHd (T897)
-        maHd: soFabi(`fabi-${x.seed}`),
-        ngay: dmy(x.date),   // chứng từ chỉ ghi ngày, không ghi giờ phút (T823)
-        gio: x.gio,
-        thang: x.date.getMonth() + 1,
-        cn: cnTen(x.cn),
-        x,
-        kenh: x.kenh,
-        dienGiai:
-          x.loai === 'don'
-            ? `Hoá đơn FABi ${x.kenh.toLowerCase()} ${x.gio} ngày ${dmy(x.date).slice(0, 5)}`
-            : `Doanh thu ${x.kenh.toLowerCase()} ${x.don} đơn POS ngày ${dmy(x.date).slice(0, 5)}`,
-        doiTuong: 'Khách lẻ POS',
-        tien: x.dt,
-        thue: tyLe ? 0 : x.vat,
-        giamThue: tyLe ? giamThuePhieu(x) : 0,
-        tong: tyLe ? x.dt - giamThuePhieu(x) : x.dt + x.vat,
-        nguon: 'FABi',
-        tt: i < 3 ? 'nhap' : 'ghi',
-        ngayTao: `${dmy(x.date)} 23:30`,
-        nguoiTao: 'Hệ thống',
-        mon: dongCuaPhieu(x).map(d => ({ ma: d.ma, ten: d.ten, tonKho: Boolean(d.tonKho) })),   // lọc theo hàng hoá, tồn kho, tìm theo tên món
-      }))
-  }, [tyLe])
+      .map((x, i) => {
+        const id = String(i)
+        const xp = xuatPos.get(id)
+        return {
+          id,
+          so: soXb(x.seed),   // số chứng từ kế toán dãy XB; mã hoá đơn FABi ở maHd (T897)
+          maHd: soFabi(`fabi-${x.seed}`),
+          ngay: dmy(x.date),   // chứng từ chỉ ghi ngày, không ghi giờ phút (T823)
+          gio: x.gio,
+          thang: x.date.getMonth() + 1,
+          cn: cnTen(x.cn),
+          x,
+          kenh: x.kenh,
+          dienGiai:
+            x.loai === 'don'
+              ? `Hoá đơn FABi ${x.kenh.toLowerCase()} ${x.gio} ngày ${dmy(x.date).slice(0, 5)}`
+              : `Doanh thu ${x.kenh.toLowerCase()} ${x.don} đơn POS ngày ${dmy(x.date).slice(0, 5)}`,
+          doiTuong: 'Khách lẻ POS',
+          tien: x.dt,
+          thue: tyLe ? 0 : x.vat,
+          giamThue: tyLe ? giamThuePhieu(x) : 0,
+          tong: tyLe ? x.dt - giamThuePhieu(x) : x.dt + x.vat,
+          nguon: 'FABi',
+          tt: i < 3 ? 'nhap' : 'ghi',
+          ngayTao: `${dmy(x.date)} 23:30`,
+          nguoiTao: 'Hệ thống',
+          mon: dongCuaPhieu(x).map(d => ({ ma: d.ma, ten: d.ten, tonKho: Boolean(d.tonKho) })),   // lọc theo hàng hoá, tồn kho, tìm theo tên món
+          _xuatTt: xp?.tt ?? ('khong' as const),
+          _xuatLyDo: xp?.lyDo ?? '',
+        }
+      })
+  }, [tyLe, xuatPos])
 
   const rows = useMemo(() => tatCa.filter(r => !laDaXoa(r.id)), [tatCa, ban, laDaXoa])
+  const { ttKho, setTtKho, taoXkbh } = useTaoXkbh(rows, dsXdl, r => String(r.x?.cn ?? ''))
+
+  const dsChuaXuat = useMemo(() => {
+    return rows.filter(r => {
+      if (r._xuatTt !== 'chua') return false
+      const d = r.x?.date instanceof Date ? r.x.date : docNgay(r.ngay)
+      if (!trongKhoang(d, thoiGian)) return false
+      if (cnChon && r.x?.cn !== cnChon.id) return false
+      if (loc.cn && r.x?.cn !== loc.cn) return false
+      return true
+    })
+  }, [rows, thoiGian, cnChon, loc.cn])
+
+  const idsTheoKhoang = (cn: string, khoang: KhoangNgay) =>
+    rows
+      .filter(r => {
+        if (r._xuatTt !== 'chua' && r._xuatTt !== 'da') return false
+        if (cn && r.x?.cn !== cn) return false
+        const d = r.x?.date instanceof Date ? r.x.date : docNgay(String(r.ngay))
+        return trongKhoang(d, khoang)
+      })
+      .map(r => String(r.id))
 
   // Lọc theo khoảng ngày, ô tìm, các ô chọn; cửa hàng chọn trên thanh trên thì bỏ ô Cửa hàng
   const list = useMemo(() => {
@@ -422,6 +460,15 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
         chipsLoc={chipsLoc}
         chuoiKhoangNgay={chuoiKhoangNgay}
         hienTien={true}
+        theTongThem={laStd && dsChuaXuat.length > 0 ? () => (
+          <button type="button" className="m-t827-canh" onClick={() => setMoChuaXuat(true)}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19z" /><path d="M12 10v4M12 17.5v.01" /></svg>
+            <span className="nd"><b>{soLuong(dsChuaXuat.length)} chứng từ chưa xuất kho bán hàng</b><small>Bấm để xem lý do và tạo xuất kho</small></span>
+            <span className="nut">Xem</span>
+          </button>
+        ) : undefined}
+        onThem={laStd ? () => setMoChonXkbh(true) : undefined}
+        nhanThem={laStd ? 'Tạo xuất kho BH' : undefined}
         rows={rowsHienThi}
         renderDong={(r, i) => {
           if (r.laDongMon) {
@@ -440,6 +487,9 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
               />
             )
           }
+          const xuatKho = laStd
+            ? (r._xuatTt === 'chua' || r._xuatTt === 'da' ? r._xuatTt : 'khong')
+            : undefined
           return (
             <MDsDongPhieu
               key={r.id ?? i}
@@ -450,6 +500,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
               tien={Number(r.tong ?? 0)}
               hienTien={true}
               vat={Boolean(r.vat)}
+              xuatKho={xuatKho}
               onClick={() => xemDon(r.phieu ?? r)}
             />
           )
@@ -685,6 +736,53 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
           </div>
           {xemHd && ctHd && hdPos && <HopXemHd s={s} r={ctHd} hd={hdPos} toast={toast} dienThoai onDong={() => setXemHd(false)} />}
         </div>
+      )}
+
+      {laStd && moChuaXuat && (
+        <MTamChuaXuatXkbh
+          ds={dsChuaXuat.map(r => ({
+            id: String(r.id),
+            so: `${r.so} · #${String(r.maHd).slice(-5)}`,
+            tien: Number(r.tong ?? 0),
+            phu: `${r.ngay} ${r.gio} · ${r.doiTuong}`,
+            lyDo: String(r._xuatLyDo ?? ''),
+          }))}
+          phu={`${cnChon ? cnChon.ten : (loc.cn ? CUA_HANG.find(c => c.id === loc.cn)?.ten ?? 'Tất cả cửa hàng' : 'Tất cả cửa hàng')} · ${chuoiKhoangNgay}`}
+          onDong={() => setMoChuaXuat(false)}
+          onTao={ids => {
+            setMoChuaXuat(false)
+            taoXkbh(ids)
+          }}
+        />
+      )}
+
+      {laStd && moChonXkbh && (
+        <MTamChonXkbh
+          cnMd={cnChon?.id ?? loc.cn ?? ''}
+          khoangMd={thoiGian}
+          demSo={(cn, khoang) => idsTheoKhoang(cn, khoang).length}
+          onDong={() => setMoChonXkbh(false)}
+          onTao={(cn, khoang) => {
+            setMoChonXkbh(false)
+            taoXkbh(idsTheoKhoang(cn, khoang), true, true)
+          }}
+        />
+      )}
+
+      {laStd && ttKho && (
+        <MTamTienTrinhXkbh
+          {...ttKho}
+          hetKhoang={Boolean(ttKho.ch)}
+          onDong={() => setTtKho(null)}
+          onXem={() => {
+            setTtKho(null)
+            nav(DI_XDL)
+          }}
+          onSua={() => {
+            setTtKho(null)
+            nav('/app/danh-muc/1-2')
+          }}
+        />
       )}
     </>
   )

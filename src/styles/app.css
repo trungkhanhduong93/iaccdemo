@@ -51777,7 +51777,7 @@ body:has(.ks-tb-rong) .pop { z-index: 1200; }
 .m-t1027-btn-vien { flex: 1; height: 48px; border: 1px solid var(--blue); border-radius: 10px; background: var(--white); color: var(--blue); font-size: 14.5px; font-weight: 600; }
 .m-t1027-hai-nut .m-t1027-btn-chinh { flex: 1; font-size: 14.5px; }
 .m-t1027-btn-cho { width: 100%; height: 48px; border-radius: 10px; background: var(--line); color: var(--muted); font-size: 14.5px; font-weight: 600; cursor: default; }
-.m-t1027-nhan { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; line-height: 1.35; }
+.m-t1027-nhan { display: inline-flex; align-items: center; align-self: flex-start; margin-top: 2px; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; line-height: 1.35; }
 .m-t1027-nhan.chua { background: var(--amber-t); color: var(--amber); }
 .m-t1027-nhan.da { background: var(--green-t); color: var(--green); }
 .m-t1027-nhan.khong { background: var(--soft); color: var(--muted); }

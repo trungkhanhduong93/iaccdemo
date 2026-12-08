@@ -144,6 +144,14 @@ export interface MDsDongPhieuProps {
   duThao?: boolean
   /** Chữ bên phải khi không hiện tiền, vd số chứng từ bán hàng tham chiếu của phiếu Xuất kho bán hàng gói Standard (T1011) */
   phai?: string
+  /** Trạng thái xuất kho bán hàng của đơn POS gói Standard (T1027) */
+  xuatKho?: 'chua' | 'da' | 'khong'
+}
+
+const NHAN_XUAT_KHO: Record<'chua' | 'da' | 'khong', string> = {
+  chua: 'Chưa xuất kho',
+  da: 'Đã xuất kho',
+  khong: 'Không phát sinh',
 }
 
 export function MDsDongPhieu({
@@ -161,6 +169,7 @@ export function MDsDongPhieu({
   vat,
   duThao,
   phai,
+  xuatKho,
 }: MDsDongPhieuProps) {
   const coSl = slProp !== undefined
   return (
@@ -176,6 +185,7 @@ export function MDsDongPhieu({
         </div>
         {dongPhu && <span className="m-mh-dong-ncc" title={dongPhu}>{dongPhu}</span>}
         {dongPhu2 && <span className="m-mh-dong-ncc">{dongPhu2}</span>}
+        {xuatKho && <span className={`m-t1027-nhan ${xuatKho}`}>{NHAN_XUAT_KHO[xuatKho]}</span>}
         {lyDo && <div className="m-dong-ly">{lyDo}</div>}
       </div>
       {coSl ? (
