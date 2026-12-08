@@ -843,7 +843,12 @@ Trum chốt 21/10/2026 (T551–T555), mẫu trên artifact https://claude.ai/art
 - Danh sách Thu chi không hiện số tổng gộp thu, chi, chuyển quỹ. Thẻ tổng có 2 ô Tổng thu, Tổng chi, ghi đủ số, không viết tắt "tr".
 - Danh sách chứng từ mua hàng có thẻ tổng: số chứng từ, khoảng ngày, Tổng cộng. Hàng lọc dùng chung kiểu của danh sách Thu chi.
 - Màn Tạo chứng từ thành công là một thành phần chung cho mọi phiếu. Màn có thẻ tóm tắt: số phiếu, số tiền hoặc số mặt hàng, 3 dòng thông tin. Màn có 3 nút: Xem chi tiết, Lập phiếu mới, Đóng.
-- Sổ S1a-HKD giữ đầu màn, hàng lọc như Sổ quỹ. Phần báo cáo có thẻ tiêu đề kèm Tổng cộng, doanh thu theo ngày, dòng Tổng cộng. Thanh đáy có nút "Xuất báo cáo" ra file Excel.
+- Sổ doanh thu 3.2.5 (S1a-HKD, S2a-HKD, S1-DNSN) dùng một khuôn bảng. Trum sửa 08/12/2026 (T1030), mẫu https://claude.ai/artifact/2dHXrCZx69zJmFztdxuWSn, thay cho thẻ Tổng cộng xanh và nút "Xuất báo cáo" ở đáy.
+  - Tiêu đề màn ghi ký hiệu sổ, vd "Sổ S1a-HKD". Đầu bảng ghi tên in trên sổ.
+  - Hàng lọc có nút Excel bên trái phễu lọc, biểu tượng `IconExcel`. Bấm nút thì xuất file Excel.
+  - Bảng 2 cột, không vuốt ngang. Cột trái ghi số chứng từ (S1a ghi ngày), dòng dưới ghi ngày và diễn giải. Cột phải ghi số tiền.
+  - Dòng nhóm theo ngành nghề hoặc nhóm thuế, ghi kèm thuế suất. Cuối nhóm có dòng cộng và các dòng thuế. Cuối bảng ghi thuế phải nộp.
+  - Thanh đáy chỉ ghi "Tổng doanh thu" và số tiền.
 - Phiếu thu chi điện thoại có dòng chi tiết ở mọi gói, kể cả Free. Mỗi dòng gói Free có Diễn giải và Số tiền. Số tiền đầu phiếu là tổng các dòng. Từ 2 dòng trở lên thì ô này khoá. Phiếu chuyển quỹ giữ một số tiền.
 
 ## QD78. Xuất nhập tồn gói Free chỉ số lượng, bỏ Tổng hợp nhập xuất tồn 5.2.2
@@ -1379,3 +1384,19 @@ Trum chốt 02/12/2026 (T997, IFASTER-682, 685), theo góp ý design 01/12/2026.
 - Danh mục bút toán: bộ mặc định theo TT99, TT133 không xoá được, chỉ tắt Active; sửa được mọi trường (tên, tài khoản, phương pháp, chi tiết). Bút toán tự khai xoá được khi chưa chạy lần nào. Bấm dòng mở panel bên phải, cuối panel ghi Bút toán sau kết chuyển (Nợ, Có, chi tiết). Thứ tự KC mặc định của bút toán mới là số kế tiếp; bút toán vào 911 mà chạy sau bút toán 911 sang 4212 thì báo cảnh báo.
 - Xem báo cáo mở tab mới Bảng cân đối số phát sinh (10.2.1) theo tháng cuối của kỳ. Báo cáo 10.2.1 đang ẩn tạm theo QD45, nên tới khi Trum mở lại thì màn báo "chưa có mẫu".
 - Chờ xác nhận: (1) QD119 cho Từ tài khoản chọn tài khoản tổng hợp là ngoại lệ do người dùng chọn, Trum xác nhận. (2) Tài khoản con của 511, 521, 154, 421 theo TT99, TT133 chưa đối chiếu Phụ lục II, kế toán duyệt; hệ thống tài khoản của bản mẫu chưa có 1541 nên chi phí sản xuất kết chuyển về 154. (3) Repo không có TT200; chỉ TT99, TT133 có danh mục.
+
+## QD131. Điện thoại: báo cáo gói Standard ghi đủ số, không viết tắt (08/12/2026)
+
+Trum duyệt bản vẽ ngày 08/12/2026 (T1029, T1031), mẫu https://claude.ai/artifact/2dHXrCZx69zJmFztdxuWSn.
+
+- Số tiền trên báo cáo điện thoại ghi đủ, không viết tắt "tỷ", "tr", "k".
+- Tiêu đề màn đứng một dòng. Tên dài thì rút ngắn, vd "Kết quả kinh doanh", "Mua hàng theo hàng hoá".
+- 10.2.3 Kết quả kinh doanh:
+  - Thẻ đầu ghi lợi nhuận trước thuế cỡ lớn, xanh lá khi lãi, đỏ khi lỗ. Dưới số ghi % tăng giảm so với kỳ trước và biên lợi nhuận.
+  - Cùng thẻ có hai ô Tổng doanh thu, Tổng chi phí, mỗi ô ghi đủ số và % tăng giảm.
+  - Màu % theo ý nghĩa: đỏ là bất lợi, xanh lá là có lợi. Không đổi ghi "0,0%" màu xám. Kỳ trước bằng 0 ghi "—".
+  - Danh sách khoản mục: số kỳ này màu đen, dòng dưới ghi % trên doanh thu, bên phải ghi % so kỳ trước. Không dùng chữ như "mới phát sinh", "gần như không đổi".
+  - Lãi gộp nền xám. Lợi nhuận trước thuế xanh lá khi lãi, đỏ khi lỗ.
+  - Hàng chip có "So với: <kỳ trước>".
+- 3.2.8 Bảng kê chi tiết bán hàng: bỏ dải 4 số tóm tắt. Gom theo ngày, đầu nhóm ghi số hoá đơn và tổng tiền. Mỗi hoá đơn một thẻ: mã xanh, tổng tiền, tên khách, bấm xổ ra từng món. Thanh đáy ghi "Tổng doanh thu".
+- 4.2.8 Tổng hợp mua hàng theo hàng hoá: mặc định dạng thẻ dòng như 5.2.9, không gom nhóm hàng. Mỗi mặt hàng một thẻ, bấm xổ ra số lượng, đơn giá, thành tiền, thuế. Thanh đáy ghi "Tổng tiền mua hàng". Bảng nhiều cột chỉ mở khi bấm nút Bảng.
