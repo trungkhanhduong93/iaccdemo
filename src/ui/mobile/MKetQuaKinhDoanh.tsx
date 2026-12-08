@@ -1,5 +1,6 @@
-// Kết quả kinh doanh 10.2.3 trên điện thoại (T1029, QD131)
-import { useMemo, type FC } from 'react'
+// Kết quả kinh doanh 10.2.3 trên điện thoại (T1029, QD131; dòng con gói S: T1033)
+import { Fragment, useMemo, useState, type FC } from 'react'
+import { Link } from 'react-router-dom'
 import type { Row } from '../../modules/types'
 import { dauThap, money } from '../format'
 
@@ -59,8 +60,36 @@ export function lech(nay: number, truoc: number | undefined, tot: 1 | -1): KetQu
 }
 
 export const MKetQuaKinhDoanh: FC<{ maBc: string; rows: Row[]; q?: string }> = ({ rows, q = '' }) => {
-  const { rDoanhThu, rLoiNhuan, cacDong } = useMemo(() => {
-    const dongChinh = rows.filter(r => !r._con)
+  const [daMo, setDaMo] = useState<Set<string>>(() => new Set())
+
+  const batTat = (tenCha: string) => {
+    setDaMo(prev => {
+      const next = new Set(prev)
+      if (next.has(tenCha)) next.delete(tenCha)
+      else next.add(tenCha)
+      return next
+    })
+  }
+
+  const { rDoanhThu, rLoiNhuan, cacNhom, tuDongMo } = useMemo(() => {
+    const nhomGoc: { cha: Row; con: Row[] }[] = []
+    let nhomHienTai: { cha: Row; con: Row[] } | null = null
+    for (const r of rows) {
+      if (r._con) {
+        if (!nhomHienTai) continue
+        const vNay = laySoNay(r)
+        const vTruoc = laySoTruoc(r)
+        const coSoTruoc = vTruoc !== undefined && Number.isFinite(vTruoc) && vTruoc !== 0
+        if (vNay !== 0 || coSoTruoc) {
+          nhomHienTai.con.push(r)
+        }
+      } else {
+        nhomHienTai = { cha: r, con: [] }
+        nhomGoc.push(nhomHienTai)
+      }
+    }
+
+    const dongChinh = nhomGoc.map(g => g.cha)
     const dt =
       dongChinh.find(r => String(r.ma || '') === '01') ||
       dongChinh.find(r => /doanh thu/i.test(layTen(r))) ||
@@ -70,11 +99,26 @@ export const MKetQuaKinhDoanh: FC<{ maBc: string; rows: Row[]; q?: string }> = (
       dongChinh.find(r => r._t === 1) ||
       dongChinh.find(r => /lợi nhuận/i.test(layTen(r))) ||
       dongChinh.at(-1)
+
     const tuKhoa = q.trim().toLowerCase()
-    const daLoc = tuKhoa
-      ? dongChinh.filter(r => layTen(r).toLowerCase().includes(tuKhoa))
-      : dongChinh
-    return { rDoanhThu: dt, rLoiNhuan: ln, cacDong: daLoc }
+    const moKhiTim = new Set<string>()
+    if (!tuKhoa) {
+      return { rDoanhThu: dt, rLoiNhuan: ln, cacNhom: nhomGoc, tuDongMo: moKhiTim }
+    }
+
+    const daLoc: { cha: Row; con: Row[] }[] = []
+    for (const nhom of nhomGoc) {
+      const tenCha = layTen(nhom.cha)
+      const chaKhop = tenCha.toLowerCase().includes(tuKhoa)
+      const conKhop = nhom.con.filter(c => layTen(c).toLowerCase().includes(tuKhoa))
+      if (conKhop.length > 0) moKhiTim.add(tenCha)
+      if (chaKhop) {
+        daLoc.push(nhom)
+      } else if (conKhop.length > 0) {
+        daLoc.push({ cha: nhom.cha, con: conKhop })
+      }
+    }
+    return { rDoanhThu: dt, rLoiNhuan: ln, cacNhom: daLoc, tuDongMo: moKhiTim }
   }, [rows, q])
 
   const dtNay = laySoNay(rDoanhThu)
@@ -126,20 +170,25 @@ export const MKetQuaKinhDoanh: FC<{ maBc: string; rows: Row[]; q?: string }> = (
         <span>Kỳ này · so kỳ trước</span>
       </div>
 
-      {cacDong.length === 0 ? (
+      {cacNhom.length === 0 ? (
         <div className="m-kqkd-trong">
           {q.trim() ? 'Không có chỉ tiêu khớp từ khoá.' : 'Chưa có dữ liệu trong kỳ.'}
         </div>
       ) : (
         <div className="m-kqkd-ds">
-          {cacDong.map((r, idx) => {
+          {cacNhom.map(({ cha: r, con }, idx) => {
             const ten = layTen(r)
             const vNay = laySoNay(r)
             const vTruoc = laySoTruoc(r)
             const laDoanhThu = r === rDoanhThu || String(r.ma || '') === '01'
             const laLaiGop = /lãi gộp|lợi nhuận gộp/i.test(ten)
             const laLoiNhuan = r === rLoiNhuan || String(r.ma || '') === '60' || r._t === 1
-            const delta = lech(vNay, vTruoc, laChiPhi(r, ten) ? -1 : 1)
+            const laChaChiPhi = laChiPhi(r, ten)
+            const delta = lech(vNay, vTruoc, laChaChiPhi ? -1 : 1)
+            const coCon = con.length > 0
+            const dangMo = coCon && (daMo.has(ten) || tuDongMo.has(ten))
+            const drillCha = typeof r._drill === 'string' ? r._drill : undefined
+            const laNvlDrill = !coCon && Boolean(drillCha && drillCha.includes('chi-phi-nvl'))
 
             const dongPhuTrai = laDoanhThu
               ? vTruoc !== undefined
@@ -153,6 +202,7 @@ export const MKetQuaKinhDoanh: FC<{ maBc: string; rows: Row[]; q?: string }> = (
               'm-kqkd-dong',
               laLaiGop ? 'm-kqkd-lai-gop' : '',
               laLoiNhuan ? 'm-kqkd-loi-nhuan' : '',
+              dangMo ? 'mo' : '',
             ]
               .filter(Boolean)
               .join(' ')
@@ -164,8 +214,8 @@ export const MKetQuaKinhDoanh: FC<{ maBc: string; rows: Row[]; q?: string }> = (
               .filter(Boolean)
               .join(' ')
 
-            return (
-              <div key={`${ten}-${idx}`} className={lopDong}>
+            const noiDungCha = (
+              <>
                 <div className="m-kqkd-dong-trai">
                   <div className="m-kqkd-dong-ten">{ten}</div>
                   <div className="m-kqkd-dong-phu">{dongPhuTrai}</div>
@@ -174,7 +224,70 @@ export const MKetQuaKinhDoanh: FC<{ maBc: string; rows: Row[]; q?: string }> = (
                   <div className={lopSo}>{money(vNay)}</div>
                   <div className={`m-kqkd-lech ${delta.tone}`}>{delta.text}</div>
                 </div>
-              </div>
+                {coCon && (
+                  <span className="m-kqkd-mui" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M4 6l4 4 4-4" />
+                    </svg>
+                  </span>
+                )}
+              </>
+            )
+
+            const chieuCon: 1 | -1 = laChaChiPhi ? -1 : 1
+
+            return (
+              <Fragment key={`${ten}-${idx}`}>
+                {coCon ? (
+                  <button
+                    type="button"
+                    className={lopDong}
+                    aria-expanded={dangMo}
+                    onClick={() => batTat(ten)}
+                  >
+                    {noiDungCha}
+                  </button>
+                ) : laNvlDrill && drillCha ? (
+                  <Link to={drillCha} className={lopDong}>
+                    {noiDungCha}
+                  </Link>
+                ) : (
+                  <div className={lopDong}>{noiDungCha}</div>
+                )}
+
+                {dangMo && con.map((c, cIdx) => {
+                  const tenCon = layTen(c)
+                  const cNay = laySoNay(c)
+                  const cTruoc = laySoTruoc(c)
+                  const cDelta = lech(cNay, cTruoc, chieuCon)
+                  const cPhuTrai = dtNay !== 0
+                    ? `${dinhDangMotLe((cNay / Math.abs(dtNay)) * 100)}% doanh thu`
+                    : '—'
+                  const cLopSo = ['m-kqkd-dong-so', cNay < 0 ? 'do' : ''].filter(Boolean).join(' ')
+                  const cDrill = typeof c._drill === 'string' ? c._drill : undefined
+                  const noiDungCon = (
+                    <>
+                      <div className="m-kqkd-dong-trai">
+                        <div className="m-kqkd-dong-ten">{tenCon}</div>
+                        <div className="m-kqkd-dong-phu">{cPhuTrai}</div>
+                      </div>
+                      <div className="m-kqkd-dong-phai">
+                        <div className={cLopSo}>{money(cNay)}</div>
+                        <div className={`m-kqkd-lech ${cDelta.tone}`}>{cDelta.text}</div>
+                      </div>
+                    </>
+                  )
+                  return cDrill ? (
+                    <Link key={`${tenCon}-${cIdx}`} to={cDrill} className="m-kqkd-con">
+                      {noiDungCon}
+                    </Link>
+                  ) : (
+                    <div key={`${tenCon}-${cIdx}`} className="m-kqkd-con">
+                      {noiDungCon}
+                    </div>
+                  )
+                })}
+              </Fragment>
             )
           })}
         </div>

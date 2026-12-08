@@ -2,6 +2,10 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 09/12/2026
+
+- T1033: Điện thoại gói Standard, Kết quả kinh doanh 10.2.3: bấm dòng Doanh thu bán hàng, Chi phí trong tháng, Chi phí phân bổ hàng tháng mở ra từng kênh bán, lý do chi, loại phân bổ; bấm Chi phí NVL mở màn Chi phí NVL. Ô tìm tìm được cả dòng con.
+
 ## 08/12/2026
 
 - T1029: Điện thoại gói Standard, Kết quả kinh doanh 10.2.3: thẻ lợi nhuận đủ số kèm % so tháng trước và biên lợi nhuận, hai ô tổng doanh thu, tổng chi phí, mỗi chỉ tiêu ghi % doanh thu và % so kỳ trước; chip So với tháng trước.

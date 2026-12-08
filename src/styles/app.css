@@ -52010,6 +52010,77 @@ body:has(.ks-tb-rong) .pop { z-index: 1200; }
   }
 }
 
+/* Dòng con thả xuống và drill Chi phí NVL ở 10.2.3 gói Standard (T1033) */
+button.m-kqkd-dong,
+a.m-kqkd-dong {
+  width: 100%;
+  background: transparent;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+button.m-kqkd-dong:active,
+a.m-kqkd-dong:active,
+a.m-kqkd-con:active {
+  background: var(--soft);
+}
+
+.m-kqkd-mui {
+  flex: none;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  transition: transform 0.18s ease;
+}
+
+.m-kqkd-dong.mo .m-kqkd-mui {
+  transform: rotate(180deg);
+}
+
+.m-kqkd-con {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 16px 10px 32px;
+  border-top: 1px solid var(--line-2);
+  background: var(--soft);
+  color: inherit;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.m-kqkd-con .m-kqkd-dong-ten {
+  font-size: 13px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.m-kqkd-con .m-kqkd-dong-phu {
+  font-size: 11.5px;
+}
+
+.m-kqkd-con .m-kqkd-dong-so {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+@media screen and (max-width: 370px) {
+  .m-kqkd-con {
+    padding: 10px 14px 10px 30px;
+  }
+}
+
 /* ── Điện thoại: sổ doanh thu 3.2.5 một khuôn bảng 2 cột (T1030) ── */
 /* Sổ doanh thu 3.2.5 điện thoại: một khuôn bảng 2 cột (T1030, QD77) */
 .m-app.m-cap-2:has(.m-sdt-wrap) .m-than {
