@@ -1,9 +1,10 @@
 // Sổ TT152 trên điện thoại dạng bảng dữ liệu (T406)
 // Theo phần 2 của backup/mock-chot-T403-T406.html (Trum đã chốt)
-import React, { useMemo, type FC } from 'react'
+import React, { useMemo, useState, type FC } from 'react'
 import { Link } from 'react-router-dom'
 import type { Row } from '../../modules/types'
-import { donViHienTai, useSession } from '../../app/session'
+import { useSession } from '../../app/session'
+import { kyHieuBC, tenBC } from '../../modules/bao-cao/danh-sach'
 import { money, rutGonSo } from '../format'
 import { duongPhieu, phieuTheoSo } from '../generic/SoChungTu'
 
@@ -57,7 +58,11 @@ export const MSoTT152: FC<{ maBc: string; rows: Row[]; q?: string }> = ({ maBc, 
     return <BangS2e rows={rows} qStr={qStr} />
   }
 
-  return <BangDoanhThu loaiSo={loaiSo} rows={rows} qStr={qStr} />
+  if (loaiSo === 's2c') {
+    return <BangDoanhThu rows={rows} qStr={qStr} />
+  }
+
+  return <BangSoDoanhThu maBc={maBc} loaiSo={loaiSo} rows={rows} qStr={qStr} />
 }
 
 // ── SỔ S2d-HKD: CHI TIẾT HÀNG HOÁ ──
@@ -305,26 +310,308 @@ function BangS2e({ rows, qStr }: { rows: Row[]; qStr: string }) {
 
 const laDongTongCong = (dg?: unknown) => typeof dg === 'string' && /^tổng cộng[:\s]*$/i.test(dg.trim())
 
-function dinhDangThuNgay(dStr?: string): string {
-  if (!dStr) return ''
-  const parts = dStr.includes('/') ? dStr.split('/') : (dStr.includes('-') ? dStr.split('-').reverse() : [])
-  if (parts.length === 3) {
-    const d = Number(parts[0])
-    const m = Number(parts[1]) - 1
-    const y = Number(parts[2])
-    const dt = new Date(y, m, d)
-    if (!isNaN(dt.getTime())) {
-      return dStr
-    }
-  }
-  return dStr
+const SO_DONG_NHOM_DAU = 6
+const SO_DONG_NHOM_SAU = 3
+const SO_DONG_S1A = 7
+
+function dinhDangTyLe(pt: number): string {
+  return `${String(pt).replace('.', ',')}%`
 }
 
-// ── SỔ DOANH THU & CHI PHÍ: S1a, S2a, S2b, S2c ──
-function BangDoanhThu({ loaiSo, rows, qStr }: { loaiSo: LoaiSoTT152; rows: Row[]; qStr: string }) {
-  const { s } = useSession()
-  const tenDiaDiem = donViHienTai(s)?.ten?.trim() || ''
+function chuanHoaViet(s: string): string {
+  return s.replace(/hóa/g, 'hoá')
+}
 
+function chuanHoaNhanThue(nhan: string, tyLe?: number): string {
+  const sach = chuanHoaViet(nhan).replace(/\s*\(([^)]+)\)\s*$/, ' $1').trim()
+  if (sach.includes('%') || tyLe === undefined || tyLe <= 0) return sach
+  return `${sach} ${dinhDangTyLe(tyLe)}`
+}
+
+function chuanHoaTieuDeNhom(tieuDeGoc: string, thueNhan: string[]): string {
+  const khopSo = tieuDeGoc.trim().match(/^(\d+\.)\s*(.*)$/)
+  const tienTo = khopSo ? `${khopSo[1]} ` : ''
+  let than = (khopSo ? khopSo[2] : tieuDeGoc.trim())
+    .replace(/^(Ngành nghề:\s*|Nhóm\s+)/i, '')
+    .replace(/\s*\(\d+\)\s*$/, '')
+  than = chuanHoaViet(than)
+
+  // TT58 đã có sẵn "(GTGT X%, TNDN Y%)" trong tên nhóm
+  if (/\((?:GTGT|TNCN|TNDN)[^)]*\)\s*$/i.test(than)) {
+    return `${tienTo}${than}`
+  }
+
+  const phan = than.split(',').map(x => x.trim()).filter(Boolean)
+  const tenGon = phan.length >= 3 ? phan.slice(0, 2).join(', ') : than
+  const duoiThue = thueNhan.map(t => t.replace(/^Thuế\s+/i, '').trim()).filter(Boolean).join(', ')
+  return duoiThue ? `${tienTo}${tenGon} (${duoiThue})` : `${tienTo}${tenGon}`
+}
+
+interface NhomDoanhThuGoc {
+  id: string
+  tieuDeGoc: string
+  laNganh: boolean
+  dong: Row[]
+  tongGoc: number
+  thue: { nhan: string; tien: number }[]
+}
+
+// Khuôn bảng 2 cột chung cho sổ doanh thu 3.2.5 điện thoại (S1a-HKD, S2a-HKD, S1-DNSN)
+function BangSoDoanhThu({ maBc, loaiSo, rows, qStr }: { maBc: string; loaiSo: LoaiSoTT152; rows: Row[]; qStr: string }) {
+  const { s } = useSession()
+  const [moNhom, setMoNhom] = useState<Record<string, boolean>>({})
+
+  const maTra = maBc.trim().toLowerCase().replace(/-/g, '.').includes('3.2.5') ? '3.2.5' : maBc
+  const laS1a = loaiSo === 's1a' || (s.cheDo === 'TT152' && kyHieuBC(maTra, s.cheDo, s) === 'S1a-HKD')
+  const tenInSo =
+    tenBC(maTra, s.cheDo, s) ||
+    tenBC('3.2.5', s.cheDo, s) ||
+    (laS1a ? 'Sổ chi tiết doanh thu bán hàng hoá, dịch vụ' : 'Sổ doanh thu bán hàng hoá, dịch vụ')
+
+  const { nhomHien, thuePhaiNop, tongDoanhThu } = useMemo(() => {
+    const dsGoc: NhomDoanhThuGoc[] = []
+    let cur: NhomDoanhThuGoc | null = null
+    const thueCuoiGoc: { nhan: string; tien: number }[] = []
+    let tongCuoiGoc = 0
+
+    for (const r of rows) {
+      if (r._t) {
+        if (laDongTongCong(r.dienGiai)) {
+          tongCuoiGoc = Number(r.tien ?? 0)
+        } else {
+          thueCuoiGoc.push({
+            nhan: chuanHoaViet(String(r.dienGiai ?? '')).replace(/^Tổng số\s+thuế/i, 'Thuế').trim(),
+            tien: Number(r.tien ?? 0),
+          })
+        }
+        continue
+      }
+      if (laDongTongCong(r.dienGiai)) continue
+
+      if (r._nhom) {
+        const dg = String(r.dienGiai ?? '')
+        cur = {
+          id: String(dsGoc.length + 1),
+          tieuDeGoc: dg,
+          laNganh: dg.includes('Ngành nghề') || loaiSo === 's2a',
+          dong: [],
+          tongGoc: 0,
+          thue: [],
+        }
+        dsGoc.push(cur)
+        continue
+      }
+
+      if (r._b && !r.so) {
+        if (!cur) continue
+        const dg = String(r.dienGiai ?? '').trim()
+        if (/^tổng cộng/i.test(dg)) {
+          cur.tongGoc = Number(r.tien ?? 0)
+        } else if (/thuế/i.test(dg)) {
+          cur.thue.push({ nhan: dg, tien: Number(r.tien ?? 0) })
+        }
+        continue
+      }
+
+      if (!cur) {
+        cur = { id: '0', tieuDeGoc: '', laNganh: false, dong: [], tongGoc: 0, thue: [] }
+        dsGoc.push(cur)
+      }
+      cur.dong.push(r)
+    }
+
+    const nhomOut = dsGoc
+      .map(g => {
+        const dongLoc = !qStr
+          ? g.dong
+          : g.dong.filter(r => {
+              const soStr = String(r.so ?? '').toLowerCase()
+              const phieuSo = (phieuTheoSo(r.so)?.so ?? '').toLowerCase()
+              const dg = String(r.dienGiai ?? '').toLowerCase()
+              const ng = String(r.ngay ?? '').toLowerCase()
+              return soStr.includes(qStr) || phieuSo.includes(qStr) || dg.includes(qStr) || ng.includes(qStr)
+            })
+
+        const tongDong = dongLoc.reduce((acc, r) => acc + Number(r.tien ?? 0), 0)
+        const tongNhom = dongLoc.length > 0 ? tongDong : (qStr ? 0 : g.tongGoc)
+        const gocTyLe = g.tongGoc || tongNhom
+
+        const thueHien = g.thue.map(t => {
+          const daCoPct = t.nhan.includes('%')
+          const ptTinh = gocTyLe > 0 ? Math.round((t.tien / gocTyLe) * 200) / 2 : 0
+          const nhan = chuanHoaNhanThue(t.nhan, daCoPct ? undefined : ptTinh)
+          const tien = qStr && gocTyLe > 0 ? Math.round((t.tien * tongNhom) / gocTyLe) : t.tien
+          return { nhan, tien }
+        })
+
+        const tieuDe = g.tieuDeGoc
+          ? chuanHoaTieuDeNhom(g.tieuDeGoc, thueHien.map(t => t.nhan))
+          : ''
+
+        return {
+          id: g.id,
+          tieuDe,
+          laNganh: g.laNganh,
+          dong: dongLoc,
+          tongNhom,
+          thue: thueHien,
+        }
+      })
+      .filter(g => !qStr || g.dong.length > 0)
+
+    const tong = nhomOut.length > 0
+      ? nhomOut.reduce((acc, g) => acc + g.tongNhom, 0)
+      : (qStr ? 0 : tongCuoiGoc)
+
+    let thueCuoi = thueCuoiGoc
+    if (qStr) {
+      const gopThue = new Map<string, number>()
+      for (const g of nhomOut) {
+        for (const t of g.thue) {
+          const loai = t.nhan.replace(/\s+\d+(?:[.,]\d+)?%$/, '').trim()
+          const key = `${loai} phải nộp`
+          gopThue.set(key, (gopThue.get(key) ?? 0) + t.tien)
+        }
+      }
+      thueCuoi = Array.from(gopThue.entries()).map(([nhan, tien]) => ({ nhan, tien }))
+    }
+
+    return { nhomHien: nhomOut, thuePhaiNop: thueCuoi, tongDoanhThu: tong }
+  }, [rows, qStr, loaiSo])
+
+  return (
+    <div className="m-sdt-wrap">
+      <div className="m-sdt-khung">
+        <div className="m-sdt-the">
+          <div className="m-sdt-ten-so">{tenInSo}</div>
+          <table className="m-sdt-bang">
+            <colgroup>
+              <col />
+              <col className="m-sdt-cot-tien" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>{laS1a ? 'Ngày · Giao dịch' : 'Chứng từ · Diễn giải'}</th>
+                <th className="m-sdt-phai">Số tiền</th>
+              </tr>
+            </thead>
+            <tbody>
+              {nhomHien.length === 0 ? (
+                <tr>
+                  <td colSpan={2} className="m-sdt-trong">Không có phát sinh phù hợp.</td>
+                </tr>
+              ) : (
+                nhomHien.map((g, idx) => {
+                  const gioiHan = laS1a ? SO_DONG_S1A : (idx === 0 ? SO_DONG_NHOM_DAU : SO_DONG_NHOM_SAU)
+                  const daMo = Boolean(qStr) || Boolean(moNhom[g.id])
+                  const dongHien = daMo ? g.dong : g.dong.slice(0, gioiHan)
+                  const conLai = g.dong.length - dongHien.length
+
+                  return (
+                    <React.Fragment key={g.id}>
+                      {g.tieuDe && (
+                        <tr className="m-sdt-nhom-dong">
+                          <td colSpan={2}>{g.tieuDe}</td>
+                        </tr>
+                      )}
+
+                      {dongHien.map((r, rIdx) => {
+                        const to = r.so ? duongPhieu(r.so) : undefined
+                        const soHien = r.so ? (phieuTheoSo(r.so)?.so ?? String(r.so)) : ''
+                        const dg = chuanHoaViet(String(r.dienGiai ?? ''))
+
+                        return (
+                          <tr key={`${g.id}-${rIdx}`} className="m-sdt-dong">
+                            <td className="m-sdt-trai">
+                              {laS1a ? (
+                                <>
+                                  <span className="m-sdt-ma-thuong">{String(r.ngay ?? '')}</span>
+                                  {dg && <span className="m-sdt-phu">{dg}</span>}
+                                </>
+                              ) : (
+                                <>
+                                  {soHien && (
+                                    to ? (
+                                      <Link className="m-sdt-ma" to={to} onClick={e => e.stopPropagation()}>
+                                        {soHien}
+                                      </Link>
+                                    ) : (
+                                      <span className="m-sdt-ma-thuong">{soHien}</span>
+                                    )
+                                  )}
+                                  <span className="m-sdt-phu">
+                                    {ngayNgan(r.ngay)}{dg ? ` · ${dg}` : ''}
+                                  </span>
+                                </>
+                              )}
+                            </td>
+                            <td className="m-sdt-phai">{r.tien ? money(r.tien) : ''}</td>
+                          </tr>
+                        )
+                      })}
+
+                      {conLai > 0 && (
+                        <tr className="m-sdt-xem-them-dong">
+                          <td colSpan={2}>
+                            <button
+                              type="button"
+                              className="m-sdt-xem-them-nut"
+                              onClick={() => setMoNhom(prev => ({ ...prev, [g.id]: true }))}
+                            >
+                              {laS1a ? `Xem thêm ${conLai} ngày` : `Xem thêm ${conLai} dòng`}
+                            </button>
+                          </td>
+                        </tr>
+                      )}
+
+                      {g.tieuDe ? (
+                        <>
+                          <tr className="m-sdt-cong-nhom">
+                            <td>{g.laNganh ? `Cộng ngành ${idx + 1}` : `Cộng nhóm ${idx + 1}`}</td>
+                            <td className="m-sdt-phai">{money(g.tongNhom)}</td>
+                          </tr>
+                          {g.thue.map((t, tIdx) => (
+                            <tr
+                              key={`${g.id}-thue-${tIdx}`}
+                              className={`m-sdt-thue-nhom${tIdx === g.thue.length - 1 ? ' m-sdt-thue-nhom-cuoi' : ''}`}
+                            >
+                              <td>{t.nhan}</td>
+                              <td className="m-sdt-phai">{money(t.tien)}</td>
+                            </tr>
+                          ))}
+                        </>
+                      ) : (
+                        <tr className="m-sdt-phai-nop">
+                          <td>Tổng cộng {g.dong.length} ngày</td>
+                          <td className="m-sdt-phai">{money(g.tongNhom)}</td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  )
+                })
+              )}
+
+              {thuePhaiNop.map((t, i) => (
+                <tr key={`cuoi-${i}`} className="m-sdt-phai-nop">
+                  <td>{t.nhan}</td>
+                  <td className="m-sdt-phai">{money(t.tien)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="m-sdt-day">
+        <span className="m-sdt-day-nhan">Tổng doanh thu</span>
+        <span className="m-sdt-day-so">{money(tongDoanhThu)} đ</span>
+      </div>
+    </div>
+  )
+}
+
+// ── SỔ CHI PHÍ & DOANH THU (S2c 10.4.1) ──
+function BangDoanhThu({ rows, qStr }: { rows: Row[]; qStr: string }) {
   // Lọc dòng theo q
   const rowsLoc = useMemo(() => {
     if (!qStr) return rows
@@ -351,7 +638,6 @@ function BangDoanhThu({ loaiSo, rows, qStr }: { loaiSo: LoaiSoTT152; rows: Row[]
       dongCount++
     }
 
-    // Nếu là S1a mà không có dòng thường riêng thì lấy tổng cộng
     if (t === 0) {
       const rTong = rowsLoc.find(r => r._t || laDongTongCong(r.dienGiai))
       if (rTong?.tien) t = Number(rTong.tien)
@@ -366,74 +652,11 @@ function BangDoanhThu({ loaiSo, rows, qStr }: { loaiSo: LoaiSoTT152; rows: Row[]
     }
   }, [rowsLoc])
 
-  const chuoiThangNam = useMemo(() => {
-    for (const r of rowsLoc) {
-      if (r.ngay) {
-        const parts = String(r.ngay).split('/')
-        if (parts.length >= 3) {
-          const m = parseInt(parts[1], 10)
-          const y = parts[2]
-          if (!isNaN(m) && y) {
-            return `Tháng ${m} năm ${y}`
-          }
-        }
-      }
-    }
-    return ''
-  }, [rowsLoc])
-
-  const dongDiaDiem = useMemo(() => {
-    const phan: string[] = []
-    if (tenDiaDiem) phan.push(`Địa điểm kinh doanh: ${tenDiaDiem}`)
-    if (chuoiThangNam) phan.push(chuoiThangNam)
-    return phan.join(' · ')
-  }, [tenDiaDiem, chuoiThangNam])
-
-  const dongNgayS1a = useMemo(() => {
-    return rowsLoc.filter(r => !r._t && !laDongTongCong(r.dienGiai))
-  }, [rowsLoc])
-
-  if (loaiSo === 's1a') {
-    return (
-      <div className="m-so-tt152 m-so-s1a">
-        <div className="m-s1a-wrap">
-          <div className="m-s1a-the-dau">
-            <h2 className="m-s1a-tieu-de">Sổ chi tiết doanh thu bán hàng hoá, dịch vụ</h2>
-            {dongDiaDiem && <p className="m-s1a-dia-diem">{dongDiaDiem}</p>}
-            <div className="m-s1a-hop-tong">
-              <div className="m-s1a-tong-nhan-dau">Tổng cộng</div>
-              <div className="m-s1a-tong-so-dau">{money(tongTien)} đ</div>
-            </div>
-          </div>
-
-          <h3 className="m-s1a-sec-tieu-de">Doanh thu theo ngày</h3>
-          <div className="m-s1a-the-ds">
-            <div className="m-s1a-ds-noi-dung">
-              {dongNgayS1a.map((d, i) => (
-                <div key={i} className="m-s1a-dong-item">
-                  <div className="m-s1a-dong-trai">
-                    <span className="m-s1a-dong-dg">{d.dienGiai || (d.ngay ? `Doanh thu bán hàng ngày ${ngayNgan(d.ngay)}` : '')}</span>
-                    <span className="m-s1a-dong-ngay">{dinhDangThuNgay(d.ngay)}</span>
-                  </div>
-                  <span className="m-s1a-dong-tien">{money(d.tien)}</span>
-                </div>
-              ))}
-            </div>
-            <div className="m-s1a-dong-tong-cuoi">
-              <span className="m-s1a-tong-cuoi-nhan">Tổng cộng</span>
-              <span className="m-s1a-tong-cuoi-so">{money(tongTien)}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="m-so-tt152">
       <div className="tom">
         <div>
-          <small>{loaiSo === 's2c' ? 'Tổng doanh thu' : 'Tổng doanh thu'}</small>
+          <small>Tổng doanh thu</small>
           <b className="num">{money(tongTien)}</b>
         </div>
         <div>

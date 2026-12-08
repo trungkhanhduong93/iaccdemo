@@ -2,9 +2,8 @@
 import React, { useEffect, useMemo, useState, type FC } from 'react'
 import { Link } from 'react-router-dom'
 import type { Row } from '../../modules/types'
-import { money, rutGonSo, soLuong } from '../format'
+import { money, soLuong } from '../format'
 import { duongPhieu } from '../generic/SoChungTu'
-import { layMaKh } from './MDsChungTuChuan'
 
 export interface MBaoCaoChiTietMauDProps {
   maBc: string
@@ -51,7 +50,6 @@ interface DongHangChuan {
   so: string
   ngay: string
   doiTuong: string
-  maKh?: string
   ma: string
   ten: string
   dvt: string
@@ -87,9 +85,9 @@ interface NhomNgay {
 
 export const MBaoCaoChiTietMauD: FC<MBaoCaoChiTietMauDProps> = ({ maBc, rows, q = '' }) => {
   const [phieuMo, setPhieuMo] = useState<Record<string, boolean>>({})
+  const [moTatCaHang, setMoTatCaHang] = useState<Record<string, boolean>>({})
   const maNorm = (maBc || '').replace(/-/g, '.').split('/').pop() || ''
   const is328 = maNorm === '3.2.8'
-  const is5210 = maNorm === '5.2.10'
 
   // Đặt tiêu đề thanh trên
   useEffect(() => {
@@ -118,7 +116,6 @@ export const MBaoCaoChiTietMauD: FC<MBaoCaoChiTietMauDProps> = ({ maBc, rows, q 
         const doiTuong = is328
           ? String(r.kh || (r.kenh ? `Khách lẻ POS · ${r.kenh}` : 'Khách lẻ POS'))
           : String(r.doiTuong || (r.loai ? `${r.loai}${r.kho ? ` - ${r.kho}` : ''}` : 'Nhập kho'))
-        const maKh = layMaKh(r.doiTuong, r.kh)
         const ma = String(r.ma || '')
         const ten = String(r.ten || r.tenHang || '')
         const dvt = String(r.dvt || '')
@@ -134,7 +131,6 @@ export const MBaoCaoChiTietMauD: FC<MBaoCaoChiTietMauDProps> = ({ maBc, rows, q 
           so,
           ngay,
           doiTuong,
-          maKh,
           ma,
           ten,
           dvt,
@@ -205,24 +201,6 @@ export const MBaoCaoChiTietMauD: FC<MBaoCaoChiTietMauDProps> = ({ maBc, rows, q 
     return nhomList
   }, [dsPhieuGroup])
 
-  // 4 chỉ tiêu thẻ tổng cho 3.2.8
-  const soDon328 = dsPhieuGroup.length
-  const tongSl328 = useMemo(() => dsDongChuan.reduce((s, x) => s + x.sl, 0), [dsDongChuan])
-  const doanhThu328 = useMemo(() => dsPhieuGroup.reduce((s, x) => s + x.tongTien, 0), [dsPhieuGroup])
-  const tbDon328 = soDon328 > 0 ? Math.round(doanhThu328 / soDon328) : 0
-
-  // Danh sách dòng phẳng cho 3.2.8: mới nhất ở trên (T628)
-  const dsDong328 = useMemo(() => {
-    if (!is328) return []
-    const arr = [...dsDongChuan]
-    arr.sort((a, b) => {
-      const ta = parseNgayTs(a.ngay)
-      const tb = parseNgayTs(b.ngay)
-      return tb - ta
-    })
-    return arr
-  }, [dsDongChuan, is328])
-
   // Tổng ghim đáy màn
   const tongTienTatCa = useMemo(() => dsPhieuGroup.reduce((s, x) => s + x.tongTien, 0), [dsPhieuGroup])
 
@@ -235,73 +213,18 @@ export const MBaoCaoChiTietMauD: FC<MBaoCaoChiTietMauDProps> = ({ maBc, rows, q 
 
   return (
     <div className="m-bkm-d">
-      {/* Thẻ tổng 4 ô cho Bảng kê chi tiết bán hàng 3.2.8 (T476, T624) */}
-      {is328 && dsPhieuGroup.length > 0 && (
-        <div className="m-so-dong-tong bon-o m-t476-tong-ban-hang" style={{ margin: '0 0 12px 0' }}>
-          <div className="m-so-dong-tong-o">
-            <span className="m-so-dong-tong-nhan">Số đơn</span>
-            <b className="m-so-dong-tong-so m-so-dong-num">{soDon328} đơn</b>
-          </div>
-          <div className="m-so-dong-tong-o">
-            <span className="m-so-dong-tong-nhan">SL bán</span>
-            <b className="m-so-dong-tong-so m-so-dong-num">{rutGonSo(tongSl328)}</b>
-          </div>
-          <div className="m-so-dong-tong-o">
-            <span className="m-so-dong-tong-nhan">Doanh thu</span>
-            <b className="m-so-dong-tong-so m-so-dong-num m-t476-doanh-thu">{rutGonSo(doanhThu328)}</b>
-          </div>
-          <div className="m-so-dong-tong-o">
-            <span className="m-so-dong-tong-nhan">TB/đơn</span>
-            <b className="m-so-dong-tong-so m-so-dong-num">{soDon328 > 0 ? rutGonSo(tbDon328) : '0'}</b>
-          </div>
-        </div>
-      )}
-
-      {is328 ? (
-        dsDong328.length === 0 ? (
-          <div className="m-so-dong-trong">
-            {q.trim() ? 'Không tìm thấy dòng phù hợp' : 'Không có phát sinh trong kỳ'}
-          </div>
-        ) : (
-          <div className="m-bkm-ds-phieu">
-            {dsDong328.map((d, idx) => {
-              const linkTo = layDuongDanPhieu(d.so, d.di) || '/app/ban-hang/3-1-1'
-              const dongPhu = `${d.maKh || 'Khách lẻ'} · ${d.so} · ${d.ngay}`
-              return (
-                <Link
-                  key={`${d.so}_${d.ma || idx}_${idx}`}
-                  to={linkTo}
-                  className="m-bkm-card m-bcd-item m-the-hang-card"
-                >
-                  <div className="m-mh-dong-trai">
-                    <div className="m-mh-dong-hang1">
-                      <span className="m-mh-dong-so">{d.ten}</span>
-                    </div>
-                    <span className="m-mh-dong-ncc" title={dongPhu}>
-                      {dongPhu}
-                    </span>
-                  </div>
-                  <div className="m-the-hang-phai">
-                    <span className="m-the-hang-sl num">{soLuong(d.sl)}{d.dvt ? ` ${d.dvt}` : ''}</span>
-                    <span className="m-the-hang-tien num">{money(d.thanhTien)} đ</span>
-                  </div>
-                </Link>
-              )
-            })}
-          </div>
-        )
-      ) : dsNhomNgay.length === 0 ? (
+      {dsNhomNgay.length === 0 ? (
         <div className="m-so-dong-trong">
           {q.trim() ? 'Không tìm thấy dòng phù hợp' : 'Không có phát sinh trong kỳ'}
         </div>
       ) : (
         dsNhomNgay.map((nhom, nIdx) => (
           <div key={nhom.ngay} className="m-bkm-nhom-ngay">
-            {/* Đầu nhóm: Thứ, ngày tháng bên trái; n phiếu · tổng tiền ngày bên phải */}
-            <div className="m-bkm-ngay-head">
+            {/* Đầu nhóm: ngày bên trái; số hoá đơn/phiếu · tổng tiền ngày bên phải */}
+            <div className={`m-bkm-ngay-head${is328 ? ' m-ct328-ngay-head' : ''}`}>
               <span className="m-bkm-ngay-ten">{nhom.ngayThu}</span>
               <span className="m-bkm-ngay-phai">
-                {nhom.phieuList.length} phiếu · <b className="m-bkm-ngay-tong num">{money(nhom.tongTien)}</b>
+                {nhom.phieuList.length} {is328 ? 'hoá đơn' : 'phiếu'} · <b className="m-bkm-ngay-tong num">{money(nhom.tongTien)}</b>
               </span>
             </div>
 
@@ -311,6 +234,9 @@ export const MBaoCaoChiTietMauD: FC<MBaoCaoChiTietMauDProps> = ({ maBc, rows, q 
                 const laMacDinhBung = nIdx === 0 && pIdx === 0
                 const isBung = phieuMo[p.so] !== undefined ? phieuMo[p.so] : laMacDinhBung
                 const linkTo = layDuongDanPhieu(p.so, p.di) || (is328 ? '/app/ban-hang/3-1-1' : '/app/kho/5-1-1')
+                const hienDuHang = !is328 || !!moTatCaHang[p.so] || p.dong.length <= 5
+                const dsHangHien = hienDuHang ? p.dong : p.dong.slice(0, 5)
+                const soMonAn = p.dong.length - dsHangHien.length
 
                 return (
                   <div
@@ -350,10 +276,10 @@ export const MBaoCaoChiTietMauD: FC<MBaoCaoChiTietMauDProps> = ({ maBc, rows, q 
 
                     {/* Chi tiết từng mặt hàng khi bung */}
                     {isBung && (
-                      <div className="m-bkm-chi-tiet">
+                      <div className={is328 ? 'm-ct328-chi-tiet' : 'm-bkm-chi-tiet'}>
                         <div className="m-bkm-ds-hang">
-                          {p.dong.map((d, dIdx) => (
-                            <div key={`${p.so}-${d.ma || dIdx}`} className="m-bkm-hang-item">
+                          {dsHangHien.map((d, dIdx) => (
+                            <div key={`${p.so}-${d.ma || dIdx}-${dIdx}`} className="m-bkm-hang-item">
                               <div className="m-bkm-hang-top">
                                 <span className="m-bkm-hang-ten">{d.ten}</span>
                                 <span className="m-bkm-hang-tien num">{money(d.thanhTien)}</span>
@@ -365,19 +291,34 @@ export const MBaoCaoChiTietMauD: FC<MBaoCaoChiTietMauDProps> = ({ maBc, rows, q 
                           ))}
                         </div>
 
-                        {/* Cuối phần bung */}
-                        <div className="m-bkm-ct-chan">
-                          <div className="m-bkm-ct-chan-trai">
-                            <span>Tổng SL <b className="num">{soLuong(p.tongSl)}</b></span>
-                            {p.tongThue > 0 && <span>VAT <b className="num">{money(p.tongThue)}</b></span>}
-                            {p.kho && <span>Kho <b className="num">{p.kho}</b></span>}
+                        {is328 && soMonAn > 0 && (
+                          <button
+                            type="button"
+                            className="m-ct328-xem-them"
+                            onClick={e => {
+                              e.stopPropagation()
+                              setMoTatCaHang(prev => ({ ...prev, [p.so]: true }))
+                            }}
+                          >
+                            và {soMonAn} món khác
+                          </button>
+                        )}
+
+                        {/* Cuối phần bung cho 5.2.10 */}
+                        {!is328 && (
+                          <div className="m-bkm-ct-chan">
+                            <div className="m-bkm-ct-chan-trai">
+                              <span>Tổng SL <b className="num">{soLuong(p.tongSl)}</b></span>
+                              {p.tongThue > 0 && <span>VAT <b className="num">{money(p.tongThue)}</b></span>}
+                              {p.kho && <span>Kho <b className="num">{p.kho}</b></span>}
+                            </div>
+                            <div className="m-bkm-ct-chan-phai">
+                              <span className="m-bkm-tt-badge da">
+                                Tổng: {money(p.tongTien)}
+                              </span>
+                            </div>
                           </div>
-                          <div className="m-bkm-ct-chan-phai">
-                            <span className="m-bkm-tt-badge da">
-                              Tổng: {money(p.tongTien)}
-                            </span>
-                          </div>
-                        </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -389,10 +330,10 @@ export const MBaoCaoChiTietMauD: FC<MBaoCaoChiTietMauDProps> = ({ maBc, rows, q 
       )}
 
       {/* Tổng ghim đáy màn */}
-      <div className="m-bkm-chan">
+      <div className={`m-bkm-chan${is328 ? ' m-ct328-chan' : ''}`}>
         <div className="m-bkm-chan-trai">
-          <div className="m-bkm-chan-nhan">{is328 ? 'Tổng doanh thu bán hàng' : 'Tổng tiền nhập kho'}</div>
-          <div className="m-bkm-chan-phu">{is328 ? 'gồm thuế GTGT' : 'giá vốn hàng nhập'}</div>
+          <div className="m-bkm-chan-nhan">{is328 ? 'Tổng doanh thu' : 'Tổng tiền nhập kho'}</div>
+          <div className="m-bkm-chan-phu">{is328 ? 'Bảng kê 3.2.8 · gồm thuế GTGT' : 'giá vốn hàng nhập'}</div>
         </div>
         <div className="m-bkm-chan-phai">
           <span className="m-bkm-chan-tien num">{money(tongTienTatCa)} đ</span>

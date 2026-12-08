@@ -232,6 +232,12 @@ export const MToGiay: FC<ScreenProps> = ({ sc, mod }) => {
       const hangChon = HANG_XNT.find(h => h.ten === locStore?.hang?.[0] || h.ma === locStore?.hang?.[0] || h.ma === params.get('ma'))
       if (hangChon) res.push({ k: 'hang', nhan: 'Hàng', giaTri: hangChon.ten })
     }
+    // T1029: 10.2.3 so với tháng liền trước (QD131)
+    const thangKy = is1023 ? /^Tháng (\d+)\/(\d+)$/.exec(tenKy) : null
+    if (thangKy) {
+      const t = Number(thangKy[1]), n = Number(thangKy[2])
+      res.push({ k: 'soVoi', nhan: 'So với', giaTri: t > 1 ? `Tháng ${t - 1}/${n}` : `Tháng 12/${n - 1}` })
+    }
     for (const [k, v] of Object.entries(locStore || {})) {
       if (k === 'ky' || k === 'cuaHang' || k === 'kho' || k === 'locKho' || (is521 && k === 'hang')) continue
       if (Array.isArray(v) && v.length > 0) {
@@ -239,7 +245,7 @@ export const MToGiay: FC<ScreenProps> = ({ sc, mod }) => {
       }
     }
     return res
-  }, [is523, is521, locStore, params, cn, dsKhoCuaHang])
+  }, [is523, is521, is1023, tenKy, locStore, params, cn, dsKhoCuaHang])
 
   const soLuongLoc = useMemo(() => {
     let c = 0
@@ -352,6 +358,7 @@ export const MToGiay: FC<ScreenProps> = ({ sc, mod }) => {
         <MBaoCaoDau
           sc={sc}
           mod={mod}
+          tieuDeKhac={is1023 ? 'Kết quả kinh doanh' : undefined}
           hienTim={hienTim}
           onToggleTim={() => setHienTim(v => !v)}
           q={q}
@@ -462,6 +469,7 @@ export const MToGiay: FC<ScreenProps> = ({ sc, mod }) => {
       <MBaoCaoDau
         sc={sc}
         mod={mod}
+        tieuDeKhac={is1023 ? 'Kết quả kinh doanh' : undefined}
         hienTim={hienTim}
         onToggleTim={() => setHienTim(v => !v)}
         q={q}

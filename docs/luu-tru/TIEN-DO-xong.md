@@ -4,6 +4,9 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1029 | Điện thoại 10.2.3 Kết quả kinh doanh gói Standard: thẻ lợi nhuận lớn đủ số, doanh thu, chi phí kèm % so kỳ trước, danh sách % doanh thu (QD131) | Trum | 08/12/2026 | `docs/nhat-ky/2026-12-08-trum-bao-cao-dien-thoai-standard.md` |
+| T1030 | Điện thoại sổ doanh thu 3.2.5 (S1a-HKD, S2a-HKD, S1-DNSN) một khuôn bảng 2 cột, tiêu đề ghi ký hiệu sổ, nút Excel cạnh phễu lọc (QD77) | Trum | 08/12/2026 | `docs/nhat-ky/2026-12-08-trum-bao-cao-dien-thoai-standard.md` |
+| T1031 | Điện thoại 3.2.8 gom hoá đơn theo ngày, 4.2.8 mỗi mặt hàng một thẻ, chân màn đủ số tổng (QD131) | Trum | 08/12/2026 | `docs/nhat-ky/2026-12-08-trum-bao-cao-dien-thoai-standard.md` |
 | T1027 | Điện thoại, Bán hàng POS gói Standard: dải cảnh báo số chứng từ chưa xuất kho (bấm mở tấm tích chọn), nút Tạo xuất kho BH (chọn cửa hàng, thời gian, tạo lại hết), tấm tiến trình, kết quả. Bản mẫu https://claude.ai/artifact/6sKD62yVea6RkSUYPFHBJ5 | Trum | 08/12/2026 | `2026-12-08-trum-xkbh-mobile-standard.md` |
 | T1026 | Gói Pro, bán hàng (POS, lập tay, hoá đơn, nội bộ) và mua hàng hạch toán qua Tk công nợ; thu, chi ngay sinh phiếu thu, phiếu chi riêng; đồng bộ khách mới từ POS; Tham chiếu Xuất bán POS | dinhlanphuongipacc | 08/12/2026 | `2026-12-08-dinhlanphuongipacc-hach-toan-cong-no-ban-mua.md` |
 | T1024 | Gói Pro, Thuế GTGT: Kê khai mua vào, bán ra theo chứng từ gốc có hoá đơn, mỗi dòng hàng có thuế (kể cả KCT, 0%) một dòng, số chứng từ mở chứng từ gốc; bỏ Thêm mới, Đồng bộ lại; nút công cụ lên hàng lọc; tổng Tiền trước thuế; lọc Số hoá đơn, Ký hiệu, Hàng hoá; 4 phiếu chi mẫu có hoá đơn | dinhlanphuongipacc | 06/12/2026 | `2026-12-06-dinhlanphuongipacc-ke-khai-thue-pro.md` |

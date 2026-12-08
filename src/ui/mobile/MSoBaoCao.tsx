@@ -102,8 +102,9 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
   const laMauD = la427 || la327 || la5215 || laMauDMoi
   const is523 = maBcStr === '5.2.3'
   const isStandard = s.goi === 'S'
-  const laTT152Hook = s.cheDo === 'TT152' && laSoTT152(maBcStr)
-  const isS1a = (s.cheDo === 'TT152' && kyHieuBC(sc.code, s.cheDo, s) === 'S1a-HKD') || maBcStr.includes('s1a')
+  const laTT152Hook = (s.cheDo === 'TT152' && laSoTT152(maBcStr)) || (s.cheDo === 'TT58' && maBcStr === '3.2.5')
+  const is325 = maBcStr === '3.2.5' && (s.cheDo === 'TT152' || s.cheDo === 'TT58')
+  const kyHieuStr = kyHieuBC(sc.code, s.cheDo, s) ?? ''
 
   const khuon = layKhuonDong(sc)
   const isSoApDung = isSoCu || Boolean(khuon) || laMauD || laTT152Hook
@@ -112,7 +113,6 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
   // (a) Báo cáo thuộc nhóm kinh doanh: 3.2.1, 3.2.2, 3.2.3, 3.2.4, 3.2.5
   // (b) Mọi sổ, báo cáo TT152 (-HKD): 3.2.5, 10.4.1, 5.2.8, 2.2.7 (nếu không có hook TT152)
   // (c) Báo cáo nhiều cột số: 3.2.7, 4.2.2 (bỏ 4.2.7 để vào MBangKeMua T403)
-  const kyHieuStr = kyHieuBC(sc.code, s.cheDo, s) ?? ''
   const isHkdMau = !laTT152Hook && s.cheDo === 'TT152' && kyHieuStr.endsWith('-HKD')
   const isBcKd = !laTT152Hook && (maBcStr.startsWith('3.2.1') || maBcStr.startsWith('3.2.2') || maBcStr.startsWith('3.2.3') || maBcStr.startsWith('3.2.4') || maBcStr.startsWith('3.2.5'))
   const isNhieuCotSo = maBcStr === '4.2.2'
@@ -575,6 +575,18 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
         tenKy={tenKy}
         tenCn={tenCn}
         chipsKhac={chipsHienThi}
+        tieuDeKhac={is325 && kyHieuStr ? `Sổ ${kyHieuStr}` : undefined}
+        nutTrai={is325 ? (
+          <button
+            type="button"
+            className="m-tc-btn-loc-vuong m-ds-nut-loc-vuong m-sdt-nut-excel"
+            onClick={xuatExcel}
+            aria-label="Xuất Excel"
+            data-hd="in"
+          >
+            <IconExcel width={20} height={20} />
+          </button>
+        ) : undefined}
       />
 
       {/* Nội dung báo cáo: Dạng dòng hoặc Bảng cuộn ngang */}
@@ -754,7 +766,7 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
         /* Khung bảng cuộn ngang, trang không cuộn ngang (T273) */
         <div className="m-sbc-the-bang">
           <div className="m-sbc-bang-tac-vu">
-            {!isS1a && (
+            {!is325 && (
               <button
                 type="button"
                 className="m-sbc-btn-icon m-sbc-btn-excel"
@@ -798,23 +810,6 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
               onDoiTrang={doiTrangBang}
             />
           )}
-        </div>
-      )}
-
-      {/* Nút xuất báo cáo dính đáy cho S1a (T553) */}
-      {isS1a && daTai && (
-        <div className="m-s1a-thanh-day">
-          <button
-            type="button"
-            className="m-s1a-btn-xuat"
-            onClick={xuatExcel}
-            data-hd="in"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-            </svg>
-            Xuất báo cáo
-          </button>
         </div>
       )}
 

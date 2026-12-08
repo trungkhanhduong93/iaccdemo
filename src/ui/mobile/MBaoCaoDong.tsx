@@ -15,6 +15,8 @@ import { MBaoCaoKiemKe } from './MBaoCaoKiemKe'
 import { MBaoCaoChiTietMauD } from './MBaoCaoChiTietMauD'
 import { MBaoCaoTongHopMauD } from './MBaoCaoTongHopMauD'
 import { MSoTT152, laSoTT152 } from './MSoTT152'
+import { MKetQuaKinhDoanh } from './MKetQuaKinhDoanh'
+import { MMuaTheoHang } from './MMuaTheoHang'
 
 export type LoaiKhuonDong = 'chi-tiet-ngay' | 'tong-hop-doi-tuong' | 'chi-tieu-phan-cap'
 
@@ -39,6 +41,7 @@ export const BANG_KHUON_DONG: Record<string, LoaiKhuonDong> = {
   '3.2.9': 'tong-hop-doi-tuong',
   '4.2.2': 'tong-hop-doi-tuong',
   '4.2.3': 'tong-hop-doi-tuong',
+  '4.2.8': 'tong-hop-doi-tuong',
   '5.2.3': 'tong-hop-doi-tuong',
   '5.2.9': 'tong-hop-doi-tuong',
   '5.2.11': 'tong-hop-doi-tuong',
@@ -946,6 +949,15 @@ export const MBaoCaoDong: FC<Props> = ({ maBc, khuon, cols, rows, q = '', xemTat
     return <MBaoCaoKiemKe rows={rows} q={q} />
   }
 
+  // T1029, T1031: 10.2.3 và 4.2.8 theo bản vẽ duyệt 08/12/2026 (QD131)
+  if (maNorm === '10.2.3' || maNorm.endsWith('.10.2.3') || maNorm.endsWith('/10.2.3')) {
+    return <MKetQuaKinhDoanh maBc={maBc} rows={rows} q={q} />
+  }
+
+  if (maNorm === '4.2.8' || maNorm.endsWith('.4.2.8') || maNorm.endsWith('/4.2.8')) {
+    return <MMuaTheoHang maBc={maBc} rows={rows} q={q} />
+  }
+
   const laChiTietMauD =
     maNorm === '3.2.8' || maNorm.endsWith('.3.2.8') || maNorm.endsWith('/3.2.8') ||
     maNorm === '5.2.10' || maNorm.endsWith('.5.2.10') || maNorm.endsWith('/5.2.10')
@@ -964,7 +976,8 @@ export const MBaoCaoDong: FC<Props> = ({ maBc, khuon, cols, rows, q = '', xemTat
     return <MBaoCaoTongHopMauD maBc={maBc} rows={rows} q={q} />
   }
 
-  if (s.cheDo === 'TT152' && laSoTT152(maBc)) {
+  // T1030: doanh nghiệp TT58 xem sổ S1-DNSN 3.2.5 cùng khuôn bảng với S1a, S2a-HKD (QD77)
+  if ((s.cheDo === 'TT152' && laSoTT152(maBc)) || (s.cheDo === 'TT58' && maNorm === '3.2.5')) {
     return <MSoTT152 maBc={maBc} rows={rows} q={q} />
   }
 

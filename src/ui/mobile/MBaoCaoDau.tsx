@@ -22,6 +22,8 @@ export interface MBaoCaoDauProps {
   tenCn?: string
   chipsKhac?: { k?: string; nhan?: string; giaTri: string }[]
   extraRight?: ReactNode
+  nutTrai?: ReactNode
+  tieuDeKhac?: string
   onBack?: () => void
 }
 
@@ -40,6 +42,8 @@ export const MBaoCaoDau: FC<MBaoCaoDauProps> = ({
   tenCn,
   chipsKhac,
   extraRight,
+  nutTrai,
+  tieuDeKhac,
   onBack,
 }) => {
   const nav = useNavigate()
@@ -77,7 +81,7 @@ export const MBaoCaoDau: FC<MBaoCaoDauProps> = ({
 
   const isSoQuy = sc.code === '2.2.1' || sc.slug === '2-2-1'
   const isSoTienGui = sc.code === '2.2.3' || sc.slug === '2-2-3'
-  const tieuDe = isSoQuy ? 'Sổ quỹ tiền mặt' : isSoTienGui ? 'Sổ ngân hàng' : (tenBCNgan(sc.code, s.cheDo, s) || tenMan(sc))
+  const tieuDe = tieuDeKhac || (isSoQuy ? 'Sổ quỹ tiền mặt' : isSoTienGui ? 'Sổ ngân hàng' : (tenBCNgan(sc.code, s.cheDo, s) || tenMan(sc)))
   const maBc = sc.code ?? (sc.slug?.includes('-') ? sc.slug.replace(/-/g, '.') : sc.slug)
   const tenPhanHe = mod?.ngan || mod?.ten || 'Báo cáo'
 
@@ -145,6 +149,7 @@ export const MBaoCaoDau: FC<MBaoCaoDauProps> = ({
       )}
 
       <div className="m-tc-loc-bar m-t500-chip-hang" data-hd="loc">
+        {nutTrai}
         <button
           type="button"
           className={`m-tc-btn-loc-vuong m-ds-nut-loc-vuong m-ds-nut-loc${soLuongLoc > 0 ? ' co-loc' : ''}`}
