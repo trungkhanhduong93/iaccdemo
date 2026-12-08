@@ -19,6 +19,8 @@ export function docNgay(s: string): Date {
   if (parts.length === 3 && !parts.some(isNaN) && parts[2] > 1900 && parts[1] >= 1 && parts[1] <= 12 && parts[0] >= 1 && parts[0] <= 31) {
     return new Date(parts[2], parts[1] - 1, parts[0], 0, 0, 0, 0)
   }
+  // T1035: YYYY-MM-DD đọc theo giờ máy; new Date('2026-09-01') ra 07:00 giờ VN làm rớt dòng ngày đầu kỳ
+  if (parts.length === 3 && !parts.some(isNaN) && parts[0] > 1900) return new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0, 0)
   return new Date(s)
 }
 

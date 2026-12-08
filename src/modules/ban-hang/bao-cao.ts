@@ -17,7 +17,7 @@ interface DongBan {
 
 /** Dòng món của các chứng từ Bán hàng POS trong tháng; cn là tên cửa hàng chọn trên thanh trên.
  *  Bộ lọc kênh bán (T457), hàng hoá, nhóm hàng hoá, khách hàng lọc dòng món; không lọc kho vì đơn POS không ghi kho xuất (T207) */
-function dongBan(thang: number, cn?: string, loc?: Record<string, string[]>): DongBan[] {
+export function dongBan(thang: number, cn?: string, loc?: Record<string, string[]>): DongBan[] {
   const f = docLocNguon(loc)
   const id = CUA_HANG.find(c => c.ten === cn)?.id
   return DAILY.filter(x => trongThang(x.date, thang, 2026) && (!id || x.cn === id)).flatMap(x => theoKenh(x).flatMap(p => {
@@ -35,7 +35,7 @@ const cong = (ds: Row[], k: string) => ds.reduce((a, x) => a + (Number(x[k]) || 
  *  % doanh thu thì không tiền thuế, có Giảm thuế GTGT; khấu trừ thì ngược lại.
  *  Doanh thu tính thuế = thành tiền − giảm giá − chiết khấu + phí dịch vụ;
  *  Tổng tiền = doanh thu tính thuế + thuế − giảm thuế − phiếu giảm giá + phí vận chuyển */
-const tienDong = (d: DongBan, tyLe?: boolean) => {
+export const tienDong = (d: DongBan, tyLe?: boolean) => {
   const dtTt = d.thanh - d.giam - d.ck + d.phiDv
   const giamThue = tyLe ? giamThueHang(dtTt, d.ma) : 0
   const thue = tyLe ? 0 : d.thue

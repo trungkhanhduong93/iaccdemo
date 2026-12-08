@@ -501,6 +501,8 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
     Object.entries(loc).forEach(([k, vals]) => {
       if (!vals || !Array.isArray(vals) || vals.length === 0) return
       if (k === 'ky' || k === 'cuaHang') return
+      // T1035: điều kiện khác Kỳ, CN chỉ hiện chip khi đã chọn khác "Tất cả"
+      if (vals.every(v => v === 'Tất cả')) return
       const nhan = nhanDieuKien[k] || k
       const giaTri = vals.join(', ')
       res.push({ k, nhan, giaTri })
@@ -551,11 +553,9 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
   }
 
   const chipsHienThi = useMemo(() => {
-    if (isSoQuy) {
-      return [{ k: 'locQuy', nhan: 'Quỹ', giaTri: chonQuy ?? 'Tất cả' }]
-    }
-    if (isSoTienGui) {
-      return [{ k: 'locQuy', nhan: 'TK', giaTri: chonTk ?? chonQuy ?? 'Tất cả' }]
+    if (isSoQuy || isSoTienGui) {
+      const giaTri = (isSoTienGui ? chonTk ?? chonQuy : chonQuy) ?? 'Tất cả'
+      return giaTri === 'Tất cả' ? [] : [{ k: 'locQuy', nhan: 'Quỹ', giaTri }]
     }
     return chipDieuKienKhac
   }, [isSoQuy, isSoTienGui, chonQuy, chonTk, chipDieuKienKhac])

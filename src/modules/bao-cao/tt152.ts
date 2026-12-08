@@ -3,6 +3,7 @@
 import type { Col, Row } from '../types'
 import { HANG, NVL, TK_NGAN_HANG } from '../../data/mock'
 import { k, pad, rng } from '../../ui/format'
+import { dongBan, tienDong } from '../ban-hang/bao-cao'
 
 /** Ngành nghề tính thuế của hộ kinh doanh: món chế biến tại quán, hàng mua về bán lại */
 const NGANH = [
@@ -13,8 +14,6 @@ const NGANH = [
 /** Số ngày có số liệu trong tháng: tháng 10 mới tới ngày 07/10 */
 const soNgay = (thang: number) => thang === 10 ? 7 : new Date(2026, thang, 0).getDate()
 const ngay = (d: number, thang: number) => `${pad(d)}/${pad(thang)}/2026`
-const KT = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-const soHd = (r: () => number) => Array.from({ length: 12 }, () => KT[Math.floor(r() * KT.length)]).join('')
 
 /** Kênh bán của hoá đơn FABi, dùng cho bộ lọc Kênh bán ở sổ doanh thu (T179) */
 export const KENH_BAN = ['Tại quán', 'Mang về', 'GrabFood', 'ShopeeFood', 'Be']
@@ -23,20 +22,11 @@ export const KENH_NOI_BO = 'Nội bộ'
 
 interface DongBan { so: string; ngay: string; d: number; mon: string; nganh: number; tien: number; kenh: string }
 
-/** Món bán trong tháng: mỗi ngày một hoá đơn FABi, 1 tới 3 món; lọc theo kênh bán khi có chọn */
+/** Món bán trong tháng: lấy đúng dòng món của Bảng kê chi tiết bán hàng 3.2.8, tiền là Tổng tiền thuế theo % doanh thu,
+ *  nên tổng sổ khớp 3.2.8 cùng kỳ (T1035); lọc theo kênh bán khi có chọn */
 function banHang(thang: number, kenh: string[] = []): DongBan[] {
-  const r = rng(`hkd-ban-${thang}`)
-  const out: DongBan[] = []
-  for (let d = 1; d <= soNgay(thang); d++) {
-    const so = soHd(r)
-    const k = KENH_BAN[Math.floor(r() * KENH_BAN.length)]
-    const n = 1 + Math.floor(r() * 3)
-    for (let i = 0; i < n; i++) {
-      const h = HANG[Math.floor(r() * HANG.length)]
-      const sl = 2 + Math.floor(r() * 9)
-      out.push({ so, ngay: ngay(d, thang), d, mon: h.ten, nganh: h.tonKho ? 1 : 0, tien: h.gia * sl, kenh: k })
-    }
-  }
+  const out = dongBan(thang).map((x): DongBan => ({ so: x.so, ngay: x.ngay, d: Number(x.ngay.slice(0, 2)), mon: x.ten,
+    nganh: HANG.find(h => h.ma === x.ma)?.tonKho ? 1 : 0, tien: tienDong(x, true).tong, kenh: x.kenh }))
   return kenh.length ? out.filter(x => kenh.includes(x.kenh)) : out
 }
 

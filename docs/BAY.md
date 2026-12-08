@@ -135,3 +135,9 @@ Lỗi đã từng làm mất thời gian, kèm cách tránh. Đọc trước khi
 - Nguyên nhân: (1) Vite đã nạp lại file sau khi sửa, app dùng `daXoa.ts?t=<số>`, script import URL trần nên ra một bản module khác, kho phiếu khác. (2) `page.goto` sang URL khác query (bỏ `?goi=S…`) làm trang tải lại, mất phiếu lập, xoá trong phiên.
 - Cách tránh: khởi động lại `npm run dev` trước khi chạy script import module. Chuyển màn bằng URL giữ nguyên query, chỉ đổi phần `#/…`.
 
+## Sổ điện thoại rớt dòng ngày đầu kỳ (T1035)
+
+- Hiện tượng: sổ S1a, S2a, sổ quỹ, Bảng kê 3.2.8 trên điện thoại kỳ "Tháng 9" bắt đầu từ 02/09, tổng nhỏ hơn web. S2a ghi dòng cộng ngành khác số tính thuế.
+- Nguyên nhân: kỳ báo cáo điện thoại lưu dạng `2026-09-01`. `docNgay` trả `new Date('2026-09-01')`, JavaScript đọc chuỗi này theo UTC, ra 07:00 giờ VN. Dòng ngày 01/09 đọc ra 00:00 nên nhỏ hơn mốc Từ ngày và bị lọc mất.
+- Cách tránh: đọc chuỗi ngày bằng `docNgay` (đã đọc YYYY-MM-DD theo giờ máy), không dùng `new Date(chuỗi)`. Kiểm sổ theo kỳ phải có dòng ngày đầu kỳ.
+

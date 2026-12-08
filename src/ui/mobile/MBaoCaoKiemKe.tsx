@@ -183,7 +183,7 @@ export const MBaoCaoKiemKe: FC<MBaoCaoKiemKeProps> = ({ rows, q }) => {
                             <div className="m-bkm-hang-item">
                               <div className="m-bkm-hang-top">
                                 <span className="m-bkm-hang-ten">Số lượng thiếu</span>
-                                <span className="m-bkm-hang-tien num" style={{ color: 'var(--orange, #ea580c)' }}>−{soLuong(it.thieu)} {it.dvt}</span>
+                                <span className="m-bkm-hang-tien num" style={{ color: 'var(--red)' }}>−{soLuong(it.thieu)} {it.dvt}</span>
                               </div>
                             </div>
                           )}

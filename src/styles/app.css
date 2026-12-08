@@ -36611,9 +36611,9 @@ body:has(.m-app) .m-thanh-duoi .m-tab.on .m-tab-ic .ic .l2 {
   height: 36px;
   padding: 0 12px;
   border-radius: 8px;
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
-  color: #374151;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--body);
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
@@ -36628,20 +36628,20 @@ body:has(.m-app) .m-thanh-duoi .m-tab.on .m-tab-ic .ic .l2 {
 .m-t500-chip-hang.m-tc-loc-bar {
   border-bottom: 1px solid var(--line);
   padding: 8px 16px;
-  background: #fff;
+  background: var(--white);
 }
 
 /* Kính lúp báo cáo: nút bật tìm kiếm không có nền vàng, icon xanh đồng bộ Thu chi */
 .m-sq-btn-ic.on {
-  color: #0560a6 !important;
+  color: var(--blue) !important;
   background: transparent !important;
 }
 
 /* Danh sách chứng từ khác (MChungTu): nút trạng thái biến thành chip xám chỉ xem */
 .m-ds-hang-loc .m-ds-nut-trang-thai {
-  background: #f3f4f6 !important;
-  border: 1px solid #e5e7eb !important;
-  color: #374151 !important;
+  background: var(--soft) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--body) !important;
   cursor: default !important;
   pointer-events: none !important;
 }
@@ -40582,7 +40582,7 @@ textarea.m-tpb-inp { width: 100%; text-align: left; resize: vertical; }
 .m-tcf-tiendo-dong .m-tcf-tiendo-lech { width: 64px; flex: none; text-align: right; }
 /* ── Báo cáo điện thoại theo mẫu D: tổng hợp bán hàng, kiểm kê (T606) ── */
 .m-bkm-card-tong.do {
-  color: var(--orange, #ea580c) !important;
+  color: var(--red) !important;
 }
 
 .m-bkm-card-tong.xanh {
@@ -52563,3 +52563,12 @@ a.m-kqkd-con:active {
 
 /* ── Bảng số dư chi tiết tài khoản (Số dư ban đầu) ── */
 body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống của ô chọn nằm trên hộp (hộp z-index 1000) */
+
+/* ── Báo cáo điện thoại Standard: tiêu đề màn một dòng (T1035, QD131) ── */
+.m-t500-dau-dinh .m-sq-header { gap: 8px; }
+.m-t500-dau-dinh .m-sq-tac-vu { gap: 4px; }
+.m-t500-dau-dinh .m-sq-tieu-de {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

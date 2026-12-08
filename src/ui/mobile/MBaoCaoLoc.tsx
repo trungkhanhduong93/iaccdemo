@@ -105,6 +105,7 @@ export const MBaoCaoLoc: FC<MBaoCaoLocProps> = ({ mo, onDong, path, sc, onApDung
     }
     for (const l of cfgBc?.loc ?? []) {
       if (l.cheDo && !l.cheDo.includes(s.cheDo)) continue
+      if (l.k === 'cuaHang') continue // T1035: đã có dòng Cửa hàng cố định của bộ lọc
       res.push({
         k: l.k,
         nhan: l.nhan,

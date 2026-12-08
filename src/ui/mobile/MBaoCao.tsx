@@ -303,7 +303,7 @@ export const MBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
               <div className="m-bc-nhom-card">
                 <div className="m-bc-nhom-ds">
                   {dsTimKiem.map(item => {
-                    const ma = kyHieuBC(item.code, s.cheDo, s) ?? item.code
+                    const ma = kyHieuBC(item.code, s.cheDo, s) ?? item.code ?? (/^\d+(-\d+)+$/.test(item.slug) ? item.slug.replace(/-/g, '.') : undefined) // T1035: 3.2.7, 3.2.8, 4.2.7, 4.2.8 chỉ có slug
                     const ten = tenBCNgan(item.code, s.cheDo, s) ?? tenMan(item)
                     const daGhimItem = ghim.includes(item.slug)
                     return (
@@ -358,7 +358,7 @@ export const MBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
 
                 <div className="m-bc-nhom-ds">
                   {dsBcTrongNhom.map(item => {
-                    const ma = kyHieuBC(item.code, s.cheDo, s) ?? item.code
+                    const ma = kyHieuBC(item.code, s.cheDo, s) ?? item.code ?? (/^\d+(-\d+)+$/.test(item.slug) ? item.slug.replace(/-/g, '.') : undefined) // T1035: 3.2.7, 3.2.8, 4.2.7, 4.2.8 chỉ có slug
                     const ten = tenBCNgan(item.code, s.cheDo, s) ?? tenMan(item)
                     const daGhimItem = ghim.includes(item.slug)
                     return (

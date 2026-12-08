@@ -16,6 +16,7 @@ import { cotMobile, useBangMauA } from './bangMauA'
 import { tinhPhanTrang, ThanhPhanTrangM } from './phanTrangM'
 import { dongKqkd, truoc } from '../../modules/tong-hop/BaoCaoTaiChinh'
 import { dongB02, type DongB02 } from '../../modules/bao-cao/tt58'
+import { CAU_HINH_BC } from '../../modules/bao-cao/danh-sach'
 
 const RONG_MAY_TINH = 900
 
@@ -217,11 +218,9 @@ export const MToGiay: FC<ScreenProps> = ({ sc, mod }) => {
     const res: { k?: string; nhan?: string; giaTri: string }[] = []
     if (is523) {
       const locKhoList = (locStore?.locKho?.length ? locStore.locKho : (locStore?.kho?.length ? locStore.kho : []))
-      res.push({
-        k: 'kho',
-        nhan: 'Kho',
-        giaTri: params.get('kho') || (locKhoList.length ? locKhoList.join(', ') : (cn ? (cn.ngan ?? cn.ten) : 'Tất cả')),
-      })
+      const giaTri = params.get('kho') || (locKhoList.length ? locKhoList.join(', ') : (cn ? (cn.ngan ?? cn.ten) : 'Tất cả'))
+      // T1035: chip Kho chỉ hiện khi đã chọn khác "Tất cả"
+      if (giaTri !== 'Tất cả') res.push({ k: 'kho', nhan: 'Kho', giaTri })
     } else if (is521) {
       const locKhoList = (locStore?.locKho?.length ? locStore.locKho : (locStore?.kho?.length ? locStore.kho : []))
       res.push({
@@ -240,12 +239,12 @@ export const MToGiay: FC<ScreenProps> = ({ sc, mod }) => {
     }
     for (const [k, v] of Object.entries(locStore || {})) {
       if (k === 'ky' || k === 'cuaHang' || k === 'kho' || k === 'locKho' || (is521 && k === 'hang')) continue
-      if (Array.isArray(v) && v.length > 0) {
-        res.push({ k, nhan: k, giaTri: v.join(', ') })
+      if (Array.isArray(v) && v.length > 0 && !v.every(x => x === 'Tất cả')) {
+        res.push({ k, nhan: CAU_HINH_BC[code]?.loc?.find(l => l.k === k)?.nhan ?? k, giaTri: v.join(', ') })
       }
     }
     return res
-  }, [is523, is521, is1023, tenKy, locStore, params, cn, dsKhoCuaHang])
+  }, [is523, is521, is1023, tenKy, locStore, params, cn, dsKhoCuaHang, code])
 
   const soLuongLoc = useMemo(() => {
     let c = 0

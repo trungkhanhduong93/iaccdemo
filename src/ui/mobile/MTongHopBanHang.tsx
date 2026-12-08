@@ -169,7 +169,7 @@ export const MTongHopBanHang: FC<MTongHopBanHangProps> = ({ rows, q }) => {
                             <div className="m-bkm-hang-item">
                               <div className="m-bkm-hang-top">
                                 <span className="m-bkm-hang-ten">Giảm giá &amp; CK</span>
-                                <span className="m-bkm-hang-tien num" style={{ color: 'var(--orange, #ea580c)' }}>−{money(giamCk)}</span>
+                                <span className="m-bkm-hang-tien num" style={{ color: 'var(--red)' }}>−{money(giamCk)}</span>
                               </div>
                             </div>
                           )}
@@ -216,7 +216,8 @@ export const MTongHopBanHang: FC<MTongHopBanHangProps> = ({ rows, q }) => {
       {/* Tổng ghim đáy màn */}
       <div className="m-bkm-chan">
         <div className="m-bkm-chan-trai">
-          <div className="m-bkm-chan-nhan">Tổng cộng</div>
+          <div className="m-bkm-chan-nhan">Tổng doanh thu</div>
+          <div className="m-bkm-chan-phu">sau giảm giá, gồm thuế GTGT</div>
         </div>
         <div className="m-bkm-chan-phai">
           <span className="m-bkm-chan-tien num">{money(tongTien)} đ</span>

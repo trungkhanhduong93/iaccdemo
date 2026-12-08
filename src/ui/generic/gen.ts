@@ -511,6 +511,8 @@ export function soChiTiet(seed: string, mo: number, dien: string[], doiUng: stri
   const rows: Row[] = []
   let du = mo, tn = 0, tc = 0
   const dim = thang === 10 ? 7 : new Date(2026, thang, 0).getDate()
+  // T1035: diễn giải "Thu …" chỉ đi với phiếu thu, còn lại đi với phiếu chi
+  const dienThu = dien.filter(d => d.startsWith('Thu')), dienChi = dien.filter(d => !d.startsWith('Thu'))
   for (let day = 1; day <= dim; day++) {
     const n = r() < 0.35 ? 0 : 1 + Math.floor(r() * 2)
     for (let j = 0; j < n; j++) {
@@ -520,7 +522,7 @@ export function soChiTiet(seed: string, mo: number, dien: string[], doiUng: stri
       if (thu) tn += v; else tc += v
       rows.push({
         ngay: `${pad(day)}/${pad(thang)}/2026`, so: `${thu ? 'PT' : 'PC'}26${pad(thang)}-${pad(rows.length + 1, 4)}`,
-        dienGiai: pick(r, dien), tk: pick(r, doiUng), no: thu ? v : 0, co: thu ? 0 : v, du,
+        dienGiai: pick(r, (thu ? dienThu : dienChi).length ? (thu ? dienThu : dienChi) : dien), tk: pick(r, doiUng), no: thu ? v : 0, co: thu ? 0 : v, du,
       })
     }
   }

@@ -512,6 +512,7 @@ export const MBaoCaoTongHopMauD: FC<MBaoCaoTongHopMauDProps> = ({ maBc, rows, q 
                 ? 'Tổng tiền nhập kho'
                 : 'Tổng giá trị tồn kho cuối kỳ'}
             </div>
+            <div className="m-bkm-chan-phu">{is423 || is329 ? 'số dư cuối kỳ' : is529 ? 'giá vốn hàng nhập' : 'theo giá vốn'}</div>
           </div>
           <div className="m-bkm-chan-phai">
             <span className="m-bkm-chan-tien num">
