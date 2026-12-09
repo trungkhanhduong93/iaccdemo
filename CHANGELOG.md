@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 09/12/2026
 
+- T1040: Màn Quy trình gói Plus và Pro đổi sang kiểu bước có đánh số như gói Standard: mỗi bước một cột, ô có mô tả ngắn, nút + lập nhanh chứng từ. Bước Sổ sách, báo cáo hiện đủ báo cáo của tab Báo cáo. Bỏ khung Báo cáo bên phải.
 - T1038: Tiện ích › Đặt lịch đồng bộ: thêm tab Đồng bộ thu chi; hộp Đặt lịch của tab này có công tắc "Đồng bộ thu chi tổng hợp" (chữ i giải thích). Thanh tab bỏ chip "Lịch tự động" trùng với ô Lịch tự động.
 - T1035: Điện thoại gói Standard, báo cáo: tiêu đề màn một dòng; chip lọc chỉ hiện điều kiện đã chọn khác "Tất cả"; bộ lọc sổ quỹ bỏ ô Cửa hàng trùng; số âm kiểm kê màu đỏ; thanh Tổng 3.2.7, 5.2.9, 4.2.3, 5.2.3 có dòng phụ; danh sách báo cáo hiện mã 3.2.7, 3.2.8, 4.2.7, 4.2.8. Sổ trên điện thoại hết rớt dòng ngày đầu kỳ. Sổ S1a, S2a lấy số từ Bảng kê 3.2.8 nên tổng khớp nhau; thuế ngành S2a khớp dòng cộng. Sổ quỹ, sổ ngân hàng mẫu: dòng "Thu …" luôn là phiếu thu.
 - T1036: Danh mục tài khoản 1.1: thêm cột Tiền tệ (VND, tài khoản ngoại tệ hiện USD) và 6 cột chi tiết dạng bật tắt (Đối tượng, Vật tư hàng hoá, Công việc công trình, Thành phẩm, Thuế GTGT, TK ngoài bảng); cột Tên tiếng Anh ẩn mặc định, hiện khi xem English; bỏ chữ Đang dùng ở cột Trạng thái, bỏ Cách tính tỷ giá xuất ở form tài khoản. Cấu hình kế toán thêm Tiền tệ chính, mặc định VND; danh mục tiền tệ có sẵn VND, USD, EUR, GBP, JPY, CNY, KRW, SGD, AUD, THB.

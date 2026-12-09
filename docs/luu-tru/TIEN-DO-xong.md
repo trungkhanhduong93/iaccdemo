@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1040 | Sơ đồ Quy trình gói Plus, Pro đổi sang kiểu bước theo kỳ như Standard (mẫu C) cho 11 phân hệ: trường `buocKyPlus`, bước Sổ sách, báo cáo tự lấy đủ báo cáo của tab Báo cáo (`baoCao: true`); ô chỉ Pro có vẫn ẩn ở Plus | Trum | 09/12/2026 | `2026-12-09-trum-quy-trinh-plus-pro.md` |
 | T1038 | Tiện ích › Đặt lịch đồng bộ (11.3): thêm tab Đồng bộ thu chi FABi, công tắc "Đồng bộ thu chi tổng hợp" có chữ i giải thích; bỏ chip "Lịch tự động" trùng thông tin | Trum | 09/12/2026 | `docs/nhat-ky/2026-12-09-trum-dat-lich-dong-bo-thu-chi.md` |
 | T1035 | Báo cáo điện thoại gói Standard: 12 lệch nhỏ dùng chung theo bản vẽ duyệt, tiêu đề màn một dòng, sổ điện thoại hết rớt ngày đầu kỳ (`docNgay`) | Trum | 09/12/2026 | `docs/nhat-ky/2026-12-09-trum-lech-nho-bao-cao-standard.md` |
 | T1032 | Dữ liệu mẫu sổ S2a-HKD lệch giữa dòng chi tiết và thuế ngành: gốc là `docNgay` rớt ngày 01; sổ S1a, S2a lấy dòng 3.2.8 (làm trong T1035) | Trum | 09/12/2026 | `docs/nhat-ky/2026-12-09-trum-lech-nho-bao-cao-standard.md` |
