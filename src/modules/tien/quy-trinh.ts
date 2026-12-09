@@ -95,13 +95,12 @@ export const quyTrinh: QuyTrinhDef = {
     {
       ten: 'Ghi nhận hằng ngày',
       moTa: 'Mỗi khoản tiền vào, ra là một phiếu. Bấm + để lập nhanh.',
-      rong: true,
       nut: [
         { ten: 'Thu tiền mặt', icon: 'cashin', di: 'tien/2-1-1/moi?loai=thu', chieu: 'vao', taoMoi: 'tien/2-1-1/moi?loai=thu' },
         { ten: 'Thu ngân hàng', icon: 'bank', di: 'tien/2-1-1/moi?loai=bc', chieu: 'vao', taoMoi: 'tien/2-1-1/moi?loai=bc' },
         { ten: 'Chi tiền mặt', icon: 'cashout', di: 'tien/2-1-1/moi?loai=chi', chieu: 'ra', taoMoi: 'tien/2-1-1/moi?loai=chi' },
         { ten: 'Chi ngân hàng', icon: 'bank', di: 'tien/2-1-1/moi?loai=unc', chieu: 'ra', taoMoi: 'tien/2-1-1/moi?loai=unc' },
-        { ten: 'Chuyển quỹ nội bộ', moTa: 'Nộp, rút tiền mặt', icon: 'swap', di: 'tien/2-1-1/moi?loai=cq', chieu: 'noi', taoMoi: 'tien/2-1-1/moi?loai=cq', rong: true },
+        { ten: 'Chuyển quỹ nội bộ', moTa: 'Nộp, rút tiền mặt', icon: 'swap', di: 'tien/2-1-1/moi?loai=cq', chieu: 'noi', taoMoi: 'tien/2-1-1/moi?loai=cq' },
       ],
     },
     {

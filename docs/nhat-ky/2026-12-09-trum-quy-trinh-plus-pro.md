@@ -10,6 +10,7 @@
 - `src/ui/generic/QuyTrinhScreen.tsx`: gói S đọc `buocKyStandard`, gói PL và PR đọc `buocKyPlus`. Bước có `baoCao: true` lấy ô từ `baoCaoCuaPhanHe`, hiện ô nhỏ, giữ biểu tượng khai sẵn.
 - `src/ui/HuongDanNhanh.tsx`: `luongCua` dùng `buocKyPlus` cho gói PL, PR, nên luồng "Đi tiếp" của Hướng dẫn nhanh khớp sơ đồ mới.
 - `quy-trinh.ts` của 11 phân hệ có thêm `buocKyPlus`. Tiền, Bán hàng, Mua hàng, Kho, CCDC lấy khung bước Standard rồi chèn ô Plus, Pro. Thuế dựng từ luồng GTGT, không lấy luồng hộ kinh doanh. Danh mục, Giá thành, Tổng hợp, Tiện ích, TSCĐ dựng bước từ ô đang có.
+- Soát ảnh Kho gói Pro: bỏ `rong` trong `buocKyPlus` của Tiền, Kho, CCDC, Danh mục, vì 5 bước mà xếp ô 2 cột thì tên ô vỡ từng chữ. Ô báo cáo mỗi ô một hàng, vì 2 ô một hàng bị cắt tên.
 - Không xoá `buoc`, `hoiTu` cũ, vì `cuaPhanHe.ts` (tab Báo cáo) còn đọc hai trường này.
 
 ## Đã kiểm

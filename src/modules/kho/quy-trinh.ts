@@ -87,7 +87,6 @@ export const quyTrinh: QuyTrinhDef = {
       ten: 'Nhập xuất hằng ngày',
       moTa: 'Ghi nhận hàng nhập về và xuất bán mỗi ngày.',
       ghiChu: 'Hàng nhập theo hoá đơn và xuất bán qua máy thu ngân hoặc phiếu kho.',
-      rong: true,
       nut: [
         { ten: 'Mua hàng', icon: 'truck', di: 'mua-hang/4-1-1', taoMoi: 'mua-hang/4-1-1/moi', chieu: 'vao', moTa: 'Nhập hàng từ nhà cung cấp' },
         { ten: 'Phiếu nhập kho', icon: 'filein', di: 'kho/5-1-1/moi', taoMoi: 'kho/5-1-1/moi', chieu: 'vao', moTa: 'Nhập hàng thẳng vào kho cửa hàng' },
@@ -116,7 +115,6 @@ export const quyTrinh: QuyTrinhDef = {
       ten: 'Kiểm kê kho',
       moTa: 'So sánh tồn trên máy với hàng thực tế để xử lý thừa thiếu.',
       ghiChu: 'Định kỳ kiểm đếm để bù trừ chênh lệch và chống thất thoát.',
-      rong: true,
       nut: [
         { ten: 'Tồn hệ thống', icon: 'box', di: '', tone: 'kq', moTa: 'Số lượng máy tính đang tính' },
         { ten: 'Kiểm kê kho', icon: 'clipboard', di: 'kho/5-1-10', noi: 'so sánh', taoMoi: 'kho/5-1-10/moi', moTa: 'Đếm số lượng thực tế tại kho' },

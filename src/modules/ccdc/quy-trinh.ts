@@ -104,7 +104,6 @@ export const quyTrinh: QuyTrinhDef = {
       ten: 'Theo dõi thẻ chi phí',
       moTa: 'Ghi nhận thẻ chi phí, điều chuyển, ghi giảm và kiểm kê cuối kỳ.',
       ghiChu: 'Mỗi khoản chi trả trước tạo một thẻ để hệ thống chia theo số kỳ.',
-      rong: true,
       nut: [
         { ten: 'Quản lý thẻ chi phí phân bổ', icon: 'phanbo', di: 'ccdc/8-1-1', moTa: 'Danh sách thẻ, lịch phân bổ' },
         { ten: 'Ghi tăng CCDC', icon: 'tool', di: 'ccdc/8-1-2/moi?loai=tang', taoMoi: 'ccdc/8-1-2/moi?loai=tang', moTa: 'Ghi nhận công cụ dụng cụ mới' },

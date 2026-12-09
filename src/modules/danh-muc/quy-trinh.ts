@@ -69,7 +69,6 @@ export const quyTrinh: QuyTrinhDef = {
     {
       ten: 'Nền tảng',
       moTa: 'Thiết lập thông tin cửa hàng, tài khoản và thuế trước khi dùng.',
-      rong: true,
       nut: [
         { ten: 'Cửa hàng', icon: 'chinhanh', di: 'danh-muc/cua-hang', moTa: 'Danh sách chi nhánh, điểm bán' },
         { ten: 'Hệ thống tài khoản', icon: 'sotk', di: 'danh-muc/1-1', moTa: 'Tài khoản dùng để hạch toán' },
@@ -91,7 +90,6 @@ export const quyTrinh: QuyTrinhDef = {
     {
       ten: 'Hàng hoá',
       moTa: 'Khai báo món bán, nguyên liệu, đơn vị tính và bảng giá.',
-      rong: true,
       nut: [
         { ten: 'Đơn vị tính', icon: 'dvt', di: 'danh-muc/1-3', moTa: 'Đơn vị đo đếm hàng hoá' },
         { ten: 'Nhóm hàng hoá', icon: 'hanghoa', di: 'danh-muc/nhom-hang-hoa', moTa: 'Phân nhóm món ăn, nguyên liệu' },
@@ -103,7 +101,6 @@ export const quyTrinh: QuyTrinhDef = {
     {
       ten: 'Đối tượng, tiền và hạch toán',
       moTa: 'Khai báo khách hàng, nhà cung cấp, quỹ tiền và lý do thu chi.',
-      rong: true,
       nut: [
         { ten: 'Nhóm đối tượng', icon: 'users', di: 'danh-muc/nhom-doi-tuong', moTa: 'Phân nhóm khách, nhà cung cấp' },
         { ten: 'Khách hàng, nhà cung cấp', icon: 'users', di: 'danh-muc/1-5', moTa: 'Thông tin khách, nhà cung cấp' },

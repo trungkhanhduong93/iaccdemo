@@ -45,7 +45,7 @@ export function QuyTrinhScreen({ mod }: ScreenProps) {
   const kyGoc = s.goi === 'S' ? goc0.buocKyStandard : goc0.buocKyPlus
   const oBc = (b: BuocKyQT): NutKyQT[] => baoCaoCuaPhanHe(mod, s).map(x => {
     const di = `${x.goc ?? mod.key}/${x.slug}`
-    return { ten: tenMan(x), icon: b.nut.find(n => n.di === di)?.icon ?? (x.report?.kieu === 'so' ? 'book' : 'chart'), di, nho: true }
+    return { ten: tenMan(x), icon: b.nut.find(n => n.di === di)?.icon ?? (x.report?.kieu === 'so' ? 'book' : 'chart'), di }
   })
   const buocKy = kyGoc ? kyGoc.map(b => ({
     ...b,

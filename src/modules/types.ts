@@ -197,7 +197,7 @@ export interface LanQT {
 export interface NutKyQT extends NutQT { chieu?: 'vao' | 'ra' | 'noi'; taoMoi?: string; moTa?: string; rong?: boolean; nho?: boolean }   // nho: ô nhỏ không mô tả, các ô nho liền nhau chung 1 hàng (T514)
 
 /** Một bước của sơ đồ bước theo kỳ: tên bước, câu giải thích bằng lời thường cho người không rành kế toán, các ô, ghi chú cuối bước (T366) */
-export interface BuocKyQT { ten: string; moTa: string; nut: NutKyQT[]; ghiChu?: string; rong?: boolean; nhom?: NhomKyQT[]; baoCao?: boolean }   // baoCao: gói Plus, Pro thay ô của bước bằng đủ báo cáo của tab Báo cáo, ô nhỏ 2 ô một hàng; nut khai sẵn chỉ để giữ biểu tượng (T1040)
+export interface BuocKyQT { ten: string; moTa: string; nut: NutKyQT[]; ghiChu?: string; rong?: boolean; nhom?: NhomKyQT[]; baoCao?: boolean }   // baoCao: gói Plus, Pro thay ô của bước bằng đủ báo cáo của tab Báo cáo, mỗi ô một hàng; nut khai sẵn chỉ để giữ biểu tượng (T1040)
 /** Nhóm ô phụ dưới các ô chính của một bước, có tiêu đề, tiêu đề phụ riêng (T514) */
 export interface NhomKyQT { ten: string; moTa?: string; nut: NutKyQT[] }
 
