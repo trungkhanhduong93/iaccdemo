@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1038 | Tiện ích › Đặt lịch đồng bộ (11.3): thêm tab Đồng bộ thu chi FABi, công tắc "Đồng bộ thu chi tổng hợp" có chữ i giải thích; bỏ chip "Lịch tự động" trùng thông tin | Trum | 09/12/2026 | `docs/nhat-ky/2026-12-09-trum-dat-lich-dong-bo-thu-chi.md` |
 | T1035 | Báo cáo điện thoại gói Standard: 12 lệch nhỏ dùng chung theo bản vẽ duyệt, tiêu đề màn một dòng, sổ điện thoại hết rớt ngày đầu kỳ (`docNgay`) | Trum | 09/12/2026 | `docs/nhat-ky/2026-12-09-trum-lech-nho-bao-cao-standard.md` |
 | T1032 | Dữ liệu mẫu sổ S2a-HKD lệch giữa dòng chi tiết và thuế ngành: gốc là `docNgay` rớt ngày 01; sổ S1a, S2a lấy dòng 3.2.8 (làm trong T1035) | Trum | 09/12/2026 | `docs/nhat-ky/2026-12-09-trum-lech-nho-bao-cao-standard.md` |
 | T1036 | Danh mục tài khoản 1.1: thêm cột Tiền tệ, Tên tiếng Anh (ẩn, hiện khi xem English), 6 cột chi tiết bật tắt; Cấu hình kế toán thêm Tiền tệ chính (mặc định VND); danh mục tiền tệ có sẵn | LPhuong | 09/12/2026 | docs/nhat-ky/2026-12-09-lphuong-dm-tai-khoan-cot-chi-tiet.md |

@@ -12,7 +12,7 @@ import { Icon } from '../../ui/Icon'
 import { St, Table } from '../../ui/Table'
 import { ChonCuaHang } from './ChonCuaHang'
 
-type LoaiDongBo = 'pos' | 'kho' | 'hddv'
+type LoaiDongBo = 'pos' | 'kho' | 'thuchi' | 'hddv'
 type TrangThaiChay = 'cho' | 'ok' | 'loi'
 type LocTT = 'all' | 'loi' | 'ok' | 'cho' | 'dang' | 'huy'
 
@@ -24,6 +24,7 @@ interface LichDat {
   tatCa: boolean
   khoChon: string[]
   tinh: boolean
+  tongHop: boolean
   ngayMot: string
 }
 
@@ -40,7 +41,7 @@ interface ThongTinLoai {
   kq: [string, string, string]
 }
 
-const DS_LOAI: LoaiDongBo[] = ['pos', 'kho', 'hddv']
+const DS_LOAI: LoaiDongBo[] = ['pos', 'kho', 'thuchi', 'hddv']
 
 const BANG_LOAI: Record<LoaiDongBo, ThongTinLoai> = {
   pos: {
@@ -73,6 +74,22 @@ const BANG_LOAI: Record<LoaiDongBo, ThongTinLoai> = {
       '3 cửa hàng, 412 phiếu: nhập 168, xuất 197, điều chuyển 39, kiểm kê 8',
       'Phố Mây Thảo Điền: mất kết nối iPOS Inventory. 2 cửa hàng còn lại xong',
       '3 cửa hàng, 388 phiếu: nhập 150, xuất 190, điều chuyển 40, kiểm kê 8',
+    ],
+  },
+  thuchi: {
+    tab: 'Đồng bộ thu chi',
+    title: 'Tự động đồng bộ thu chi FABi',
+    ten: 'Đồng bộ thu chi FABi',
+    khoaThang: false,
+    coKho: true,
+    phu: 'Hằng tháng hệ thống lấy lại phiếu thu, phiếu chi của tháng trước từ FABi để bù phiếu bị thiếu.',
+    ctTen: 'Lấy lại cả phiếu đã có',
+    ctMoTa: 'Bật khi phiếu thu chi bên FABi bị sửa sau khi đã đồng bộ. Phiếu mới thì hệ thống tự lấy, không cần bật.',
+    cau: 'Hệ thống lấy lại phiếu thu chi FABi',
+    kq: [
+      '3 cửa hàng, 1.284 phiếu: thu 862, chi 422',
+      'Phố Mây Lê Lợi: FABi không phản hồi. 2 cửa hàng còn lại xong',
+      '3 cửa hàng, 1.197 phiếu: thu 801, chi 396',
     ],
   },
   hddv: {
@@ -146,11 +163,12 @@ const macDinh = (ngay: number): LichDat => ({
   tatCa: true,
   khoChon: CUA_HANG.slice(0, 2).map(c => c.id),
   tinh: true,
+  tongHop: false,
   ngayMot: '08/10/2026',
 })
 
 const docLoaiUrl = (raw: string | null): LoaiDongBo =>
-  raw === 'kho' || raw === 'hddv' ? raw : 'pos'
+  raw === 'kho' || raw === 'thuchi' || raw === 'hddv' ? raw : 'pos'
 
 export function DatLichDongBo({ sc }: ScreenProps) {
   const { toast } = useSession()
@@ -161,6 +179,7 @@ export function DatLichDongBo({ sc }: ScreenProps) {
   const [lichDaLuu, setLichDaLuu] = useState<Record<LoaiDongBo, LichDat>>(() => ({
     pos: macDinh(2),
     kho: macDinh(3),
+    thuchi: macDinh(4),
     hddv: macDinh(5),
   }))
   const [loc, setLoc] = useState<LocTT>('all')
@@ -312,10 +331,6 @@ export function DatLichDongBo({ sc }: ScreenProps) {
           </button>
         ))}
         <span className="grow" />
-        <span className="chip ok">
-          <span className="dlc-dot" />
-          Lịch tự động: {lichText}
-        </span>
         <button type="button" className="btn pri" onClick={moModal}>
           <Icon n="clock" className="ic sm" />
           Đặt lịch
@@ -487,6 +502,33 @@ export function DatLichDongBo({ sc }: ScreenProps) {
                     <ChonCuaHang chon={d.khoChon} onDoi={ids => sua({ khoChon: ids })} />
                   )}
                 </>
+              )}
+
+              {loai === 'thuchi' && (
+                <div className="dlc-the-sw">
+                  <div className="dlc-the-sw-chu">
+                    <span className="dlc-the-sw-tieu">
+                      <b>Đồng bộ thu chi tổng hợp</b>
+                      <span className="dlc-goiy" tabIndex={0} aria-label="Giải thích">
+                        <Icon n="info" className="ic sm" />
+                        <span className="dlc-goiy-nd" role="tooltip">
+                          Khi bật, hệ thống tải thu chi về dạng tổng hợp theo phương thức thanh toán, không tải từng phiếu chi tiết.
+                        </span>
+                      </span>
+                    </span>
+                    <div>Tắt thì tải từng phiếu thu, phiếu chi như trên FABi.</div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={d.tongHop}
+                    aria-label="Đồng bộ thu chi tổng hợp"
+                    className={`dlc-sw${d.tongHop ? ' on' : ''}`}
+                    onClick={() => sua({ tongHop: !d.tongHop })}
+                  >
+                    <span />
+                  </button>
+                </div>
               )}
 
               <div className="dlc-the-sw">
