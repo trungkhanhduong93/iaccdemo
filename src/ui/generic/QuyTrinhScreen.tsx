@@ -41,9 +41,15 @@ export function QuyTrinhScreen({ mod }: ScreenProps) {
   // Gói Free có sơ đồ luồng theo cột thì thay sơ đồ chung (T123)
   const luong = s.goi === 'S' && goc0.luongStandard ? goc0.luongStandard.map(c => ({ ...c, nut: c.nut.filter(hien) })).filter(c => c.nut.length) : null
   // Gói Free có sơ đồ bước theo kỳ (mẫu C, T366): ưu tiên trên hoiTuStandard, luongStandard
-  const buocKy = s.goi === 'S' && goc0.buocKyStandard ? goc0.buocKyStandard.map(b => ({
+  // Gói Plus, Pro dùng sơ đồ bước theo kỳ riêng; bước baoCao lấy đủ báo cáo của tab Báo cáo (T1040)
+  const kyGoc = s.goi === 'S' ? goc0.buocKyStandard : goc0.buocKyPlus
+  const oBc = (b: BuocKyQT): NutKyQT[] => baoCaoCuaPhanHe(mod, s).map(x => {
+    const di = `${x.goc ?? mod.key}/${x.slug}`
+    return { ten: tenMan(x), icon: b.nut.find(n => n.di === di)?.icon ?? (x.report?.kieu === 'so' ? 'book' : 'chart'), di, nho: true }
+  })
+  const buocKy = kyGoc ? kyGoc.map(b => ({
     ...b,
-    nut: b.nut.filter(hien),
+    nut: (s.goi !== 'S' && b.baoCao ? oBc(b) : b.nut).filter(hien),
     nhom: b.nhom?.map(g => ({ ...g, nut: g.nut.filter(hien) })).filter(g => g.nut.length > 0),
   })).filter(b => b.nut.length > 0) : null
   const qt: QuyTrinhDef = {

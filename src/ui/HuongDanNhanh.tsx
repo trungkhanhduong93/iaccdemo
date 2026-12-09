@@ -140,7 +140,8 @@ export function luongCua(qt: QuyTrinhDef, s: Session): BuocLuong[] {
   }
   // thứ tự như QuyTrinhScreen: bước theo kỳ gói Standard, sơ đồ hội tụ, sơ đồ luồng gói Standard, trục ngang
   const ht = S && qt.hoiTuStandard ? qt.hoiTuStandard : qt.hoiTu
-  const ds: BuocLuong[] = S && qt.buocKyStandard ? qt.buocKyStandard.map(b => ({ ten: b.ten, nut: [...b.nut, ...(b.nhom?.flatMap(g => g.nut) ?? [])] }))
+  const ky = S ? qt.buocKyStandard : qt.buocKyPlus   // gói Plus, Pro có sơ đồ bước theo kỳ riêng (T1040)
+  const ds: BuocLuong[] = ky ? ky.map(b => ({ ten: b.ten, nut: [...b.nut, ...(b.nhom?.flatMap(g => g.nut) ?? [])] }))
     : ht ? [...ht.lan.map(l => ({ ten: l.ten, nut: l.nut, song: true })), { ten: (S && qt.raStandard ? qt.raStandard : ht.ra).ten, nut: (S && qt.raStandard ? qt.raStandard : ht.ra).nut }]
     : S && qt.luongStandard ? qt.luongStandard.map(c => ({ nut: c.nut }))
     : qt.buoc.map(b => ({ ten: b.ten ?? b.chinh.ten, nut: [b.chinh, ...(b.tren ?? []), ...(b.duoi ?? [])] }))
