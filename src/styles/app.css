@@ -52579,3 +52579,5 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 .dlc-goiy:hover, .dlc-goiy:focus-visible { color: var(--blue); }
 .dlc-goiy-nd { display: none; position: absolute; left: -8px; bottom: calc(100% + 8px); z-index: 20; width: 320px; padding: 10px 12px; border-radius: 10px; background: var(--white); border: 1px solid var(--line); color: var(--body); font-size: 12.5px; font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.5; box-shadow: 0 12px 28px -8px rgba(16, 24, 40, .25); }
 .dlc-goiy:hover .dlc-goiy-nd, .dlc-goiy:focus-visible .dlc-goiy-nd { display: block; }
+/* Hộp Đặt lịch dài hơn khung (tab thu chi thêm thẻ công tắc): ô Lần chạy đầu tiên bám đáy vùng cuộn, luôn thấy (T1038) */
+.dlc-than .dlc-xem { position: sticky; bottom: 0; z-index: 1; box-shadow: 0 -8px 12px -6px rgba(16, 24, 40, .12); }
