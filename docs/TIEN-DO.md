@@ -11,6 +11,7 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
+| T1040 | Sơ đồ Quy trình gói Plus, Pro đổi sang kiểu bước theo kỳ như Standard (mẫu C): giữ khung bước Standard, chèn thêm ô Plus, Pro; ô chỉ Pro có hiện mờ ở Plus; bước Sổ sách, báo cáo tự lấy đủ báo cáo của tab Báo cáo | Trum | Đang làm | Sửa `types.ts` (1 dòng, T1028 đang giữ), `QuyTrinhScreen.tsx`, `HuongDanNhanh.tsx`, `src/modules/*/quy-trinh.ts` của 11 phân hệ. Giao 3 anti |
 | T1039 | `kiem_tra.py --nhanh` ca "Quy trình tiền → Thu tiền mặt" chập chờn: bấm ô xong chỉ chờ 150 ms, form phiếu thu tải lần đầu chậm hơn nên báo "không mở form" hoặc "Esc không quay về Quy trình" | | Chờ | Gặp 2 trong 4 lần chạy ngày 09/12/2026 (T1035, T1038). Chạy tay chờ 1 giây thì đúng. Bộ kiểm ở `tools/kiem_tra.py:5822-5832`, đổi `wait_for_timeout(150)` thành chờ `.fsf h1` |
 | T1034 | `kiem_tra.py --nhanh` báo lỗi mới "Sổ quỹ: kiểm tour điện thoại lỗi Locator.click: Timeout 30000ms" | | Chờ | Thấy khi kiểm T1033 ngày 09/12/2026, lặp 2 lần chạy, lần 3 không lặp nên có thể chập chờn. Không dính T1033 (chỉ sửa 10.2.3). Bộ kiểm ở `tools/kiem_tra.py:5474-5506` |
 | T1028 | Báo cáo Tổng hợp nhập kho, Chi tiết nhập kho: cột loại phiếu nhập theo đúng chứng từ nhập của từng gói (web, điện thoại) | dinhlanphuongipacc | Đang làm | `kho/index.ts`, `kho/bao-cao.ts`, `types.ts`, `ReportScreen.tsx`, `MBaoCaoDong.tsx`, `MBaoCaoTongHopMauD.tsx` (T1027 của Trum giữ `src/ui/mobile/`, chỉ sửa 2 file báo cáo) |
