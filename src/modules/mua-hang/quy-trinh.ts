@@ -77,6 +77,56 @@ export const quyTrinh: QuyTrinhDef = {
       ],
     },
   ],
+  // Gói Plus, Pro: sơ đồ bước theo kỳ (T1040)
+  buocKyPlus: [
+    {
+      ten: 'Nhập hàng',
+      moTa: 'Nhận nguyên liệu, thực phẩm từ nhà cung cấp về quán.',
+      ghiChu: 'Phiếu mua hàng tự tăng tồn kho nguyên vật liệu và ghi nhận nợ phải trả.',
+      nut: [
+        { ten: 'Phiếu mua hàng', icon: 'truck', di: 'mua-hang/4-1-1/moi', taoMoi: 'mua-hang/4-1-1/moi', moTa: 'Nhập nguyên liệu, thực phẩm mua vào' },
+        { ten: 'Mua hàng qua sơ chế', icon: 'chef', di: 'mua-hang/4-1-3/moi', taoMoi: 'mua-hang/4-1-3/moi', moTa: 'Nhập nguyên liệu cần sơ chế trước' },
+      ],
+    },
+    {
+      ten: 'Hoá đơn, trả lại',
+      moTa: 'Ghi hoá đơn đầu vào và lập phiếu trả hàng khi hàng lỗi.',
+      nut: [
+        { ten: 'Hoá đơn mua hàng', icon: 'doc', di: 'mua-hang/4-1-2/moi', taoMoi: 'mua-hang/4-1-2/moi', moTa: 'Nhập hoá đơn từ nhà cung cấp' },
+        { ten: 'Trả lại hàng mua', icon: 'back', di: 'mua-hang/4-1-4/moi', taoMoi: 'mua-hang/4-1-4/moi', moTa: 'Trả hàng lỗi cho nhà cung cấp' },
+      ],
+    },
+    {
+      ten: 'Trả tiền nhà cung cấp',
+      moTa: 'Thanh toán tiền hàng bằng tiền mặt hoặc chuyển khoản.',
+      nut: [
+        { ten: 'Chi tiền mặt', icon: 'cashout', di: 'tien/2-1-1/moi?loai=chi&ly=CHI02', taoMoi: 'tien/2-1-1/moi?loai=chi&ly=CHI02', chieu: 'ra', moTa: 'Trả tiền mặt cho người giao hàng' },
+        { ten: 'Chi ngân hàng', icon: 'bank', di: 'tien/2-1-1/moi?loai=unc&ly=CHI02', taoMoi: 'tien/2-1-1/moi?loai=unc&ly=CHI02', chieu: 'ra', moTa: 'Chuyển khoản qua tài khoản ngân hàng' },
+      ],
+    },
+    {
+      ten: 'Sổ sách, báo cáo',
+      moTa: 'Xem chi tiết hàng đã mua và tình hình nhập tồn kho.',
+      baoCao: true,
+      nut: [
+        { ten: 'Tổng hợp mua hàng theo NCC', icon: 'truck', di: 'mua-hang/4-2-2' },
+        { ten: 'Chi tiết mua hàng', icon: 'doc', di: 'mua-hang/4-2-1' },
+        { ten: 'Tổng hợp nhập', icon: 'box', di: 'mua-hang/4-2-4' },
+        { ten: 'Chi tiết nhập', icon: 'filein', di: 'mua-hang/4-2-5' },
+        { ten: 'Bảng kê chi tiết mua hàng', icon: 'doc', di: 'mua-hang/4-2-7' },
+        { ten: 'Công nợ nhà cung cấp', icon: 'users', di: 'mua-hang/4-2-3' },
+      ],
+    },
+    {
+      ten: 'Theo dõi công nợ',
+      moTa: 'Kiểm tra số tiền còn nợ từng nhà cung cấp.',
+      ghiChu: 'Xem chi tiết số tiền đã mua, số tiền đã trả và số còn nợ của từng bên.',
+      nut: [
+        { ten: 'Công nợ nhà cung cấp', icon: 'users', di: 'mua-hang/4-2-3', moTa: 'Số tiền còn nợ từng nhà cung cấp' },
+        { ten: 'Biên bản đối chiếu công nợ', icon: 'scale', di: 'tien/2-1-2/moi', taoMoi: 'tien/2-1-2/moi', moTa: 'Đối chiếu công nợ nhà cung cấp' },
+      ],
+    },
+  ],
   baoCao: ['4-2-2', '4-2-8', '4-2-7', '4-2-4', '4-2-5', '4-2-3', 'thue/6-2-1', 'kho/5-2-2'],   // bỏ Sổ công nợ S4a-DNSN khỏi tab Báo cáo Mua hàng, PhuongXT 04/11/2026 (T729)
   danhMuc: ['danh-muc/1-5', 'danh-muc/1-2', 'danh-muc/1-14'],
   tienIch: ['tien-ich/11-4', 'tien-ich/11-10'],   // bỏ tải từ iPOS Inventory (T64)

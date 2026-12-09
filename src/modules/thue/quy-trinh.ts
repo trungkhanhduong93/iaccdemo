@@ -74,6 +74,52 @@ export const quyTrinh: QuyTrinhDef = {
       ghiChu: 'Nộp tờ khai định kỳ theo từng kỳ tính thuế.',
     },
   ],
+  // Gói Plus, Pro: sơ đồ bước theo kỳ (T1040)
+  buocKyPlus: [
+    {
+      ten: 'Hoá đơn vào, ra',
+      moTa: 'Nhận hoá đơn mua hàng từ nhà cung cấp và xuất hoá đơn cho khách.',
+      nut: [
+        { ten: 'Nhận hoá đơn đầu vào', icon: 'mail', di: 'tien-ich/11-4', tone: 'hd', moTa: 'Lấy hoá đơn mua hàng vào máy' },
+        { ten: 'Xuất hoá đơn điện tử', icon: 'receipt', di: 'hoa-don/hddt', tone: 'hd', moTa: 'Phát hành hoá đơn bán cho khách' },
+      ],
+    },
+    {
+      ten: 'Kê khai thuế',
+      moTa: 'Ghi nhận thuế đầu vào được khấu trừ và thuế đầu ra phải nộp.',
+      nut: [
+        { ten: 'Kê khai thuế mua vào', icon: 'filein', di: 'thue/6-1-1/moi', taoMoi: 'thue/6-1-1/moi', moTa: 'Nhập hoá đơn mua được khấu trừ' },
+        { ten: 'Kê khai thuế bán ra', icon: 'filein', di: 'thue/6-1-2/moi', taoMoi: 'thue/6-1-2/moi', moTa: 'Ghi nhận hoá đơn bán tính thuế' },
+      ],
+    },
+    {
+      ten: 'Lập tờ khai GTGT',
+      moTa: 'Kiểm tra bảng kê hoá đơn rồi tổng hợp lên tờ khai thuế.',
+      nut: [
+        { ten: 'Bảng kê mua vào', icon: 'doc', di: 'thue/6-2-1', moTa: 'Tổng hợp hoá đơn đầu vào' },
+        { ten: 'Bảng kê bán ra', icon: 'doc', di: 'thue/6-2-2', moTa: 'Tổng hợp hoá đơn bán ra' },
+        { ten: 'Tờ khai thuế GTGT', icon: 'percent', di: 'thue/6-2-3', moTa: 'Lập tờ khai theo tháng hoặc quý' },
+      ],
+    },
+    {
+      ten: 'Nộp tờ khai và thuế',
+      moTa: 'Gửi tờ khai điện tử lên cơ quan thuế và chuyển tiền thuế.',
+      nut: [
+        { ten: 'Nộp tờ khai', icon: 'send', di: 'tien-ich/11-9', moTa: 'Gửi tờ khai lên cơ quan thuế' },
+        { ten: 'Nộp tiền thuế', icon: 'cashout', di: 'tien/2-1-1/moi?loai=unc', taoMoi: 'tien/2-1-1/moi?loai=unc', chieu: 'ra', moTa: 'Chuyển khoản nộp thuế qua ngân hàng' },
+      ],
+    },
+    {
+      ten: 'Sổ sách, báo cáo',
+      moTa: 'Xem lại tờ khai và các bảng kê hoá đơn đã lập.',
+      baoCao: true,
+      nut: [
+        { ten: 'Tờ khai thuế GTGT', icon: 'percent', di: 'thue/6-2-3' },
+        { ten: 'Bảng kê mua vào', icon: 'doc', di: 'thue/6-2-1' },
+        { ten: 'Bảng kê bán ra', icon: 'doc', di: 'thue/6-2-2' },
+      ],
+    },
+  ],
   // Gói Free (T267): sơ đồ hội tụ như Thu chi, Mua hàng; các làn nghiệp vụ đổ về Sổ sách, báo cáo
   hoiTuStandard: {
     lan: [

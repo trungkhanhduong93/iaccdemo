@@ -61,6 +61,55 @@ export const quyTrinh: QuyTrinhDef = {
       ],
     },
   ],
+  // Gói Plus, Pro: sơ đồ bước theo kỳ (T1040)
+  buocKyPlus: [
+    {
+      ten: 'Bán hàng qua POS',
+      moTa: 'Đơn bán từ máy thu ngân FABi tự động chuyển thành chứng từ.',
+      ghiChu: 'Đơn bán từ máy tính tiền FABi tự động về phần mềm, không cần gõ lại.',
+      nut: [
+        { ten: 'Đơn POS từ FABi', icon: 'pos', di: '', tone: 'fabi', moTa: 'Đơn đồng bộ từ máy thu ngân' },
+        { ten: 'Bán hàng POS', icon: 'cart', di: 'ban-hang/3-1-1', chieu: 'ra', moTa: 'Chứng từ bán hàng tự động đồng bộ' },
+        { ten: 'Bán hàng nội bộ', icon: 'store', di: 'ban-hang/3-1-3/moi', taoMoi: 'ban-hang/3-1-3/moi', moTa: 'Xuất bán giữa các chi nhánh' },
+        { ten: 'Hàng bán trả lại', icon: 'back', di: 'ban-hang/3-1-4/moi', taoMoi: 'ban-hang/3-1-4/moi', moTa: 'Ghi nhận hàng khách trả lại' },
+      ],
+    },
+    {
+      ten: 'Xuất hoá đơn',
+      moTa: 'Lập hoá đơn bán hàng và phát hành hoá đơn điện tử.',
+      nut: [
+        { ten: 'Hoá đơn bán hàng', icon: 'doc', di: 'ban-hang/3-1-2/moi', taoMoi: 'ban-hang/3-1-2/moi', moTa: 'Lập hoá đơn bán hàng phát sinh' },
+        { ten: 'Xuất hoá đơn điện tử', icon: 'receipt', di: 'hoa-don/hddt', tone: 'hd', moTa: 'Phát hành hoá đơn điện tử' },
+        { ten: 'Điều chỉnh, thay thế hoá đơn', icon: 'edit', di: 'hoa-don/dieu-chinh', moTa: 'Sửa hoặc thay thế hoá đơn sai' },
+      ],
+    },
+    {
+      ten: 'Thu tiền bán hàng',
+      moTa: 'Ghi nhận tiền khách trả tại quán bằng tiền mặt hoặc chuyển khoản.',
+      nut: [
+        { ten: 'Thu tiền mặt', icon: 'cashin', di: 'tien/2-1-1/moi?loai=thu', taoMoi: 'tien/2-1-1/moi?loai=thu', moTa: 'Tiền mặt khách trả tại quầy' },
+        { ten: 'Thu ngân hàng', icon: 'bank', di: 'tien/2-1-1/moi?loai=bc', taoMoi: 'tien/2-1-1/moi?loai=bc', moTa: 'Khách chuyển khoản hoặc quét mã QR' },
+      ],
+    },
+    {
+      ten: 'Đối soát với POS',
+      moTa: 'So sánh tiền thu và doanh thu với dữ liệu từ máy POS.',
+      nut: [
+        { ten: 'Đối soát với POS', icon: 'scale', di: 'ban-hang/3-2-2', moTa: 'Kiểm tra chênh lệch với máy POS' },
+      ],
+    },
+    {
+      ten: 'Sổ sách, báo cáo',
+      moTa: 'Theo dõi tổng doanh thu bán món và công nợ khách hàng theo kỳ.',
+      ghiChu: 'Doanh thu tổng hợp tự động từ các hoá đơn bán thành công.',
+      baoCao: true,
+      nut: [
+        { ten: 'Tổng hợp bán hàng', icon: 'book', di: 'ban-hang/3-2-7' },
+        { ten: 'Bảng kê chi tiết bán hàng', icon: 'doc', di: 'ban-hang/3-2-8' },
+        { ten: 'Đối soát với POS', icon: 'scale', di: 'ban-hang/3-2-2' },
+      ],
+    },
+  ],
   baoCao: ['3-2-5', '3-2-2', '3-2-4', 'thue/6-2-2'],
   danhMuc: ['danh-muc/1-2', 'danh-muc/1-5', 'danh-muc/1-14'],
   tienIch: ['tien-ich/11-7'],   // bỏ 11.1, 11.2 (T100)
