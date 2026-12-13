@@ -1418,3 +1418,5 @@ Trum chốt 13/12/2026 (T1050).
 
 - Điện thoại ẩn mục Cấu hình kế toán ở mọi gói.
 - Mở thẳng đường dẫn màn cấu hình trên điện thoại thì hiện câu "Cấu hình kế toán chỉ làm trên máy tính." và nút Quay lại.
+
+## QD134. Người dùng gói Pro tự cấu hình công thức báo cáo, nới QD31 (đang soạn)

@@ -11,6 +11,12 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
+| T1054 | Công thức báo cáo gói Pro: tài liệu thiết kế (luồng, mô hình dữ liệu, nguồn số, engine, kiểm lỗi, lưu theo công ty, ghi chú server cho dev) | Trum | Đang làm | Claude viết. Tạo `docs/thiet-ke/cong-thuc-bao-cao/`. Spec `backup/spec-T1054-T1059.md`. QD134 |
+| T1055 | Công thức báo cáo gói Pro: art giao diện kiểu Notion kéo thả (tab Báo cáo, trình sửa, kiểm lỗi, lịch sử, BC tự tạo) trên artifact để Trum duyệt | Trum | Chờ | Sau T1054. Anti vẽ, không sửa `src/` |
+| T1056 | Công thức báo cáo gói Pro: lõi dữ liệu, mẫu gốc B01 B02 B03 (TT99, TT133), lưu theo đơn vị, engine tính, kiểm lỗi | Trum | Chờ | Sau T1054. Tạo `src/modules/tong-hop/cong-thuc/`. Không sửa `BaoCaoTaiChinh.tsx`, `so-cai.ts` |
+| T1057 | Công thức báo cáo gói Pro: màn tab Báo cáo và trình sửa công thức theo art | Trum | Chờ | Sau T1055, T1056. Tạo `src/modules/he-thong/cong-thuc-bao-cao/`, cuối `app.css` (mục T1057) |
+| T1058 | Công thức báo cáo gói Pro: nối tab Báo cáo vào Cấu hình kế toán, quyền mới, BCTC Pro tính theo cấu hình | Trum | Chờ | Sau T1025 (dinhlanphuongipacc giữ `HeThong.tsx`, `BaoCaoTaiChinh.tsx`) và T1057 |
+| T1059 | Công thức báo cáo gói Pro: báo cáo quản trị tự tạo (dòng, cột kỳ, cột phép tính), nhóm Báo cáo tự tạo ở Trung tâm báo cáo | Trum | Chờ | Sau T1057, T1058. Sửa `bao-cao/TrungTam.tsx` |
 | T1039 | `kiem_tra.py --nhanh` ca "Quy trình tiền → Thu tiền mặt" chập chờn: bấm ô xong chỉ chờ 150 ms, form phiếu thu tải lần đầu chậm hơn nên báo "không mở form" hoặc "Esc không quay về Quy trình" | | Chờ | Gặp 2 trong 4 lần chạy ngày 09/12/2026 (T1035, T1038). Chạy tay chờ 1 giây thì đúng. Bộ kiểm ở `tools/kiem_tra.py:5822-5832`, đổi `wait_for_timeout(150)` thành chờ `.fsf h1` |
 | T1034 | `kiem_tra.py --nhanh` báo lỗi mới "Sổ quỹ: kiểm tour điện thoại lỗi Locator.click: Timeout 30000ms" | | Chờ | Thấy khi kiểm T1033 ngày 09/12/2026, lặp 2 lần chạy, lần 3 không lặp nên có thể chập chờn. Không dính T1033 (chỉ sửa 10.2.3). Bộ kiểm ở `tools/kiem_tra.py:5474-5506` |
 | T1028 | Báo cáo Tổng hợp nhập kho, Chi tiết nhập kho: cột loại phiếu nhập theo đúng chứng từ nhập của từng gói (web, điện thoại) | dinhlanphuongipacc | Đang làm | `kho/index.ts`, `kho/bao-cao.ts`, `types.ts`, `ReportScreen.tsx`, `MBaoCaoDong.tsx`, `MBaoCaoTongHopMauD.tsx` (T1027 của Trum giữ `src/ui/mobile/`, chỉ sửa 2 file báo cáo) |
