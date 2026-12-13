@@ -15,11 +15,12 @@ import { cotHien } from '../../tong-hop/cong-thuc/cot'
 import { kiemMau } from '../../tong-hop/cong-thuc/kiem'
 import { docBanGhiDe, gopMau, luuBanGhiDe } from '../../tong-hop/cong-thuc/luu'
 import { MAU_GOC } from '../../tong-hop/cong-thuc/mau-goc'
-import { tinhBaoCao } from '../../tong-hop/cong-thuc/tinh'
+import { phanTichBieuThuc, tinhBaoCao } from '../../tong-hop/cong-thuc/tinh'
 import { docBaoCaoTuTao, luuBaoCaoTuTao } from '../../tong-hop/cong-thuc/tu-tao'
 import { soCai, tkTheoCheDo } from '../../tong-hop/so-cai'
 import { heThongTk, type TaiKhoanDef } from '../../danh-muc/he-thong-tk'
 import { useSession } from '../../../app/session'
+import { Select } from '../../../ui/Dropdown'
 import { Icon } from '../../../ui/Icon'
 import { money, pct } from '../../../ui/format'
 import { HopCauHinhCot } from './HopCauHinhCot'
@@ -88,6 +89,17 @@ function nhanNguonThuong(n: Nguon): string {
   return `phát sinh ${ben} ${NHAN_KHOANG[n.khoang]}`
 }
 
+const CHIA_KEY = 'iacc-ct-chia'
+
+function docTyLeChia(): number {
+  try {
+    const v = Number(localStorage.getItem(CHIA_KEY))
+    return Number.isFinite(v) && v >= 30 && v <= 70 ? v : 50
+  } catch {
+    return 50
+  }
+}
+
 function noiDanhSach(ds: string[]): string {
   return ds.join(', ')
 }
@@ -111,7 +123,13 @@ function cauDocCongThuc(d: ChiTieu, dongTheoMa: Map<string, ChiTieu>): string {
       }
       if (cong.length > 0 || tru.length > 0) {
         let s = 'Dòng này = '
-        if (cong.length > 0) s += `cộng dòng ${noiDanhSach(cong)}`
+        if (cong.length > 0) {
+          const dsCong =
+            cong.length > 1 && tru.length === 0
+              ? `${cong.slice(0, -1).join(', ')} và ${cong[cong.length - 1]}`
+              : noiDanhSach(cong)
+          s += `cộng dòng ${dsCong}`
+        }
         if (tru.length > 0) s += `${cong.length > 0 ? ', trừ dòng ' : 'trừ dòng '}${noiDanhSach(tru)}`
         return s
       }
@@ -125,29 +143,37 @@ function cauDocCongThuc(d: ChiTieu, dongTheoMa: Map<string, ChiTieu>): string {
   }
 
   const ds = d.thanhPhan ?? []
-  const docKhoan = (dau: 1 | -1) => {
-    const out: string[] = []
+  const gomVe = (dau: 1 | -1) => {
+    const nhoms: { nhan: string; duoi: string; tks: string[] }[] = []
+    const idxTheoKey = new Map<string, number>()
     for (const tp of ds) {
       if (tp.dau !== dau) continue
       const tks = tp.tk.length > 0 ? tp.tk : ['(chưa chọn)']
-      const locParts: string[] = []
-      if (tp.doiUng && tp.doiUng.tk.length > 0) {
-        locParts.push(`${tp.doiUng.kieu === 'chi' ? 'chỉ đối ứng TK ' : 'trừ đối ứng TK '}${tp.doiUng.tk.join(', ')}`)
-      }
-      if (tp.tungTkCon) locParts.push('riêng từng tài khoản con')
-      const duoi = locParts.length > 0 ? ` (${locParts.join(', ')})` : ''
-      for (const soTk of tks) {
-        out.push(`${nhanNguonThuong(tp.nguon)} TK ${soTk}${duoi}`)
+      const nhan = nhanNguonThuong(tp.nguon)
+      const nhanHoa = nhan.charAt(0).toUpperCase() + nhan.slice(1)
+      const duoi =
+        tp.doiUng && tp.doiUng.tk.length > 0
+          ? ` (${tp.doiUng.kieu === 'chi' ? 'chỉ đối ứng TK ' : 'trừ đối ứng TK '}${tp.doiUng.tk.join(', ')})`
+          : ''
+      const key = `${nhanHoa}||${duoi}`
+      const coSan = idxTheoKey.get(key)
+      if (coSan !== undefined) {
+        nhoms[coSan].tks.push(...tks)
+      } else {
+        idxTheoKey.set(key, nhoms.length)
+        nhoms.push({ nhan: nhanHoa, duoi, tks: [...tks] })
       }
     }
-    return out.join(dau === 1 ? ', cộng ' : ', ')
+    if (nhoms.length === 0) return ''
+    const sep = dau === 1 ? ' + ' : ' − '
+    return nhoms.map(g => `${g.nhan} TK ${g.tks.join(sep)}${g.duoi}`).join(sep)
   }
 
-  const cong = docKhoan(1)
-  const tru = docKhoan(-1)
+  const cong = gomVe(1)
+  const tru = gomVe(-1)
   if (!cong && !tru) return 'Chưa chọn tài khoản cho dòng này.'
-  let s = `Dòng này = ${cong}`
-  if (tru) s += `${cong ? ' trừ ' : 'trừ '}${tru}`
+  let s = cong ? `Dòng này = ${cong}` : 'Dòng này = '
+  if (tru) s += cong ? ` − ${tru}` : `− ${tru}`
   return s
 }
 
@@ -157,16 +183,16 @@ function dongQuyTacGoc(d: ChiTieu): string[] {
   const tks = new Set(ds.flatMap(tp => tp.tk))
   const out: string[] = []
   if (ds.some(tp => tp.nguon.loai === 'soDuDoiTuong') && tks.has('131')) {
-    out.push('TK 131 tính riêng từng khách hàng. Khách trả trước nằm ở phần nợ phải trả.')
+    out.push('TK 131 tính riêng từng khách hàng.')
   }
   if (ds.some(tp => tp.nguon.loai === 'soDuDoiTuong') && tks.has('331')) {
-    out.push('TK 331 tính riêng từng nhà cung cấp. Trả trước cho nhà cung cấp nằm ở phần phải thu.')
+    out.push('TK 331 tính riêng từng nhà cung cấp.')
   }
   if (ds.some(tp => tp.tungTkCon) && tks.has('333')) {
-    out.push('TK 333 xét riêng từng tài khoản con. Tài khoản con dư Nợ không trừ vào số phải nộp.')
+    out.push('TK 333 xét riêng từng tài khoản con.')
   }
   if (ds.some(tp => tp.doiUng?.kieu === 'tru' && tp.doiUng.tk.includes('911'))) {
-    out.push('Không tính bút toán kết chuyển cuối kỳ sang TK 911.')
+    out.push('Bỏ bút toán kết chuyển sang TK 911.')
   }
   return out
 }
@@ -469,6 +495,9 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
   const [hopCot, setHopCot] = useState<{ mo: boolean; cotChon?: string }>({ mo: false })
   const [hopKiem, setHopKiem] = useState<{ mo: boolean; tuLuu: boolean }>({ mo: false, tuLuu: false })
   const [moLichSu, setMoLichSu] = useState(false)
+  const [tyLeChia, setTyLeChia] = useState<number>(docTyLeChia)
+  const [dangKeoChia, setDangKeoChia] = useState(false)
+  const chiaRef = useRef<HTMLDivElement | null>(null)
   const tongInpRef = useRef<HTMLInputElement | null>(null)
 
   const ketQua = useMemo(() => tinhBaoCao(mau, ky, cheDoBc), [mau, ky, cheDoBc])
@@ -808,15 +837,11 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
       <div className="ct-acc-card">
         <div className="ct-acc-card-h" style={cotGridHead}>
           <span>{tieuDe}</span>
-          {cotKyHien.map((c, ci) => {
-            const tongCot = items.reduce((sSum, it) => sSum + Math.abs(it.vals[ci] ?? 0), 0)
-            return (
-              <span key={c.id} className="num">
-                <small>{c.ten}</small>
-                {items.length > 0 ? money(tongCot) : ''}
-              </span>
-            )
-          })}
+          {cotKyHien.map(c => (
+            <span key={c.id} className="num">
+              {c.ten}
+            </span>
+          ))}
           <span />
         </div>
 
@@ -848,7 +873,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
               </div>
 
               <div className="ct-acc-loc">
-                <select
+                <Select
                   className="inp sm ct-acc-kind"
                   aria-label={`Loại số của ${maNhan}`}
                   value={khoaNguon(tp.nguon)}
@@ -861,7 +886,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                   {NGUON_OPTIONS.map(o => (
                     <option key={o.key} value={o.key}>{o.nhan}</option>
                   ))}
-                </select>
+                </Select>
 
                 {tp.doiUng && (
                   <span className="ct-loc-chip">
@@ -919,7 +944,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                     <div className="ct-loc-pop-h">Lọc khoản {maNhan}</div>
                     <div className="ct-loc-pop-b">
                       <label className="ct-prop-lbl">Đối ứng</label>
-                      <select
+                      <Select
                         className="inp sm"
                         aria-label={`Lọc đối ứng ${maNhan}`}
                         value={tp.doiUng?.kieu ?? ''}
@@ -937,7 +962,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                         <option value="">Không lọc đối ứng</option>
                         <option value="chi">Chỉ đối ứng</option>
                         <option value="tru">Trừ đối ứng</option>
-                      </select>
+                      </Select>
 
                       {tp.doiUng && (
                         <OChonTaiKhoan
@@ -1053,11 +1078,59 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
     const truoc = cur.slice(0, pos)
     const mo = truoc.lastIndexOf('[')
     const tiep = cur.slice(pos)
-    const daChen = mo >= 0 && truoc.indexOf(']', mo) === -1 ? `${cur.slice(0, mo)}[${maMoi}]${tiep}` : `${cur}[${maMoi}]`
+    const thayTuMo = mo >= 0 && truoc.indexOf(']', mo) === -1
+    const daChen = thayTuMo ? `${cur.slice(0, mo)}[${maMoi}]${tiep}` : `${cur}[${maMoi}]`
+    const conTroMoi = (thayTuMo ? mo : cur.length) + maMoi.length + 2
     capNhatDong(dongChon.id, x => ({ ...x, bieuThuc: daChen }))
     setTongGoiYMo(false)
-    requestAnimationFrame(() => tongInpRef.current?.focus())
+    requestAnimationFrame(() => {
+      const el = tongInpRef.current
+      if (!el) return
+      el.focus()
+      el.setSelectionRange(conTroMoi, conTroMoi)
+    })
   }
+
+  const chenChipTong = (txt: string) => {
+    if (!dongChon) return
+    const el = tongInpRef.current
+    const cur = dongChon.bieuThuc ?? ''
+    const dangGo = el && document.activeElement === el && el.selectionStart !== null
+    const a = dangGo ? (el.selectionStart ?? cur.length) : cur.length
+    const b = dangGo ? (el.selectionEnd ?? a) : a
+    const truoc = cur.slice(0, a)
+    const sau = cur.slice(b)
+    let them = txt
+    if (txt.startsWith('[') && truoc.trim() && !/[+\-*/(]\s*$/.test(truoc)) {
+      them = `+${txt}`
+    }
+    const daChen = `${truoc}${them}${sau}`
+    const conTroMoi = a + them.length
+    capNhatDong(dongChon.id, x => ({ ...x, bieuThuc: daChen }))
+    setTongGoiYMo(false)
+    requestAnimationFrame(() => {
+      const inp = tongInpRef.current
+      if (!inp) return
+      inp.focus()
+      inp.setSelectionRange(conTroMoi, conTroMoi)
+    })
+  }
+
+  const loiTong = useMemo(() => {
+    if (!dongChon || dongChon.kieu !== 'tong') return ''
+    const raw = (dongChon.bieuThuc ?? '').trim()
+    if (!raw) return ''
+    const kq = phanTichBieuThuc(raw)
+    if (!kq.ok) return kq.loi
+    for (const tc of kq.thamChieu) {
+      if (tc.cot) return `Không hỗ trợ tham chiếu cột [${tc.cot}:${tc.ma}] trong công thức dòng.`
+      const target = dongTheoMa.get(tc.ma)
+      if (!target) return `Không có dòng mã [${tc.ma}] trong báo cáo.`
+      if (target.id === dongChon.id) return `Dòng ${dongChon.ma || ''} không tự lấy số của chính mình.`
+      if (target.kieu === 'tieuDe') return `Dòng [${tc.ma}] là dòng tiêu đề, không có số liệu.`
+    }
+    return ''
+  }, [dongChon, dongTheoMa])
 
   const docBieuThucTenDong = (raw: string) => {
     const s = raw.trim()
@@ -1087,16 +1160,16 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
           <div className="ct-tb-ten" title={tenHienThi}>{tenHienThi}</div>
           <label className="ct-tb-ky">
             <span>Kỳ xem thử:</span>
-            <select
+            <Select
               className="inp"
               aria-label="Kỳ xem thử"
-              value={kyIdx >= 0 ? kyIdx : 0}
+              value={String(kyIdx >= 0 ? kyIdx : 0)}
               onChange={e => setKy(KY_CHAY_THU[Number(e.target.value)].ky)}
             >
               {KY_CHAY_THU.map((k, idx) => (
-                <option key={k.nhan} value={idx}>{k.nhan}</option>
+                <option key={k.nhan} value={String(idx)}>{k.nhan}</option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
 
@@ -1108,7 +1181,359 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
         </div>
       </div>
 
-      <div className="ct-chia">
+      <div
+        ref={chiaRef}
+        className={`ct-chia${dangKeoChia ? ' dang-keo' : ''}`}
+        style={{ gridTemplateColumns: `${tyLeChia}% 6px minmax(0, 1fr)` }}
+      >
+        <aside className="ct-phai" aria-label="Chi tiết công thức dòng">
+          <div className="ct-panel-ct">
+            {dongChon ? (
+              <Fragment>
+                <div className="ct-pp-head">
+                  <div className="ct-pp-kicker">
+                    <span>Dòng {dongChon.ma || '—'}</span>
+                    {daSuaChon && (
+                      <span className="ct-nhan-sua">
+                        <span className="ct-cham sua" />
+                        Đã sửa
+                      </span>
+                    )}
+                  </div>
+                  <div className="ct-pp-ten">{dongChon.ten}</div>
+                  {cotChinh && dongChon.kieu !== 'tieuDe' && (
+                    <div className="ct-pp-so">{dinhDangO(tongGiaTriChinh, cotChinh)}</div>
+                  )}
+                  {dongChon.kieu !== 'tieuDe' && typeof giaTriKyTruoc === 'number' && giaTriKyTruoc !== 0 && tyLeKyTruoc !== null && (
+                    <div className="ct-pp-cmp">
+                      Kỳ trước {money(giaTriKyTruoc)} ·{' '}
+                      <span className={tyLeKyTruoc > 0 ? 'up' : tyLeKyTruoc < 0 ? 'down' : ''}>
+                        {Math.abs(tyLeKyTruoc * 100) < 0.05
+                          ? 'không đổi'
+                          : `${tyLeKyTruoc > 0 ? 'tăng ' : 'giảm '}${pct(Math.abs(tyLeKyTruoc), 1)}`}
+                      </span>
+                    </div>
+                  )}
+                  <div className="ct-pp-how">
+                    <div>{cauDocCongThuc(dongChon, dongTheoMa)}</div>
+                    {dongQuyTacGoc(dongChon).map(t => (
+                      <div key={t} className="ct-pp-rule">{t}</div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="ct-pp-body">
+                  {!khoaChon && (
+                    <div className="ct-prop-sec">
+                      <label className="ct-prop-lbl" htmlFor="ct-ten-dong">Tên dòng</label>
+                      <input
+                        id="ct-ten-dong"
+                        className="inp"
+                        value={dongChon.ten}
+                        placeholder="Tên chỉ tiêu"
+                        aria-label="Tên chỉ tiêu"
+                        onChange={e => capNhatDong(dongChon.id, x => ({ ...x, ten: e.target.value }))}
+                      />
+                      {mau.loai === 'bctc' && (
+                        <>
+                          <label className="ct-chk-line">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(dongChon.anKhiNop)}
+                              onChange={e => capNhatDong(dongChon.id, x => ({ ...x, anKhiNop: e.target.checked }))}
+                            />
+                            Chỉ xem nội bộ, không in khi nộp báo cáo
+                          </label>
+                          <div className="ct-prop-help">
+                            Dòng con chỉ để xem chi tiết, không cộng thêm vào dòng {(dongChon.ma ?? '').split('.')[0]}. Bản in nộp cơ quan thuế vẫn đúng mẫu.
+                          </div>
+                        </>
+                      )}
+                      {mau.loai === 'tuTao' && (
+                        <div className="ct-pp-meta">
+                          <input
+                            className="inp"
+                            style={{ width: 80 }}
+                            value={dongChon.ma ?? ''}
+                            placeholder="Mã"
+                            aria-label="Mã chỉ tiêu"
+                            onChange={e => capNhatDong(dongChon.id, x => ({ ...x, ma: e.target.value }))}
+                          />
+                          <Select
+                            className="inp"
+                            aria-label="Kiểu chỉ tiêu"
+                            value={dongChon.kieu}
+                            onChange={e => {
+                              const kieuMoi = e.target.value as ChiTieu['kieu']
+                              capNhatDong(dongChon.id, x => ({
+                                ...x,
+                                kieu: kieuMoi,
+                                ...(kieuMoi === 'chiTiet' && !x.thanhPhan ? { thanhPhan: [] } : {}),
+                                ...(kieuMoi === 'tong' && x.bieuThuc === undefined ? { bieuThuc: '' } : {}),
+                                ...(kieuMoi === 'nhapTay' && !x.nhapTay ? { nhapTay: {} } : {}),
+                              }))
+                            }}
+                          >
+                            <option value="tieuDe">Tiêu đề</option>
+                            <option value="chiTiet">Chi tiết từ tài khoản</option>
+                            <option value="tong">Tổng hợp biểu thức</option>
+                            <option value="nhapTay">Nhập tay theo kỳ</option>
+                          </Select>
+                          {dongChon.kieu !== 'tieuDe' && (
+                            <label className="ct-chk-line">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(dongChon.amVe0)}
+                                onChange={e => capNhatDong(dongChon.id, x => ({ ...x, amVe0: e.target.checked }))}
+                              />
+                              Âm thì hiện 0
+                            </label>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {dongChon.kieu === 'chiTiet' && (
+                    <>
+                      <div className="ct-prop-help ct-pp-mix-help">
+                        Số dòng = tổng mục Cộng − tổng mục Trừ.
+                      </div>
+                      {renderKhoiTk(1, 'Cộng', 'Chưa cộng gì')}
+                      {renderKhoiTk(-1, 'Trừ', 'Không trừ gì')}
+                    </>
+                  )}
+
+                  {dongChon.kieu === 'tong' && (
+                    <div className="ct-tong-ed">
+                      <label className="t1059-ce-lbl" htmlFor="ct-bieu-thuc-tong">
+                        Công thức cộng trừ các dòng
+                      </label>
+                      <div className={`t1059-ct-wrap${loiTong ? ' is-err' : ''}`}>
+                        <span className="t1059-ct-ma">[{dongChon.ma || '—'}] =</span>
+                        <input
+                          id="ct-bieu-thuc-tong"
+                          ref={tongInpRef}
+                          className="inp t1059-ct-inp"
+                          autoComplete="off"
+                          spellCheck={false}
+                          aria-label="Biểu thức tổng"
+                          placeholder="vd: [110]+[120]-[130] (gõ [ để chọn mã dòng)"
+                          value={dongChon.bieuThuc ?? ''}
+                          onBlur={() => setTongGoiYMo(false)}
+                          onKeyDown={e => {
+                            if (e.key === 'Escape') setTongGoiYMo(false)
+                          }}
+                          onChange={e => {
+                            const val = e.target.value
+                            capNhatDong(dongChon.id, x => ({ ...x, bieuThuc: val }))
+                            const pos = e.target.selectionStart ?? val.length
+                            const truoc = val.slice(0, pos)
+                            const mo = truoc.lastIndexOf('[')
+                            setTongGoiYMo(mo >= 0 && truoc.indexOf(']', mo) === -1)
+                          }}
+                        />
+                        {dsGoiYMa.length > 0 && (
+                          <div className="ct-acc-drop" role="listbox" aria-label="Gợi ý mã dòng">
+                            <div className="ct-acc-drop-h">Dòng trong báo cáo</div>
+                            {dsGoiYMa.map(x => {
+                              const giaTri = cotChinh ? ketQua.giaTri[x.id]?.[cotChinh.id] : null
+                              return (
+                                <button
+                                  key={x.id}
+                                  type="button"
+                                  className="ct-tk-goiy-item"
+                                  onMouseDown={e => e.preventDefault()}
+                                  onClick={() => chenMaVaoCongThuc(x.ma!)}
+                                >
+                                  <span className="ct-tk-goiy-l">
+                                    <b>[{x.ma}]</b>
+                                    <span>{x.ten}</span>
+                                  </span>
+                                  <span className="ct-tk-goiy-so">{typeof giaTri === 'number' ? money(giaTri) : '—'}</span>
+                                </button>
+                              )
+                            })}
+                          </div>
+                        )}
+                      </div>
+                      <div className={`t1059-doc${loiTong ? ' loi' : ''}`}>
+                        {!bieuThucTong.trim() ? (
+                          'Bấm chọn dòng và phép tính bên dưới, hoặc gõ [ để chọn mã dòng.'
+                        ) : loiTong ? (
+                          loiTong
+                        ) : (
+                          <>
+                            <div className="t1059-doc-top">
+                              <span className="t1059-doc-l">Đọc là</span>
+                              <span>{docBieuThucTenDong(bieuThucTong)}</span>
+                            </div>
+                            {cotChinh && (
+                              <span className="t1059-thu">
+                                Thử dòng {dongChon.ma || '—'} ({cotChinh.ten}): <b>{dinhDangO(tongGiaTriChinh, cotChinh)}</b>
+                              </span>
+                            )}
+                          </>
+                        )}
+                      </div>
+                      <div className="t1059-pal">
+                        <div className="t1059-pal-r">
+                          <span className="t1059-pal-l">Dòng trong báo cáo</span>
+                          <div>
+                            {mau.dong
+                              .filter(x => x.ma && x.id !== dongChon.id && x.kieu !== 'tieuDe')
+                              .map(x => (
+                                <button
+                                  key={x.id}
+                                  type="button"
+                                  className="t1059-pal-b cot"
+                                  onMouseDown={e => e.preventDefault()}
+                                  onClick={() => chenChipTong(`[${x.ma}]`)}
+                                >
+                                  <b>[{x.ma}]</b>
+                                  <span>{x.ten}</span>
+                                </button>
+                              ))}
+                          </div>
+                        </div>
+                        <div className="t1059-pal-r">
+                          <span className="t1059-pal-l">Phép tính</span>
+                          <div>
+                            {[
+                              ['+', '+'],
+                              ['-', '−'],
+                              ['(', '('],
+                              [')', ')'],
+                            ].map(([val, nhan]) => (
+                              <button
+                                key={val}
+                                type="button"
+                                className="t1059-pal-b op"
+                                onMouseDown={e => e.preventDefault()}
+                                onClick={() => chenChipTong(val)}
+                              >
+                                {nhan}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {dongChon.kieu === 'nhapTay' && (
+                    <div className="row">
+                      <span>Giá trị kỳ {khoaKyHienTai}:</span>
+                      <input
+                        type="number"
+                        className="inp"
+                        style={{ width: 160 }}
+                        aria-label={`Giá trị nhập tay kỳ ${khoaKyHienTai}`}
+                        value={dongChon.nhapTay?.[khoaKyHienTai] ?? ''}
+                        onChange={e => {
+                          const raw = e.target.value
+                          capNhatDong(dongChon.id, x => {
+                            const next = { ...(x.nhapTay ?? {}) }
+                            if (raw === '') delete next[khoaKyHienTai]
+                            else next[khoaKyHienTai] = Number(raw)
+                            return { ...x, nhapTay: next }
+                          })
+                        }}
+                      />
+                    </div>
+                  )}
+
+                  {dsTkChuaDung.length > 0 && dongChon.kieu === 'chiTiet' && (
+                    <div className="ct-pp-tip">
+                      <div>
+                        <b>Gợi ý:</b> TK {dsTkChuaDung[0].so} {dsTkChuaDung[0].ten} còn{' '}
+                        {money(Math.abs(dsTkChuaDung[0].bal))} nhưng chưa dòng nào lấy số này.
+                      </div>
+                      <button
+                        type="button"
+                        className="btn sm"
+                        onClick={() => themTkVaoDong(dongChon, dsTkChuaDung[0].so, 1)}
+                      >
+                        Thêm vào dòng này
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </Fragment>
+            ) : (
+              <div className="ct-pp-body">
+                <div className="ct-the-rong">Chọn một dòng chỉ tiêu bên phải để xem và sửa công thức.</div>
+              </div>
+            )}
+          </div>
+
+          {dongChon && (
+            <div className="ct-prop-f">
+              {mau.loai === 'bctc' && khoaChon && daSuaChon ? (
+                <button type="button" className="btn sm" onClick={() => khoiPhucDong(dongChon.id)}>
+                  Khôi phục theo mẫu
+                </button>
+              ) : (
+                <span />
+              )}
+              <div className="ct-prop-f-r">
+                {!khoaChon && (
+                  <button type="button" className="btn sm" onClick={() => xoaDong(dongChon.id)}>
+                    Xoá dòng
+                  </button>
+                )}
+                <button type="button" className="btn sm" onClick={() => themDongCon(dongChon)}>
+                  + Thêm dòng con
+                </button>
+              </div>
+            </div>
+          )}
+        </aside>
+
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Kéo để đổi tỷ lệ hai khung"
+          aria-valuemin={30}
+          aria-valuemax={70}
+          aria-valuenow={Math.round(tyLeChia)}
+          tabIndex={0}
+          className={`ct-chia-vach${dangKeoChia ? ' is-drag' : ''}`}
+          onPointerDown={e => {
+            e.preventDefault()
+            e.currentTarget.setPointerCapture(e.pointerId)
+            setDangKeoChia(true)
+          }}
+          onPointerMove={e => {
+            if (!dangKeoChia) return
+            const rect = chiaRef.current?.getBoundingClientRect()
+            if (!rect || rect.width <= 0) return
+            const raw = ((e.clientX - rect.left) / rect.width) * 100
+            const clamped = Math.min(70, Math.max(30, Math.round(raw * 10) / 10))
+            setTyLeChia(clamped)
+            try { localStorage.setItem(CHIA_KEY, String(clamped)) } catch { /* bỏ qua khi trình duyệt chặn */ }
+          }}
+          onPointerUp={e => {
+            if (!dangKeoChia) return
+            setDangKeoChia(false)
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+              e.currentTarget.releasePointerCapture(e.pointerId)
+            }
+          }}
+          onPointerCancel={() => setDangKeoChia(false)}
+          onDoubleClick={() => {
+            setTyLeChia(50)
+            try { localStorage.setItem(CHIA_KEY, '50') } catch { /* bỏ qua khi trình duyệt chặn */ }
+          }}
+          onKeyDown={e => {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+            e.preventDefault()
+            const next = Math.min(70, Math.max(30, tyLeChia + (e.key === 'ArrowRight' ? 2 : -2)))
+            setTyLeChia(next)
+            try { localStorage.setItem(CHIA_KEY, String(next)) } catch { /* bỏ qua khi trình duyệt chặn */ }
+          }}
+        />
+
         <div className="ct-trai">
           <div className="ct-khung-bang">
             <table className="ct-bang">
@@ -1195,264 +1620,6 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
             )}
           </div>
         </div>
-
-        <aside className="ct-phai" aria-label="Chi tiết công thức dòng">
-          <div className="ct-panel-ct">
-            {dongChon ? (
-              <Fragment>
-                <div className="ct-pp-head">
-                  <div className="ct-pp-kicker">
-                    <span>Dòng {dongChon.ma || '—'}</span>
-                    {daSuaChon && (
-                      <span className="ct-nhan-sua">
-                        <span className="ct-cham sua" />
-                        Đã sửa
-                      </span>
-                    )}
-                  </div>
-                  <div className="ct-pp-ten">{dongChon.ten}</div>
-                  {cotChinh && dongChon.kieu !== 'tieuDe' && (
-                    <div className="ct-pp-so">{dinhDangO(tongGiaTriChinh, cotChinh)}</div>
-                  )}
-                  {dongChon.kieu !== 'tieuDe' && typeof giaTriKyTruoc === 'number' && giaTriKyTruoc !== 0 && tyLeKyTruoc !== null && (
-                    <div className="ct-pp-cmp">
-                      Kỳ trước {money(giaTriKyTruoc)} ·{' '}
-                      <span className={tyLeKyTruoc > 0 ? 'up' : tyLeKyTruoc < 0 ? 'down' : ''}>
-                        {Math.abs(tyLeKyTruoc * 100) < 0.05
-                          ? 'không đổi'
-                          : `${tyLeKyTruoc > 0 ? 'tăng ' : 'giảm '}${pct(Math.abs(tyLeKyTruoc), 1)}`}
-                      </span>
-                    </div>
-                  )}
-                  <div className="ct-pp-how">
-                    <div>{cauDocCongThuc(dongChon, dongTheoMa)}</div>
-                    {dongQuyTacGoc(dongChon).map(t => (
-                      <div key={t} className="ct-pp-rule">{t}</div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="ct-pp-body">
-                  {!khoaChon && (
-                    <div className="ct-prop-sec">
-                      <label className="ct-prop-lbl" htmlFor="ct-ten-dong">Tên dòng</label>
-                      <input
-                        id="ct-ten-dong"
-                        className="inp"
-                        value={dongChon.ten}
-                        placeholder="Tên chỉ tiêu"
-                        aria-label="Tên chỉ tiêu"
-                        onChange={e => capNhatDong(dongChon.id, x => ({ ...x, ten: e.target.value }))}
-                      />
-                      {mau.loai === 'bctc' && (
-                        <>
-                          <label className="ct-chk-line">
-                            <input
-                              type="checkbox"
-                              checked={Boolean(dongChon.anKhiNop)}
-                              onChange={e => capNhatDong(dongChon.id, x => ({ ...x, anKhiNop: e.target.checked }))}
-                            />
-                            Chỉ xem nội bộ, không in khi nộp báo cáo
-                          </label>
-                          <div className="ct-prop-help">
-                            Dòng con chỉ để xem chi tiết, không cộng thêm vào dòng {(dongChon.ma ?? '').split('.')[0]}. Bản in nộp cơ quan thuế vẫn đúng mẫu.
-                          </div>
-                        </>
-                      )}
-                      {mau.loai === 'tuTao' && (
-                        <div className="ct-pp-meta">
-                          <input
-                            className="inp"
-                            style={{ width: 80 }}
-                            value={dongChon.ma ?? ''}
-                            placeholder="Mã"
-                            aria-label="Mã chỉ tiêu"
-                            onChange={e => capNhatDong(dongChon.id, x => ({ ...x, ma: e.target.value }))}
-                          />
-                          <select
-                            className="inp"
-                            aria-label="Kiểu chỉ tiêu"
-                            value={dongChon.kieu}
-                            onChange={e => {
-                              const kieuMoi = e.target.value as ChiTieu['kieu']
-                              capNhatDong(dongChon.id, x => ({
-                                ...x,
-                                kieu: kieuMoi,
-                                ...(kieuMoi === 'chiTiet' && !x.thanhPhan ? { thanhPhan: [] } : {}),
-                                ...(kieuMoi === 'tong' && x.bieuThuc === undefined ? { bieuThuc: '' } : {}),
-                                ...(kieuMoi === 'nhapTay' && !x.nhapTay ? { nhapTay: {} } : {}),
-                              }))
-                            }}
-                          >
-                            <option value="tieuDe">Tiêu đề</option>
-                            <option value="chiTiet">Chi tiết từ tài khoản</option>
-                            <option value="tong">Tổng hợp biểu thức</option>
-                            <option value="nhapTay">Nhập tay theo kỳ</option>
-                          </select>
-                          {dongChon.kieu !== 'tieuDe' && (
-                            <label className="ct-chk-line">
-                              <input
-                                type="checkbox"
-                                checked={Boolean(dongChon.amVe0)}
-                                onChange={e => capNhatDong(dongChon.id, x => ({ ...x, amVe0: e.target.checked }))}
-                              />
-                              Âm thì hiện 0
-                            </label>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {dongChon.kieu === 'chiTiet' && (
-                    <>
-                      <div className="ct-prop-help ct-pp-mix-help">
-                        Số của dòng = tổng các khoản ở mục Cộng trừ tổng các khoản ở mục Trừ. Mỗi khoản tài khoản chọn loại số riêng. Một tài khoản được thêm nhiều lần với loại số khác nhau.
-                      </div>
-                      {renderKhoiTk(1, 'Cộng', 'Chưa cộng gì')}
-                      {renderKhoiTk(-1, 'Trừ', 'Không trừ gì')}
-                    </>
-                  )}
-
-                  {dongChon.kieu === 'tong' && (
-                    <div className="ct-tong-ed">
-                      <label className="ct-prop-lbl" htmlFor="ct-bieu-thuc-tong">
-                        Công thức cộng trừ các dòng
-                      </label>
-                      <div className="ct-tong-inp-wrap">
-                        <input
-                          id="ct-bieu-thuc-tong"
-                          ref={tongInpRef}
-                          className="inp ct-tong-inp"
-                          aria-label="Biểu thức tổng"
-                          placeholder="vd: [110]+[120]-[130] (gõ [ để chọn mã dòng)"
-                          value={dongChon.bieuThuc ?? ''}
-                          onBlur={() => setTongGoiYMo(false)}
-                          onKeyDown={e => {
-                            if (e.key === 'Escape') setTongGoiYMo(false)
-                          }}
-                          onChange={e => {
-                            const val = e.target.value
-                            capNhatDong(dongChon.id, x => ({ ...x, bieuThuc: val }))
-                            const pos = e.target.selectionStart ?? val.length
-                            const truoc = val.slice(0, pos)
-                            const mo = truoc.lastIndexOf('[')
-                            setTongGoiYMo(mo >= 0 && truoc.indexOf(']', mo) === -1)
-                          }}
-                        />
-                        {dsGoiYMa.length > 0 && (
-                          <div className="ct-acc-drop" role="listbox" aria-label="Gợi ý mã dòng">
-                            <div className="ct-acc-drop-h">Dòng trong báo cáo</div>
-                            {dsGoiYMa.map(x => {
-                              const giaTri = cotChinh ? ketQua.giaTri[x.id]?.[cotChinh.id] : null
-                              return (
-                                <button
-                                  key={x.id}
-                                  type="button"
-                                  className="ct-tk-goiy-item"
-                                  onMouseDown={e => e.preventDefault()}
-                                  onClick={() => chenMaVaoCongThuc(x.ma!)}
-                                >
-                                  <span className="ct-tk-goiy-l">
-                                    <b>[{x.ma}]</b>
-                                    <span>{x.ten}</span>
-                                  </span>
-                                  <span className="ct-tk-goiy-so">{typeof giaTri === 'number' ? money(giaTri) : '—'}</span>
-                                </button>
-                              )
-                            })}
-                          </div>
-                        )}
-                      </div>
-                      <div className="ct-tong-doc">
-                        {docBieuThucTenDong(dongChon.bieuThuc ?? '')}
-                      </div>
-                      <div className="ct-goi-y-ma">
-                        {mau.dong.filter(x => x.ma && x.id !== dongChon.id).map(x => (
-                          <button
-                            key={x.id}
-                            type="button"
-                            className="ct-goi-y-btn"
-                            onClick={() => capNhatDong(dongChon.id, cur => ({
-                              ...cur,
-                              bieuThuc: `${cur.bieuThuc ?? ''}${cur.bieuThuc ? '+' : ''}[${x.ma}]`,
-                            }))}
-                          >
-                            [{x.ma}] {x.ten}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {dongChon.kieu === 'nhapTay' && (
-                    <div className="row">
-                      <span>Giá trị kỳ {khoaKyHienTai}:</span>
-                      <input
-                        type="number"
-                        className="inp"
-                        style={{ width: 160 }}
-                        aria-label={`Giá trị nhập tay kỳ ${khoaKyHienTai}`}
-                        value={dongChon.nhapTay?.[khoaKyHienTai] ?? ''}
-                        onChange={e => {
-                          const raw = e.target.value
-                          capNhatDong(dongChon.id, x => {
-                            const next = { ...(x.nhapTay ?? {}) }
-                            if (raw === '') delete next[khoaKyHienTai]
-                            else next[khoaKyHienTai] = Number(raw)
-                            return { ...x, nhapTay: next }
-                          })
-                        }}
-                      />
-                    </div>
-                  )}
-
-                  {dsTkChuaDung.length > 0 && dongChon.kieu === 'chiTiet' && (
-                    <div className="ct-pp-tip">
-                      <div>
-                        <b>Gợi ý:</b> TK {dsTkChuaDung[0].so} {dsTkChuaDung[0].ten} còn{' '}
-                        {money(Math.abs(dsTkChuaDung[0].bal))} nhưng chưa dòng nào lấy số này.
-                      </div>
-                      <button
-                        type="button"
-                        className="btn sm"
-                        onClick={() => themTkVaoDong(dongChon, dsTkChuaDung[0].so, 1)}
-                      >
-                        Thêm vào dòng này
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </Fragment>
-            ) : (
-              <div className="ct-pp-body">
-                <div className="ct-the-rong">Chọn một dòng chỉ tiêu bên trái để xem và sửa công thức.</div>
-              </div>
-            )}
-          </div>
-
-          {dongChon && (
-            <div className="ct-prop-f">
-              {mau.loai === 'bctc' && khoaChon && daSuaChon ? (
-                <button type="button" className="btn sm" onClick={() => khoiPhucDong(dongChon.id)}>
-                  Khôi phục theo mẫu
-                </button>
-              ) : (
-                <span />
-              )}
-              <div className="ct-prop-f-r">
-                {!khoaChon && (
-                  <button type="button" className="btn sm" onClick={() => xoaDong(dongChon.id)}>
-                    Xoá dòng
-                  </button>
-                )}
-                <button type="button" className="btn sm" onClick={() => themDongCon(dongChon)}>
-                  + Thêm dòng con
-                </button>
-              </div>
-            </div>
-          )}
-        </aside>
       </div>
 
       {hopCot.mo && (

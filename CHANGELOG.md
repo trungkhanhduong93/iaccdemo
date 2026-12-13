@@ -2,6 +2,11 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 14/12/2026
+
+- T1062: Gói Pro, Trung tâm báo cáo: báo cáo thường có nút Cấu hình cột, thêm cột tính từ các cột số (vd PSN − PSC). Cột tính chỉ hiện trên màn hình.
+- T1061: Gói Pro, Công thức báo cáo: khung sửa công thức bên trái, bảng xem thử bên phải, kéo vạch giữa để đổi độ rộng. Dòng tổng có bảng nút chèn mã dòng, phép tính và báo lỗi ngay khi gõ.
+
 ## 13/12/2026
 
 - T1057, T1059: Gói Pro, Hệ thống › Công thức báo cáo (màn tạm): sửa công thức B01, B02, B03 theo từng dòng, kiểm lỗi trước khi lưu, xem lịch sử sửa, tạo báo cáo quản trị riêng với cột kỳ và cột phép tính. Báo cáo tự tạo mở ở Trung tâm báo cáo.

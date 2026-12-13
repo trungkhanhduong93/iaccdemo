@@ -1431,4 +1431,12 @@ Trum chốt 13/12/2026 (T1054, T1055). Thiết kế đầy đủ ở `docs/thiet
 - Lưu có lỗi nặng thì chặn; chỉ có cảnh báo thì cho "Vẫn lưu".
 - Giao diện trình sửa theo art đã duyệt: bảng chỉ tiêu bên trái, ngăn công thức dòng đang chọn bên phải, thêm tài khoản bằng ô gõ số. Không có cây tài khoản kéo thả như mục 8.3 bản thiết kế đầu.
 
-## QD135. Cột tính ở báo cáo thường (đang soạn)
+## QD135. Cột tính ở báo cáo thường
+
+Trum chốt 14/12/2026 (T1062):
+- Báo cáo thường trong Trung tâm có nút "Cấu hình cột" cạnh nút Tuỳ chỉnh, chỉ gói Pro, chỉ bản máy tính.
+- Nút mở chung hộp Cấu hình cột của công thức báo cáo (QD134). Cột mặc định là các cột số của báo cáo, mã là chữ đầu mỗi từ của tên gốc, bỏ dấu, viết hoa (Phát sinh Nợ → PSN). Trùng mã thì thêm số từ 2.
+- Ẩn hiện, độ rộng, đổi tên cột vẫn ở Tuỳ chỉnh › Cột hiển thị. Cột tính hiện trong danh sách đó như cột thường.
+- Cột tính chỉ hiện trên màn hình, không ra bản In, Xem trước, file Excel.
+- Không có nút ở màn BCTC (kể cả Bảng cân đối tài khoản), báo cáo khoá cột, mẫu cố định cột TT58, HKD.
+- Trình sửa công thức báo cáo chia đôi 50/50: trái sửa công thức, phải xem trước, có vạch kéo đổi tỷ lệ 30–70. Thay ý "bảng trái, ngăn công thức phải" của QD134.

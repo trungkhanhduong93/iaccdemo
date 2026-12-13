@@ -11,9 +11,6 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| T1060 | Art trình sửa công thức báo cáo: chia đôi 50/50 (trái sửa công thức, phải xem trước) có vạch kéo, hết dải trống dưới, ô chọn theo Select hệ thống, khu công thức dòng tổng kiểu hộp Cấu hình cột | Trum | Đang làm | `backup/art-T1055/index.html`, spec `backup/spec-T1060.md` |
-| T1061 | Code trình sửa công thức báo cáo theo art T1060 | Trum | Chờ | Chờ Trum duyệt art T1060. Sửa `TrinhSua.tsx`, `app.css` |
-| T1062 | Cấu hình cột cho báo cáo thường trong Trung tâm (gói Pro): thêm cột tính, chỉ hiện trên màn hình | Trum | Đang làm | Sửa `ReportScreen.tsx`, `tuyChinhBC.ts`, `TuyChinhBC.tsx`, `HopCauHinhCot.tsx`, `app.css`. QD135 |
 | T1058 | Công thức báo cáo gói Pro: nối tab Báo cáo vào Cấu hình kế toán, quyền mới, BCTC Pro tính theo cấu hình | Trum | Chờ | Sau T1025 (dinhlanphuongipacc giữ `HeThong.tsx`, `BaoCaoTaiChinh.tsx`). T1057 đã xong, màn tạm ở Hệ thống › Công thức báo cáo chờ dời vào tab Báo cáo |
 | T1039 | `kiem_tra.py --nhanh` ca "Quy trình tiền → Thu tiền mặt" chập chờn: bấm ô xong chỉ chờ 150 ms, form phiếu thu tải lần đầu chậm hơn nên báo "không mở form" hoặc "Esc không quay về Quy trình" | | Chờ | Gặp 2 trong 4 lần chạy ngày 09/12/2026 (T1035, T1038). Chạy tay chờ 1 giây thì đúng. Bộ kiểm ở `tools/kiem_tra.py:5822-5832`, đổi `wait_for_timeout(150)` thành chờ `.fsf h1` |
 | T1034 | `kiem_tra.py --nhanh` báo lỗi mới "Sổ quỹ: kiểm tour điện thoại lỗi Locator.click: Timeout 30000ms" | | Chờ | Thấy khi kiểm T1033 ngày 09/12/2026, lặp 2 lần chạy, lần 3 không lặp nên có thể chập chờn. Không dính T1033 (chỉ sửa 10.2.3). Bộ kiểm ở `tools/kiem_tra.py:5474-5506` |

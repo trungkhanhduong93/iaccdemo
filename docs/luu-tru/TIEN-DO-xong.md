@@ -4,6 +4,9 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1062 | Cấu hình cột cho báo cáo thường trong Trung tâm (gói Pro): thêm cột tính, chỉ hiện trên màn hình | Trum | 14/12/2026 | `docs/nhat-ky/2026-12-14-trum-trinh-sua-chia-doi-cot-tinh.md`. QD135 |
+| T1061 | Code trình sửa công thức báo cáo theo art T1060: chia đôi có vạch kéo, ô chọn Select, khu công thức dòng tổng kiểu hộp Cấu hình cột | Trum | 14/12/2026 | `docs/nhat-ky/2026-12-14-trum-trinh-sua-chia-doi-cot-tinh.md` |
+| T1060 | Art trình sửa công thức báo cáo chia đôi 50/50, khu công thức dòng tổng | Trum | 14/12/2026 | `docs/nhat-ky/2026-12-14-trum-trinh-sua-chia-doi-cot-tinh.md`. Art `backup/art-T1055/index.html` |
 | T1059 | Công thức báo cáo gói Pro: báo cáo quản trị tự tạo (dòng, cột kỳ, cột phép tính), nhóm Báo cáo tự tạo ở Trung tâm báo cáo | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-cong-thuc-bao-cao.md`. Hộp Cấu hình cột, báo cáo tự tạo ở Trung tâm báo cáo (`?tuTao=<mã>`) |
 | T1057 | Công thức báo cáo gói Pro: màn tab Báo cáo và trình sửa công thức theo art | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-cong-thuc-bao-cao.md`. Màn tạm Hệ thống › Công thức báo cáo, trình sửa 2 ngăn theo art, hộp Kiểm tra, Lịch sử |
 | T1056 | Công thức báo cáo gói Pro: lõi dữ liệu, mẫu gốc B01 B02 B03 (TT99, TT133), lưu theo đơn vị, engine tính, kiểm lỗi | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-cong-thuc-bao-cao.md`. `src/modules/tong-hop/cong-thuc/`, so B01 B02 với code cứng khớp 100% |
