@@ -2,17 +2,17 @@
 import type { ChiTieu, CotBaoCao, MaMau, MauBaoCao, Nguon, ThanhPhan } from './kieu'
 
 const COT_B01: CotBaoCao[] = [
-  { id: 'C1', ten: 'Số cuối kỳ', kyHieu: '4', kieu: 'ky', ky: 'kyNay', dinhDang: 'so' },
-  { id: 'C2', ten: 'Số đầu năm', kyHieu: '5', kieu: 'ky', ky: 'dauNam', dinhDang: 'so' },
+  { id: 'C1', ma: 'KN', ten: 'Số cuối kỳ', kyHieu: '4', kieu: 'ky', ky: 'kyNay', dinhDang: 'so', hien: true },
+  { id: 'C2', ma: 'DN', ten: 'Số đầu năm', kyHieu: '5', kieu: 'ky', ky: 'dauNam', dinhDang: 'so', hien: true },
 ]
 
 const COT_B02: CotBaoCao[] = [
-  { id: 'C1', ten: 'Kỳ này', kyHieu: '4', kieu: 'ky', ky: 'kyNay', dinhDang: 'so' },
-  { id: 'C2', ten: 'Kỳ trước', kyHieu: '5', kieu: 'ky', ky: 'kyTruoc', dinhDang: 'so' },
+  { id: 'C1', ma: 'KN', ten: 'Kỳ này', kyHieu: '4', kieu: 'ky', ky: 'kyNay', dinhDang: 'so', hien: true },
+  { id: 'C2', ma: 'KT', ten: 'Kỳ trước', kyHieu: '5', kieu: 'ky', ky: 'kyTruoc', dinhDang: 'so', hien: true },
 ]
 
 const COT_B03: CotBaoCao[] = [
-  { id: 'C1', ten: 'Kỳ này', kyHieu: '4', kieu: 'ky', ky: 'kyNay', dinhDang: 'so' },
+  { id: 'C1', ma: 'KN', ten: 'Kỳ này', kyHieu: '4', kieu: 'ky', ky: 'kyNay', dinhDang: 'so', hien: true },
 ]
 
 const td = (id: string, ten: string): ChiTieu => ({

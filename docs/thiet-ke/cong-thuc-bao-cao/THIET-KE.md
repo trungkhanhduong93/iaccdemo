@@ -218,6 +218,8 @@ Hiệu lực: kỳ nào cũng tính theo bản mới nhất. Xem kỳ đã khoá
 
 ## 8. Giao diện
 
+Trum duyệt art T1055 ngày 13/12/2026: https://claude.ai/artifact/GbC1CLjEwWyXpQhcaPbYDx, file gốc `backup/art-T1055/index.html` (không vào git). Art là chuẩn giao diện. Mục nào dưới đây lệch art thì làm theo art.
+
 ### 8.1 Chỗ đặt
 
 - Hệ thống › Cấu hình kế toán › tab thứ tư "Báo cáo". Chỉ gói Pro. Người không có quyền "Thiết lập công thức báo cáo" xem được ở chế độ chỉ đọc.
@@ -283,7 +285,32 @@ Ngăn kéo bên phải: mỗi bản ghi giờ, người sửa, số dòng đổi
 
 ### 8.6 Báo cáo tự tạo
 
-Dùng cùng trình sửa, thêm hàng Cột ở trên danh sách dòng: các chip "C1 Kỳ này", "C2 Kỳ trước", "C3 % chênh lệch" và "+ Thêm cột". Thêm cột cho chọn Kỳ (danh sách cột kỳ ở mục 5) hoặc Phép tính (ô chữ có gợi ý `[C1]`). Kéo chip để đổi thứ tự cột.
+Dùng cùng trình sửa với BCTC. Cột của báo cáo khai ở hộp "Cấu hình cột" (mục 8.7), mở từ nút "Cấu hình cột" hoặc bấm tiêu đề một cột trên bảng.
+
+### 8.7 Cấu hình cột
+
+Mọi báo cáo dùng chung một hộp, cả BCTC mẫu (B01, B02, B03) lẫn báo cáo tự tạo. Hộp rộng, chia hai khung.
+
+Khung trái là danh sách cột, hai nhóm:
+- Cột mặc định của phần mềm, mã cố định: KN Kỳ này, KT Kỳ trước, DN Đầu năm, LK Luỹ kế từ đầu năm, CK Cùng kỳ năm trước. Mỗi cột một công tắc Hiện.
+- Cột tính, mã tự sinh C01 đến C99, tối đa 99 cột. Chỉ hiện cột đã có, bấm "+ Thêm cột tính" mới sinh cột mới với mã trống nhỏ nhất.
+- Mỗi nhóm có nút "Ẩn cột tắt" hoặc "Hiện N cột tắt". Cột đang chọn luôn hiện.
+- Mỗi dòng ghi mã, tên, công thức đọc bằng mã hoặc câu lỗi màu đỏ.
+
+Khung phải sửa cột đang chọn:
+- Cột mặc định: mô tả lấy số kỳ nào, công tắc Hiện. Cột tính dùng được mã cột mặc định kể cả khi nó đang ẩn.
+- Cột tính: tên, nút thùng rác, ô công thức `C01 = …`, dòng "Đọc là" kèm số thử trên dòng đầu có số.
+- Dựng công thức bằng cách bấm chip: cột mặc định, cột tính khác, phép tính `+ − × ÷ ( ) ;`, so sánh `= <> > < >= <=`, hàm. Gõ tay vẫn được, gõ chữ thì gợi ý mã cột.
+- Hàm: IF(điều kiện; đúng; sai), AND, OR, ABS, ROUND(số; chữ số lẻ), MIN, MAX. So sánh trả 1 hoặc 0. Chia cho 0 ra 0, không cần hàm bắt lỗi. Nút "Xem bảng hàm" mở bảng cách viết, ý nghĩa, ví dụ.
+- Hiện số dạng: Số tiền hoặc Tỷ lệ %.
+- Dòng tổng: công tắc "Cộng dồn (Sum) các dòng con". Bật thì dòng tổng bằng tổng số của cột ở các dòng con. Tắt thì dòng tổng tính lại công thức trên số tổng. Cột Tỷ lệ % mà bật cộng dồn là lỗi. Cột tính mới bật sẵn, cột % tắt sẵn.
+
+Luật:
+- Báo cáo hiện cột mặc định trước, cột tính sau, theo thứ tự ở khung trái.
+- Xoá cột đang được công thức khác dùng thì chặn, báo cột nào đang dùng.
+- Cột dùng một cột đang lỗi thì báo "Cột C01 đang lỗi, sửa cột đó trước".
+- Bấm Áp dụng mà còn cột đang hiện có lỗi thì không đóng hộp, nhảy tới cột lỗi. Huỷ trả lại như lúc mở.
+- Bấm nền hoặc Esc không đóng hộp.
 
 ## 9. Ghi chú cho dev server
 

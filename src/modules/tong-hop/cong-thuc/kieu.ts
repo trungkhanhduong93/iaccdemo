@@ -47,13 +47,19 @@ export type KyCot = 'kyNay' | 'kyTruoc' | 'cungKyNamTruoc' | 'dauNam' | 'luyKe' 
 
 export interface CotBaoCao {
   id: string
+  /** Mã dùng trong công thức cột: KN, KT, DN, LK, CK (cột mặc định) hoặc C01 đến C99 (cột tính) */
+  ma: string
   ten: string
   kyHieu?: string
   kieu: 'ky' | 'phepTinh'
   ky?: KyCot
-  /** kieu = 'phepTinh': '[C1]-[C2]', '([C1]-[C2])/[C2]', '[C1]/[C1:10]' */
+  /** kieu = 'phepTinh': 'KN - KT', 'IF(KT <> 0; C01 / KT; 0)'. Hàm IF AND OR ABS ROUND MIN MAX, so sánh = <> > < >= <= */
   bieuThuc?: string
   dinhDang?: 'so' | 'phanTram'
+  /** Cột đang hiện trên báo cáo (T1055 mục 8.7) */
+  hien: boolean
+  /** kieu = 'phepTinh': dòng tổng = cộng số của cột ở các dòng con. Không bật cùng dinhDang 'phanTram' */
+  congDon?: boolean
 }
 
 export interface MauBaoCao {
@@ -75,6 +81,8 @@ export interface BanGhiDe {
   phienBanGoc: number
   sua: Record<string, Partial<TruongDe>>
   them: ChiTieu[]
+  /** Bộ cột công ty cấu hình cho mẫu này; không có thì dùng cột của mẫu gốc */
+  cot?: CotBaoCao[]
   suaLuc: string
   suaBoi: string
 }
