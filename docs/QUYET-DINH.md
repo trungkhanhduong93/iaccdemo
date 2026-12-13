@@ -1430,3 +1430,5 @@ Trum chốt 13/12/2026 (T1054, T1055). Thiết kế đầy đủ ở `docs/thiet
 - Hệ thống giữ mẫu gốc chỉ đọc theo chế độ. Công ty sửa dòng nào chỉ lưu dòng đó, có lịch sử phiên bản, khôi phục theo mẫu từng dòng.
 - Lưu có lỗi nặng thì chặn; chỉ có cảnh báo thì cho "Vẫn lưu".
 - Giao diện trình sửa theo art đã duyệt: bảng chỉ tiêu bên trái, ngăn công thức dòng đang chọn bên phải, thêm tài khoản bằng ô gõ số. Không có cây tài khoản kéo thả như mục 8.3 bản thiết kế đầu.
+
+## QD135. Cột tính ở báo cáo thường (đang soạn)
