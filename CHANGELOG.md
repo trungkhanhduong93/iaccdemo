@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 13/12/2026
 
+- T1044: Điện thoại, Bảng giá: màn chi tiết vuốt lên xuống được, hết cắt mất các mặt hàng cuối.
 - T1044: Điện thoại, Bảng giá: thẻ danh sách ghi tên bảng, mã ở dòng dưới, thời gian áp dụng, đối tượng áp dụng, icon nét mảnh. Màn chi tiết có khối thông tin (loại, thời gian, áp dụng cho, cửa hàng, trạng thái) và khối Chi tiết giá: mỗi mặt hàng ghi mã, đơn vị tính, VAT, giá gồm thuế, giá trước thuế. Đáy có Đóng, Sửa.
 - T1043: Điện thoại, danh mục Đối tượng, Kho: tên dài nằm cùng hàng với số thứ tự, tối đa 2 dòng, dài hơn thì cắt "…".
 - T1042: Điện thoại, mọi danh mục: bấm một dòng mở màn xem có Đóng, Sửa. Bấm Sửa mới vào form, đáy còn Đóng, Lưu. Đóng khi đang sửa thì quay về màn xem, có thay đổi thì hỏi trước. Nút Xoá thành icon thùng rác ở đầu màn xem.

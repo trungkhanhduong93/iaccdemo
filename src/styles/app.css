@@ -52781,6 +52781,10 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
   padding: 12px 16px 96px;
   gap: 12px;
 }
+/* Khối trong khung cuộn không co lại, nếu co thì danh sách giá bị cắt, không cuộn được */
+.m-ct-cuon.m-bg-ct-cuon > * {
+  flex-shrink: 0;
+}
 .m-ct-the-khoi.m-bg-khoi-tt {
   border: 1px solid var(--line);
   border-radius: 12px;
