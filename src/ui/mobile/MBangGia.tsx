@@ -81,6 +81,29 @@ function nhanApDung(bg: NhomBg): string {
   return bg.loai === 'Giá mua' ? 'Mọi nhà cung cấp' : 'Mọi khách hàng'
 }
 
+const iconLich = (
+  <svg className="m-bg-ic" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
+    <path d="M3.5 10h17M8 3v4M16 3v4" />
+  </svg>
+)
+
+const iconNguoi = (
+  <svg className="m-bg-ic" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5" />
+    <path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.7.8 2.8 2.6 3 5.2" />
+  </svg>
+)
+
+const iconCuaHang = (
+  <svg className="m-bg-ic" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 10.5 5.5 4h13L20 10.5" />
+    <path d="M4 10.5h16v0a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0z" />
+    <path d="M5.5 13v7h13v-7M10 20v-4h4v4" />
+  </svg>
+)
+
 type TabLoai = 'tat-ca' | 'mua' | 'ban'
 
 export const MBangGia: FC<ScreenProps> = ({ sc, mod }) => {
@@ -999,113 +1022,106 @@ export const MBangGia: FC<ScreenProps> = ({ sc, mod }) => {
 
     return (
       <div className="m-ct-chi-tiet m-tc-lap-man">
-        <header className="m-ct-dau-trai">
+        <header className="m-ct-dau-trai m-bg-ct-dau">
           <button
             type="button"
             className="m-ct-nut-ic"
             onClick={() => quayLaiMobile(nav, path)}
             aria-label="Quay lại"
           >
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
               <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>
           </button>
-          <h1>
-            {dangXem.tenBg}
-            <small>{dangXem.soBg}</small>
-          </h1>
+          <div className="m-bg-ct-tieu">
+            <h1>{dangXem.tenBg}</h1>
+            <span className="m-bg-ct-ma">{dangXem.soBg}</span>
+          </div>
         </header>
 
-        <div className="m-ct-cuon">
+        <div className="m-ct-cuon m-bg-ct-cuon">
           {/* Thông tin chung */}
-          <div className="m-ct-the-khoi">
-            <div className="m-ct-tt-dong">
-              <span>Mã bảng giá</span>
-              <b>{dangXem.soBg}</b>
-            </div>
-            <div className="m-ct-tt-dong">
-              <span>Loại bảng giá</span>
+          <div className="m-ct-the-khoi m-bg-khoi-tt">
+            <div className="m-bg-tt-dong">
+              <span className="m-bg-tt-nhan">Loại bảng giá</span>
               <span className={`m-bg-chip ${dangXem.loai === 'Giá mua' ? 'mua' : 'ban'}`}>
                 {dangXem.loai}
               </span>
             </div>
-            <div className="m-ct-tt-dong">
-              <span>Tên bảng giá</span>
-              <b>{dangXem.tenBg}</b>
+            <div className="m-bg-tt-dong co-ic">
+              {iconLich}
+              <span className="m-bg-tt-nhan">Thời gian</span>
+              <span className="m-bg-tt-tri">{dangXem.thoiGian}</span>
             </div>
-            <div className="m-ct-tt-dong">
-              <span>Cửa hàng áp dụng</span>
-              <b>{dangXem.cuaHang || 'Tất cả cửa hàng'}</b>
+            <div className="m-bg-tt-dong co-ic">
+              {iconNguoi}
+              <span className="m-bg-tt-nhan">Áp dụng cho</span>
+              <span className="m-bg-tt-tri">{nhanApDung(dangXem)}</span>
             </div>
-            <div className="m-ct-tt-dong">
-              <span>Áp dụng cho</span>
-              <b>{nhanApDung(dangXem)}</b>
+            <div className="m-bg-tt-dong co-ic">
+              {iconCuaHang}
+              <span className="m-bg-tt-nhan">Cửa hàng</span>
+              <span className="m-bg-tt-tri">{dangXem.cuaHang || 'Tất cả cửa hàng'}</span>
             </div>
-            <div className="m-ct-tt-dong">
-              <span>Thời gian áp dụng</span>
-              <b>{dangXem.thoiGian}</b>
-            </div>
-            <div className="m-ct-tt-dong">
-              <span>Trạng thái</span>
-              <b>{dangXem._tt === 0 ? 'Ngừng sử dụng' : 'Đang sử dụng'}</b>
+            <div className="m-bg-tt-dong">
+              <span className="m-bg-tt-nhan">Trạng thái</span>
+              <span className={`m-bg-tt-trang-thai${dangXem._tt === 0 ? ' ngung' : ''}`}>
+                <span className="m-bg-cham" aria-hidden="true" />
+                {dangXem._tt === 0 ? 'Ngừng sử dụng' : 'Đang sử dụng'}
+              </span>
             </div>
           </div>
 
           {/* Chi tiết giá */}
-          <div className="m-ct-the-khoi">
-            <p className="m-ct-tieu-khoi">Chi tiết giá ({dangXem.dong.length} mặt hàng)</p>
+          <div className="m-ct-the-khoi m-bg-khoi-gia">
+            <div className="m-bg-khoi-dau">
+              <h2 className="m-bg-tieu-khoi">Chi tiết giá</h2>
+              <span className="m-bg-khoi-phu">{dangXem.dong.length} mặt hàng · giá đã gồm VAT</span>
+            </div>
             {dangXem.dong.map((d, i) => (
               <div
                 key={d._k || `${d.maHang}-${d.dvt}-${i}`}
-                className="m-ct-nvl-dong m-bg-dong-gia"
+                className="m-bg-hang"
               >
-                <div className="ten">
-                  <b>
-                    {i + 1}. {d.tenHang || d.maHang}
+                <span className="m-bg-stt">{i + 1}</span>
+                <div className="m-bg-hang-giua">
+                  <span className="m-bg-hang-ten">{String(d.tenHang || d.maHang || '')}</span>
+                  <span className="m-bg-hang-phu">
+                    {String(d.maHang ?? '')} · {String(d.dvt ?? '')} · VAT {String(d.vat ?? 0)}%
+                  </span>
+                  {Boolean(d.ghiChu) && (
+                    <span className="m-bg-hang-ghi-chu">{String(d.ghiChu)}</span>
+                  )}
+                </div>
+                <div className="m-bg-hang-gia">
+                  <b className="m-bg-gia-sau">
+                    {money(docSoQT(d.gia) * (1 + docSoQT(d.vat) / 100))}
                   </b>
-                  <span className="mo"> - {d.maHang}</span>
+                  <span className="m-bg-gia-truoc">Trước thuế {money(docSoQT(d.gia))}</span>
                 </div>
-                <div className="m-bg-gia-luoi">
-                  <div className="m-bg-o">
-                    <span className="nhan">ĐVT:</span>
-                    <span className="tri">
-                      <b>{String(d.dvt ?? '')}</b>
-                    </span>
-                  </div>
-                  <div className="m-bg-o">
-                    <span className="nhan">Đơn giá:</span>
-                    <span className="tri">
-                      <b>{money(d.gia)} đ</b>
-                    </span>
-                  </div>
-                  <div className="m-bg-o">
-                    <span className="nhan">VAT:</span>
-                    <span className="tri">{String(d.vat ?? 0)}%</span>
-                  </div>
-                  <div className="m-bg-o">
-                    <span className="nhan">Giá sau thuế:</span>
-                    <span className="tri gia-sau">
-                      <b>{money(docSoQT(d.gia) * (1 + docSoQT(d.vat) / 100))} đ</b>
-                    </span>
-                  </div>
-                </div>
-                {Boolean(d.ghiChu) && (
-                  <div className="m-bg-ghi-chu">
-                    <span className="nhan">Ghi chú:</span> {String(d.ghiChu)}
-                  </div>
-                )}
               </div>
             ))}
           </div>
         </div>
 
-        {/* Đáy cố định: Sửa */}
-        <div className="m-ct-day">
+        {/* Đáy cố định: Đóng, Sửa */}
+        <div className="m-ct-day m-bg-ct-day">
           <button
             type="button"
-            className="m-ct-btn pri"
+            className="m-ct-btn m-bg-btn-dong"
+            onClick={() => quayLaiMobile(nav, path)}
+          >
+            Đóng
+          </button>
+          <button
+            type="button"
+            className="m-ct-btn pri m-bg-btn-sua"
             onClick={() => nav(`${path}/${dangXem.soBg}?sua=1`)}
           >
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 20h4L19 9l-4-4L4 16z" />
+              <path d="m13.5 6.5 4 4" />
+            </svg>
             Sửa
           </button>
         </div>
@@ -1168,7 +1184,7 @@ export const MBangGia: FC<ScreenProps> = ({ sc, mod }) => {
       {hienThi.length === 0 ? (
         <MTrong tieuDe="Không tìm thấy bảng giá" moTa="Thử tìm theo từ khoá hoặc đổi tab khác" />
       ) : (
-        <div className="m-ct-ds">
+        <div className="m-ct-ds m-bg-ds">
           {hienThi.map(bg => (
             <button
               key={bg.soBg}
@@ -1176,31 +1192,29 @@ export const MBangGia: FC<ScreenProps> = ({ sc, mod }) => {
               className="m-ct-the m-bg-the"
               onClick={() => nav(`${path}/${bg.soBg}`)}
             >
-              <div className="m-bg-the-dau">
-                <span className="m-bg-ma">{bg.soBg}</span>
+              <div className="m-bg-trai">
+                <div className="m-bg-the-tieu">
+                  <b className="m-bg-ten">{bg.tenBg}</b>
+                  <span className="m-bg-ma">{bg.soBg}</span>
+                </div>
+                <div className="m-bg-dong">
+                  {iconLich}
+                  <span className="m-bg-dong-chu">{bg.thoiGian}</span>
+                </div>
+                <div className="m-bg-dong">
+                  {iconNguoi}
+                  <span className="m-bg-dong-chu">{nhanApDung(bg)}</span>
+                </div>
+              </div>
+              <div className="m-bg-phai">
                 <span className={`m-bg-chip ${bg.loai === 'Giá mua' ? 'mua' : 'ban'}`}>
                   {bg.loai}
                 </span>
+                <svg className="m-bg-chev" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+                <span className="m-bg-so-mh">{bg.dong.length} mặt hàng</span>
               </div>
-              <div className="m-bg-ten">
-                <b>{bg.tenBg}</b>
-              </div>
-              <div className="m-bg-dong">
-                <Icon n="users" className="ic sm" />
-                <span>
-                  Áp dụng: <b>{nhanApDung(bg)}</b>
-                </span>
-              </div>
-              <div className="m-bg-dong">
-                <Icon n="calendar" className="ic sm" />
-                <span>{bg.thoiGian}</span>
-              </div>
-              <div className="m-bg-dong m-bg-dong-cuoi">
-                <Icon n="hanghoa" className="ic sm" />
-                <span>{bg.dong.length} mặt hàng</span>
-                {bg.cuaHang && <span className="m-bg-ch"> · {bg.cuaHang}</span>}
-              </div>
-              <Icon n="chevr" className="chev" />
             </button>
           ))}
         </div>

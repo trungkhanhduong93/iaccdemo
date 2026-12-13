@@ -4,6 +4,10 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1044 | Điện thoại, Bảng giá vẽ lại: thẻ danh sách tên, mã dòng dưới, thời gian, đối tượng áp dụng, icon nét mảnh; màn chi tiết khối thông tin, khối Chi tiết giá, đáy Đóng, Sửa | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-danh-muc-dien-thoai-bang-gia.md` |
+| T1043 | Điện thoại, thẻ danh mục Đối tượng, Kho: tên dài nằm cùng hàng số thứ tự, tối đa 2 dòng | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-danh-muc-dien-thoai-bang-gia.md` |
+| T1042 | Điện thoại, mọi danh mục: bấm dòng mở màn xem (Đóng, Sửa), Sửa mới vào form (Đóng, Lưu), hỏi trước khi bỏ thay đổi; Xoá thành icon thùng rác | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-danh-muc-dien-thoai-bang-gia.md` |
+| T1041 | Điện thoại, form Đối tượng: nút Tổ chức / Cá nhân xuống hàng riêng, chia đôi | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-danh-muc-dien-thoai-bang-gia.md` |
 | T1040 | Sơ đồ Quy trình gói Plus, Pro đổi sang kiểu bước theo kỳ như Standard (mẫu C) cho 11 phân hệ: trường `buocKyPlus`, bước Sổ sách, báo cáo tự lấy đủ báo cáo của tab Báo cáo (`baoCao: true`); ô chỉ Pro có vẫn ẩn ở Plus | Trum | 09/12/2026 | `2026-12-09-trum-quy-trinh-plus-pro.md` |
 | T1038 | Tiện ích › Đặt lịch đồng bộ (11.3): thêm tab Đồng bộ thu chi FABi, công tắc "Đồng bộ thu chi tổng hợp" có chữ i giải thích; bỏ chip "Lịch tự động" trùng thông tin | Trum | 09/12/2026 | `docs/nhat-ky/2026-12-09-trum-dat-lich-dong-bo-thu-chi.md` |
 | T1035 | Báo cáo điện thoại gói Standard: 12 lệch nhỏ dùng chung theo bản vẽ duyệt, tiêu đề màn một dòng, sổ điện thoại hết rớt ngày đầu kỳ (`docNgay`) | Trum | 09/12/2026 | `docs/nhat-ky/2026-12-09-trum-lech-nho-bao-cao-standard.md` |

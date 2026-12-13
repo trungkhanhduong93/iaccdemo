@@ -50,6 +50,8 @@ export const MFormDm: FC<MFormDmProps> = ({
         ten={ten}
         tenNgan={tenNgan ?? sc.ngan ?? ten}
         scSlug={sc.slug}
+        xemTruoc
+        anNutThemTiep
         chiXem={chiXem}
         onDong={onDong}
         onLuu={onLuu}

@@ -824,6 +824,7 @@ export interface CatalogPanelProps {
   onXoa?: (formVal: Record<string, any>) => void            // Tiện ích Xoá (T297)
   onSaoChep?: (kieu: string | undefined, dienSan: Record<string, any>) => void   // Tiện ích Sao chép: mở form thêm mới điền sẵn
   chiXem?: boolean                                           // chỉ xem: khoá mọi ô, không có nút Sửa, Lưu, Xoá (T328)
+  xemTruoc?: boolean                                         // mở dòng ở chế độ xem, bấm Sửa mới sửa (T1042)
   rong?: number                                              // độ rộng panel trên máy tính (T751)
 }
 
@@ -848,6 +849,7 @@ export function CatalogPanel({
   onXoa,
   onSaoChep,
   chiXem = false,
+  xemTruoc = false,
   rong,
 }: CatalogPanelProps) {
   const { s, set, toast } = useSession()
@@ -895,8 +897,8 @@ export function CatalogPanel({
   }
   // Cột luôn hiện: cột hệ thống (_stt, _xoa), Mã, Tên
   const cotKhoa = (k: string) => k.startsWith('_') || k === 'ma' || k === 'ten'
-  // Form toàn màn hình mở dòng có sẵn: chỉ xem như phiếu chi, bấm Sửa (Ctrl+E) mới sửa; Huỷ khi đang sửa thì về xem, bỏ thay đổi
-  const [xem, setXem] = useState(Boolean(cauHinh?.toanMan && dangSua) || chiXem)
+  // Form toàn màn hình hoặc xem trước: mở dòng có sẵn ở chế độ xem, bấm Sửa mới sửa; Huỷ/Đóng khi đang sửa thì về xem
+  const [xem, setXem] = useState(Boolean((cauHinh?.toanMan || xemTruoc) && dangSua) || chiXem)
   const goc = useRef(formVal)
   useEffect(() => {
     if (!xem) return
@@ -912,6 +914,16 @@ export function CatalogPanel({
     return () => window.removeEventListener('keydown', onKey)
   }, [xem])
   const huySua = () => { setFormVal(goc.current); setErrors({}); setXem(true) }
+  const [hoiBoSua, setHoiBoSua] = useState(false)
+  const coThayDoi = () => {
+    const ks = new Set([...Object.keys(formVal), ...Object.keys(goc.current)])
+    return [...ks].some(k => JSON.stringify(formVal[k]) !== JSON.stringify(goc.current[k]))
+  }
+  const dongKhiSua = () => {
+    if (!dangSua) { onDong(); return }
+    if (coThayDoi()) setHoiBoSua(true)
+    else huySua()
+  }
   // Tiện ích (T297): sao chép mở form thêm mới điền sẵn; xoá hỏi lại trước
   const [hoiXoa, setHoiXoa] = useState(false)
   const saoChep = () => { const d = cauHinh?.tienIch?.saoChep?.(formVal); if (d) onSaoChep?.(formVal._kieu, d) }
@@ -1459,7 +1471,7 @@ export function CatalogPanel({
           <aside className="pn-hop" style={rong ? { width: `min(${rong}px, 100vw)`, minWidth: `min(${rong}px, 100vw)` } : undefined}>
             <div className="pn-dau">
               <div>
-                <h3>{chiXem ? `Chi tiết ${tenNganHien}` : dangSua ? `Sửa ${tenNganHien}` : `Thêm ${tenNganHien}`}</h3>
+                <h3>{(chiXem || (xemTruoc && xem)) ? `Chi tiết ${tenNganHien}` : dangSua ? `Sửa ${tenNganHien}` : `Thêm ${tenNganHien}`}</h3>
                 {!cauHinh?.anPhuDe && !(cauHinh?.anPhuDeMoi && !dangSua) && <small className="muted">
                   {dangSua
                     ? ([formVal.ma, formVal.ten].filter(Boolean).join(' - ') || tenNganHien)
@@ -1469,18 +1481,29 @@ export function CatalogPanel({
               <button type="button" className="icon-btn" onClick={onDong} aria-label="Đóng">
                 <Icon n="x" />
               </button>
+              {!chiXem && xemTruoc && xem && cauHinh?.tienIch?.xoa?.(formVal) && (
+                <button type="button" className="icon-btn pn-dau-xoa" onClick={thuXoa} aria-label="Xoá">
+                  <Icon n="trash" />
+                </button>
+              )}
             </div>
 
             <div className="pn-than">
-              {/* Chỉ xem (T328): fieldset disabled khoá mọi ô */}
-              {editThan && <fieldset className="pn-fs" disabled={chiXem}>{dsKhoi.map(veKhoi)}</fieldset>}
+              {/* Chỉ xem (T328) hoặc xem trước (T1042): fieldset disabled khoá mọi ô */}
+              {editThan && <fieldset className="pn-fs" disabled={chiXem || (xemTruoc && xem)}>{dsKhoi.map(veKhoi)}</fieldset>}
             </div>
 
             <div className="pn-chan">
               {chiXem ? <>
                 <span className="grow" />
                 <button type="button" className="btn" onClick={onDong}>Đóng</button>
+              </> : xemTruoc ? (xem ? <>
+                <button type="button" className="btn" onClick={onDong}>Đóng</button>
+                <button type="button" className="btn pri" onClick={() => setXem(false)}>Sửa</button>
               </> : <>
+                <button type="button" className="btn" onClick={dongKhiSua}>Đóng</button>
+                <button type="button" className="btn pri" onClick={() => handleLuu(false)}>Lưu</button>
+              </>) : <>
                 {nutPhu}
                 {/* Xoá ở panel cạnh (T708): danh mục cho xoá dòng này, vd lý do nghiệp vụ thủ công */}
                 {dangSua && cauHinh?.tienIch?.xoa?.(formVal) && <button type="button" className="btn" onClick={thuXoa}><Icon n="trash" className="ic sm" />Xoá</button>}
@@ -1513,6 +1536,15 @@ export function CatalogPanel({
             </table>
           )}
         </ThongBao>
+      )}
+
+      {hoiBoSua && (
+        <ThongBao
+          loai="hoi"
+          tieuDe="Bỏ các thay đổi chưa lưu?"
+          onDong={() => setHoiBoSua(false)}
+          nut={{ ten: 'Bỏ thay đổi', onClick: () => { setHoiBoSua(false); huySua() } }}
+        />
       )}
       {chanXoa && (() => {
         // Câu đầu làm tiêu đề, phần sau là cách làm (T889)
