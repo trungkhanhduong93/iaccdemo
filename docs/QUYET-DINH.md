@@ -1440,3 +1440,5 @@ Trum chốt 14/12/2026 (T1062):
 - Cột tính chỉ hiện trên màn hình, không ra bản In, Xem trước, file Excel.
 - Không có nút ở màn BCTC (kể cả Bảng cân đối tài khoản), báo cáo khoá cột, mẫu cố định cột TT58, HKD.
 - Trình sửa công thức báo cáo chia đôi 50/50: trái sửa công thức, phải xem trước, có vạch kéo đổi tỷ lệ 30–70. Thay ý "bảng trái, ngăn công thức phải" của QD134.
+
+## QD136. Công thức báo cáo là thẻ con của Cấu hình kế toán (đang soạn)
