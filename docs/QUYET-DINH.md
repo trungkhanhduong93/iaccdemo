@@ -1419,4 +1419,14 @@ Trum chốt 13/12/2026 (T1050).
 - Điện thoại ẩn mục Cấu hình kế toán ở mọi gói.
 - Mở thẳng đường dẫn màn cấu hình trên điện thoại thì hiện câu "Cấu hình kế toán chỉ làm trên máy tính." và nút Quay lại.
 
-## QD134. Người dùng gói Pro tự cấu hình công thức báo cáo, nới QD31 (đang soạn)
+## QD134. Người dùng gói Pro tự cấu hình công thức báo cáo, nới QD31
+
+Trum chốt 13/12/2026 (T1054, T1055). Thiết kế đầy đủ ở `docs/thiet-ke/cong-thuc-bao-cao/THIET-KE.md`.
+
+- Chỉ gói Pro, chỉ trên máy tính. Sửa được công thức B01, B02, B03 theo TT99, TT133. Không xoá, không đổi mã, tên, thứ tự chỉ tiêu pháp định; được thêm dòng con dưới một chỉ tiêu.
+- Tạo được báo cáo quản trị riêng: tự khai dòng, cột kỳ, cột phép tính. Báo cáo này hiện ở Trung tâm báo cáo, nhóm "Báo cáo tự tạo".
+- Công thức khai một lần theo kỳ tương đối; mỗi cột chỉ nói lấy kỳ nào.
+- Ô chọn tài khoản trong công thức cho chọn cả tài khoản tổng hợp, khớp theo đầu số lúc tính. Đây là ngoại lệ của QD119.
+- Hệ thống giữ mẫu gốc chỉ đọc theo chế độ. Công ty sửa dòng nào chỉ lưu dòng đó, có lịch sử phiên bản, khôi phục theo mẫu từng dòng.
+- Lưu có lỗi nặng thì chặn; chỉ có cảnh báo thì cho "Vẫn lưu".
+- Giao diện trình sửa theo art đã duyệt: bảng chỉ tiêu bên trái, ngăn công thức dòng đang chọn bên phải, thêm tài khoản bằng ô gõ số. Không có cây tài khoản kéo thả như mục 8.3 bản thiết kế đầu.

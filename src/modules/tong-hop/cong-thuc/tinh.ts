@@ -13,6 +13,370 @@ import type {
 } from './kieu'
 import { soCai, tkTheoCheDo, type BT } from '../so-cai'
 
+export interface HamCotSpec {
+  min: number
+  max: number
+  tinh: (args: number[]) => number
+}
+
+/** Các hàm dùng được trong công thức cột (T1057) */
+export const HAM_CT: Record<string, HamCotSpec> = {
+  IF: { min: 3, max: 3, tinh: a => (a[0] ? a[1] : a[2]) },
+  AND: { min: 2, max: 9, tinh: a => (a.every(Boolean) ? 1 : 0) },
+  OR: { min: 2, max: 9, tinh: a => (a.some(Boolean) ? 1 : 0) },
+  ABS: { min: 1, max: 1, tinh: a => Math.abs(a[0]) },
+  ROUND: {
+    min: 1,
+    max: 2,
+    tinh: a => {
+      const k = Math.pow(10, a[1] || 0)
+      return Math.round(a[0] * k) / k
+    },
+  },
+  MIN: { min: 2, max: 9, tinh: a => Math.min(...a) },
+  MAX: { min: 2, max: 9, tinh: a => Math.max(...a) },
+}
+
+export type ToanTuSoSanh = '=' | '<>' | '<' | '>' | '<=' | '>='
+
+export type CotToken =
+  | { loai: 'so'; giaTri: number }
+  | { loai: 'dinhDanh'; ten: string }
+  | { loai: 'thamChieu'; cot?: string; ma: string }
+  | { loai: 'toanTu'; kyTu: '+' | '-' | '*' | '/' }
+  | { loai: 'soSanh'; op: ToanTuSoSanh }
+  | { loai: 'moNgoac' }
+  | { loai: 'dongNgoac' }
+  | { loai: 'chamPhay' }
+
+export type BieuThucCotNode =
+  | { loai: 'so'; giaTri: number }
+  | { loai: 'thamChieu'; cot?: string; ma: string }
+  | { loai: 'donNgoi'; toanTu: '+' | '-'; thamSo: BieuThucCotNode }
+  | { loai: 'haiNgoi'; toanTu: '+' | '-' | '*' | '/'; trai: BieuThucCotNode; phai: BieuThucCotNode }
+  | { loai: 'soSanh'; op: ToanTuSoSanh; trai: BieuThucCotNode; phai: BieuThucCotNode }
+  | { loai: 'ham'; ten: string; thamSo: BieuThucCotNode[] }
+
+export type KetQuaPhanTichCot =
+  | { ok: true; cay: BieuThucCotNode; thamChieu: { cot?: string; ma: string }[] }
+  | { ok: false; loi: string }
+
+/** Tìm cột theo mã (không phân biệt hoa thường), dự phòng theo id hoặc ký hiệu */
+export function timCotTheoMa(ds: readonly CotBaoCao[], ref: string): CotBaoCao | undefined {
+  const key = ref.trim().toUpperCase()
+  if (!key) return undefined
+  return (
+    ds.find(c => c.ma.toUpperCase() === key) ??
+    ds.find(c => c.id.toUpperCase() === key) ??
+    ds.find(c => c.kyHieu?.toUpperCase() === key)
+  )
+}
+
+/** Tách từ công thức cột: mã cột trần, [cot]/[cot:ma], số, + − × ÷ ( ) ; , so sánh */
+export function tachTuCot(
+  bieuThuc: string,
+): { ok: true; tokens: CotToken[] } | { ok: false; loi: string } {
+  const tokens: CotToken[] = []
+  let i = 0
+  const n = bieuThuc.length
+
+  while (i < n) {
+    const ch = bieuThuc[i]
+    if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r') {
+      i++
+      continue
+    }
+    if (ch === '[') {
+      const dong = bieuThuc.indexOf(']', i + 1)
+      if (dong === -1) return { ok: false, loi: 'Thiếu dấu đóng ngoặc vuông' }
+      const noiDung = bieuThuc.slice(i + 1, dong).trim()
+      if (!noiDung) return { ok: false, loi: 'Mã trong ngoặc vuông bị trống' }
+      const haiCham = noiDung.indexOf(':')
+      if (haiCham !== -1) {
+        const cot = noiDung.slice(0, haiCham).trim()
+        const ma = noiDung.slice(haiCham + 1).trim()
+        if (!cot || !ma || ma.includes(':')) {
+          return { ok: false, loi: 'Tham chiếu trong ngoặc vuông không hợp lệ' }
+        }
+        tokens.push({ loai: 'thamChieu', cot, ma })
+      } else {
+        tokens.push({ loai: 'thamChieu', ma: noiDung })
+      }
+      i = dong + 1
+      continue
+    }
+    if (ch >= '0' && ch <= '9') {
+      let j = i
+      let soCham = 0
+      while (j < n && ((bieuThuc[j] >= '0' && bieuThuc[j] <= '9') || bieuThuc[j] === '.')) {
+        if (bieuThuc[j] === '.') soCham++
+        j++
+      }
+      const chuoiSo = bieuThuc.slice(i, j)
+      if (soCham > 1 || chuoiSo.endsWith('.')) return { ok: false, loi: 'Số không hợp lệ' }
+      tokens.push({ loai: 'so', giaTri: Number(chuoiSo) })
+      i = j
+      continue
+    }
+    if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) {
+      let j = i + 1
+      while (
+        j < n &&
+        ((bieuThuc[j] >= 'A' && bieuThuc[j] <= 'Z') ||
+          (bieuThuc[j] >= 'a' && bieuThuc[j] <= 'z') ||
+          (bieuThuc[j] >= '0' && bieuThuc[j] <= '9') ||
+          bieuThuc[j] === '_')
+      ) {
+        j++
+      }
+      tokens.push({ loai: 'dinhDanh', ten: bieuThuc.slice(i, j) })
+      i = j
+      continue
+    }
+    const haiKyTu = bieuThuc.slice(i, i + 2)
+    if (haiKyTu === '<>' || haiKyTu === '<=' || haiKyTu === '>=') {
+      tokens.push({ loai: 'soSanh', op: haiKyTu })
+      i += 2
+      continue
+    }
+    if (ch === '=' || ch === '<' || ch === '>') {
+      tokens.push({ loai: 'soSanh', op: ch })
+      i++
+      continue
+    }
+    if (ch === '+' || ch === '-' || ch === '*' || ch === '/') {
+      tokens.push({ loai: 'toanTu', kyTu: ch })
+      i++
+      continue
+    }
+    if (ch === '×') {
+      tokens.push({ loai: 'toanTu', kyTu: '*' })
+      i++
+      continue
+    }
+    if (ch === '÷') {
+      tokens.push({ loai: 'toanTu', kyTu: '/' })
+      i++
+      continue
+    }
+    if (ch === '−') {
+      tokens.push({ loai: 'toanTu', kyTu: '-' })
+      i++
+      continue
+    }
+    if (ch === '(') {
+      tokens.push({ loai: 'moNgoac' })
+      i++
+      continue
+    }
+    if (ch === ')') {
+      tokens.push({ loai: 'dongNgoac' })
+      i++
+      continue
+    }
+    if (ch === ';' || ch === ',') {
+      tokens.push({ loai: 'chamPhay' })
+      i++
+      continue
+    }
+    return { ok: false, loi: `Có ký tự lạ ở "${bieuThuc.slice(i).trim().slice(0, 6)}"` }
+  }
+
+  return { ok: true, tokens }
+}
+
+function tenTokenCot(tk: CotToken): string {
+  switch (tk.loai) {
+    case 'so':
+      return String(tk.giaTri)
+    case 'dinhDanh':
+      return tk.ten
+    case 'thamChieu':
+      return tk.cot ? `[${tk.cot}:${tk.ma}]` : `[${tk.ma}]`
+    case 'toanTu':
+      return tk.kyTu
+    case 'soSanh':
+      return tk.op
+    case 'moNgoac':
+      return '('
+    case 'dongNgoac':
+      return ')'
+    case 'chamPhay':
+      return ';'
+  }
+}
+
+/** Phân tích biểu thức công thức cột thành cây cú pháp */
+export function phanTichBieuThucCot(bieuThuc: string | undefined): KetQuaPhanTichCot {
+  const chuoi = bieuThuc?.trim() ?? ''
+  if (!chuoi) return { ok: false, loi: 'Chưa có công thức' }
+
+  const kqTu = tachTuCot(chuoi)
+  if (!kqTu.ok) return kqTu
+  const tokens = kqTu.tokens
+  if (tokens.length === 0) return { ok: false, loi: 'Chưa có công thức' }
+
+  let pos = 0
+  const thamChieu: { cot?: string; ma: string }[] = []
+
+  const docSoSanh = (): BieuThucCotNode | string => {
+    let trai = docCongTru()
+    if (typeof trai === 'string') return trai
+    while (pos < tokens.length && tokens[pos].loai === 'soSanh') {
+      const tk = tokens[pos++]
+      if (tk.loai !== 'soSanh') break
+      const phai = docCongTru()
+      if (typeof phai === 'string') return phai
+      trai = { loai: 'soSanh', op: tk.op, trai, phai }
+    }
+    return trai
+  }
+
+  const docCongTru = (): BieuThucCotNode | string => {
+    let trai = docNhanChia()
+    if (typeof trai === 'string') return trai
+    while (pos < tokens.length) {
+      const tk = tokens[pos]
+      if (tk.loai === 'toanTu' && (tk.kyTu === '+' || tk.kyTu === '-')) {
+        pos++
+        const phai = docNhanChia()
+        if (typeof phai === 'string') return phai
+        trai = { loai: 'haiNgoi', toanTu: tk.kyTu, trai, phai }
+      } else {
+        break
+      }
+    }
+    return trai
+  }
+
+  const docNhanChia = (): BieuThucCotNode | string => {
+    let trai = docDonNgoi()
+    if (typeof trai === 'string') return trai
+    while (pos < tokens.length) {
+      const tk = tokens[pos]
+      if (tk.loai === 'toanTu' && (tk.kyTu === '*' || tk.kyTu === '/')) {
+        pos++
+        const phai = docDonNgoi()
+        if (typeof phai === 'string') return phai
+        trai = { loai: 'haiNgoi', toanTu: tk.kyTu, trai, phai }
+      } else {
+        break
+      }
+    }
+    return trai
+  }
+
+  const docDonNgoi = (): BieuThucCotNode | string => {
+    const tk = tokens[pos]
+    if (tk?.loai === 'toanTu' && (tk.kyTu === '+' || tk.kyTu === '-')) {
+      pos++
+      const thamSo = docDonNgoi()
+      if (typeof thamSo === 'string') return thamSo
+      return { loai: 'donNgoi', toanTu: tk.kyTu, thamSo }
+    }
+    return docNguyenTu()
+  }
+
+  const docNguyenTu = (): BieuThucCotNode | string => {
+    if (pos >= tokens.length) return 'Công thức còn thiếu ở cuối'
+    const tk = tokens[pos++]
+    if (tk.loai === 'so') return { loai: 'so', giaTri: tk.giaTri }
+    if (tk.loai === 'thamChieu') {
+      thamChieu.push({ cot: tk.cot, ma: tk.ma })
+      return { loai: 'thamChieu', cot: tk.cot, ma: tk.ma }
+    }
+    if (tk.loai === 'moNgoac') {
+      if (tokens[pos]?.loai === 'dongNgoac') return 'Ngoặc tròn bị trống'
+      const benTrong = docSoSanh()
+      if (typeof benTrong === 'string') return benTrong
+      if (tokens[pos++]?.loai !== 'dongNgoac') return 'Thiếu dấu đóng ngoặc'
+      return benTrong
+    }
+    if (tk.loai === 'dinhDanh') {
+      const ten = tk.ten.toUpperCase()
+      const ham = HAM_CT[ten]
+      if (ham) {
+        if (tokens[pos++]?.loai !== 'moNgoac') return `Sau ${ten} cần dấu mở ngoặc`
+        const ds: BieuThucCotNode[] = []
+        if (tokens[pos]?.loai !== 'dongNgoac') {
+          const dau = docSoSanh()
+          if (typeof dau === 'string') return dau
+          ds.push(dau)
+          while (tokens[pos]?.loai === 'chamPhay') {
+            pos++
+            const tiep = docSoSanh()
+            if (typeof tiep === 'string') return tiep
+            ds.push(tiep)
+          }
+        }
+        if (tokens[pos++]?.loai !== 'dongNgoac') return `Thiếu dấu đóng ngoặc của ${ten}`
+        if (ds.length < ham.min) {
+          const yeuCau = ham.min === ham.max ? String(ham.min) : `từ ${ham.min}`
+          return `${ten} cần ${yeuCau} phần, cách nhau bằng dấu ;`
+        }
+        if (ds.length > ham.max) {
+          return `${ten} chỉ nhận tối đa ${ham.max} phần`
+        }
+        return { loai: 'ham', ten, thamSo: ds }
+      }
+      thamChieu.push({ ma: ten })
+      return { loai: 'thamChieu', ma: ten }
+    }
+    return `Dấu ${tenTokenCot(tk)} đặt sai chỗ`
+  }
+
+  const cay = docSoSanh()
+  if (typeof cay === 'string') return { ok: false, loi: cay }
+  if (pos < tokens.length) {
+    return { ok: false, loi: `Dư "${tenTokenCot(tokens[pos])}" sau công thức` }
+  }
+  return { ok: true, cay, thamChieu }
+}
+
+const PHEP_SO_SANH: Record<ToanTuSoSanh, (a: number, b: number) => boolean> = {
+  '=': (a, b) => a === b,
+  '<>': (a, b) => a !== b,
+  '<': (a, b) => a < b,
+  '>': (a, b) => a > b,
+  '<=': (a, b) => a <= b,
+  '>=': (a, b) => a >= b,
+}
+
+/** Tính giá trị cây công thức cột; chia cho 0 ra 0 */
+export function tinhCayCot(
+  cay: BieuThucCotNode,
+  traGiaTri: (cot: string | undefined, ma: string) => number,
+): number {
+  switch (cay.loai) {
+    case 'so':
+      return cay.giaTri
+    case 'thamChieu':
+      return traGiaTri(cay.cot, cay.ma)
+    case 'donNgoi': {
+      const v = tinhCayCot(cay.thamSo, traGiaTri)
+      return cay.toanTu === '-' ? -v : v
+    }
+    case 'haiNgoi': {
+      const a = tinhCayCot(cay.trai, traGiaTri)
+      const b = tinhCayCot(cay.phai, traGiaTri)
+      if (cay.toanTu === '+') return a + b
+      if (cay.toanTu === '-') return a - b
+      if (cay.toanTu === '*') return a * b
+      return b === 0 ? 0 : a / b
+    }
+    case 'soSanh': {
+      const a = tinhCayCot(cay.trai, traGiaTri)
+      const b = tinhCayCot(cay.phai, traGiaTri)
+      return PHEP_SO_SANH[cay.op](a, b) ? 1 : 0
+    }
+    case 'ham': {
+      const ham = HAM_CT[cay.ten]
+      const args = cay.thamSo.map(n => tinhCayCot(n, traGiaTri))
+      return ham ? ham.tinh(args) : 0
+    }
+  }
+}
+
 export type BieuThucNode =
   | { loai: 'so'; giaTri: number }
   | { loai: 'thamChieu'; cot?: string; ma: string }
@@ -499,22 +863,28 @@ export function tinhBaoCao(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): KetQua {
   // 2. Tính các cột kiểu 'phepTinh' sau khi xong mọi cột kỳ
   const cotTheoRef = new Map<string, CotBaoCao>()
   for (const c of mau.cot) {
-    if (c.kyHieu && !cotTheoRef.has(c.kyHieu)) cotTheoRef.set(c.kyHieu, c)
-    if (!cotTheoRef.has(c.id)) cotTheoRef.set(c.id, c)
+    const maKey = c.ma?.toUpperCase()
+    if (maKey && !cotTheoRef.has(maKey)) cotTheoRef.set(maKey, c)
+  }
+  for (const c of mau.cot) {
+    const idKey = c.id.toUpperCase()
+    if (!cotTheoRef.has(idKey)) cotTheoRef.set(idKey, c)
+    const khKey = c.kyHieu?.toUpperCase()
+    if (khKey && !cotTheoRef.has(khKey)) cotTheoRef.set(khKey, c)
   }
 
-  const parsedCot = new Map<string, KetQuaPhanTich>()
+  const parsedCot = new Map<string, KetQuaPhanTichCot>()
   const nutCot = mau.cot
     .filter(c => c.kieu === 'phepTinh')
     .map(c => {
-      const kq = phanTichBieuThuc(c.bieuThuc)
+      const kq = phanTichBieuThucCot(c.bieuThuc)
       parsedCot.set(c.id, kq)
       const phuThuoc = kq.ok
         ? kq.thamChieu
-            .map(tc => cotTheoRef.get(tc.cot ?? tc.ma)?.id)
+            .map(tc => cotTheoRef.get((tc.cot ?? tc.ma).toUpperCase())?.id)
             .filter((id): id is string => Boolean(id))
         : []
-      return { id: c.id, nhan: c.kyHieu || c.ten || c.id, phuThuoc }
+      return { id: c.id, nhan: c.ma || c.kyHieu || c.ten || c.id, phuThuoc }
     })
 
   const kqToPoCot = sapXepToPo(nutCot)
@@ -530,27 +900,45 @@ export function tinhBaoCao(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): KetQua {
   for (const cotId of kqToPoCot.thuTu) {
     const cot = cotTheoId.get(cotId)!
     const kq = parsedCot.get(cotId)
+    const dungCongDon = Boolean(cot.congDon && cot.dinhDang !== 'phanTram')
+
     for (const d of mau.dong) {
       dienGiai[d.id][cot.id] = []
       if (d.kieu === 'tieuDe' || !kq?.ok) {
         giaTri[d.id][cot.id] = null
         continue
       }
-      giaTri[d.id][cot.id] = tinhCay(
-        kq.cay,
-        (cotRef, ma) => {
-          if (cotRef) {
-            const c = cotTheoRef.get(cotRef)
-            const targetDong = dongTheoMa.get(ma)
-            if (!c || !targetDong) return null
-            return giaTri[targetDong.id]?.[c.id] ?? null
-          }
-          const c = cotTheoRef.get(ma)
-          if (!c) return null
-          return giaTri[d.id]?.[c.id] ?? null
-        },
-        false,
-      )
+      if (dungCongDon && d.kieu === 'tong') continue
+      const v = tinhCayCot(kq.cay, (cotRef, ma) => {
+        if (cotRef) {
+          const c = cotTheoRef.get(cotRef.toUpperCase())
+          const targetDong = dongTheoMa.get(ma)
+          if (!c || !targetDong) return 0
+          return giaTri[targetDong.id]?.[c.id] ?? 0
+        }
+        const c = cotTheoRef.get(ma.toUpperCase())
+        if (!c) return 0
+        return giaTri[d.id]?.[c.id] ?? 0
+      })
+      giaTri[d.id][cot.id] = cot.dinhDang === 'phanTram' ? v * 100 : v
+    }
+
+    if (dungCongDon && kq?.ok) {
+      for (const dongId of kqToPoDong.thuTu) {
+        const kqDong = parsedDong.get(dongId)
+        giaTri[dongId][cot.id] = kqDong?.ok
+          ? tinhCay(
+              kqDong.cay,
+              (cotRef, ma) => {
+                if (cotRef) return null
+                const target = dongTheoMa.get(ma)
+                if (!target) return null
+                return giaTri[target.id]?.[cot.id] ?? null
+              },
+              true,
+            )
+          : null
+      }
     }
   }
 

@@ -1,19 +1,27 @@
 // Mẫu gốc BCTC (B01, B02, B03) theo TT99 và TT133 cho cấu hình công thức gói Pro (T1056).
 import type { ChiTieu, CotBaoCao, MaMau, MauBaoCao, Nguon, ThanhPhan } from './kieu'
+import { COT_MAC_DINH } from './cot'
 
-const COT_B01: CotBaoCao[] = [
+function du5Cot(co: CotBaoCao[]): CotBaoCao[] {
+  return COT_MAC_DINH.map(m => {
+    const san = co.find(c => c.ma === m.ma)
+    return san ? { ...san } : { ...m, hien: false }
+  })
+}
+
+const COT_B01: CotBaoCao[] = du5Cot([
   { id: 'C1', ma: 'KN', ten: 'Số cuối kỳ', kyHieu: '4', kieu: 'ky', ky: 'kyNay', dinhDang: 'so', hien: true },
   { id: 'C2', ma: 'DN', ten: 'Số đầu năm', kyHieu: '5', kieu: 'ky', ky: 'dauNam', dinhDang: 'so', hien: true },
-]
+])
 
-const COT_B02: CotBaoCao[] = [
+const COT_B02: CotBaoCao[] = du5Cot([
   { id: 'C1', ma: 'KN', ten: 'Kỳ này', kyHieu: '4', kieu: 'ky', ky: 'kyNay', dinhDang: 'so', hien: true },
   { id: 'C2', ma: 'KT', ten: 'Kỳ trước', kyHieu: '5', kieu: 'ky', ky: 'kyTruoc', dinhDang: 'so', hien: true },
-]
+])
 
-const COT_B03: CotBaoCao[] = [
+const COT_B03: CotBaoCao[] = du5Cot([
   { id: 'C1', ma: 'KN', ten: 'Kỳ này', kyHieu: '4', kieu: 'ky', ky: 'kyNay', dinhDang: 'so', hien: true },
-]
+])
 
 const td = (id: string, ten: string): ChiTieu => ({
   id, ten, cap: 0, kieu: 'tieuDe', dam: true, phapDinh: true,

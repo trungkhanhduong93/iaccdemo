@@ -4,6 +4,11 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1059 | Công thức báo cáo gói Pro: báo cáo quản trị tự tạo (dòng, cột kỳ, cột phép tính), nhóm Báo cáo tự tạo ở Trung tâm báo cáo | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-cong-thuc-bao-cao.md`. Hộp Cấu hình cột, báo cáo tự tạo ở Trung tâm báo cáo (`?tuTao=<mã>`) |
+| T1057 | Công thức báo cáo gói Pro: màn tab Báo cáo và trình sửa công thức theo art | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-cong-thuc-bao-cao.md`. Màn tạm Hệ thống › Công thức báo cáo, trình sửa 2 ngăn theo art, hộp Kiểm tra, Lịch sử |
+| T1056 | Công thức báo cáo gói Pro: lõi dữ liệu, mẫu gốc B01 B02 B03 (TT99, TT133), lưu theo đơn vị, engine tính, kiểm lỗi | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-cong-thuc-bao-cao.md`. `src/modules/tong-hop/cong-thuc/`, so B01 B02 với code cứng khớp 100% |
+| T1055 | Công thức báo cáo gói Pro: art giao diện kiểu Notion kéo thả (tab Báo cáo, trình sửa, kiểm lỗi, lịch sử, BC tự tạo) trên artifact để Trum duyệt | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-cong-thuc-bao-cao.md`. Art duyệt 13/12/2026, link ở THIET-KE.md mục 8 |
+| T1054 | Công thức báo cáo gói Pro: tài liệu thiết kế (luồng, mô hình dữ liệu, nguồn số, engine, kiểm lỗi, lưu theo công ty, ghi chú server cho dev) | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-cong-thuc-bao-cao.md`. Tài liệu `docs/thiet-ke/cong-thuc-bao-cao/THIET-KE.md`, QD134 |
 | T1053 | Trang chủ điện thoại Plus/Pro: nút mũi tên mở báo cáo ở 5 thẻ KPI nằm sát góc trên bên phải thẻ | Trum | Xong | Mục CSS T1053 cuối `src/styles/app.css`, mũi tên cách mép trên và phải 8px ở cả 5 thẻ |
 | T1045 | Điện thoại gói Plus, danh mục Quỹ tiền: số dư ban đầu xuống dòng phụ bên trái, mũi tên nằm giữa thẻ, cách mép phải như thẻ Khách hàng | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-dien-thoai-dot-13-12.md` |
 | T1046 | Điện thoại, Chức vụ và phân quyền bố cục mới: thẻ Chức vụ có ô thả xuống, ô tìm tính năng, phân hệ xếp gọn, hàng "Cấu hình theo phân hệ" bật cả cột, công tắc theo từng tính năng như web | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-dien-thoai-dot-13-12.md` |

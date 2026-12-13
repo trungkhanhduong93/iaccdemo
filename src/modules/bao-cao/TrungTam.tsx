@@ -13,6 +13,8 @@ import { ThanhLoc } from '../../ui/ThanhLoc'
 import { NutHuongDan } from '../../ui/HuongDanNhanh'
 import { AN_BC_GOI, AN_NHOM_BC, CHI_MO_TU_BC, CHI_MO_TU_BC_GOI, DAU_NHOM_BC, NHOM_CONG_NO, cauHinhBC, kyHieuBC } from './danh-sach'
 import { baoCaoCuaPhanHe } from './cuaPhanHe'
+import { docBaoCaoTuTao } from '../tong-hop/cong-thuc/tu-tao'
+import { XemBaoCaoTuTao } from './XemBaoCaoTuTao'
 
 export interface NhomBaoCaoItem {
   mod: ModuleDef
@@ -107,7 +109,8 @@ export function TrungTamBaoCao({ sc, mod }: ScreenProps) {
   const { s } = useSession()
   const [q, setQ] = useState('')
   const [ghim, setGhim] = useState<string[]>(() => docGhim())
-  const [tham] = useSearchParams()
+  const [tham, setTham] = useSearchParams()
+  const maTuTao = s.goi === 'PR' && sc.slug === 'tat-ca' ? tham.get('tuTao') : null
 
   const phanHeBC = MODULES.find(m => m.key === 'bao-cao')
   const tatCaBC = phanHeBC?.screens.filter(x => x.goc) ?? []
@@ -116,7 +119,9 @@ export function TrungTamBaoCao({ sc, mod }: ScreenProps) {
   const [nhomSoTT, ...nhomGoc] = nhomTatCa
   const soTT = nhomSoTT.screens
   const tenSoTT = nhomSoTT.mod.ten
+  const coTuTao = s.goi === 'PR' && !trongPhanHe
   const chiSoTT = sc.slug === 'tat-ca' && tham.get('nhom') === 'so-sach'
+  const chiTuTao = coTuTao && sc.slug === 'tat-ca' && tham.get('nhom') === 'tu-tao'
 
   // Số báo cáo hiện được ở rail (ẩn màn theo hienMan)
   const nhomRail = nhomGoc
@@ -135,6 +140,8 @@ export function TrungTamBaoCao({ sc, mod }: ScreenProps) {
   const modSoTT = { key: 'so-sach', ten: tenSoTT } as ModuleDef
   const nhomHienThi = trongPhanHe
     ? [{ mod, screens: baoCaoCuaPhanHe(mod, s) }]   // tab Báo cáo của phân hệ: thêm báo cáo sơ đồ Quy trình nhắc tới (T385)
+    : chiTuTao
+    ? []
     : keyHienTai
     ? nhomGoc.filter(g => g.mod.key === keyHienTai)
     : chiSoTT
@@ -142,7 +149,7 @@ export function TrungTamBaoCao({ sc, mod }: ScreenProps) {
     : [{ mod: modSoTT, screens: soTT }, ...nhomGoc]
 
   const modHienTai = keyHienTai ? nhomHienThi[0]?.mod : null
-  const title = modHienTai ? `Báo cáo ${modHienTai.ten}` : chiSoTT ? tenSoTT : 'Báo cáo'
+  const title = modHienTai ? `Báo cáo ${modHienTai.ten}` : chiTuTao ? 'Báo cáo tự tạo' : chiSoTT ? tenSoTT : 'Báo cáo'
 
   const manTrongNhom = nhomHienThi.flatMap(g => g.screens).filter(x => apDung(x, s.cheDo, s) && !CHI_MO_TU_BC.includes(x.code ?? '') && !CHI_MO_TU_BC_GOI[s.goi]?.includes(x.code ?? '') && !AN_BC_GOI[s.goi]?.includes(x.code ?? ''))   // không đếm báo cáo đã bỏ (T171), báo cáo chỉ mở từ báo cáo khác (T200)
   const co = manTrongNhom.filter(x => moDuoc(x, s.goi)).length
@@ -187,7 +194,7 @@ export function TrungTamBaoCao({ sc, mod }: ScreenProps) {
     return { dsGhim: pinned, dsGanDay: recent }
   }, [ghim, tatCaBCMap, s.goi, s.cheDo, s.ppGtgt, s.ppTndn])
 
-  const hienGhimGanDay = sc.slug === 'tat-ca' && !chiSoTT && !q.trim()   // luôn hiện, phần trống ghi Chưa có báo cáo (T256)
+  const hienGhimGanDay = sc.slug === 'tat-ca' && !chiSoTT && !chiTuTao && !q.trim()   // luôn hiện, phần trống ghi Chưa có báo cáo (T256)
 
   const toggleGhim = (slug: string, e: React.MouseEvent) => {
     e.preventDefault()
@@ -199,6 +206,26 @@ export function TrungTamBaoCao({ sc, mod }: ScreenProps) {
     })
   }
 
+  const hienNhomTuTao = coTuTao && !chiSoTT && !keyHienTai
+  const dsTuTao = useMemo(() => (coTuTao ? docBaoCaoTuTao(s.donVi) : []), [coTuTao, s.donVi, maTuTao])
+  const dsTuTaoLoc = useMemo(() => {
+    const tu = fold(q)
+    return tu ? dsTuTao.filter(m => fold(`${m.ten} ${m.ma} ${m.kyHieu ?? ''}`).includes(tu)) : dsTuTao
+  }, [dsTuTao, q])
+
+  if (maTuTao) {
+    return (
+      <XemBaoCaoTuTao
+        ma={maTuTao}
+        onQuayLai={() => setTham(p => {
+          const n = new URLSearchParams(p)
+          n.delete('tuTao')
+          return n
+        })}
+      />
+    )
+  }
+
   return (
     <div className="page">
       <PageHead title={title} meta={meta}>
@@ -208,10 +235,10 @@ export function TrungTamBaoCao({ sc, mod }: ScreenProps) {
       <div className={`bc-tt${trongPhanHe ? ' bc-tt-phan-he' : ''}`}>
         {!trongPhanHe && <div className="bc-trai">
           <nav className="bc-rail">
-            <Link to="/app/bao-cao/tat-ca" className={sc.slug === 'tat-ca' && !chiSoTT ? 'on' : ''}>
+            <Link to="/app/bao-cao/tat-ca" className={sc.slug === 'tat-ca' && !chiSoTT && !chiTuTao ? 'on' : ''}>
               <Icon n="chart" />
               <span>Tất cả</span>
-              <span className="bc-dem">{tongHienRail + demSoTT}</span>
+              <span className="bc-dem">{tongHienRail + demSoTT + dsTuTao.length}</span>
             </Link>
             {demSoTT > 0 && (
               <Link to="/app/bao-cao/tat-ca?nhom=so-sach" className={chiSoTT ? 'on' : ''} title={tenSoTT}>
@@ -231,6 +258,13 @@ export function TrungTamBaoCao({ sc, mod }: ScreenProps) {
                 <span className="bc-dem">{g.hienCount}</span>
               </Link>
             ))}
+            {coTuTao && (
+              <Link to="/app/bao-cao/tat-ca?nhom=tu-tao" className={chiTuTao ? 'on' : ''}>
+                <Icon n="chart" />
+                <span>Báo cáo tự tạo</span>
+                <span className="bc-dem">{dsTuTao.length}</span>
+              </Link>
+            )}
           </nav>
           {hienGhimGanDay && (   // ghim và mở gần đây nằm dưới cột nhóm, chia Đã ghim, Báo cáo gần đây (T185, T253)
             <div className="bc-quick">
@@ -289,53 +323,82 @@ export function TrungTamBaoCao({ sc, mod }: ScreenProps) {
           )}
         </div>}
         <div className="bc-ds">
-          {nhomKetQua.length === 0 ? (
+          {nhomKetQua.length === 0 && (!hienNhomTuTao || (q.trim() && dsTuTaoLoc.length === 0)) ? (
             <div className="card">
               <div className="empty"><b>{q ? `Không có báo cáo khớp "${q}"` : 'Chưa có báo cáo'}</b></div>
             </div>
           ) : (
-            nhomKetQua.map(g => (
-              // Nhóm báo cáo dạng thẻ mẫu A (T271)
-              <section key={g.mod.key} className="bc-nhom">
-                <div className="bc-nhom-dau">
-                  <ONen n={g.mod.icon || 'book'} kieu="dac" co="md" />
-                  <h2>{g.mod.ten}</h2>
-                  <span className="bc-nhom-dem">{g.screens.length} báo cáo</span>
-                </div>
-                <div className="bc-nhom-ds">
-                  {g.screens.map(x => {
-                    const ok = moDuoc(x, s.goi)
-                    const ma = maKhoa(x)
-                    const ten = tenMan(x)
-                    const { loai, icon } = loaiVaIconBC(x, ten)
-                    const metaText = kyHieuBC(x.code, s.cheDo, s) ?? ''   // chỉ hiện ký hiệu mẫu theo thông tư, không hiện mã tính năng (T171)
-                    const isGhim = ghim.includes(x.slug)
-                    return (
-                      <Link
-                        key={x.slug}
-                        to={duongBC(x.slug)} state={{ hoiLoc: true }}
-                        className={`rpt-row rpt-card${ok ? '' : ' lock'}`}
-                        title={ten}
-                      >
-                        <Icon n={icon} kieu="net" className="ic sm" />
-                        <span className="rpt-name">{ten}</span>
-                        {metaText && <span className="rpt-meta">{metaText}</span>}
-                        {!ok && ma && <Pk g={minGoi(ma)} o />}
-                        <button
-                          type="button"
-                          className={`rpt-ghim${isGhim ? ' on' : ''}`}
-                          onClick={e => toggleGhim(x.slug, e)}
-                          title={isGhim ? 'Bỏ ghim' : 'Ghim báo cáo'}
-                          aria-label={isGhim ? 'Bỏ ghim' : 'Ghim báo cáo'}
+            <>
+              {nhomKetQua.map(g => (
+                // Nhóm báo cáo dạng thẻ mẫu A (T271)
+                <section key={g.mod.key} className="bc-nhom">
+                  <div className="bc-nhom-dau">
+                    <ONen n={g.mod.icon || 'book'} kieu="dac" co="md" />
+                    <h2>{g.mod.ten}</h2>
+                    <span className="bc-nhom-dem">{g.screens.length} báo cáo</span>
+                  </div>
+                  <div className="bc-nhom-ds">
+                    {g.screens.map(x => {
+                      const ok = moDuoc(x, s.goi)
+                      const ma = maKhoa(x)
+                      const ten = tenMan(x)
+                      const { loai, icon } = loaiVaIconBC(x, ten)
+                      const metaText = kyHieuBC(x.code, s.cheDo, s) ?? ''   // chỉ hiện ký hiệu mẫu theo thông tư, không hiện mã tính năng (T171)
+                      const isGhim = ghim.includes(x.slug)
+                      return (
+                        <Link
+                          key={x.slug}
+                          to={duongBC(x.slug)} state={{ hoiLoc: true }}
+                          className={`rpt-row rpt-card${ok ? '' : ' lock'}`}
+                          title={ten}
                         >
-                          {isGhim ? '★' : '☆'}
-                        </button>
-                      </Link>
-                    )
-                  })}
-                </div>
-              </section>
-            ))
+                          <Icon n={icon} kieu="net" className="ic sm" />
+                          <span className="rpt-name">{ten}</span>
+                          {metaText && <span className="rpt-meta">{metaText}</span>}
+                          {!ok && ma && <Pk g={minGoi(ma)} o />}
+                          <button
+                            type="button"
+                            className={`rpt-ghim${isGhim ? ' on' : ''}`}
+                            onClick={e => toggleGhim(x.slug, e)}
+                            title={isGhim ? 'Bỏ ghim' : 'Ghim báo cáo'}
+                            aria-label={isGhim ? 'Bỏ ghim' : 'Ghim báo cáo'}
+                          >
+                            {isGhim ? '★' : '☆'}
+                          </button>
+                        </Link>
+                      )
+                    })}
+                  </div>
+                </section>
+              ))}
+              {hienNhomTuTao && (!q.trim() || dsTuTaoLoc.length > 0) && (
+                <section className="bc-nhom">
+                  <div className="bc-nhom-dau">
+                    <ONen n="chart" kieu="dac" co="md" />
+                    <h2>Báo cáo tự tạo</h2>
+                    <span className="bc-nhom-dem">{dsTuTaoLoc.length} báo cáo</span>
+                  </div>
+                  <div className="bc-nhom-ds">
+                    {dsTuTaoLoc.length === 0 ? (
+                      <div className="muted" style={{ padding: '6px 2px', fontSize: 13 }}>Chưa có báo cáo tự tạo.</div>
+                    ) : (
+                      dsTuTaoLoc.map(m => (
+                        <Link
+                          key={m.ma}
+                          to={`/app/bao-cao/tat-ca?tuTao=${encodeURIComponent(m.ma)}`}
+                          className="rpt-row rpt-card"
+                          title={m.ten}
+                        >
+                          <Icon n="chart" kieu="net" className="ic sm" />
+                          <span className="rpt-name">{m.ten}</span>
+                          <span className="rpt-meta">Tự tạo</span>
+                        </Link>
+                      ))
+                    )}
+                  </div>
+                </section>
+              )}
+            </>
           )}
         </div>
       </div>

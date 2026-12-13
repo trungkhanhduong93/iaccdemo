@@ -236,6 +236,8 @@ Góc phải: "Chép từ công ty…", "Xuất file", "Nhập file".
 
 ### 8.3 Trình sửa kiểu Notion
 
+Ghi chú 13/12/2026: art đã duyệt (T1055) thay mục này. Trình sửa là 2 ngăn: bảng chỉ tiêu bên trái, ngăn công thức dòng đang chọn bên phải, thêm tài khoản bằng ô gõ số. Không có cây tài khoản kéo thả. Phần dưới giữ để tra ý tưởng gốc.
+
 Mở toàn màn, thanh trên cùng:
 - Tên báo cáo, ô chọn kỳ chạy thử (mặc định kỳ đang làm việc).
 - Nút "Kiểm tra", "Lịch sử", "Khôi phục mẫu" (chỉ BCTC), "Lưu".

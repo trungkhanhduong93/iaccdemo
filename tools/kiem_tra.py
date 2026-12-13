@@ -5823,11 +5823,16 @@ def main():
         # Bấm ô Thu tiền mặt trên Quy trình: form phiếu thu mở toàn màn hình, Esc đóng về đúng Quy trình
         vao('/app/tien/quy-trinh', 'PR')
         pg.locator('.qt-n', has_text='Thu tiền mặt').first.click()
-        pg.wait_for_timeout(150)
-        if not pg.locator('.fsf h1', has_text='Thu tiền mặt').count():
+        # chờ form hiện hẳn; chờ cố định 150 ms thì dev server biên dịch chậm sẽ hụt (T65)
+        try:
+            pg.locator('.fsf h1', has_text='Thu tiền mặt').wait_for(timeout=5000)
+        except Exception:
             loi.append('Quy trình tiền: bấm ô Thu tiền mặt không mở form phiếu thu')
         pg.keyboard.press('Escape')
-        pg.wait_for_timeout(150)
+        try:
+            pg.locator('.fsf').wait_for(state='detached', timeout=3000)
+        except Exception:
+            pass
         if not pg.url.endswith('#/app/tien/quy-trinh') or pg.locator('.fsf').count():
             loi.append(f'Form phiếu thu: Esc không quay về Quy trình, đang ở {pg.url}')
 

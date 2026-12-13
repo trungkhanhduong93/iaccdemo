@@ -2,7 +2,8 @@
 import type { CheDo, ChiTieu, CotBaoCao, KyTinh, Loi, MauBaoCao, ThanhPhan } from './kieu'
 import { heThongTk } from '../../danh-muc/he-thong-tk'
 import { soCai, tkTheoCheDo } from '../so-cai'
-import { phanTichBieuThuc, sapXepToPo, tinhBaoCao } from './tinh'
+import { loiCot } from './cot'
+import { phanTichBieuThuc, phanTichBieuThucCot, sapXepToPo, tinhBaoCao } from './tinh'
 
 function nhanDong(d: ChiTieu): string {
   return d.ma || d.ten || d.id
@@ -56,8 +57,14 @@ export function kiemMau(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): Loi[] {
 
   const cotTheoRef = new Map<string, CotBaoCao>()
   for (const c of mau.cot) {
-    if (c.kyHieu) cotTheoRef.set(c.kyHieu, c)
-    if (!cotTheoRef.has(c.id)) cotTheoRef.set(c.id, c)
+    const maKey = c.ma?.toUpperCase()
+    if (maKey && !cotTheoRef.has(maKey)) cotTheoRef.set(maKey, c)
+  }
+  for (const c of mau.cot) {
+    const idKey = c.id.toUpperCase()
+    if (!cotTheoRef.has(idKey)) cotTheoRef.set(idKey, c)
+    const khKey = c.kyHieu?.toUpperCase()
+    if (khKey && !cotTheoRef.has(khKey)) cotTheoRef.set(khKey, c)
   }
 
   // 2. Cú pháp biểu thức & mã không tồn tại (dòng tổng)
@@ -105,37 +112,30 @@ export function kiemMau(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): Loi[] {
     nutDong.push({ id: d.id, nhan: nhanDong(d), phuThuoc })
   }
 
-  // 3. Cú pháp biểu thức & mã không tồn tại (cột phép tính)
+  // 3. Kiểm tra mọi cột phép tính (cả cột ẩn, vì cột hiện có thể dùng nó) bằng loiCot & kiểm mã dòng trong [cot:ma]
   const nutCot: { id: string; nhan: string; phuThuoc: string[] }[] = []
   for (const c of mau.cot) {
     if (c.kieu !== 'phepTinh') continue
-    const kq = phanTichBieuThuc(c.bieuThuc)
-    if (!kq.ok) {
-      loi.push({ muc: 'nang', thongBao: `Cột ${nhanCot(c)}: ${kq.loi}` })
-      continue
+    const loiC = loiCot(mau.cot, c)
+    if (loiC) {
+      loi.push({ muc: 'nang', thongBao: `Cột ${c.ma || nhanCot(c)}: ${loiC}` })
     }
+    const kq = phanTichBieuThucCot(c.bieuThuc)
+    if (!kq.ok) continue
     const phuThuoc: string[] = []
     for (const tc of kq.thamChieu) {
       if (tc.cot) {
-        const cotDich = cotTheoRef.get(tc.cot)
-        if (!cotDich) {
-          loi.push({ muc: 'nang', thongBao: `Cột ${nhanCot(c)} nhắc cột ${tc.cot}, báo cáo không có cột này.` })
-        } else {
-          phuThuoc.push(cotDich.id)
-        }
+        const cotDich = cotTheoRef.get(tc.cot.toUpperCase())
+        if (cotDich) phuThuoc.push(cotDich.id)
         if (!dongTheoMa.has(tc.ma)) {
-          loi.push({ muc: 'nang', thongBao: `Cột ${nhanCot(c)} nhắc mã ${tc.ma}, báo cáo không có mã này.` })
+          loi.push({ muc: 'nang', thongBao: `Cột ${c.ma || nhanCot(c)} nhắc mã ${tc.ma}, báo cáo không có mã này.` })
         }
       } else {
-        const cotDich = cotTheoRef.get(tc.ma)
-        if (!cotDich) {
-          loi.push({ muc: 'nang', thongBao: `Cột ${nhanCot(c)} nhắc cột ${tc.ma}, báo cáo không có cột này.` })
-        } else {
-          phuThuoc.push(cotDich.id)
-        }
+        const cotDich = cotTheoRef.get(tc.ma.toUpperCase())
+        if (cotDich) phuThuoc.push(cotDich.id)
       }
     }
-    nutCot.push({ id: c.id, nhan: nhanCot(c), phuThuoc })
+    nutCot.push({ id: c.id, nhan: c.ma || nhanCot(c), phuThuoc })
   }
 
   // 4. Tham chiếu vòng
@@ -148,12 +148,6 @@ export function kiemMau(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): Loi[] {
     })
   }
   const kqToPoCot = sapXepToPo(nutCot)
-  if (!kqToPoCot.ok) {
-    loi.push({
-      muc: 'nang',
-      thongBao: `Vòng tính cột: ${kqToPoCot.chuoi.join(' → ')}.`,
-    })
-  }
 
   // 5. Dòng chi tiết có thành phần chưa chọn tài khoản & tài khoản không có trong hệ thống TK
   const dsTkCongTy = heThongTk(cheDo)

@@ -21,6 +21,8 @@ export function gopMau(goc: MauBaoCao, de: BanGhiDe | null): MauBaoCao {
   const ketQua = chep(goc)
   if (!de) return ketQua
 
+  if (de.cot?.length) ketQua.cot = chep(de.cot)
+
   for (const dong of ketQua.dong) {
     const patch = de.sua[dong.id]
     if (patch) chepTruongDe(dong, patch)
