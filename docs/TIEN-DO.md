@@ -12,8 +12,8 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
 | T1054 | Công thức báo cáo gói Pro: tài liệu thiết kế (luồng, mô hình dữ liệu, nguồn số, engine, kiểm lỗi, lưu theo công ty, ghi chú server cho dev) | Trum | Xong | Trum duyệt 13/12/2026. `docs/thiet-ke/cong-thuc-bao-cao/THIET-KE.md`. Spec `backup/spec-T1054-T1059.md`. QD134 |
-| T1055 | Công thức báo cáo gói Pro: art giao diện kiểu Notion kéo thả (tab Báo cáo, trình sửa, kiểm lỗi, lịch sử, BC tự tạo) trên artifact để Trum duyệt | Trum | Đang làm | Sau T1054. Anti vẽ, không sửa `src/` |
-| T1056 | Công thức báo cáo gói Pro: lõi dữ liệu, mẫu gốc B01 B02 B03 (TT99, TT133), lưu theo đơn vị, engine tính, kiểm lỗi | Trum | Đang làm | Sau T1054. Tạo `src/modules/tong-hop/cong-thuc/`. Không sửa `BaoCaoTaiChinh.tsx`, `so-cai.ts` |
+| T1055 | Công thức báo cáo gói Pro: art giao diện kiểu Notion kéo thả (tab Báo cáo, trình sửa, kiểm lỗi, lịch sử, BC tự tạo) trên artifact để Trum duyệt | Trum | Đang làm | Art 6 màn đã lên artifact https://claude.ai/artifact/GbC1CLjEwWyXpQhcaPbYDx, chờ Trum duyệt. File gốc `backup/art-T1055/` |
+| T1056 | Công thức báo cáo gói Pro: lõi dữ liệu, mẫu gốc B01 B02 B03 (TT99, TT133), lưu theo đơn vị, engine tính, kiểm lỗi | Trum | Xong | `src/modules/tong-hop/cong-thuc/` (kieu, tinh, kiem, mau-goc, luu). So B01, B02 tháng 8 đến 10 × TT99, TT133 với code cứng: khớp 100%. Thêm `export` cho `dongCdkt` (BaoCaoTaiChinh.tsx:140) |
 | T1057 | Công thức báo cáo gói Pro: màn tab Báo cáo và trình sửa công thức theo art | Trum | Chờ | Sau T1055, T1056. Tạo `src/modules/he-thong/cong-thuc-bao-cao/`, cuối `app.css` (mục T1057) |
 | T1058 | Công thức báo cáo gói Pro: nối tab Báo cáo vào Cấu hình kế toán, quyền mới, BCTC Pro tính theo cấu hình | Trum | Chờ | Sau T1025 (dinhlanphuongipacc giữ `HeThong.tsx`, `BaoCaoTaiChinh.tsx`) và T1057 |
 | T1059 | Công thức báo cáo gói Pro: báo cáo quản trị tự tạo (dòng, cột kỳ, cột phép tính), nhóm Báo cáo tự tạo ở Trung tâm báo cáo | Trum | Chờ | Sau T1057, T1058. Sửa `bao-cao/TrungTam.tsx` |

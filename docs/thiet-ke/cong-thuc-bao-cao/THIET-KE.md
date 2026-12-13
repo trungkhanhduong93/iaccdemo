@@ -186,7 +186,7 @@ Prototype trên iaccdemo đọc `soCai(thang)` ở `src/modules/tong-hop/so-cai.
 - Dữ liệu giả bắt đầu 01/08/2026, nên coi số dư mở 01/08 là số dư đầu năm. Kỳ là tháng 8, 9, 10/2026.
 - Không có dữ liệu năm trước: nguồn, cột "cùng kỳ năm trước" ra trống, chip ghi "chưa có dữ liệu".
 - Sổ cái giả không có đối tượng: "Số dư theo đối tượng" tạm bằng "Số dư", ghi chú trong code.
-- Khoá tài khoản của sổ cái giả theo TT133 (`6421`, `821`). Mẫu TT99 khai số hiệu TT99 (`641`, `8211`). Engine đổi khoá sổ cái qua `tkTheoCheDo(cd, khoa).so` trước khi khớp đầu số.
+- Khoá tài khoản của sổ cái giả theo TT133 (`6421`, `821`). Mẫu TT99 khai số hiệu TT99 (`641`, `8211`). Engine đổi khoá sổ cái qua `tkTheoCheDo(khoa, cd).so` (`so-cai.ts:35`) trước khi khớp đầu số.
 
 ## 7. Lưu theo công ty
 

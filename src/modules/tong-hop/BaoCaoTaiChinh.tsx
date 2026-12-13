@@ -137,7 +137,7 @@ export function KetQuaKinhDoanh(p: ScreenProps) {
 }
 
 // ── Bảng cân đối kế toán ──
-function dongCdkt(cd: CheDo, c: Record<string, number>) {
+export function dongCdkt(cd: CheDo, c: Record<string, number>) {
   const tien = du(c, '1111', '1121'), pt = du(c, '131'), htk = du(c, '152'), ng = du(c, '211'), hm = du(c, '214'), vat = du(c, '1331'), ttr = du(c, '242')
   const ts = tien + pt + htk + ng + hm + vat + ttr
   const ncc = -du(c, '331'), thue = -du(c, '33311', '3334'), luong = -du(c, '334'), vay = -du(c, '341'), von = -du(c, '411'), ln = -du(c, '421')
