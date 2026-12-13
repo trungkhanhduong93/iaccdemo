@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 13/12/2026
 
+- T1053: Trang chủ điện thoại Plus, Pro: nút mũi tên mở báo cáo ở 5 thẻ số liệu nằm sát góc trên bên phải thẻ.
 - T1046: Điện thoại, Chức vụ và phân quyền vẽ lại: chọn chức vụ ở ô thả xuống, tìm tính năng, mỗi phân hệ một thẻ, hàng "Cấu hình theo phân hệ" bật tắt cả cột, công tắc theo từng tính năng như web.
 - T1047: Điện thoại gói Standard, Khoá sổ giống web: chọn năm, cửa hàng, 12 tháng kèm trạng thái, khoá, mở khoá từng tháng và hàng loạt, xem lịch sử.
 - T1049: Điện thoại gói Plus, Pro, trang chủ: thẻ Doanh thu rộng hết hàng, 4 thẻ còn lại chia 2 cột, có icon và nút ↗ mở báo cáo chi tiết.

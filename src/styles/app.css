@@ -53465,3 +53465,9 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
   border-top: 1px solid #e5e7eb;
 }
 .m-ks-sheet-chan button { flex: 1; height: 42px; font-size: 14px; cursor: pointer; }
+
+/* ── Điện thoại trang chủ Plus/Pro: mũi tên mở báo cáo sát góc trên phải thẻ KPI (T1053) ── */
+.m-dnh .mdnh-kpi { position: relative; }
+.m-dnh .mdnh-kpi-dau { padding-right: 18px; }
+.m-dnh .mdnh-kpi-dau .dnh-mo-bc { position: absolute; top: 7px; right: 7px; }
+.m-dnh .mdnh-kpi-dt .mdnh-kpi-dau { padding-right: 20px; }

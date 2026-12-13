@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1053 | Trang chủ điện thoại Plus/Pro: nút mũi tên mở báo cáo ở 5 thẻ KPI nằm sát góc trên bên phải thẻ | Trum | Xong | Mục CSS T1053 cuối `src/styles/app.css`, mũi tên cách mép trên và phải 8px ở cả 5 thẻ |
 | T1045 | Điện thoại gói Plus, danh mục Quỹ tiền: số dư ban đầu xuống dòng phụ bên trái, mũi tên nằm giữa thẻ, cách mép phải như thẻ Khách hàng | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-dien-thoai-dot-13-12.md` |
 | T1046 | Điện thoại, Chức vụ và phân quyền bố cục mới: thẻ Chức vụ có ô thả xuống, ô tìm tính năng, phân hệ xếp gọn, hàng "Cấu hình theo phân hệ" bật cả cột, công tắc theo từng tính năng như web | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-dien-thoai-dot-13-12.md` |
 | T1047 | Điện thoại gói Standard, Khoá sổ đồng bộ web: chip năm, cửa hàng, dải báo khoá đến tháng, 12 dòng tháng, khoá, mở khoá từng tháng và hàng loạt, lịch sử | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-dien-thoai-dot-13-12.md` |

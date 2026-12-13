@@ -6,6 +6,8 @@
 - Giao 3 anti chạy song song. Anti A: T1046, T1048, T1050. Anti B: T1049, T1051, T1052. Anti C: T1045, T1047. Không vòng sửa nào.
 - Ghi QD132 (phân quyền điện thoại theo tính năng), QD133 (cấu hình kế toán chỉ làm trên web).
 
+- T1053 (sau push): mũi tên ở 5 thẻ KPI trang chủ ghim sát góc trên phải, cách mép 8px. Claude tự sửa, 4 dòng CSS.
+
 ## Kiểm
 
 - `npm run typecheck`, `npm run build` exit 0. `python tools/kiem_tra.py --nhanh` in "Không có lỗi.".
