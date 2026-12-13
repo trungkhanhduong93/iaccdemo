@@ -20,10 +20,13 @@ export interface HopCauHinhCotProps {
   /** Tên báo cáo ghi cạnh tiêu đề hộp */
   tenBaoCao: string
   /** Mẫu đã gộp phần công ty sửa; bộ cột đang dùng là mau.cot */
-  mau: import('../../tong-hop/cong-thuc/kieu').MauBaoCao
+  mau?: import('../../tong-hop/cong-thuc/kieu').MauBaoCao
   /** Kỳ chạy thử, dùng cho dòng "Thử dòng …" */
-  ky: import('../../tong-hop/cong-thuc/kieu').KyTinh
-  cheDo: import('../../tong-hop/cong-thuc/kieu').CheDo
+  ky?: import('../../tong-hop/cong-thuc/kieu').KyTinh
+  cheDo?: import('../../tong-hop/cong-thuc/kieu').CheDo
+  /** Chế độ báo cáo thường: truyền bộ cột gốc + cột tính đang lưu và hàm tính thử một dòng */
+  cotGoc?: CotBaoCao[]
+  tinhThu?: (cot: CotBaoCao, ds: readonly CotBaoCao[]) => { nhan: string; giaTri: number | null } | null
   /** id cột chọn sẵn khi mở bằng bấm tiêu đề cột */
   cotChon?: string
   /** Bấm Áp dụng khi mọi cột đang hiện hết lỗi: trả bộ cột mới */
@@ -52,8 +55,8 @@ const PHEP_TINH: readonly [string, string][] = [
 
 const SO_SANH: readonly string[] = ['=', '<>', '>', '<', '>=', '<=']
 
-const chepCot = (ds: readonly CotBaoCao[]): CotBaoCao[] =>
-  JSON.parse(JSON.stringify(ds.length ? ds : COT_MAC_DINH)) as CotBaoCao[]
+const chepCot = (ds: readonly CotBaoCao[], dungMacDinh = true): CotBaoCao[] =>
+  JSON.parse(JSON.stringify(ds.length || !dungMacDinh ? ds : COT_MAC_DINH)) as CotBaoCao[]
 
 function moTaKy(ky?: KyCot): string {
   if (!ky) return 'kỳ này'
@@ -72,8 +75,8 @@ function loiCongThuc(ds: readonly CotBaoCao[], c: CotBaoCao): string {
   return loi === 'Tỷ lệ % không cộng dồn được' ? '' : loi
 }
 
-function moTaNgan(ds: readonly CotBaoCao[], c: CotBaoCao): string {
-  if (c.kieu === 'ky') return 'Lấy số ' + moTaKy(c.ky)
+function moTaNgan(ds: readonly CotBaoCao[], c: CotBaoCao, laBaoCaoThuong: boolean): string {
+  if (c.kieu === 'ky') return laBaoCaoThuong ? 'Cột số của báo cáo' : 'Lấy số ' + moTaKy(c.ky)
   const bt = (c.bieuThuc ?? '').trim()
   if (!bt) return 'Chưa có công thức'
   return loiCongThuc(ds, c) || loiCongDon(c) || '= ' + docCongThuc(ds, bt)
@@ -89,15 +92,16 @@ function dinhDangSo(c: CotBaoCao, v: number | null | undefined): string {
   return c.dinhDang === 'phanTram' ? fmtPhanTram(v) : money(v)
 }
 
-export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotChon, onApDung, onHuy }: HopCauHinhCotProps) {
-  const [ds, setDs] = useState<CotBaoCao[]>(() => chepCot(mau.cot))
+export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotChon, onApDung, onHuy }: HopCauHinhCotProps) {
+  const laBaoCaoThuong = Boolean(cotGoc)
+  const nguonCot = cotGoc ?? (mau?.cot.length ? mau.cot : COT_MAC_DINH)
+  const [ds, setDs] = useState<CotBaoCao[]>(() => chepCot(nguonCot, !cotGoc))
   const [chonId, setChonId] = useState<string>(() => {
-    const goc = mau.cot.length ? mau.cot : COT_MAC_DINH
     if (cotChon) {
-      const khop = goc.find(c => c.id === cotChon || c.ma === cotChon)
+      const khop = nguonCot.find(c => c.id === cotChon || c.ma === cotChon)
       if (khop) return khop.id
     }
-    return goc.find(c => c.kieu === 'phepTinh')?.id ?? goc[0]?.id ?? ''
+    return nguonCot.find(c => c.kieu === 'phepTinh')?.id ?? nguonCot[0]?.id ?? ''
   })
   const [gon, setGon] = useState<{ ky: boolean; calc: boolean }>({ ky: false, calc: false })
   const [bangHam, setBangHam] = useState(false)
@@ -117,13 +121,13 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotChon, onApDung, on
   const maMoi = maCotMoi(ds)
 
   const kqThu = useMemo(() => {
-    if (!mau.dong.length) return null
+    if (cotGoc || !mau?.dong.length || !ky || !cheDo) return null
     try {
       return tinhBaoCao({ ...mau, cot: ds }, ky, cheDo)
     } catch {
       return null
     }
-  }, [mau, ds, ky, cheDo])
+  }, [cotGoc, mau, ds, ky, cheDo])
 
   const capNhatCot = (id: string, fn: (c: CotBaoCao) => CotBaoCao) => {
     setDs(prev => prev.map(c => (c.id === id ? fn(c) : c)))
@@ -274,7 +278,12 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotChon, onApDung, on
   }
 
   const dongThu = useMemo(() => {
-    if (!col || !kqThu) return null
+    if (!col) return null
+    if (tinhThu) {
+      const kq = tinhThu(col, ds)
+      return kq ? { nhan: kq.nhan, val: kq.giaTri } : null
+    }
+    if (!kqThu || !mau) return null
     const dsDong = mau.dong.filter(d => d.kieu !== 'tieuDe' && !d.an)
     const r =
       dsDong.find(d => {
@@ -284,14 +293,15 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotChon, onApDung, on
       dsDong.find(d => typeof kqThu.giaTri[d.id]?.[col.id] === 'number') ??
       dsDong[0]
     if (!r) return null
-    return { dong: r, val: kqThu.giaTri[r.id]?.[col.id] ?? null }
-  }, [col, kqThu, mau.dong])
+    return { nhan: `${r.ma ? `${r.ma} ` : ''}${r.ten}`, val: kqThu.giaTri[r.id]?.[col.id] ?? null }
+  }, [col, ds, tinhThu, kqThu, mau])
 
   const renderNhom = (key: 'ky' | 'calc', ten: string, dem: string, dsNhom: CotBaoCao[]) => {
-    const tat = dsNhom.filter(c => !c.hien).length
+    const boQuaCongTac = laBaoCaoThuong && key === 'ky'
+    const tat = boQuaCongTac ? 0 : dsNhom.filter(c => !c.hien).length
     const dangGon = gon[key]
     const hienThi = dsNhom.filter(
-      c => !dangGon || c.hien || c.id === col?.id || (c.kieu === 'phepTinh' && Boolean(loiCot(ds, c))),
+      c => !dangGon || boQuaCongTac || c.hien || c.id === col?.id || (c.kieu === 'phepTinh' && Boolean(loiCot(ds, c))),
     )
     return (
       <>
@@ -319,7 +329,7 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotChon, onApDung, on
             <div
               key={c.id}
               ref={dangChon ? dangItemRef : undefined}
-              className={`t1059-item${dangChon ? ' dang' : ''}${c.hien ? '' : ' off'}${coLoi ? ' loi' : ''}`}
+              className={`t1059-item${dangChon ? ' dang' : ''}${c.hien || boQuaCongTac ? '' : ' off'}${coLoi ? ' loi' : ''}`}
               role="button"
               tabIndex={0}
               onClick={() => chonCot(c.id)}
@@ -333,21 +343,23 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotChon, onApDung, on
               <span className={`t1059-ma${c.kieu === 'phepTinh' ? ' calc' : ''}`}>{c.ma}</span>
               <span className="t1059-txt">
                 <b>{c.ten}</b>
-                <small className={coLoi ? 'loi' : ''}>{moTaNgan(ds, c)}</small>
+                <small className={coLoi ? 'loi' : ''}>{moTaNgan(ds, c, laBaoCaoThuong)}</small>
               </span>
-              <button
-                type="button"
-                className={`t1059-sw${c.hien ? ' on' : ''}`}
-                role="switch"
-                aria-checked={c.hien}
-                aria-label={`Hiện cột ${c.ma} trên báo cáo`}
-                onClick={e => {
-                  e.stopPropagation()
-                  capNhatCot(c.id, x => ({ ...x, hien: !x.hien }))
-                }}
-              >
-                <span />
-              </button>
+              {!boQuaCongTac && (
+                <button
+                  type="button"
+                  className={`t1059-sw${c.hien ? ' on' : ''}`}
+                  role="switch"
+                  aria-checked={c.hien}
+                  aria-label={`Hiện cột ${c.ma} trên báo cáo`}
+                  onClick={e => {
+                    e.stopPropagation()
+                    capNhatCot(c.id, x => ({ ...x, hien: !x.hien }))
+                  }}
+                >
+                  <span />
+                </button>
+              )}
             </div>
           )
         })}
@@ -374,7 +386,7 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotChon, onApDung, on
 
         <div className="t1059-body">
           <div className="t1059-list">
-            {renderNhom('ky', 'Cột mặc định', `${dsKy.filter(c => c.hien).length}/${dsKy.length} đang hiện`, dsKy)}
+            {renderNhom('ky', 'Cột mặc định', laBaoCaoThuong ? `${dsKy.length} cột` : `${dsKy.filter(c => c.hien).length}/${dsKy.length} đang hiện`, dsKy)}
             {renderNhom('calc', 'Cột tính', `${dsTinh.length}/99 cột`, dsTinh)}
             {dsTinh.length === 0 && <div className="t1059-trong">Chưa có cột tính.</div>}
             <button type="button" className="t1059-add" disabled={!maMoi} onClick={themCotTinh}>
@@ -389,25 +401,38 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotChon, onApDung, on
                   <span className="t1059-ma lg">{col.ma}</span>
                   <div className="t1059-ce-name">{col.ten}</div>
                 </div>
-                <p className="t1059-ce-p">
-                  Cột mặc định của phần mềm. Mỗi dòng lấy số {moTaKy(col.ky)} theo công thức của dòng đó, không cần khai công thức.
-                </p>
-                <div className="t1059-ce-on">
-                  <button
-                    type="button"
-                    className={`t1059-sw${col.hien ? ' on' : ''}`}
-                    role="switch"
-                    aria-checked={col.hien}
-                    aria-label={`Hiện cột ${col.ma} trên báo cáo`}
-                    onClick={() => capNhatCot(col.id, x => ({ ...x, hien: !x.hien }))}
-                  >
-                    <span />
-                  </button>
-                  <span>{col.hien ? 'Đang hiện trên báo cáo' : 'Đang ẩn khỏi báo cáo'}</span>
-                </div>
-                <p className="t1059-ce-p muted">
-                  Cột tính dùng số của cột này bằng mã <code>{col.ma}</code>, kể cả khi cột đang ẩn.
-                </p>
+                {laBaoCaoThuong ? (
+                  <>
+                    <p className="t1059-ce-p">
+                      Cột số mặc định của báo cáo. Ẩn hiện và đổi tên cột ở nút Tuỳ chỉnh › Cột hiển thị.
+                    </p>
+                    <p className="t1059-ce-p muted">
+                      Cột tính dùng số của cột này bằng mã <code>{col.ma}</code>.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="t1059-ce-p">
+                      Cột mặc định của phần mềm. Mỗi dòng lấy số {moTaKy(col.ky)} theo công thức của dòng đó, không cần khai công thức.
+                    </p>
+                    <div className="t1059-ce-on">
+                      <button
+                        type="button"
+                        className={`t1059-sw${col.hien ? ' on' : ''}`}
+                        role="switch"
+                        aria-checked={col.hien}
+                        aria-label={`Hiện cột ${col.ma} trên báo cáo`}
+                        onClick={() => capNhatCot(col.id, x => ({ ...x, hien: !x.hien }))}
+                      >
+                        <span />
+                      </button>
+                      <span>{col.hien ? 'Đang hiện trên báo cáo' : 'Đang ẩn khỏi báo cáo'}</span>
+                    </div>
+                    <p className="t1059-ce-p muted">
+                      Cột tính dùng số của cột này bằng mã <code>{col.ma}</code>, kể cả khi cột đang ẩn.
+                    </p>
+                  </>
+                )}
               </>
             )}
 
@@ -491,8 +516,7 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotChon, onApDung, on
                       </span>
                       {dongThu && (
                         <span className="t1059-thu">
-                          Thử dòng {dongThu.dong.ma ? `${dongThu.dong.ma} ` : ''}
-                          {dongThu.dong.ten}: <b>{dinhDangSo(col, dongThu.val)}</b>
+                          Thử dòng {dongThu.nhan}: <b>{dinhDangSo(col, dongThu.val)}</b>
                         </span>
                       )}
                     </>
@@ -690,7 +714,9 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotChon, onApDung, on
         </div>
 
         <div className="pn-chan t1059-modal-f">
-          <span className="t1059-f-l">Báo cáo hiện cột mặc định trước, cột tính sau, theo thứ tự bên trái.</span>
+          <span className="t1059-f-l">
+            {laBaoCaoThuong ? 'Cột tính nối sau cột cuối bảng, chỉ hiện trên màn hình.' : 'Báo cáo hiện cột mặc định trước, cột tính sau, theo thứ tự bên trái.'}
+          </span>
           <button type="button" className="btn sm" onClick={onHuy}>
             Huỷ
           </button>

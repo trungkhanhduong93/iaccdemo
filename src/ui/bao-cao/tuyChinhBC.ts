@@ -1,11 +1,14 @@
 // Trạng thái lọc và tuỳ chỉnh báo cáo (kế hoạch mục 6, 10, T47). Lưu tuỳ chỉnh theo đơn vị, hàm thuần biến đổi bảng.
 import { useMemo, useSyncExternalStore } from 'react'
 import type { Col, Row } from '../../modules/types'
+import type { CotBaoCao } from '../../modules/tong-hop/cong-thuc/kieu'
+import { loiCot } from '../../modules/tong-hop/cong-thuc/cot'
+import { HAM_CT, phanTichBieuThucCot, timCotTheoMa, tinhCayCot, type BieuThucCotNode } from '../../modules/tong-hop/cong-thuc/tinh'
 import type { OKy } from '../generic/ReportScreen'
 import { thangLamViec } from '../../app/thangLamViec'
 import { cuaHangHienTai, useSession } from '../../app/session'
 import { KHOA_LOC_NGUON, khoCuaCn } from '../../modules/bao-cao/loc-nguon'
-import { docSoChu } from '../format'
+import { docSoChu, locSo } from '../format'
 
 export interface TuyChinhCot {
   k: string
@@ -16,6 +19,7 @@ export interface TuyChinhCot {
 
 export interface TuyChinhLuu {
   cot?: TuyChinhCot[]
+  cotTinh?: CotBaoCao[]
   nhom?: string[]
   xemNhom?: 'tongHop' | 'chiTiet'   // đang gom nhóm thì xem tổng hợp (mỗi nhóm một dòng) hay chi tiết; thiếu là chi tiết (T289)
   coChu?: number
@@ -37,6 +41,7 @@ export interface TrangThaiLoc {
   tuyChon: Record<string, string[]>
   cotNhuDangXem: boolean
   colsGoc?: Col[]
+  dongMau?: Row
   dsKyMacDinh?: OKy[]
 }
 
@@ -127,10 +132,12 @@ function layTrangThai(path: string): TrangThaiLoc {
   return s
 }
 
-export function datColsGoc(path: string, cols: Col[]) {
+export function datColsGoc(path: string, cols: Col[], dongMau?: Row) {
   const s = layTrangThai(path)
-  if (s.colsGoc && s.colsGoc.length === cols.length && s.colsGoc.every((c, i) => c.k === cols[i].k && c.t === cols[i].t)) return
-  khoPath.set(path, { ...s, colsGoc: cols })
+  const giongCols = s.colsGoc && s.colsGoc.length === cols.length && s.colsGoc.every((c, i) => c.k === cols[i].k && c.t === cols[i].t)
+  const giongDong = JSON.stringify(s.dongMau ?? null) === JSON.stringify(dongMau ?? null)
+  if (giongCols && giongDong) return
+  khoPath.set(path, { ...s, colsGoc: cols, dongMau })
   phatSong()
 }
 
@@ -350,6 +357,9 @@ export function luuRongCotBC(donVi: string, ma: string, k: string, w: number, co
           moi.push({ k: cg.k, ten: cg.t, rong: cg.w })
         }
       }
+      if (!moi.some(c => c.k === k)) {
+        moi.push({ k, rong: wChuan })
+      }
       dsCot = moi
     } else {
       dsCot.push({ k, rong: wChuan })
@@ -371,6 +381,7 @@ export interface BienDoiOpts {
   nhom?: string[]
   tongHop?: boolean   // T289: gom nhóm xem dạng tổng hợp
   cot?: TuyChinhCot[]
+  cotTinh?: CotBaoCao[]
   tinhLaiTong?: boolean
   khoa?: boolean
 }
@@ -381,6 +392,143 @@ const soO = (v: unknown): number => {
     return docSoChu(v) || 0
   }
   return 0
+}
+
+function fmtPhanTramCot(v: number): string {
+  const r = Math.round(v * 10) / 10
+  return `${r.toLocaleString(locSo(), { maximumFractionDigits: 1 })}%`
+}
+
+/** Sinh mã chữ đầu viết hoa, bỏ dấu từ tên gốc các cột num (trùng thêm 2, 3…) */
+export function taoCotGocTuCols(cols: readonly Col[]): CotBaoCao[] {
+  const daDung = new Set<string>(Object.keys(HAM_CT))
+  const res: CotBaoCao[] = []
+  for (const c of cols) {
+    if (!c.num || c.chiManHinh) continue
+    const boDau = c.t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'D').toUpperCase()
+    const tu = boDau.match(/[A-Z0-9]+/g) ?? []
+    let goc = tu.map(w => w[0]).join('')
+    if (!goc || !/^[A-Z]/.test(goc)) goc = 'C' + goc
+    let ma = goc
+    let n = 2
+    while (daDung.has(ma) || /^C\d{2}$/.test(ma)) {
+      ma = `${goc}${n++}`
+    }
+    daDung.add(ma)
+    res.push({
+      id: c.k,
+      ma,
+      ten: c.t,
+      kieu: 'ky',
+      dinhDang: 'so',
+      hien: true,
+    })
+  }
+  return res
+}
+
+/** Lọc các cột tính hợp lệ trên tập cột gốc của một khối bảng */
+export function locCotTinhHopLe(cotGoc: readonly CotBaoCao[], cotTinh?: readonly CotBaoCao[]): CotBaoCao[] {
+  if (!cotTinh || cotTinh.length === 0) return []
+  const dsTatCa = [...cotGoc, ...cotTinh]
+  return cotTinh.filter(c => c.kieu === 'phepTinh' && loiCot(dsTatCa, c) === '')
+}
+
+interface CotTinhDaPhanTich {
+  cot: CotBaoCao
+  cay: BieuThucCotNode
+  kyRefs: string[]
+}
+
+function chuanBiCotTinh(cotGoc: readonly CotBaoCao[], dsTinh: readonly CotBaoCao[]): CotTinhDaPhanTich[] {
+  if (dsTinh.length === 0) return []
+  const dsTatCa = [...cotGoc, ...dsTinh]
+  const cayTheoId = new Map<string, BieuThucCotNode>()
+  const refTheoId = new Map<string, { cot?: string; ma: string }[]>()
+
+  for (const c of dsTinh) {
+    const kq = phanTichBieuThucCot(c.bieuThuc)
+    if (kq.ok) {
+      cayTheoId.set(c.id, kq.cay)
+      refTheoId.set(c.id, kq.thamChieu)
+    }
+  }
+
+  const gomKyRefs = (id: string, daTham: Set<string>): string[] => {
+    if (daTham.has(id)) return []
+    daTham.add(id)
+    const out = new Set<string>()
+    for (const ref of refTheoId.get(id) ?? []) {
+      const target = timCotTheoMa(dsTatCa, ref.cot ?? ref.ma)
+      if (!target) continue
+      if (target.kieu === 'ky') out.add(target.id)
+      else for (const k of gomKyRefs(target.id, daTham)) out.add(k)
+    }
+    return [...out]
+  }
+
+  const res: CotTinhDaPhanTich[] = []
+  for (const c of dsTinh) {
+    const cay = cayTheoId.get(c.id)
+    if (!cay) continue
+    res.push({ cot: c, cay, kyRefs: gomKyRefs(c.id, new Set()) })
+  }
+  return res
+}
+
+function coDuLieuNguon(r: Row, kyRefs: readonly string[], choPhepHangSo: boolean): boolean {
+  if (kyRefs.length === 0) return choPhepHangSo
+  return kyRefs.some(id => r[id] != null && r[id] !== '')
+}
+
+function tinhGiaTriDs(
+  dsTatCa: readonly CotBaoCao[],
+  parsed: readonly CotTinhDaPhanTich[],
+  traKy: (id: string) => number,
+  ghiDe?: (c: CotBaoCao) => number | undefined,
+): Record<string, number> {
+  const byId = new Map(parsed.map(p => [p.cot.id, p]))
+  const cache = new Map<string, number>()
+  const visiting = new Set<string>()
+
+  const tinhId = (id: string): number => {
+    if (cache.has(id)) return cache.get(id)!
+    const p = byId.get(id)
+    if (!p || visiting.has(id)) return 0
+    const ep = ghiDe?.(p.cot)
+    if (ep !== undefined) {
+      cache.set(id, ep)
+      return ep
+    }
+    visiting.add(id)
+    const val = tinhCayCot(p.cay, (cr, ma) => {
+      const target = timCotTheoMa(dsTatCa, cr ?? ma)
+      if (!target) return 0
+      if (target.kieu === 'ky') return traKy(target.id)
+      return tinhId(target.id)
+    })
+    visiting.delete(id)
+    const sach = Number.isFinite(val) ? val : 0
+    cache.set(id, sach)
+    return sach
+  }
+
+  const out: Record<string, number> = {}
+  for (const p of parsed) {
+    out[p.cot.id] = tinhId(p.cot.id)
+  }
+  return out
+}
+
+/** Tính thử giá trị một cột trên 1 dòng dữ liệu gốc của báo cáo thường */
+export function tinhGiaTriCotDong(cot: CotBaoCao, ds: readonly CotBaoCao[], row: Row): number | null {
+  if (cot.kieu !== 'phepTinh' || loiCot(ds, cot) !== '') return null
+  const cotGoc = ds.filter(c => c.kieu === 'ky')
+  const dsTinh = ds.filter(c => c.kieu === 'phepTinh' && loiCot(ds, c) === '')
+  const parsed = chuanBiCotTinh(cotGoc, dsTinh)
+  if (!parsed.some(p => p.cot.id === cot.id)) return null
+  const val = tinhGiaTriDs([...cotGoc, ...dsTinh], parsed, id => soO(row[id]))[cot.id]
+  return typeof val === 'number' && Number.isFinite(val) ? val : null
 }
 
 export function bienDoiBang(
@@ -438,10 +586,71 @@ export function bienDoiBang(
     return true
   })
 
+  // 2b. Chuẩn bị & tính cột tính cho dòng đầu và dòng chi tiết (T1062)
+  const cotGocTinh = taoCotGocTuCols(cols)
+  const dsTinhHopLe = !khoa ? locCotTinhHopLe(cotGocTinh, tc.cotTinh) : []
+  const dsTinhParsed = chuanBiCotTinh(cotGocTinh, dsTinhHopLe)
+  const dsTatCaTinh = [...cotGocTinh, ...dsTinhHopLe]
+
+  if (dsTinhParsed.length > 0) {
+    for (const r of dongDau) {
+      const vals = tinhGiaTriDs(dsTatCaTinh, dsTinhParsed, id => soO(r[id]))
+      for (const p of dsTinhParsed) {
+        if (coDuLieuNguon(r, p.kyRefs, false)) r[p.cot.id] = vals[p.cot.id]
+      }
+    }
+    for (const r of conLai) {
+      if (r._nhom) continue
+      const vals = tinhGiaTriDs(dsTatCaTinh, dsTinhParsed, id => soO(r[id]))
+      for (const p of dsTinhParsed) {
+        r[p.cot.id] = vals[p.cot.id]
+      }
+    }
+  }
+
+  const tinhTongCotTinh = (childRows: Row[], baseRow?: Row): Record<string, number> => {
+    if (dsTinhParsed.length === 0) return {}
+    const kyTong: Record<string, number> = {}
+    for (const k of cotGocTinh) {
+      kyTong[k.id] = baseRow && baseRow[k.id] != null && baseRow[k.id] !== ''
+        ? soO(baseRow[k.id])
+        : childRows.reduce((acc, r) => acc + soO(r[k.id]), 0)
+    }
+    const vals = tinhGiaTriDs(
+      dsTatCaTinh,
+      dsTinhParsed,
+      id => kyTong[id] ?? 0,
+      c => (c.congDon ? childRows.reduce((acc, r) => acc + soO(r[c.id]), 0) : undefined),
+    )
+    if (!baseRow) return vals
+    const out: Record<string, number> = {}
+    for (const p of dsTinhParsed) {
+      if (coDuLieuNguon(baseRow, p.kyRefs, true)) out[p.cot.id] = vals[p.cot.id]
+    }
+    return out
+  }
+
   // 3. Biến đổi cột
-  let colsMoi = [...cols]
+  const colsTinh: Col[] = dsTinhParsed
+    .filter(p => p.cot.hien || cot?.some(x => x.k === p.cot.id && !x.an))
+    .map(p => ({
+      k: p.cot.id,
+      t: p.cot.ten,
+      num: true,
+      chiManHinh: true,
+      ...(p.cot.dinhDang === 'phanTram'
+        ? {
+            r: (row: Row) => {
+              const v = row[p.cot.id]
+              return typeof v === 'number' && Number.isFinite(v) ? fmtPhanTramCot(v) : ''
+            },
+          }
+        : {}),
+    }))
+  const colsVoiTinh = colsTinh.length > 0 ? [...cols, ...colsTinh] : cols
+  let colsMoi = [...colsVoiTinh]
   if (cot && cot.length > 0) {
-    const colsMap = new Map(cols.map(c => [c.k, c]))
+    const colsMap = new Map(colsVoiTinh.map(c => [c.k, c]))
     const daDung = new Set<string>()
     const ds: Col[] = []
 
@@ -457,7 +666,7 @@ export function bienDoiBang(
     }
 
     // Thêm các cột mới chưa có trong cấu hình lưu vào cuối
-    for (const cGoc of cols) {
+    for (const cGoc of colsVoiTinh) {
       if (!daDung.has(cGoc.k)) {
         ds.push(cGoc)
       }
@@ -466,8 +675,8 @@ export function bienDoiBang(
     // Luôn còn ít nhất 1 cột
     if (ds.length > 0) {
       colsMoi = ds
-    } else if (cols.length > 0) {
-      colsMoi = [cols[0]]
+    } else if (colsVoiTinh.length > 0) {
+      colsMoi = [colsVoiTinh[0]]
     }
   }
 
@@ -509,6 +718,7 @@ export function bienDoiBang(
           [k]: val || '(Trống)',
           ...(cap === 0 && cotKem.length > 0 ? Object.fromEntries(cotKem.map(c => [c.k, subDs[0][c.k]])) : {}),
           ...tongSo(subDs),
+          ...tinhTongCotTinh(subDs),
           ...(coCapDuoi ? { _b: 1 } : {}),
           ...(cap > 0 ? { _i: cap } : {}),
         })
@@ -518,7 +728,7 @@ export function bienDoiBang(
       }
     }
     deQuyTongHop(conLai, 0)
-    dong.push({ [cotNhom[0]?.k ?? nhomCap[0]]: 'Tổng cộng', ...tongSo(conLai), _t: 1 })
+    dong.push({ [cotNhom[0]?.k ?? nhomCap[0]]: 'Tổng cộng', ...tongSo(conLai), ...tinhTongCotTinh(conLai), _t: 1 })
     return { cols: [...cotNhom, ...cotKem, ...cotSo], rows: dong }
   }
 
@@ -562,6 +772,7 @@ export function bienDoiBang(
         rowsMoi.push({
           [colChu]: `Cộng ${val}`,
           ...tongNumNhom(subDs),
+          ...tinhTongCotTinh(subDs),
           _t: 1,
           ...(cap > 0 ? { _i: cap } : {}),
           _nhom: true,
@@ -574,19 +785,31 @@ export function bienDoiBang(
     rowsMoi = conLai
   }
 
-  // 5. Tính lại dòng tổng cuối bảng nếu có lọc/ẩn và tinhLaiTong
+  // 5. Tính lại dòng tổng cuối bảng nếu có lọc/ẩn và tinhLaiTong; áp cột tính lên dòng tổng (T1062)
   let dongTongSau = dongTongCuoi
   const daLoc = keysLoc.length > 0 || anKhongPS
-  if (tinhLaiTong && daLoc && dongTongCuoi.length > 0) {
+  if (dongTongCuoi.length > 0 && ((tinhLaiTong && daLoc) || dsTinhParsed.length > 0)) {
     dongTongSau = dongTongCuoi.map(tRow => {
-      // Chỉ tính lại dòng tổng nếu là dòng tổng cộng
       const chu = Object.values(tRow).some(v => typeof v === 'string' && (v.includes('Tổng') || v.includes('Cộng')))
-      if (!chu) return tRow
       const moi = { ...tRow }
-      for (const c of cols) {
-        // Chỉ cột dòng tổng gốc có số; cột số dư luỹ kế (Tồn ở thẻ kho) để trống thì giữ trống (T869)
-        if (c.num && c.k !== 'gia' && !c.t.includes('Đơn giá') && tRow[c.k] != null && tRow[c.k] !== '') {
-          moi[c.k] = conLai.reduce((acc, r) => acc + soO(r[c.k]), 0)
+      if (tinhLaiTong && daLoc && chu) {
+        for (const c of cols) {
+          // Chỉ cột dòng tổng gốc có số; cột số dư luỹ kế (Tồn ở thẻ kho) để trống thì giữ trống (T869)
+          if (c.num && c.k !== 'gia' && !c.t.includes('Đơn giá') && tRow[c.k] != null && tRow[c.k] !== '') {
+            moi[c.k] = conLai.reduce((acc, r) => acc + soO(r[c.k]), 0)
+          }
+        }
+      }
+      if (dsTinhParsed.length > 0) {
+        if (chu) {
+          Object.assign(moi, tinhTongCotTinh(conLai, moi))
+        } else {
+          const vals = tinhGiaTriDs(dsTatCaTinh, dsTinhParsed, id => soO(moi[id]))
+          for (const p of dsTinhParsed) {
+            if (!p.cot.congDon && coDuLieuNguon(moi, p.kyRefs, false)) {
+              moi[p.cot.id] = vals[p.cot.id]
+            }
+          }
         }
       }
       return moi

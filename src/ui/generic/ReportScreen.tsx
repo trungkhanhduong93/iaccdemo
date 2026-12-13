@@ -1,5 +1,5 @@
 // Sổ, báo cáo chung: thanh lọc kỳ, trang báo cáo kiểu mẫu in, ô ký. Cửa hàng lấy trên thanh trên
-import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import type { Col, ReportCfg, Row, ScreenProps } from '../../modules/types'
@@ -28,11 +28,14 @@ import { OChonMot } from '../OChonMot'
 import {
   useTrangThaiLoc, datLoc, datCotNhuDangXem, datTuyChon, xoaLoc,
   datColsGoc, datDsKyMacDinh, datKyNhap, datKyMacDinh, xemBaoCao, useTuyChinhBC, bienDoiBang, luuTuyChinh,
-  luuRongCotBC
+  luuRongCotBC, taoCotGocTuCols, tinhGiaTriCotDong,
 } from '../bao-cao/tuyChinhBC'
 import { layNguoiKy } from '../bao-cao/khoMauIn'
 // @ts-ignore
 import { TuyChinhBC } from '../bao-cao/TuyChinhBC.tsx'
+import { HopCauHinhCot } from '../../modules/he-thong/cong-thuc-bao-cao/HopCauHinhCot'
+import type { CotBaoCao } from '../../modules/tong-hop/cong-thuc/kieu'
+import { useLaMobile } from '../mobile/useLaMobile'
 import type { Session } from '../../app/session'
 import { ganLocNguon } from '../../modules/bao-cao/loc-nguon'
 import { coGiamThue } from '../../modules/ban-hang/giam-thue'
@@ -98,6 +101,29 @@ function useBoLoc(path: string) {
 /** Ô bắt buộc chọn trong popup điều kiện xem báo cáo (Thẻ kho: Kho, Mặt hàng); chưa có giá trị thì khoá nút Xem báo cáo */
 export type OBatBuoc = { k: string; ten: string; o: ReactNode; coGiaTri: boolean }
 
+const CO_DINH_TT58 = new Set(['3.2.5', '10.4.1', '5.2.8', '2.2.7', '6.2.4', '2.2.5', '7.2.1', '6.2.5', '10.4.2'])
+const CO_DINH_HKD = new Set(['3.2.5', '10.4.1', '5.2.8', '2.2.7'])
+
+function laBaoCaoCoDinhCot(seed: string | undefined, cd: CheDo, session?: Session): boolean {
+  if (!seed) return false
+  if (cd === 'TT58') return CO_DINH_TT58.has(seed)
+  if (cd === 'TT152' && laHkd(session)) return CO_DINH_HKD.has(seed)
+  return false
+}
+
+function choPhepCotTinh(slug: string | undefined, cfg: ReturnType<typeof cauHinhBC>, s: Session): boolean {
+  return (
+    s.goi === 'PR' &&
+    !!slug &&
+    !!cfg &&
+    cfg.loai !== 'bctc' &&
+    cfg.loai !== 'tokhai' &&
+    !cfg.khoa &&
+    slug !== '10.3.1' &&
+    !laBaoCaoCoDinhCot(slug, s.cheDo, s)
+  )
+}
+
 /** moTa: dòng thông số lọc dưới tên báo cáo ở phần đầu mới (T576), vd "Quỹ tiền mặt · Tất cả cửa hàng · Tháng 9/2026" */
 export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: string; setKy: (v: string) => void; children?: ReactNode; moTa?: ReactNode; oBatBuoc?: OBatBuoc[] }) {
   // Số liệu báo cáo mẫu tính theo tháng, nên lấy tháng của ngày bắt đầu làm kỳ.
@@ -105,7 +131,9 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
   // Khoảng ngày lúc bấm Lọc gần nhất: kho lọc chỉ nhớ tháng, đổi ngày trong cùng tháng vẫn phải báo chấm cam ở nút Lọc (T576)
   const [khoangXem, setKhoangXem] = useState(khoang)
   const [moTuyChinh, setMoTuyChinh] = useState(false)
+  const [moCauHinhCot, setMoCauHinhCot] = useState(false)
   const { s, toast } = useSession()
+  const laMobile = useLaMobile()
   const viTri = useLocation()
   const path = viTri.pathname
   const nav = useNavigate()
@@ -295,6 +323,48 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
       <span className="rpt-btn-txt">Tuỳ chỉnh</span>
     </button>
   )
+  const cotGocTinh = useMemo(() => taoCotGocTuCols(tt.colsGoc ?? []), [tt.colsGoc])
+  const hienNutCauHinhCot = !laMobile && choPhepCotTinh(slug, cfgBC, s) && cotGocTinh.length > 0
+  const nutCauHinhCot = hienNutCauHinhCot ? (
+    <button type="button" className="btn sm" title="Cấu hình cột" onClick={() => setMoCauHinhCot(true)}>
+      Cấu hình cột
+    </button>
+  ) : null
+  const nhanDongMau = useMemo(() => {
+    if (!tt.dongMau || !tt.colsGoc) return ''
+    const chu = tt.colsGoc
+      .filter(c => !c.num && !c.chiManHinh)
+      .map(c => String(tt.dongMau?.[c.k] ?? '').trim())
+      .filter(Boolean)
+    return chu.slice(0, 2).join(' ') || 'Dòng 1'
+  }, [tt.dongMau, tt.colsGoc])
+  const tinhThuCot = useCallback(
+    (cot: CotBaoCao, ds: readonly CotBaoCao[]) => {
+      if (!tt.dongMau || cot.kieu !== 'phepTinh') return null
+      const giaTri = tinhGiaTriCotDong(cot, ds, tt.dongMau)
+      if (giaTri === null) return null
+      return { nhan: nhanDongMau, giaTri }
+    },
+    [tt.dongMau, nhanDongMau],
+  )
+  const apDungCotTinh = (cotMoi: CotBaoCao[]) => {
+    if (!slug) return
+    const cotTinh = cotMoi.filter(c => c.kieu === 'phepTinh')
+    const tcHienTai = tcBC ?? {}
+    const tinhMap = new Map(cotTinh.map(c => [c.id, c]))
+    const cotCapNhat = tcHienTai.cot
+      ?.filter(c => !/^C\d{2}$/.test(c.k) || tinhMap.has(c.k))
+      .map(c => {
+        const t = tinhMap.get(c.k)
+        return t ? { ...c, ten: t.ten, an: !t.hien } : c
+      })
+    luuTuyChinh(s.donVi, slug, {
+      ...tcHienTai,
+      cot: cotCapNhat,
+      cotTinh: cotTinh.length > 0 ? cotTinh : undefined,
+    })
+    setMoCauHinhCot(false)
+  }
   const nutIn = (
     <button type="button" className="btn sm" title="Xem trước khi in" onClick={xemTruocIn}>
       <Icon n="in-gon" className="ic sm" />
@@ -373,6 +443,7 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
           <Dropdown btnClass="btn sm bc-nut-xuat" align="end" width={180} title="Xuất báo cáo" label={<IconFigmaDownload />}>
             {menuXuat}
           </Dropdown>
+          {nutCauHinhCot}
           <button type="button" className="btn sm" title="Tuỳ chỉnh" onClick={() => setMoTuyChinh(true)}><IconFigmaSliders />Tuỳ chỉnh</button>
           <button type="button" className="btn sm" title="Xem trước khi in" onClick={xemTruocIn}><IconFigmaPrinter />In</button>
         </>,
@@ -387,6 +458,7 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
               <Dropdown btnClass="nut-vuong ds-nut-excel" align="end" width={180} title="Xuất báo cáo" label={<IconExcel />}>
                 {menuXuat}
               </Dropdown>
+              {nutCauHinhCot}
               <button type="button" className="nut-vuong" title="Tuỳ chỉnh" onClick={() => setMoTuyChinh(true)}><IconFigmaSliders /></button>
             </div>
           )}
@@ -406,6 +478,7 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
           <Dropdown btnClass="nut-vuong ds-nut-excel" align="end" width={180} title="Xuất báo cáo" label={<IconExcel />}>
             {menuXuat}
           </Dropdown>
+          {nutCauHinhCot}
           {nutTuyChinh}
           {nutIn}
         </div>
@@ -432,6 +505,15 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
         colsGoc={tt.colsGoc}
         dsKyMacDinh={tt.dsKyMacDinh}
       />
+      {moCauHinhCot && hienNutCauHinhCot && (
+        <HopCauHinhCot
+          tenBaoCao={(slug && tenBC(slug, s.cheDo)) || ''}
+          cotGoc={[...cotGocTinh, ...(tcBC?.cotTinh ?? [])]}
+          tinhThu={tinhThuCot}
+          onApDung={apDungCotTinh}
+          onHuy={() => setMoCauHinhCot(false)}
+        />
+      )}
     </>
   )
 }
@@ -747,10 +829,13 @@ export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn 
       if (slug) {
         const khoi = tachKhoi(children)
         const bang1 = khoi.find((x): x is Extract<typeof x, { loai: 'bang' }> => x.loai === 'bang')
-        luuRongCotBC(s.donVi, slug, k, w, bang1?.cols)
+        const colsTinh = choPhepCotTinh(slug, cfg, s)
+          ? (tc?.cotTinh ?? []).filter(c => c.kieu === 'phepTinh').map((c): Col => ({ k: c.id, t: c.ten, num: true, chiManHinh: true }))
+          : []
+        luuRongCotBC(s.donVi, slug, k, w, bang1 ? [...bang1.cols, ...colsTinh] : undefined)
       }
     },
-  }), [doRongGt, slug, s.donVi, children])
+  }), [doRongGt, slug, s, cfg, tc?.cotTinh, children])
 
   const dauMoi = laDauBcMoi(slug)
   const khongTuSinh = (slug && LOAI_TRU_TU_SINH.has(slug)) || loai === 'tokhai' || (slug && slug.startsWith('6.2.'))
@@ -842,7 +927,10 @@ export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn 
     const khoi = tachKhoi(children)
     const bang1 = khoi.find((x): x is Extract<typeof x, { loai: 'bang' }> => x.loai === 'bang')
     if (bang1) {
-      datColsGoc(path, bang1.cols)
+      const dsChiTiet = bang1.rows.filter(r => !r._b && !r._t && !r._nhom)
+      const numCols = bang1.cols.filter(c => c.num && !c.chiManHinh)
+      const dongMau = dsChiTiet.find(r => numCols.some(c => Number(r[c.k] ?? 0) !== 0)) ?? dsChiTiet[0] ?? bang1.rows[0]
+      datColsGoc(path, bang1.cols, dongMau)
     }
     if (ky) {
       datDsKyMacDinh(path, dsOKy(loai, s.cheDo, dv.nguoiDaiDien))
@@ -877,6 +965,7 @@ export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn 
   const chonChLoc = useMemo(() => chonCuaHang(locHienCo), [locHienCo])   // ô Cửa hàng khi thanh trên xem tất cả cửa hàng (T576)
 
   // Biến đổi các khối bảng cho thân tờ giấy và nguồn xuất
+  const dungCotTinh = choPhepCotTinh(slug, cfg, s)
   const { thanBienDoi, bangXuat } = useMemo(() => {
     const khoi = tachKhoi(children)
     const tinhLaiTong = loai === 'baocao' || (loai === 'so' && !cfg?.congCot) || slug === '10.2.1'
@@ -894,6 +983,7 @@ export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn 
         nhom: tc?.nhom,
         tongHop: !cfg?.chiChiTiet && tc?.xemNhom === 'tongHop',
         cot: tc?.cot,
+        cotTinh: dungCotTinh ? tc?.cotTinh : undefined,
         tinhLaiTong,
         khoa,
       })
@@ -917,7 +1007,7 @@ export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn 
     })
 
     return { thanBienDoi: thanMoi, bangXuat: bx }
-  }, [children, locHienCo, chonChLoc, tt.cotNhuDangXem, tc?.nhom, tc?.xemNhom, tc?.cot, loai, cfg?.congCot, cfg?.khoa, kyHieuCot, slug])
+  }, [children, locHienCo, chonChLoc, tt.cotNhuDangXem, tc?.nhom, tc?.xemNhom, tc?.cot, tc?.cotTinh, dungCotTinh, loai, cfg?.congCot, cfg?.khoa, kyHieuCot, slug])
 
   // Dựng NguonXuat cho chức năng xuất file
   useEffect(() => {

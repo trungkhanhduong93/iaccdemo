@@ -109,10 +109,15 @@ export function TuyChinhBC({
   }
 
   // ── 1. Thẻ Cột ──
+  const colsTinh = (tc.cotTinh ?? [])
+    .filter(c => c.kieu === 'phepTinh' && !colsGoc.some(g => g.k === c.id))
+    .map((c): Col => ({ k: c.id, t: c.ten, num: true, chiManHinh: true }))
+  const colsHop = [...colsGoc, ...colsTinh]
+  const cotTinhAn = new Set((tc.cotTinh ?? []).filter(c => c.kieu === 'phepTinh' && !c.hien).map(c => c.id))
   const cotLuu = tc.cot
   const dsCotItem: MucDs[] = []
   if (!khoa) {
-    const mapGoc = new Map(colsGoc.map(c => [c.k, c]))
+    const mapGoc = new Map(colsHop.map(c => [c.k, c]))
     const daDung = new Set<string>()
 
     if (cotLuu && cotLuu.length > 0) {
@@ -128,12 +133,12 @@ export function TuyChinhBC({
         })
       }
     }
-    for (const cg of colsGoc) {
+    for (const cg of colsHop) {
       if (!daDung.has(cg.k)) {
         dsCotItem.push({
           k: cg.k,
           ten: cg.t,
-          an: false,
+          an: cotTinhAn.has(cg.k),
           rong: cg.w,
         })
       }
@@ -141,6 +146,11 @@ export function TuyChinhBC({
   }
 
   const onDoiCot = (items: MucDs[]) => {
+    const mapItems = new Map(items.map(x => [x.k, x]))
+    const cotTinhMoi = tc.cotTinh?.map(c => {
+      const m = mapItems.get(c.id)
+      return m ? { ...c, hien: !m.an } : c
+    })
     capNhat({
       cot: items.map(x => ({
         k: x.k,
@@ -148,6 +158,7 @@ export function TuyChinhBC({
         an: x.an,
         rong: x.rong,
       })),
+      ...(cotTinhMoi ? { cotTinh: cotTinhMoi } : {}),
     })
   }
 
@@ -248,7 +259,7 @@ export function TuyChinhBC({
             ) : (
               <DsCotNhom
                 items={dsCotItem}
-                colsGoc={colsGoc}
+                colsGoc={colsHop}
                 onChange={onDoiCot}
               />
             )
