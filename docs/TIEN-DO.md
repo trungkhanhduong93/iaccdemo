@@ -11,6 +11,14 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
+| T1045 | Điện thoại gói Plus, danh mục Quỹ tiền: các dòng trên thẻ lệch nhau, mũi tên bấm lệch | Trum | Đang làm | Sửa `MDanhMuc.tsx`, cuối `app.css` (mục T1045). Spec `backup/spec-T1045-T1052.md` |
+| T1046 | Điện thoại, Chức vụ và phân quyền bố cục mới: thẻ chọn chức vụ, phân hệ xếp gọn, hàng "Cấu hình theo phân hệ" bật cả cột, công tắc theo từng tính năng như web | Trum | Đang làm | Sửa `MHeThong.tsx` (MPhanQuyen), cuối `app.css` (mục T1046). Bản vẽ `backup/art-T1045/`. QD132 |
+| T1047 | Điện thoại gói Standard, Khoá sổ đồng bộ web: lọc năm, cửa hàng, 12 dòng tháng, khoá, mở khoá hàng loạt, lịch sử | Trum | Đang làm | Sửa `MKhoaSo.tsx`, cuối `app.css` (mục T1047). Đọc `KhoaSoStandard.tsx` |
+| T1048 | Mở ô MST ở Thông tin đơn vị (web, điện thoại) và hộp Thông tin kê khai tờ khai HKD, nhắc khi MST khác bản đã khai | Trum | Đang làm | Sửa `HeThong.tsx` (khúc ThongTinDonVi, T1025 cũng ghi file này), `MHeThong.tsx`, `ToKhaiHKD.tsx` |
+| T1049 | Điện thoại, trang chủ Plus/Pro: 5 thẻ số liệu bố cục mới (Doanh thu rộng hết hàng, 4 thẻ lưới 2×2, icon nét mảnh, nút ↗ mở báo cáo) | Trum | Đang làm | Sửa `MDashboardNhaHang.tsx`, cuối `app.css` (mục T1049) |
+| T1050 | Điện thoại: ẩn Cấu hình kế toán ở mọi gói, mở thẳng đường dẫn thì báo chỉ làm trên máy tính | Trum | Đang làm | Sửa `MKhac.tsx`, `manMobile.ts`, `MHeThong.tsx` (MCauHinh). QD133 |
+| T1051 | Điện thoại, trang chủ Plus/Pro: màu biểu đồ Kết quả kinh doanh, Thu chi theo web | Trum | Đang làm | Sửa `MDashboardNhaHang.tsx`, `app.css` dòng biến `--dnh-*` |
+| T1052 | Trang chủ Plus/Pro (web, điện thoại): bảng cạnh vòng khuyên Kênh, Cơ cấu chi phí, Tiền còn 2 mục lớn nhất + Khác + Tổng cộng | Trum | Đang làm | Sửa `soLieuDashboardNhaHang.ts` |
 | T1039 | `kiem_tra.py --nhanh` ca "Quy trình tiền → Thu tiền mặt" chập chờn: bấm ô xong chỉ chờ 150 ms, form phiếu thu tải lần đầu chậm hơn nên báo "không mở form" hoặc "Esc không quay về Quy trình" | | Chờ | Gặp 2 trong 4 lần chạy ngày 09/12/2026 (T1035, T1038). Chạy tay chờ 1 giây thì đúng. Bộ kiểm ở `tools/kiem_tra.py:5822-5832`, đổi `wait_for_timeout(150)` thành chờ `.fsf h1` |
 | T1034 | `kiem_tra.py --nhanh` báo lỗi mới "Sổ quỹ: kiểm tour điện thoại lỗi Locator.click: Timeout 30000ms" | | Chờ | Thấy khi kiểm T1033 ngày 09/12/2026, lặp 2 lần chạy, lần 3 không lặp nên có thể chập chờn. Không dính T1033 (chỉ sửa 10.2.3). Bộ kiểm ở `tools/kiem_tra.py:5474-5506` |
 | T1028 | Báo cáo Tổng hợp nhập kho, Chi tiết nhập kho: cột loại phiếu nhập theo đúng chứng từ nhập của từng gói (web, điện thoại) | dinhlanphuongipacc | Đang làm | `kho/index.ts`, `kho/bao-cao.ts`, `types.ts`, `ReportScreen.tsx`, `MBaoCaoDong.tsx`, `MBaoCaoTongHopMauD.tsx` (T1027 của Trum giữ `src/ui/mobile/`, chỉ sửa 2 file báo cáo) |

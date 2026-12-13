@@ -1401,3 +1401,7 @@ Trum duyệt bản vẽ ngày 08/12/2026 (T1029, T1031), mẫu https://claude.ai
   - 10.2.3 điện thoại: dòng doanh thu, chi phí trong tháng, chi phí phân bổ bấm thả xuống chi tiết như web; chi phí NVL bấm mở màn Chi phí NVL (T1033).
 - 3.2.8 Bảng kê chi tiết bán hàng: bỏ dải 4 số tóm tắt. Gom theo ngày, đầu nhóm ghi số hoá đơn và tổng tiền. Mỗi hoá đơn một thẻ: mã xanh, tổng tiền, tên khách, bấm xổ ra từng món. Thanh đáy ghi "Tổng doanh thu".
 - 4.2.8 Tổng hợp mua hàng theo hàng hoá: mặc định dạng thẻ dòng như 5.2.9, không gom nhóm hàng. Mỗi mặt hàng một thẻ, bấm xổ ra số lượng, đơn giá, thành tiền, thuế. Thanh đáy ghi "Tổng tiền mua hàng". Bảng nhiều cột chỉ mở khi bấm nút Bảng.
+
+## QD132. Điện thoại: phân quyền theo từng tính năng, bố cục mới (đang soạn)
+
+## QD133. Cấu hình kế toán chỉ làm trên web (đang soạn)
