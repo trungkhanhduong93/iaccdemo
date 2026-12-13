@@ -256,12 +256,13 @@ function HopThongTin({ onDong }: { onDong: () => void }) {
   const { s, set, toast } = useSession()
   useDongEsc(onDong)
   const dv = donViHienTai(s)
-  const mstGoc = Boolean(dsDonVi({ dvMoi: s.dvMoi }).find(d => d.id === s.donVi)?.mst)   // MST khai lúc khởi tạo thì không sửa, như Thông tin đơn vị
+  const mstGoc = dsDonVi({ dvMoi: s.dvMoi }).find(d => d.id === s.donVi)?.mst ?? ''   // MST đã khai lúc khởi tạo để nhắc nếu người dùng sửa khác đi (T1048)
   const [f, setF] = useState({ mst: dv.mst, ten: dv.ten, nguoi: dv.nguoiDaiDien, ...LIEN_HE })
   const sua = (p: Partial<typeof f>) => setF(x => ({ ...x, ...p }))
-  const o = (nhan: string, k: keyof typeof f, khoa = false, goiY = '') => (
+  const o = (nhan: string, k: keyof typeof f, goiY = '', nhac?: string) => (
     <label className="tk-truong"><span>{nhan} <i>*</i></span>
-      <input className="inp" value={f[k]} readOnly={khoa} placeholder={goiY} aria-label={nhan} onChange={e => sua({ [k]: e.target.value })} /></label>
+      <input className="inp" value={f[k]} placeholder={goiY} aria-label={nhan} onChange={e => sua({ [k]: e.target.value })} />
+      {nhac && <small style={{ display: 'block', marginTop: 4, fontSize: 12, color: '#a86a0c', fontWeight: 400 }}>{nhac}</small>}</label>
   )
   const luu = () => {
     if (!f.mst.trim()) { toast('Nhập mã số thuế để kê khai'); return }
@@ -282,7 +283,7 @@ function HopThongTin({ onDong }: { onDong: () => void }) {
         <div className="tk-noi-dung">
           <div className="tk-luu-y"><Icon n="info" className="ic sm" />Vui lòng kiểm tra kỹ thông tin Mã số thuế để đảm bảo quyền lợi khi thực hiện nghĩa vụ thuế điện tử.</div>
           <div className="tk-luoi">
-            {o('Mã số thuế', 'mst', mstGoc, 'Nhập mã số thuế')}
+            {o('Mã số thuế', 'mst', 'Nhập mã số thuế', mstGoc && f.mst !== mstGoc ? 'MST khác với MST đã khai. Kiểm tra lại trước khi lưu.' : undefined)}
             {o('Tên hộ kinh doanh', 'ten')}
             {o('Tên người nộp thuế', 'nguoi')}
             {o('Số điện thoại người nộp thuế', 'sdt')}

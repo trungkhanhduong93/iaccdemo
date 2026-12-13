@@ -4,6 +4,14 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1045 | Điện thoại gói Plus, danh mục Quỹ tiền: số dư ban đầu xuống dòng phụ bên trái, mũi tên nằm giữa thẻ, cách mép phải như thẻ Khách hàng | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-dien-thoai-dot-13-12.md` |
+| T1046 | Điện thoại, Chức vụ và phân quyền bố cục mới: thẻ Chức vụ có ô thả xuống, ô tìm tính năng, phân hệ xếp gọn, hàng "Cấu hình theo phân hệ" bật cả cột, công tắc theo từng tính năng như web | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-dien-thoai-dot-13-12.md` |
+| T1047 | Điện thoại gói Standard, Khoá sổ đồng bộ web: chip năm, cửa hàng, dải báo khoá đến tháng, 12 dòng tháng, khoá, mở khoá từng tháng và hàng loạt, lịch sử | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-dien-thoai-dot-13-12.md` |
+| T1048 | Mở ô MST ở Thông tin đơn vị (web, điện thoại) và hộp Thông tin kê khai tờ khai HKD, nhắc khi MST khác bản đã khai | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-dien-thoai-dot-13-12.md` |
+| T1049 | Điện thoại, trang chủ Plus/Pro: thẻ Doanh thu rộng hết hàng, 4 thẻ lưới 2×2, icon nét mảnh, nút ↗ mở báo cáo | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-dien-thoai-dot-13-12.md` |
+| T1050 | Điện thoại: ẩn Cấu hình kế toán ở mọi gói, mở thẳng đường dẫn thì báo chỉ làm trên máy tính | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-dien-thoai-dot-13-12.md` |
+| T1051 | Điện thoại, trang chủ Plus/Pro: màu biểu đồ Kết quả kinh doanh, Thu chi theo web | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-dien-thoai-dot-13-12.md` |
+| T1052 | Trang chủ Plus/Pro (web, điện thoại): bảng cạnh vòng khuyên Kênh, Cơ cấu chi phí, Tiền còn 2 mục lớn nhất, dòng Khác và Tổng cộng | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-dien-thoai-dot-13-12.md` |
 | T1044 | Điện thoại, Bảng giá vẽ lại: thẻ danh sách tên, mã dòng dưới, thời gian, đối tượng áp dụng, icon nét mảnh; màn chi tiết khối thông tin, khối Chi tiết giá, đáy Đóng, Sửa | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-danh-muc-dien-thoai-bang-gia.md` |
 | T1043 | Điện thoại, thẻ danh mục Đối tượng, Kho: tên dài nằm cùng hàng số thứ tự, tối đa 2 dòng | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-danh-muc-dien-thoai-bang-gia.md` |
 | T1042 | Điện thoại, mọi danh mục: bấm dòng mở màn xem (Đóng, Sửa), Sửa mới vào form (Đóng, Lưu), hỏi trước khi bỏ thay đổi; Xoá thành icon thùng rác | Trum | 13/12/2026 | `docs/nhat-ky/2026-12-13-trum-danh-muc-dien-thoai-bang-gia.md` |

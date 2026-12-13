@@ -43,7 +43,7 @@ export function MKhac() {
   const tongSoDm = dsDmTrai.length + dsDmPhai.length
 
   const modHt = MODULES.find(m => m.key === 'he-thong')
-  const dsHt = modHt ? tabCua(modHt).filter(sc => !sc.anTab?.includes(s.goi) && hienMan(sc, s.goi, s.cheDo, s) && (!anNgoaiGoi(s.goi) || moDuoc(sc, s.goi))) : []
+  const dsHt = modHt ? tabCua(modHt).filter(sc => sc.slug !== 'cau-hinh' && !sc.anTab?.includes(s.goi) && hienMan(sc, s.goi, s.cheDo, s) && (!anNgoaiGoi(s.goi) || moDuoc(sc, s.goi))) : []
 
   const coKhoaSoDuPhong = !dsHt.some(sc => sc.slug === 'khoa-so')
   const tongSoHt = dsHt.length + (coKhoaSoDuPhong ? 1 : 0)

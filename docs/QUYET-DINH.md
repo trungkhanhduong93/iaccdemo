@@ -1402,6 +1402,19 @@ Trum duyệt bản vẽ ngày 08/12/2026 (T1029, T1031), mẫu https://claude.ai
 - 3.2.8 Bảng kê chi tiết bán hàng: bỏ dải 4 số tóm tắt. Gom theo ngày, đầu nhóm ghi số hoá đơn và tổng tiền. Mỗi hoá đơn một thẻ: mã xanh, tổng tiền, tên khách, bấm xổ ra từng món. Thanh đáy ghi "Tổng doanh thu".
 - 4.2.8 Tổng hợp mua hàng theo hàng hoá: mặc định dạng thẻ dòng như 5.2.9, không gom nhóm hàng. Mỗi mặt hàng một thẻ, bấm xổ ra số lượng, đơn giá, thành tiền, thuế. Thanh đáy ghi "Tổng tiền mua hàng". Bảng nhiều cột chỉ mở khi bấm nút Bảng.
 
-## QD132. Điện thoại: phân quyền theo từng tính năng, bố cục mới (đang soạn)
+## QD132. Điện thoại: phân quyền theo từng tính năng, bố cục mới (13/12/2026)
 
-## QD133. Cấu hình kế toán chỉ làm trên web (đang soạn)
+Trum chốt 13/12/2026 (T1046). Thay ý "Điện thoại giữ bố cục cũ" của QD95.
+
+- Điện thoại lưu quyền theo từng tính năng, cùng khoá `phân hệ/slug/quyền` với web.
+- Đầu màn là thẻ Chức vụ: icon, tiêu đề, ô thả xuống 5 chức vụ. Không ghi số người dùng, số quyền.
+- Mỗi phân hệ một thẻ xếp gọn, mở một thẻ một lúc. Hàng "Cấu hình theo phân hệ" có một công tắc mỗi cột quyền: bật là bật cột đó cho mọi tính năng có thao tác.
+- Mỗi tính năng một dòng công tắc, đủ 6 cột `QUYEN`. Thao tác không có thì công tắc mờ (QD95).
+- Bỏ nút Mẫu quyền, thẻ Toàn bộ quyền, công tắc đầu phân hệ, nút Bật cả dòng.
+
+## QD133. Cấu hình kế toán chỉ làm trên web (13/12/2026)
+
+Trum chốt 13/12/2026 (T1050).
+
+- Điện thoại ẩn mục Cấu hình kế toán ở mọi gói.
+- Mở thẳng đường dẫn màn cấu hình trên điện thoại thì hiện câu "Cấu hình kế toán chỉ làm trên máy tính." và nút Quay lại.

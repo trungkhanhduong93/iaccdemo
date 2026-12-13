@@ -1,8 +1,7 @@
 import { useMemo, useState, type FC } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import type { Row, ScreenProps } from '../../modules/types'
 import {
-  cheDoHienTai,
   donViHienTai,
   dsCuaHang,
   dsDonVi,
@@ -15,12 +14,11 @@ import {
   type PpTndn,
 } from '../../app/session'
 import { CHE_DO, CHE_DO_HOP_LE, type CheDo } from '../../app/che-do'
-import { CUA_HANG, KHO, NGUOI_DUNG } from '../../data/mock'
-import type { KieuSo } from '../format'
-import { GOI, GOIS, MODS, kieuGhiSo } from '../../app/plan'
+import { KHO, NGUOI_DUNG } from '../../data/mock'
+import { GOI, GOIS, MODS } from '../../app/plan'
+import { tenMan } from '../../app/registry'
 import {
   CAU_HINH_NGUOI_DUNG,
-  KIEU_SO,
   MAC_DINH,
   QUYEN,
   VAI_TRO,
@@ -171,104 +169,261 @@ export const MNguoiDung: FC<ScreenProps> = ({ sc }) => {
   )
 }
 
-// ── 2. Màn Vai trò và phân quyền ──
+function NutCongTac({
+  bat,
+  khoa,
+  label,
+  onClick,
+}: {
+  bat: boolean
+  khoa?: boolean
+  label: string
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={bat}
+      aria-label={label}
+      disabled={khoa}
+      className={`m-pq2-sw${bat && !khoa ? ' on' : ''}${khoa ? ' khoa' : ''}`}
+      onClick={onClick}
+    >
+      <span className="m-pq2-num" />
+    </button>
+  )
+}
+
+// ── 2. Màn Chức vụ và phân quyền (T1046) ──
 export const MPhanQuyen: FC<ScreenProps> = () => {
   const { s, toast } = useSession()
   const manPhanHe = useMemo(() => dsManPhanHe(s), [s])
   const [vt, setVt] = useState(VAI_TRO[2]) // Mặc định Kế toán viên
+  const [moVt, setMoVt] = useState(false)
+  const [tim, setTim] = useState('')
+  const [mo, setMo] = useState<string>(MODS[0] ?? '')
+  const [daLuu, setDaLuu] = useState<Record<string, Record<string, boolean>>>({})
+  const [quyen, setQuyen] = useState<Record<string, boolean>>({})
+  const [doi, setDoi] = useState(0)
 
-  // Trạng thái quyền: mod -> quyen -> boolean
-  const [quyens, setQuyens] = useState<Record<string, Record<string, boolean>>>(() => {
-    const init: Record<string, Record<string, boolean>> = {}
-    for (const m of MODS) {
-      init[m] = {}
-      for (const q of QUYEN) {
-        init[m][q] = MAC_DINH[vt]?.includes(q) ?? false
-      }
-    }
-    return init
-  })
+  const layQuyen = (mName: string, slug: string, q: string): boolean => {
+    const k = `${mName}/${slug}/${q}`
+    if (k in quyen) return quyen[k]
+    return MAC_DINH[vt]?.includes(q) ?? false
+  }
 
   const doiVaiTro = (moiVt: string) => {
     setVt(moiVt)
-    const init: Record<string, Record<string, boolean>> = {}
-    for (const m of MODS) {
-      init[m] = {}
+    setMoVt(false)
+    setQuyen(daLuu[moiVt] ?? {})
+    setDoi(0)
+  }
+
+  const toggleO = (mName: string, slug: string, q: string) => {
+    const k = `${mName}/${slug}/${q}`
+    const hienTai = layQuyen(mName, slug, q)
+    setQuyen(prev => ({ ...prev, [k]: !hienTai }))
+    setDoi(d => d + 1)
+  }
+
+  const toggleCot = (mName: string, q: string) => {
+    const scsApDung = (manPhanHe[mName] ?? []).filter(sc => apDungQuyen(sc, q))
+    if (scsApDung.length === 0) return
+    const batMoi = !scsApDung.every(sc => layQuyen(mName, sc.slug, q))
+    setQuyen(prev => {
+      const next = { ...prev }
+      for (const sc of scsApDung) {
+        next[`${mName}/${sc.slug}/${q}`] = batMoi
+      }
+      return next
+    })
+    setDoi(d => d + 1)
+  }
+
+  const luuQuyen = () => {
+    setDaLuu(prev => ({ ...prev, [vt]: quyen }))
+    setDoi(0)
+    toast(`Đã lưu quyền của ${vt}`)
+  }
+
+  const tuKhoa = fold(tim.trim())
+  const modsLoc = MODS.map(mName => {
+    const allScs = manPhanHe[mName] ?? []
+    const scsLoc = tuKhoa
+      ? allScs.filter(sc => fold(sc.ten ?? sc.ngan ?? tenMan(sc)).includes(tuKhoa))
+      : allScs
+    let bat = 0
+    let tong = 0
+    for (const sc of allScs) {
       for (const q of QUYEN) {
-        init[m][q] = MAC_DINH[moiVt]?.includes(q) ?? false
+        if (!apDungQuyen(sc, q)) continue
+        tong++
+        if (layQuyen(mName, sc.slug, q)) bat++
       }
     }
-    setQuyens(init)
-  }
-
-  const toggleQuyen = (m: string, q: string) => {
-    setQuyens(prev => ({
-      ...prev,
-      [m]: {
-        ...prev[m],
-        [q]: !prev[m]?.[q],
-      },
-    }))
-  }
+    return { mName, allScs, scsLoc, bat, tong }
+  }).filter(m => m.scsLoc.length > 0)
 
   return (
-    <div className="m-ht-khung">
-      {/* Danh sách vai trò trượt ngang */}
-      <div className="m-pq-vt-ds">
-        {VAI_TRO.map(v => (
+    <div className="m-ht-khung m-pq2-khung">
+      {/* Thẻ Chức vụ */}
+      <div className="m-pq2-the-vt">
+        <div className="m-pq2-vt-dau">
+          <span className="m-pq2-vt-ic" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+            </svg>
+          </span>
+          <span id="m-pq2-nhan-vt" className="m-pq2-vt-tieu">Chức vụ</span>
+        </div>
+        <div className="m-pq2-vt-hop">
           <button
-            key={v}
             type="button"
-            className={`m-pq-vt-btn ${v === vt ? 'on' : ''}`}
-            onClick={() => doiVaiTro(v)}
+            className="m-pq2-vt-nut"
+            aria-expanded={moVt}
+            aria-haspopup="listbox"
+            aria-labelledby="m-pq2-nhan-vt"
+            onClick={() => setMoVt(v => !v)}
           >
-            {v}
+            <span className="m-pq2-vt-val">{vt}</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={moVt ? { transform: 'rotate(180deg)' } : undefined}>
+              <path d="M6 9l6 6 6-6" />
+            </svg>
           </button>
-        ))}
-      </div>
-
-      <div style={{ margin: '10px 0 6px', fontSize: 13, color: 'var(--muted)' }}>
-        Quyền của <b>{vt}</b> theo từng phân hệ:
-      </div>
-
-      {/* Danh sách quyền theo phân hệ */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {MODS.map(m => (
-          <div key={m} className="m-pq-mod-the">
-            <div className="m-pq-mod-ten">{m}</div>
-            <div className="m-pq-quyen-ds">
-              {QUYEN.map(q => {
-                const coThaoTac = (manPhanHe[m] ?? []).some(sc => apDungQuyen(sc, q))
-                const bat = coThaoTac && (quyens[m]?.[q] ?? false)
+          {moVt && (
+            <div role="listbox" aria-label="Chức vụ" className="m-pq2-vt-ds">
+              {VAI_TRO.map(v => {
+                const chon = v === vt
                 return (
-                  <label key={q} className="m-pq-quyen-dong">
-                    <span className="m-pq-quyen-nhan">{q}</span>
-                    <input
-                      type="checkbox"
-                      className="bat-tat"
-                      checked={bat}
-                      disabled={!coThaoTac}
-                      onChange={() => toggleQuyen(m, q)}
-                    />
-                  </label>
+                  <button
+                    key={v}
+                    type="button"
+                    role="option"
+                    aria-selected={chon}
+                    className={`m-pq2-vt-opt${chon ? ' on' : ''}`}
+                    onClick={() => doiVaiTro(v)}
+                  >
+                    <span style={{ flex: 1 }}>{v}</span>
+                    {chon && (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0560a6" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M5 12l5 5 9-10" />
+                      </svg>
+                    )}
+                  </button>
                 )
               })}
             </div>
-          </div>
-        ))}
+          )}
+        </div>
       </div>
 
-      {/* Nút lưu dính đáy */}
-      <div className="m-form-chan-dinh">
-        <button
-          type="button"
-          className="btn pri"
-          style={{ width: '100%', height: 44, borderRadius: 12 }}
-          onClick={() => toast(`Đã lưu quyền của ${vt}`)}
-        >
-          Lưu quyền {vt}
+      {/* Tìm tính năng */}
+      <label className="m-pq2-tim">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+        <input
+          type="text"
+          placeholder="Tìm tính năng"
+          aria-label="Tìm tính năng"
+          value={tim}
+          onChange={e => setTim(e.target.value)}
+        />
+      </label>
+
+      {/* Danh sách phân hệ xếp gọn */}
+      {modsLoc.length === 0 ? (
+        <MTrong kieu="tim" tieuDe="Không tìm thấy tính năng" moTa="Thử tìm theo tên khác" />
+      ) : (
+        modsLoc.map(({ mName, allScs, scsLoc, bat, tong }) => {
+          const dangMo = mo === mName
+          return (
+            <section key={mName} className="m-pq2-mod">
+              <div className="m-pq2-mod-dau">
+                <button
+                  type="button"
+                  className="m-pq2-mod-nut"
+                  aria-expanded={dangMo}
+                  onClick={() => setMo(cur => (cur === mName ? '' : mName))}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={dangMo ? { transform: 'rotate(90deg)' } : undefined}>
+                    <path d="M9 6l6 6-6 6" />
+                  </svg>
+                  <span className="m-pq2-mod-chu">
+                    <b>{mName}</b>
+                    <span>{bat}/{tong} quyền đang bật</span>
+                  </span>
+                </button>
+              </div>
+              {dangMo && (
+                <div className="m-pq2-mod-than">
+                  <div className="m-pq2-cot-box">
+                    <span className="m-pq2-cot-tieu">Cấu hình theo phân hệ</span>
+                    <div className="m-pq2-luoi">
+                      {QUYEN.map(q => {
+                        const scsApDung = allScs.filter(sc => apDungQuyen(sc, q))
+                        const khoaCot = scsApDung.length === 0
+                        const batCot = !khoaCot && scsApDung.every(sc => layQuyen(mName, sc.slug, q))
+                        return (
+                          <div key={q} className="m-pq2-o">
+                            <span className="m-pq2-cot-nhan">{q}</span>
+                            <NutCongTac
+                              bat={batCot}
+                              khoa={khoaCot}
+                              label={`${q} cả phân hệ ${mName}`}
+                              onClick={() => toggleCot(mName, q)}
+                            />
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                  {scsLoc.map(sc => {
+                    const tenSc = sc.ten ?? sc.ngan ?? tenMan(sc)
+                    return (
+                      <div key={sc.slug} className="m-pq2-tn">
+                        <span className="m-pq2-tn-ten">{tenSc}</span>
+                        <div className="m-pq2-luoi">
+                          {QUYEN.map(q => {
+                            const coThaoTac = apDungQuyen(sc, q)
+                            const batO = coThaoTac && layQuyen(mName, sc.slug, q)
+                            return (
+                              <div key={q} className="m-pq2-o">
+                                <span className={`m-pq2-o-nhan${coThaoTac ? '' : ' khoa'}`}>{q}</span>
+                                <NutCongTac
+                                  bat={batO}
+                                  khoa={!coThaoTac}
+                                  label={`${tenSc}: ${q}`}
+                                  onClick={() => toggleO(mName, sc.slug, q)}
+                                />
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </section>
+          )
+        })
+      )}
+
+      <p className="m-pq2-chu-thich">
+        Công tắc mờ là thao tác tính năng đó không có, giữ chỗ cho các cột thẳng hàng (QD95).
+      </p>
+
+      {/* Chân màn cố định */}
+      <footer className="m-pq2-chan">
+        <span className="m-pq2-doi">{doi > 0 ? `${doi} thay đổi chưa lưu` : 'Chưa có thay đổi'}</span>
+        <button type="button" className="m-pq2-luu" onClick={luuQuyen}>
+          Lưu thay đổi
         </button>
-      </div>
+      </footer>
     </div>
   )
 }
@@ -640,7 +795,7 @@ export const MThongTinDonVi: FC<ScreenProps> = () => {
     ? ((ppCoDinh ?? f.ppHkd) === 'loiNhuan' ? ['thuế TNCN theo lợi nhuận'] : [])
     : f.loai === 'dn' ? [...(f.ppGtgt === 'khauTru' ? ['thuế GTGT khấu trừ'] : []), ...(f.ppTndn === 'thuNhap' ? ['thuế TNDN theo lợi nhuận'] : [])] : []
   const bat = (ds: string[], k: string) => (ds.includes(k) ? ds.filter(x => x !== k) : [...ds, k])
-  const mstGoc = Boolean(dsDonVi({ dvMoi: s.dvMoi }).find(d => d.id === s.donVi)?.mst)
+  const mstGoc = dsDonVi({ dvMoi: s.dvMoi }).find(d => d.id === s.donVi)?.mst ?? ''
 
   const cheDoTheoLoai = (l: LoaiHinh): CheDo =>
     l === 'hkd'
@@ -718,11 +873,15 @@ export const MThongTinDonVi: FC<ScreenProps> = () => {
             <label className="m-form-nhan">Mã số thuế</label>
             <input
               className="inp"
-              readOnly={mstGoc}
               value={f.mst}
               placeholder="Chưa khai mã số thuế"
               onChange={e => sua({ mst: e.target.value })}
             />
+            {mstGoc && f.mst !== mstGoc && (
+              <small style={{ display: 'block', marginTop: 4, fontSize: 12, color: '#a86a0c' }}>
+                MST khác với MST đã khai. Kiểm tra lại trước khi lưu.
+              </small>
+            )}
           </div>
           <div className="m-form-dong">
             <label className="m-form-nhan">Số điểm bán</label>
@@ -952,103 +1111,51 @@ export const MThongTinDonVi: FC<ScreenProps> = () => {
   )
 }
 
-// ── 5. Màn Cấu hình kế toán ──
+// ── 5. Màn Cấu hình kế toán (T1050: chỉ làm trên máy tính) ──
 export const MCauHinh: FC<ScreenProps> = () => {
-  const { s, set, toast } = useSession()
-  const noco = kieuGhiSo(s.cheDo) === 'noco'
-  const [kieu, setKieu] = useState<KieuSo>(s.kieuSo?.[s.donVi] ?? 'vn')
-
+  const nav = useNavigate()
   return (
-    <div className="m-ht-khung">
-      {/* Quy định chữ số và dấu phân cách (T710) */}
-      <section className="m-form-the">
-        <h3 className="m-form-the-tieu">Quy định chữ số và dấu phân cách</h3>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {(['vn', 'qt'] as const).map(v => (
-            <label key={v} className="m-ch-mau-so m-ch-kieu-so">
-              <span><input type="radio" name="m-kieu-so" checked={kieu === v} onChange={() => setKieu(v)} /> <b>{KIEU_SO[v].ten}</b></span>
-              <span className="code">{KIEU_SO[v].tien} · {KIEU_SO[v].le}</span>
-            </label>
-          ))}
-        </div>
-      </section>
-
-      {/* Thẻ 1: Bộ định khoản tự động */}
-      <section className="m-form-the">
-        <h3 className="m-form-the-tieu">Bộ định khoản tự động</h3>
-        <div style={{ fontSize: 13, lineHeight: 1.5, color: 'var(--ink)' }}>
-          {noco ? (
-            <>
-              <p>Thứ tự ưu tiên tài khoản: hàng hoá, rồi nhóm hàng, rồi mặc định của chế độ.</p>
-            </>
-          ) : (
-            <p className="muted">
-              Chế độ {cheDoHienTai(s).ngan} không dùng tài khoản Nợ/Có nên không có bộ định khoản.
-            </p>
-          )}
-        </div>
-      </section>
-
-      {/* Thẻ 2: Đánh số chứng từ */}
-      <section className="m-form-the">
-        <h3 className="m-form-the-tieu">Đánh số chứng từ</h3>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {[
-            { loai: 'Phiếu thu', mau: 'PT{YY}{MM}-{0000}', vd: 'PT2610-0001' },
-            { loai: 'Phiếu chi', mau: 'PC{YY}{MM}-{0000}', vd: 'PC2610-0241' },
-            { loai: 'Bán hàng POS', mau: 'Số HĐ FABi', vd: 'YHLTJTAKD76Z' },
-            { loai: 'Mua hàng', mau: 'MH{YY}{MM}-{0000}', vd: 'MH2610-0118' },
-            { loai: 'Thẻ chi phí phân bổ', mau: 'TPB{YY}{MM}-{0000}', vd: 'TPB2610-0012' },   // T284
-            { loai: 'Thẻ CPPB dư đầu kỳ', mau: 'TPBDK{YY}{MM}-{0000}', vd: 'TPBDK2512-0001' },
-          ].map(item => (
-            <div key={item.loai} className="m-ch-mau-so">
-              <span style={{ fontWeight: 500 }}>{item.loai}</span>
-              <span className="code" style={{ fontSize: 12 }}>
-                {item.mau}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-
-      {/* Thẻ 4: Cửa hàng và ánh xạ POS */}
-      <section className="m-form-the">
-        <h3 className="m-form-the-tieu">Cửa hàng và ánh xạ POS</h3>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {dsCuaHang(s).map(c => {
-            const kho = CUA_HANG.find(x => x.id === c.id)?.kho ?? [
-              `Kho ${c.ten.replace(/^Phố Mây /, '')}`,
-            ]
-            const khoHien = s.goi === 'S' || s.goi === 'PL' ? kho[0] : `${kho.length} kho`
-            return (
-              <div key={c.id} className="m-ch-mau-so">
-                <div>
-                  <b>{c.ten}</b>
-                  <div className="muted" style={{ fontSize: 11.5 }}>
-                    Mã FABi: FB-{c.id.toUpperCase()}-01
-                  </div>
-                </div>
-                <span className="chip" style={{ fontSize: 11 }}>
-                  {khoHien}
-                </span>
-              </div>
-            )
-          })}
-        </div>
-      </section>
-
-      {/* Nút lưu dính đáy */}
-      <div className="m-form-chan-dinh m-ch-chan-dinh">
-        <button
-          type="button"
-          className="btn pri m-ch-btn-luu"
-          style={{ width: '100%', height: 44, borderRadius: 12 }}
-          onClick={() => { set({ kieuSo: { ...s.kieuSo, [s.donVi]: kieu } }); toast('Đã lưu cấu hình') }}
-        >
-          Lưu cấu hình
-        </button>
+    <div
+      className="m-ht-khung"
+      style={{
+        minHeight: 'calc(100dvh - 96px)',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center',
+        gap: 14,
+        padding: '24px 20px',
+      }}
+    >
+      <div
+        style={{
+          width: 56,
+          height: 56,
+          borderRadius: 16,
+          background: '#e6eff7',
+          color: '#0560a6',
+          display: 'grid',
+          placeItems: 'center',
+        }}
+        aria-hidden="true"
+      >
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <path d="M8 21h8M12 17v4" />
+        </svg>
       </div>
+      <p style={{ margin: 0, fontSize: 15, fontWeight: 500, color: '#1f2225' }}>
+        Cấu hình kế toán chỉ làm trên máy tính.
+      </p>
+      <button
+        type="button"
+        className="btn pri"
+        style={{ height: 42, padding: '0 22px', borderRadius: 10 }}
+        onClick={() => (window.history.length > 1 ? nav(-1) : nav('/app/khac'))}
+      >
+        Quay lại
+      </button>
     </div>
   )
 }

@@ -99,6 +99,7 @@ export const MDanhMuc: FC<ScreenProps> = ({ sc }) => {
   const laHangHoa = sc.code === '1.2' || sc.slug === 'hang-hoa' || sc.slug === '1-2'
   // Quy đổi ĐVT: thẻ hiện diễn giải, hàng hoá áp dụng; không hiện mã, không hiện tỷ lệ kiểu tiền (T807)
   const laQuyDoi = sc.code === '1.4' || sc.slug === '1-4'
+  const laQuyTien = sc.code === '1.12' || sc.slug === '1-12'
   const CAC_DM_FABI = ['1.2', '1-2', 'hang-hoa', 'nhom-hang-hoa', 'cua-hang', 'phuong-thuc-thanh-toan', '1.3']
   const hienFabi = CAC_DM_FABI.includes(sc.code ?? '') || CAC_DM_FABI.includes(sc.slug ?? '')
 
@@ -392,11 +393,15 @@ export const MDanhMuc: FC<ScreenProps> = ({ sc }) => {
                       dungCho(r.dung, 'Chi tiền') && (laCo(r.phanBo) ? 'Chi phí phân bổ nhiều kỳ' : laCo(r.chiPhi) ? 'Chi phí trong kỳ' : '')].filter(Boolean).join(' · ')   // T700
                   : laHangHoa
                   ? `Đơn vị tính chính: ${r.dvt || 'Cái'}`
+                  : laQuyTien
+                  ? (cotSo && r[cotSo.k] !== undefined
+                      ? `Số dư ban đầu: ${typeof r[cotSo.k] === 'number' ? `${money(r[cotSo.k])} đ` : String(r[cotSo.k])}`
+                      : (r.loai ? `Loại: ${r.loai}` : ''))
                   : (r.nhom ? `Nhóm: ${r.nhom}` : r.dvt ? `ĐVT: ${r.dvt}` : (r.mst ? `MST: ${r.mst}` : ''))}
               </div>
             </div>
             <div className="m-the-dm-v2-phai m-the-dm-phai">
-              {!laHangHoa && !laQuyDoi && cotSo && r[cotSo.k] !== undefined && cotSo.k !== 'thueGtgt' && cotSo.k !== 'ts' && (
+              {!laHangHoa && !laQuyDoi && !laQuyTien && cotSo && r[cotSo.k] !== undefined && cotSo.k !== 'thueGtgt' && cotSo.k !== 'ts' && (
                 <span className="m-the-dm-so">
                   {typeof r[cotSo.k] === 'number' ? `${money(r[cotSo.k])} đ` : String(r[cotSo.k])}
                 </span>

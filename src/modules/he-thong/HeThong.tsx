@@ -894,7 +894,7 @@ export function ThongTinDonVi({ sc }: ScreenProps) {
     ? ((ppCoDinh ?? f.ppHkd) === 'loiNhuan' ? ['thuế TNCN theo lợi nhuận'] : [])
     : [...(f.ppGtgt === 'khauTru' ? ['thuế GTGT khấu trừ'] : []), ...(f.ppTndn === 'thuNhap' ? ['thuế TNDN theo lợi nhuận'] : [])]
   const bat = (ds: string[], k: string) => ds.includes(k) ? ds.filter(x => x !== k) : [...ds, k]
-  const mstGoc = Boolean(dsDonVi({ dvMoi: s.dvMoi }).find(d => d.id === s.donVi)?.mst)   // MST đã khai lúc khởi tạo thì không sửa; chưa khai thì nhập ở đây
+  const mstGoc = dsDonVi({ dvMoi: s.dvMoi }).find(d => d.id === s.donVi)?.mst ?? ''   // MST đã khai lúc khởi tạo để nhắc nếu người dùng sửa khác đi (T1048)
   // Chế độ kế toán đổi theo loại hình khi lưu (T179): hộ kinh doanh dùng TT152, doanh nghiệp gói Free, Standard dùng TT58 (T632); gói Plus, Pro giữ chế độ đang chọn
   const cheDoTheoLoai = (l: LoaiHinh): CheDo =>
     l === 'hkd' ? (CHE_DO_HOP_LE[s.goi].includes('TT152') ? 'TT152' : s.cheDo) : s.goi === 'PL' || dnStandard ? 'TT58' : s.cheDo
@@ -932,8 +932,8 @@ export function ThongTinDonVi({ sc }: ScreenProps) {
           <div className="form-grid" data-hd="chungTu">
             <div className="f c2"><label>Tên đơn vị</label><input className="inp" value={f.ten} onChange={e => sua({ ten: e.target.value })} /></div>
             <div className="f"><label>Mã số thuế</label>
-              <input className="inp" readOnly={mstGoc} value={f.mst} placeholder="Chưa khai mã số thuế" onChange={e => sua({ mst: e.target.value })}
-                title={mstGoc ? 'Mã số thuế đã khai, không sửa' : 'Đơn vị chưa khai mã số thuế'} /></div>
+              <input className="inp" value={f.mst} placeholder="Chưa khai mã số thuế" onChange={e => sua({ mst: e.target.value })} />
+              {mstGoc && f.mst !== mstGoc && <small style={{ display: 'block', marginTop: 4, fontSize: 12, color: '#a86a0c' }}>MST khác với MST đã khai. Kiểm tra lại trước khi lưu.</small>}</div>
             <div className="f"><label>Số điểm bán</label><input className="inp" readOnly value={dsCn.length} /></div>
             <div className="f c4"><label>Địa chỉ</label><input className="inp" value={f.diaChi} onChange={e => sua({ diaChi: e.target.value })} /></div>
             <div className="f c2"><label>Người đại diện theo pháp luật</label><input className="inp" defaultValue={dv.nguoiDaiDien} /></div>

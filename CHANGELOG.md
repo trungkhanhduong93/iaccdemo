@@ -4,6 +4,14 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 13/12/2026
 
+- T1046: Điện thoại, Chức vụ và phân quyền vẽ lại: chọn chức vụ ở ô thả xuống, tìm tính năng, mỗi phân hệ một thẻ, hàng "Cấu hình theo phân hệ" bật tắt cả cột, công tắc theo từng tính năng như web.
+- T1047: Điện thoại gói Standard, Khoá sổ giống web: chọn năm, cửa hàng, 12 tháng kèm trạng thái, khoá, mở khoá từng tháng và hàng loạt, xem lịch sử.
+- T1049: Điện thoại gói Plus, Pro, trang chủ: thẻ Doanh thu rộng hết hàng, 4 thẻ còn lại chia 2 cột, có icon và nút ↗ mở báo cáo chi tiết.
+- T1051: Điện thoại gói Plus, Pro: biểu đồ Kết quả kinh doanh, Thu chi cùng màu với web.
+- T1052: Trang chủ gói Plus, Pro: bảng Doanh thu theo kênh, Cơ cấu chi phí, Tiền và ngân hàng còn 3 dòng và dòng Tổng cộng.
+- T1050: Điện thoại: bỏ mục Cấu hình kế toán, cấu hình làm trên máy tính.
+- T1048: Thông tin đơn vị và hộp Thông tin kê khai: sửa được mã số thuế, sửa khác bản đã khai thì có dòng nhắc.
+- T1045: Điện thoại gói Plus, danh mục Quỹ tiền: thẻ thẳng hàng, số dư ban đầu ở dòng dưới tên, mũi tên nằm giữa thẻ.
 - T1044: Điện thoại, Bảng giá: màn chi tiết vuốt lên xuống được, hết cắt mất các mặt hàng cuối.
 - T1044: Điện thoại, Bảng giá: thẻ danh sách ghi tên bảng, mã ở dòng dưới, thời gian áp dụng, đối tượng áp dụng, icon nét mảnh. Màn chi tiết có khối thông tin (loại, thời gian, áp dụng cho, cửa hàng, trạng thái) và khối Chi tiết giá: mỗi mặt hàng ghi mã, đơn vị tính, VAT, giá gồm thuế, giá trước thuế. Đáy có Đóng, Sửa.
 - T1043: Điện thoại, danh mục Đối tượng, Kho: tên dài nằm cùng hàng với số thứ tự, tối đa 2 dòng, dài hơn thì cắt "…".

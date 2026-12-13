@@ -1,4 +1,5 @@
 import { useEffect, useState, type FC } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import type { ScreenProps } from '../../modules/types'
 import { donViHienTai, useSession } from '../../app/session'
@@ -10,8 +11,13 @@ import {
   LICH_SU_KHOA_SO,
   khoaSoCuaHang,
   khoaSoDenCua,
+  kySau,
+  kyTruoc,
+  type CuaHang,
+  type KyKhoa,
+  type LichSuKhoaSo,
 } from '../../data/mock'
-import { mocKhoaSo, nhanKy } from '../../modules/tong-hop/KhoaSoStandard'
+import { mocKhoaSo, nhanKy, thangCuaNam, ttThang } from '../../modules/tong-hop/KhoaSoStandard'
 import { Icon } from '../Icon'
 import { moneyD } from '../format'
 import { MChon, type MChonMuc } from './MChon'
@@ -22,106 +28,513 @@ import { tinhToanTongQuan } from '../../modules/home/chiSo'
 import { canKiemKeCuoiThang, cnChuaKiemKe } from '../../modules/home/chi-phi-nvl'
 import { HopChotTonHt } from '../../modules/home/HopChotTonHt'
 
-export const MKhoaSo: FC<ScreenProps> = () => {
-  const { s, set, toast } = useSession()
-  const dv = donViHienTai(s)
-  const laStandard = s.goi === 'S'
+const soKy = (k: KyKhoa) => k.nam * 100 + k.thang
+const sanSang = (den: KyKhoa) => soKy(kySau(den)) < soKy(KY_MO)
+const coCh = (x: LichSuKhoaSo, c: CuaHang) => !x.ch || x.ch === 'Tất cả cửa hàng' || x.ch === c.ten || x.ch.split(', ').includes(c.ngan)
+const lanKhoa = (c: CuaHang, k: KyKhoa) => LICH_SU_KHOA_SO.find(x => x.ky === nhanKy(k) && x.viec === 'Khoá sổ' && coCh(x, c))
+const tenCh = (ids: string[]) => ids.length === CUA_HANG.length ? 'tất cả cửa hàng' : CUA_HANG.filter(c => ids.includes(c.id)).map(c => c.ten).join(', ')
+const nguonDen = (ids: string[]) => (ids.length ? CUA_HANG.filter(c => ids.includes(c.id)) : CUA_HANG).map(c => khoaSoDenCua(c.id))
+const dsKyKhoa = (ids: string[]): KyKhoa[] => {
+  const thapNhat = nguonDen(ids).reduce((a, b) => (soKy(b) < soKy(a) ? b : a))
+  const ds: KyKhoa[] = []
+  for (let k = kySau(thapNhat); soKy(k) < soKy(KY_MO); k = kySau(k)) ds.unshift(k)
+  return ds
+}
+const dsKyMo = (ids: string[]): KyKhoa[] => {
+  const dsHopLe = nguonDen(ids).filter(k => k.nam > 0 && k.thang > 0)
+  if (!dsHopLe.length) return []
+  const caoNhat = dsHopLe.reduce((a, b) => (soKy(b) > soKy(a) ? b : a))
+  const ds: KyKhoa[] = []
+  for (let k = caoNhat; ds.length < 12 && k.nam > 0; k = kyTruoc(k)) ds.push(k)
+  return ds
+}
+const mocChonChu = (ids: string[]) => CUA_HANG
+  .filter(c => ids.includes(c.id))
+  .map(c => {
+    const d = khoaSoDenCua(c.id)
+    return d.nam > 0 && d.thang > 0 ? `${c.ten} đang khoá tới ${nhanKy(d)}` : `${c.ten} chưa khoá tháng nào`
+  })
+  .join(', ')
 
-  // Lắng nghe sự kiện khoá sổ để vẽ lại ngay
+type HopStandard =
+  | { loai: 'khoa'; ky: KyKhoa }
+  | { loai: 'mo'; ky: KyKhoa }
+  | { loai: 'den' }
+  | { loai: 'moDen' }
+  | { loai: 'lichSu' }
+
+export const MKhoaSo: FC<ScreenProps> = () => {
+  const { s } = useSession()
+  return s.goi === 'S' ? <MKhoaSoStandard /> : <MKhoaSoPro />
+}
+
+/** Khoá sổ gói Standard trên điện thoại: đồng bộ dữ liệu, luật khoá/mở với KhoaSoStandard.tsx (T1047) */
+function MKhoaSoStandard() {
+  const { s } = useSession()
   const [, veLai] = useState(0)
+  const [nam, setNam] = useState(KY_MO.nam)
+  const [chId, setChId] = useState(() => (CUA_HANG.find(c => c.id === s.cuaHang) ?? CUA_HANG[0]).id)
+  const [moNam, setMoNam] = useState(false)
+  const [moCh, setMoCh] = useState(false)
+  const [hop, setHop] = useState<HopStandard | null>(null)
+  const [phaiEl, setPhaiEl] = useState<HTMLElement | null>(null)
+
+  useEffect(() => {
+    setPhaiEl(document.getElementById('m-thanh-tren-phai-slot'))
+  }, [])
+
   useEffect(() => {
     const on = () => veLai(x => x + 1)
     window.addEventListener('iacc-khoa-so', on)
     return () => window.removeEventListener('iacc-khoa-so', on)
   }, [])
 
-  // ── 1. Logic cho gói Free (đồng bộ với KhoaSoStandard.tsx) ──
-  const [moKhoaStandard, setMoKhoaStandard] = useState(false)
-  const [lyDoStandard, setLyDoStandard] = useState('')
-  const [moChotStandard, setMoChotStandard] = useState(false)
+  const ch = CUA_HANG.find(x => x.id === chId) ?? CUA_HANG[0]
+  const den = khoaSoDenCua(ch.id)
+  const dong = thangCuaNam(nam)
+  const coKhoaDuoc = CUA_HANG.some(x => sanSang(khoaSoDenCua(x.id)))
+  const dongHop = () => setHop(null)
 
-  // Khoá theo cửa hàng đang chọn (T19): tất cả thì mỗi cửa hàng khoá tiếp tháng kế của nó
-  const { cns, ds, cungMoc, daKhoa, canKhoa, khoaTiep, cnKiem, pham } = mocKhoaSo(s.cuaHang)
-  const khoaDuocStandard = khoaTiep.length > 0
-  const nhanStandard = nhanKy(canKhoa)
-  const nutMo = cungMoc ? `Mở khoá ${nhanKy(daKhoa)}` : 'Mở khoá tháng gần nhất'
-  const nutKhoa = cungMoc ? `Khoá sổ ${nhanStandard}` : `Khoá tháng kế (${khoaTiep.length})`
-  const idsKiem = cnKiem.map(c => c.id)
-  const canKkStandard = canKiemKeCuoiThang(s, canKhoa.thang)
-  const cnsChuaKkStandard = cnChuaKiemKe(canKhoa.thang, idsKiem)
-  const kk = soLieuKiemKe(canKhoa.thang, new Set(cnKiem.map(c => c.ten)))
-  const tonQuy = tonQuyTheoSo(canKhoa.thang, idsKiem).reduce((a, r) => a + r.cuoi, 0)
-  const cho = useChoGhiTang(canKhoa.nam * 100 + canKhoa.thang)
-  const pbThang = tinhToanTongQuan(
-    canKhoa.thang === KY_MO.thang ? 'thang-nay' : 'thang-truoc',
-    idsKiem,
-    s.cheDo,
-    canKhoa.thang
-  ).cpPhanBo
+  const dsNam: MChonMuc[] = [KY_MO.nam, KY_MO.nam - 1].map(n => ({ k: String(n), ten: `Năm ${n}` }))
+  const dsCh: MChonMuc[] = CUA_HANG.map(x => ({ k: x.id, ten: x.ten }))
+
+  return (
+    <div className="m-ks-std">
+      {phaiEl && createPortal(
+        <button
+          type="button"
+          className="m-thanh-tren-nut-loc m-ks-nut-ls"
+          onClick={() => setHop({ loai: 'lichSu' })}
+          aria-label="Lịch sử khoá sổ"
+          title="Lịch sử khoá sổ"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5M12 7v5l3 2" />
+          </svg>
+        </button>,
+        phaiEl,
+      )}
+
+      <div className="m-ks-loc-hang">
+        <button type="button" className="m-ks-chip" onClick={() => setMoNam(true)}>
+          <span>Năm {nam}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+        <button type="button" className="m-ks-chip m-ks-chip-ch" onClick={() => setMoCh(true)}>
+          <span className="m-ks-chip-chu">Cửa hàng: {ch.ten}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+      </div>
+
+      <div className="m-ks-than">
+        <div className="m-ks-dai">
+          <span className="m-ks-dai-ic" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+          </span>
+          <span className="m-ks-dai-nd">
+            <b className="m-ks-dai-tieu">
+              {den.nam > 0 && den.thang > 0
+                ? `Đã khoá sổ đến hết tháng ${String(den.thang).padStart(2, '0')}/${den.nam}`
+                : 'Chưa khoá sổ tháng nào'}
+            </b>
+            <span className="m-ks-dai-phu">Tháng đã khoá không thêm, sửa, xoá chứng từ được.</span>
+          </span>
+        </div>
+
+        <div className="m-ks-ds">
+          {dong.map(k => {
+            const tt = ttThang(den, k)
+            const laChua = tt === 'duoc' || tt === 'chua'
+            const laKhoaCuoi = tt === 'khoa' && soKy(k) === soKy(den)
+            const l = tt === 'khoa' ? lanKhoa(ch, k) : undefined
+            const pillCls = tt === 'khoa' ? 'ok' : tt === 'mo' ? 'info' : 'warn'
+            const pillTen = tt === 'khoa' ? 'Đã khoá' : tt === 'mo' ? 'Đang mở' : 'Chưa khoá'
+            const dongPhu = tt === 'khoa'
+              ? (l ? `${l.ai} · ${l.luc}` : 'Đã khoá sổ')
+              : tt === 'duoc'
+                ? 'Tháng kế tiếp được khoá'
+                : tt === 'chua'
+                  ? 'Khoá trước các tháng sau để khoá tháng này'
+                  : 'Chưa hết tháng'
+            return (
+              <div key={soKy(k)} className="m-ks-dong">
+                <div className="m-ks-dong-trai">
+                  <div className="m-ks-dong-dau">
+                    <b className="m-ks-dong-ten">Tháng {String(k.thang).padStart(2, '0')}/{k.nam}</b>
+                    <span className={`m-ks-pill ${pillCls}`}>{pillTen}</span>
+                  </div>
+                  <span className="m-ks-dong-phu">{dongPhu}</span>
+                </div>
+                {laChua && (
+                  <button type="button" className="m-ks-btn-khoa" onClick={() => setHop({ loai: 'khoa', ky: k })}>
+                    Khoá sổ
+                  </button>
+                )}
+                {laKhoaCuoi && (
+                  <button type="button" className="m-ks-btn-mo" onClick={() => setHop({ loai: 'mo', ky: k })}>
+                    Mở khoá
+                  </button>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="m-tacvu-day m-ks-day">
+        <button type="button" className="btn m-ks-day-mo" onClick={() => setHop({ loai: 'moDen' })}>
+          Mở khoá hàng loạt
+        </button>
+        <button type="button" className="btn m-ks-day-khoa" disabled={!coKhoaDuoc} onClick={() => setHop({ loai: 'den' })}>
+          Khoá sổ hàng loạt
+        </button>
+      </div>
+
+      <MChon
+        mo={moNam}
+        onDong={() => setMoNam(false)}
+        tieuDe="Chọn năm"
+        ds={dsNam}
+        chon={String(nam)}
+        onChon={v => setNam(Number(v))}
+      />
+      <MChon
+        mo={moCh}
+        onDong={() => setMoCh(false)}
+        tieuDe="Chọn cửa hàng"
+        ds={dsCh}
+        chon={ch.id}
+        onChon={v => setChId(v)}
+      />
+
+      {hop?.loai === 'khoa' && <MSheetKhoa ch={ch} ky={hop.ky} onDong={dongHop} />}
+      {hop?.loai === 'mo' && <MSheetMo ch={ch} ky={hop.ky} onDong={dongHop} />}
+      {hop?.loai === 'den' && <MSheetKhoaHangLoat onDong={dongHop} />}
+      {hop?.loai === 'moDen' && <MSheetMoHangLoat onDong={dongHop} />}
+      {hop?.loai === 'lichSu' && <MSheetLichSu onDong={dongHop} />}
+    </div>
+  )
+}
+
+function MSheetKhoa({ ch, ky, onDong }: { ch: CuaHang; ky: KyKhoa; onDong: () => void }) {
+  const { s, toast } = useSession()
+  const [moChot, setMoChot] = useState(false)
+  const ids = [ch.id]
+  const truoc: KyKhoa[] = []
+  for (let k = kySau(khoaSoDenCua(ch.id)); soKy(k) < soKy(ky); k = kySau(k)) truoc.push(k)
+  const canKk = canKiemKeCuoiThang(s, ky.thang)
+  const cnsChuaKk = cnChuaKiemKe(ky.thang, ids)
+  const kk = soLieuKiemKe(ky.thang, new Set([ch.ten]))
+  const tonQuy = tonQuyTheoSo(ky.thang, ids).reduce((a, r) => a + r.cuoi, 0)
+  const cho = useChoGhiTang(soKy(ky))
+  const pbThang = tinhToanTongQuan(ky.thang === KY_MO.thang ? 'thang-nay' : 'thang-truoc', ids, s.cheDo, ky.thang).cpPhanBo
   const phieuCho: number = 3
-
-  const kkXongStandard = canKkStandard ? cnsChuaKkStandard.length === 0 : kk.chuaKiem.length === 0
-  const tenChuaKkStandard = CUA_HANG.filter(c => cnsChuaKkStandard.includes(c.id)).map(c => c.ten).join(', ')
-
-  const buocStandard: { xong: boolean; ten: string; phu: string; to: string }[] = [
+  const kkXong = canKk ? cnsChuaKk.length === 0 : kk.chuaKiem.length === 0
+  const buoc = [
     {
-      xong: kkXongStandard,
+      xong: kkXong,
       ten: 'Kiểm kê cuối tháng',
-      phu: canKkStandard
-        ? cnsChuaKkStandard.length
-          ? `Chưa kiểm kê: ${tenChuaKkStandard}`
-          : cnKiem.length > 1
-            ? `Đủ ${cnKiem.length} cửa hàng, lệch ${kk.thieu + kk.thua} mặt hàng`
-            : `${cnKiem[0]?.ten} đã kiểm kê, lệch ${kk.thieu + kk.thua} mặt hàng`
-        : kk.chuaKiem.length
-          ? `Chưa kiểm kê: ${kk.chuaKiem.join(', ')}`
-          : cnKiem.length > 1
-            ? `Đủ ${cnKiem.length} cửa hàng, lệch ${kk.thieu + kk.thua} mặt hàng`
-            : `${cnKiem[0]?.ten} đã kiểm kê, lệch ${kk.thieu + kk.thua} mặt hàng`,
+      phu: canKk
+        ? (cnsChuaKk.length ? `Chưa kiểm kê: ${ch.ten}` : `Đã kiểm kê, lệch ${kk.thieu + kk.thua} mặt hàng`)
+        : (kk.chuaKiem.length ? `Chưa kiểm kê: ${kk.chuaKiem.join(', ')}` : `Đã kiểm kê, lệch ${kk.thieu + kk.thua} mặt hàng`),
       to: '/app/kho/5-1-10',
     },
-    {
-      xong: true,
-      ten: 'Phân bổ chi phí trong tháng',
-      phu: `Đã phân bổ ${moneyD(pbThang)}`,
-      to: '/app/ccdc/8-1-1',
-    },
-    {
-      xong: cho.so === 0,
-      ten: 'Chi phí chờ phân bổ chưa ghi tăng thẻ',
-      phu: cho.so ? `Còn ${cho.so} khoản · ${moneyD(cho.tong)}` : 'Không còn khoản nào',
-      to: '/app/ccdc/8-1-1',
-    },
-    {
-      xong: true,
-      ten: 'Đối chiếu tồn quỹ cuối tháng',
-      phu: `Tồn quỹ ${moneyD(tonQuy)}`,
-      to: `/app/trang-chu/lich-su-quy?quy=tat-ca&thang=${canKhoa.thang}`,
-    },
-    {
-      xong: phieuCho === 0,
-      ten: 'Phiếu thu, chi FABi chờ xử lý',
-      phu: phieuCho ? `Còn ${phieuCho} phiếu chờ gán phương thức thanh toán` : 'Không còn phiếu chờ gán phương thức thanh toán',
-      to: '/app/danh-muc/1-12?tich=1',
-    },
+    { xong: true, ten: 'Phân bổ chi phí trong tháng', phu: `Đã phân bổ ${moneyD(pbThang)}`, to: '/app/ccdc/8-1-1' },
+    { xong: cho.so === 0, ten: 'Chi phí chờ phân bổ chưa ghi tăng thẻ', phu: cho.so ? `Còn ${cho.so} khoản · ${moneyD(cho.tong)}` : 'Không còn khoản nào', to: '/app/ccdc/8-1-1' },
+    { xong: true, ten: 'Đối chiếu tồn quỹ cuối tháng', phu: `Tồn quỹ ${moneyD(tonQuy)}`, to: `/app/trang-chu/lich-su-quy?quy=tat-ca&thang=${ky.thang}` },
+    { xong: phieuCho === 0, ten: 'Phiếu thu, chi FABi chờ xử lý', phu: `Còn ${phieuCho} phiếu chờ gán phương thức thanh toán`, to: '/app/danh-muc/1-12?tich=1' },
   ]
-  const soXongStandard = buocStandard.filter(b => b.xong).length
-
-  const khoaStandard = () => {
-    khoaSoCuaHang(khoaTiep, false, 'Khoá sổ', s.ten)
-    toast(`Đã khoá sổ ${cungMoc ? `tháng ${nhanStandard}, ${pham}` : `tháng kế tiếp của ${khoaTiep.length} cửa hàng`}. Phiếu trong tháng chỉ xem, không sửa, không xoá được`)
+  const soXong = buoc.filter(b => b.xong).length
+  const khoa = () => {
+    while (soKy(khoaSoDenCua(ch.id)) < soKy(ky)) khoaSoCuaHang(ids, false, 'Khoá sổ', s.ten)
+    toast(`Đã khoá sổ ${truoc.length ? `đến hết tháng ${nhanKy(ky)}` : `tháng ${nhanKy(ky)}`}, ${ch.ten}`)
+    onDong()
   }
+  return (
+    <div className="m-loc-overlay" onClick={onDong}>
+      <div className="m-loc-tam m-ks-sheet" onClick={e => e.stopPropagation()}>
+        <div className="m-tam-keo" />
+        <div className="m-ks-sheet-dau">
+          <b>Khoá sổ tháng {nhanKy(ky)}</b>
+          <span className="m-ks-sheet-phu">{ch.ten} · {soXong}/{buoc.length} bước đã xong</span>
+        </div>
+        <div className="m-ks-sheet-than">
+          {truoc.length > 0 && (
+            <div className="m-tacvu-ks-note warn">
+              Tháng {truoc.map(nhanKy).join(', ')} chưa khoá sổ. Khoá tháng {nhanKy(ky)} thì khoá luôn các tháng này.
+            </div>
+          )}
+          <div className="m-tacvu-bc-ds">
+            {buoc.map(b => {
+              const laKkChuaXong = !b.xong && b.ten === 'Kiểm kê cuối tháng' && canKk
+              return (
+                <div key={b.ten} className={`m-tacvu-bc-dong${!b.xong ? ' mo' : ''}`}>
+                  <span className={`m-tacvu-bc-ic ${b.xong ? 'ok' : 'now'}`}>
+                    {b.xong ? <Icon n="check" className="ic sm" /> : null}
+                  </span>
+                  <div className="m-tacvu-bc-info" style={{ flex: 1 }}>
+                    <span className="m-tacvu-bc-ten">{b.ten}</span>
+                    <span className="m-tacvu-bc-sub">{b.phu}</span>
+                    {laKkChuaXong && (
+                      <div className="m-ks-bc-nut-doc">
+                        <button type="button" className="btn sm nhat" onClick={() => setMoChot(true)}>Chốt theo tồn hệ thống</button>
+                        <Link to="/app/kho/5-1-10/moi" className="btn sm pri" onClick={onDong}>Lập phiếu kiểm kê</Link>
+                      </div>
+                    )}
+                  </div>
+                  {b.to && !laKkChuaXong && (
+                    <Link to={b.to} className="btn sm ghost" onClick={onDong}>Xem</Link>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+        <div className="m-ks-sheet-chan">
+          <button type="button" className="btn m-ks-day-mo" onClick={onDong}>Huỷ</button>
+          <button type="button" className="btn m-ks-day-khoa" onClick={khoa}>Khoá sổ tháng {ky.thang}</button>
+        </div>
+        {moChot && <HopChotTonHt thang={ky.thang} cns={cnsChuaKk} onDong={() => setMoChot(false)} />}
+      </div>
+    </div>
+  )
+}
 
-  const xacNhanMoStandard = () => {
-    if (!lyDoStandard.trim()) {
-      toast('Nhập lý do mở khoá')
-      return
+function MSheetMo({ ch, ky, onDong }: { ch: CuaHang; ky: KyKhoa; onDong: () => void }) {
+  const { s, toast } = useSession()
+  const [lyDo, setLyDo] = useState('')
+  const l = lanKhoa(ch, ky)
+  const mo = () => {
+    if (!lyDo.trim()) { toast('Nhập lý do mở khoá', { loai: 'loi' }); return }
+    khoaSoCuaHang([ch.id], true, `Mở khoá, lý do: ${lyDo.trim()}`, s.ten)
+    toast(`Đã mở khoá tháng ${nhanKy(ky)}, ${ch.ten}`)
+    onDong()
+  }
+  return (
+    <div className="m-loc-overlay" onClick={onDong}>
+      <div className="m-loc-tam m-ks-sheet" onClick={e => e.stopPropagation()}>
+        <div className="m-tam-keo" />
+        <div className="m-ks-sheet-dau">
+          <b>Mở khoá tháng {nhanKy(ky)}?</b>
+          <span className="m-ks-sheet-phu">{ch.ten}{l ? ` · Khoá lúc ${l.luc}` : ''}</span>
+        </div>
+        <div className="m-ks-sheet-than">
+          <p className="m-ks-sheet-mota">Chứng từ tháng {ky.thang} sửa, xoá được lại. Báo cáo đã nộp có thể khác số trên phần mềm.</p>
+          <label className="m-ks-nhan" htmlFor="m-ks-ly-do">Lý do mở khoá</label>
+          <textarea
+            id="m-ks-ly-do"
+            className="inp m-ks-textarea"
+            rows={3}
+            placeholder={`Vd bổ sung hoá đơn điện tháng ${ky.thang}`}
+            value={lyDo}
+            onChange={e => setLyDo(e.target.value)}
+          />
+        </div>
+        <div className="m-ks-sheet-chan">
+          <button type="button" className="btn m-ks-day-mo" onClick={onDong}>Huỷ</button>
+          <button type="button" className="btn m-ks-day-khoa" onClick={mo}>Mở khoá tháng {ky.thang}</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function MSheetKhoaHangLoat({ onDong }: { onDong: () => void }) {
+  const { s, toast } = useSession()
+  const [chon, setChon] = useState<string[]>(() => CUA_HANG.filter(c => sanSang(khoaSoDenCua(c.id))).map(c => c.id))
+  const dsKy = dsKyKhoa(chon)
+  const [dich, setDich] = useState(() => (dsKy[0] ? soKy(dsKy[0]) : 0))
+  const toggle = (id: string) => {
+    const moi = chon.includes(id) ? chon.filter(x => x !== id) : [...chon, id]
+    setChon(moi)
+    const ds = dsKyKhoa(moi)
+    if (!ds.some(k => soKy(k) === dich)) setDich(ds[0] ? soKy(ds[0]) : 0)
+  }
+  const kyDich = dsKy.find(k => soKy(k) === dich) ?? dsKy[0]
+  const seKhoa = chon.filter(id => {
+    if (!kyDich) return false
+    return soKy(kySau(khoaSoDenCua(id))) <= soKy(kyDich)
+  })
+  const mocChon = mocChonChu(chon)
+  const khoa = () => {
+    if (!seKhoa.length || !kyDich) { toast('Chọn cửa hàng cần khoá', { loai: 'loi' }); return }
+    const dichSo = soKy(kyDich)
+    for (;;) {
+      const con = seKhoa.filter(id => soKy(khoaSoDenCua(id)) < dichSo)
+      if (!con.length) break
+      khoaSoCuaHang(con, false, 'Khoá sổ', s.ten)
     }
-    khoaSoCuaHang(cns.map(c => c.id), true, `Mở khoá, lý do: ${lyDoStandard.trim()}`, s.ten)
-    toast(cungMoc ? `Đã mở khoá tháng ${nhanKy(daKhoa)}, ${pham}` : `Đã mở khoá tháng gần nhất của ${cns.length} cửa hàng`)
-    setMoKhoaStandard(false)
-    setLyDoStandard('')
+    toast(`Đã khoá sổ đến hết tháng ${nhanKy(kyDich)}, ${tenCh(seKhoa)}`)
+    onDong()
   }
+  return (
+    <div className="m-loc-overlay" onClick={onDong}>
+      <div className="m-loc-tam m-ks-sheet" onClick={e => e.stopPropagation()}>
+        <div className="m-tam-keo" />
+        <div className="m-ks-sheet-dau">
+          <b>Khoá sổ hàng loạt</b>
+          <span className="m-ks-sheet-phu">Chọn cửa hàng và tháng cần khoá</span>
+        </div>
+        <div className="m-ks-sheet-than">
+          <div className="m-ks-nhan">Cửa hàng</div>
+          <div className="m-ks-ch-ds">
+            {CUA_HANG.map(c => (
+              <label key={c.id} className="m-ks-ch-muc">
+                <input type="checkbox" checked={chon.includes(c.id)} onChange={() => toggle(c.id)} />
+                <span>{c.ten}</span>
+                <small>Khoá tới {nhanKy(khoaSoDenCua(c.id))}</small>
+              </label>
+            ))}
+          </div>
+          <label className="m-ks-nhan" htmlFor="m-ks-hl-den">Khoá đến hết tháng</label>
+          <select
+            id="m-ks-hl-den"
+            className="inp m-ks-select"
+            disabled={!dsKy.length}
+            value={kyDich ? String(soKy(kyDich)) : ''}
+            onChange={e => setDich(Number(e.target.value))}
+          >
+            {dsKy.length ? dsKy.map(k => <option key={soKy(k)} value={String(soKy(k))}>Tháng {nhanKy(k)}</option>) : <option value="">Đã khoá hết các tháng</option>}
+          </select>
+          {mocChon && <p className="m-ks-sheet-mota">{mocChon}</p>}
+        </div>
+        <div className="m-ks-sheet-chan">
+          <button type="button" className="btn m-ks-day-mo" onClick={onDong}>Huỷ</button>
+          <button type="button" className="btn m-ks-day-khoa" disabled={!seKhoa.length || !kyDich} onClick={khoa}>
+            Khoá {seKhoa.length} cửa hàng
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function MSheetMoHangLoat({ onDong }: { onDong: () => void }) {
+  const { s, toast } = useSession()
+  const [chon, setChon] = useState<string[]>([])
+  const dsKy = dsKyMo(chon)
+  const [tu, setTu] = useState(() => (dsKy[0] ? soKy(dsKy[0]) : 0))
+  const [lyDo, setLyDo] = useState('')
+  const toggle = (id: string) => {
+    const moi = chon.includes(id) ? chon.filter(x => x !== id) : [...chon, id]
+    setChon(moi)
+    const ds = dsKyMo(moi)
+    if (!ds.some(k => soKy(k) === tu)) setTu(ds[0] ? soKy(ds[0]) : 0)
+  }
+  const kyTu = dsKy.find(k => soKy(k) === tu) ?? dsKy[0]
+  const seMo = chon.filter(id => {
+    if (!kyTu) return false
+    const d = khoaSoDenCua(id)
+    return d.nam > 0 && d.thang > 0 && soKy(d) >= soKy(kyTu)
+  })
+  const mocChon = mocChonChu(chon)
+  const mo = () => {
+    if (!seMo.length || !kyTu) { toast('Chọn cửa hàng cần mở khoá', { loai: 'loi' }); return }
+    if (!lyDo.trim()) { toast('Nhập lý do mở khoá', { loai: 'loi' }); return }
+    const tuSo = soKy(kyTu)
+    for (;;) {
+      const con = seMo.filter(id => soKy(khoaSoDenCua(id)) >= tuSo)
+      if (!con.length) break
+      khoaSoCuaHang(con, true, `Mở khoá, lý do: ${lyDo.trim()}`, s.ten)
+    }
+    toast(`Đã mở khoá từ tháng ${nhanKy(kyTu)}, ${tenCh(seMo)}`)
+    onDong()
+  }
+  return (
+    <div className="m-loc-overlay" onClick={onDong}>
+      <div className="m-loc-tam m-ks-sheet" onClick={e => e.stopPropagation()}>
+        <div className="m-tam-keo" />
+        <div className="m-ks-sheet-dau">
+          <b>Mở khoá hàng loạt</b>
+          <span className="m-ks-sheet-phu">Chứng từ từ tháng chọn trở về sau sửa, xoá được lại</span>
+        </div>
+        <div className="m-ks-sheet-than">
+          <div className="m-ks-nhan">Cửa hàng</div>
+          <div className="m-ks-ch-ds">
+            {CUA_HANG.map(c => (
+              <label key={c.id} className="m-ks-ch-muc">
+                <input type="checkbox" checked={chon.includes(c.id)} onChange={() => toggle(c.id)} />
+                <span>{c.ten}</span>
+                <small>Khoá tới {nhanKy(khoaSoDenCua(c.id))}</small>
+              </label>
+            ))}
+          </div>
+          <label className="m-ks-nhan" htmlFor="m-ks-hl-tu">Mở khoá từ tháng</label>
+          <select
+            id="m-ks-hl-tu"
+            className="inp m-ks-select"
+            disabled={!dsKy.length}
+            value={kyTu ? String(soKy(kyTu)) : ''}
+            onChange={e => setTu(Number(e.target.value))}
+          >
+            {dsKy.length ? dsKy.map(k => <option key={soKy(k)} value={String(soKy(k))}>Tháng {nhanKy(k)}</option>) : <option value="">Chưa khoá tháng nào</option>}
+          </select>
+          {mocChon && <p className="m-ks-sheet-mota">{mocChon}</p>}
+          <label className="m-ks-nhan" htmlFor="m-ks-hl-lydo">Lý do mở khoá</label>
+          <textarea
+            id="m-ks-hl-lydo"
+            className="inp m-ks-textarea"
+            rows={2}
+            placeholder={kyTu ? `Vd bổ sung hoá đơn điện tháng ${kyTu.thang}` : 'Vd bổ sung hoá đơn điện'}
+            value={lyDo}
+            onChange={e => setLyDo(e.target.value)}
+          />
+        </div>
+        <div className="m-ks-sheet-chan">
+          <button type="button" className="btn m-ks-day-mo" onClick={onDong}>Huỷ</button>
+          <button type="button" className="btn m-ks-day-khoa" onClick={mo}>
+            Mở khoá {seMo.length} cửa hàng
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function MSheetLichSu({ onDong }: { onDong: () => void }) {
+  return (
+    <div className="m-loc-overlay" onClick={onDong}>
+      <div className="m-loc-tam m-ks-sheet" onClick={e => e.stopPropagation()}>
+        <div className="m-tam-keo" />
+        <div className="m-ks-sheet-dau">
+          <b>Lịch sử khoá sổ</b>
+          <span className="m-ks-sheet-phu">{LICH_SU_KHOA_SO.length} lượt thao tác</span>
+        </div>
+        <div className="m-ks-sheet-than">
+          <div className="m-tacvu-nk-ds">
+            {LICH_SU_KHOA_SO.map((ls, idx) => (
+              <div key={idx} className="m-tacvu-nk-dong">
+                <div className="m-tacvu-nk-trai">
+                  <span className="m-tacvu-nk-nd">{ls.viec} · kỳ {ls.ky}</span>
+                  <span className="m-tacvu-nk-luc">{ls.ch ? `${ls.ch} · ` : ''}{ls.ai} · {ls.luc}</span>
+                </div>
+                <span className={`m-ks-pill ${ls.viec.startsWith('Khoá') ? 'ok' : 'warn'}`}>
+                  {ls.viec.startsWith('Khoá') ? 'Khoá sổ' : 'Mở khoá'}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="m-ks-sheet-chan">
+          <button type="button" className="btn m-ks-day-mo" onClick={onDong}>Đóng</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function MKhoaSoPro() {
+  const { s, toast } = useSession()
+  const dv = donViHienTai(s)
+  const { pham } = mocKhoaSo(s.cuaHang)
 
   // ── 2. Logic cho gói khác (Standard, Plus, Pro theo CuoiKy.tsx) ──
   const [khoaPro, setKhoaPro] = useState(false)
@@ -185,200 +598,56 @@ export const MKhoaSo: FC<ScreenProps> = () => {
             </div>
           </div>
 
-          {laStandard ? (
-            <>
-              <div className="m-tacvu-cd-dong">
-                <span className="m-tacvu-cd-nhan">Đã khoá đến hết</span>
-                <div className="m-tacvu-cd-tri">
-                  <span>{cungMoc ? `Tháng ${nhanKy(daKhoa)}` : 'Khác nhau từng cửa hàng'}</span>
-                </div>
-              </div>
-              <div className="m-tacvu-cd-dong">
-                <span className="m-tacvu-cd-nhan">Kỳ tiếp theo</span>
-                <span className={`m-tacvu-badge ${khoaDuocStandard ? 'ok' : 'warn'}`}>
-                  {khoaDuocStandard ? `Tháng ${nhanStandard} (sẵn sàng)` : `Tháng ${nhanStandard} (đang mở)`}
-                </span>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="m-tacvu-cd-dong" onClick={() => setMoChonKy(true)}>
-                <span className="m-tacvu-cd-nhan">Kỳ khoá sổ</span>
-                <div className="m-tacvu-cd-tri">
-                  <span>{kyChonPro}</span>
-                  <Icon n="chevr" className="ic sm" />
-                </div>
-              </div>
-              <div className="m-tacvu-cd-dong">
-                <span className="m-tacvu-cd-nhan">Trạng thái</span>
-                <span className={`m-tacvu-badge ${khoaPro ? 'err' : 'ok'}`}>
-                  {khoaPro ? 'Đã khoá' : 'Đang mở'}
-                </span>
-              </div>
-            </>
-          )}
+          <div className="m-tacvu-cd-dong" onClick={() => setMoChonKy(true)}>
+            <span className="m-tacvu-cd-nhan">Kỳ khoá sổ</span>
+            <div className="m-tacvu-cd-tri">
+              <span>{kyChonPro}</span>
+              <Icon n="chevr" className="ic sm" />
+            </div>
+          </div>
+          <div className="m-tacvu-cd-dong">
+            <span className="m-tacvu-cd-nhan">Trạng thái</span>
+            <span className={`m-tacvu-badge ${khoaPro ? 'err' : 'ok'}`}>
+              {khoaPro ? 'Đã khoá' : 'Đang mở'}
+            </span>
+          </div>
         </div>
 
-        <div className={`m-tacvu-ks-note ${laStandard ? 'ok' : khoaPro ? 'ok' : 'warn'}`}>
-          {laStandard
-            ? `${cungMoc ? `${pham} đã khoá sổ đến hết tháng ${nhanKy(daKhoa)}` : `${pham} khoá sổ đến tháng khác nhau, xem từng cửa hàng dưới`}. Phiếu trong các tháng đã khoá chỉ xem, không sửa, không xoá; ô Tháng ghi nhận chi phí không chọn được các tháng này.`
-            : khoaPro
-              ? 'Kỳ 9/2026 đã khoá lúc 07/10/2026. Chứng từ trong kỳ không sửa được. Sai sót phát hiện sau thì lập bút toán điều chỉnh ở kỳ đang mở.'
-              : 'Khoá sổ khi chưa làm đủ các bước thì báo cáo tài chính kỳ 9 có thể sai. Vẫn khoá được, hệ thống ghi lại người khoá và thời điểm.'}
+        <div className={`m-tacvu-ks-note ${khoaPro ? 'ok' : 'warn'}`}>
+          {khoaPro
+            ? 'Kỳ 9/2026 đã khoá lúc 07/10/2026. Chứng từ trong kỳ không sửa được. Sai sót phát hiện sau thì lập bút toán điều chỉnh ở kỳ đang mở.'
+            : 'Khoá sổ khi chưa làm đủ các bước thì báo cáo tài chính kỳ 9 có thể sai. Vẫn khoá được, hệ thống ghi lại người khoá và thời điểm.'}
         </div>
       </div>
 
-      {/* Mốc khoá từng cửa hàng (T19): bấm để chọn cửa hàng đó, khoá, mở khoá riêng */}
-      {laStandard && CUA_HANG.length > 1 && (
-        <div className="m-tacvu-the">
-          <div className="m-tacvu-the-tieu">Khoá sổ từng cửa hàng</div>
-          <div className="m-tacvu-cd-ds">
-            <div className="m-tacvu-cd-dong" onClick={() => set({ cuaHang: 'all' })}>
-              <span className="m-tacvu-cd-nhan">{cns.length > 1 ? <b>Tất cả cửa hàng</b> : 'Tất cả cửa hàng'}</span>
-              <div className="m-tacvu-cd-tri"><span>Khoá cùng lúc</span><Icon n="chevr" className="ic sm" /></div>
-            </div>
-            {CUA_HANG.map(c => {
-              const den = khoaSoDenCua(c.id)
-              const chon = ds.length === 1 && ds[0].c.id === c.id
-              return (
-                <div key={c.id} className="m-tacvu-cd-dong" onClick={() => set({ cuaHang: c.id })}>
-                  <span className="m-tacvu-cd-nhan">{chon ? <b>{c.ngan}</b> : c.ngan}</span>
-                  <div className="m-tacvu-cd-tri"><span>Khoá đến {nhanKy(den)}</span><Icon n="chevr" className="ic sm" /></div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* 2. Khung nhập lý do mở khoá (gói Free) */}
-      {laStandard && moKhoaStandard && (
-        <div className="m-tacvu-the" style={{ borderColor: 'var(--blue, #0560a6)' }}>
-          <div className="m-tacvu-the-tieu">{nutMo}, {pham}</div>
-          <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>
-            Mở khoá sẽ cho phép sửa, xoá chứng từ {cungMoc ? `tháng ${nhanKy(daKhoa)}` : 'tháng khoá gần nhất của từng cửa hàng'}. Bắt buộc nhập lý do mở khoá.
-          </p>
-          <textarea
-            className="inp ks-ly-do"
-            rows={3}
-            autoFocus
-            placeholder="Lý do mở khoá, ví dụ: bổ sung hoá đơn tiền điện tháng 8"
-            value={lyDoStandard}
-            onChange={e => setLyDoStandard(e.target.value)}
-            style={{ width: '100%', boxSizing: 'border-box', borderRadius: 8, padding: 8, border: '1px solid var(--border)', fontSize: 13 }}
-          />
-          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
-            <button
-              type="button"
-              className="btn sm"
-              onClick={() => {
-                setMoKhoaStandard(false)
-                setLyDoStandard('')
-              }}
-            >
-              Huỷ
-            </button>
-            <button
-              type="button"
-              className="btn pri sm"
-              onClick={xacNhanMoStandard}
-            >
-              Xác nhận mở khoá
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* 3. Thẻ các bước kiểm tra */}
       <div className="m-tacvu-the">
-        <div className="m-tacvu-the-tieu">
-          {laStandard
-            ? khoaDuocStandard
-              ? `Kiểm tra trước khi khoá sổ tháng ${nhanStandard} (${soXongStandard}/${buocStandard.length})`
-              : `Tháng ${nhanStandard} đang mở`
-            : `Các bước khoá sổ ${kyChonPro}`}
-        </div>
+        <div className="m-tacvu-the-tieu">{`Các bước khoá sổ ${kyChonPro}`}</div>
 
-        {laStandard ? (
-          khoaDuocStandard ? (
-            <div className="m-tacvu-bc-ds">
-              {buocStandard.map(b => {
-                const laKkChuaXong = !b.xong && b.ten === 'Kiểm kê cuối tháng' && canKkStandard
-                return (
-                  <div key={b.ten} className={`m-tacvu-bc-dong${!b.xong ? ' mo' : ''}`}>
-                    <span className={`m-tacvu-bc-ic ${b.xong ? 'ok' : 'now'}`}>
-                      {b.xong ? <Icon n="check" className="ic sm" /> : null}
-                    </span>
-                    <div className="m-tacvu-bc-info" style={{ flex: 1 }}>
-                      <span className="m-tacvu-bc-ten">{b.ten}</span>
-                      <span className="m-tacvu-bc-sub" style={laKkChuaXong ? { color: 'var(--amber, #a86a0c)' } : undefined}>
-                        {b.phu}
-                      </span>
-                      {laKkChuaXong && (
-                        <div className="m-ks-bc-nut-doc">
-                          <button
-                            type="button"
-                            className="btn sm nhat"
-                            onClick={() => setMoChotStandard(true)}
-                          >
-                            Chốt theo tồn hệ thống
-                          </button>
-                          <Link to="/app/kho/5-1-10/moi" className="btn sm pri">
-                            Lập phiếu kiểm kê
-                          </Link>
-                        </div>
-                      )}
-                    </div>
-                    {b.to && !laKkChuaXong && (
-                      <Link
-                        to={b.to}
-                        className="btn sm ghost"
-                        style={{ flexShrink: 0, padding: '2px 8px', fontSize: 12 }}
-                      >
-                        Xem
-                      </Link>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          ) : (
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>
-              Tháng {nhanStandard} chưa hết nên chưa khoá được. Hết tháng, làm đủ các bước rồi khoá để chốt số liệu.
-            </p>
-          )
-        ) : (
-          <div className="m-tacvu-bc-ds">
-            {dsBuocPro.map(([st, b, sub, ok]) => (
-              <div key={b} className={`m-tacvu-bc-dong${!ok ? ' mo' : ''}`}>
-                <span className={`m-tacvu-bc-ic ${khoaPro || st === 'done' ? 'ok' : st === 'now' ? 'now' : ''}`}>
-                  {(khoaPro || st === 'done') ? <Icon n="check" className="ic sm" /> : null}
-                </span>
-                <div className="m-tacvu-bc-info">
-                  <span className="m-tacvu-bc-ten">{b}</span>
-                  <span className="m-tacvu-bc-sub">{sub}</span>
-                </div>
+        <div className="m-tacvu-bc-ds">
+          {dsBuocPro.map(([st, b, sub, ok]) => (
+            <div key={b} className={`m-tacvu-bc-dong${!ok ? ' mo' : ''}`}>
+              <span className={`m-tacvu-bc-ic ${khoaPro || st === 'done' ? 'ok' : st === 'now' ? 'now' : ''}`}>
+                {(khoaPro || st === 'done') ? <Icon n="check" className="ic sm" /> : null}
+              </span>
+              <div className="m-tacvu-bc-info">
+                <span className="m-tacvu-bc-ten">{b}</span>
+                <span className="m-tacvu-bc-sub">{sub}</span>
               </div>
-            ))}
-          </div>
-        )}
-
-        {laStandard && khoaDuocStandard && soXongStandard < buocStandard.length && (
-          <div className="m-tacvu-ks-note warn" style={{ marginTop: 6 }}>
-            Còn bước chưa xong, khoá lúc này thì số liệu tháng {nhanStandard} có thể chưa đủ. Vẫn khoá được, hệ thống ghi lại người khoá và thời điểm.
-          </div>
-        )}
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* 4. Thẻ lịch sử khoá sổ */}
       <div className="m-tacvu-the">
         <div className="m-tacvu-the-tieu">Lịch sử khoá sổ</div>
         <div className="m-tacvu-nk-ds">
-          {(laStandard ? LICH_SU_KHOA_SO : lichSuPro).map((ls, idx) => (
+          {lichSuPro.map((ls, idx) => (
             <div key={idx} className="m-tacvu-nk-dong">
               <div className="m-tacvu-nk-trai">
                 <span className="m-tacvu-nk-nd">{ls.viec} kỳ {ls.ky}</span>
-                <span className="m-tacvu-nk-luc">{'ch' in ls && ls.ch ? `${ls.ch} · ` : ''}{ls.ai} · {ls.luc}</span>
+                <span className="m-tacvu-nk-luc">{ls.ai} · {ls.luc}</span>
               </div>
               <span className={`m-tacvu-badge ${ls.viec === 'Khoá sổ' ? 'err' : 'ok'}`}>
                 {ls.viec.startsWith('Khoá') ? 'Khoá sổ' : 'Mở khoá'}
@@ -390,79 +659,25 @@ export const MKhoaSo: FC<ScreenProps> = () => {
 
       {/* 5. Nút thao tác dưới chân */}
       <div className="m-tacvu-day" style={{ gap: 10 }}>
-        {laStandard ? (
-          <>
-            <button
-              type="button"
-              className="btn"
-              style={{
-                flex: 1,
-                minHeight: 44,
-                borderRadius: 12,
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 6,
-              }}
-              onClick={() => setMoKhoaStandard(v => !v)}
-            >
-              <Icon n="lock" className="ic sm" />
-              <span>{nutMo}</span>
-            </button>
-            {khoaDuocStandard && (
-              <button
-                type="button"
-                className="btn acc"
-                style={{
-                  flex: 1,
-                  minHeight: 44,
-                  borderRadius: 12,
-                  fontWeight: 600,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 6,
-                }}
-                onClick={khoaStandard}
-              >
-                <Icon n="lock" className="ic sm" />
-                <span>{nutKhoa}</span>
-              </button>
-            )}
-          </>
-        ) : (
-          <button
-            type="button"
-            className={`m-tacvu-btn-thuc-hien btn ${khoaPro ? '' : 'acc'}`}
-            onClick={onBatKhoaPro}
-          >
-            <Icon n="lock" className="ic sm" />
-            <span>{khoaPro ? 'Mở khoá kỳ' : `Khoá sổ ${kyChonPro}`}</span>
-          </button>
-        )}
+        <button
+          type="button"
+          className={`m-tacvu-btn-thuc-hien btn ${khoaPro ? '' : 'acc'}`}
+          onClick={onBatKhoaPro}
+        >
+          <Icon n="lock" className="ic sm" />
+          <span>{khoaPro ? 'Mở khoá kỳ' : `Khoá sổ ${kyChonPro}`}</span>
+        </button>
       </div>
 
       {/* Popup chọn kỳ (gói khác) */}
-      {!laStandard && (
-        <MChon
-          mo={moChonKy}
-          onDong={() => setMoChonKy(false)}
-          tieuDe="Chọn kỳ khoá sổ"
-          ds={dsKyPro}
-          chon={kyChonPro}
-          onChon={k => setKyChonPro(k)}
-        />
-      )}
-
-      {/* Hộp chốt tồn hệ thống (T902) */}
-      {moChotStandard && (
-        <HopChotTonHt
-          thang={canKhoa.thang}
-          cns={cnsChuaKkStandard}
-          onDong={() => setMoChotStandard(false)}
-        />
-      )}
+      <MChon
+        mo={moChonKy}
+        onDong={() => setMoChonKy(false)}
+        tieuDe="Chọn kỳ khoá sổ"
+        ds={dsKyPro}
+        chon={kyChonPro}
+        onChon={k => setKyChonPro(k)}
+      />
     </div>
   )
 }

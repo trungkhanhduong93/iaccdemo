@@ -238,14 +238,14 @@ function gomTop(phan: { ten: string; v: number }[], thang: string[], donVi: stri
   return kq
 }
 
-/** Bốn vành khuyên của cửa hàng k (-1 = tất cả) ở tháng thứ i: kênh, cơ cấu chi phí, quỹ tiền (4 mục + Khác), nhóm hao hụt (2 mục + Khác) */
+/** Bốn vành khuyên của cửa hàng k (-1 = tất cả) ở tháng thứ i: kênh, cơ cấu chi phí, quỹ tiền, nhóm hao hụt (2 mục + Khác) */
 export function coCauThang(k: number, i: number): { kenh: PhanCoCau[]; chiPhi: PhanCoCau[]; quy: PhanCoCau[]; haoHut: PhanCoCau[] } {
   const c = chuoiThang(k), hh = haoHut(k, c), soDu = thuChi(k).soDu[i], hd = c.dt[i] - c.nvl[i] - c.ln[i]
   const chia = (tong: number, ds: { ten: string; ty: number }[]) => chiaTheoTy(tong, ds.map(r => r.ty)).map((v, n) => ({ ten: ds[n].ten, v }))
   return {
-    kenh: gomTop(chia(c.dt[i], KENH), THANG_MAU.xanh, 'kênh', 4),
-    chiPhi: gomTop([{ ten: 'NVL', v: c.nvl[i] }, ...chia(hd, CO_CAU_CHI_PHI)], THANG_MAU.cam, 'khoản', 4),
-    quy: gomTop(chia(soDu, QUY_TIEN), THANG_MAU.la, 'quỹ', 4),
+    kenh: gomTop(chia(c.dt[i], KENH), THANG_MAU.xanh, 'kênh', 2),
+    chiPhi: gomTop([{ ten: 'NVL', v: c.nvl[i] }, ...chia(hd, CO_CAU_CHI_PHI)], THANG_MAU.cam, 'khoản', 2),
+    quy: gomTop(chia(soDu, QUY_TIEN), THANG_MAU.la, 'quỹ', 2),
     haoHut: gomTop(chia(hh.gia[i], NHOM_HAO_HUT), THANG_MAU.tim, 'nhóm', 2),
   }
 }
