@@ -1,6 +1,6 @@
 // Hệ thống: người dùng, phân quyền, gói thuê bao, cấu hình, thông tin đơn vị
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import type { Col, Row, ScreenDef, ScreenProps } from '../types'
 import { MODULES, duongDan, hienMan, laBaoCao } from '../../app/registry'
 import { donViHienTai, dsCuaHang, dsDonVi, gtgtTyLe, loaiHinhDv, useSession, cheDoHienTai, namTaiChinh, ngayDauNam, ngayLamViec, type PpGtgt, type PpTndn, type Session } from '../../app/session'
@@ -23,6 +23,7 @@ import type { CauHinhDM } from '../danh-muc/truong-dm'
 import type { KieuSo } from '../../ui/format'
 import { LAM_TRON_MAC_DINH, O_LAM_TRON, type LamTronSo } from '../../app/lam-tron-so'
 import { CauHinhChungTu } from './CauHinhChungTu'
+import { CauHinhBaoCao } from './cong-thuc-bao-cao/CauHinhBaoCao'
 import { DS_TIEN_TE, TIEN_TE_MAC_DINH } from '../danh-muc/tien-te'
 import { TheCauHinhHddt, cauHinhHddt, loiHddt, type CauHinhHddt } from '../ban-hang/hddt'
 import { CACH_NVL, DS_CACH_NVL, cachNvlHienTai, datCachNvl, type CachNvl } from '../home/chi-phi-nvl'
@@ -678,7 +679,7 @@ export const KIEU_SO: Record<KieuSo, { ten: string; ngan: string; thap: string; 
   qt: { ten: 'Quốc tế', ngan: 'Dấu phẩy (,)', thap: 'Dấu chấm (.)', tien: '1,234,567,890', le: '1,234.56' },
 }
 
-export function CauHinh({ sc }: ScreenProps) {
+export function CauHinh({ sc, mod }: ScreenProps) {
   const { s, set, toast } = useSession()
   const noco = kieuGhiSo(s.cheDo) === 'noco'
   const [kieu, setKieu] = useState<KieuSo>(s.kieuSo?.[s.donVi] ?? 'vn')
@@ -721,7 +722,12 @@ export function CauHinh({ sc }: ScreenProps) {
   const [kyKc, setKyKc] = useState<'thang' | 'quy' | 'nam'>(s.kyKetChuyen?.[s.donVi] ?? 'thang')
   // Tiền tệ chính của đơn vị: mặc định VND; danh sách lấy từ danh mục tiền tệ (1.9)
   const [tienTe, setTienTe] = useState(s.tienTeChinh?.[s.donVi] ?? TIEN_TE_MAC_DINH)
-  const [tab, setTab] = useState('so')
+  const [searchParams] = useSearchParams()
+  const tabQuery = searchParams.get('tab')
+  const [tab, setTab] = useState(() => tabQuery ?? 'so')
+  useEffect(() => {
+    if (tabQuery) setTab(tabQuery)
+  }, [tabQuery])
   const luu = () => {
     const loi = loiGv() ?? (coHddt ? loiHddt(hd) : null)
     if (loi) { toast(loi, { loai: 'loi' }); return }
@@ -739,6 +745,7 @@ export function CauHinh({ sc }: ScreenProps) {
     { k: 'so', t: 'Cấu hình chung' },
     ...(s.goi !== 'S' && (coHddt || coGiamVat) ? [{ k: 'thue', t: 'Thuế và hóa đơn' }] : []),
     ...(s.goi !== 'S' ? [{ k: 'ct', t: 'Chứng từ' }] : []),
+    ...(s.goi === 'PR' ? [{ k: 'bc', t: 'Công thức báo cáo' }] : []),
   ]
   const tabHt = dsTab.some(x => x.k === tab) ? tab : 'so'
   const cot ={ gridTemplateColumns: 'minmax(0, 1fr)' }   // cột con không nở theo bảng rộng bên trong
@@ -747,7 +754,7 @@ export function CauHinh({ sc }: ScreenProps) {
       <h1 className="sr-only">{sc.ten}</h1>
       <div className="tabs" role="tablist" aria-label="Nhóm cấu hình kế toán" data-hd="tabCauHinh">
         {dsTab.map(x => <button key={x.k} role="tab" aria-selected={tabHt === x.k} className={tabHt === x.k ? 'on' : ''} onClick={() => setTab(x.k)}>{x.t}</button>)}
-        {tabHt !== 'ct' && <><span className="grow" /><button className="btn pri" data-hd="luuCh" onClick={luu}>Lưu</button></>}
+        {tabHt !== 'ct' && tabHt !== 'bc' && <><span className="grow" /><button className="btn pri" data-hd="luuCh" onClick={luu}>Lưu</button></>}
       </div>
       {tabHt === 'so' && <div className="grid g2" style={{ alignItems: 'start' }}>
         <div className="grid" style={cot}>
@@ -824,6 +831,7 @@ export function CauHinh({ sc }: ScreenProps) {
         </div>
       </div>}
       {tabHt === 'ct' && <CauHinhChungTu />}
+      {tabHt === 'bc' && <CauHinhBaoCao sc={sc} mod={mod} />}
       {tabHt === 'thue' && <div className="grid g2" style={{ alignItems: 'start' }}>
         <div className="grid" style={cot}>
         {coHddt && <Card title="Hoá đơn điện tử"><TheCauHinhHddt s={s} h={hd} dat={setHd} toast={toast} phan="trai" /></Card>}

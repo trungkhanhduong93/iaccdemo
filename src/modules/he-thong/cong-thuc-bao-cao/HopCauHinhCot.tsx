@@ -1,5 +1,5 @@
 // Hộp Cấu hình cột dùng chung cho mọi báo cáo (T1055 mục 8.7).
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState, type DragEvent } from 'react'
 import { createPortal } from 'react-dom'
 import type { CotBaoCao, KyCot } from '../../tong-hop/cong-thuc/kieu'
 import {
@@ -92,6 +92,66 @@ function dinhDangSo(c: CotBaoCao, v: number | null | undefined): string {
   return c.dinhDang === 'phanTram' ? fmtPhanTram(v) : money(v)
 }
 
+function useKeoTha(ds: readonly string[], doi: (moi: string[]) => void) {
+  const [keo, setKeo] = useState<string | null>(null)
+  const [dich, setDich] = useState<{ id: string; sau: boolean } | null>(null)
+  const keoRef = useRef<string | null>(null)
+
+  const xong = () => {
+    keoRef.current = null
+    setKeo(null)
+    setDich(null)
+  }
+
+  const props = (k: string) => ({
+    draggable: true,
+    onDragStart: (e: DragEvent<HTMLDivElement>) => {
+      keoRef.current = k
+      setKeo(k)
+      e.dataTransfer.effectAllowed = 'move'
+      e.dataTransfer.setData('text/plain', k)
+    },
+    onDragOver: (e: DragEvent<HTMLDivElement>) => {
+      const dangKeo = keoRef.current ?? keo
+      if (!dangKeo || dangKeo === k) return
+      e.preventDefault()
+      e.dataTransfer.dropEffect = 'move'
+      const sau = ds.indexOf(dangKeo) < ds.indexOf(k)
+      setDich(prev => (prev?.id === k && prev.sau === sau ? prev : { id: k, sau }))
+    },
+    onDrop: (e: DragEvent<HTMLDivElement>) => {
+      e.preventDefault()
+      const dangKeo = keoRef.current ?? keo ?? (e.dataTransfer.getData('text/plain') || null)
+      if (dangKeo && dangKeo !== k && ds.includes(dangKeo)) {
+        const moi = ds.filter(x => x !== dangKeo)
+        const i = moi.indexOf(k)
+        if (i !== -1) {
+          // Kéo xuống đặt sau dòng đích, kéo lên đặt trước dòng đích
+          moi.splice(ds.indexOf(dangKeo) < ds.indexOf(k) ? i + 1 : i, 0, dangKeo)
+          doi(moi)
+        }
+      }
+      xong()
+    },
+    onDragEnd: xong,
+  })
+
+  return { props, keo, dich }
+}
+
+function TayKeoCot() {
+  return (
+    <svg className="t1059-keo" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <circle cx="5.5" cy="3.5" r="1.25" />
+      <circle cx="10.5" cy="3.5" r="1.25" />
+      <circle cx="5.5" cy="8" r="1.25" />
+      <circle cx="10.5" cy="8" r="1.25" />
+      <circle cx="5.5" cy="12.5" r="1.25" />
+      <circle cx="10.5" cy="12.5" r="1.25" />
+    </svg>
+  )
+}
+
 export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotChon, onApDung, onHuy }: HopCauHinhCotProps) {
   const laBaoCaoThuong = Boolean(cotGoc)
   const nguonCot = cotGoc ?? (mau?.cot.length ? mau.cot : COT_MAC_DINH)
@@ -103,7 +163,7 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
     }
     return nguonCot.find(c => c.kieu === 'phepTinh')?.id ?? nguonCot[0]?.id ?? ''
   })
-  const [gon, setGon] = useState<{ ky: boolean; calc: boolean }>({ ky: false, calc: false })
+  const [anCotTat, setAnCotTat] = useState(false)
   const [bangHam, setBangHam] = useState(false)
   const [colErr, setColErr] = useState('')
   const [goiY, setGoiY] = useState<{ ds: CotBaoCao[]; len: number; idx: number }>({ ds: [], len: 0, idx: 0 })
@@ -277,6 +337,19 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
     onApDung(ds)
   }
 
+  const doiThuTu = (thuTuMoi: string[]) => {
+    setDs(prev => {
+      const byId = new Map(prev.map(c => [c.id, c]))
+      const moi = thuTuMoi.map(id => byId.get(id)).filter((c): c is CotBaoCao => Boolean(c))
+      for (const c of prev) {
+        if (!thuTuMoi.includes(c.id)) moi.push(c)
+      }
+      return moi
+    })
+  }
+
+  const keo = useKeoTha(ds.map(c => c.id), doiThuTu)
+
   const dongThu = useMemo(() => {
     if (!col) return null
     if (tinhThu) {
@@ -296,76 +369,10 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
     return { nhan: `${r.ma ? `${r.ma} ` : ''}${r.ten}`, val: kqThu.giaTri[r.id]?.[col.id] ?? null }
   }, [col, ds, tinhThu, kqThu, mau])
 
-  const renderNhom = (key: 'ky' | 'calc', ten: string, dem: string, dsNhom: CotBaoCao[]) => {
-    const boQuaCongTac = laBaoCaoThuong && key === 'ky'
-    const tat = boQuaCongTac ? 0 : dsNhom.filter(c => !c.hien).length
-    const dangGon = gon[key]
-    const hienThi = dsNhom.filter(
-      c => !dangGon || boQuaCongTac || c.hien || c.id === col?.id || (c.kieu === 'phepTinh' && Boolean(loiCot(ds, c))),
-    )
-    return (
-      <>
-        <div className="t1059-cl-h">
-          <span>
-            {ten}
-            <small>{dem}</small>
-          </span>
-          {tat > 0 && (
-            <button
-              type="button"
-              className="t1059-gon"
-              aria-expanded={!dangGon}
-              onClick={() => setGon(prev => ({ ...prev, [key]: !prev[key] }))}
-            >
-              {dangGon ? `Hiện ${tat} cột tắt` : 'Ẩn cột tắt'}
-              <Icon n={dangGon ? 'chevd' : 'chevu'} className="ic sm" />
-            </button>
-          )}
-        </div>
-        {hienThi.map(c => {
-          const coLoi = c.kieu === 'phepTinh' && Boolean(loiCot(ds, c))
-          const dangChon = c.id === col?.id
-          return (
-            <div
-              key={c.id}
-              ref={dangChon ? dangItemRef : undefined}
-              className={`t1059-item${dangChon ? ' dang' : ''}${c.hien || boQuaCongTac ? '' : ' off'}${coLoi ? ' loi' : ''}`}
-              role="button"
-              tabIndex={0}
-              onClick={() => chonCot(c.id)}
-              onKeyDown={e => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  chonCot(c.id)
-                }
-              }}
-            >
-              <span className={`t1059-ma${c.kieu === 'phepTinh' ? ' calc' : ''}`}>{c.ma}</span>
-              <span className="t1059-txt">
-                <b>{c.ten}</b>
-                <small className={coLoi ? 'loi' : ''}>{moTaNgan(ds, c, laBaoCaoThuong)}</small>
-              </span>
-              {!boQuaCongTac && (
-                <button
-                  type="button"
-                  className={`t1059-sw${c.hien ? ' on' : ''}`}
-                  role="switch"
-                  aria-checked={c.hien}
-                  aria-label={`Hiện cột ${c.ma} trên báo cáo`}
-                  onClick={e => {
-                    e.stopPropagation()
-                    capNhatCot(c.id, x => ({ ...x, hien: !x.hien }))
-                  }}
-                >
-                  <span />
-                </button>
-              )}
-            </div>
-          )
-        })}
-      </>
-    )
-  }
+  const tat = ds.filter(c => !(laBaoCaoThuong && c.kieu === 'ky') && !c.hien).length
+  const hienThi = ds.filter(
+    c => !anCotTat || (laBaoCaoThuong && c.kieu === 'ky') || c.hien || c.id === col?.id || (c.kieu === 'phepTinh' && Boolean(loiCot(ds, c))),
+  )
 
   const bt = col?.bieuThuc ?? ''
   const loiCt = col && col.kieu === 'phepTinh' && bt.trim() ? loiCongThuc(ds, col) : ''
@@ -386,8 +393,69 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
 
         <div className="t1059-body">
           <div className="t1059-list">
-            {renderNhom('ky', 'Cột mặc định', laBaoCaoThuong ? `${dsKy.length} cột` : `${dsKy.filter(c => c.hien).length}/${dsKy.length} đang hiện`, dsKy)}
-            {renderNhom('calc', 'Cột tính', `${dsTinh.length}/99 cột`, dsTinh)}
+            <div className="t1059-cl-h">
+              <span>
+                Cột báo cáo
+                <small>{dsKy.length} gốc · {dsTinh.length}/99 tính</small>
+              </span>
+              {tat > 0 && (
+                <button
+                  type="button"
+                  className="t1059-gon"
+                  aria-expanded={!anCotTat}
+                  onClick={() => setAnCotTat(v => !v)}
+                >
+                  {anCotTat ? `Hiện ${tat} cột tắt` : 'Ẩn cột tắt'}
+                  <Icon n={anCotTat ? 'chevd' : 'chevu'} className="ic sm" />
+                </button>
+              )}
+            </div>
+            {hienThi.map(c => {
+              const boQuaCongTac = laBaoCaoThuong && c.kieu === 'ky'
+              const coLoi = c.kieu === 'phepTinh' && Boolean(loiCot(ds, c))
+              const dangChon = c.id === col?.id
+              const dangKeo = keo.keo === c.id
+              const dichCls = keo.dich?.id === c.id ? (keo.dich.sau ? ' dich-duoi' : ' dich-tren') : ''
+              return (
+                <div
+                  key={c.id}
+                  ref={dangChon ? dangItemRef : undefined}
+                  className={`t1059-item${dangChon ? ' dang' : ''}${c.hien || boQuaCongTac ? '' : ' off'}${coLoi ? ' loi' : ''}${dangKeo ? ' dang-keo' : ''}${dichCls}`}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => chonCot(c.id)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      chonCot(c.id)
+                    }
+                  }}
+                  {...keo.props(c.id)}
+                >
+                  <TayKeoCot />
+                  <span className={`t1059-ma${c.kieu === 'phepTinh' ? ' calc' : ''}`}>{c.ma}</span>
+                  <span className="t1059-txt">
+                    <b>{c.ten}</b>
+                    <small className={coLoi ? 'loi' : ''}>{moTaNgan(ds, c, laBaoCaoThuong)}</small>
+                  </span>
+                  {!boQuaCongTac && (
+                    <button
+                      type="button"
+                      className={`t1059-sw${c.hien ? ' on' : ''}`}
+                      role="switch"
+                      aria-checked={c.hien}
+                      aria-label={`Hiện cột ${c.ma} trên báo cáo`}
+                      onClick={e => {
+                        e.stopPropagation()
+                        capNhatCot(c.id, x => ({ ...x, hien: !x.hien }))
+                      }}
+                    >
+                      <span />
+                    </button>
+                  )}
+                </div>
+              )
+            })}
             {dsTinh.length === 0 && <div className="t1059-trong">Chưa có cột tính.</div>}
             <button type="button" className="t1059-add" disabled={!maMoi} onClick={themCotTinh}>
               + Thêm cột tính
@@ -715,7 +783,7 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
 
         <div className="pn-chan t1059-modal-f">
           <span className="t1059-f-l">
-            {laBaoCaoThuong ? 'Cột tính nối sau cột cuối bảng, chỉ hiện trên màn hình.' : 'Báo cáo hiện cột mặc định trước, cột tính sau, theo thứ tự bên trái.'}
+            {laBaoCaoThuong ? 'Kéo tay nắm để đổi thứ tự cột. Cột tính chỉ hiện trên màn hình.' : 'Kéo tay nắm để đổi thứ tự cột. Báo cáo hiện cột theo thứ tự bên trái.'}
           </span>
           <button type="button" className="btn sm" onClick={onHuy}>
             Huỷ

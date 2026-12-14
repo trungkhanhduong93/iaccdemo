@@ -352,15 +352,36 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
     const cotTinh = cotMoi.filter(c => c.kieu === 'phepTinh')
     const tcHienTai = tcBC ?? {}
     const tinhMap = new Map(cotTinh.map(c => [c.id, c]))
-    const cotCapNhat = tcHienTai.cot
-      ?.filter(c => !/^C\d{2}$/.test(c.k) || tinhMap.has(c.k))
+    const base = (
+      tcHienTai.cot ??
+      (tt.colsGoc ?? []).map(c => ({ k: c.k, ten: c.t }))
+    )
+      .filter(c => !/^C\d{2}$/.test(c.k) || tinhMap.has(c.k))
       .map(c => {
         const t = tinhMap.get(c.k)
         return t ? { ...c, ten: t.ten, an: !t.hien } : c
       })
+    const daCo = new Set(base.map(c => c.k))
+    for (const c of tt.colsGoc ?? []) {
+      if (!daCo.has(c.k)) {
+        base.push({ k: c.k, ten: c.t })
+        daCo.add(c.k)
+      }
+    }
+    for (const t of cotTinh) {
+      if (!daCo.has(t.id)) {
+        base.push({ k: t.id, ten: t.ten, an: !t.hien })
+        daCo.add(t.id)
+      }
+    }
+    const cotMoiIds = new Set(cotMoi.map(c => c.id))
+    const byK = new Map(base.map(c => [c.k, c]))
+    const daXep = cotMoi.map(c => byK.get(c.id)).filter((c): c is NonNullable<typeof c> => Boolean(c))
+    let idx = 0
+    const cotCapNhat = base.map(c => (cotMoiIds.has(c.k) ? (daXep[idx++] ?? c) : c))
     luuTuyChinh(s.donVi, slug, {
       ...tcHienTai,
-      cot: cotCapNhat,
+      cot: cotCapNhat.length > 0 ? cotCapNhat : undefined,
       cotTinh: cotTinh.length > 0 ? cotTinh : undefined,
     })
     setMoCauHinhCot(false)
@@ -508,7 +529,12 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
       {moCauHinhCot && hienNutCauHinhCot && (
         <HopCauHinhCot
           tenBaoCao={(slug && tenBC(slug, s.cheDo)) || ''}
-          cotGoc={[...cotGocTinh, ...(tcBC?.cotTinh ?? [])]}
+          cotGoc={(() => {
+            const ds = [...cotGocTinh, ...(tcBC?.cotTinh ?? [])]
+            if (!tcBC?.cot?.length) return ds
+            const thuTu = new Map(tcBC.cot.map((c, i) => [c.k, i]))
+            return ds.sort((a, b) => (thuTu.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (thuTu.get(b.id) ?? Number.MAX_SAFE_INTEGER))
+          })()}
           tinhThu={tinhThuCot}
           onApDung={apDungCotTinh}
           onHuy={() => setMoCauHinhCot(false)}

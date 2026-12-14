@@ -39,9 +39,9 @@ export function maCotMoi(ds: readonly CotBaoCao[]): string | null {
   return null
 }
 
-/** Cột lên báo cáo: cột mặc định trước, cột tính sau, giữ thứ tự trong ds, chỉ cột hien */
+/** Cột lên báo cáo: giữ thứ tự trong ds, chỉ cột hien */
 export function cotHien(ds: readonly CotBaoCao[]): CotBaoCao[] {
-  return [...ds.filter(c => c.kieu === 'ky'), ...ds.filter(c => c.kieu === 'phepTinh')].filter(c => c.hien)
+  return ds.filter(c => c.hien)
 }
 
 class LoiPhanTichCot extends Error {

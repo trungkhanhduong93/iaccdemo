@@ -148,7 +148,7 @@ export function XemBaoCaoTuTao({ ma, onQuayLai }: { ma: string; onQuayLai: () =>
           <div className="bc-dau-mo-ta" />
         </div>
         <div className="bc-dau-phai">
-          <button type="button" className="btn sm" onClick={() => nav('/app/he-thong/cong-thuc-bao-cao')}>
+          <button type="button" className="btn sm" onClick={() => nav('/app/he-thong/cau-hinh?tab=bc')}>
             Sửa công thức
           </button>
           <button type="button" className="btn sm" onClick={() => setMoCot(true)}>

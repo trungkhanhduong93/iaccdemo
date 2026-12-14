@@ -29,7 +29,7 @@ export function CauHinhBaoCao({ sc }: ScreenProps) {
 
   if (dangSua) {
     return (
-      <div className="page">
+      <>
         <h1 className="sr-only">{sc.ten}</h1>
         <TrinhSua
           ma={dangSua}
@@ -38,7 +38,7 @@ export function CauHinhBaoCao({ sc }: ScreenProps) {
             setTick(t => t + 1)
           }}
         />
-      </div>
+      </>
     )
   }
 
@@ -69,7 +69,7 @@ export function CauHinhBaoCao({ sc }: ScreenProps) {
   }
 
   return (
-    <div className="page">
+    <>
       <h1 className="sr-only">{sc.ten}</h1>
       <div className="ct-bc">
         <section className="ct-khoi">
@@ -271,6 +271,6 @@ export function CauHinhBaoCao({ sc }: ScreenProps) {
           </div>
         </div>
       )}
-    </div>
+    </>
   )
 }

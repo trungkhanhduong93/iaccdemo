@@ -1441,4 +1441,11 @@ Trum chốt 14/12/2026 (T1062):
 - Không có nút ở màn BCTC (kể cả Bảng cân đối tài khoản), báo cáo khoá cột, mẫu cố định cột TT58, HKD.
 - Trình sửa công thức báo cáo chia đôi 50/50: trái sửa công thức, phải xem trước, có vạch kéo đổi tỷ lệ 30–70. Thay ý "bảng trái, ngăn công thức phải" của QD134.
 
-## QD136. Công thức báo cáo là thẻ con của Cấu hình kế toán (đang soạn)
+## QD136. Công thức báo cáo là thẻ con của Cấu hình kế toán
+
+Trum chốt 14/12/2026 (T1063, T1064, T1065, T1066, T1067):
+- Công thức báo cáo là thẻ con của Cấu hình kế toán, đứng ngay sau thẻ Chứng từ, chỉ gói Pro. Bỏ màn tạm Hệ thống › Công thức báo cáo khỏi menu; đường dẫn cũ tự chuyển sang thẻ mới.
+- Hộp Cấu hình cột: kéo thả đổi thứ tự mọi cột số (cột gốc, cột tính). Chỉ tiêu và Mã luôn đứng đầu, không kéo. Thứ tự áp cho báo cáo và bảng xem thử.
+- Trình sửa không hiện số từng khoản ở khu Cộng, Trừ. Muốn xem số thì nhìn bảng xem thử bên phải; nhiều cột thì bảng cuộn ngang, Chỉ tiêu và Mã đứng yên.
+- Khu "Dòng trong báo cáo" ở công thức dòng tổng mặc định hiện 2 hàng chip, có nút Xem thêm, Thu gọn.
+- Lọc khoản theo danh mục mà tài khoản theo dõi chi tiết (111 theo Quỹ, 131 theo Đối tượng, 112 theo Tài khoản ngân hàng…). Chọn trong hộp giữa màn hình có ô tìm, tích nhiều. Bản mẫu chỉ lưu điều kiện, số xem thử chưa lọc theo danh mục.

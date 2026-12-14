@@ -4,6 +4,10 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 14/12/2026
 
+- T1063: Gói Pro, Công thức báo cáo chuyển vào Cấu hình kế toán, thẻ đứng sau Chứng từ. Menu Hệ thống không còn mục Công thức báo cáo.
+- T1064: Gói Pro, hộp Cấu hình cột: kéo thả để đổi thứ tự cột.
+- T1065, T1066: Gói Pro, trình sửa công thức báo cáo: bỏ số từng khoản ở khu Cộng, Trừ; bảng xem thử cuộn ngang khi nhiều cột; danh sách dòng ở công thức dòng tổng có nút Xem thêm, Thu gọn.
+- T1067: Gói Pro, trình sửa công thức báo cáo: lọc khoản theo quỹ, đối tượng, tài khoản ngân hàng… bằng hộp chọn có ô tìm.
 - T1062: Gói Pro, Trung tâm báo cáo: báo cáo thường có nút Cấu hình cột, thêm cột tính từ các cột số (vd PSN − PSC). Cột tính chỉ hiện trên màn hình.
 - T1061: Gói Pro, Công thức báo cáo: khung sửa công thức bên trái, bảng xem thử bên phải, kéo vạch giữa để đổi độ rộng. Dòng tổng có bảng nút chèn mã dòng, phép tính và báo lỗi ngay khi gõ.
 

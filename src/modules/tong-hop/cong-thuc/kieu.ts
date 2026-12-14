@@ -18,6 +18,8 @@ export interface ThanhPhan {
   tk: string[]
   /** Chỉ lấy, hoặc trừ, bút toán đối ứng với các TK này */
   doiUng?: { kieu: 'chi' | 'tru'; tk: string[] }
+  /** Lọc theo danh mục tài khoản theo dõi: khoá là nhãn danh mục (vd 'Quỹ'), giá trị là danh sách mã */
+  locDm?: Record<string, string[]>
   /** Tính riêng từng TK con, chỉ cộng phần dương */
   tungTkCon?: boolean
 }

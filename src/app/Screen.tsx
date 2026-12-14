@@ -29,6 +29,7 @@ export function ScreenRoute() {
   const laMobile = useLaMobile()
   const { s } = useSession()
   const { mod: mk, slug } = useParams()
+  if (mk === 'he-thong' && slug === 'cong-thuc-bao-cao') return <Navigate to="/app/he-thong/cau-hinh?tab=bc" replace />
   const { mod, sc } = timMan(mk, slug)
   if (!mod) return <Navigate to="/app" replace />
   // Phân hệ không màn nào trong gói (vd Giá thành ở gói Plus) hoặc ẩn ở gói Plus (Tài sản cố định, Tiện ích) mở bằng đường dẫn thì về Trang chủ (T721)

@@ -4,6 +4,11 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1067 | Lọc khoản theo danh mục TK theo dõi (Quỹ, Đối tượng, TK ngân hàng…), chọn bằng hộp tích nhiều có ô tìm; số xem thử chưa lọc theo danh mục | Trum | 14/12/2026 | `docs/nhat-ky/2026-12-14-trum-cong-thuc-bao-cao-cau-hinh.md` |
+| T1066 | Trình sửa công thức báo cáo: bỏ cột Kỳ này và số từng khoản ở khu Cộng, Trừ; bảng xem thử cuộn ngang, Chỉ tiêu và Mã dính trái | Trum | 14/12/2026 | `docs/nhat-ky/2026-12-14-trum-cong-thuc-bao-cao-cau-hinh.md` |
+| T1065 | Trình sửa công thức báo cáo: khu Dòng trong báo cáo hiện 2 hàng chip, nút Xem thêm (n) / Thu gọn | Trum | 14/12/2026 | `docs/nhat-ky/2026-12-14-trum-cong-thuc-bao-cao-cau-hinh.md` |
+| T1064 | Hộp Cấu hình cột: kéo thả đổi thứ tự cột số (cột gốc, cột tính), Chỉ tiêu và Mã đứng yên | Trum | 14/12/2026 | `docs/nhat-ky/2026-12-14-trum-cong-thuc-bao-cao-cau-hinh.md` |
+| T1063 | Công thức báo cáo thành thẻ con của Cấu hình kế toán, sau thẻ Chứng từ; bỏ màn tạm ở menu Hệ thống, đường dẫn cũ tự chuyển | Trum | 14/12/2026 | `docs/nhat-ky/2026-12-14-trum-cong-thuc-bao-cao-cau-hinh.md` |
 | T1062 | Cấu hình cột cho báo cáo thường trong Trung tâm (gói Pro): thêm cột tính, chỉ hiện trên màn hình | Trum | 14/12/2026 | `docs/nhat-ky/2026-12-14-trum-trinh-sua-chia-doi-cot-tinh.md`. QD135 |
 | T1061 | Code trình sửa công thức báo cáo theo art T1060: chia đôi có vạch kéo, ô chọn Select, khu công thức dòng tổng kiểu hộp Cấu hình cột | Trum | 14/12/2026 | `docs/nhat-ky/2026-12-14-trum-trinh-sua-chia-doi-cot-tinh.md` |
 | T1060 | Art trình sửa công thức báo cáo chia đôi 50/50, khu công thức dòng tổng | Trum | 14/12/2026 | `docs/nhat-ky/2026-12-14-trum-trinh-sua-chia-doi-cot-tinh.md`. Art `backup/art-T1055/index.html` |

@@ -1,4 +1,5 @@
-import { Fragment, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type {
   BanGhiDe,
   CheDo,
@@ -19,10 +20,14 @@ import { phanTichBieuThuc, tinhBaoCao } from '../../tong-hop/cong-thuc/tinh'
 import { docBaoCaoTuTao, luuBaoCaoTuTao } from '../../tong-hop/cong-thuc/tu-tao'
 import { soCai, tkTheoCheDo } from '../../tong-hop/so-cai'
 import { heThongTk, type TaiKhoanDef } from '../../danh-muc/he-thong-tk'
+import { dsTheoDoiChiTiet } from '../../danh-muc/HeThongTaiKhoan'
+import { DS_CONG_VIEC_17, DS_HANG_HOA_12, DS_QUY_TIEN_112 } from '../../danh-muc/data'
+import { DS_TIEN_TE } from '../../danh-muc/tien-te'
+import { KHACH, NCC, NHAN_VIEN } from '../../../data/mock'
 import { useSession } from '../../../app/session'
 import { Select } from '../../../ui/Dropdown'
 import { Icon } from '../../../ui/Icon'
-import { money, pct } from '../../../ui/format'
+import { fold, money, pct } from '../../../ui/format'
 import { HopCauHinhCot } from './HopCauHinhCot'
 import { HopKiemTra } from './HopKiemTra'
 import { LichSu } from './LichSu'
@@ -151,10 +156,17 @@ function cauDocCongThuc(d: ChiTieu, dongTheoMa: Map<string, ChiTieu>): string {
       const tks = tp.tk.length > 0 ? tp.tk : ['(chưa chọn)']
       const nhan = nhanNguonThuong(tp.nguon)
       const nhanHoa = nhan.charAt(0).toUpperCase() + nhan.slice(1)
-      const duoi =
-        tp.doiUng && tp.doiUng.tk.length > 0
-          ? ` (${tp.doiUng.kieu === 'chi' ? 'chỉ đối ứng TK ' : 'trừ đối ứng TK '}${tp.doiUng.tk.join(', ')})`
-          : ''
+      const dmParts = tp.locDm
+        ? Object.entries(tp.locDm)
+            .filter(([, ds]) => ds.length > 0)
+            .map(([nhan, ds]) => `${nhan}: ${ds.join(', ')}`)
+        : []
+      const duoiParts: string[] = []
+      if (tp.doiUng && tp.doiUng.tk.length > 0) {
+        duoiParts.push(`${tp.doiUng.kieu === 'chi' ? 'chỉ đối ứng TK ' : 'trừ đối ứng TK '}${tp.doiUng.tk.join(', ')}`)
+      }
+      if (dmParts.length > 0) duoiParts.push(dmParts.join('; '))
+      const duoi = duoiParts.length > 0 ? ` (${duoiParts.join('; ')})` : ''
       const key = `${nhanHoa}||${duoi}`
       const coSan = idxTheoKey.get(key)
       if (coSan !== undefined) {
@@ -205,18 +217,28 @@ function tenTaiKhoan(soTk: string, dsTk: readonly TaiKhoanDef[], cheDo: CheDo): 
   return `Nhóm TK ${soTk}`
 }
 
-function giaTriTkTheoCot(
-  dienGiai: Record<string, { thanhPhanId: string; tk: string; giaTri: number }[]> | undefined,
-  cotId: string,
-  tpId: string,
-  soTk: string,
-): number {
-  const ds = dienGiai?.[cotId] ?? []
-  let tong = 0
-  for (const g of ds) {
-    if (g.thanhPhanId === tpId && g.tk.startsWith(soTk)) tong += g.giaTri
+interface MucDanhMuc {
+  ma: string
+  ten: string
+}
+
+const NGUON_DANH_MUC: Record<string, MucDanhMuc[]> = {
+  'Quỹ': DS_QUY_TIEN_112.filter(x => x.loai === 'Tiền mặt').map(x => ({ ma: x.ma, ten: x.ten })),
+  'Tài khoản ngân hàng': DS_QUY_TIEN_112.filter(x => x.loai === 'Ngân hàng').map(x => ({ ma: x.ma, ten: x.ten })),
+  'Đối tượng': [...KHACH, ...NCC, ...NHAN_VIEN].map(x => ({ ma: x.ma, ten: x.ten })),
+  'Vật tư, hàng hoá': DS_HANG_HOA_12.map(x => ({ ma: x.ma, ten: x.ten })),
+  'Công việc': DS_CONG_VIEC_17.map(x => ({ ma: x.ma, ten: x.ten })),
+  'Ngoại tệ': DS_TIEN_TE.map(x => ({ ma: x.ma, ten: x.ten })),
+}
+
+function chuanHoaLocDm(locDm: Record<string, string[]> | undefined): Record<string, string[]> | undefined {
+  if (!locDm) return undefined
+  const out: Record<string, string[]> = {}
+  for (const k of Object.keys(locDm).sort()) {
+    const ds = locDm[k].map(s => s.trim()).filter(Boolean)
+    if (ds.length > 0) out[k] = ds
   }
-  return tong
+  return Object.keys(out).length > 0 ? out : undefined
 }
 
 function chep<T>(x: T): T {
@@ -240,8 +262,14 @@ export function moTaThanhPhan(tp: ThanhPhan): string {
   const du = tp.doiUng && tp.doiUng.tk.length > 0
     ? ` · ${tp.doiUng.kieu === 'chi' ? 'chỉ đối ứng' : 'trừ đối ứng'} ${tp.doiUng.tk.join(', ')}`
     : ''
+  const dm = tp.locDm
+    ? Object.entries(tp.locDm)
+        .filter(([, ds]) => ds.length > 0)
+        .map(([nhan, ds]) => ` · ${nhan}: ${ds.join(', ')}`)
+        .join('')
+    : ''
   const con = tp.tungTkCon ? ' · từng TK con' : ''
-  return `${dau} ${nguonStr} · ${tk}${du}${con}`
+  return `${dau} ${nguonStr} · ${tk}${du}${dm}${con}`
 }
 
 export function moTaChiTieu(d: ChiTieu): string {
@@ -266,6 +294,8 @@ function chuanHoaThanhPhan(tp: ThanhPhan): ThanhPhan {
       tk: tp.doiUng.tk.map(s => s.trim()).filter(Boolean),
     }
   }
+  const locDm = chuanHoaLocDm(tp.locDm)
+  if (locDm) out.locDm = locDm
   if (tp.tungTkCon) out.tungTkCon = true
   return out
 }
@@ -477,6 +507,163 @@ function taiMauBanDau(ma: MaMau, donVi: string): MauBaoCao {
 }
 
 /** Trình sửa công thức báo cáo kiểu Notion (màn b). */
+interface HopChonDanhMucProps {
+  tenDm: string
+  soTk: string
+  ds: readonly MucDanhMuc[]
+  daChon: readonly string[]
+  onDongY: (dsMa: string[]) => void
+  onHuy: () => void
+}
+
+function HopChonDanhMuc({ tenDm, soTk, ds, daChon, onDongY, onHuy }: HopChonDanhMucProps) {
+  const [tim, setTim] = useState('')
+  const [chonSet, setChonSet] = useState<Set<string>>(() => new Set(daChon))
+  const allRef = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        onHuy()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onHuy])
+
+  const q = fold(tim.trim())
+  const locDs = useMemo(
+    () => (q ? ds.filter(x => fold(x.ma).includes(q) || fold(x.ten).includes(q)) : ds),
+    [ds, q],
+  )
+  const tatCaTrongLoc = locDs.length > 0 && locDs.every(x => chonSet.has(x.ma))
+  const motPhanTrongLoc = !tatCaTrongLoc && locDs.some(x => chonSet.has(x.ma))
+
+  useEffect(() => {
+    if (allRef.current) allRef.current.indeterminate = motPhanTrongLoc
+  }, [motPhanTrongLoc])
+
+  const doiTatCa = (bat: boolean) => {
+    setChonSet(prev => {
+      const next = new Set(prev)
+      for (const x of locDs) {
+        if (bat) next.add(x.ma)
+        else next.delete(x.ma)
+      }
+      return next
+    })
+  }
+
+  const doiMuc = (maMuc: string) => {
+    setChonSet(prev => {
+      const next = new Set(prev)
+      if (next.has(maMuc)) next.delete(maMuc)
+      else next.add(maMuc)
+      return next
+    })
+  }
+
+  return createPortal(
+    <div
+      className="overlay t1059-overlay"
+      onClick={e => {
+        if (e.target === e.currentTarget) onHuy()
+      }}
+    >
+      <div className="t1059-modal t1067-modal" role="dialog" aria-modal="true" aria-labelledby="t1067-dm-title">
+        <div className="pn-dau t1059-modal-h">
+          <div>
+            <h3 id="t1067-dm-title">Chọn {tenDm} · TK {soTk || '—'}</h3>
+          </div>
+          <button type="button" className="btn-ic" aria-label="Đóng" onClick={onHuy}>
+            ×
+          </button>
+        </div>
+
+        <div className="t1067-modal-b">
+          <input
+            type="search"
+            className="inp"
+            aria-label={`Tìm ${tenDm}`}
+            placeholder="Tìm theo mã hoặc tên"
+            value={tim}
+            onChange={e => setTim(e.target.value)}
+            autoFocus
+          />
+
+          <div className="t1067-tbl-wrap">
+            <table className="t1059-bang t1067-tbl">
+              <thead>
+                <tr>
+                  <th className="t1067-chk-col">
+                    <input
+                      ref={allRef}
+                      type="checkbox"
+                      aria-label="Chọn tất cả"
+                      checked={tatCaTrongLoc}
+                      onChange={e => doiTatCa(e.target.checked)}
+                    />
+                  </th>
+                  <th className="t1067-ma-col">Mã</th>
+                  <th>Tên</th>
+                </tr>
+              </thead>
+              <tbody>
+                {locDs.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="t1067-empty">
+                      Không có mục phù hợp.
+                    </td>
+                  </tr>
+                ) : (
+                  locDs.map(x => {
+                    const daTich = chonSet.has(x.ma)
+                    return (
+                      <tr key={x.ma} className={daTich ? 'is-on' : undefined} onClick={() => doiMuc(x.ma)}>
+                        <td className="t1067-chk-col">
+                          <input
+                            type="checkbox"
+                            aria-label={`Chọn ${x.ma} ${x.ten}`}
+                            checked={daTich}
+                            onChange={() => doiMuc(x.ma)}
+                            onClick={e => e.stopPropagation()}
+                          />
+                        </td>
+                        <td className="t1067-ma-col">{x.ma}</td>
+                        <td>{x.ten}</td>
+                      </tr>
+                    )
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="pn-chan t1059-modal-f">
+          <span className="t1059-f-l">
+            {chonSet.size > 0 ? `Đã chọn ${chonSet.size} mục` : 'Chưa chọn mục nào'}
+          </span>
+          <div className="t1067-f-r">
+            <button type="button" className="btn" onClick={onHuy}>
+              Huỷ
+            </button>
+            <button
+              type="button"
+              className="btn pri"
+              onClick={() => onDongY(ds.filter(x => chonSet.has(x.ma)).map(x => x.ma))}
+            >
+              Đồng ý
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
+}
+
 export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
   const { s, toast } = useSession()
   const cheDoBc: CheDo = s.cheDo === 'TT133' ? 'TT133' : 'TT99'
@@ -491,6 +678,16 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
   const [duText, setDuText] = useState<Record<string, string>>({})
   const [picker, setPicker] = useState<{ dau: 1 | -1; query: string } | null>(null)
   const [locOpenKey, setLocOpenKey] = useState<string | null>(null)
+  const [hopDm, setHopDm] = useState<{
+    dongId: string
+    tpId: string
+    tkIdx: number
+    soTk: string
+    tenDm: string
+    daChon: string[]
+  } | null>(null)
+  const [moRongDongPal, setMoRongDongPal] = useState(false)
+  const [soChipAn, setSoChipAn] = useState(0)
   const [tongGoiYMo, setTongGoiYMo] = useState(false)
   const [hopCot, setHopCot] = useState<{ mo: boolean; cotChon?: string }>({ mo: false })
   const [hopKiem, setHopKiem] = useState<{ mo: boolean; tuLuu: boolean }>({ mo: false, tuLuu: false })
@@ -499,6 +696,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
   const [dangKeoChia, setDangKeoChia] = useState(false)
   const chiaRef = useRef<HTMLDivElement | null>(null)
   const tongInpRef = useRef<HTMLInputElement | null>(null)
+  const palChipRef = useRef<HTMLDivElement | null>(null)
 
   const ketQua = useMemo(() => tinhBaoCao(mau, ky, cheDoBc), [mau, ky, cheDoBc])
   const cotHienDs = useMemo(() => cotHien(mau.cot), [mau.cot])
@@ -540,7 +738,9 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
     setSelectedId(id)
     setPicker(null)
     setLocOpenKey(null)
+    setHopDm(null)
     setTongGoiYMo(false)
+    setMoRongDongPal(false)
   }
 
   const capNhatDong = (dongId: string, fn: (d: ChiTieu) => ChiTieu) => {
@@ -594,7 +794,8 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
       a.dau === b.dau &&
       khoaNguon(a.nguon) === khoaNguon(b.nguon) &&
       Boolean(a.tungTkCon) === Boolean(b.tungTkCon) &&
-      JSON.stringify(a.doiUng ?? null) === JSON.stringify(b.doiUng ?? null)
+      JSON.stringify(a.doiUng ?? null) === JSON.stringify(b.doiUng ?? null) &&
+      JSON.stringify(chuanHoaLocDm(a.locDm) ?? null) === JSON.stringify(chuanHoaLocDm(b.locDm) ?? null)
     const trungDauSo = (a: readonly string[], b: readonly string[]) =>
       a.some(x => b.some(y => x.startsWith(y) || y.startsWith(x)))
 
@@ -779,11 +980,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
   const dongChon = mau.dong.find(d => d.id === selectedId) ?? mau.dong.find(d => d.kieu !== 'tieuDe') ?? null
   const khoaChon = dongChon ? khoaDong(dongChon) : false
   const daSuaChon = dongChon ? dongKhacGoc(dongChon, mauGoc) : false
-  const cotChinh = cotHienDs[0] ?? mau.cot[0]
-  const cotKyHien = useMemo(() => {
-    const k = cotHienDs.filter(c => c.kieu === 'ky')
-    return k.length > 0 ? k : cotChinh ? [cotChinh] : []
-  }, [cotHienDs, cotChinh])
+  const cotChinh = cotHienDs.find(c => c.kieu === 'ky') ?? cotHienDs[0] ?? mau.cot[0]
   const cotKyTruoc = useMemo(
     () => mau.cot.find(c => c.kieu === 'ky' && c.ky === 'kyTruoc') ?? null,
     [mau.cot],
@@ -803,17 +1000,44 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
       ? (tongGiaTriChinh - giaTriKyTruoc) / Math.abs(giaTriKyTruoc)
       : null
 
+  useEffect(() => {
+    setMoRongDongPal(false)
+  }, [dongChon?.id])
+
+  useLayoutEffect(() => {
+    const el = palChipRef.current
+    if (!el || dongChon?.kieu !== 'tong') {
+      setSoChipAn(0)
+      return
+    }
+    const doHang = () => {
+      const chips = Array.from(el.querySelectorAll<HTMLButtonElement>('.t1059-pal-b.cot'))
+      const hangTops: number[] = []
+      let an = 0
+      for (const ch of chips) {
+        const top = ch.offsetTop
+        if (hangTops.length === 0 || top - hangTops[hangTops.length - 1] > 4) {
+          hangTops.push(top)
+        }
+        if (hangTops.length > 2) an++
+      }
+      setSoChipAn(prev => (prev === an ? prev : an))
+    }
+    doHang()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(doHang)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [dongChon?.id, dongChon?.kieu, mau.dong])
+
   const renderKhoiTk = (dau: 1 | -1, tieuDe: string, chuRong: string) => {
     if (!dongChon) return null
-    const items: { tp: ThanhPhan; soTk: string; tkIdx: number; vals: number[] }[] = []
+    const items: { tp: ThanhPhan; soTk: string; tkIdx: number }[] = []
     for (const tp of dongChon.thanhPhan ?? []) {
       if (tp.dau !== dau) continue
       const tks = tp.tk.length > 0 ? tp.tk : ['']
       tks.forEach((soTk, tkIdx) => {
-        const vals = cotKyHien.map(c =>
-          soTk ? giaTriTkTheoCot(ketQua.dienGiai[dongChon.id], c.id, tp.id, soTk) : 0,
-        )
-        items.push({ tp, soTk, tkIdx, vals })
+        items.push({ tp, soTk, tkIdx })
       })
     }
 
@@ -830,38 +1054,33 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
             .slice(0, 8)
         : []
 
-    const cotGridHead = { gridTemplateColumns: `minmax(0, 1fr) repeat(${cotKyHien.length}, 96px) 28px` }
-    const cotGridLine = { gridTemplateColumns: `70px minmax(0, 1fr) repeat(${cotKyHien.length}, 96px) 28px` }
+    const cotGridHead = { gridTemplateColumns: 'minmax(0, 1fr) 28px' }
+    const cotGridLine = { gridTemplateColumns: '70px minmax(0, 1fr) 28px' }
 
     return (
       <div className="ct-acc-card">
         <div className="ct-acc-card-h" style={cotGridHead}>
           <span>{tieuDe}</span>
-          {cotKyHien.map(c => (
-            <span key={c.id} className="num">
-              {c.ten}
-            </span>
-          ))}
           <span />
         </div>
 
         {items.length === 0 && <div className="ct-acc-empty">{chuRong}</div>}
 
-        {items.map(({ tp, soTk, tkIdx, vals }) => {
+        {items.map(({ tp, soTk, tkIdx }) => {
           const itemKey = `${tp.id}::${tkIdx}`
           const moLoc = locOpenKey === itemKey
           const duVal = duText[tp.id] ?? (tp.doiUng?.tk.join(', ') ?? '')
           const maNhan = soTk ? `TK ${soTk}` : 'TK (trống)'
+          const tkKiemDm = soTk || tp.tk[0] || ''
+          const dmTheoDoi = tkKiemDm
+            ? dsTheoDoiChiTiet(tkKiemDm).filter(ten => Boolean(NGUON_DANH_MUC[ten]))
+            : []
+          const locDmEntries = Object.entries(tp.locDm ?? {}).filter(([, dsMa]) => dsMa.length > 0)
           return (
             <Fragment key={itemKey}>
               <div className="ct-acc-line" style={cotGridLine}>
                 <span className="ct-acc-tk">{maNhan}</span>
                 <span className="ct-acc-nm">{soTk ? tenTaiKhoan(soTk, dsTk, cheDoBc) : 'Chưa chọn tài khoản'}</span>
-                {vals.map((v, vi) => (
-                  <span key={cotKyHien[vi]?.id ?? vi} className="num">
-                    {money(Math.abs(v))}
-                  </span>
-                ))}
                 <button
                   type="button"
                   className="btn-ic ct-acc-rm"
@@ -910,6 +1129,45 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                   </span>
                 )}
 
+                {locDmEntries.map(([tenDm, dsMa]) => (
+                  <span key={tenDm} className="ct-loc-chip">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHopDm({
+                          dongId: dongChon.id,
+                          tpId: tp.id,
+                          tkIdx,
+                          soTk: tkKiemDm,
+                          tenDm,
+                          daChon: dsMa,
+                        })
+                      }
+                    >
+                      {tenDm}: <b>{dsMa.join(', ')}</b>
+                    </button>
+                    <button
+                      type="button"
+                      className="ct-loc-x"
+                      aria-label={`Bỏ lọc ${tenDm} ${maNhan}`}
+                      onClick={() =>
+                        capNhatRiengTk(dongChon.id, tp, tkIdx, item => {
+                          if (!item.locDm) return item
+                          const next = { ...item.locDm }
+                          delete next[tenDm]
+                          if (Object.keys(next).length === 0) {
+                            const { locDm: _bo, ...rest } = item
+                            return rest
+                          }
+                          return { ...item, locDm: next }
+                        })
+                      }
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+
                 {tp.tungTkCon && (
                   <span className="ct-loc-chip">
                     <button type="button" onClick={() => setLocOpenKey(moLoc ? null : itemKey)}>
@@ -943,6 +1201,37 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                   <div className="ct-loc-pop">
                     <div className="ct-loc-pop-h">Lọc khoản {maNhan}</div>
                     <div className="ct-loc-pop-b">
+                      {dmTheoDoi.length > 0 && (
+                        <>
+                          <label className="ct-prop-lbl">Theo danh mục</label>
+                          {dmTheoDoi.map(tenDm => {
+                            const daChon = tp.locDm?.[tenDm] ?? []
+                            return (
+                              <div key={tenDm} className="t1067-dm-row">
+                                <span>{tenDm}</span>
+                                <button
+                                  type="button"
+                                  className="btn sm t1067-dm-btn"
+                                  onClick={() =>
+                                    setHopDm({
+                                      dongId: dongChon.id,
+                                      tpId: tp.id,
+                                      tkIdx,
+                                      soTk: tkKiemDm,
+                                      tenDm,
+                                      daChon,
+                                    })
+                                  }
+                                >
+                                  {daChon.length > 0 ? `${daChon.length} ${tenDm.toLowerCase()} đã chọn` : 'Chọn…'}
+                                </button>
+                              </div>
+                            )
+                          })}
+                          <div className="t1067-dm-note">Bản mẫu chưa tính số theo danh mục.</div>
+                        </>
+                      )}
+
                       <label className="ct-prop-lbl">Đối ứng</label>
                       <Select
                         className="inp sm"
@@ -1379,21 +1668,33 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                       <div className="t1059-pal">
                         <div className="t1059-pal-r">
                           <span className="t1059-pal-l">Dòng trong báo cáo</span>
-                          <div>
-                            {mau.dong
-                              .filter(x => x.ma && x.id !== dongChon.id && x.kieu !== 'tieuDe')
-                              .map(x => (
-                                <button
-                                  key={x.id}
-                                  type="button"
-                                  className="t1059-pal-b cot"
-                                  onMouseDown={e => e.preventDefault()}
-                                  onClick={() => chenChipTong(`[${x.ma}]`)}
-                                >
-                                  <b>[{x.ma}]</b>
-                                  <span>{x.ten}</span>
-                                </button>
-                              ))}
+                          <div className="t1065-pal-wrap">
+                            <div ref={palChipRef} className={`t1065-pal-ds${moRongDongPal ? ' is-open' : ''}`}>
+                              {mau.dong
+                                .filter(x => x.ma && x.id !== dongChon.id && x.kieu !== 'tieuDe')
+                                .map(x => (
+                                  <button
+                                    key={x.id}
+                                    type="button"
+                                    className="t1059-pal-b cot"
+                                    onMouseDown={e => e.preventDefault()}
+                                    onClick={() => chenChipTong(`[${x.ma}]`)}
+                                  >
+                                    <b>[{x.ma}]</b>
+                                    <span>{x.ten}</span>
+                                  </button>
+                                ))}
+                            </div>
+                            {soChipAn > 0 && (
+                              <button
+                                type="button"
+                                className="t1065-pal-more"
+                                onMouseDown={e => e.preventDefault()}
+                                onClick={() => setMoRongDongPal(v => !v)}
+                              >
+                                {moRongDongPal ? 'Thu gọn' : `Xem thêm (${soChipAn})`}
+                              </button>
+                            )}
                           </div>
                         </div>
                         <div className="t1059-pal-r">
@@ -1661,6 +1962,33 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
           moTaDong={moTaChiTieu}
           onKhoiPhuc={khoiPhucPhienBan}
           onDong={() => setMoLichSu(false)}
+        />
+      )}
+
+      {hopDm && (
+        <HopChonDanhMuc
+          tenDm={hopDm.tenDm}
+          soTk={hopDm.soTk}
+          ds={NGUON_DANH_MUC[hopDm.tenDm] ?? []}
+          daChon={hopDm.daChon}
+          onHuy={() => setHopDm(null)}
+          onDongY={dsMa => {
+            const dongTarget = mau.dong.find(d => d.id === hopDm.dongId)
+            const tpTarget = dongTarget?.thanhPhan?.find(x => x.id === hopDm.tpId)
+            if (dongTarget && tpTarget) {
+              capNhatRiengTk(dongTarget.id, tpTarget, hopDm.tkIdx, item => {
+                const next = { ...(item.locDm ?? {}) }
+                if (dsMa.length > 0) next[hopDm.tenDm] = dsMa
+                else delete next[hopDm.tenDm]
+                if (Object.keys(next).length === 0) {
+                  const { locDm: _bo, ...rest } = item
+                  return rest
+                }
+                return { ...item, locDm: next }
+              })
+            }
+            setHopDm(null)
+          }}
         />
       )}
     </div>

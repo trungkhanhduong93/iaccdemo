@@ -55193,3 +55193,261 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
   color: var(--blue-d);
   font-family: ui-monospace, Consolas, monospace;
 }
+
+/* ── Bỏ số từng khoản và cuộn ngang bảng xem thử (T1066) ── */
+.ct-sua .ct-trai {
+  overflow: hidden;
+  min-width: 0;
+}
+
+.ct-sua .ct-khung-bang {
+  max-height: 100%;
+  overflow: auto;
+}
+
+.ct-sua .ct-bang {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: max-content;
+  min-width: 100%;
+}
+
+.ct-sua .ct-bang thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+.ct-sua .ct-bang th:nth-child(1),
+.ct-sua .ct-bang td:not(.ct-the-rong):nth-child(1) {
+  position: sticky;
+  left: 0;
+  width: 220px;
+  min-width: 220px;
+  max-width: 220px;
+  box-sizing: border-box;
+}
+
+.ct-sua .ct-bang th:nth-child(2),
+.ct-sua .ct-bang td:not(.ct-the-rong):nth-child(2) {
+  position: sticky;
+  left: 220px;
+  width: 56px;
+  min-width: 56px;
+  max-width: 56px;
+  box-sizing: border-box;
+  border-right: 1px solid var(--line);
+}
+
+.ct-sua .ct-bang thead th:nth-child(1),
+.ct-sua .ct-bang thead th:nth-child(2) {
+  z-index: 5;
+  background: var(--th);
+}
+
+.ct-sua .ct-bang td:not(.ct-the-rong):nth-child(1),
+.ct-sua .ct-bang td:not(.ct-the-rong):nth-child(2) {
+  z-index: 2;
+  background: var(--white);
+}
+
+.ct-sua .ct-bang tr.ct-dong.tieu-de td:not(.ct-the-rong):nth-child(1),
+.ct-sua .ct-bang tr.ct-dong.tieu-de td:not(.ct-the-rong):nth-child(2) {
+  background: var(--hdb-bg);
+}
+
+.ct-sua .ct-bang tr.ct-dong.dam td:not(.ct-the-rong):nth-child(1),
+.ct-sua .ct-bang tr.ct-dong.dam td:not(.ct-the-rong):nth-child(2) {
+  background: var(--giay-tong);
+}
+
+.ct-sua .ct-bang tr.ct-dong:not(.tieu-de):hover td:not(.ct-the-rong):nth-child(1),
+.ct-sua .ct-bang tr.ct-dong:not(.tieu-de):hover td:not(.ct-the-rong):nth-child(2) {
+  background: var(--hdb-chan);
+}
+
+.ct-sua .ct-bang tr.ct-dong.chon td:not(.ct-the-rong):nth-child(1),
+.ct-sua .ct-bang tr.ct-dong.chon td:not(.ct-the-rong):nth-child(2) {
+  background: var(--tint);
+}
+
+.ct-sua .ct-tbl-foot {
+  position: sticky;
+  left: 0;
+}
+
+/* ── Thu gọn chip dòng trong báo cáo (T1065) ── */
+.ct-tong-ed .t1059-pal-r > .t1065-pal-wrap {
+  display: block;
+  min-width: 0;
+}
+
+.t1065-pal-ds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  max-height: 61px;
+  overflow: hidden;
+}
+
+.t1065-pal-ds.is-open {
+  max-height: none;
+  overflow: visible;
+}
+
+.t1065-pal-more {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blue-d);
+  cursor: pointer;
+}
+
+.t1065-pal-more:hover {
+  text-decoration: underline;
+}
+
+/* ── Lọc khoản theo danh mục tài khoản (T1067) ── */
+.t1067-dm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.t1067-dm-btn {
+  flex: none;
+  height: 26px;
+  font-size: 12px;
+  padding: 0 9px;
+}
+
+.t1067-dm-note {
+  font-size: 11.5px;
+  color: var(--muted);
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line-2);
+  margin-bottom: 2px;
+}
+
+.t1067-modal {
+  width: 580px;
+  height: min(560px, calc(100vh / var(--zoom, 1) - 48px));
+}
+
+.t1067-modal-b {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+}
+
+.t1067-tbl-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+
+.t1067-tbl {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.t1067-tbl thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.t1067-tbl tbody tr {
+  cursor: pointer;
+}
+
+.t1067-tbl tbody tr:hover td {
+  background: var(--hdb-chan);
+}
+
+.t1067-tbl tbody tr.is-on td {
+  background: var(--tint);
+}
+
+.t1067-chk-col {
+  width: 38px;
+  text-align: center !important;
+}
+
+.t1067-ma-col {
+  width: 110px;
+  font-weight: 600;
+  color: var(--blue-d);
+  white-space: nowrap;
+}
+
+.t1067-empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 20px 10px !important;
+}
+
+.t1067-f-r {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── Kéo thả cột trong Cấu hình cột (T1064) ── */
+.t1059-item {
+  position: relative;
+  grid-template-columns: auto auto 1fr 32px;
+}
+
+.t1059-item[draggable="true"] {
+  cursor: grab;
+}
+
+.t1059-keo {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  flex: none;
+  cursor: grab;
+}
+
+.t1059-item:hover .t1059-keo {
+  color: var(--ink);
+}
+
+.t1059-item.dang-keo {
+  opacity: .45;
+}
+
+.t1059-item.dich-tren::before,
+.t1059-item.dich-duoi::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 2px;
+  background: var(--blue);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+.t1059-item.dich-tren::before {
+  top: -2px;
+}
+
+.t1059-item.dich-duoi::after {
+  bottom: -2px;
+}
