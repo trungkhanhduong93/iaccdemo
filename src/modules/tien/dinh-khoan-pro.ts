@@ -93,6 +93,8 @@ export function dinhKhoanThuChi({ loai, ly, doiTuong, quy, s }: DauVao): { tkNo:
   // Lý do trống tài khoản, hoặc lý do theo công nợ: lấy tài khoản công nợ của đối tượng, đối tượng chưa khai thì về tài khoản của lý do
   const tkDoiUng = (!tkLy || (r && lyTheoDoiTuong(r))) && tkDt ? tkDt : tkLy
   const tkQuy = tkQuyCua(quy)
+  // Phiếu chi, lý do tích Chi phí phân bổ nhiều kỳ: Nợ gợi ý theo Tk chi phí trả trước của lý do (mặc định 242), khi phân bổ mới chuyển sang chi phí
+  if (loai !== 'thu' && loai !== 'bc' && r && laLyPhanBo(ly, s)) return { tkNo: chu(ganLyDo(r, s).tkTraTruoc) || '242', tkCo: tkQuy }
   return loai === 'thu' || loai === 'bc' ? { tkNo: tkQuy, tkCo: tkDoiUng } : { tkNo: tkDoiUng, tkCo: tkQuy }
 }
 

@@ -1430,7 +1430,7 @@ export function CatalogPanel({
               {nutPhu}
               <button type="button" className="btn" onClick={dangSua ? huySua : onDong}>Huỷ</button>
               <span className="grow" />
-              <button type="button" className="btn" onClick={() => handleLuu(false)}>Lưu</button>
+              <button type="button" className={anNutThemTiep ? 'btn pri' : 'btn'} onClick={() => handleLuu(false)}>Lưu</button>
               {!anNutThemTiep && <button type="button" className="btn pri" onClick={() => handleLuu(true)}>Lưu và thêm</button>}
             </>
           )}
