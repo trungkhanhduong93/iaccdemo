@@ -748,7 +748,7 @@ export function CatalogScreen({ sc }: ScreenProps) {
           onLuu={(val, themTiep) => {
             if (val && !val._sua) {
               addCatalogRow(catKey, val)
-            } else if (val) suaCatalogRow(catKey, edit.ma, val)   // sửa dòng đã thêm trong phiên, vd lý do thủ công (T708)
+            } else if (val) { suaCatalogRow(catKey, edit.ma, val); cfg.luuMau?.(val) }   // sửa dòng đã thêm trong phiên, vd lý do thủ công (T708); dòng mẫu thì màn tự ghi
             if (val && val._tt !== undefined) {
               const k = khoaDong(val)
               if (k) setTtGhiDe(prev => ({ ...prev, [k]: Number(val._tt) }))

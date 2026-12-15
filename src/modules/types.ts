@@ -67,6 +67,7 @@ export interface CatalogCfg {
   formThem?: ComponentType<{ onDong: () => void; tab?: string; sua?: Row }>
   // Chia danh sách thành tab theo giá trị cột k (vd Bảng giá: Giá nhập, Giá bán, T724); tab thay hàng chip trạng thái, trạng thái lọc trong Bộ lọc (mặc định đang hoạt động);
   // anCot: cột ẩn khỏi bảng và bộ lọc ở từng tab
+  luuMau?: (val: Row) => void   // sửa dòng mẫu có sẵn rồi lưu: màn tự ghi lại vào dữ liệu mẫu, danh sách và cảnh báo cập nhật theo
   moRong?: (r: Row, ky: number) => Row[]   // thẻ thêm trong phiên tách thành nhiều hàng khớp tabTheo (vd thẻ chi phí phân bổ: Tổng hợp, Chi tiết, T969)
   tabTheo?: { k: string; ds: string[]; anCot?: Record<string, string[]> }
   // Cột khoảng ngày "dd/mm/yyyy - dd/mm/yyyy" lọc bằng hai ô Từ ngày, Đến ngày gõ được, giữ dòng có khoảng giao khoảng lọc (vd Bảng giá, T812)

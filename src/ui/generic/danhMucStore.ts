@@ -16,6 +16,8 @@ function emitChange() {
   version++
   listeners.forEach(l => l())
 }
+/** Báo kho danh mục đã đổi để các màn vẽ lại, dùng khi dữ liệu mẫu của màn được sửa tại chỗ (thẻ chi phí phân bổ) */
+export const baoDoiDanhMuc = emitChange
 
 /** Chuẩn hoá mã danh mục về mã chuẩn (1.2, 1.3, 1.5, 1.6, 1.7, 1.8, 1.12, 1.16) */
 export function chieuKhoa(dm: string): string {

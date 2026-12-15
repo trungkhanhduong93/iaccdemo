@@ -7,6 +7,7 @@ import { goiHienTaiNgoai, tuDongPhanBoHienTai } from '../../app/session'
 import { THE_PHAN_BO, kyDaHet, thieuThongTin, dongChiTietDs, moRongThe, lichDong, bangPhanBo, bangKePhanBo, loaiTheTheoGoi, boKichHoatPhanBo, daPhanBoKy, daPhanBoToiKy, kichHoatPhanBo, useKyNayTheoGoi, veChiTietThe } from './the-phan-bo'
 import { CCDC_HANG, CUA_HANG, daKhoaSo } from '../../data/mock'
 import { GOC_THE } from './goc-mau'
+import { baoDoiDanhMuc } from '../../ui/generic/danhMucStore'
 
 /** Chứng từ gốc của thẻ mẫu theo thứ tự thẻ: phiếu chi, uỷ nhiệm chi mẫu đúng nội dung mua ở goc-mau.ts, riêng thẻ cuối là phiếu chi chờ phân bổ ở tien/index.ts (T168, T1005) */
 const GOC_MAU = ([
@@ -56,6 +57,14 @@ const THE_MAU = ([
 export const theMauTheoGoc = (goc: string): string[] => THE_MAU.filter(t => '_goc' in t && t._goc === goc).map(t => t.soThe)
 /** Mọi thẻ mẫu, cho bút toán phân bổ bản Pro (T969) */
 export const theMauTatCa = () => THE_MAU
+/** Lưu thẻ mẫu đã sửa (vd bổ sung TK chi phí cho thẻ cảnh báo): ghi vào thẻ mẫu để danh sách, cảnh báo, phân bổ dùng bản mới */
+export function luuTheMau(val: Row) {
+  const the = THE_MAU.find(t => t.soThe === val.soThe)
+  if (!the || !Array.isArray(val.dong)) return
+  const { loai, ngay, lyDoCt, dong } = val
+  Object.assign(the, { loai, ngay, ...(lyDoCt !== undefined ? { lyDoCt } : {}), dong })
+  baoDoiDanhMuc()
+}
 /** Thẻ mẫu theo số thẻ (T439) */
 export const theMauTheoSo = (so: string) => THE_MAU.find(t => t.soThe === so)
 
@@ -104,6 +113,7 @@ const ccdc: ModuleDef = {
       hangLoat: { nhan: 'Ghi tăng bổ sung', nhanChinh: 'Ghi tăng', Form: GhiTangHangLoat },   // nhanChinh: chữ khi là nút chính (gói trên Free, T436)
       useCanhBao: useCanhBaoCho,
       boSung: { Form: BoSungThongTinThe },
+      luuMau: luuTheMau,
       // Gói Plus, Pro: nút Phân bổ kích hoạt bút toán phân bổ đã hạch toán sẵn của kỳ đang xem; Phân bổ trong kỳ chỉ có khi đã kích hoạt (T438)
       useHauXuLy: useKyNayTheoGoi,
       nutKichHoat: [{ nhan: 'Phân bổ', icon: 'phanbo', goi: ['PL', 'PR'], lam: (tatCa, ky) => {
@@ -153,7 +163,12 @@ const ccdc: ModuleDef = {
       ...(goi === 'PR' ? [{ k: 'tkTt', t: 'TK chi phí trả trước' }, { k: 'tkCp', t: 'TK chi phí' }] : []),
       { k: 'kyNay', t: 'Phân bổ trong kỳ', num: true }, { k: 'da', t: 'Đã phân bổ', num: true }, { k: 'con', t: 'Còn lại', num: true }],
       // Mặc định ẩn thẻ hết phân bổ: chỉ hiện thẻ còn phân bổ ở kỳ này hoặc còn giá trị sau kỳ này
-      tich: { nhan: 'Ẩn thẻ hết phân bổ', macDinh: true, loc: r => r.kyNay > 0 || r.con > 0 },
+      tich: { nhan: 'Ẩn thẻ hết phân bổ', macDinh: true, loc: r => {
+        // Ẩn thẻ (dòng) có giá trị còn lại bằng 0 từ đầu kỳ, tính theo lịch phân bổ, không phụ thuộc đã bấm Phân bổ hay chưa
+        const ky = Number(r._ky), kt = kyTruoc(ky)
+        if (r._xem === 'Chi tiết') { const d = dongChiTietDs(r as Parameters<typeof dongChiTietDs>[0], Number(r._d), kt); return Number(d.con) > 0 }
+        return Number(r.gt) - daPhanBoToiKy(r as Parameters<typeof daPhanBoToiKy>[0], kt) > 0
+      } },
       // Chỉ thẻ ghi tăng tới ngày cuối kỳ số liệu; đã phân bổ tính tới hết kỳ đó
       locGoi: (goi, r) => loaiTheTheoGoi(goi).includes(String(r.loai)),   // gói Free chỉ thấy thẻ Chi phí trả trước (T605)
       // Mỗi thẻ một hàng ở tab Tổng hợp, mỗi dòng của thẻ một hàng ở tab Chi tiết (T969)

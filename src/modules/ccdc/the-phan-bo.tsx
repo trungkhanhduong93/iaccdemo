@@ -138,6 +138,7 @@ export function daPhanBoToiKy(the: V, ky: number, goi?: Goi): number {
 // ── Kích hoạt phân bổ gói Plus, Pro (T438): bút toán từng kỳ của lịch phân bổ đã hạch toán sẵn, nút Phân bổ ở danh sách thẻ
 // chỉ bật trạng thái Đã phân bổ cho kỳ đang xem (khoá soThe|yyyymm), giữ trong phiên. Gói Free, Standard: kỳ tới đâu tính tới đó như cũ
 const daKichHoat = new Set<string>()
+const KY_DA_PB_DEN = 202610   // kỳ yyyymm đầu tiên chưa tự coi là đã phân bổ
 let banPb = 0
 const ngePb = new Set<() => void>()
 /** Gói có bước kích hoạt phân bổ (Plus, Pro) */
@@ -147,6 +148,8 @@ export const daPhanBoKy = (the: unknown, ky: number) => {
   // Bản Pro: thẻ thiếu chi tiết phân bổ hoặc TK chi phí không ghi nhận Đã phân bổ, kể cả tự động (T969)
   if (typeof the === 'object' && the && goiHienTaiNgoai() === 'PR' && thieuThongTin(the as V)) return false
   const soThe = typeof the === 'object' && the ? (the as V).soThe : the
+  // Các tháng trước tháng 10/2026 coi như đã phân bổ hết (dữ liệu mẫu)
+  if (ky < KY_DA_PB_DEN) return true
   return daKichHoat.has(`${soThe}|${ky}`) || (tuDongPhanBoHienTai() && kyDaHet(ky))
 }
 /** Bản Pro (T969): thẻ còn thiếu thông tin thì không phân bổ, không hạch toán được. Trả lý do thiếu, null nếu đủ:
