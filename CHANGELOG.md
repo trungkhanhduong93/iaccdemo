@@ -36,6 +36,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 16/12/2026
 
+- T1073: Gói Standard, phiếu chi tiết Bán hàng POS hiển thị như gói Plus: thanh Thanh toán, đầu phiếu có Thông tin VAT, Lý do nghiệp vụ, không có nút Thu tiền ngay. Cột Khách hàng lấy theo khách trên bill POS.
 - T1072: Danh mục tài khoản: mặc định theo dõi theo đối tượng, công việc, thành phẩm, vật tư đổi theo bảng mới (vd 141, 3411 theo đối tượng; 621, 622, 627x theo công việc và thành phẩm). Chứng từ gói Pro bắt chọn theo mặc định mới.
 - T1071: Chi phí chờ phân bổ, menu Thêm mới: hai mục đổi tên thành Thẻ chi phí phân bổ và Thẻ chi phí phân bổ đầu kỳ.
 - T1070: Chứng từ bán hàng lập tay: công tắc Xuất định lượng đổi tên thành Xuất kho BH.

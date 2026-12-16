@@ -446,7 +446,7 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
     .map((x, i) => ({
       id: String(i), so: soXb(x.seed), maHd: soFabi(`fabi-${x.seed}`), ngay: dmy(x.date), gio: x.gio, thang: x.date.getMonth() + 1, cn: cnTen(x.cn), x, kenh: x.kenh,
       dienGiai: x.loai === 'don' ? `Hoá đơn FABi ${x.kenh.toLowerCase()} ${x.gio} ngày ${dmy(x.date).slice(0, 5)}` : `Doanh thu ${x.kenh.toLowerCase()} ${x.don} đơn POS ngày ${dmy(x.date).slice(0, 5)}`,
-      doiTuong: plus ? khachBillCua(x, i) : donPosCua(x).khach?.ten ?? 'Khách lẻ POS',   // Plus, Pro: khách trên bill POS (T1020)
+      doiTuong: khachBillCua(x, i),   // khách trên bill POS, khác đơn vị ghi ở Thông tin VAT (T1020, Standard từ T1073)
       tenHang: tomTatTenHang(monCua(x).map(m => m.ten)), _tenHangDu: [...new Set(monCua(x).map(m => m.ten))].join(', '),   // cột Diễn giải là tên món trong phiếu (T286)
       // GTGT theo % doanh thu: không tiền thuế, tổng tiền = doanh thu − giảm thuế GTGT (T163, T780)
       tien: x.dt, thue: tyLe ? 0 : x.vat, giamThue: tyLe ? giamThuePhieu(x) : 0, tong: tyLe ? x.dt - giamThuePhieu(x) : x.dt + x.vat, nguon: 'FABi', tt: i < 3 ? 'nhap' : 'ghi',
@@ -1287,15 +1287,9 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
     ...(phiVc ? [['+', 'Phí vận chuyển', phiVc] as [string, string, number]] : []),
   ]
   const dp = donPosCua(x as XPos)
-  const [daChep, setDaChep] = useState(false)
-  const chepMa = (ma: string) => {
-    navigator.clipboard?.writeText(ma).then(() => toast('Đã chép mã tra cứu'), () => toast('Trình duyệt chặn sao chép, chọn mã rồi chép tay'))
-    setDaChep(true)
-    setTimeout(() => setDaChep(false), 1500)
-  }
   const pttt = PTTT.filter(([k]) => Number(x[k]) > 0).map(([, t]) => t).join(', ')
   // Hình thức thanh toán của đơn: phiếu thu đã có quyết định trước, chưa có thì theo phương thức đơn đã trả; đơn App giao đồ ăn chưa thu (nền tảng đối soát sau)
-  const coPlus = laPlus(s.goi)   // thanh Thanh toán, Tham chiếu, Đơn giá bao gồm thuế chỉ ở Plus, Pro; Standard giữ như cũ
+  const coPlus = laPlus(s.goi)   // Standard cùng đầu phiếu với Plus, Pro (T1073) nhưng không thu tiền tại phiếu; cột kho, công việc, giá vốn chỉ Plus, Pro
   const thuCu = [ctTtCon(row), ...dsTtCon(row)].flatMap(c => (c ? [c] : []))
   // Đã thu: phiếu thu tự sinh khi kéo về là thu đủ; phiếu thu lập thêm cộng dồn (thu từng phần)
   const daThu = ctTtCon(row) ? tong : dsTtCon(row).reduce((a, c) => a + c.tien, 0)
@@ -1399,8 +1393,8 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
         {/* Đầu phiếu 3 nhóm kiểu nhãn trái ô phải (T637): Đơn hàng POS, Thông tin khách hàng, Hoá đơn.
             T641: ô ngắn gom 2 ô một hàng (.xp637-cap), bỏ Ngày chứng từ (trùng Thời gian xuất), Ghi chú dời vào nhóm Hoá đơn
             T974: Ghi chú thay chỗ Cửa hàng (trùng chip đầu phiếu) */}
-        {/* Thanh Thanh toán như chứng từ bán hàng: hình thức theo phương thức đơn đã trả, quỹ, phương thức; đơn nợ thu tiếp bằng nút Thu tiền */}
-        {coPlus && <section className="card" style={{ padding: '10px 16px' }}>
+        {/* Thanh Thanh toán như chứng từ bán hàng: hình thức theo phương thức đơn đã trả, quỹ, phương thức; Plus, Pro: đơn nợ thu tiếp bằng nút Thu tiền */}
+        <section className="card" style={{ padding: '10px 16px' }}>
           <div className="row" style={{ gap: 24, flexWrap: 'wrap', alignItems: 'center' }}>
             <div className="row" style={{ gap: 12, alignItems: 'center' }}>
               <span style={{ fontSize: 13, fontWeight: 600 }}>Thanh toán:</span>
@@ -1424,13 +1418,12 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
               <span className="row" style={{ gap: 8, fontSize: 12.5, alignItems: 'center' }}>
                 {pttt && <span style={{ color: 'var(--muted)' }}>Phương thức thanh toán: <b style={{ color: 'var(--ink)' }}>{pttt}</b></span>}
                 <span style={{ color: 'var(--muted)' }}>Đã thu: <b style={{ color: 'var(--ink)' }}>{money(daThu)}</b> / {money(tong)}</span>
-                <button type="button" className="btn sm" onClick={() => setHopTt(true)}><Icon n="wallet" className="ic sm" />Thu tiền ngay</button>
+                {coPlus && <button type="button" className="btn sm" onClick={() => setHopTt(true)}><Icon n="wallet" className="ic sm" />Thu tiền ngay</button>}
               </span>
             )}
           </div>
-        </section>}
-        {/* Plus, Pro: đầu phiếu 4 khối. 1 Đơn hàng POS (dọc), 2 Khách hàng (hai dọc), 3 Hoá đơn (dọc như xuất bán lập tay), 4 Chứng từ: Ngày chứng từ, Tk công nợ/thanh toán, Tk thuế */}
-        {coPlus ? (
+        </section>
+        {/* Đầu phiếu 4 khối. 1 Đơn hàng POS (dọc), 2 Khách hàng (hai dọc), 3 Hoá đơn (dọc như xuất bán lập tay), 4 Chứng từ: Ngày chứng từ, Tk công nợ/thanh toán, Tk thuế */}
         <section className="xp637-dau xp-dau4">
           <div className="xp637-nhom xp637-nhom-pos">
             <div className="xp637-ds">
@@ -1485,142 +1478,6 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
             </div>
           )}
         </section>
-        ) : (
-        <section className="xp637-dau">
-          <div className="xp637-nhom xp637-nhom-pos">
-            <div className="xp637-tieu">ĐƠN HÀNG POS</div>
-            <div className="xp637-ds">
-              <div className={coPlus ? 'xp637-cap xp-cap2' : undefined} style={coPlus ? undefined : { display: 'contents' }}>
-              <div className="xp637-o" style={coPlus ? { flex: '1 1 0' } : undefined}>
-                <span className="xp637-nhan">Mã hoá đơn</span>
-                <div className="xp637-tri">{row.maHd ? <span className="xp637-code">{String(row.maHd)}</span> : <span className="xp637-trong">—</span>}</div>
-              </div>
-              {coPlus && (
-                <div className="xp637-o xp637-o-phu" style={{ flex: '0 0 170px' }}>
-                  <span className="xp637-nhan">Ngày bán</span>
-                  <div className="xp637-tri"><span>{dmy(x.date)}</span></div>
-                </div>
-              )}
-              </div>
-              {coPlus ? <>
-                {/* Plus, Pro: Số đơn POS, Ngày bán, Kênh bán hàng cùng một hàng (Số đơn POS rộng nhất vì mã có thể dài); Cửa hàng đã hiện ở đầu form; Ghi chú dời xuống dưới */}
-                <div className="xp637-cap xp-cap2">
-                  <div className="xp637-o" style={{ flex: '1 1 0' }}>
-                    <span className="xp637-nhan">Số đơn POS</span>
-                    <div className="xp637-tri">{dp.soDon ? <span className="xp637-code">{dp.soDon}</span> : <span className="xp637-trong">—</span>}</div>
-                  </div>
-                  <div className="xp637-o xp637-o-phu" style={{ flex: '1 1 0' }}>
-                    <span className="xp637-nhan">Kênh bán hàng</span>
-                    <div className="xp637-tri">{kenh ? <span title={kenh}>{kenh}</span> : <span className="xp637-trong">—</span>}</div>
-                  </div>
-                </div>
-                <div className="xp637-o">
-                  <span className="xp637-nhan">Ghi chú</span>
-                  <div className="xp637-tri">{row.dienGiai ? <span title={String(row.dienGiai)}>{row.dienGiai}</span> : <span className="xp637-trong">—</span>}</div>
-                </div>
-              </> : <>
-              <div className="xp637-cap">
-                <div className="xp637-o">
-                  <span className="xp637-nhan">Số đơn POS</span>
-                  <div className="xp637-tri">{dp.soDon ? <span className="xp637-code">{dp.soDon}</span> : <span className="xp637-trong">—</span>}</div>
-                </div>
-                <div className="xp637-o xp637-o-phu xp637-o-rong">
-                  <span className="xp637-nhan">Ngày xuất</span>
-                  <div className="xp637-tri"><span>{dmy(x.date)}</span></div>
-                </div>
-              </div>
-              <div className="xp637-o">
-                <span className="xp637-nhan">Ghi chú</span>
-                <div className="xp637-tri">{row.dienGiai ? <span title={String(row.dienGiai)}>{row.dienGiai}</span> : <span className="xp637-trong">—</span>}</div>
-              </div>
-              <div className="xp637-cap">
-                <div className="xp637-o">
-                  <span className="xp637-nhan">Kênh bán hàng</span>
-                  <div className="xp637-tri">{kenh ? <span title={kenh}>{kenh}</span> : <span className="xp637-trong">—</span>}</div>
-                </div>
-                {/* Hoá đơn có một cách thanh toán; chứng từ tổng hợp theo kênh gộp nhiều cách nên bỏ (T116). Plus, Pro chuyển lên thanh Thanh toán */}
-                {!coPlus && (x as XPos).loai === 'don' && (
-                  <div className="xp637-o xp637-o-phu">
-                    <span className="xp637-nhan" title="Phương thức thanh toán">Thanh toán</span>
-                    <div className="xp637-tri">{pttt ? <span title={pttt}>{pttt}</span> : <span className="xp637-trong">—</span>}</div>
-                  </div>
-                )}
-              </div>
-              </>}
-              {/* Gói Standard: tham chiếu sang phiếu Xuất kho bán hàng của đơn POS (T1004) */}
-              {row._xdlPos && (
-                <div className="xp637-o">
-                  <span className="xp637-nhan">Tham chiếu</span>
-                  <div className="xp637-tri"><Link className="ds-link-so" to={`${DI_XDL}/${row.id}`} title="Mở phiếu Xuất kho bán hàng">{String(row._xdlPos)}</Link></div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="xp637-nhom xp637-nhom-khach">
-            <div className="xp637-tieu">THÔNG TIN KHÁCH HÀNG</div>
-            <div className="xp637-ds">
-              <div className="xp637-o">
-                <span className="xp637-nhan">Khách hàng</span>
-                <div className="xp637-tri"><span title={dp.khach?.ten ?? 'Khách lẻ POS'}>{dp.khach?.ten ?? 'Khách lẻ POS'}</span></div>
-              </div>
-              <div className="xp637-o">
-                <span className="xp637-nhan">Địa chỉ</span>
-                <div className="xp637-tri">{dp.khach?.diaChi ? <span title={dp.khach.diaChi}>{dp.khach.diaChi}</span> : <span className="xp637-trong">—</span>}</div>
-              </div>
-              <div className={coPlus ? 'xp637-cap xp-cap2' : undefined} style={coPlus ? undefined : { display: 'contents' }}>
-              <div className="xp637-o">
-                <span className="xp637-nhan">Mã số thuế</span>
-                <div className="xp637-tri">{dp.khach?.mst ? <span className="xp637-code">{dp.khach.mst}</span> : <span className="xp637-trong">—</span>}</div>
-              </div>
-              <div className={coPlus ? 'xp637-o xp637-o-phu' : 'xp637-o'}>
-                <span className="xp637-nhan">Người mua hàng</span>
-                <div className="xp637-tri">{dp.khach?.nguoiMua ? <span title={dp.khach.nguoiMua}>{dp.khach.nguoiMua}</span> : <span className="xp637-trong">—</span>}</div>
-              </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="xp637-nhom xp637-nhom-hd">
-            <div className="xp637-tieu">
-              <span>HOÁ ĐƠN</span>
-              {!dp.hoaDon && <span className="xp637-nhan-khong">Không có thông tin HĐĐT</span>}
-            </div>
-            <div className="xp637-ds">
-              <div className={coPlus ? 'xp637-cap xp-cap2' : 'xp637-cap'}>
-                <div className={coPlus ? 'xp637-o' : 'xp637-o xp637-o-rong'}>
-                  <span className="xp637-nhan">Số hoá đơn</span>
-                  <div className="xp637-tri">{dp.hoaDon?.so ? <span className="xp637-code">{dp.hoaDon.so}</span> : <span className="xp637-trong">—</span>}</div>
-                </div>
-                <div className="xp637-o xp637-o-phu">
-                  <span className="xp637-nhan">Ký hiệu</span>
-                  <div className="xp637-tri">{dp.hoaDon?.kyHieu ? <span className="xp637-code">{dp.hoaDon.kyHieu}</span> : <span className="xp637-trong">—</span>}</div>
-                </div>
-              </div>
-              <div className={coPlus ? 'xp637-cap xp-cap2' : undefined} style={coPlus ? undefined : { display: 'contents' }}>
-              <div className="xp637-o" style={coPlus ? { flex: '1 1 0' } : undefined}>
-                <span className="xp637-nhan">Ngày hoá đơn</span>
-                <div className="xp637-tri">{dp.hoaDon?.ngay ? <span>{dp.hoaDon.ngay}</span> : <span className="xp637-trong">—</span>}</div>
-              </div>
-              <div className={coPlus ? 'xp637-o xp637-o-phu' : 'xp637-o'} style={coPlus ? { flex: '1 1 0' } : undefined}>
-                <span className="xp637-nhan">Mã tra cứu</span>
-                {dp.hoaDon?.maTraCuu ? (
-                  <div className="xp637-tri xp637-tri-ma">
-                    <span className="xp637-code" title={dp.hoaDon.maTraCuu} style={coPlus ? { minWidth: 0, flex: '1 1 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left' } : undefined}>{coPlus ? `‎${dp.hoaDon.maTraCuu}` : dp.hoaDon.maTraCuu}</span>
-                    <button type="button" className={`xp637-chep${daChep ? ' xp637-da-chep' : ''}`} onClick={() => chepMa(dp.hoaDon!.maTraCuu)}
-                      title={daChep ? 'Đã chép mã tra cứu' : 'Sao chép mã tra cứu'} aria-label="Sao chép mã tra cứu">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a1 1 0 0 1 1-1h10" /></svg>
-                    </button>
-                  </div>
-                ) : (
-                  <div className="xp637-tri"><span className="xp637-trong">—</span></div>
-                )}
-              </div>
-              </div>
-            </div>
-          </div>
-        </section>
-        )}
         <section className="card ct-than-card">
           <div className="tabs">
             {/* Bỏ tab Ghi sổ, chỉ chế độ nợ có còn tab Hạch toán (T640) */}
