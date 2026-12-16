@@ -110,7 +110,7 @@ const ccdc: ModuleDef = {
         { k: 'ma', t: 'Mã CCDC', goi: ['PL', 'PR'], tab: 'Chi tiết', kemTen: true }, { k: 'tkTt', t: 'TK chi phí trả trước', goi: ['PR'], tab: 'Chi tiết' }],
       // Như danh sách chứng từ: phân trang, dòng Tổng, xem nhanh các dòng của thẻ ở khung dưới
       // Ghi tăng bổ sung: tạo thẻ cho các dòng phiếu chi chờ phân bổ còn sót (T159); nút chính Ghi tăng mở form thẻ mới (T421)
-      hangLoat: { nhan: 'Ghi tăng bổ sung', nhanChinh: 'Ghi tăng', Form: GhiTangHangLoat },   // nhanChinh: chữ khi là nút chính (gói trên Free, T436)
+      hangLoat: { nhan: 'Thẻ chi phí phân bổ', nhanChinh: 'Ghi tăng', Form: GhiTangHangLoat },   // nhanChinh: chữ khi là nút chính (gói trên Free, T436)
       useCanhBao: useCanhBaoCho,
       boSung: { Form: BoSungThongTinThe },
       luuMau: luuTheMau,

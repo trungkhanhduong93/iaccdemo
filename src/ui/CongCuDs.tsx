@@ -82,7 +82,7 @@ export function NutThemMoiSplit({
         btnClass="btn pri ds-them-trai ds-them-mot"
         popClass="ds-them-pop"
         align="end"
-        width={240}
+        width={280}
         title="Chọn loại để thêm mới"
         label={<>{noiDung}<span className="ds-them-phai"><Icon n="chevd" className="ic sm" /></span></>}
       >

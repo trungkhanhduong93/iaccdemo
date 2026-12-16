@@ -86,7 +86,7 @@ const CACH_LAM = (
         <Link to={`/app/${MAN_THU_CHI}/moi?loai=chi&ly=${MA_LY_CHO_PHAN_BO}`}>Chi tiền mặt</Link> ·{' '}
         <Link to={`/app/${MAN_THU_CHI}/moi?loai=unc&ly=${MA_LY_CHO_PHAN_BO}`}>Chi ngân hàng</Link></li>
       <li>Lưu phiếu, bấm <b>Tiếp tục</b> ở thông báo: chọn Loại thẻ, nhập Số tháng phân bổ, bấm Lưu.</li>
-      <li>Khoản nào còn sót chưa có thẻ: bấm <b>Ghi tăng bổ sung</b>, điền thông số từng khoản rồi bấm Tạo.</li>
+      <li>Khoản nào còn sót chưa có thẻ: bấm <b>Thêm mới</b>, chọn <b>Thẻ chi phí phân bổ</b>, điền thông số từng khoản rồi bấm Tạo.</li>
     </ol>
   </div>
 )

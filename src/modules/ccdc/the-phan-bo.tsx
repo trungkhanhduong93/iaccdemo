@@ -424,7 +424,7 @@ export const THE_PHAN_BO: CauHinhDM = {
     // Gói Free: nút Ghi tăng mở form tạo thẻ mới (T421); gói trên: Ghi tăng mở danh sách khoản chờ ghi tăng (T436).
     // Thẻ từ phiếu chi chờ phân bổ vẫn tự mở khi lưu phiếu ở mọi gói (T419)
     { k: 'the', ten: 'thẻ chi phí phân bổ', nut: 'Ghi tăng', icon: 'grid', goi: ['S'] },
-    { k: 'dau', ten: 'thẻ chi phí phân bổ dư đầu kỳ', nut: 'Ghi tăng dư đầu kỳ', icon: 'clock', menu: 'Ghi tăng đầu kỳ' },
+    { k: 'dau', ten: 'thẻ chi phí phân bổ dư đầu kỳ', nut: 'Ghi tăng dư đầu kỳ', icon: 'clock', menu: 'Thẻ chi phí phân bổ đầu kỳ' },
   ],
   khoi: [{
     ten: 'Thông tin chung',
