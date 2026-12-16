@@ -442,8 +442,8 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   // Tài khoản cấp phiếu mua, bán (T964): Tk công nợ/thanh toán và Tk thuế hiện ở đầu phiếu (cột dưới Ngày chứng từ), gói Pro, user sửa được.
   // Ô trống nghĩa là theo mặc định (đổi theo hình thức thanh toán); lưu vào phiếu ở _tkTt, _tkThue
   const banTkPhieu = nhom === 'ban' && Boolean(cfg.noCo?.some(([n, c]) => /^(131|136|111|112)/.test(n) || /^(131|136|111|112)/.test(c)))   // bán nội bộ công nợ 136
-  const muaPhuTk = mod.key === 'mua-hang' && ['MSC', 'TLN', 'CPM', 'BSHD', 'MNB'].includes(cfg.prefix)   // T966: mua qua sơ chế, trả lại, chi phí mua hàng, bổ sung hoá đơn: bút toán theo mẫu, TK cấp phiếu ở đầu phiếu
-  const coTkPhieu = coTkGoi && ((mod.key === 'mua-hang' && (cfg.prefix === 'MH' || cfg.prefix === 'HDM')) || muaPhuTk || banTkPhieu)
+  const muaPhuTk = mod.key === 'mua-hang' && ['MSC', 'TLM', 'CPM', 'BSHD', 'MNB'].includes(cfg.prefix)   // T966: mua qua sơ chế, trả lại, chi phí mua hàng, bổ sung hoá đơn: bút toán theo mẫu, TK cấp phiếu ở đầu phiếu
+  const coTkPhieu = coTkGoi && ((mod.key === 'mua-hang' && (cfg.prefix === 'MH' || cfg.prefix === 'MDV')) || muaPhuTk || banTkPhieu)
   const tkCnMua = nhom === 'mua' && coTkPhieu   // mua hàng: luôn hạch toán qua Tk công nợ; trả ngay thì phiếu chi tự sinh Nợ Tk công nợ, Có quỹ tiền
   const [tkTtSua, setTkTtSua] = useState(String(row?._tkTt ?? (moi && !traTu && coTkPhieu ? md['dau:tkCn'] ?? '' : '')))
   const [tkThueSua, setTkThueSua] = useState(String(row?._tkThue ?? (moi && !traTu && coTkPhieu ? md['dau:tkThue'] ?? '' : '')))
@@ -742,7 +742,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   // Mua, bán trả tiền ngay (T85): lưu phiếu thì sinh phiếu thu, chi bên Thu chi 2.1.1, phiếu gốc giữ tham chiếu ở _ctTt.
   // Mua, trả lại hàng bán thì chi; bán, trả lại hàng mua thì thu. Đổi hình thức thanh toán thì bỏ chứng từ cũ, về Chưa thanh toán thì xoá
   const ctTtCu = ctTtCon(row)
-  const traLai = cfg.prefix === 'TLN' || cfg.prefix === 'TL'
+  const traLai = cfg.prefix === 'TLM' || cfg.prefix === 'TLB'
   const chiTt = (nhom === 'mua') !== traLai
   const coCpMua = truocThue && !traLai && !laKk && !laSx && !laDcn   // phiếu mua hàng nhập kho có ô tích Chi phí mua hàng (T757)
   const cpCo = coCpMua && batCp   // đang tích: hiện ô ở dải đáy và cột Chi phí mua hàng trên bảng
@@ -906,7 +906,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     if (traNoNcc && !traNo.length) { toast('Chọn phiếu mua cần thanh toán ở tab Chi tiết', { loai: 'loi' }); return }   // T718
     if (khoGon && !kho) { toast(laNk ? 'Chọn Kho nhập' : 'Chọn Kho xuất', { loai: 'loi' }); return }   // T737, T741
     if ((laHuy || laXk || laNk || laXsx) && !lyDo) { toast(laHuy ? 'Chọn Lý do huỷ' : 'Chọn Lý do nghiệp vụ', { loai: 'loi' }); return }   // T914
-    if (khoDau && !kho) { toast((nhom === 'ban') !== (cfg.prefix === 'TLN' || cfg.prefix === 'TL') ? 'Chọn Kho xuất' : 'Chọn Kho nhập', { loai: 'loi' }); return }   // kho đầu phiếu mua, bán có dấu * (T790)
+    if (khoDau && !kho) { toast((nhom === 'ban') !== (cfg.prefix === 'TLM' || cfg.prefix === 'TLB') ? 'Chọn Kho xuất' : 'Chọn Kho nhập', { loai: 'loi' }); return }   // kho đầu phiếu mua, bán có dấu * (T790)
     if (laBnb && !khoNhan) { toast('Chọn Kho nhận', { loai: 'loi' }); return }
     if (laBnb && cnNhanBnb === cnXuatBnb) { toast('Kho nhận phải thuộc cửa hàng khác kho xuất', { loai: 'loi' }); return }
     if (banTay && !kenh) { toast('Chọn Kênh bán', { loai: 'loi' }); return }   // T785
@@ -1352,7 +1352,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   // Gói dưới Pro: một kho cho cả phiếu, chọn trong kho của cửa hàng lập phiếu (T83); trả lại hàng mua thì xuất, trả lại hàng bán thì nhập
   const oKhoDau = (
     <div className="f">
-      <label>{(nhom === 'ban') !== (cfg.prefix === 'TLN' || cfg.prefix === 'TL') ? 'Kho xuất' : 'Kho nhập'} <em>*</em></label>
+      <label>{(nhom === 'ban') !== (cfg.prefix === 'TLM' || cfg.prefix === 'TLB') ? 'Kho xuất' : 'Kho nhập'} <em>*</em></label>
       {suaTtc ? (
         <ChonDanhMuc dm="kho" nhan="kho" value={kho} onChange={setKho} ds={!kho || dsKhoCn.includes(kho) ? dsKhoCn : [kho, ...dsKhoCn]} />
       ) : <input className="inp" readOnly value={kho} />}
@@ -1458,7 +1458,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   )
 
   // Phiếu mua hàng, hoá đơn mua: Tk thanh toán theo quỹ tiền hoặc công nợ, Tk kho theo hàng, Tk thuế mặc định cửa hàng
-  const laMuaTk = mod.key === 'mua-hang' && (cfg.prefix === 'MH' || cfg.prefix === 'HDM') && kieu === 'noco'   // chỉ gói Pro có ghi sổ Nợ/Có (QD81): Standard, Plus không hiện cột tài khoản
+  const laMuaTk = mod.key === 'mua-hang' && (cfg.prefix === 'MH' || cfg.prefix === 'MDV') && kieu === 'noco'   // chỉ gói Pro có ghi sổ Nợ/Có (QD81): Standard, Plus không hiện cột tài khoản
   const macDinhTt = tkCnBanTay || tkCnMua ? tkCnTheoDt(doiTuong) : laMnb && hinhThucTt === 'congno' ? '336' : nhom === 'mua' ? tkThanhToan(hinhThucTt, quy) : tkDoiUng   // mặc định đổi theo hình thức thanh toán (mua 331, bán 131, trả ngay 1111, 1121)
   const macDinhThue = nhom === 'mua' ? MAC_DINH_NHAP_MUA.tkThue : '33311'   // mẫu bán ghi thuế đầu ra ở 33311
   const tkTtHien = tkTtSua || macDinhTt
@@ -1863,10 +1863,10 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
               {/* Bán hàng lập tay (T785): công tắc Phát hành HĐĐT cùng chỗ ô tích Lập kèm hoá đơn; đã xuất thì nhãn chữ kèm mã tra cứu, không bấm */}
               {/* Xuất định lượng (chứng từ bán hàng lập tay): công tắc cạnh Xuất HĐĐT; đã có phiếu thì nhãn chữ, không bấm */}
               {xuatDinhLuong && !laHdMoi && !laHuyBan && dangSua && (row?._xdlSo
-                ? <span className="ct-hd-nhan">Đã xuất định lượng · <b className="code">{String(row._xdlSo)}</b></span>
+                ? <span className="ct-hd-nhan">Đã xuất kho BH · <b className="code">{String(row._xdlSo)}</b></span>
                 : <label className="row" style={{ gap: 6, cursor: 'pointer', fontSize: 13 }}>
                   <input type="checkbox" className="bat-tat" checked={xdl} onChange={e => setXdl(e.target.checked)} />
-                  Xuất định lượng
+                  Xuất kho BH
                 </label>)}
               {hdDaXuat ? <span className="ct-hd-nhan" title={`Mã cơ quan thuế ${hdDaXuat.ma}`}>Đã xuất HĐĐT · Mã tra cứu <b className="code">{hdDaXuat.traCuu ?? hdDaXuat.ma}</b></span>
                 // Hoá đơn thay thế, điều chỉnh luôn có hoá đơn: nhãn thay công tắc; huỷ bán không xuất hoá đơn (T787)
@@ -2273,7 +2273,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
               dsTk={dsTkPro}
               nhanTk={nhanTkDong}
               dienGiaiMoi={cfg.khongKho ? lyDo || undefined : undefined}   // dòng thêm mới ăn theo lý do nghiệp vụ (T964)
-              tkMua={(laMuaTk || ((cfg.prefix === 'TLN' || laMnb) && coTkPhieu)) && hienTk ? { khongKho: cfg.khongKho, tkCpGoiY, dsTk: dsTkPhieu } : undefined}   // theo nút Hiện, Ẩn cột tài khoản; Tk thanh toán, Tk thuế ở đầu phiếu (T964)
+              tkMua={(laMuaTk || ((cfg.prefix === 'TLM' || laMnb) && coTkPhieu)) && hienTk ? { khongKho: cfg.khongKho, tkCpGoiY, dsTk: dsTkPhieu } : undefined}   // theo nút Hiện, Ẩn cột tài khoản; Tk thanh toán, Tk thuế ở đầu phiếu (T964)
               anTkBen={banTkPhieu && coTkPhieu ? 'no' : undefined}   // bán: Tk công nợ lên đầu phiếu, dòng chỉ còn tài khoản doanh thu
               tkTheoLy={coTkTheoLy ? (proTk ? tkTheoLyPro : (ly => tkTheoLyDo(loaiPhieuTien, ly))) : undefined}
               khoDauDong={coChonKhoDau}
@@ -2625,7 +2625,7 @@ export const MAN_THU_CHI = 'tien/2-1-1'
 /** Ô chọn quỹ trên hàng Thanh toán: chữ và chiều cao như phần còn lại của hàng */
 const O_TT = { fontSize: 13, height: 30, minWidth: 220 }
 export const TEN_CT_TT: Record<string, string> = { chi: 'Chi tiền mặt', unc: 'Chi ngân hàng', thu: 'Thu tiền mặt', bc: 'Thu ngân hàng' }
-export const TIEN_TO_CT_TT: Record<string, string> = { chi: 'PC', unc: 'UNC', thu: 'PT', bc: 'BC' }
+export const TIEN_TO_CT_TT: Record<string, string> = { chi: 'PC', unc: 'BN', thu: 'PT', bc: 'BC' }
 
 export function lyMacDinh(ds: string[], dg: string) {
   const l = fold(dg)

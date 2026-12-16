@@ -13,13 +13,13 @@ import { SO_BO_SUNG } from '../bao-cao/so-bo-sung'
 import { createElement } from 'react'
 import { Navigate } from 'react-router-dom'
 
-/** Phiếu chi mẫu lý do Chi phí chờ phân bổ, đã tạo thẻ chi phí phân bổ TPB2610-0011 (thẻ mẫu ở ccdc/index.ts trỏ về phiếu này) (T168) */
+/** Phiếu chi mẫu lý do Chi phí chờ phân bổ, đã tạo thẻ chi phí phân bổ TCP2610-0011 (thẻ mẫu ở ccdc/index.ts trỏ về phiếu này) (T168) */
 const PHIEU_CHO_PB = {
   id: 'chi-cpb', loai: 'chi', tenLoai: 'Chi tiền mặt', so: 'PC2610-0260', ngay: '07/10/2026', gio: '09:15', thang: 10,
   doiTuong: 'Bà Nguyễn Thị Hạnh', maDt: '', cn: 'Phố Mây Lê Lợi', dienGiai: 'Tiền nhà 6 tháng', tien: 72_000_000, thue: 0, tong: 72_000_000,
   nguon: 'tay', tt: 'ghi', _lyDo: 'Chi phí chờ phân bổ', _ghiChu: 'Tiền nhà 6 tháng',
   _dong: [{ ma: '', ten: 'Tiền nhà 6 tháng', dvt: '', sl: 1, gia: 72_000_000, tien: 72_000_000, ts: 0, thue: 0, ly: 'Chi phí chờ phân bổ', km: '', cv: '', tkNo: '242', tkCo: '1111' }],
-  _theCp: ['TPB2610-0011'],
+  _theCp: ['TCP2610-0011'],
 }
 
 /** Nhãn ngắn trên thanh tab; 2.1.1 chia 3 tab theo nhomLoai nên nhãn chỉ dùng ở chỗ khác (T386) */
@@ -40,7 +40,7 @@ const tien: ModuleDef = {
           dienGiai: ['Chi mua rau, củ tại chợ', 'Chi tiền gas tháng 10', 'Chi tạm ứng mua nguyên liệu', 'Chi tiền điện tháng 9'] },
         { k: 'bc', ten: 'Thu ngân hàng', nut: 'Thu tiền', icon: 'bank', prefix: 'BC', doiTuong: 'kh', nhan: 'Người chuyển', soTT58: 'Sổ tiền gửi ngân hàng',
           dienGiai: ['Khách công ty chuyển khoản trả nợ', 'GrabFood thanh toán tiền đơn tuần trước'], noCo: [['1121', '131', 'Thu tiền qua ngân hàng']] },
-        { k: 'unc', ten: 'Chi ngân hàng', nut: 'Chi tiền', icon: 'bank', prefix: 'UNC', doiTuong: 'ncc', nhan: 'Người nhận', soTT58: 'Sổ tiền gửi ngân hàng',
+        { k: 'unc', ten: 'Chi ngân hàng', nut: 'Chi tiền', icon: 'bank', prefix: 'BN', doiTuong: 'ncc', nhan: 'Người nhận', soTT58: 'Sổ tiền gửi ngân hàng',
           dienGiai: ['Trả tiền nhà cung cấp thịt bò', 'Trả tiền thuê mặt bằng tháng 10', 'Nộp thuế GTGT tháng 9'], noCo: [['331', '1121', 'Trả tiền qua ngân hàng']] },
         { k: 'cq', ten: 'Chuyển quỹ', icon: 'swap', prefix: 'CQ', doiTuong: 'none', soTT58: 'Sổ chi tiết tiền',
           dienGiai: ['Nộp tiền bán hàng trong ngày vào Vietcombank', 'Rút tiền gửi ngân hàng về quỹ tiền mặt', 'Chuyển tiền quỹ cửa hàng về tài khoản công ty'],

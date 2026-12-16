@@ -57,7 +57,7 @@ export function tinhButToan(
   }
 
   // Phiếu mua hàng, hoá đơn mua: bút toán theo từng dòng hàng như bản máy tính (Tk kho, Tk thuế, Tk thanh toán)
-  if (nhom === 'mua' && (cfg.prefix === 'MH' || cfg.prefix === 'HDM') && dsDong.length > 0) {
+  if (nhom === 'mua' && (cfg.prefix === 'MH' || cfg.prefix === 'MDV') && dsDong.length > 0) {
     const tkTt = tkPhieu?.tt || '331'   // luôn Tk công nợ, trả ngay có phiếu chi riêng
     return butToanMua(dsDong, tkTt, { khongKho: cfg.khongKho, soMua: '', thanhToanNgay: false, tkThue: tkPhieu?.thue }).flatMap(b => {
       const tNo = tenTk(b.no, cheDo)

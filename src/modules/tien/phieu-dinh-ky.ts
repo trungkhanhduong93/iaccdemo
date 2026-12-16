@@ -25,9 +25,9 @@ export function phieuLuongThueNha(): Row[] {
     const cuoi = new Date(2026, thang, 0).getDate()
     CUA_HANG.forEach((c, i) => {
       const [thue, chuNha] = THUE[c.id] ?? [0, '']
-      if (thue && new Date(2026, thang - 1, 5) <= HOM_NAY) out.push(phieu(`thue-${thang}-${c.id}`, `UNC26${p2(thang)}-09${i * 2 + 1}`, `05/${p2(thang)}/2026`, '09:00', thang, c.ten, chuNha,
+      if (thue && new Date(2026, thang - 1, 5) <= HOM_NAY) out.push(phieu(`thue-${thang}-${c.id}`, `BN26${p2(thang)}-09${i * 2 + 1}`, `05/${p2(thang)}/2026`, '09:00', thang, c.ten, chuNha,
         `Trả tiền thuê mặt bằng tháng ${thang} cửa hàng ${c.ngan}`, 'Chi tiền thuê nhà', thue))
-      if (LUONG[c.id] && new Date(2026, thang - 1, cuoi) <= HOM_NAY) out.push(phieu(`luong-${thang}-${c.id}`, `UNC26${p2(thang)}-09${i * 2 + 2}`, `${cuoi}/${p2(thang)}/2026`, '16:00', thang, c.ten, 'Nhân viên cửa hàng',
+      if (LUONG[c.id] && new Date(2026, thang - 1, cuoi) <= HOM_NAY) out.push(phieu(`luong-${thang}-${c.id}`, `BN26${p2(thang)}-09${i * 2 + 2}`, `${cuoi}/${p2(thang)}/2026`, '16:00', thang, c.ten, 'Nhân viên cửa hàng',
         `Trả lương tháng ${thang} nhân viên ${c.ngan}`, 'Thanh toán tiền lương', LUONG[c.id]))
     })
   }

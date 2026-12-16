@@ -21,7 +21,7 @@ const MAU: { dg: string; ly: string; dong: [string, number, number, string?][] }
 ]
 
 export const HOA_DON_MUA: VoucherCfg = {
-  prefix: 'HDM', doiTuong: 'ncc', nhan: 'Nhà cung cấp', them: 'Thêm hoá đơn mua hàng', dong: 'nvl', tien: [0, 0], nguon: 'HĐ', khongKho: true,
+  prefix: 'MDV', doiTuong: 'ncc', nhan: 'Nhà cung cấp', them: 'Thêm hoá đơn mua hàng', dong: 'nvl', tien: [0, 0], nguon: 'HĐ', khongKho: true,
   dienGiai: MAU.map(m => m.dg), noCo: [['6422', '331', 'Chi phí mua ngoài'], ['1331', '331', 'Thuế GTGT được khấu trừ']],
 }
 

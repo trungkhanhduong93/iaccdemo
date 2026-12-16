@@ -208,7 +208,7 @@ export function rowsS2e(thang: number, chonQuy: string[] = []): Row[] {
       const vao = r() < 0.6 || tien > dau + thu - chi   // không rút quá số đang có
       if (vao) thu += tien; else chi += tien
       rows.push({
-        so: `${vao ? (q.tm ? 'PT' : 'BC') : (q.tm ? 'PC' : 'UNC')}${pad(stt++, 6)}/${thang}/2026`, ngay: ngay(d, thang),
+        so: `${vao ? (q.tm ? 'PT' : 'BC') : (q.tm ? 'PC' : 'BN')}${pad(stt++, 6)}/${thang}/2026`, ngay: ngay(d, thang),
         dienGiai: vao ? (q.tm ? 'Thu tiền bán hàng' : 'Khách chuyển khoản tiền hàng') : (q.tm ? 'Chi mua nguyên liệu' : 'Chuyển khoản trả nhà cung cấp'),
         thu: vao ? tien : 0, chi: vao ? 0 : tien,
       })

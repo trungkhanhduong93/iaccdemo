@@ -22,6 +22,11 @@ const TIEN: Record<string, { ten: string; kenh?: 'tm' | 'nh'; ly?: boolean }> = 
 }
 const THU_TU_TIEN = ['thu', 'bc', 'chi', 'unc', 'cq']
 
+// Chứng từ không theo quy tắc đánh số nên không có ở danh sách này (T1069), tra theo tiền tố
+const KHONG_DANH_SO = ['DCCN', 'BSHD', 'BSG', 'DCTS', 'NKH', 'TLTS', 'DCCC', 'GGCC', 'KKCC', 'NVK']
+// Tên ở danh sách này khác tên nút trên màn (T1069), tra theo tiền tố
+const TEN_DANH_SO: Record<string, string> = { TS: 'Thẻ tài sản cố định', TCP: 'Thẻ chi phí phân bổ' }
+
 export function dsLoaiCt(): NhomCt[] {
   const nhoms: NhomCt[] = []
   for (const m of MODULES) {
@@ -40,11 +45,16 @@ export function dsLoaiCt(): NhomCt[] {
       ds.push({
         k: khoaCt(m.key, sc.slug), ten: tenMan(sc), tt: v.prefix,
         // Khớp điều kiện form chứng từ thật sự áp dụng: kho đầu phiếu ở bán hàng và mua hàng (MH, MSC); đơn giá gồm thuế ở bán hàng nhập tay
-        kho: m.key === 'ban-hang' ? 'Kho xuất' : m.key === 'mua-hang' && (v.prefix === 'MH' || v.prefix === 'MSC') ? 'Kho nhập' : undefined,
+        kho: m.key === 'ban-hang' && !v.khongXuatKho ? 'Kho xuất' : m.key === 'mua-hang' && (v.prefix === 'MH' || v.prefix === 'MSC') ? 'Kho nhập' : undefined,
         thue: m.key === 'ban-hang' && (Boolean(v.dongPos) || sc.code === '3.1.7'),   // Bán hàng 3.1.7 là chứng từ bán hàng lập tay gói Pro
       })
     }
-    if (ds.length) nhoms.push({ nhom: m.ten, ds })
+    const giu = ds.filter(x => !KHONG_DANH_SO.includes(x.tt)).map(x => ({ ...x, ten: TEN_DANH_SO[x.tt] ?? x.ten }))
+    // Thẻ dư đầu kỳ lập ở màn Chi phí chờ phân bổ, không phải màn chứng từ nên thêm tay
+    if (m.key === 'ccdc') giu.push({ k: 'ccdc/the-dau-ky', ten: 'Thẻ chi phí phân bổ đầu kỳ', tt: 'TDK' })
+    // Xuất, Nhập điều chuyển là màn tự viết, không phải màn chứng từ chung, nên cũng thêm tay
+    if (m.key === 'kho') giu.push({ k: 'kho/5-1-4', ten: 'Xuất điều chuyển', tt: 'XNB' }, { k: 'kho/5-1-4-2', ten: 'Nhập điều chuyển', tt: 'NNB' })
+    if (giu.length) nhoms.push({ nhom: m.ten, ds: giu })
   }
   nhoms.push({ nhom: 'Chứng từ tự động', ds: CT_TU_DONG.map(x => ({ k: x.k, ten: x.ten, tt: x.tt, auto: true })) })
   return nhoms

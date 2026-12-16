@@ -41,7 +41,7 @@ function rows226(thang: number): Row[] {
       tongCo += co
       rows.push({
         ngay: `${pad(25)}/${pad(thang)}/2026`,
-        so: `UNC26${pad(thang)}-0025`,
+        so: `BN26${pad(thang)}-0025`,
         dienGiai: no > 0 ? 'Trả nợ gốc khế ước HĐV-2025-01 Vietcombank' : 'Vay theo khế ước HĐV-2025-01 Vietcombank',
         tk,
         no,
@@ -109,7 +109,7 @@ function rows227(thang: number): Row[] {
       ton = ton + thu - chi
       tongThu += thu
       tongChi += chi
-      const prefix = loaiTien === 'Tiền mặt' ? (isThu ? 'PT' : 'PC') : (isThu ? 'BC' : 'UNC')
+      const prefix = loaiTien === 'Tiền mặt' ? (isThu ? 'PT' : 'PC') : (isThu ? 'BC' : 'BN')
       let dg = 'Thu chi tiền'
       if (nhom === 'thu') dg = loaiTien === 'Tiền mặt' ? 'Thu tiền bán hàng bằng tiền mặt' : 'Thu tiền bán hàng chuyển khoản, thẻ, app'
       else if (nhom === 'trancc') dg = 'Chi trả tiền nhà cung cấp qua ngân hàng'
@@ -365,7 +365,7 @@ function rows723(thang: number): Row[] {
 
   return [
     { dienGiai: `Tên: ${ten} · Số hiệu: ${ma} · Nhóm: ${loai} · Ngày đưa vào sử dụng: ${ngaySd}`, _b: 1 },
-    { so: 'GTTS2403-0001', ngay: ngaySd, dienGiai: 'Ghi tăng tài sản cố định', nguyenGia, nam: '2024', haoMon: 0, congDon: 0 },
+    { so: 'TS2403-0001', ngay: ngaySd, dienGiai: 'Ghi tăng tài sản cố định', nguyenGia, nam: '2024', haoMon: 0, congDon: 0 },
     { so: 'KH2412-0001', ngay: '31/12/2024', dienGiai: 'Trích khấu hao năm 2024 (10 tháng)', nam: '2024', haoMon: hm2024, congDon: cd2024 },
     { so: 'KH2512-0001', ngay: '31/12/2025', dienGiai: 'Trích khấu hao năm 2025 (12 tháng)', nam: '2025', haoMon: hm2025, congDon: cd2025 },
     { so: `KH26${pad(thang)}-0001`, ngay: ngay2026, dienGiai: `Trích khấu hao năm 2026 (${thang} tháng)`, nam: '2026', haoMon: hm2026, congDon: cd2026 },
@@ -411,7 +411,7 @@ function rows724(): Row[] {
         tongCong += ng
         rows.push({
           ngay,
-          so: `GTTS${maTs.slice(2)}`,
+          so: `TS${maTs.slice(2)}`,
           ten: tenTs,
           dvt: 'Cái',
           sl: 1,
@@ -427,7 +427,7 @@ function rows724(): Row[] {
         tongCong += tt
         rows.push({
           ngay: cc.ngay,
-          so: `GTCC${cc.ma.slice(2)}`,
+          so: `TCP${cc.ma.slice(2)}`,
           ten: cc.ten,
           dvt: cc.dvt,
           sl: cc.sl,

@@ -108,7 +108,7 @@ export function duLieuIn(
   const capTien = noCoList[0] ?? ['1111', '131']
   let { no, co } = noCoCuaMau(mau.id, noCoList)
   // Phiếu mua hàng, hoá đơn mua: Tk kho theo từng hàng, Có theo Tk thanh toán (quỹ tiền nếu trả ngay, ngược lại giữ TK công nợ của mẫu)
-  if ((cfg.prefix === 'MH' || cfg.prefix === 'HDM') && mau.id === 'phieu-nhap-kho') {
+  if ((cfg.prefix === 'MH' || cfg.prefix === 'MDV') && mau.id === 'phieu-nhap-kho') {
     if (dsGoc.length) no = duyNhat(dsGoc.map(d => tkKhoCua(d, cfg.khongKho)))
     const tkCn = typeof row._tkTt === 'string' ? row._tkTt.trim() : ''   // Có Tk công nợ user chọn ở đầu phiếu; trả ngay đã có phiếu chi riêng
     if (tkCn) co = [tkCn]

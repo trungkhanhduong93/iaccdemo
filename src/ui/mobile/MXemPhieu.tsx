@@ -434,7 +434,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
 
   // Trả hàng ở phiếu mua có dòng hàng (T819, như web T727): mở lập phiếu trả lại hàng mua điền sẵn từ phiếu này
   const manTra = timMan('mua-hang', '4-1-4').sc
-  const coTraHang = nhomMb === 'mua' && cfg.prefix !== 'TLN' && cfg.dong === 'nvl' && !cfg.khongKho && Boolean(manTra) && moDuoc(manTra!, s.goi)   // hoá đơn mua hàng không có Trả hàng (T826)
+  const coTraHang = nhomMb === 'mua' && cfg.prefix !== 'TLM' && cfg.dong === 'nvl' && !cfg.khongKho && Boolean(manTra) && moDuoc(manTra!, s.goi)   // hoá đơn mua hàng không có Trả hàng (T826)
   const moTraHang = () => {
     const tu: TraTu = {
       id: String(row.id), so: soCt, man: `${mod.key}/${sc.slug}`, di: `${path}/${row.id}`, cn: cuaHangTen,

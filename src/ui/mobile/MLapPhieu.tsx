@@ -2053,7 +2053,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
     if (nhom === 'mua' && hinhThucTt !== 'congno') {
       const MAN_THU_CHI = 'tien/2-1-1'
       const loaiChi = hinhThucTt === 'tienmat' ? 'chi' : 'unc'
-      const prefixChi = loaiChi === 'chi' ? 'PC' : 'UNC'
+      const prefixChi = loaiChi === 'chi' ? 'PC' : 'BN'
       const soPhieuChi = soKeTiep(MAN_THU_CHI, `${prefixChi}2610-`)
       const idChi = `moi-${Date.now()}-chi`
       const tenLoaiChi = loaiChi === 'chi' ? 'Chi tiền mặt' : 'Chi ngân hàng'
@@ -2877,7 +2877,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
                         <span className="hop">
                           {(xdlDaCo || xdl) && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>}
                         </span>
-                        {xdlDaCo ? 'Đã xuất định lượng' : 'Xuất định lượng'}
+                        {xdlDaCo ? 'Đã xuất kho BH' : 'Xuất kho BH'}
                       </button>
                     )}
                     <button type="button" role="checkbox" aria-checked={Boolean(hdDaXuat) || phatHd} disabled={Boolean(hdDaXuat)}

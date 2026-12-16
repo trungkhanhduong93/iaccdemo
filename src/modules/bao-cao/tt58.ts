@@ -158,7 +158,7 @@ export function rowsS2a(thang: number): Row[] {
     { dienGiai: 'Thuế GTGT', tien: vat2, _b: 1 },
 
     { dienGiai: 'Tổng số thuế GTGT phải nộp trong kỳ (2)', tien: tongVatTrongKy, _t: 1 },
-    { so: soCt('UNC', thang, '88'), ngay: ngayCt(20, thang), dienGiai: 'Số thuế GTGT đã nộp trong kỳ (3)', tien: daNop },
+    { so: soCt('BN', thang, '88'), ngay: ngayCt(20, thang), dienGiai: 'Số thuế GTGT đã nộp trong kỳ (3)', tien: daNop },
     { dienGiai: 'Số thuế GTGT còn phải nộp cuối kỳ {(4) = (1) + (2) - (3)}', tien: vatCuoiKy, _t: 1 },
   ]
 }
@@ -200,7 +200,7 @@ export function rowsS3a(thang: number): Row[] {
     { dienGiai: 'Thuế TNDN', tien: tndn2, _b: 1 },
 
     { dienGiai: 'Tổng số thuế TNDN phải nộp trong kỳ (2)', tien: tongTndnTrongKy, _t: 1 },
-    { so: soCt('UNC', thang, '89'), ngay: ngayCt(20, thang), dienGiai: 'Số thuế TNDN đã nộp trong kỳ (3)', tien: daNop },
+    { so: soCt('BN', thang, '89'), ngay: ngayCt(20, thang), dienGiai: 'Số thuế TNDN đã nộp trong kỳ (3)', tien: daNop },
     { dienGiai: 'Số thuế TNDN còn phải nộp cuối kỳ {(4) = (1) + (2) - (3)}', tien: tndnCuoiKy, _t: 1 },
   ]
 }
@@ -261,10 +261,10 @@ export function rowsS2b(thang: number): Row[] {
     { so: soCt('PC', thang, 'L'), ngay: ngayCt(5, thang), dienGiai: 'b) Chi phí tiền lương, tiền công, các khoản phụ cấp và bảo hiểm bắt buộc cho người lao động', tien: b.cpLuong },
     { so: soCt('KH', thang), ngay: ngayCt(30, thang), dienGiai: 'c) Chi phí khấu hao tài sản cố định', tien: b.cpKhauHao },
     { so: soCt('PC', thang, 'DV'), ngay: ngayCt(20, thang), dienGiai: 'd) Chi phí dịch vụ mua ngoài (điện, nước, vận chuyển, sửa chữa...)', tien: b.cpDienNuoc },
-    { so: soCt('UNC', thang, 'V'), ngay: ngayCt(25, thang), dienGiai: 'đ) Chi phí lãi tiền vay', tien: b.cpLaiVay },
+    { so: soCt('BN', thang, 'V'), ngay: ngayCt(25, thang), dienGiai: 'đ) Chi phí lãi tiền vay', tien: b.cpLaiVay },
     { so: soCt('PC', thang, 'K'), ngay: ngayCt(28, thang), dienGiai: 'e) Chi phí khác phục vụ hoạt động sản xuất, kinh doanh', tien: b.cpKhac },
     { dienGiai: 'Tổng số thuế TNDN phải nộp trong kỳ (2)', tien: b.thueTrongKy, _t: 1 },
-    { so: soCt('UNC', thang, 'T'), ngay: ngayCt(20, thang), dienGiai: 'Số thuế TNDN đã nộp trong kỳ (3)', tien: b.daNop },
+    { so: soCt('BN', thang, 'T'), ngay: ngayCt(20, thang), dienGiai: 'Số thuế TNDN đã nộp trong kỳ (3)', tien: b.daNop },
     { dienGiai: 'Số thuế TNDN còn phải nộp cuối kỳ {(4) = (1) + (2) - (3)}', tien: b.thueCuoiKy, _t: 1 },
   ]
 }
@@ -463,8 +463,8 @@ export function rowsS2d(thang: number): Row[] {
     { dienGiai: 'Tiền gửi tồn đầu kỳ', thu: c.tgDau, _b: 1 },
     { so: soCt('BC', thang, '01'), ngay: ngayCt(8, thang), dienGiai: 'Thu tiền bán hàng chuyển khoản', thu: Math.round(c.tongThuTg * 0.55) },
     { so: soCt('BC', thang, '02'), ngay: ngayCt(21, thang), dienGiai: 'Nộp tiền mặt vào tài khoản ngân hàng', thu: c.tongThuTg - Math.round(c.tongThuTg * 0.55) },
-    { so: soCt('UNC', thang, '01'), ngay: ngayCt(15, thang), dienGiai: 'Chuyển khoản thanh toán tiền nhà cung cấp', chi: Math.round(c.tongChiTg * 0.65) },
-    { so: soCt('UNC', thang, '02'), ngay: ngayCt(27, thang), dienGiai: 'Chi trả lương nhân viên qua ngân hàng', chi: c.tongChiTg - Math.round(c.tongChiTg * 0.65) },
+    { so: soCt('BN', thang, '01'), ngay: ngayCt(15, thang), dienGiai: 'Chuyển khoản thanh toán tiền nhà cung cấp', chi: Math.round(c.tongChiTg * 0.65) },
+    { so: soCt('BN', thang, '02'), ngay: ngayCt(27, thang), dienGiai: 'Chi trả lương nhân viên qua ngân hàng', chi: c.tongChiTg - Math.round(c.tongChiTg * 0.65) },
     { dienGiai: 'Cộng phát sinh trong kỳ', thu: c.tongThuTg, chi: c.tongChiTg, _b: 1 },
     { dienGiai: 'Tiền gửi tồn cuối kỳ', thu: c.tgCuoi, _t: 1 },
   ]
@@ -510,7 +510,7 @@ export function rowsS3b(thang: number): Row[] {
     { so: soCt('BH', thang, '02'), ngay: ngayCt(25, thang), dienGiai: 'Thuế GTGT đầu ra bán hàng hóa, dịch vụ đợt 2', ra: c.vatRaTrongKy - Math.round(c.vatRaTrongKy * 0.5) },
     { dienGiai: 'Cộng số phát sinh trong kỳ', vao: c.vatVaoTrongKy, ra: c.vatRaTrongKy, _t: 1 },
     { dienGiai: 'Tổng số thuế GTGT phải nộp trong kỳ', ra: c.thuePhaiNop, _b: 1 },
-    { so: soCt('UNC', thang, 'GTGT'), ngay: ngayCt(20, thang), dienGiai: 'Số thuế GTGT đã nộp trong kỳ', ra: c.daNop },
+    { so: soCt('BN', thang, 'GTGT'), ngay: ngayCt(20, thang), dienGiai: 'Số thuế GTGT đã nộp trong kỳ', ra: c.daNop },
     { dienGiai: 'Số thuế GTGT đã được hoàn trong kỳ', vao: c.daHoan },
     { dienGiai: 'Số dư cuối kỳ (thuế GTGT còn phải nộp)', ra: c.cuoiKy, _t: 1 },
   ]
@@ -605,7 +605,7 @@ export function rowsS4a(thang: number): Row[] {
       traCon: Math.round(c.traPhai * 0.6),
     },
     {
-      so: soCt('UNC', thang, '01'),
+      so: soCt('BN', thang, '01'),
       ngay: ngayCt(22, thang),
       dienGiai: 'Thanh toán tiền nhà cung cấp',
       traPhai: 0,
@@ -621,7 +621,7 @@ export function rowsS4a(thang: number): Row[] {
       traCon: c.traPhai - Math.round(c.traPhai * 0.6),
     },
     {
-      so: soCt('UNC', thang, '02'),
+      so: soCt('BN', thang, '02'),
       ngay: ngayCt(29, thang),
       dienGiai: 'Thanh toán tiền hàng và chi phí đợt 2',
       traPhai: 0,

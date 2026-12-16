@@ -180,7 +180,7 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
   const [ngay, setNgay] = useState<string>(() => dienSan?.ngay ?? (row?.ngay ? String(row.ngay) : ngayHomNay))
   const [soCt, setSoCt] = useState<string>(() => {
     if (row?.so) return String(row.so)
-    const pfx = isChi ? (loai === 'unc' ? 'UNC' : 'PC') : isThu ? (loai === 'bc' ? 'BC' : 'PT') : 'CQ'
+    const pfx = isChi ? (loai === 'unc' ? 'BN' : 'PC') : isThu ? (loai === 'bc' ? 'BC' : 'PT') : 'CQ'
     return soKeTiep(manKey, `${pfx}2610-`)
   })
 
@@ -587,7 +587,7 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
       tkNo: isChi ? '242' : '1111',
       tkCo: isChi ? '1111' : '131',
     }])
-    const pfx = isChi ? (loai === 'unc' ? 'UNC' : 'PC') : isThu ? (loai === 'bc' ? 'BC' : 'PT') : 'CQ'
+    const pfx = isChi ? (loai === 'unc' ? 'BN' : 'PC') : isThu ? (loai === 'bc' ? 'BC' : 'PT') : 'CQ'
     setSoCt(soKeTiep(manKey, `${pfx}2610-`))
     if (dangSua) {
       nav(`${path}/moi?loai=${loai}`, { replace: true })
@@ -1400,7 +1400,7 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
         chon={loai}
         onChon={k => {
           setLoai(k)
-          const pfx = (k === 'chi' ? 'PC' : k === 'unc' ? 'UNC' : k === 'thu' ? 'PT' : k === 'bc' ? 'BC' : 'CQ')
+          const pfx = (k === 'chi' ? 'PC' : k === 'unc' ? 'BN' : k === 'thu' ? 'PT' : k === 'bc' ? 'BC' : 'CQ')
           if (!dangSua) setSoCt(soKeTiep(manKey, `${pfx}2610-`))
           setMoChonLoai(false)
           setDaSua(true)

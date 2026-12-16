@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1069 | Đổi quy tắc số chứng từ mặc định (5 chữ số, dấu -), đổi ký hiệu nhiều loại chứng từ, gọn danh sách đánh số ở Cấu hình kế toán | dinhlanphuongipacc | 16/12/2026 | [2026-12-16-dinhlanphuongipacc-danh-so-chung-tu.md](../nhat-ky/2026-12-16-dinhlanphuongipacc-danh-so-chung-tu.md) |
 | T1067 | Lọc khoản theo danh mục TK theo dõi (Quỹ, Đối tượng, TK ngân hàng…), chọn bằng hộp tích nhiều có ô tìm; số xem thử chưa lọc theo danh mục | Trum | 14/12/2026 | `docs/nhat-ky/2026-12-14-trum-cong-thuc-bao-cao-cau-hinh.md` |
 | T1066 | Trình sửa công thức báo cáo: bỏ cột Kỳ này và số từng khoản ở khu Cộng, Trừ; bảng xem thử cuộn ngang, Chỉ tiêu và Mã dính trái | Trum | 14/12/2026 | `docs/nhat-ky/2026-12-14-trum-cong-thuc-bao-cao-cau-hinh.md` |
 | T1065 | Trình sửa công thức báo cáo: khu Dòng trong báo cáo hiện 2 hàng chip, nút Xem thêm (n) / Thu gọn | Trum | 14/12/2026 | `docs/nhat-ky/2026-12-14-trum-cong-thuc-bao-cao-cau-hinh.md` |

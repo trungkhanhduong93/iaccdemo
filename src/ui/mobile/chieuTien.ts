@@ -9,9 +9,9 @@ export function chieuTien(modKey: string, cfg: VoucherCfg, row: Row): ChieuTien 
   const nhom = nhomCua(modKey, cfg, String(row.loai ?? ''))
   if (nhom === 'thu' || nhom === 'nhthu') return 'vao'
   if (nhom === 'chi' || nhom === 'nhchi') return 'ra'
-  // TL: hàng bán bị trả lại (trả tiền cho khách), TLN: trả lại hàng mua (nhận tiền từ nhà cung cấp)
-  if (nhom === 'ban') return cfg.prefix === 'TL' ? 'ra' : 'vao'
-  if (nhom === 'mua') return cfg.prefix === 'TLN' ? 'vao' : 'ra'
+  // TLB: hàng bán bị trả lại (trả tiền cho khách), TLM: trả lại hàng mua (nhận tiền từ nhà cung cấp)
+  if (nhom === 'ban') return cfg.prefix === 'TLB' ? 'ra' : 'vao'
+  if (nhom === 'mua') return cfg.prefix === 'TLM' ? 'vao' : 'ra'
   return null
 }
 

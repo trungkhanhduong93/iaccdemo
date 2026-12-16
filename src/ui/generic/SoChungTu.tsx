@@ -40,7 +40,7 @@ function bangSo(): Map<string, string> {
 
 const MAU_SO = /^([A-Z]+)(\d{4})(?:-(\w+))?$/
 /** Tiền tố số của sổ không có màn chứng từ riêng: phiếu nhập PN mở phiếu nhập kho NK, nhập mua NM mở phiếu mua hàng MH, phiếu xuất PX mở phiếu xuất kho XK, bán hàng BH mở hoá đơn bán hàng */
-const TIEN_TO_KHAC: Record<string, string[]> = { PN: ['NK'], NM: ['MH'], PX: ['XK', 'XB'], BH: ['BH', 'HDB'] }
+const TIEN_TO_KHAC: Record<string, string[]> = { PN: ['NK'], NM: ['MH'], PX: ['XK', 'XB'], BH: ['BH', 'BDV'] }
 let THEO_LOAI: Map<string, { so: string; to: string }[]> | undefined
 
 /** Phiếu thật theo loại (tiền tố số) và tháng (YYMM), xếp theo số */

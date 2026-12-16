@@ -108,7 +108,7 @@ function apQuyTac(out: DongButToan[]): DongButToan[] {
 }
 
 /** Phiếu mua hàng, hoá đơn mua có dòng hàng: bút toán sinh theo từng dòng hàng */
-const muaSinhButToan = (modKey: string, prefix: string, ds: Dong[]) => modKey === 'mua-hang' && (prefix === 'MH' || prefix === 'HDM') && ds.length > 0
+const muaSinhButToan = (modKey: string, prefix: string, ds: Dong[]) => modKey === 'mua-hang' && (prefix === 'MH' || prefix === 'MDV') && ds.length > 0
 
 /** Bán hàng POS, bán hàng lập tay, hoá đơn bán hàng (dòng hàng kiểu POS, gồm trả lại hàng bán đi ngược chiều): bút toán sinh theo butToanBan */
 const banSinhButToan = (modKey: string, code: string | undefined, cfgR: { dongPos?: boolean }, ds: Dong[], r: Row) =>
@@ -121,7 +121,7 @@ const banTayCongNo = (modKey: string, cfgR: { prefix?: string; dongPos?: boolean
 function tkCongNoBanTay(s: { donVi: string; goi?: string }, r: Row, prefix?: string, tkSua?: string): string {
   if (tkSua) return tkSua
   const ch = CUA_HANG.find(c => c.ten === r.cn || c.id === r.cn)
-  const md = ch ? macDinhCuaHang(s.donVi, prefix === 'BNB' ? '3.1.3' : prefix === 'HDB' ? '3.1.2' : prefix === 'TL' ? '3.1.4' : '3.1.1', ch.id) : {}
+  const md = ch ? macDinhCuaHang(s.donVi, prefix === 'BNB' ? '3.1.3' : prefix === 'BDV' ? '3.1.2' : prefix === 'TLB' ? '3.1.4' : '3.1.1', ch.id) : {}
   return md['dau:tkCn'] || tkCongNoDoiTuong(String(r.doiTuong ?? '')) || (prefix === 'BNB' ? '136' : '131')
 }
 

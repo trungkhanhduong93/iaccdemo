@@ -79,9 +79,9 @@ export function boO(nhom: Nhom, cfg: VoucherCfg): BoO {
     return {
       a: [...dt, { k: 'nguoi', nhan: 'Người giao hàng' }, { k: 'nv', nhan: 'Nhân viên mua hàng' }, kem],
       b: [...tenDt, { k: 'dc', nhan: 'Địa chỉ' }, dg, tc],
-      so: cfg.prefix === 'TLN' ? 'Số phiếu xuất' : hang ? 'Số phiếu nhập' : 'Số chứng từ',
-      tt: 'mua', hd: true, tabDau: cfg.prefix === 'TLN' ? 'Phiếu xuất trả' : hang ? 'Phiếu nhập' : 'Chứng từ',
-      ck: hang, kho: hang ? 'dong' : undefined, tongNhap: hang && cfg.prefix !== 'TLN',
+      so: cfg.prefix === 'TLM' ? 'Số phiếu xuất' : hang ? 'Số phiếu nhập' : 'Số chứng từ',
+      tt: 'mua', hd: true, tabDau: cfg.prefix === 'TLM' ? 'Phiếu xuất trả' : hang ? 'Phiếu nhập' : 'Chứng từ',
+      ck: hang, kho: hang ? 'dong' : undefined, tongNhap: hang && cfg.prefix !== 'TLM',
       tk: hang ? ['TK kho', 'TK công nợ'] : ['TK chi phí', 'TK công nợ'], inMau: ['Phiếu nhập kho', 'Biên bản giao nhận hàng'],
     }
     case 'ban': return {

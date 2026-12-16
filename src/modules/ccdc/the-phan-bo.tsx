@@ -344,15 +344,15 @@ function NutBoPb({ the, i, j, ngay, tien, ten, dong, doi }: { the: V; i: number;
   )
 }
 
-/** Đánh số thẻ theo Cấu hình kế toán (T284): thẻ ghi tăng TPB{YY}{MM}-{0000}, thẻ dư đầu kỳ TPBDK{YY}{MM}-{0000};
+/** Đánh số thẻ theo Cấu hình kế toán (T284): thẻ ghi tăng TCP{YY}{MM}-{0000}, thẻ dư đầu kỳ TDK{YY}{MM}-{0000};
  *  YY, MM theo ngày ghi tăng, số thứ tự nối tiếp số lớn nhất cùng tiền tố, cùng tháng */
-export const TIEN_TO_THE = { the: 'TPB', dau: 'TPBDK' }
+export const TIEN_TO_THE = { the: 'TCP', dau: 'TDK' }
 export function soTheKeTiep(daCo: unknown[], kieu: 'the' | 'dau', ngay: string): string {
   const [, mm, yy] = ngay.split('/')
   if (!mm || !yy) return ''
   const dau = `${TIEN_TO_THE[kieu]}${yy.slice(2)}${pad(+mm)}-`
   const n = Math.max(0, ...daCo.map(String).filter(s => s.startsWith(dau) && /^\d+$/.test(s.slice(dau.length))).map(s => +s.slice(dau.length)))
-  return `${dau}${pad(n + 1, 4)}`
+  return `${dau}${pad(n + 1, 5)}`
 }
 
 /** Ngày ngừng mặc định khi tích: hôm nay (gói Free, Standard: cuối tháng này), không sớm hơn ngày bắt đầu phân bổ */

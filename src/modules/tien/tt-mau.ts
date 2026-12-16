@@ -18,7 +18,7 @@ const NGUON: NguonTt[] = [
   { cfg: () => HOA_DON_MUA, rows: hoaDonMuaMau, batDau: 40, seed: '4.1.2', man: 'mua-hang/4-1-2', chi: true, viec: 'mua hàng', ly: 'Thanh toán tiền cho nhà cung cấp' },
   { cfg: () => NGOAI_POS, seed: '3.1.7', man: 'ban-hang/3-1-7', chi: false, viec: 'bán hàng', ly: 'Thu tiền bán hàng' },
 ]
-const TIEN_TO: Record<string, string> = { thu: 'PT', chi: 'PC', bc: 'BC', unc: 'UNC' }
+const TIEN_TO: Record<string, string> = { thu: 'PT', chi: 'PC', bc: 'BC', unc: 'BN' }
 const TEN: Record<string, string> = { thu: 'Thu tiền mặt', chi: 'Chi tiền mặt', bc: 'Thu ngân hàng', unc: 'Chi ngân hàng' }
 const p2 = (n: number) => String(n).padStart(2, '0')
 

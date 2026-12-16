@@ -36,7 +36,7 @@ const MAU: DongNK[] = [
   { ma: 'NK2610-004812', g: 'PR', luc: '07/10/2026 16:42', giay: '18', ai: 'Trần Thu Hà', tk: 'ha.tran', vaiTro: 'Kế toán trưởng', tt: 'Sửa', ch: 'Phố Mây Lê Lợi', loai: 'Phiếu chi', so: 'PC2610-0241', ngay: '06/10/2026', trangThai: 'Đã duyệt, chưa ghi sổ',
     tb: 'Web, Chrome trên Windows', canhBao: 'Sửa phiếu đã duyệt cấp 1. Số tiền tăng 270.000 sau khi duyệt.', lyDo: 'Nhà cung cấp gửi lại hoá đơn, số tiền cũ ghi thiếu.',
     noiDung: ['Sửa số tiền từ 1.250.000 thành 1.520.000.', 'Đổi ngày chứng từ từ 05/10/2026 sang 06/10/2026.', 'Sửa diễn giải từ "Chi mua đá viên" thành "Chi mua đá viên tuần 1/10".', 'Dòng 2: đổi tài khoản Nợ từ 6422 sang 6421.', 'Thêm dòng 3: phí giao hàng 30.000.'] },
-  { ma: 'NK2610-004811', g: 'S', luc: '07/10/2026 16:40', giay: '33', ai: 'Lê Quốc Bảo', tk: 'bao.le', vaiTro: 'Kế toán', tt: 'Thêm mới', ch: 'Phố Mây Thảo Điền', loai: 'Uỷ nhiệm chi', so: 'UNC2610-0250', ngay: '07/10/2026', trangThai: 'Đã lưu',
+  { ma: 'NK2610-004811', g: 'S', luc: '07/10/2026 16:40', giay: '33', ai: 'Lê Quốc Bảo', tk: 'bao.le', vaiTro: 'Kế toán', tt: 'Thêm mới', ch: 'Phố Mây Thảo Điền', loai: 'Uỷ nhiệm chi', so: 'BN2610-0250', ngay: '07/10/2026', trangThai: 'Đã lưu',
     tb: 'Web, Chrome trên Windows', noiDung: ['Lập uỷ nhiệm chi trả tiền điện tháng 9 cho Điện lực Quận 1, số tiền 3.640.000.'] },
   { ma: 'NK2610-004809', g: 'S', luc: '07/10/2026 16:35', giay: '02', ai: 'Lê Quốc Bảo', tk: 'bao.le', vaiTro: 'Kế toán', tt: 'Thêm mới', ch: 'Phố Mây Nguyễn Trãi', loai: 'Phiếu thu', so: 'PT2610-0262', ngay: '07/10/2026', trangThai: 'Chưa ghi sổ',
     tb: 'Ứng dụng điện thoại, iPhone', noiDung: ['Lập phiếu thu tiền bán hàng ca chiều của khách lẻ, số tiền 8.450.000.'] },
@@ -49,7 +49,7 @@ const MAU: DongNK[] = [
     noiDung: ['Định sửa số tiền từ 3.200.000 thành 3.450.000.', 'Hệ thống chặn vì kỳ 9/2026 đã khoá sổ. Phiếu giữ nguyên.'] },
   { ma: 'NK2610-004770', g: 'PR', luc: '07/10/2026 14:50', giay: '21', ai: 'Trần Thu Hà', tk: 'ha.tran', vaiTro: 'Kế toán trưởng', tt: 'Duyệt', ch: 'Phố Mây Nguyễn Trãi', loai: 'Phiếu chi', so: 'PC2610-0236', ngay: '04/10/2026', trangThai: 'Đã duyệt cấp 1',
     tb: 'Web, Chrome trên Windows', noiDung: ['Duyệt cấp 1 phiếu chi tiền thuê kho tháng 10, số tiền 4.800.000.', 'Trạng thái đổi từ Chờ duyệt sang Đã duyệt cấp 1.'] },
-  { ma: 'NK2610-004731', g: 'PL', luc: '07/10/2026 10:05', giay: '44', ai: 'Lê Quốc Bảo', tk: 'bao.le', vaiTro: 'Kế toán', tt: 'Bỏ ghi sổ', ch: 'Phố Mây Thảo Điền', loai: 'Uỷ nhiệm chi', so: 'UNC2610-0245', ngay: '03/10/2026', trangThai: 'Chưa ghi sổ',
+  { ma: 'NK2610-004731', g: 'PL', luc: '07/10/2026 10:05', giay: '44', ai: 'Lê Quốc Bảo', tk: 'bao.le', vaiTro: 'Kế toán', tt: 'Bỏ ghi sổ', ch: 'Phố Mây Thảo Điền', loai: 'Uỷ nhiệm chi', so: 'BN2610-0245', ngay: '03/10/2026', trangThai: 'Chưa ghi sổ',
     tb: 'Web, Chrome trên Windows', canhBao: 'Bỏ ghi sổ phiếu chi tiền ngân hàng 15.000.000.', lyDo: 'Sai tài khoản ngân hàng nhận, cần sửa lại.',
     noiDung: ['Bỏ ghi sổ uỷ nhiệm chi trả tiền hàng Rau sạch Đà Lạt, số tiền 15.000.000.', 'Trạng thái đổi từ Đã ghi sổ sang Chưa ghi sổ.'] },
   { ma: 'NK2610-004720', g: 'S', luc: '07/10/2026 09:30', giay: '15', ai: 'Phạm Ngọc Lan', tk: 'lan.pham', vaiTro: 'Thủ kho', tt: 'Thêm mới', ch: 'Phố Mây Thảo Điền', loai: 'Chứng từ mua hàng', so: 'MH2610-0119', ngay: '07/10/2026', trangThai: 'Chưa ghi sổ',
@@ -107,7 +107,7 @@ export function luaChonNK(ds: DongNK[]) {
 }
 
 /** Loại phiếu đoán theo tiền tố số chứng từ */
-const LOAI_THEO_SO: [string, string][] = [['TPB', 'Thẻ chi phí phân bổ'], ['UNC', 'Uỷ nhiệm chi'], ['PC', 'Phiếu chi'], ['PT', 'Phiếu thu'], ['MH', 'Chứng từ mua hàng'], ['XB', 'Chứng từ bán hàng'], ['BC', 'Báo có'], ['BN', 'Báo nợ']]
+const LOAI_THEO_SO: [string, string][] = [['TCP', 'Thẻ chi phí phân bổ'], ['TDK', 'Thẻ chi phí phân bổ'], ['BNB', 'Bán hàng nội bộ'], ['BN', 'Uỷ nhiệm chi'], ['PC', 'Phiếu chi'], ['PT', 'Phiếu thu'], ['MH', 'Chứng từ mua hàng'], ['XB', 'Chứng từ bán hàng'], ['BC', 'Báo có']]
 const loaiTheoSo = (so: string) => LOAI_THEO_SO.find(([t]) => so.startsWith(t))?.[1] ?? 'Chứng từ'
 const thaoTacTheoViec = (viec: string): ThaoTac => viec.startsWith('Xoá') ? 'Xoá' : viec.startsWith('Sửa') ? 'Sửa' : 'Thêm mới'
 

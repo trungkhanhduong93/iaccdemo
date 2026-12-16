@@ -232,7 +232,7 @@ export function lyDoKhongLap(man: string, r: Row, loai: 'tt' | 'dc'): string | n
 export function soCtMoi(rows: Row[], tienTo: string) {
   const dau = `${tienTo}${String(HOM_NAY.getFullYear()).slice(2)}${String(HOM_NAY.getMonth() + 1).padStart(2, '0')}-`
   const max = rows.reduce((a, r) => (String(r.so).startsWith(dau) ? Math.max(a, Number(String(r.so).slice(dau.length)) || 0) : a), 0)
-  return `${dau}${String(max + 1).padStart(4, '0')}`
+  return `${dau}${String(max + 1).padStart(5, '0')}`
 }
 /** Đổi dấu tiền trên dòng hàng: huỷ bán, điều chỉnh giảm ghi âm; người dùng nhập số dương, phần mềm tự đổi dấu */
 const TIEN_DONG = ['gia', 'tien', 'thanh', 'giam', 'ck', 'phiDv', 'phiVc', 'thue', 'dtTruocThue', 'giamThue']

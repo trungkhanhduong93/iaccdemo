@@ -132,7 +132,7 @@ export function suaPhieu(man: string, id: string, moi: Partial<Row>) {
 /** Số phiếu mới (chưa có backend) của một màn thoả điều kiện loc, dùng đếm số thứ tự theo mẫu đánh số ở Cấu hình kế toán */
 export const demPhieu = (man: string, loc: (r: Row) => boolean) => (phieuMoi.get(man) ?? []).filter(loc).length
 
-export function soKeTiep(man: string, tienTo: string, rong = 4, hauTo = '', loc?: (r: Row) => boolean) {
+export function soKeTiep(man: string, tienTo: string, rong = 5, hauTo = '', loc?: (r: Row) => boolean) {
   const da = (phieuMoi.get(man) ?? []).filter(r => (loc ? loc(r) : String(r.so).startsWith(tienTo))).length
   return `${tienTo}${String(261 + da).padStart(rong, '0')}${hauTo}`
 }

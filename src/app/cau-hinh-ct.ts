@@ -11,13 +11,17 @@ export interface CauHinhCt {
 
 export const CAU_HINH_CT_MAC_DINH: CauHinhCt = { chuaGhiSo: false, lyDo: true, kho: true, gomThue: false }
 
+/** Mặc định riêng theo loại chứng từ: Mua hàng nội bộ, Nhập điều chuyển thêm mới là Chưa ghi sổ (T1069) */
+const MAC_DINH_RIENG: Record<string, Partial<CauHinhCt>> = { 'mua-hang/4-1-7': { chuaGhiSo: true }, 'kho/5-1-4-2': { chuaGhiSo: true } }
+export const cauHinhCtMacDinh = (khoa?: string): CauHinhCt => ({ ...CAU_HINH_CT_MAC_DINH, ...(khoa ? MAC_DINH_RIENG[khoa] : undefined) })
+
 /** Khoá một loại chứng từ: màn, kèm loại phiếu nếu màn có nhiều loại */
 export const khoaCt = (mod: string, slug: string, loai?: string) => `${mod}/${slug}${loai ? ':' + loai : ''}`
 
 type TheoDv = { donVi: string; cauHinhCt?: Record<string, Record<string, Partial<CauHinhCt>>> }
 
 /** Cấu hình của một loại chứng từ ở đơn vị đang làm việc; chưa đặt thì lấy mặc định */
-export const cauHinhCtCua = (s: TheoDv, khoa?: string): CauHinhCt => ({ ...CAU_HINH_CT_MAC_DINH, ...(khoa ? s.cauHinhCt?.[s.donVi]?.[khoa] : undefined) })
+export const cauHinhCtCua = (s: TheoDv, khoa?: string): CauHinhCt => ({ ...cauHinhCtMacDinh(khoa), ...(khoa ? s.cauHinhCt?.[s.donVi]?.[khoa] : undefined) })
 
 // ── Đánh số chứng từ ──
 export type ThanhPhan = 'tt' | 'ch' | 'nam' | 'thang' | 'ngay' | 'stt' | 'ht'
@@ -39,7 +43,7 @@ export interface DanhSoCt {
 export const danhSoMacDinh = (tienTo: string): DanhSoCt => ({
   on: { tt: true, ch: false, nam: true, thang: true, ngay: false, ht: false }, tienTo, hauTo: '', namDang: 'YY',
   ord: { tt: 1, ch: 2, nam: 3, thang: 4, ngay: 5, stt: 6, ht: 7 },
-  ngan: { tt: '', ch: '', nam: '', thang: '', ngay: '', stt: '-', ht: '' }, doDai: 4, reset: 'thang',
+  ngan: { tt: '', ch: '', nam: '', thang: '-', ngay: '', stt: '', ht: '' }, doDai: 5, reset: 'thang',
 })
 
 type TheoDvDs = { donVi: string; danhSoCt?: Record<string, Record<string, DanhSoCt>> }

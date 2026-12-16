@@ -23,8 +23,8 @@ const MAN_THU_CHI = 'tien/2-1-1'
 /** Dòng phiếu chi chờ phân bổ mẫu: [số chứng từ, ngày chứng từ, nội dung, số tiền] */
 const CHO_MAU: [string, string, string, number][] = [
   ['PC2610-0240', '03/10/2026', 'Mua bộ ly thuỷ tinh 300ml', 7_200_000],
-  ['UNC2610-0245', '04/10/2026', 'Tiền thuê kho lạnh 3 tháng', 45_000_000],
-  ['UNC2610-0245', '04/10/2026', 'Phí bảo trì máy lạnh 12 tháng', 18_000_000],
+  ['BN2610-0245', '04/10/2026', 'Tiền thuê kho lạnh 3 tháng', 45_000_000],
+  ['BN2610-0245', '04/10/2026', 'Phí bảo trì máy lạnh 12 tháng', 18_000_000],
   ['PC2610-0250', '06/10/2026', 'Mua tủ mát 2 cánh', 28_500_000],
 ]
 
@@ -182,7 +182,7 @@ export function GhiTangHangLoat({ rows: daCo, onDong }: { soDong: number; rows: 
     setLoi(l => { const n = new Set(l); n.delete(key); return n })
   }
 
-  // Số thẻ theo Cấu hình kế toán TPB{YY}{MM}-{0000}, tháng theo ngày chứng từ, nối tiếp số đã có cùng tháng (gồm cả số vừa đánh cho dòng trên);
+  // Số thẻ theo Cấu hình kế toán TCP{YY}{MM}-{0000}, tháng theo ngày chứng từ, nối tiếp số đã có cùng tháng (gồm cả số vừa đánh cho dòng trên);
   // chỉ đánh cho dòng được chọn; các dòng cùng chứng từ chung một số thẻ (T828); số tiền mỗi kỳ = số tiền / số kỳ, làm tròn tới đồng (T284)
   const daDanh: unknown[] = daCo.map(r => r.soThe)
   const soTheNhom = new Map<string, string>()

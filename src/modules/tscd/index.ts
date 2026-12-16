@@ -47,10 +47,10 @@ const tscd: ModuleDef = {
     '7.1.1': { kind: 'catalog', catalog: { them: 'Thêm tài sản', nhomLoc: 'loai', cols: [{ k: 'ma', t: 'Mã TS', cls: 'code' }, { k: 'ten', t: 'Tên tài sản' }, { k: 'loai', t: 'Loại' }, { k: 'ngay', t: 'Ngày ghi tăng' },
       { k: 'ng', t: 'Nguyên giá', num: true }, { k: 'hm', t: 'Hao mòn luỹ kế', num: true }, { k: 'cl', t: 'Giá trị còn lại', num: true }],
       rows: () => DS.map(([ma, ten, loai, ngay, ng, , hm]) => ({ ma, ten, loai, ngay, ng, hm, cl: ng - hm })) } },
-    '7.1.2': { voucher: { prefix: 'GTTS', doiTuong: 'ncc', nhan: 'Nhà cung cấp', them: 'Thêm chứng từ tài sản', dong: 'ts', tien: [60_000_000, 480_000_000], thue: 10,
+    '7.1.2': { voucher: { prefix: 'TS', doiTuong: 'ncc', nhan: 'Nhà cung cấp', them: 'Thêm chứng từ tài sản', dong: 'ts', tien: [60_000_000, 480_000_000], thue: 10,
       dienGiai: ['Ghi tăng hệ thống hút khói bếp', 'Thanh lý tủ mát cũ', 'Ngừng khấu hao xe tải chờ sửa chữa'], noCo: [['211', '331', 'Ghi tăng tài sản cố định'], ['1332', '331', 'Thuế GTGT của TSCĐ']],
       loai: [
-        { k: 'tang', ten: 'Ghi tăng TSCĐ', icon: 'building', prefix: 'GTTS', dienGiai: ['Ghi tăng hệ thống hút khói bếp', 'Ghi tăng tủ đông 1.500 lít'] },
+        { k: 'tang', ten: 'Ghi tăng TSCĐ', icon: 'building', prefix: 'TS', dienGiai: ['Ghi tăng hệ thống hút khói bếp', 'Ghi tăng tủ đông 1.500 lít'] },
         { k: 'dc', ten: 'Điều chuyển TSCĐ', icon: 'swap', prefix: 'DCTS', doiTuong: 'cn', nhan: 'Cửa hàng nhận', thue: 0,
           dienGiai: ['Điều chuyển máy pha cà phê sang Thảo Điền'], noCo: [['211', '211', 'Điều chuyển giữa cửa hàng, giữ nguyên giá']] },
         { k: 'ngung', ten: 'Ngừng khấu hao', icon: 'clock', prefix: 'NKH', doiTuong: 'cn', nhan: 'Cửa hàng dùng', thue: 0,

@@ -6,8 +6,8 @@ import { Icon } from '../../ui/Icon'
 import { HOM_NAY } from '../../data/mock'
 import { demPhieu, useDaXoa } from '../../ui/generic/daXoa'
 import {
-  CAU_HINH_CT_MAC_DINH, DS_NGAN, DS_RESET, TEN_THANH_PHAN, THU_TU_GOC,
-  chuanHoaDanhSo, cungDaySo, cungKyDanhSo, daCapMau, danhSoMacDinh, dsThanhPhan, ghepDanhSo, khoaDanhSo, khoaRieng, soDanhSo,
+  DS_NGAN, DS_RESET, TEN_THANH_PHAN, THU_TU_GOC,
+  cauHinhCtCua, chuanHoaDanhSo, cungDaySo, cungKyDanhSo, daCapMau, danhSoMacDinh, dsThanhPhan, ghepDanhSo, khoaDanhSo, khoaRieng, soDanhSo,
   type CauHinhCt, type DanhSoCt, type ThanhPhan,
 } from '../../app/cau-hinh-ct'
 import { dsLoaiCt, type LoaiCt } from '../../app/ds-loai-ct'
@@ -404,7 +404,7 @@ export function CauHinhChungTu() {
   const { phieuMoi } = useDaXoa(man)
   const cuaHangs = useMemo(() => dsCuaHang(s), [s])
 
-  const cau: CauHinhCt = { ...CAU_HINH_CT_MAC_DINH, ...s.cauHinhCt?.[s.donVi]?.[l.k] }
+  const cau: CauHinhCt = cauHinhCtCua(s, l.k)
   const dsChungDaLuu = s.danhSoCt?.[s.donVi]?.[l.k]
   const dsChung: DanhSoCt = dsChungDaLuu ?? danhSoMacDinh(l.tt)
   const hien = useMemo(() => dsThanhPhan(dsChung), [dsChung])
