@@ -54,7 +54,7 @@ export function loiChiTietBan(dong: Dong[], o: { tkCn: string; doiTuong: string;
       const dau = `Dòng ${i + 1}:`
       if (ct.dt && !o.doiTuong.trim()) return { msg: `${dau} chọn khách hàng (tài khoản ${so} theo dõi theo đối tượng)`, i: -1, o: 'doiTuong' }
       if (ct.cv && !d.cv) return { msg: `${dau} chọn công việc (tài khoản ${so} theo dõi theo công việc)`, i, o: 'cv' }
-      if (ct.tp && !d.tp) return { msg: `${dau} chọn thành phẩm (tài khoản ${so} theo dõi theo thành phẩm)`, i, o: 'tp' }
+      if (ct.tp && !d.tp && !d.ma) return { msg: `${dau} chọn thành phẩm (tài khoản ${so} theo dõi theo thành phẩm)`, i, o: 'tp' }
       if (ct.vt && !d.ma) return { msg: `${dau} chọn hàng hoá (tài khoản ${so} theo dõi theo vật tư hàng hoá)`, i, o: 'ma' }
     }
   }

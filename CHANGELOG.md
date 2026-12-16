@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 16/12/2026
 
+- T1072: Danh mục tài khoản: mặc định theo dõi theo đối tượng, công việc, thành phẩm, vật tư đổi theo bảng mới (vd 141, 3411 theo đối tượng; 621, 622, 627x theo công việc và thành phẩm). Chứng từ gói Pro bắt chọn theo mặc định mới.
 - T1071: Chi phí chờ phân bổ, menu Thêm mới: hai mục đổi tên thành Thẻ chi phí phân bổ và Thẻ chi phí phân bổ đầu kỳ.
 - T1070: Chứng từ bán hàng lập tay: công tắc Xuất định lượng đổi tên thành Xuất kho BH.
 - T1069: Số chứng từ mặc định dạng PT2610-00001. Đổi ký hiệu: Hoá đơn mua hàng MDV, Hoá đơn bán hàng BDV, Phiếu chi ngân hàng BN, Hàng bán trả lại TLB, Trả lại hàng mua TLM, thẻ tài sản cố định TS, thẻ chi phí phân bổ TCP, thẻ đầu kỳ TDK.

@@ -11,7 +11,7 @@ import { fold } from '../../ui/format'
 import { IconFigmaSearch } from '../../ui/IconFigma'
 import { NutTuyChinhCot, useCotDs, BoLoc, ChipTrangThai, useLocNhap, useCauHinhLoc, type Chip, type OLocDef } from '../../ui/LocNangCao'
 import { NutExcel } from '../../ui/CongCuDs'
-import { heThongTk, type TaiKhoanDef, type TinhChatTk } from './he-thong-tk'
+import { chiTietTheoTk, heThongTk, type TaiKhoanDef, type TinhChatTk } from './he-thong-tk'
 
 /** Cột luôn hiện, không ẩn được ở Tuỳ chỉnh cột (T148) */
 const COT_CO_DINH = new Set(['so', 'ten'])
@@ -23,12 +23,16 @@ import { useThongBao } from '../../app/thong-bao/data'
 export function dsTheoDoiChiTiet(so: string): string[] {
   const ds: string[] = []
   if (so === '111' || so === '1111') ds.push('Quỹ')
-  if (so.startsWith('131') || so.startsWith('331')) ds.push('Đối tượng', 'Theo dõi thanh toán')
-  if (so.startsWith('152') || so.startsWith('153') || so.startsWith('155') || so.startsWith('156')) ds.push('Vật tư, hàng hoá', 'Số lượng')
+  const ct = chiTietTheoTk(so)
+  if (ct.dt) ds.push('Đối tượng')
+  if (so.startsWith('131') || so.startsWith('331')) ds.push('Theo dõi thanh toán')
+  if (ct.vt) ds.push('Vật tư, hàng hoá')
+  if (/^(152|153|155|156)/.test(so)) ds.push('Số lượng')
   if (so === '1121' || so === '1122' || so.startsWith('112')) ds.push('Tài khoản ngân hàng')
   if (so === '1112' || so === '1122') ds.push('Ngoại tệ')
   if (so.startsWith('133') || so.startsWith('3331')) ds.push('Thuế GTGT')
-  if (so.startsWith('154') || so.startsWith('631')) ds.push('Công việc', 'Thành phẩm')
+  if (ct.cv) ds.push('Công việc')
+  if (ct.tp) ds.push('Thành phẩm')
   return ds
 }
 
@@ -117,16 +121,12 @@ function taoMacDinh(tk?: TkHien | null): FormState {
   }
 
   const s = tk.so
-  const isDoiTuong = s.startsWith('131') || s.startsWith('331')
-  const isThanhToan = isDoiTuong
-  const isVatTu = s.startsWith('152') || s.startsWith('153') || s.startsWith('155') || s.startsWith('156')
-  const isSoLuong = isVatTu
+  const ct = chiTietTheoTk(s)
+  const isThanhToan = s.startsWith('131') || s.startsWith('331')
+  const isSoLuong = /^(152|153|155|156)/.test(s)
   const isNganHang = s === '1121' || s === '1122' || s.startsWith('112')
   const isNgoaiTe = s === '1112' || s === '1122'
   const isThueVat = s.startsWith('133') || s.startsWith('3331')
-  const isThanhPham = s.startsWith('154') || s.startsWith('631')
-  // Doanh thu, các khoản giảm trừ, giá vốn, chi phí quản lý theo dõi chi tiết theo công việc: chứng từ bán hàng Pro kiểm khi lưu
-  const isCongViec = isThanhPham || ['511', '521', '632', '642'].some(p => s.startsWith(p))
   const isKhoanMuc = s.startsWith('641') || s.startsWith('642')
 
   return {
@@ -141,12 +141,12 @@ function taoMacDinh(tk?: TkHien | null): FormState {
     dangDung: tk.dangDung,
     coNgoaiTe: tk.ngoaiTe ?? isNgoaiTe,
     loaiTien: tk.tienTe ?? (isNgoaiTe ? 'USD' : 'VND'),
-    doiTuong: tk.ct?.doiTuong ?? isDoiTuong,
-    vatTu: tk.ct?.vatTu ?? isVatTu,
+    doiTuong: tk.ct?.doiTuong ?? ct.dt,
+    vatTu: tk.ct?.vatTu ?? ct.vt,
     soLuong: isSoLuong,
     khoanMuc: isKhoanMuc,
-    congViec: tk.ct?.congViec ?? isCongViec,
-    thanhPham: tk.ct?.thanhPham ?? isThanhPham,
+    congViec: tk.ct?.congViec ?? ct.cv,
+    thanhPham: tk.ct?.thanhPham ?? ct.tp,
     thueVat: tk.ct?.thueVat ?? isThueVat,
     thanhToan: isThanhToan,
     ngoaiBang: tk.ct?.ngoaiBang ?? s.startsWith('00'),

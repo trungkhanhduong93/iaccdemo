@@ -413,10 +413,15 @@ export function loiTkTongHop(so: unknown, cd: CheDo, goi: string): string | null
 }
 
 /** Chi tiết đi kèm tài khoản trên dòng chứng từ: đối tượng, công việc, thành phẩm, vật tư hàng hoá.
- *  Cùng quy tắc suy theo số tài khoản với ô "Theo dõi chi tiết theo" ở màn 1.1 (HeThongTaiKhoan.taoMacDinh) */
+ *  Mặc định theo bảng người dùng đã rà (sheet TT99, T1072), dùng chung cho TT99 và TT133.
+ *  Màn 1.1 (HeThongTaiKhoan.taoMacDinh) và chứng từ Pro cùng lấy từ đây */
 export interface ChiTietTk { dt: boolean; cv: boolean; tp: boolean; vt: boolean }
 export function chiTietTheoTk(so: string | undefined): ChiTietTk {
   const s = so ?? ''
-  const vt = /^(152|153|155|156)/.test(s)
-  return { dt: /^(131|331)/.test(s), cv: /^(154|631|511|521|632|642)/.test(s), tp: /^(154|631)/.test(s), vt }
+  return {
+    dt: /^(131|331|141|1283|1363|1368|3363|3368|3411|3412)/.test(s),
+    cv: /^(154|631|511|521|632|642|621|622|623|627\d|641\d)/.test(s) || /^(241|2412|242)$/.test(s),
+    tp: /^(154|631|632|621|622|623|627\d|511[123])/.test(s),
+    vt: /^(152|153|155|156|6111|6112)/.test(s),
+  }
 }
