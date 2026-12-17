@@ -82,8 +82,9 @@ export const MBaoCaoKiemKe: FC<MBaoCaoKiemKeProps> = ({ rows, q }) => {
     let thieu = 0
     let khop = 0
     for (const x of dsHangChuan) {
-      if (x.thua > 0) thua++
-      else if (x.thieu > 0) thieu++
+      const lech = x.thua - x.thieu
+      if (lech > 0) thua++
+      else if (lech < 0) thieu++
       else khop++
     }
     return {
@@ -135,6 +136,7 @@ export const MBaoCaoKiemKe: FC<MBaoCaoKiemKeProps> = ({ rows, q }) => {
                 const khoaItem = `${it.kho}-${it.ma}`
                 const laMacDinhBung = nIdx === 0 && itIdx === 0
                 const isBung = itemMo[khoaItem] !== undefined ? itemMo[khoaItem] : laMacDinhBung
+                const lech = it.thua - it.thieu
 
                 return (
                   <div
@@ -146,8 +148,8 @@ export const MBaoCaoKiemKe: FC<MBaoCaoKiemKeProps> = ({ rows, q }) => {
                     <div className="m-bkm-card-h1">
                       <span className="m-bkm-so-phieu">{it.ma}</span>
                       <div className="m-bkm-card-h1-phai">
-                        <span className={`m-bkm-card-tong num ${it.thieu > 0 ? 'do' : it.thua > 0 ? 'xanh' : ''}`}>
-                          {it.thua > 0 ? `+${soLuong(it.thua)}${it.dvt ? ` ${it.dvt}` : ''}` : it.thieu > 0 ? `−${soLuong(it.thieu)}${it.dvt ? ` ${it.dvt}` : ''}` : 'Khớp'}
+                        <span className={`m-bkm-card-tong num ${lech < 0 ? 'do' : lech > 0 ? 'xanh' : ''}`}>
+                          {lech > 0 ? `+${soLuong(lech)}${it.dvt ? ` ${it.dvt}` : ''}` : lech < 0 ? `−${soLuong(-lech)}${it.dvt ? ` ${it.dvt}` : ''}` : 'Khớp'}
                         </span>
                         <span className="m-bkm-card-chev">
                           {isBung ? (
@@ -222,8 +224,8 @@ export const MBaoCaoKiemKe: FC<MBaoCaoKiemKeProps> = ({ rows, q }) => {
                             <span>ĐVT <b className="num">{it.dvt}</b></span>
                           </div>
                           <div className="m-bkm-ct-chan-phai">
-                            <span className={`m-bkm-tt-badge ${it.thieu > 0 ? 'no' : 'da'}`}>
-                              {it.thua > 0 ? `Thừa ${soLuong(it.thua)}` : it.thieu > 0 ? `Thiếu ${soLuong(it.thieu)}` : 'Khớp'}
+                            <span className={`m-bkm-tt-badge ${lech < 0 ? 'no' : 'da'}`}>
+                              {lech > 0 ? `Thừa ${soLuong(lech)}` : lech < 0 ? `Thiếu ${soLuong(-lech)}` : 'Khớp'}
                             </span>
                           </div>
                         </div>

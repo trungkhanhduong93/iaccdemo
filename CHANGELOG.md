@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 17/12/2026
 
+- T1075: Báo cáo kiểm kê trên điện thoại: mặt hàng có cả thừa lẫn thiếu hiện chênh lệch sau khi bù trừ, vd thừa 2, thiếu 1 thì hiện Thừa 1.
 - T1074: Báo cáo kiểm kê trên điện thoại: bấm mở một mặt hàng thì thấy lần lượt Tồn hệ thống, Số lượng thừa, Số lượng thiếu, Tồn thực tế.
 
 ## 16/12/2026
