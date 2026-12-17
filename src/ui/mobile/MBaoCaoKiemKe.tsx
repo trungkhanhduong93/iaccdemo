@@ -170,6 +170,15 @@ export const MBaoCaoKiemKe: FC<MBaoCaoKiemKeProps> = ({ rows, q }) => {
                     {isBung && (
                       <div className="m-bkm-chi-tiet">
                         <div className="m-bkm-ds-hang">
+                          {it.tonHt !== undefined && (
+                            <div className="m-bkm-hang-item">
+                              <div className="m-bkm-hang-top">
+                                <span className="m-bkm-hang-ten">Tồn hệ thống</span>
+                                <span className="m-bkm-hang-tien num">{soLuong(it.tonHt)} {it.dvt}</span>
+                              </div>
+                            </div>
+                          )}
+
                           {it.thua > 0 && (
                             <div className="m-bkm-hang-item">
                               <div className="m-bkm-hang-top">
@@ -198,11 +207,7 @@ export const MBaoCaoKiemKe: FC<MBaoCaoKiemKeProps> = ({ rows, q }) => {
                           )}
 
                           {it.tonHt !== undefined && (
-                            <div className="m-bkm-hang-item" style={{ marginTop: 6, paddingTop: 6, borderTop: '1px dashed var(--line-2, #f1f5f9)' }}>
-                              <div className="m-bkm-hang-top">
-                                <span className="m-bkm-hang-ten">Tồn hệ thống</span>
-                                <span className="m-bkm-hang-tien num">{soLuong(it.tonHt)} {it.dvt}</span>
-                              </div>
+                            <div className="m-bkm-hang-item">
                               <div className="m-bkm-hang-top">
                                 <span className="m-bkm-hang-ten">Tồn thực tế</span>
                                 <span className="m-bkm-hang-tien num">{soLuong(it.tonTt ?? 0)} {it.dvt}</span>

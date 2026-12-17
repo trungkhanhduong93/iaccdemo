@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1074 | Báo cáo kiểm kê trên app: phần bung xếp Tồn hệ thống, Số lượng thừa, Số lượng thiếu, Tồn thực tế | Trum | 17/12/2026 | [2026-12-17-trum-thu-tu-bao-cao-kiem-ke](../nhat-ky/2026-12-17-trum-thu-tu-bao-cao-kiem-ke.md) |
 | T1072 | Mặc định theo dõi chi tiết tài khoản (đối tượng, công việc, thành phẩm, vật tư) theo sheet TT99, áp cho TT99 và TT133, danh mục 1.1 và chứng từ Pro | dinhlanphuongipacc | 16/12/2026 | [2026-12-16-dinhlanphuongipacc-mac-dinh-chi-tiet-tk](../nhat-ky/2026-12-16-dinhlanphuongipacc-mac-dinh-chi-tiet-tk.md) |
 | T1071 | Chi phí chờ phân bổ, menu Thêm mới: đổi tên thành Thẻ chi phí phân bổ, Thẻ chi phí phân bổ đầu kỳ | dinhlanphuongipacc | 16/12/2026 | [2026-12-16-dinhlanphuongipacc-ten-menu-the-phan-bo](../nhat-ky/2026-12-16-dinhlanphuongipacc-ten-menu-the-phan-bo.md) |
 | T1070 | Chứng từ bán hàng lập tay: công tắc Xuất định lượng đổi nhãn thành Xuất kho BH, web và điện thoại | dinhlanphuongipacc | 16/12/2026 | [2026-12-16-dinhlanphuongipacc-nhan-xuat-kho-bh.md](../nhat-ky/2026-12-16-dinhlanphuongipacc-nhan-xuat-kho-bh.md) |

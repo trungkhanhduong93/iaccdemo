@@ -2,6 +2,10 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 17/12/2026
+
+- T1074: Báo cáo kiểm kê trên điện thoại: bấm mở một mặt hàng thì thấy lần lượt Tồn hệ thống, Số lượng thừa, Số lượng thiếu, Tồn thực tế.
+
 ## 16/12/2026
 
 - T1072: Danh mục tài khoản: mặc định theo dõi theo đối tượng, công việc, thành phẩm, vật tư đổi theo bảng mới (vd 141, 3411 theo đối tượng; 621, 622, 627x theo công việc và thành phẩm). Chứng từ gói Pro bắt chọn theo mặc định mới.
