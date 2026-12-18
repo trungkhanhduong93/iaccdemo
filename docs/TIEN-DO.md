@@ -11,7 +11,6 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| T1077 | Công thức báo cáo gói Pro: khai công thức dòng theo kiểu iPOS, lưới chỉ tiêu ở trên, lưới thành phần ở dưới, đủ khoảng 25 cột lọc có ô Pđ, vẫn khai một lần cho mọi cột kỳ | Trum | Đang làm | Art lần 14 đã duyệt, spec 3 anti ở `backup/spec-T1077/`, chờ Trum bảo làm. Sửa `src/modules/he-thong/cong-thuc-bao-cao/TrinhSua.tsx`, `src/modules/tong-hop/cong-thuc/kieu.ts`, `tinh.ts`, cuối `app.css` (mục T1077). QD139 |
 | T1073 | Bán hàng POS gói Standard: phiếu chi tiết theo giao diện gói Plus, ẩn nút Thu tiền ngay | dinhlanphuongipacc | Đang làm | `ChungTuBanHang.tsx` |
 | T1058 | Công thức báo cáo gói Pro: nối tab Báo cáo vào Cấu hình kế toán, quyền mới, BCTC Pro tính theo cấu hình | Trum | Chờ | Sau T1025 (dinhlanphuongipacc giữ `HeThong.tsx`, `BaoCaoTaiChinh.tsx`). T1057 đã xong, màn tạm ở Hệ thống › Công thức báo cáo chờ dời vào tab Báo cáo |
 | T1039 | `kiem_tra.py --nhanh` ca "Quy trình tiền → Thu tiền mặt" chập chờn: bấm ô xong chỉ chờ 150 ms, form phiếu thu tải lần đầu chậm hơn nên báo "không mở form" hoặc "Esc không quay về Quy trình" | | Chờ | Gặp 2 trong 4 lần chạy ngày 09/12/2026 (T1035, T1038). Chạy tay chờ 1 giây thì đúng. Bộ kiểm ở `tools/kiem_tra.py:5822-5832`, đổi `wait_for_timeout(150)` thành chờ `.fsf h1` |

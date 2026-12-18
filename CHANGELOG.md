@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 18/12/2026
 
+- T1077: Cấu hình kế toán › Công thức báo cáo: khai công thức theo lưới. Lưới trên là chỉ tiêu, chọn một dòng thì lưới dưới hiện các thành phần với nguồn số liệu, tài khoản, cột lọc. Nút Xem trước báo cáo mở bản in đủ báo cáo với số liệu mẫu.
 - T1076: Form chứng từ, danh mục, bảng giá: nút Lưu thành nút xanh, nằm ngoài cùng bên phải. Lưu và thêm thành nút viền, đứng trước.
 
 ## 17/12/2026
