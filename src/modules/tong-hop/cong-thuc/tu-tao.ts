@@ -1,12 +1,12 @@
 // Báo cáo quản trị tự tạo (T1059): lưu theo đơn vị, mã 'tu-tao:<id>'. Thiết kế mục 8.6.
-import type { CheDo, ChiTieu, CotBaoCao, MaMau, MauBaoCao, Nguon, PhienBan } from './kieu'
+import type { CheDo, ChiTieu, MaMau, MauBaoCao, Nguon, PhienBan } from './kieu'
 import { heThongTk } from '../../danh-muc/he-thong-tk'
 import { COT_MAC_DINH } from './cot'
 import { docPhienBan } from './luu'
 import { MAU_GOC } from './mau-goc'
 
-const KHOA = (donVi: string) => `ct-bc-tu-tao:${donVi}`
-const KHOA_LS = (donVi: string, ma: MaMau) => `ct-bc-ls:${donVi}:${ma}`
+const KHOA = (donVi: string) => `ct-bc2-tu-tao:${donVi}`
+const KHOA_LS = (donVi: string, ma: MaMau) => `ct-bc2-ls:${donVi}:${ma}`
 const GIOI_HAN_LS = 30
 const chep = <T,>(x: T): T => JSON.parse(JSON.stringify(x)) as T
 let demMa = 0
@@ -47,6 +47,7 @@ const dongPs = (ma: string, ten: string, nguon: Nguon, tk: string[], doiUngTru: 
   thanhPhan: [
     {
       id: `${ma}-1`,
+      cot: 'C01',
       dau: 1,
       nguon,
       tk,
@@ -139,13 +140,6 @@ export function xoaBaoCaoTuTao(donVi: string, ma: MaMau): void {
   localStorage.setItem(KHOA(donVi), JSON.stringify(docBaoCaoTuTao(donVi).filter(m => m.ma !== ma)))
 }
 
-const COT_GOI_Y: readonly CotBaoCao[] = [
-  ...COT_MAC_DINH.map(c => ({ ...c, hien: c.ma === 'KN' || c.ma === 'KT' })),
-  { id: 'C01', ma: 'C01', ten: 'Chênh lệch', kieu: 'phepTinh', bieuThuc: 'KN - KT', dinhDang: 'so', hien: true, congDon: true },
-  { id: 'C02', ma: 'C02', ten: '% tăng giảm', kieu: 'phepTinh', bieuThuc: 'IF(KT <> 0; C01 / KT; 0)', dinhDang: 'phanTram', hien: true, congDon: false },
-  { id: 'C03', ma: 'C03', ten: 'Bình quân tháng', kieu: 'phepTinh', bieuThuc: 'LK / 10', dinhDang: 'so', hien: false, congDon: true },
-]
-
 /** nguon: 'trong', 'chepB02' hoặc khoa của GOI_Y_TU_TAO. Chưa lưu, gọi luuBaoCaoTuTao để lưu */
 export function taoBaoCaoMoi(ten: string, nguon: string, cheDo: CheDo): MauBaoCao {
   const ma = 'tu-tao:' + Date.now().toString(36) + (demMa++ ? '-' + demMa.toString(36) : '')
@@ -161,7 +155,7 @@ export function taoBaoCaoMoi(ten: string, nguon: string, cheDo: CheDo): MauBaoCa
     ten,
     loai: 'tuTao',
     phienBanGoc: 1,
-    cot: chep([...COT_GOI_Y]),
+    cot: chep([...COT_MAC_DINH]),
     dong: taoDong(locTk, cheDoChuan === 'TT133'),
   }
 }

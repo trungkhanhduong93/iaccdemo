@@ -1,9 +1,24 @@
 // Lưu và gộp bản ghi đè công thức báo cáo theo công ty (T1056). Thiết kế mục 7.
 import type { BanGhiDe, ChiTieu, KhoaLoc, LocThanhPhan, MaMau, MauBaoCao, PhienBan, ThanhPhan, TruongDe } from './kieu'
 
-const KHOA_DE = (donVi: string, ma: MaMau) => `ct-bc:${donVi}:${ma}`
-const KHOA_LS = (donVi: string, ma: MaMau) => `ct-bc-ls:${donVi}:${ma}`
+const KHOA_DE = (donVi: string, ma: MaMau) => `ct-bc2:${donVi}:${ma}`
+const KHOA_LS = (donVi: string, ma: MaMau) => `ct-bc2-ls:${donVi}:${ma}`
 const GIOI_HAN_LS = 30
+
+// Xoá bản lưu cũ dùng cột kiểu 'ky' trước T1084 một lần khi nạp module
+const TIEN_TO_CU = ['ct-bc:', 'ct-bc-ls:', 'ct-bc-tu-tao:']
+try {
+  if (typeof localStorage !== 'undefined') {
+    const canXoa: string[] = []
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)
+      if (k && TIEN_TO_CU.some(p => k.startsWith(p))) canXoa.push(k)
+    }
+    for (const k of canXoa) localStorage.removeItem(k)
+  }
+} catch {
+  // Bỏ qua khi localStorage bị khoá
+}
 const MAP_LOC_DM: Record<string, KhoaLoc> = {
   'Quỹ': 'quy',
   'Tài khoản ngân hàng': 'nh',

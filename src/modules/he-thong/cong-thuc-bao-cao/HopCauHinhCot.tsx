@@ -1,7 +1,7 @@
 // Hộp Cấu hình cột dùng chung cho mọi báo cáo (T1055 mục 8.7).
 import { useMemo, useRef, useState, type DragEvent } from 'react'
 import { createPortal } from 'react-dom'
-import type { CotBaoCao, KyCot } from '../../tong-hop/cong-thuc/kieu'
+import type { CotBaoCao } from '../../tong-hop/cong-thuc/kieu'
 import {
   BANG_HAM,
   COT_MAC_DINH,
@@ -35,14 +35,6 @@ export interface HopCauHinhCotProps {
   onHuy: () => void
 }
 
-const TEN_KY: Record<Exclude<KyCot, { thang: number }>, string> = {
-  kyNay: 'kỳ này',
-  kyTruoc: 'kỳ trước',
-  dauNam: 'đầu năm',
-  luyKe: 'luỹ kế từ đầu năm',
-  cungKyNamTruoc: 'cùng kỳ năm trước',
-}
-
 const PHEP_TINH: readonly [string, string][] = [
   ['+', '+'],
   ['-', '−'],
@@ -58,12 +50,6 @@ const SO_SANH: readonly string[] = ['=', '<>', '>', '<', '>=', '<=']
 const chepCot = (ds: readonly CotBaoCao[], dungMacDinh = true): CotBaoCao[] =>
   JSON.parse(JSON.stringify(ds.length || !dungMacDinh ? ds : COT_MAC_DINH)) as CotBaoCao[]
 
-function moTaKy(ky?: KyCot): string {
-  if (!ky) return 'kỳ này'
-  if (typeof ky === 'object') return `tháng ${ky.thang}`
-  return TEN_KY[ky]
-}
-
 function loiCongDon(c: CotBaoCao): string {
   return c.kieu === 'phepTinh' && c.dinhDang === 'phanTram' && Boolean(c.congDon)
     ? 'Tỷ lệ % không cộng dồn được'
@@ -75,8 +61,8 @@ function loiCongThuc(ds: readonly CotBaoCao[], c: CotBaoCao): string {
   return loi === 'Tỷ lệ % không cộng dồn được' ? '' : loi
 }
 
-function moTaNgan(ds: readonly CotBaoCao[], c: CotBaoCao, laBaoCaoThuong: boolean): string {
-  if (c.kieu === 'ky') return laBaoCaoThuong ? 'Cột số của báo cáo' : 'Lấy số ' + moTaKy(c.ky)
+function moTaNgan(ds: readonly CotBaoCao[], c: CotBaoCao, _laBaoCaoThuong: boolean): string {
+  if (c.kieu === 'ky' || c.kieu === 'dong') return 'Cột số của báo cáo'
   const bt = (c.bieuThuc ?? '').trim()
   if (!bt) return 'Chưa có công thức'
   return loiCongThuc(ds, c) || loiCongDon(c) || '= ' + docCongThuc(ds, bt)
@@ -176,7 +162,7 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
   const dangItemRef = useRef<HTMLDivElement>(null)
 
   const col = ds.find(c => c.id === chonId) ?? ds.find(c => c.kieu === 'phepTinh') ?? ds[0]
-  const dsKy = ds.filter(c => c.kieu === 'ky')
+  const dsKy = ds.filter(c => c.kieu === 'ky' || c.kieu === 'dong')
   const dsTinh = ds.filter(c => c.kieu === 'phepTinh')
   const maMoi = maCotMoi(ds)
 
@@ -463,7 +449,7 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
           </div>
 
           <div className="t1059-ed">
-            {col && col.kieu === 'ky' && (
+            {col && (col.kieu === 'ky' || col.kieu === 'dong') && (
               <>
                 <div className="t1059-ce-h">
                   <span className="t1059-ma lg">{col.ma}</span>
@@ -481,7 +467,7 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
                 ) : (
                   <>
                     <p className="t1059-ce-p">
-                      Cột mặc định của phần mềm. Mỗi dòng lấy số {moTaKy(col.ky)} theo công thức của dòng đó, không cần khai công thức.
+                      Cột số của báo cáo. Số của cột lấy từ các thành phần ghi vào cột <code>{col.ma}</code> ở lưới Chi tiết.
                     </p>
                     <div className="t1059-ce-on">
                       <button

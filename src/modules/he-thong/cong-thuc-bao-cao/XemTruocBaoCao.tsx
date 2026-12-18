@@ -117,7 +117,7 @@ export function XemTruocBaoCao({ mau, cheDo, onDong }: XemTruocBaoCaoProps) {
   const dsKy = useMemo(() => dsOKy('bctc', cheDo, dv.nguoiDaiDien), [cheDo, dv.nguoiDaiDien])
   const kyChuoi = mau.ma.endsWith(':B01') ? `Tại ngày ${kyChon.taiNgay}` : kyChon.nhanGiay
   const cotDanhDauIdx = useMemo(() => {
-    const idx = dsCot.findIndex(c => c.kieu === 'ky')
+    const idx = dsCot.findIndex(c => c.kieu === 'dong')
     return idx >= 0 ? idx : 0
   }, [dsCot])
 

@@ -6,7 +6,7 @@ import type { CheDo } from '../../../app/che-do'
 export type MaMau = string
 
 export type Nguon =
-  | { loai: 'soDu'; ben: 'no' | 'co'; moc: 'dauNam' | 'dauKy' | 'cuoiKy' }
+  | { loai: 'soDu'; ben: 'no' | 'co'; moc: 'dauNam' | 'dauKy' | 'cuoiKy' | 'dauKyTruoc' | 'cuoiKyTruoc' }
   | { loai: 'soDuDoiTuong'; ben: 'no' | 'co'; moc: 'dauNam' | 'dauKy' | 'cuoiKy' }
   | { loai: 'phatSinh'; ben: 'no' | 'co'; khoang: 'trongKy' | 'luyKe' | 'kyTruoc' | 'cungKyNamTruoc' }
   /** Số gõ thẳng vào ThanhPhan.giaTri, không lấy từ tài khoản (T1077) */
@@ -22,6 +22,8 @@ export interface LocThanhPhan { ma: string[]; pd?: boolean }
 
 export interface ThanhPhan {
   id: string
+  /** Mã cột số 'C01'..'C99' mà thành phần này ghi vào */
+  cot: string
   dau: 1 | -1
   nguon: Nguon
   /** Đầu số tài khoản theo chế độ đang dùng, khớp mọi TK con: ['131'], ['111', '112'] */
@@ -44,8 +46,8 @@ export interface ChiTieu {
   thanhPhan?: ThanhPhan[]
   /** kieu = 'tong': '[110]+[120]-[130]' */
   bieuThuc?: string
-  /** kieu = 'nhapTay': khoá là kỳ 'yyyy-mm' */
-  nhapTay?: Record<string, number>
+  /** kieu = 'nhapTay': khoá ngoài mã cột 'C01', khoá trong kỳ 'yyyy-mm' */
+  nhapTay?: Record<string, Record<string, number>>
   amVe0?: boolean
   dam?: boolean
   an?: boolean
@@ -55,17 +57,14 @@ export interface ChiTieu {
   drill?: string
 }
 
-export type KyCot = 'kyNay' | 'kyTruoc' | 'cungKyNamTruoc' | 'dauNam' | 'luyKe' | { thang: number }
-
 export interface CotBaoCao {
   id: string
-  /** Mã dùng trong công thức cột: KN, KT, DN, LK, CK (cột mặc định) hoặc C01 đến C99 (cột tính) */
+  /** Mã dùng trong công thức cột: C01 đến C99 (BCTC, tự tạo) hoặc mã cột báo cáo thường */
   ma: string
   ten: string
   kyHieu?: string
-  kieu: 'ky' | 'phepTinh'
-  ky?: KyCot
-  /** kieu = 'phepTinh': 'KN - KT', 'IF(KT <> 0; C01 / KT; 0)'. Hàm IF AND OR ABS ROUND MIN MAX, so sánh = <> > < >= <= */
+  kieu: 'dong' | 'phepTinh' | 'ky'
+  /** kieu = 'phepTinh': 'C01 - C02', 'IF(C02 <> 0; C01 / C02; 0)'. Hàm IF AND OR ABS ROUND MIN MAX, so sánh = <> > < >= <= */
   bieuThuc?: string
   dinhDang?: 'so' | 'phanTram'
   /** Cột đang hiện trên báo cáo (T1055 mục 8.7) */

@@ -52,7 +52,7 @@ function giaiMau(noiDung: BanGhiDe | MauBaoCao | null, mauGoc: MauBaoCao | null)
 
 function layGiaTriKyNay(mau: MauBaoCao | null, ky: KyTinh, cheDo: CheDo): Record<string, number | null> {
   if (!mau) return {}
-  const cotChinh = mau.cot.find(c => c.kieu === 'ky' && c.ky === 'kyNay') ?? mau.cot.find(c => c.hien)
+  const cotChinh = mau.cot.find(c => c.kieu === 'dong') ?? mau.cot.find(c => c.hien)
   if (!cotChinh) return {}
   const kq = tinhBaoCao(mau, ky, cheDo)
   const out: Record<string, number | null> = {}

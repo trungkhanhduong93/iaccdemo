@@ -150,7 +150,8 @@ export function kiemMau(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): Loi[] {
   }
   const kqToPoCot = sapXepToPo(nutCot)
 
-  // 5. Dòng chi tiết có thành phần chưa chọn tài khoản & tài khoản không có trong hệ thống TK
+  // 5. Dòng chi tiết có thành phần chưa chọn tài khoản, cột số không có & tài khoản không có trong hệ thống TK
+  const maCotDong = new Set(mau.cot.filter(c => c.kieu === 'dong').map(c => c.ma))
   const dsTkCongTy = heThongTk(cheDo)
   const kiemTkTonTai = (tk: string): boolean => dsTkCongTy.some(t => t.so.startsWith(tk))
 
@@ -170,6 +171,13 @@ export function kiemMau(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): Loi[] {
     const tkLaDaBao = new Set<string>()
 
     for (const tp of dsTp) {
+      if (!tp.cot || !maCotDong.has(tp.cot)) {
+        loi.push({
+          muc: 'nang',
+          dongId: d.id,
+          thongBao: `Dòng ${nhanDong(d)}: thành phần ghi vào cột ${tp.cot || 'trống'} không có trong báo cáo`,
+        })
+      }
       if (tp.nguon.loai === 'giaTri') {
         if ((tp.giaTri === undefined || tp.giaTri === null || Number.isNaN(tp.giaTri)) && !daBaoTrongGiaTri) {
           daBaoTrongGiaTri = true
@@ -274,7 +282,7 @@ export function kiemMau(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): Loi[] {
       const maNv = cheDo === 'TT99' ? '440' : '500'
       const dongTs = mau.dong.find(d => d.ma === maTs)
       const dongNv = mau.dong.find(d => d.ma === maNv)
-      const cotChinh = mau.cot.find(c => c.kieu === 'ky' && c.ky === 'kyNay') ?? mau.cot.find(c => c.kieu === 'ky')
+      const cotChinh = mau.cot.find(c => c.kieu === 'dong') ?? mau.cot.find(c => c.hien)
       if (dongTs && dongNv && cotChinh) {
         const kqTinh = tinhBaoCao(mau, ky, cheDo)
         const ts = kqTinh.giaTri[dongTs.id]?.[cotChinh.id]

@@ -5,22 +5,25 @@ import { Icon } from '../../../ui/Icon'
 import { fold } from '../../../ui/format'
 import type { TaiKhoanDef } from '../../danh-muc/he-thong-tk'
 import { COT_LOC, NGUON_LUA_CHON, khoaNguon, type CotLoc, type MucLoc } from '../../tong-hop/cong-thuc/cot-loc'
-import type { ChiTieu, KhoaLoc, LocThanhPhan, Nguon, ThanhPhan } from '../../tong-hop/cong-thuc/kieu'
+import type { ChiTieu, CotBaoCao, KhoaLoc, LocThanhPhan, Nguon, ThanhPhan } from '../../tong-hop/cong-thuc/kieu'
 
 export interface LuoiThanhPhanProps {
   dong: ChiTieu
   khoa: boolean
   dsTk: readonly TaiKhoanDef[]
+  dsCot: CotBaoCao[]
   onDoi: (ds: ThanhPhan[]) => void
 }
 
 const W_STT = 34
+const W_COT = 150
 const W_PHEP = 76
 const W_NGUON = 210
 const W_TK = 140
-const LEFT_PHEP = W_STT
-const LEFT_NGUON = W_STT + W_PHEP
-const LEFT_TK = W_STT + W_PHEP + W_NGUON
+const LEFT_COT = W_STT
+const LEFT_PHEP = LEFT_COT + W_COT
+const LEFT_NGUON = LEFT_PHEP + W_PHEP
+const LEFT_TK = LEFT_NGUON + W_NGUON
 
 const DO_RONG_LOC: Partial<Record<KhoaLoc, number>> = {
   dt: 140,
@@ -60,6 +63,7 @@ function saoThanhPhan(tp: ThanhPhan, idMoi: string): ThanhPhan {
     : undefined
   return {
     id: idMoi,
+    cot: tp.cot,
     dau: tp.dau,
     nguon: { ...tp.nguon },
     tk: [...tp.tk],
@@ -274,6 +278,67 @@ function OLoc({
   )
 }
 
+function OCotSo({
+  giaTri,
+  dsCot,
+  khoa,
+  onDoi,
+}: {
+  giaTri: string
+  dsCot: readonly CotBaoCao[]
+  khoa: boolean
+  onDoi: (ma: string) => void
+}) {
+  const [mo, setMo] = useState(false)
+  const btnRef = useRef<HTMLButtonElement>(null)
+  const chon = dsCot.find(c => c.ma === giaTri)
+  const nhan = chon ? `${chon.ma} – ${chon.ten}` : giaTri || 'Chọn cột'
+
+  return (
+    <>
+      <button
+        ref={btnRef}
+        type="button"
+        disabled={khoa}
+        className="ltp-o-chon"
+        title={nhan}
+        aria-haspopup="listbox"
+        aria-expanded={mo}
+        aria-label="Cột số"
+        onClick={() => setMo(o => !o)}
+      >
+        <span className="ltp-o-chon-txt">{nhan}</span>
+        {!khoa && <Icon n="chevd" className="ic sm" />}
+      </button>
+      {mo && !khoa && (
+        <Popover
+          anchor={btnRef}
+          open={mo}
+          onClose={() => setMo(false)}
+          width={210}
+          role="listbox"
+          className="ltp-pop-nguon"
+        >
+          {dsCot.map(c => (
+            <button
+              key={c.id}
+              data-mi
+              type="button"
+              role="option"
+              aria-selected={c.ma === giaTri}
+              className={`mi${c.ma === giaTri ? ' on' : ''}`}
+              onClick={() => { onDoi(c.ma); setMo(false) }}
+            >
+              <span className="mi-t"><b>{c.ma} – {c.ten}</b></span>
+              {c.ma === giaTri && <Icon n="check" className="ic sm mi-ok" />}
+            </button>
+          ))}
+        </Popover>
+      )}
+    </>
+  )
+}
+
 function OPhepTinh({
   dau,
   khoa,
@@ -431,9 +496,11 @@ function ONguon({
   )
 }
 
-export function LuoiThanhPhan({ dong, khoa, dsTk, onDoi }: LuoiThanhPhanProps) {
+export function LuoiThanhPhan({ dong, khoa, dsTk, dsCot, onDoi }: LuoiThanhPhanProps) {
   const ds = dong.thanhPhan ?? []
   const [chonId, setChonId] = useState<string | null>(() => ds[0]?.id ?? null)
+  const dsCotDong = useMemo(() => dsCot.filter(c => c.kieu === 'dong'), [dsCot])
+  const cotMacDinh = dsCotDong[0]?.ma ?? 'C01'
 
   useEffect(() => {
     setChonId(prev => (prev && ds.some(x => x.id === prev) ? prev : ds[0]?.id ?? null))
@@ -509,7 +576,7 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, onDoi }: LuoiThanhPhanProps) {
   const themCuoi = (nguon = NGUON_LUA_CHON[0].nguon) => {
     if (khoa) return
     const idMoi = taoIdMoi(dong.id, ds)
-    const tpMoi: ThanhPhan = { id: idMoi, dau: 1, nguon: { ...nguon }, tk: [] }
+    const tpMoi: ThanhPhan = { id: idMoi, cot: cotMacDinh, dau: 1, nguon: { ...nguon }, tk: [] }
     onDoi([...ds, tpMoi])
     setChonId(idMoi)
   }
@@ -517,7 +584,7 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, onDoi }: LuoiThanhPhanProps) {
   const chenSau = () => {
     if (khoa) return
     const idMoi = taoIdMoi(dong.id, ds)
-    const tpMoi: ThanhPhan = { id: idMoi, dau: 1, nguon: { ...NGUON_LUA_CHON[0].nguon }, tk: [] }
+    const tpMoi: ThanhPhan = { id: idMoi, cot: cotMacDinh, dau: 1, nguon: { ...NGUON_LUA_CHON[0].nguon }, tk: [] }
     const viTri = idxChon >= 0 ? idxChon + 1 : ds.length
     const dsMoi = [...ds]
     dsMoi.splice(viTri, 0, tpMoi)
@@ -597,6 +664,7 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, onDoi }: LuoiThanhPhanProps) {
           <thead>
             <tr className="ltp-nhom">
               <th className="ltp-dinh" style={{ left: 0 }} />
+              <th className="ltp-dinh" style={{ left: LEFT_COT }} />
               <th className="ltp-dinh" style={{ left: LEFT_PHEP }} />
               <th className="ltp-dinh" style={{ left: LEFT_NGUON }} />
               <th className="ltp-dinh ltp-dinh-cuoi" style={{ left: LEFT_TK }} />
@@ -606,6 +674,7 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, onDoi }: LuoiThanhPhanProps) {
             </tr>
             <tr className="ltp-cot">
               <th className="ltp-dinh ltp-c" style={{ left: 0, width: W_STT, minWidth: W_STT }}>#</th>
+              <th className="ltp-dinh" style={{ left: LEFT_COT, width: W_COT, minWidth: W_COT }}>Cột số</th>
               <th className="ltp-dinh ltp-c" style={{ left: LEFT_PHEP, width: W_PHEP, minWidth: W_PHEP }}>Phép tính</th>
               <th className="ltp-dinh" style={{ left: LEFT_NGUON, width: W_NGUON, minWidth: W_NGUON }}>Nguồn số liệu</th>
               <th className="ltp-dinh ltp-dinh-cuoi" style={{ left: LEFT_TK, width: W_TK, minWidth: W_TK }}>Tài khoản</th>
@@ -643,6 +712,14 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, onDoi }: LuoiThanhPhanProps) {
                   onClick={() => setChonId(tp.id)}
                 >
                   <td className="ltp-dinh ltp-stt" style={{ left: 0 }}>{idx + 1}</td>
+                  <td className="ltp-dinh" style={{ left: LEFT_COT }}>
+                    <OCotSo
+                      giaTri={tp.cot}
+                      dsCot={dsCotDong}
+                      khoa={khoa}
+                      onDoi={cot => capNhat(idx, x => ({ ...x, cot }))}
+                    />
+                  </td>
                   <td className="ltp-dinh" style={{ left: LEFT_PHEP }}>
                     <OPhepTinh
                       dau={tp.dau}
@@ -729,6 +806,7 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, onDoi }: LuoiThanhPhanProps) {
             {!khoa && (
               <tr className="ltp-them-hang">
                 <td className="ltp-dinh ltp-stt" style={{ left: 0 }}>+</td>
+                <td className="ltp-dinh" style={{ left: LEFT_COT }} />
                 <td className="ltp-dinh" style={{ left: LEFT_PHEP }} />
                 <td className="ltp-dinh" style={{ left: LEFT_NGUON }}>
                   <ONguon

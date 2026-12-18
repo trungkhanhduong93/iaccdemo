@@ -1,27 +1,17 @@
 // Mẫu gốc BCTC (B01, B02, B03) theo TT99 và TT133 cho cấu hình công thức gói Pro (T1056).
 import type { ChiTieu, CotBaoCao, MaMau, MauBaoCao, Nguon, ThanhPhan } from './kieu'
-import { COT_MAC_DINH } from './cot'
 
-function du5Cot(co: CotBaoCao[]): CotBaoCao[] {
-  return COT_MAC_DINH.map(m => {
-    const san = co.find(c => c.ma === m.ma)
-    return san ? { ...san } : { ...m, hien: false }
-  })
-}
+const COT_B01: CotBaoCao[] = [
+  { id: 'C01', ma: 'C01', ten: 'Số cuối kỳ', kyHieu: '4', kieu: 'dong', dinhDang: 'so', hien: true },
+  { id: 'C02', ma: 'C02', ten: 'Số đầu năm', kyHieu: '5', kieu: 'dong', dinhDang: 'so', hien: true },
+]
 
-const COT_B01: CotBaoCao[] = du5Cot([
-  { id: 'C1', ma: 'KN', ten: 'Số cuối kỳ', kyHieu: '4', kieu: 'ky', ky: 'kyNay', dinhDang: 'so', hien: true },
-  { id: 'C2', ma: 'DN', ten: 'Số đầu năm', kyHieu: '5', kieu: 'ky', ky: 'dauNam', dinhDang: 'so', hien: true },
-])
+const COT_B02: CotBaoCao[] = [
+  { id: 'C01', ma: 'C01', ten: 'Năm nay', kyHieu: '4', kieu: 'dong', dinhDang: 'so', hien: true },
+  { id: 'C02', ma: 'C02', ten: 'Năm trước', kyHieu: '5', kieu: 'dong', dinhDang: 'so', hien: true },
+]
 
-const COT_B02: CotBaoCao[] = du5Cot([
-  { id: 'C1', ma: 'KN', ten: 'Kỳ này', kyHieu: '4', kieu: 'ky', ky: 'kyNay', dinhDang: 'so', hien: true },
-  { id: 'C2', ma: 'KT', ten: 'Kỳ trước', kyHieu: '5', kieu: 'ky', ky: 'kyTruoc', dinhDang: 'so', hien: true },
-])
-
-const COT_B03: CotBaoCao[] = du5Cot([
-  { id: 'C1', ma: 'KN', ten: 'Kỳ này', kyHieu: '4', kieu: 'ky', ky: 'kyNay', dinhDang: 'so', hien: true },
-])
+const COT_B03: CotBaoCao[] = COT_B02
 
 const td = (id: string, ten: string): ChiTieu => ({
   id, ten, cap: 0, kieu: 'tieuDe', dam: true, phapDinh: true,
@@ -51,7 +41,7 @@ const tp = (
   id: string, dau: 1 | -1, nguon: Nguon, tk: string[],
   o?: { doiUng?: ThanhPhan['doiUng'] },
 ): ThanhPhan => ({
-  id, dau, nguon, tk,
+  id, cot: 'C01', dau, nguon, tk,
   ...(o?.doiUng ? { doiUng: o.doiUng } : {}),
 })
 
@@ -243,11 +233,41 @@ function taoB03(ma: 'TT99:B03' | 'TT133:B03', kyHieu: string, tkChiKhac: string[
   }
 }
 
+function nhanBanC02(mau: MauBaoCao, doiNguon: (n: Nguon) => Nguon): MauBaoCao {
+  return {
+    ...mau,
+    dong: mau.dong.map(d =>
+      d.kieu === 'chiTiet' && d.thanhPhan?.length
+        ? {
+            ...d,
+            thanhPhan: [
+              ...d.thanhPhan.map(x => ({ ...x, cot: 'C01' })),
+              ...d.thanhPhan.map(x => ({ ...x, id: `${x.id}-2`, cot: 'C02', nguon: doiNguon(x.nguon) })),
+            ],
+          }
+        : d,
+    ),
+  }
+}
+
+const doiNguonB01 = (n: Nguon): Nguon =>
+  n.loai === 'soDu' || n.loai === 'soDuDoiTuong' ? { ...n, moc: 'dauNam' } : n
+
+const doiNguonB02 = (n: Nguon): Nguon =>
+  n.loai === 'phatSinh' && n.khoang === 'trongKy' ? { ...n, khoang: 'kyTruoc' } : n
+
+const doiNguonB03 = (n: Nguon): Nguon => {
+  if (n.loai === 'phatSinh' && n.khoang === 'trongKy') return { ...n, khoang: 'kyTruoc' }
+  if (n.loai === 'soDu' && n.moc === 'dauKy') return { ...n, moc: 'dauKyTruoc' }
+  if (n.loai === 'soDu' && n.moc === 'cuoiKy') return { ...n, moc: 'cuoiKyTruoc' }
+  return n
+}
+
 export const MAU_GOC: Record<MaMau, MauBaoCao> = {
-  'TT99:B01': B01_TT99,
-  'TT133:B01': B01_TT133,
-  'TT99:B02': B02_TT99,
-  'TT133:B02': B02_TT133,
-  'TT99:B03': taoB03('TT99:B03', 'B03-DN', ['641', '642', '811', '242']),
-  'TT133:B03': taoB03('TT133:B03', 'B03-DNN', ['642', '811', '242']),
+  'TT99:B01': nhanBanC02(B01_TT99, doiNguonB01),
+  'TT133:B01': nhanBanC02(B01_TT133, doiNguonB01),
+  'TT99:B02': nhanBanC02(B02_TT99, doiNguonB02),
+  'TT133:B02': nhanBanC02(B02_TT133, doiNguonB02),
+  'TT99:B03': nhanBanC02(taoB03('TT99:B03', 'B03-DN', ['641', '642', '811', '242']), doiNguonB03),
+  'TT133:B03': nhanBanC02(taoB03('TT133:B03', 'B03-DNN', ['642', '811', '242']), doiNguonB03),
 }

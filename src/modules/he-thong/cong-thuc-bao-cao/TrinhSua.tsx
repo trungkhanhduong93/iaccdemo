@@ -104,6 +104,7 @@ export function moTaChiTieu(d: ChiTieu): string {
 function chuanHoaThanhPhan(tp: ThanhPhan): ThanhPhan {
   const out: ThanhPhan = {
     id: tp.id,
+    cot: tp.cot,
     dau: tp.dau,
     nguon: tp.nguon,
     tk: tp.tk.map(s => s.trim()).filter(Boolean),
@@ -126,12 +127,20 @@ function chuanHoaDsThanhPhan(ds: readonly ThanhPhan[] | undefined): ThanhPhan[] 
   return (ds ?? []).map(chuanHoaThanhPhan)
 }
 
-function chuanHoaNhapTay(nt: Record<string, number> | undefined): Record<string, number> {
-  const out: Record<string, number> = {}
+function chuanHoaNhapTay(
+  nt: Record<string, Record<string, number>> | undefined,
+): Record<string, Record<string, number>> {
+  const out: Record<string, Record<string, number>> = {}
   if (!nt) return out
-  for (const k of Object.keys(nt).sort()) {
-    const v = nt[k]
-    if (typeof v === 'number' && !Number.isNaN(v)) out[k] = v
+  for (const maCot of Object.keys(nt).sort()) {
+    const theoKy = nt[maCot]
+    if (!theoKy || typeof theoKy !== 'object') continue
+    const sach: Record<string, number> = {}
+    for (const k of Object.keys(theoKy).sort()) {
+      const v = theoKy[k]
+      if (typeof v === 'number' && !Number.isNaN(v)) sach[k] = v
+    }
+    if (Object.keys(sach).length > 0) out[maCot] = sach
   }
   return out
 }
@@ -834,6 +843,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
             dong={dongChon}
             khoa={s.goi !== 'PR'}
             dsTk={dsTk}
+            dsCot={mau.cot}
             onDoi={ds => capNhatDong(dongChon.id, d => ({ ...d, thanhPhan: ds }))}
           />
         ) : (

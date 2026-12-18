@@ -112,3 +112,65 @@ WHERE f.REPORT_ID = 'RPT_BCLTT_GT200';
 8. Câu 8 (`TSCD01..14`): Lấy từ bộ bảng/view `ASSET`, `ASSET_DETAIL`, `ASSET_DEP`, `ASSET_VIEW` qua điều kiện `FA_CLASS_ID`, `FA_OPERATION_ID`, `FA_SOURCE_ID`.
 9. Câu 9 (C4 "Kế hoạch" của B02): Trong DB `C4` không có `FORMULA` trong `SYS_REPORTFIELD`, không có `SYS_REPORT_CONFIG`, còn `KH1001` lại ghi nhầm vào `C3` đang ẩn.
 10. Câu 10 (`ORGANIZATION_ID`): Chỉ 225/5118 dòng chi tiết có `ORGANIZATION_ID` trong `SQLSTRING`; 4892 dòng còn lại (gồm cả 4 BCTC) để client tự ghép điều kiện đơn vị lúc chạy.
+
+## 5. Đổi sang TT99, TT133 (T1086)
+
+Dữ liệu trích đủ ở `backup/T1086-trungdemo.json`: B01 164 chỉ tiêu, 800 dòng chi tiết; B02 17 chỉ tiêu, 45 dòng; B03 trực tiếp 30 chỉ tiêu, 50 dòng. Khớp số đếm ở mục 1 đến 3. Ba báo cáo không dùng cột lọc nào ngoài TK đối ứng.
+
+### Nguồn KT sang Nguon
+
+| Mã iPOS | Tên | Nguon |
+|---|---|---|
+| KT0101, KT0102 | PS Nợ, Có kỳ này | phatSinh no/co trongKy |
+| KT0103, KT0104 | PS Nợ, Có kỳ trước | phatSinh no/co kyTruoc |
+| KT2003, KT2004 | PS Nợ, Có năm trước | phatSinh no/co kyTruoc (B03 dòng 61 cột năm trước, đổi cho cùng kỳ với các dòng khác) |
+| KT0001 − KT0002 + KT0003 − KT0004 | Dư đầu năm cộng PS đến đầu kỳ | soDu dauKy |
+| như trên, trừ thêm KT0103, cộng KT0104 | Dư đầu kỳ trước | soDu dauKyTruoc |
+| KT0901, KT0902 | Dư nợ, dư có công nợ cuối kỳ | soDuDoiTuong no/co cuoiKy |
+| KT0905, KT0906 | Dư nợ, dư có công nợ đầu kỳ | soDuDoiTuong no/co dauKy (cột Số đầu năm của B01 dùng dauNam) |
+| KH1001 | Kế hoạch | bỏ (cột C3, C4 không làm) |
+
+Dấu `!` trước TK đối ứng là Pđ (doiUng kieu 'tru'), không có `!` là doiUng kieu 'chi'.
+
+### Cột
+
+- B01: C1 Số cuối năm → cot 'C01'; C2 Số đầu năm → 'C02'.
+- B02: C1 → 'C01' Năm nay; C2 → 'C02' Năm trước (iPOS lấy kỳ trước, Trum chốt 18/12/2026 giữ như iPOS).
+- B03 trực tiếp: iPOS đặt C2 "Năm nay" trước, C1 "Năm trước" sau. C2 → 'C01', C1 → 'C02'.
+
+### B02
+
+Mã dòng iPOS theo khuôn cũ: `24` là chi phí quản lý, `25` là chi phí bán hàng, thiếu dòng `23` (lãi vay). Đổi sang TT99 (B02-DN) và TT133 (B02-DNN):
+
+| iPOS | TT99 | TT133 | Ghi chú |
+|---|---|---|---|
+| 01, 02, 10, 11, 20, 21, 22 | giữ mã | giữ mã | |
+| (không có) | 23 Trong đó: chi phí lãi vay | 23 | PS Nợ 635 đối ứng 335, 341, 111, 112 trừ đối ứng 911 |
+| 25 (641) | 25 | gộp vào 24 | TT133 không có TK 641 |
+| 24 (642) | 26 | 24 Chi phí quản lý kinh doanh | TT133: 6421 + 6422 |
+| 30 = 20+21−22−24−25 | 30 = 20+(21−22)−(25+26) | 30 = 20+21−22−24 | |
+| 31, 32, 40, 50, 51 | giữ mã | giữ mã | 51 lấy PS Nợ 8211 đối ứng 911 trừ PS Có 8211 không đối ứng 911 |
+| 52 (8212) | 52 | bỏ | TT133 không có thuế hoãn lại |
+| 60 = 50−51−52 | giữ | 60 = 50−51 | |
+
+### B03 trực tiếp
+
+Mã dòng iPOS trùng mã TT99 B03-DN và TT133 B03-DNN. TK tiền `111, 112, 113`: TT133 không có 113, đổi thành `111, 112`. TT99 còn 113 hay không: chưa xác minh với văn bản.
+
+| Dòng | Đổi | Lý do |
+|---|---|---|
+| 22 | iPOS để trống. Khai PS Nợ 111, 112 đối ứng 711 | Thu thanh lý TSCĐ, Trum duyệt 19/12/2026 |
+| 35 | iPOS để trống. Khai PS Có 111, 112 đối ứng 3412 | Trả nợ thuê tài chính, Trum duyệt 19/12/2026 |
+| 60 C02 | dư đầu kỳ trước (soDu dauKyTruoc) | iPOS trừ PS kỳ trước ngay trong công thức |
+| 70 | dòng tổng 50 + 60 + 61 | giữ |
+
+### B01
+
+Danh sách chỉ tiêu iPOS (TT200), dấu `*` là dòng ẩn: xem `backup/T1086-trungdemo.json` khoá `RPT_BCDKT_TT200`. Luật đổi:
+
+- Dòng 15301 đến 15310 (thuế nộp thừa từng TK 333x) và 3131 đến 3139A (thuế phải nộp từng TK 333x): chép đủ 20 dòng ẩn, mỗi dòng bật Lấy số >= 0. Dòng 153 cộng 15301..15310, dòng 313 cộng 3131..3139A.
+- Lỗi sẵn trong DB sửa thành TK đúng: 112 và 263 bỏ TK giữ chỗ `XXX`; 155.1 `2288X` → `2288`; 219 `2293X` → `2293`; 338.2 `34311XX` → `34311`; 333, 336 theo mục 1 (sửa mã TK gõ nhầm). Ghi lại TK cuối cùng dùng ở bảng mẫu gốc khi làm Pha 2.
+- 421A, 421B gộp vào 421 (TT99). Bỏ cột kế hoạch, bỏ tự bung dòng theo đối tượng (đã duyệt ở T1082).
+- TT133 (B01-DNN) gộp dòng theo khung mẫu gốc hiện có (`mau-goc.ts`, `B01_TT133`): 110, 120, 130, 131, 140, 150, 151, 152, 180, 181, 182, 200, 300, 311..., 400, 411, 417, 500.
+
+Chưa xác minh: danh sách đủ dòng pháp lý B01-DN theo TT99 và B01-DNN theo TT133. Repo chỉ có khung dòng tổng (`mau-goc.ts`, `BaoCaoTaiChinh.tsx`), không có văn bản mẫu. Pha 2 tra phụ lục TT99/2025 và TT133/2016 trên mạng (Trum chốt 19/12/2026), ghi nguồn đã dùng vào đây.

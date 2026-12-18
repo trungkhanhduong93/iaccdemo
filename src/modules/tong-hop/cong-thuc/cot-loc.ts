@@ -3,7 +3,7 @@
 import type { KhoaLoc, Nguon } from './kieu'
 import { DS_CONG_VIEC_17, DS_HANG_HOA_12, DS_QUY_TIEN_112 } from '../../danh-muc/data'
 import { DS_TIEN_TE } from '../../danh-muc/tien-te'
-import { KHACH, NCC, NHAN_VIEN } from '../../../data/mock'
+import { KHACH, LY_DO, NCC, NHAN_VIEN } from '../../../data/mock'
 
 export interface MucLoc { ma: string; ten: string }
 
@@ -39,7 +39,7 @@ export const COT_LOC: CotLoc[] = [
   { k: 'thue', ten: 'Loại thuế', nhom: 'Thuế, tài sản', tinh: true, ds: bang([['T10', 'Thuế GTGT 10%'], ['T8', 'Thuế GTGT 8%'], ['T5', 'Thuế GTGT 5%'], ['T0', 'Thuế GTGT 0%'], ['KCT', 'Không chịu thuế']]) },
   { k: 'lts', ten: 'Loại tài sản', nhom: 'Thuế, tài sản', tinh: true, ds: bang([['TSHH', 'Tài sản cố định hữu hình'], ['TSVH', 'Tài sản cố định vô hình'], ['CCDC', 'Công cụ dụng cụ']]) },
   { k: 'nv', ten: 'Nguồn vốn', nhom: 'Thuế, tài sản', tinh: true, ds: bang([['NVCSH', 'Vốn chủ sở hữu'], ['NVVAY', 'Vốn vay']]) },
-  { k: 'ld', ten: 'Lý do tăng giảm', nhom: 'Thuế, tài sản', tinh: true, ds: bang([['TMUA', 'Tăng do mua mới'], ['GTL', 'Giảm do thanh lý'], ['GDC', 'Giảm do điều chuyển']]) },
+  { k: 'ld', ten: 'Lý do nghiệp vụ', nhom: 'Thuế, tài sản', tinh: true, ds: () => LY_DO.filter(x => x.ma.startsWith('THU') || x.ma.startsWith('CHI')).map(x => ({ ma: x.ma, ten: x.ten })) },
 ]
 
 export interface NguonLuaChon {
@@ -62,6 +62,10 @@ export const NGUON_LUA_CHON: NguonLuaChon[] = [
   { key: 'soDu:co:cuoiKy', nhan: 'Dư Có cuối kỳ', nhom: 'Số dư', nguon: { loai: 'soDu', ben: 'co', moc: 'cuoiKy' } },
   { key: 'soDu:no:dauKy', nhan: 'Dư Nợ đầu kỳ', nhom: 'Số dư', nguon: { loai: 'soDu', ben: 'no', moc: 'dauKy' } },
   { key: 'soDu:co:dauKy', nhan: 'Dư Có đầu kỳ', nhom: 'Số dư', nguon: { loai: 'soDu', ben: 'co', moc: 'dauKy' } },
+  { key: 'soDu:no:dauKyTruoc', nhan: 'Dư Nợ đầu kỳ trước', nhom: 'Số dư', nguon: { loai: 'soDu', ben: 'no', moc: 'dauKyTruoc' } },
+  { key: 'soDu:co:dauKyTruoc', nhan: 'Dư Có đầu kỳ trước', nhom: 'Số dư', nguon: { loai: 'soDu', ben: 'co', moc: 'dauKyTruoc' } },
+  { key: 'soDu:no:cuoiKyTruoc', nhan: 'Dư Nợ cuối kỳ trước', nhom: 'Số dư', nguon: { loai: 'soDu', ben: 'no', moc: 'cuoiKyTruoc' } },
+  { key: 'soDu:co:cuoiKyTruoc', nhan: 'Dư Có cuối kỳ trước', nhom: 'Số dư', nguon: { loai: 'soDu', ben: 'co', moc: 'cuoiKyTruoc' } },
   { key: 'soDu:no:dauNam', nhan: 'Dư Nợ đầu năm', nhom: 'Số dư', nguon: { loai: 'soDu', ben: 'no', moc: 'dauNam' } },
   { key: 'soDu:co:dauNam', nhan: 'Dư Có đầu năm', nhom: 'Số dư', nguon: { loai: 'soDu', ben: 'co', moc: 'dauNam' } },
   { key: 'soDuDoiTuong:no:cuoiKy', nhan: 'Dư Nợ đối tượng cuối kỳ', nhom: 'Số dư theo đối tượng', nguon: { loai: 'soDuDoiTuong', ben: 'no', moc: 'cuoiKy' } },

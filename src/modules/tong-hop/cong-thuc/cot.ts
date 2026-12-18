@@ -1,15 +1,11 @@
-// Cấu hình cột báo cáo (T1055 mục 8.7): cột mặc định KN KT DN LK CK, cột tính C01 đến C99.
+// Cấu hình cột báo cáo (T1055 mục 8.7, T1084): cột mặc định C01, cột tính/số C01 đến C99.
 // Chữ ký đã chốt cho màn T1057, T1059.
 import type { CotBaoCao } from './kieu'
 import { HAM_CT, phanTichBieuThucCot, tachTuCot, timCotTheoMa, tinhCayCot } from './tinh'
 
-/** Năm cột mặc định của phần mềm, mã cố định. Bản sao dùng làm khung cho mọi báo cáo */
+/** Cột mặc định của báo cáo tự tạo, mã cố định C01. Bản sao dùng làm khung cho báo cáo trống */
 export const COT_MAC_DINH: readonly CotBaoCao[] = [
-  { id: 'KN', ma: 'KN', ten: 'Kỳ này', kieu: 'ky', ky: 'kyNay', dinhDang: 'so', hien: true },
-  { id: 'KT', ma: 'KT', ten: 'Kỳ trước', kieu: 'ky', ky: 'kyTruoc', dinhDang: 'so', hien: false },
-  { id: 'DN', ma: 'DN', ten: 'Đầu năm', kieu: 'ky', ky: 'dauNam', dinhDang: 'so', hien: false },
-  { id: 'LK', ma: 'LK', ten: 'Luỹ kế từ đầu năm', kieu: 'ky', ky: 'luyKe', dinhDang: 'so', hien: false },
-  { id: 'CK', ma: 'CK', ten: 'Cùng kỳ năm trước', kieu: 'ky', ky: 'cungKyNamTruoc', dinhDang: 'so', hien: false },
+  { id: 'C01', ma: 'C01', ten: 'Kỳ này', kieu: 'dong', dinhDang: 'so', hien: true },
 ]
 
 /** Tên hàm dùng được trong công thức cột, theo thứ tự hiện trên thanh chip */
@@ -18,15 +14,15 @@ export const HAM_COT: readonly string[] = ['IF', 'AND', 'OR', 'ABS', 'ROUND', 'M
 export interface DongBangHam { cachViet: string; yNghia: string; viDu: string }
 /** Bảng hàm mở từ nút "Xem bảng hàm" */
 export const BANG_HAM: readonly DongBangHam[] = [
-  { cachViet: '+  −  ×  ÷', yNghia: 'Cộng, trừ, nhân, chia. Chia cho 0 ra 0.', viDu: 'KN - KT' },
-  { cachViet: '( )', yNghia: 'Tính phần trong ngoặc trước', viDu: '(KN - KT) / KT' },
-  { cachViet: '=  <>  >  <  >=  <=', yNghia: 'So sánh, dùng làm điều kiện cho IF, AND, OR', viDu: 'KT <> 0' },
-  { cachViet: 'IF(điều kiện; đúng; sai)', yNghia: 'Điều kiện đúng lấy phần thứ hai, sai lấy phần thứ ba', viDu: 'IF(KT <> 0; C01 / KT; 0)' },
-  { cachViet: 'AND(đk1; đk2; …)', yNghia: 'Đúng khi mọi điều kiện đều đúng', viDu: 'IF(AND(KN > 0; KT > 0); C01; 0)' },
-  { cachViet: 'OR(đk1; đk2; …)', yNghia: 'Đúng khi có ít nhất một điều kiện đúng', viDu: 'IF(OR(KN = 0; KT = 0); 0; C01)' },
-  { cachViet: 'ABS(số)', yNghia: 'Bỏ dấu âm', viDu: 'ABS(KN - KT)' },
-  { cachViet: 'ROUND(số; số lẻ)', yNghia: 'Làm tròn tới số chữ số lẻ', viDu: 'ROUND(KN / 1000; 0)' },
-  { cachViet: 'MIN(a; b; …)', yNghia: 'Lấy số nhỏ nhất', viDu: 'MIN(KN; KT)' },
+  { cachViet: '+  −  ×  ÷', yNghia: 'Cộng, trừ, nhân, chia. Chia cho 0 ra 0.', viDu: 'C01 - C02' },
+  { cachViet: '( )', yNghia: 'Tính phần trong ngoặc trước', viDu: '(C01 - C02) / C02' },
+  { cachViet: '=  <>  >  <  >=  <=', yNghia: 'So sánh, dùng làm điều kiện cho IF, AND, OR', viDu: 'C02 <> 0' },
+  { cachViet: 'IF(điều kiện; đúng; sai)', yNghia: 'Điều kiện đúng lấy phần thứ hai, sai lấy phần thứ ba', viDu: 'IF(C02 <> 0; C01 / C02; 0)' },
+  { cachViet: 'AND(đk1; đk2; …)', yNghia: 'Đúng khi mọi điều kiện đều đúng', viDu: 'IF(AND(C01 > 0; C02 > 0); C03; 0)' },
+  { cachViet: 'OR(đk1; đk2; …)', yNghia: 'Đúng khi có ít nhất một điều kiện đúng', viDu: 'IF(OR(C01 = 0; C02 = 0); 0; C03)' },
+  { cachViet: 'ABS(số)', yNghia: 'Bỏ dấu âm', viDu: 'ABS(C01 - C02)' },
+  { cachViet: 'ROUND(số; số lẻ)', yNghia: 'Làm tròn tới số chữ số lẻ', viDu: 'ROUND(C01 / 1000; 0)' },
+  { cachViet: 'MIN(a; b; …)', yNghia: 'Lấy số nhỏ nhất', viDu: 'MIN(C01; C02)' },
   { cachViet: 'MAX(a; b; …)', yNghia: 'Lấy số lớn nhất', viDu: 'MAX(C01; 0)' },
 ]
 
@@ -94,7 +90,7 @@ export function loiCot(ds: readonly CotBaoCao[], cot: CotBaoCao): string {
 
 const KY_HIEU_DOC: Record<string, string> = { '*': '×', '/': '÷', '-': '−', '+': '+' }
 
-/** Đọc công thức bằng tên cột: 'KN - KT' thành 'Kỳ này − Kỳ trước' */
+/** Đọc công thức bằng tên cột: 'C01 - C02' thành 'Kỳ này − Kỳ trước' */
 export function docCongThuc(ds: readonly CotBaoCao[], bieuThuc: string): string {
   const chuoi = bieuThuc.trim()
   if (!chuoi) return bieuThuc

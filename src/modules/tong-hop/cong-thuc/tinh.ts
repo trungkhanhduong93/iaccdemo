@@ -6,7 +6,6 @@ import type {
   DienGiai,
   KetQua,
   KhoaLoc,
-  KyCot,
   KyTinh,
   LocThanhPhan,
   Loi,
@@ -651,33 +650,10 @@ function tinhCay(
   }
 }
 
-type KhungCot =
-  | { loai: 'dauNam' }
-  | { loai: 'khoang'; tuThang: number; denThang: number }
+type MocSoDu = 'dauNam' | 'dauKy' | 'cuoiKy' | 'dauKyTruoc' | 'cuoiKyTruoc'
 
 function thangHopLe(nam: number, thang: number): boolean {
   return nam === 2026 && thang >= 8 && thang <= 10
-}
-
-function tinhKhungCot(kyCot: KyCot, ky: KyTinh): KhungCot | null {
-  if (typeof kyCot === 'object') {
-    return thangHopLe(ky.nam, kyCot.thang) ? { loai: 'khoang', tuThang: kyCot.thang, denThang: kyCot.thang } : null
-  }
-  switch (kyCot) {
-    case 'dauNam':
-      return thangHopLe(ky.nam, ky.thang) ? { loai: 'dauNam' } : null
-    case 'kyNay':
-      return thangHopLe(ky.nam, ky.thang) ? { loai: 'khoang', tuThang: ky.thang, denThang: ky.thang } : null
-    case 'kyTruoc': {
-      if (!thangHopLe(ky.nam, ky.thang)) return null
-      const truoc = ky.thang - 1
-      return thangHopLe(ky.nam, truoc) ? { loai: 'khoang', tuThang: truoc, denThang: truoc } : null
-    }
-    case 'luyKe':
-      return thangHopLe(ky.nam, ky.thang) ? { loai: 'khoang', tuThang: 8, denThang: ky.thang } : null
-    case 'cungKyNamTruoc':
-      return null
-  }
 }
 
 function khopDauSo(tkHienThi: string, dauSoList: string[]): boolean {
@@ -709,20 +685,25 @@ function khopLoc(
 }
 
 function laySoDuMap(
-  moc: 'dauNam' | 'dauKy' | 'cuoiKy',
-  khung: KhungCot,
+  moc: MocSoDu,
+  ky: KyTinh,
   dieuKien: [KhoaLoc, Set<string>, boolean][],
 ): Record<string, number> {
   if (dieuKien.length === 0) {
-    if (khung.loai === 'dauNam' || moc === 'dauNam') return soCai(8).mo
-    if (moc === 'dauKy') return soCai(khung.tuThang).mo
-    return soCai(khung.denThang).cuoi
+    if (moc === 'dauNam') return soCai(8).mo
+    if (moc === 'dauKy') return soCai(ky.thang).mo
+    if (moc === 'cuoiKy') return soCai(ky.thang).cuoi
+    if (moc === 'dauKyTruoc') return soCai(ky.thang - 2).cuoi
+    return soCai(ky.thang - 1).cuoi
   }
   // Số dư đầu kỳ (MO_DAU) không có mã cột lọc: chỉ giữ khi mọi cột đang lọc đều bật phủ định
   const map: Record<string, number> = khopLoc(undefined, dieuKien) ? { ...soCai(8).mo } : {}
-  const den = khung.loai === 'dauNam' || moc === 'dauNam'
-    ? 7
-    : moc === 'dauKy' ? khung.tuThang - 1 : khung.denThang
+  const den =
+    moc === 'dauNam' ? 7
+    : moc === 'dauKy' ? ky.thang - 1
+    : moc === 'cuoiKy' ? ky.thang
+    : moc === 'dauKyTruoc' ? ky.thang - 2
+    : ky.thang - 1
   for (let m = 8; m <= den; m++) {
     for (const bt of soCai(m).bt) {
       if (!khopLoc(bt[4], dieuKien)) continue
@@ -735,7 +716,7 @@ function laySoDuMap(
 
 function tinhThanhPhan(
   tp: ThanhPhan,
-  khung: KhungCot,
+  ky: KyTinh,
   cheDo: CheDo,
 ): { giaTri: number | null; chiTietTk: DienGiai[] } {
   if (cotChuaTinhCuaTp(tp).length > 0) {
@@ -750,11 +731,22 @@ function tinhThanhPhan(
     }
   }
 
+  if (!thangHopLe(ky.nam, ky.thang)) {
+    return { giaTri: null, chiTietTk: [] }
+  }
+
   const dieuKien = cotLocCoMa(tp.loc)
   const theoTk = new Map<string, number>()
 
   if (tp.nguon.loai === 'soDu' || tp.nguon.loai === 'soDuDoiTuong') {
-    const map = laySoDuMap(tp.nguon.moc, khung, dieuKien)
+    const moc = tp.nguon.moc
+    if (moc === 'dauKyTruoc' && !thangHopLe(ky.nam, ky.thang - 2)) {
+      return { giaTri: null, chiTietTk: [] }
+    }
+    if (moc === 'cuoiKyTruoc' && !thangHopLe(ky.nam, ky.thang - 1)) {
+      return { giaTri: null, chiTietTk: [] }
+    }
+    const map = laySoDuMap(moc, ky, dieuKien)
     for (const [khoa, bal] of Object.entries(map)) {
       const tkHienThi = tkTheoCheDo(khoa, cheDo).so
       if (!khopDauSo(tkHienThi, tp.tk)) continue
@@ -768,18 +760,15 @@ function tinhThanhPhan(
     if (khoang === 'cungKyNamTruoc') {
       return { giaTri: null, chiTietTk: [] }
     }
-    if (khung.loai === 'dauNam') {
-      return { giaTri: 0, chiTietTk: [] }
-    }
     if (khoang === 'trongKy') {
-      tu = khung.tuThang
-      den = khung.denThang
+      tu = ky.thang
+      den = ky.thang
     } else if (khoang === 'luyKe') {
       tu = 8
-      den = khung.denThang
+      den = ky.thang
     } else if (khoang === 'kyTruoc') {
-      const truoc = khung.tuThang - 1
-      if (truoc < 8 || truoc > 10) return { giaTri: null, chiTietTk: [] }
+      const truoc = ky.thang - 1
+      if (!thangHopLe(ky.nam, truoc)) return { giaTri: null, chiTietTk: [] }
       tu = truoc
       den = truoc
     }
@@ -874,30 +863,22 @@ export function tinhBaoCao(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): KetQua {
     dienGiai[d.id] = {}
   }
 
-  // 1. Tính từng cột kiểu 'ky'
+  // 1. Tính từng cột kiểu 'dong'
+  const khoaKy = `${ky.nam}-${String(ky.thang).padStart(2, '0')}`
   for (const cot of mau.cot) {
-    if (cot.kieu !== 'ky') continue
-    const khung = cot.ky ? tinhKhungCot(cot.ky, ky) : null
-
-    if (!khung) {
-      for (const d of mau.dong) {
-        giaTri[d.id][cot.id] = null
-        dienGiai[d.id][cot.id] = []
-      }
-      continue
-    }
+    if (cot.kieu !== 'dong') continue
 
     for (const d of mau.dong) {
       if (d.kieu === 'tieuDe') {
         giaTri[d.id][cot.id] = null
         dienGiai[d.id][cot.id] = []
       } else if (d.kieu === 'chiTiet') {
-        const dsTp = d.thanhPhan ?? []
+        const dsTp = (d.thanhPhan ?? []).filter(tp => tp.cot === cot.ma)
         const giai: DienGiai[] = []
         let tong = 0
         let coDuLieu = dsTp.length === 0
         for (const tp of dsTp) {
-          const kqTp = tinhThanhPhan(tp, khung, cheDo)
+          const kqTp = tinhThanhPhan(tp, ky, cheDo)
           if (kqTp.giaTri !== null) {
             coDuLieu = true
             tong += kqTp.giaTri
@@ -909,9 +890,7 @@ export function tinhBaoCao(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): KetQua {
         giaTri[d.id][cot.id] = v
         dienGiai[d.id][cot.id] = giai
       } else if (d.kieu === 'nhapTay') {
-        const thangCuoi = khung.loai === 'dauNam' ? 8 : khung.denThang
-        const khoaKy = `${ky.nam}-${String(thangCuoi).padStart(2, '0')}`
-        let v: number | null = d.nhapTay?.[khoaKy] ?? null
+        let v: number | null = d.nhapTay?.[cot.ma]?.[khoaKy] ?? null
         if (d.amVe0 && v !== null && v < 0) v = 0
         giaTri[d.id][cot.id] = v
         dienGiai[d.id][cot.id] = []
