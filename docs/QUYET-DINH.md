@@ -1461,4 +1461,12 @@ Trum chốt 14/12/2026 (T1063, T1064, T1065, T1066, T1067):
 - Áp cho form chứng từ (`ChungTuForm.tsx`), form danh mục (`CatalogScreen.tsx`), bảng giá (`ThemBangGia.tsx`). Form mới có hai nút này thì làm theo thứ tự trên.
 - Phím tắt giữ nguyên: Ctrl+S là Lưu, Ctrl+Shift+S là Lưu và thêm.
 
-## QD139. Khai công thức dòng báo cáo theo lưới kiểu iPOS (đang soạn)
+## QD139. Khai công thức dòng báo cáo theo lưới kiểu iPOS (18/12/2026)
+
+- Trum chốt: màn Công thức báo cáo chia hai lưới. Lưới trên là chỉ tiêu, lưới dưới là thành phần của dòng đang chọn, giống màn Khai công thức báo cáo của iPOS.
+- Không có cột "Cột số". Vẫn khai một lần cho mọi cột kỳ (QD134).
+- Kiểu dòng có 3 loại: Công thức dòng, Chi tiết, Nhập tay. Chỉ đổi ở lưới trên.
+- Màn khai không hiện số. Muốn xem số thì bấm "Xem trước báo cáo", hộp này in đủ báo cáo với số liệu mẫu.
+- Lưới dưới có đủ cột lọc như iPOS, mỗi cột có ô Pđ (loại trừ). Nút ⋯ ở mỗi ô mở hộp chọn hai cột Chưa chọn, Đã chọn. Cột chưa có dữ liệu mẫu vẫn khai, lưu được, chỉ chưa tính.
+- Bỏ ô "Từng TK con". Số dư Nợ, dư Có của một tài khoản lấy đúng số trên Bảng cân đối tài khoản. Muốn cộng, trừ thì dùng cột Phép tính.
+- Đổi tên cột: "Âm về 0" thành "Lấy số >= 0", "Ẩn khi nộp" thành "Ẩn khi in". Nút "Thêm dòng con" thành "Thêm dòng chỉ tiêu".
