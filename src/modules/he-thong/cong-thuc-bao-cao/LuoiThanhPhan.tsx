@@ -574,7 +574,7 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, dsCot, onDoi }: LuoiThanhPhanP
   }
 
   const themCuoi = (nguon = NGUON_LUA_CHON[0].nguon) => {
-    if (khoa) return
+    if (khoa || !dsCotDong.length) return
     const idMoi = taoIdMoi(dong.id, ds)
     const tpMoi: ThanhPhan = { id: idMoi, cot: cotMacDinh, dau: 1, nguon: { ...nguon }, tk: [] }
     onDoi([...ds, tpMoi])
@@ -582,7 +582,7 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, dsCot, onDoi }: LuoiThanhPhanP
   }
 
   const chenSau = () => {
-    if (khoa) return
+    if (khoa || !dsCotDong.length) return
     const idMoi = taoIdMoi(dong.id, ds)
     const tpMoi: ThanhPhan = { id: idMoi, cot: cotMacDinh, dau: 1, nguon: { ...NGUON_LUA_CHON[0].nguon }, tk: [] }
     const viTri = idxChon >= 0 ? idxChon + 1 : ds.length

@@ -1471,4 +1471,13 @@ Trum chốt 14/12/2026 (T1063, T1064, T1065, T1066, T1067):
 - Bỏ ô "Từng TK con". Số dư Nợ, dư Có của một tài khoản lấy đúng số trên Bảng cân đối tài khoản. Muốn cộng, trừ thì dùng cột Phép tính.
 - Đổi tên cột: "Âm về 0" thành "Lấy số >= 0", "Ẩn khi nộp" thành "Ẩn khi in". Nút "Thêm dòng con" thành "Thêm dòng chỉ tiêu".
 
-## QD140. Cột báo cáo do công thức dòng sinh (đang soạn)
+## QD140. Cột báo cáo do công thức dòng sinh (19/12/2026)
+
+- Trum chốt: báo cáo Pro làm như cột COLUMN_NO của iPOS. Mỗi thành phần ở lưới Chi tiết có ô "Cột số" (C01..C99). Số của cột là tổng các thành phần ghi vào cột đó. Thay ý "không có cột Cột số" của QD139.
+- Cột số và cột phép tính dùng chung một dãy mã C01..C99. Bỏ cột kỳ cố định ở báo cáo Pro. Báo cáo thường vẫn giữ cột kỳ.
+- Cột thứ hai của B02, B03 là kỳ trước, như TRUNGDEMO. Thêm nguồn Dư Nợ, Dư Có đầu kỳ trước và cuối kỳ trước.
+- Báo cáo tự tạo mới chỉ có cột C01 "Kỳ này". Muốn thêm cột thì bấm "+ Thêm cột số" ở hộp Cấu hình cột. Cột còn thành phần ghi vào thì không xoá được.
+- Dòng Nhập tay nhập riêng cho từng cột số, từng kỳ.
+- Mẫu gốc B01, B02, B03 (trực tiếp) theo TT99 và TT133 chép công thức từ TRUNGDEMO, đổi mã dòng theo văn bản pháp lý. Lỗi tài khoản sẵn trong TRUNGDEMO thì sửa đúng theo chế độ, ghi vào `docs/thiet-ke/cong-thuc-bao-cao/so-lech-trungdemo.md`.
+- Cột lọc "Lý do" đổi thành "Lý do nghiệp vụ", lấy danh mục lý do thu, chi.
+- Đổi dạng lưu, khoá lưu mới `ct-bc2:`. Bản lưu cũ `ct-bc:` bị xoá, mẫu về bản gốc.

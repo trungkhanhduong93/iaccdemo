@@ -4,6 +4,9 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1084 | Công thức báo cáo: cột C01..C99 do dòng Chi tiết sinh (ô Cột số kiểu iPOS), thêm nguồn dư đầu/cuối kỳ trước, nút + Thêm cột số, nhập tay theo cột, đổi khoá lưu ct-bc2 | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-cot-so-mau-goc-trungdemo.md` |
+| T1085 | Công thức báo cáo: cột lọc 'Lý do nghiệp vụ' lấy danh mục lý do thu, chi; sổ cái mẫu gắn lý do vào bút toán tiền | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-cot-so-mau-goc-trungdemo.md` |
+| T1086 | Công thức báo cáo: chép công thức TRUNGDEMO vào mẫu gốc B01, B02, B03 trực tiếp theo mã dòng TT99/2025 và TT133 | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-cot-so-mau-goc-trungdemo.md` |
 | T1083 | Công thức báo cáo: thêm nguồn Dư Nợ, Dư Có đối tượng đầu kỳ vào ô Nguồn số liệu; mẫu TT99 B02 dòng 02 loại thêm đối ứng 511 (theo soát TRUNGDEMO T1082) | Trum | 18/12/2026 | `docs/nhat-ky/2026-12-18-trum-hoan-thien-cong-thuc-bao-cao.md` |
 | T1082 | Soát lệch công thức B01, B02, B03 với DB TRUNGDEMO, ghi bảng lệch để Trum duyệt, không sửa code | Trum | 18/12/2026 | `docs/nhat-ky/2026-12-18-trum-hoan-thien-cong-thuc-bao-cao.md` |
 | T1081 | Công thức báo cáo: bút toán giả mang mã đối tượng, quỹ, hàng hoá… để 21 cột lọc tính thật, số báo cáo cũ giữ nguyên | Trum | 18/12/2026 | `docs/nhat-ky/2026-12-18-trum-hoan-thien-cong-thuc-bao-cao.md` |

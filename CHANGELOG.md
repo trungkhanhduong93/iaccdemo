@@ -2,6 +2,12 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 19/12/2026
+
+- T1084: Công thức báo cáo: mỗi thành phần ở lưới Chi tiết có ô Cột số (C01..C99), số của cột là tổng các thành phần ghi vào cột đó. Hộp Cấu hình cột có nút "+ Thêm cột số". Dòng Nhập tay nhập riêng từng cột, từng kỳ. Công thức đã sửa trên trình duyệt trở về mẫu gốc.
+- T1085: Công thức báo cáo: cột lọc "Lý do tăng giảm" đổi thành "Lý do nghiệp vụ", chọn theo danh mục lý do thu, chi.
+- T1086: Mẫu gốc B01, B02, B03 theo TT99 và TT133 chép công thức từ phần mềm cũ, mã dòng theo Thông tư 99/2025. B02, B03 có cột kỳ trước.
+
 ## 18/12/2026
 
 - T1078–T1080: Công thức báo cáo: bảng Chỉ tiêu và Chi tiết dòng chung một khung kéo giãn hết màn, có vạch kéo chia trên dưới. Menu Kiểu dòng mở sát nút. Cột Công thức dòng chỉ hiện ở dòng kiểu Công thức dòng. Bảng dưới đổi tên Chi tiết dòng, bỏ cột Ghi chú. Ô Kỳ ở Xem trước báo cáo có khung, ngăn Lịch sử hẹp lại.

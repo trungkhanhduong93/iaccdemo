@@ -264,6 +264,32 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
     })
   }
 
+  const demThanhPhanCot = (maCot: string): number =>
+    (mau?.dong ?? []).reduce(
+      (tong, d) => tong + (d.thanhPhan?.filter(tp => tp.cot === maCot).length ?? 0) + (d.nhapTay?.[maCot] ? 1 : 0),
+      0,
+    )
+
+  const themCotSo = () => {
+    if (!maMoi) {
+      setColErr('Báo cáo đã đủ 99 cột. Xoá bớt cột không dùng rồi thêm lại.')
+      return
+    }
+    const cotMoi: CotBaoCao = {
+      id: maMoi,
+      ma: maMoi,
+      ten: `Cột ${maMoi}`,
+      kieu: 'dong',
+      dinhDang: 'so',
+      hien: true,
+    }
+    setDs(prev => [...prev, cotMoi])
+    setChonId(cotMoi.id)
+    setColErr('')
+    setGoiY({ ds: [], len: 0, idx: 0 })
+    requestAnimationFrame(() => tenRef.current?.select())
+  }
+
   const themCotTinh = () => {
     if (!maMoi) {
       setColErr('Báo cáo đã đủ 99 cột tính. Xoá bớt cột không dùng rồi thêm lại.')
@@ -288,7 +314,11 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
   }
 
   const xoaCot = (target: CotBaoCao) => {
-    const dung = cotDangDung(ds, target.ma).filter(x => x.id !== target.id)
+    if (target.kieu === 'dong' && demThanhPhanCot(target.ma) > 0) return
+    const dung = [
+      ...cotDangDung(ds, target.ma),
+      ...(target.kyHieu ? cotDangDung(ds, target.kyHieu) : []),
+    ].filter((x, i, arr) => x.id !== target.id && arr.findIndex(y => y.id === x.id) === i)
     if (dung.length) {
       setColErr(`Cột ${dung.map(x => x.ma).join(', ')} đang dùng ${target.ma} trong công thức. Sửa công thức đó trước rồi mới xoá ${target.ma}.`)
       return
@@ -443,6 +473,11 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
               )
             })}
             {dsTinh.length === 0 && <div className="t1059-trong">Chưa có cột tính.</div>}
+            {!laBaoCaoThuong && (
+              <button type="button" className="t1059-add" disabled={!maMoi} onClick={themCotSo}>
+                + Thêm cột số
+              </button>
+            )}
             <button type="button" className="t1059-add" disabled={!maMoi} onClick={themCotTinh}>
               + Thêm cột tính
             </button>
@@ -450,44 +485,92 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
 
           <div className="t1059-ed">
             {col && (col.kieu === 'ky' || col.kieu === 'dong') && (
-              <>
-                <div className="t1059-ce-h">
-                  <span className="t1059-ma lg">{col.ma}</span>
-                  <div className="t1059-ce-name">{col.ten}</div>
-                </div>
-                {laBaoCaoThuong ? (
-                  <>
-                    <p className="t1059-ce-p">
-                      Cột số mặc định của báo cáo. Ẩn hiện và đổi tên cột ở nút Tuỳ chỉnh › Cột hiển thị.
-                    </p>
-                    <p className="t1059-ce-p muted">
-                      Cột tính dùng số của cột này bằng mã <code>{col.ma}</code>.
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <p className="t1059-ce-p">
-                      Cột số của báo cáo. Số của cột lấy từ các thành phần ghi vào cột <code>{col.ma}</code> ở lưới Chi tiết.
-                    </p>
-                    <div className="t1059-ce-on">
-                      <button
-                        type="button"
-                        className={`t1059-sw${col.hien ? ' on' : ''}`}
-                        role="switch"
-                        aria-checked={col.hien}
-                        aria-label={`Hiện cột ${col.ma} trên báo cáo`}
-                        onClick={() => capNhatCot(col.id, x => ({ ...x, hien: !x.hien }))}
-                      >
-                        <span />
-                      </button>
-                      <span>{col.hien ? 'Đang hiện trên báo cáo' : 'Đang ẩn khỏi báo cáo'}</span>
-                    </div>
-                    <p className="t1059-ce-p muted">
-                      Cột tính dùng số của cột này bằng mã <code>{col.ma}</code>, kể cả khi cột đang ẩn.
-                    </p>
-                  </>
-                )}
-              </>
+              laBaoCaoThuong ? (
+                <>
+                  <div className="t1059-ce-h">
+                    <span className="t1059-ma lg">{col.ma}</span>
+                    <div className="t1059-ce-name">{col.ten}</div>
+                  </div>
+                  <p className="t1059-ce-p">
+                    Cột số mặc định của báo cáo. Ẩn hiện và đổi tên cột ở nút Tuỳ chỉnh › Cột hiển thị.
+                  </p>
+                  <p className="t1059-ce-p muted">
+                    Cột tính dùng số của cột này bằng mã <code>{col.ma}</code>.
+                  </p>
+                </>
+              ) : (
+                (() => {
+                  const soTp = demThanhPhanCot(col.ma)
+                  return (
+                    <>
+                      <div className="t1059-ce-h">
+                        <span className="t1059-ma lg">{col.ma}</span>
+                        <input
+                          ref={tenRef}
+                          id="ce-ten"
+                          className="inp t1059-ce-ten"
+                          aria-label="Tên cột"
+                          value={col.ten}
+                          onChange={e => capNhatCot(col.id, x => ({ ...x, ten: e.target.value }))}
+                          onBlur={e => {
+                            if (!e.target.value.trim()) capNhatCot(col.id, x => ({ ...x, ten: x.ma }))
+                          }}
+                        />
+                        <button
+                          type="button"
+                          className="t1059-ce-xoa"
+                          aria-label={`Xoá cột ${col.ma}`}
+                          disabled={soTp > 0}
+                          title={soTp > 0 ? `Còn ${soTp} thành phần hoặc dòng nhập tay ghi vào cột này` : 'Xoá cột'}
+                          onClick={() => xoaCot(col)}
+                        >
+                          <Icon n="trash" className="ic" />
+                        </button>
+                      </div>
+                      {colErr && (
+                        <div ref={errRef} className="t1059-err">
+                          {colErr}
+                        </div>
+                      )}
+                      <div className="t1059-ce-lbl">Ký hiệu</div>
+                      <input
+                        id="ce-kyhieu"
+                        className="inp t1059-ce-kh"
+                        aria-label="Ký hiệu cột"
+                        placeholder="Vd: 4, 5…"
+                        value={col.kyHieu ?? ''}
+                        onChange={e => {
+                          const v = e.target.value
+                          capNhatCot(col.id, x => ({ ...x, kyHieu: v || undefined }))
+                        }}
+                        onBlur={e => {
+                          const v = e.target.value.trim()
+                          capNhatCot(col.id, x => ({ ...x, kyHieu: v || undefined }))
+                        }}
+                      />
+                      <div className="t1059-ce-on">
+                        <button
+                          type="button"
+                          className={`t1059-sw${col.hien ? ' on' : ''}`}
+                          role="switch"
+                          aria-checked={col.hien}
+                          aria-label={`Hiện cột ${col.ma} trên báo cáo`}
+                          onClick={() => capNhatCot(col.id, x => ({ ...x, hien: !x.hien }))}
+                        >
+                          <span />
+                        </button>
+                        <span>{col.hien ? 'Đang hiện trên báo cáo' : 'Đang ẩn khỏi báo cáo'}</span>
+                      </div>
+                      <p className="t1059-ce-p">
+                        Số của cột = tổng các thành phần có Cột số <code>{col.ma}</code> ở lưới Chi tiết.
+                      </p>
+                      <p className="t1059-ce-p muted">
+                        Cột tính dùng số của cột này bằng mã <code>{col.ma}</code>, kể cả khi cột đang ẩn.
+                      </p>
+                    </>
+                  )
+                })()
+              )
             )}
 
             {col && col.kieu === 'phepTinh' && (

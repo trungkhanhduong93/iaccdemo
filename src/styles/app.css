@@ -56789,3 +56789,57 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
   margin-left: 4px;
   vertical-align: middle;
 }
+
+/* ── Thêm cột số, nhập tay theo cột (T1084) ── */
+.t1059-ce-xoa:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.t1059-ce-xoa:disabled:hover {
+  color: var(--muted);
+  background: transparent;
+}
+
+.t1059-ce-kh {
+  width: 140px;
+  height: 34px;
+  font-size: 13px;
+}
+
+.ts1084-nt-wrap {
+  overflow-x: auto;
+}
+
+.ts1084-nt-bang {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ts1084-nt-bang th,
+.ts1084-nt-bang td {
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ts1084-nt-bang thead th {
+  background: var(--hdb-chan);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ts1084-nt-bang tbody th {
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--white);
+}
+
+.ts1084-nt-inp {
+  width: 140px;
+  height: 30px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

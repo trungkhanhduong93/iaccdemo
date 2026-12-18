@@ -140,37 +140,52 @@ Dấu `!` trước TK đối ứng là Pđ (doiUng kieu 'tru'), không có `!` l
 
 ### B02
 
-Mã dòng iPOS theo khuôn cũ: `24` là chi phí quản lý, `25` là chi phí bán hàng, thiếu dòng `23` (lãi vay). Đổi sang TT99 (B02-DN) và TT133 (B02-DNN):
+Mã dòng iPOS theo khuôn cũ (`24` chi phí quản lý, `25` chi phí bán hàng, thiếu lãi vay). Pha 2 dùng đúng mã chuẩn pháp lý Thông tư 99/2025 (`B02-DN`) và Thông tư 133/2016 (`B02-DNN`):
 
-| iPOS | TT99 | TT133 | Ghi chú |
+| iPOS | TT99 (`B02-DN`) | TT133 (`B02-DNN`) | Ghi chú |
 |---|---|---|---|
-| 01, 02, 10, 11, 20, 21, 22 | giữ mã | giữ mã | |
-| (không có) | 23 Trong đó: chi phí lãi vay | 23 | PS Nợ 635 đối ứng 335, 341, 111, 112 trừ đối ứng 911 |
-| 25 (641) | 25 | gộp vào 24 | TT133 không có TK 641 |
-| 24 (642) | 26 | 24 Chi phí quản lý kinh doanh | TT133: 6421 + 6422 |
-| 30 = 20+21−22−24−25 | 30 = 20+(21−22)−(25+26) | 30 = 20+21−22−24 | |
-| 31, 32, 40, 50, 51 | giữ mã | giữ mã | 51 lấy PS Nợ 8211 đối ứng 911 trừ PS Có 8211 không đối ứng 911 |
+| 01, 02, 10, 11, 20 | giữ mã | giữ mã | |
+| (không có) | 21 Lãi/lỗ bán, thanh lý BĐSĐT | bỏ | `he-thong-tk.ts` không có TK riêng, để dòng không chi tiết (ra 0) |
+| 21 (515) | 22 Doanh thu hoạt động tài chính | 21 | |
+| 22 (635) | 23 Chi phí tài chính | 22 | |
+| (không có) | 24 Trong đó: Chi phí đi vay | 23 Trong đó: Chi phí lãi vay | PS Nợ 635 đối ứng `335, 341, 111, 112` |
+| 25 (641) | 25 Chi phí bán hàng | gộp vào 24 | TT133 không có TK 641 |
+| 24 (642) | 26 Chi phí quản lý doanh nghiệp | 24 Chi phí quản lý kinh doanh | TT133: 642 (`6421 + 6422`) |
+| `30 = 20+21-22-24-25` | `30 = 20+21+22-(23+25+26)` | `30 = 20+21-22-24` | |
+| 31, 32, 40, 50, 51 | giữ mã | giữ mã | 51 lấy PS Nợ `8211` (TT133: `821`) trừ đối ứng `911` (và trừ PS Có trừ `911`); giữ chuẩn đã soát ở mục 2 |
 | 52 (8212) | 52 | bỏ | TT133 không có thuế hoãn lại |
-| 60 = 50−51−52 | giữ | 60 = 50−51 | |
+| `60 = 50-51-52` | giữ | `60 = 50-51` | |
+| (không có) | 70, 71 Lãi cơ bản / suy giảm trên cổ phiếu | bỏ | dòng không chi tiết (ra 0) |
 
 ### B03 trực tiếp
 
-Mã dòng iPOS trùng mã TT99 B03-DN và TT133 B03-DNN. TK tiền `111, 112, 113`: TT133 không có 113, đổi thành `111, 112`. TT99 còn 113 hay không: chưa xác minh với văn bản.
+Mã dòng iPOS trùng mã TT99 (`B03-DN`). Riêng TT133 (`B03-DNN`) gộp phần II còn 5 dòng (`21..25`: gộp chi tiết công cụ nợ, góp vốn thành `23, 24`, thu lãi/cổ tức là `25`). Phần III còn 5 dòng (`34` gộp trả nợ gốc vay và thuê tài chính, `35` cổ tức đã trả). TK tiền `111, 112, 113`: TT133 không có `113`, đổi thành `111, 112`.
 
 | Dòng | Đổi | Lý do |
 |---|---|---|
-| 22 | iPOS để trống. Khai PS Nợ 111, 112 đối ứng 711 | Thu thanh lý TSCĐ, Trum duyệt 19/12/2026 |
-| 35 | iPOS để trống. Khai PS Có 111, 112 đối ứng 3412 | Trả nợ thuê tài chính, Trum duyệt 19/12/2026 |
-| 60 C02 | dư đầu kỳ trước (soDu dauKyTruoc) | iPOS trừ PS kỳ trước ngay trong công thức |
-| 70 | dòng tổng 50 + 60 + 61 | giữ |
+| 06 | Bỏ `711` khỏi đối ứng (TT133 bỏ thêm `315, 344, 347, 357, 621..627, 641, 161, 243, 244`) | Tránh đếm trùng `711` với dòng 22 |
+| 07 | Bỏ `635` và tách `333` bỏ `3334` (`3331..3333, 3335..3339`) | Tránh đếm trùng `635` với dòng 04 và `3334` với dòng 05 |
+| 22 | iPOS để trống. Khai PS Nợ `111, 112, 113` (TT133: `111, 112`) đối ứng `711` | Thu thanh lý TSCĐ, Trum duyệt 19/12/2026 |
+| 35 | TT99: PS Có `111, 112, 113` đối ứng `3412` (Trum duyệt 19/12/2026). TT133: PS Có `111, 112` đối ứng `421` | TT133 gộp nợ thuê tài chính vào dòng 34, dòng 35 là cổ tức đã trả |
+| 60 C02 | dư đầu kỳ trước (`soDu dauKyTruoc`) | iPOS trừ PS kỳ trước ngay trong công thức |
+| 70 | dòng tổng `50 + 60 + 61` | giữ |
 
 ### B01
 
-Danh sách chỉ tiêu iPOS (TT200), dấu `*` là dòng ẩn: xem `backup/T1086-trungdemo.json` khoá `RPT_BCDKT_TT200`. Luật đổi:
+Danh sách chỉ tiêu iPOS (TT200), dấu `*` là dòng ẩn: xem `backup/T1086-trungdemo.json` khoá `RPT_BCDKT_TT200`. Đổi sang văn bản TT99/2025 (`B01-DN`) và TT133/2016 (`B01a-DNN`):
 
-- Dòng 15301 đến 15310 (thuế nộp thừa từng TK 333x) và 3131 đến 3139A (thuế phải nộp từng TK 333x): chép đủ 20 dòng ẩn, mỗi dòng bật Lấy số >= 0. Dòng 153 cộng 15301..15310, dòng 313 cộng 3131..3139A.
-- Lỗi sẵn trong DB sửa thành TK đúng: 112 và 263 bỏ TK giữ chỗ `XXX`; 155.1 `2288X` → `2288`; 219 `2293X` → `2293`; 338.2 `34311XX` → `34311`; 333, 336 theo mục 1 (sửa mã TK gõ nhầm). Ghi lại TK cuối cùng dùng ở bảng mẫu gốc khi làm Pha 2.
-- 421A, 421B gộp vào 421 (TT99). Bỏ cột kế hoạch, bỏ tự bung dòng theo đối tượng (đã duyệt ở T1082).
-- TT133 (B01-DNN) gộp dòng theo khung mẫu gốc hiện có (`mau-goc.ts`, `B01_TT133`): 110, 120, 130, 131, 140, 150, 151, 152, 180, 181, 182, 200, 300, 311..., 400, 411, 417, 500.
+- `B01-DN` (TT99/2025) đổi mã so với TT200: `150..153` là Tài sản sinh học ngắn hạn (chưa có TK trong `he-thong-tk.ts`, để dòng không chi tiết ra 0); `160..165` là Tài sản ngắn hạn khác (`163` là Thuế và các khoản khác phải thu Nhà nước); `230..238` là Tài sản sinh học dài hạn (để dòng không chi tiết ra 0); `240` BĐSĐT; `250` Tài sản dở dang dài hạn; `260` Đầu tư tài chính dài hạn; `270` Tài sản dài hạn khác; **`280` là TỔNG CỘNG TÀI SẢN** (cập nhật kèm `kiem.ts:281` `maTs = '280'`). Bên nguồn vốn: `313` là Phải trả cổ tức, lợi nhuận (chưa có TK riêng, ra 0); **`314` là Thuế và các khoản phải nộp Nhà nước ngắn hạn**; `315..325` dịch +1; `339` Vay dài hạn (`341, 3431`); `340` Trái phiếu chuyển đổi (`3432`); **`420` là Lợi nhuận sau thuế chưa phân phối** (`420a, 420b` để không chi tiết, gộp vào `420` theo T1082).
+- Thuế `333x` nộp thừa / phải nộp: TT99 tách 10 dòng ẩn `16301..16310` cộng vào `163`, và 10 dòng ẩn `31401..31410` cộng vào `314`. TT133 tách `182` thành dòng tổng (`182.0` ẩn cho TK `242` + 10 dòng ẩn `18201..18210` cho `333x` dư Nợ) và 10 dòng ẩn `3131..3139A` cộng vào `313` (đều bật `an: true, amVe0: true`).
+- Lỗi sẵn trong DB sửa thành TK đúng: `112` (tương đương tiền) và `273` (TT200 `263`, thiết bị dài hạn) bỏ TK giữ chỗ `XXX` (để không chi tiết); `155.1` `2288X` → `2288` (đặt ở `274` Tài sản dài hạn khác); `219` `2293X` → `2293` (đặt ở `136`, không lặp ở `216`); `338.2` `34311XX` → `3431` (đặt ở `339`); `333`, `336` sửa mã TK gõ nhầm.
+- Chuẩn hoá tiểu khoản tách ngắn/dài hạn chưa có trong `he-thong-tk.ts` và sổ cái giả (`so-cai.ts`): `1311/1312` → `131` (ở `131, 312`; `211, 332` để không chi tiết); `3311/3312/3313` → `331` (ở `132, 311`; `212, 331` để không chi tiết); `1541` → `154` (ở `141`; `251` không chi tiết); `2421` → `242` (ở `161`; `271` không chi tiết); `2141` → `214` (ở `223` TT99 và `152` TT133 để khớp số dư `214` trong `so-cai.ts`); `4111` → `411` (ở `411` để khớp số dư `411` trong `so-cai.ts`; `411a, 411b` không chi tiết); `34111/34112` → `341` (đặt ở `339` TT99 và `316` TT133); `3351` → `335` (ở `316`); `33871` → `3387` (ở `319`); `13681` → `1368` (ở `133`); `33681` → `3368` (ở `317`); `12831` → `1283` và `2441` → `244` (ở `135`); `3389` (không có trong `he-thong-tk.ts`) → bỏ khỏi `320`. Các dòng lưỡng tính vốn (`4112, 412, 413, 421`) khai cả `+Dư Có` và `-Dư Nợ` để xử lý đúng số âm.
+- TT133 (`B01a-DNN`) dùng đủ các dòng pháp lý `110, 120 (121..124), 130 (131..136), 140 (141..142), 150 (151..152), 160 (161..162), 170, 180 (181..182), 200, 300 (311..320), 400 (411..417), 500`.
 
-Chưa xác minh: danh sách đủ dòng pháp lý B01-DN theo TT99 và B01-DNN theo TT133. Repo chỉ có khung dòng tổng (`mau-goc.ts`, `BaoCaoTaiChinh.tsx`), không có văn bản mẫu. Pha 2 tra phụ lục TT99/2025 và TT133/2016 trên mạng (Trum chốt 19/12/2026), ghi nguồn đã dùng vào đây.
+### Nguồn pháp lý đã tra (Pha 2)
+
+- TT99/2025/TT-BTC (`B01-DN`): `https://cdn.thuvienphapluat.vn/uploads/tvpldatanew/phap-luat-doanh-nghiep/ngothituyetnhi/2026-12-11/Mau-B01-DN.doc` và `https://cdn.thuvienphapluat.vn/uploads/mst/images/MinhThu/b01-dn.pdf`
+- TT99/2025/TT-BTC (`B02-DN`): `https://cdn.thuvienphapluat.vn/uploads/tvpldatanew/phap-luat-doanh-nghiep/ngothituyetnhi/2026-12-11/Mau-B02-DN.doc`
+- TT99/2025/TT-BTC (`B03-DN`): `https://cdn.thuvienphapluat.vn/uploads/tvpldatanew/phap-luat-doanh-nghiep/ngothituyetnhi/2026-12-11/Mau-B03-DN.doc`
+- Bộ Tài chính (giới thiệu TT99/2025/TT-BTC): `https://www.mof.gov.vn/tin-tuc-tai-chinh/tin-chinh-sach-tai-chinh/quy-dinh-moi-ve-che-do-ke-toan-doanh-nghiep`
+- TT133/2016/TT-BTC (`B01a-DNN`): `https://helpact.misa.vn/kb/nguyen-tac-va-cach-lay-so-lieu-lap-bao-cao-tai-chinh-theo-tt133/`
+- TT133/2016/TT-BTC (`B02-DNN`): `https://files.thuvienphapluat.vn/uploads/DocForms/2/8/4/9/284997/PH%E1%BB%A4%20L%E1%BB%A4C%202-B02-DNN.docx`
+- TT133/2016/TT-BTC (`B03-DNN`): `https://vnlawfirm.vn/bieu-mau/mau-bao-cao-luu-chuyen-tien-te-theo-thong-tu-133/`

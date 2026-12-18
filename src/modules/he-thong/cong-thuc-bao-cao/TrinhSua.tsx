@@ -35,6 +35,12 @@ export interface TrinhSuaProps {
 
 const KY_MAC_DINH: KyTinh = { thang: 10, nam: 2026 }
 
+const KY_NHAP_TAY: readonly { ma: string; ten: string }[] = [
+  { ma: '2026-10', ten: 'Tháng 10/2026' },
+  { ma: '2026-09', ten: 'Tháng 9/2026' },
+  { ma: '2026-08', ten: 'Tháng 8/2026' },
+]
+
 const KIEU_NHAN: Record<ChiTieu['kieu'], string> = {
   chiTiet: 'Chi tiết',
   tong: 'Công thức dòng',
@@ -256,6 +262,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
   const tongInpRef = useRef<HTMLInputElement | null>(null)
 
   const dsTk = useMemo(() => heThongTk(cheDoBc), [cheDoBc])
+  const dsCotDong = useMemo(() => mau.cot.filter(c => c.kieu === 'dong'), [mau.cot])
 
   const dongTheoMa = useMemo(() => {
     const m = new Map<string, ChiTieu>()
@@ -304,6 +311,24 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
       ...prev,
       dong: prev.dong.map(d => (d.id === dongId ? fn(d) : d)),
     }))
+  }
+
+  const capNhatNhapTay = (dongId: string, maCot: string, maKy: string, raw: string) => {
+    const daTrim = raw.trim()
+    const so = daTrim === '' ? undefined : Number(daTrim)
+    if (so !== undefined && Number.isNaN(so)) return
+    capNhatDong(dongId, d => {
+      const nt: Record<string, Record<string, number>> = { ...(d.nhapTay ?? {}) }
+      const theoKy = { ...(nt[maCot] ?? {}) }
+      if (so === undefined) delete theoKy[maKy]
+      else theoKy[maKy] = so
+      if (Object.keys(theoKy).length > 0) nt[maCot] = theoKy
+      else delete nt[maCot]
+      return {
+        ...d,
+        nhapTay: Object.keys(nt).length > 0 ? nt : undefined,
+      }
+    })
   }
 
   const themDongCon = (cha: ChiTieu) => {
@@ -912,8 +937,46 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
             {dongChon.kieu === 'nhapTay' && (
               <div className="ts1077-tong-wrap">
                 <div className="ts1077-doc">
-                  Dòng này không lấy số từ tài khoản. Kế toán gõ số cho từng kỳ ở màn báo cáo.
+                  Dòng này không lấy số từ tài khoản. Nhập số từng kỳ theo từng cột số của mẫu.
                 </div>
+                {dsCotDong.length === 0 ? (
+                  <div className="ts1077-doc">Mẫu chưa có cột số nào.</div>
+                ) : (
+                  <div className="ts1084-nt-wrap">
+                    <table className="ts1084-nt-bang">
+                      <thead>
+                        <tr>
+                          <th>Kỳ</th>
+                          {dsCotDong.map(c => (
+                            <th key={c.id}>{c.ma} – {c.ten}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {KY_NHAP_TAY.map(k => (
+                          <tr key={k.ma}>
+                            <th>{k.ten}</th>
+                            {dsCotDong.map(c => {
+                              const v = dongChon.nhapTay?.[c.ma]?.[k.ma]
+                              return (
+                                <td key={c.id}>
+                                  <input
+                                    type="number"
+                                    className="inp ts1084-nt-inp"
+                                    aria-label={`${k.ten} · ${c.ma} – ${c.ten}`}
+                                    placeholder="0"
+                                    value={v !== undefined ? String(v) : ''}
+                                    onChange={e => capNhatNhapTay(dongChon.id, c.ma, k.ma, e.target.value)}
+                                  />
+                                </td>
+                              )
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             )}
           </section>

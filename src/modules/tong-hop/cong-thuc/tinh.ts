@@ -693,8 +693,8 @@ function laySoDuMap(
     if (moc === 'dauNam') return soCai(8).mo
     if (moc === 'dauKy') return soCai(ky.thang).mo
     if (moc === 'cuoiKy') return soCai(ky.thang).cuoi
-    if (moc === 'dauKyTruoc') return soCai(ky.thang - 2).cuoi
-    return soCai(ky.thang - 1).cuoi
+    if (moc === 'dauKyTruoc') return soCai(ky.thang - 1).mo
+    return soCai(ky.thang).mo
   }
   // Số dư đầu kỳ (MO_DAU) không có mã cột lọc: chỉ giữ khi mọi cột đang lọc đều bật phủ định
   const map: Record<string, number> = khopLoc(undefined, dieuKien) ? { ...soCai(8).mo } : {}
@@ -740,10 +740,7 @@ function tinhThanhPhan(
 
   if (tp.nguon.loai === 'soDu' || tp.nguon.loai === 'soDuDoiTuong') {
     const moc = tp.nguon.moc
-    if (moc === 'dauKyTruoc' && !thangHopLe(ky.nam, ky.thang - 2)) {
-      return { giaTri: null, chiTietTk: [] }
-    }
-    if (moc === 'cuoiKyTruoc' && !thangHopLe(ky.nam, ky.thang - 1)) {
+    if (moc === 'dauKyTruoc' && !thangHopLe(ky.nam, ky.thang - 1)) {
       return { giaTri: null, chiTietTk: [] }
     }
     const map = laySoDuMap(moc, ky, dieuKien)

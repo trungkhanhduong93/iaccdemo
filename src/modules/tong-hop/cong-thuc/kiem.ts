@@ -278,7 +278,7 @@ export function kiemMau(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): Loi[] {
     }
 
     if (kqToPoDong.ok && kqToPoCot.ok && !maDaTrung.size) {
-      const maTs = cheDo === 'TT99' ? '270' : '200'
+      const maTs = cheDo === 'TT99' ? '280' : '200'
       const maNv = cheDo === 'TT99' ? '440' : '500'
       const dongTs = mau.dong.find(d => d.ma === maTs)
       const dongNv = mau.dong.find(d => d.ma === maNv)
