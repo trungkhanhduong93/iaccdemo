@@ -11,6 +11,7 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
+| T1083 | Công thức báo cáo: thêm nguồn Dư Nợ, Dư Có đối tượng đầu kỳ vào ô Nguồn số liệu; mẫu TT99 B02 dòng 02 loại thêm đối ứng 511 (theo soát TRUNGDEMO T1082) | Trum | Chờ | Sửa `cong-thuc/cot-loc.ts`, `mau-goc.ts`. Giao sau khi T1081 xong |
 | T1078 | Công thức báo cáo: bảng Chỉ tiêu và Chi tiết dòng chung một khung kín màn, vạch kéo 55/45, menu Kiểu dòng hết lệch (bù zoom), cột Công thức dòng chỉ hiện ở dòng kiểu Công thức dòng, bỏ cột trạng thái cuối (chấm đã sửa dời vào ô STT) | Trum | Chờ | Spec `backup/spec-T1078-T1082.md`. Sửa `TrinhSua.tsx`, cuối `app.css` |
 | T1079 | Công thức báo cáo: bảng dưới dòng Chi tiết đổi tên "Chi tiết dòng", bỏ cột Ghi chú, chú thích "Pđ: phủ định" | Trum | Chờ | Spec `backup/spec-T1078-T1082.md`. Sửa `LuoiThanhPhan.tsx` |
 | T1080 | Công thức báo cáo: 22 màu cứng mục T1077 W3 đổi sang biến :root, ô Kỳ ở Xem trước báo cáo có khung, ngăn Lịch sử rộng 720px | Trum | Chờ | Spec `backup/spec-T1078-T1082.md`. Chỉ sửa `app.css` |
