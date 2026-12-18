@@ -1460,3 +1460,5 @@ Trum chốt 14/12/2026 (T1063, T1064, T1065, T1066, T1067):
 - Trum chốt: form có cả Lưu và Lưu và thêm thì Lưu là nút xanh, nằm ngoài cùng bên phải. Lưu và thêm là nút viền, đứng ngay trước Lưu.
 - Áp cho form chứng từ (`ChungTuForm.tsx`), form danh mục (`CatalogScreen.tsx`), bảng giá (`ThemBangGia.tsx`). Form mới có hai nút này thì làm theo thứ tự trên.
 - Phím tắt giữ nguyên: Ctrl+S là Lưu, Ctrl+Shift+S là Lưu và thêm.
+
+## QD139. Khai công thức dòng báo cáo theo lưới kiểu iPOS (đang soạn)
