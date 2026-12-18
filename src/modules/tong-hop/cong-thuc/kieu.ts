@@ -9,6 +9,16 @@ export type Nguon =
   | { loai: 'soDu'; ben: 'no' | 'co'; moc: 'dauNam' | 'dauKy' | 'cuoiKy' }
   | { loai: 'soDuDoiTuong'; ben: 'no' | 'co'; moc: 'dauNam' | 'dauKy' | 'cuoiKy' }
   | { loai: 'phatSinh'; ben: 'no' | 'co'; khoang: 'trongKy' | 'luyKe' | 'kyTruoc' | 'cungKyNamTruoc' }
+  /** Số gõ thẳng vào ThanhPhan.giaTri, không lấy từ tài khoản (T1077) */
+  | { loai: 'giaTri' }
+
+/** Khoá cột lọc ở lưới thành phần (T1077). Danh sách cột, tên, nhóm: cot-loc.ts */
+export type KhoaLoc =
+  | 'ctu' | 'dt' | 'ndt' | 'ldt' | 'cv' | 'ncv' | 'mcp' | 'nmcp' | 'dv' | 'hh' | 'nhh'
+  | 'sp' | 'kho' | 'quy' | 'nh' | 'nt' | 'kmdt' | 'thue' | 'lts' | 'nv' | 'ld'
+
+/** pd = phủ định: loại trừ các mã này thay vì chỉ lấy */
+export interface LocThanhPhan { ma: string[]; pd?: boolean }
 
 export interface ThanhPhan {
   id: string
@@ -18,10 +28,10 @@ export interface ThanhPhan {
   tk: string[]
   /** Chỉ lấy, hoặc trừ, bút toán đối ứng với các TK này */
   doiUng?: { kieu: 'chi' | 'tru'; tk: string[] }
-  /** Lọc theo danh mục tài khoản theo dõi: khoá là nhãn danh mục (vd 'Quỹ'), giá trị là danh sách mã */
-  locDm?: Record<string, string[]>
-  /** Tính riêng từng TK con, chỉ cộng phần dương */
-  tungTkCon?: boolean
+  /** Lọc theo cột của lưới thành phần (T1077) */
+  loc?: Partial<Record<KhoaLoc, LocThanhPhan>>
+  /** nguon.loai = 'giaTri': số gõ vào */
+  giaTri?: number
 }
 
 export interface ChiTieu {
@@ -117,6 +127,8 @@ export interface KetQua {
   giaTri: Record<string, Record<string, number | null>>
   dienGiai: Record<string, Record<string, DienGiai[]>>
   loi: Loi[]
+  /** Thành phần có lọc theo cột chưa có dữ liệu mẫu (tinh: false): không cộng, ghi chú dưới báo cáo */
+  chuaTinh: { dongId: string; thanhPhanId: string; cot: KhoaLoc[] }[]
 }
 
 // Chữ ký hàm chốt cho các file cùng thư mục:
