@@ -1470,3 +1470,5 @@ Trum chốt 14/12/2026 (T1063, T1064, T1065, T1066, T1067):
 - Lưới dưới có đủ cột lọc như iPOS, mỗi cột có ô Pđ (loại trừ). Nút ⋯ ở mỗi ô mở hộp chọn hai cột Chưa chọn, Đã chọn. Cột chưa có dữ liệu mẫu vẫn khai, lưu được, chỉ chưa tính.
 - Bỏ ô "Từng TK con". Số dư Nợ, dư Có của một tài khoản lấy đúng số trên Bảng cân đối tài khoản. Muốn cộng, trừ thì dùng cột Phép tính.
 - Đổi tên cột: "Âm về 0" thành "Lấy số >= 0", "Ẩn khi nộp" thành "Ẩn khi in". Nút "Thêm dòng con" thành "Thêm dòng chỉ tiêu".
+
+## QD140. Cột báo cáo do công thức dòng sinh (đang soạn)
