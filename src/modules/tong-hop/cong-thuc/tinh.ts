@@ -5,13 +5,27 @@ import type {
   CotBaoCao,
   DienGiai,
   KetQua,
+  KhoaLoc,
   KyCot,
   KyTinh,
+  LocThanhPhan,
   Loi,
   MauBaoCao,
   ThanhPhan,
 } from './kieu'
+import { COT_LOC } from './cot-loc'
 import { soCai, tkTheoCheDo, type BT } from '../so-cai'
+
+const COT_CHUA_TINH = new Set<KhoaLoc>(COT_LOC.filter(c => !c.tinh).map(c => c.k))
+
+function cotChuaTinhCuaTp(tp: ThanhPhan): KhoaLoc[] {
+  if (!tp.loc) return []
+  const out: KhoaLoc[] = []
+  for (const [k, v] of Object.entries(tp.loc) as [KhoaLoc, LocThanhPhan | undefined][]) {
+    if (COT_CHUA_TINH.has(k) && v && v.ma.some(m => m.trim().length > 0)) out.push(k)
+  }
+  return out
+}
 
 export interface HamCotSpec {
   min: number
@@ -681,6 +695,18 @@ function tinhThanhPhan(
   khung: KhungCot,
   cheDo: CheDo,
 ): { giaTri: number | null; chiTietTk: DienGiai[] } {
+  if (cotChuaTinhCuaTp(tp).length > 0) {
+    return { giaTri: null, chiTietTk: [] }
+  }
+
+  if (tp.nguon.loai === 'giaTri') {
+    const coDau = tp.dau * (tp.giaTri ?? 0)
+    return {
+      giaTri: coDau,
+      chiTietTk: coDau !== 0 ? [{ thanhPhanId: tp.id, tk: 'Giá trị gõ vào', giaTri: coDau }] : [],
+    }
+  }
+
   const theoTk = new Map<string, number>()
 
   if (tp.nguon.loai === 'soDu' || tp.nguon.loai === 'soDuDoiTuong') {
@@ -689,7 +715,7 @@ function tinhThanhPhan(
     for (const [khoa, bal] of Object.entries(map)) {
       const tkHienThi = tkTheoCheDo(khoa, cheDo).so
       if (!khopDauSo(tkHienThi, tp.tk)) continue
-      const giaTri = tp.nguon.ben === 'no' ? bal : -bal
+      const giaTri = Math.max(0, tp.nguon.ben === 'no' ? bal : -bal)
       theoTk.set(tkHienThi, (theoTk.get(tkHienThi) ?? 0) + giaTri)
     }
   } else {
@@ -742,8 +768,7 @@ function tinhThanhPhan(
   let tong = 0
   const chiTietTk: DienGiai[] = []
   for (const [tk, valGoc] of theoTk.entries()) {
-    const val = tp.tungTkCon ? Math.max(0, valGoc) : valGoc
-    const coDau = tp.dau * val
+    const coDau = tp.dau * valGoc
     tong += coDau
     if (coDau !== 0) chiTietTk.push({ thanhPhanId: tp.id, tk, giaTri: coDau })
   }
@@ -756,6 +781,15 @@ export function tinhBaoCao(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): KetQua {
   const giaTri: Record<string, Record<string, number | null>> = {}
   const dienGiai: Record<string, Record<string, DienGiai[]>> = {}
   const loi: Loi[] = []
+  const chuaTinh: KetQua['chuaTinh'] = []
+
+  for (const d of mau.dong) {
+    if (d.kieu !== 'chiTiet') continue
+    for (const tp of d.thanhPhan ?? []) {
+      const cot = cotChuaTinhCuaTp(tp)
+      if (cot.length > 0) chuaTinh.push({ dongId: d.id, thanhPhanId: tp.id, cot })
+    }
+  }
 
   const dongTheoId = new Map(mau.dong.map(d => [d.id, d]))
   const dongTheoMa = new Map<string, ChiTieu>()
@@ -785,7 +819,7 @@ export function tinhBaoCao(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): KetQua {
       dongId: kqToPoDong.dongId,
       thongBao: `Vòng tính: ${kqToPoDong.chuoi.join(' → ')}.`,
     })
-    return { giaTri, dienGiai, loi }
+    return { giaTri, dienGiai, loi, chuaTinh }
   }
 
   for (const d of mau.dong) {
@@ -893,7 +927,7 @@ export function tinhBaoCao(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): KetQua {
       muc: 'nang',
       thongBao: `Vòng tính cột: ${kqToPoCot.chuoi.join(' → ')}.`,
     })
-    return { giaTri, dienGiai, loi }
+    return { giaTri, dienGiai, loi, chuaTinh }
   }
 
   const cotTheoId = new Map(mau.cot.map(c => [c.id, c]))
@@ -942,5 +976,5 @@ export function tinhBaoCao(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): KetQua {
     }
   }
 
-  return { giaTri, dienGiai, loi }
+  return { giaTri, dienGiai, loi, chuaTinh }
 }

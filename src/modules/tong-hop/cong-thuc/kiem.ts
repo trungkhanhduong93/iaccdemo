@@ -15,6 +15,7 @@ function nhanCot(c: CotBaoCao): string {
 
 function khoaNguon(tp: ThanhPhan): string {
   const n = tp.nguon
+  if (n.loai === 'giaTri') return 'giaTri'
   const moc = n.loai === 'phatSinh' ? n.khoang : n.moc
   const du = tp.doiUng ? `${tp.doiUng.kieu}:${[...tp.doiUng.tk].sort().join(',')}` : ''
   return `${n.loai}|${n.ben}|${moc}|${du}`
@@ -156,10 +157,30 @@ export function kiemMau(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): Loi[] {
   for (const d of mau.dong) {
     if (d.kieu !== 'chiTiet') continue
     const dsTp = d.thanhPhan ?? []
+    if (dsTp.length === 0) {
+      loi.push({
+        muc: 'nhe',
+        dongId: d.id,
+        thongBao: `Dòng ${nhanDong(d)} chưa có thành phần.`,
+      })
+      continue
+    }
     let daBaoThieuTk = false
+    let daBaoTrongGiaTri = false
     const tkLaDaBao = new Set<string>()
 
     for (const tp of dsTp) {
+      if (tp.nguon.loai === 'giaTri') {
+        if ((tp.giaTri === undefined || tp.giaTri === null || Number.isNaN(tp.giaTri)) && !daBaoTrongGiaTri) {
+          daBaoTrongGiaTri = true
+          loi.push({
+            muc: 'nhe',
+            dongId: d.id,
+            thongBao: `Dòng ${nhanDong(d)} có thành phần giá trị gõ vào chưa nhập số.`,
+          })
+        }
+        continue
+      }
       const dsMa = tp.tk.map(s => s.trim()).filter(Boolean)
       if (dsMa.length === 0 && !daBaoThieuTk) {
         daBaoThieuTk = true
@@ -209,9 +230,10 @@ export function kiemMau(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): Loi[] {
           const d2 = dsChiTiet[j]
           const [idA, idB] = d1.id < d2.id ? [d1.id, d2.id] : [d2.id, d1.id]
           for (const tp1 of d1.thanhPhan ?? []) {
+            if (tp1.nguon.loai === 'giaTri') continue
             const k1 = khoaNguon(tp1)
             for (const tp2 of d2.thanhPhan ?? []) {
-              if (khoaNguon(tp2) !== k1) continue
+              if (tp2.nguon.loai === 'giaTri' || khoaNguon(tp2) !== k1) continue
               const tkTrung = timTkTrung(tp1.tk, tp2.tk)
               if (!tkTrung) continue
               const khoa = `${idA}|${idB}|${k1}|${tkTrung}`

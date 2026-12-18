@@ -49,11 +49,10 @@ const ct = (
 
 const tp = (
   id: string, dau: 1 | -1, nguon: Nguon, tk: string[],
-  o?: { doiUng?: ThanhPhan['doiUng']; tungTkCon?: boolean },
+  o?: { doiUng?: ThanhPhan['doiUng'] },
 ): ThanhPhan => ({
   id, dau, nguon, tk,
   ...(o?.doiUng ? { doiUng: o.doiUng } : {}),
-  ...(o?.tungTkCon ? { tungTkCon: true } : {}),
 })
 
 const DU_NO: Nguon = { loai: 'soDu', ben: 'no', moc: 'cuoiKy' }
@@ -90,7 +89,7 @@ const B01_TT99: MauBaoCao = {
     tong('300', 'C. Nợ phải trả', '[310]+[330]', { dam: true }),
     ct('310', 'Nợ ngắn hạn', [
       tp('310-1', 1, DU_DT_CO, ['331']),
-      tp('310-2', 1, DU_CO, ['333'], { tungTkCon: true }),
+      tp('310-2', 1, DU_CO, ['333']),
       tp('310-3', 1, DU_CO, ['334']),
     ], { cap: 1 }),
     ct('330', 'Nợ dài hạn', [tp('330-1', 1, DU_CO, ['341'])], { cap: 1 }),
@@ -124,7 +123,7 @@ const B01_TT133: MauBaoCao = {
     td('NV', 'NGUỒN VỐN'),
     tong('300', 'I. Nợ phải trả', '[311]+[313]+[314]+[316]', { dam: true }),
     ct('311', 'Phải trả người bán', [tp('311-1', 1, DU_DT_CO, ['331'])], { cap: 1 }),
-    ct('313', 'Thuế và các khoản phải nộp Nhà nước', [tp('313-1', 1, DU_CO, ['333'], { tungTkCon: true })], { cap: 1 }),
+    ct('313', 'Thuế và các khoản phải nộp Nhà nước', [tp('313-1', 1, DU_CO, ['333'])], { cap: 1 }),
     ct('314', 'Phải trả người lao động', [tp('314-1', 1, DU_CO, ['334'])], { cap: 1 }),
     ct('316', 'Vay và nợ thuê tài chính', [tp('316-1', 1, DU_CO, ['341'])], { cap: 1 }),
     tong('400', 'II. Vốn chủ sở hữu', '[411]+[417]', { dam: true }),

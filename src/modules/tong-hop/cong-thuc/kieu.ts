@@ -85,7 +85,7 @@ export interface MauBaoCao {
 }
 
 /** Trường của dòng pháp định công ty được đè */
-export type TruongDe = Pick<ChiTieu, 'kieu' | 'thanhPhan' | 'bieuThuc' | 'nhapTay' | 'amVe0'>
+export type TruongDe = Pick<ChiTieu, 'kieu' | 'thanhPhan' | 'bieuThuc' | 'nhapTay' | 'amVe0' | 'dam' | 'an' | 'anKhiNop'>
 
 export interface BanGhiDe {
   maMau: MaMau
