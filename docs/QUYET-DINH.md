@@ -1455,4 +1455,8 @@ Trum chốt 14/12/2026 (T1063, T1064, T1065, T1066, T1067):
 - Plus: Nhập mua, Nhập kho, Nhập điều chuyển, Nhập điều chỉnh, Khách trả lại. Pro: thêm Nhập mua sơ chế, Mua nội bộ, Nhập sơ chế, Nhập sản phẩm.
 - Danh sách nằm ở `LOAI_NHAP` trong `src/modules/kho/index.ts`. Thêm loại phiếu nhập mới thì thêm ở đó.
 
-## QD138. Nút Lưu là nút chính ở mọi form (đang soạn)
+## QD138. Nút Lưu là nút chính ở mọi form (18/12/2026)
+
+- Trum chốt: form có cả Lưu và Lưu và thêm thì Lưu là nút xanh, nằm ngoài cùng bên phải. Lưu và thêm là nút viền, đứng ngay trước Lưu.
+- Áp cho form chứng từ (`ChungTuForm.tsx`), form danh mục (`CatalogScreen.tsx`), bảng giá (`ThemBangGia.tsx`). Form mới có hai nút này thì làm theo thứ tự trên.
+- Phím tắt giữ nguyên: Ctrl+S là Lưu, Ctrl+Shift+S là Lưu và thêm.

@@ -1609,16 +1609,16 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
               <button type="button" className="xp-btn-sua" onClick={() => luu(false, true)}>Lưu và phát hành</button>
             </> : ndcCho ? (   // phiếu nhập điều chuyển chờ: sửa thực nhận rồi Nhập kho (T748)
               <button type="button" className="xp-btn-sua" onClick={() => luu(false)}>Nhập kho (Ctrl+S)</button>
-            ) : (
-              <button type="button" className="xp-btn-outline" onClick={() => luu(false)} data-hd="luu">
+            ) : <>   {/* Lưu là nút chính, ngoài cùng bên phải; Lưu và thêm là nút viền đứng trước (T1076, QD138) */}
+              {dcn !== 'ndc' && (   // phiếu nhập điều chuyển chỉ sinh từ phiếu xuất, không thêm mới (T748)
+                <button type="button" className="xp-btn-outline" onClick={() => luu(true)}>
+                  {hdDienTu ? (phatHd && !hdDaXuat ? 'Lưu, xuất HĐĐT và thêm' : 'Lưu và thêm') : 'Lưu và thêm (Ctrl+Shift+S)'}
+                </button>
+              )}
+              <button type="button" className="xp-btn-sua" onClick={() => luu(false)} data-hd="luu">
                 {hdDienTu ? (phatHd && !hdDaXuat ? 'Lưu và xuất HĐĐT' : 'Lưu') : 'Lưu (Ctrl+S)'}
               </button>
-            )}
-            {dcn !== 'ndc' && !laHdMoi && (   // phiếu nhập điều chuyển chỉ sinh từ phiếu xuất, không thêm mới (T748)
-              <button type="button" className="xp-btn-sua" onClick={() => luu(true)}>
-                {hdDienTu ? (phatHd && !hdDaXuat ? 'Lưu, xuất HĐĐT và thêm' : 'Lưu và thêm') : 'Lưu và thêm (Ctrl+Shift+S)'}
-              </button>
-            )}
+            </>}
           </>
         ) : (
           <>

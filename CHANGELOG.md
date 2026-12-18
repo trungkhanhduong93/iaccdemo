@@ -2,6 +2,10 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 18/12/2026
+
+- T1076: Form chứng từ, danh mục, bảng giá: nút Lưu thành nút xanh, nằm ngoài cùng bên phải. Lưu và thêm thành nút viền, đứng trước.
+
 ## 17/12/2026
 
 - T1075: Báo cáo kiểm kê trên điện thoại: mặt hàng có cả thừa lẫn thiếu hiện chênh lệch sau khi bù trừ, vd thừa 2, thiếu 1 thì hiện Thừa 1.

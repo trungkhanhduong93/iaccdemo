@@ -277,8 +277,8 @@ export function ThemBangGia({ onDong, tab, sua: dongSua }: { onDong: () => void;
         <>
           <button type="button" className="xp-btn-outline" onClick={huySua}>Huỷ</button>
           <span className="grow" />
-          <button type="button" className="xp-btn-outline" onClick={() => luu(false)}>Lưu</button>
-          <button type="button" className="xp-btn-sua" onClick={() => luu(true)}>Lưu và thêm</button>
+          <button type="button" className="xp-btn-outline" onClick={() => luu(true)}>Lưu và thêm</button>
+          <button type="button" className="xp-btn-sua" onClick={() => luu(false)}>Lưu</button>
         </>
       ) : (
         <>
