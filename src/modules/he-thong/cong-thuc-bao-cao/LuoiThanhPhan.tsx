@@ -69,25 +69,6 @@ function saoThanhPhan(tp: ThanhPhan, idMoi: string): ThanhPhan {
   }
 }
 
-function ghiChuDong(tp: ThanhPhan, tenCotTheoKhoa: Map<KhoaLoc, string>): string {
-  const phan: string[] = []
-  if (tp.nguon.loai === 'giaTri' && (tp.giaTri === undefined || Number.isNaN(tp.giaTri))) {
-    phan.push('Chưa gõ số')
-  }
-  if (tp.loc) {
-    const chuaTinh: string[] = []
-    for (const [k, v] of Object.entries(tp.loc) as [KhoaLoc, LocThanhPhan | undefined][]) {
-      if (v && v.ma.length > 0 && tenCotTheoKhoa.has(k)) {
-        chuaTinh.push(tenCotTheoKhoa.get(k)!)
-      }
-    }
-    if (chuaTinh.length > 0) {
-      phan.push(`Cột ${chuaTinh.join(', ')} chưa có dữ liệu mẫu, xem trước chưa cộng`)
-    }
-  }
-  return phan.join('. ')
-}
-
 function OLoc({
   ma,
   ds,
@@ -584,7 +565,7 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, onDoi }: LuoiThanhPhanProps) {
   return (
     <div className="ltp-khoi">
       <div className="ltp-dau">
-        <h3>Công thức dòng {dong.ma || dong.id}</h3>
+        <h3>Chi tiết dòng {dong.ma || dong.id}</h3>
         <span className="ltp-goi">{tenSach(dong.ten)} · Chi tiết</span>
         <span className="ltp-sp" />
         {!khoa && (
@@ -622,7 +603,6 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, onDoi }: LuoiThanhPhanProps) {
               {nhomHeader.map(g => (
                 <th key={g.nhom} colSpan={g.span}>{g.nhom}</th>
               ))}
-              <th />
             </tr>
             <tr className="ltp-cot">
               <th className="ltp-dinh ltp-c" style={{ left: 0, width: W_STT, minWidth: W_STT }}>#</th>
@@ -651,14 +631,11 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, onDoi }: LuoiThanhPhanProps) {
               {cotLocSau.map(c => (
                 <HeaderCotLoc key={c.k} cot={c} />
               ))}
-
-              <th style={{ minWidth: 220 }}>Ghi chú</th>
             </tr>
           </thead>
           <tbody>
             {ds.map((tp, idx) => {
               const laGiaTri = tp.nguon.loai === 'giaTri'
-              const ghiChu = ghiChuDong(tp, tenCotChuaTinh)
               return (
                 <tr
                   key={tp.id}
@@ -745,8 +722,6 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, onDoi }: LuoiThanhPhanProps) {
                   </td>
 
                   {cotLocSau.map(c => renderOThanhPhanLoc(tp, idx, c))}
-
-                  <td className="ltp-ghi-chu" title={ghiChu || undefined}>{ghiChu}</td>
                 </tr>
               )
             })}
@@ -769,7 +744,6 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, onDoi }: LuoiThanhPhanProps) {
                 {cotLocSau.map(c => (
                   <FragmentTrong key={c.k} />
                 ))}
-                <td />
               </tr>
             )}
           </tbody>
@@ -780,7 +754,7 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, onDoi }: LuoiThanhPhanProps) {
         <span className="ltp-chu-giai">
           <span><i>Tên cột gạch chấm</i>: chỉ khai, chưa tính</span>
           <span>⋯ chọn từ danh mục</span>
-          <span>Pđ: loại trừ</span>
+          <span>Pđ: phủ định</span>
         </span>
         <span className="ltp-sp" />
         {dongChuaTinh.length > 0 && (

@@ -684,10 +684,53 @@ function khopDauSo(tkHienThi: string, dauSoList: string[]): boolean {
   return dauSoList.some(d => d.length > 0 && tkHienThi.startsWith(d))
 }
 
-function laySoDuMap(moc: 'dauNam' | 'dauKy' | 'cuoiKy', khung: KhungCot): Record<string, number> {
-  if (khung.loai === 'dauNam' || moc === 'dauNam') return soCai(8).mo
-  if (moc === 'dauKy') return soCai(khung.tuThang).mo
-  return soCai(khung.denThang).cuoi
+function cotLocCoMa(loc?: Partial<Record<KhoaLoc, LocThanhPhan>>): [KhoaLoc, Set<string>, boolean][] {
+  if (!loc) return []
+  const out: [KhoaLoc, Set<string>, boolean][] = []
+  for (const [k, v] of Object.entries(loc) as [KhoaLoc, LocThanhPhan | undefined][]) {
+    if (!v) continue
+    const ma = v.ma.map(m => m.trim()).filter(Boolean)
+    if (ma.length === 0) continue
+    out.push([k, new Set(ma), Boolean(v.pd)])
+  }
+  return out
+}
+
+function khopLoc(
+  meta: Partial<Record<KhoaLoc, string>> | undefined,
+  dieuKien: [KhoaLoc, Set<string>, boolean][],
+): boolean {
+  for (const [k, set, pd] of dieuKien) {
+    const ma = meta?.[k]
+    const trongDs = Boolean(ma && set.has(ma))
+    if (pd ? trongDs : !trongDs) return false
+  }
+  return true
+}
+
+function laySoDuMap(
+  moc: 'dauNam' | 'dauKy' | 'cuoiKy',
+  khung: KhungCot,
+  dieuKien: [KhoaLoc, Set<string>, boolean][],
+): Record<string, number> {
+  if (dieuKien.length === 0) {
+    if (khung.loai === 'dauNam' || moc === 'dauNam') return soCai(8).mo
+    if (moc === 'dauKy') return soCai(khung.tuThang).mo
+    return soCai(khung.denThang).cuoi
+  }
+  // Số dư đầu kỳ (MO_DAU) không có mã cột lọc: chỉ giữ khi mọi cột đang lọc đều bật phủ định
+  const map: Record<string, number> = khopLoc(undefined, dieuKien) ? { ...soCai(8).mo } : {}
+  const den = khung.loai === 'dauNam' || moc === 'dauNam'
+    ? 7
+    : moc === 'dauKy' ? khung.tuThang - 1 : khung.denThang
+  for (let m = 8; m <= den; m++) {
+    for (const bt of soCai(m).bt) {
+      if (!khopLoc(bt[4], dieuKien)) continue
+      map[bt[0]] = (map[bt[0]] ?? 0) + bt[2]
+      map[bt[1]] = (map[bt[1]] ?? 0) - bt[2]
+    }
+  }
+  return map
 }
 
 function tinhThanhPhan(
@@ -707,11 +750,11 @@ function tinhThanhPhan(
     }
   }
 
+  const dieuKien = cotLocCoMa(tp.loc)
   const theoTk = new Map<string, number>()
 
   if (tp.nguon.loai === 'soDu' || tp.nguon.loai === 'soDuDoiTuong') {
-    // soDuDoiTuong tạm bằng soDu vì sổ cái giả không có đối tượng
-    const map = laySoDuMap(tp.nguon.moc, khung)
+    const map = laySoDuMap(tp.nguon.moc, khung, dieuKien)
     for (const [khoa, bal] of Object.entries(map)) {
       const tkHienThi = tkTheoCheDo(khoa, cheDo).so
       if (!khopDauSo(tkHienThi, tp.tk)) continue
@@ -743,7 +786,7 @@ function tinhThanhPhan(
 
     for (let m = tu; m <= den; m++) {
       const sc = soCai(m)
-      if (!tp.doiUng) {
+      if (!tp.doiUng && dieuKien.length === 0) {
         const map = tp.nguon.ben === 'no' ? sc.no : sc.co
         for (const [khoa, ps] of Object.entries(map)) {
           const tkHienThi = tkTheoCheDo(khoa, cheDo).so
@@ -752,14 +795,18 @@ function tinhThanhPhan(
         }
       } else {
         for (const bt of sc.bt as BT[]) {
+          if (dieuKien.length > 0 && !khopLoc(bt[4], dieuKien)) continue
           const chinhKhoa = tp.nguon.ben === 'no' ? bt[0] : bt[1]
-          const doiUngKhoa = tp.nguon.ben === 'no' ? bt[1] : bt[0]
           const chinhTk = tkTheoCheDo(chinhKhoa, cheDo).so
           if (!khopDauSo(chinhTk, tp.tk)) continue
-          const doiUngTk = tkTheoCheDo(doiUngKhoa, cheDo).so
-          const khopDoiUng = khopDauSo(doiUngTk, tp.doiUng.tk)
-          const dat = tp.doiUng.kieu === 'chi' ? khopDoiUng : !khopDoiUng
-          if (dat) theoTk.set(chinhTk, (theoTk.get(chinhTk) ?? 0) + bt[2])
+          if (tp.doiUng) {
+            const doiUngKhoa = tp.nguon.ben === 'no' ? bt[1] : bt[0]
+            const doiUngTk = tkTheoCheDo(doiUngKhoa, cheDo).so
+            const khopDoiUng = khopDauSo(doiUngTk, tp.doiUng.tk)
+            const dat = tp.doiUng.kieu === 'chi' ? khopDoiUng : !khopDoiUng
+            if (!dat) continue
+          }
+          theoTk.set(chinhTk, (theoTk.get(chinhTk) ?? 0) + bt[2])
         }
       }
     }

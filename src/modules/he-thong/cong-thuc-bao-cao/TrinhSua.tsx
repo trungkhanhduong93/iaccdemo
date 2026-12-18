@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import type {
   BanGhiDe,
@@ -21,6 +21,7 @@ import { docBaoCaoTuTao, luuBaoCaoTuTao } from '../../tong-hop/cong-thuc/tu-tao'
 import { heThongTk } from '../../danh-muc/he-thong-tk'
 import { useSession } from '../../../app/session'
 import { Icon } from '../../../ui/Icon'
+import { heSoZoom } from '../../../ui/zoom'
 import { HopCauHinhCot } from './HopCauHinhCot'
 import { HopKiemTra } from './HopKiemTra'
 import { LichSu } from './LichSu'
@@ -424,16 +425,70 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
     toast('Đã khôi phục phiên bản đã chọn')
   }
 
+  const [tiLeTren, setTiLeTren] = useState(55)
+  const [dangKeo, setDangKeo] = useState(false)
+  const khungRef = useRef<HTMLDivElement | null>(null)
+  const keoRef = useRef<{ startY: number; startTopH: number; khungH: number; zoom: number } | null>(null)
+
+  useEffect(() => {
+    if (!dangKeo) return
+    const onMove = (e: PointerEvent) => {
+      const k = keoRef.current
+      if (!k || k.khungH <= 0) return
+      const minPx = 160
+      const maxTopH = Math.max(minPx, k.khungH - 6 - minPx)
+      const dy = e.clientY / k.zoom - k.startY
+      const nextTopH = Math.max(minPx, Math.min(maxTopH, k.startTopH + dy))
+      setTiLeTren(((nextTopH + 3) / k.khungH) * 100)
+    }
+    const onUp = () => {
+      keoRef.current = null
+      setDangKeo(false)
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+    }
+  }, [dangKeo])
+
+  const batDauKeo = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return
+    const khung = khungRef.current
+    if (!khung) return
+    e.preventDefault()
+    const z = heSoZoom()
+    const khungH = khung.getBoundingClientRect().height / z
+    const topEl = khung.firstElementChild as HTMLElement | null
+    const startTopH = topEl ? topEl.getBoundingClientRect().height / z : (tiLeTren / 100) * khungH - 3
+    keoRef.current = {
+      startY: e.clientY / z,
+      startTopH,
+      khungH,
+      zoom: z,
+    }
+    setDangKeo(true)
+  }
+
   const moPopoverKieu = (btn: HTMLButtonElement, dongId: string) => {
     if (popKieu?.dongId === dongId) {
       setPopKieu(null)
       return
     }
+    const z = heSoZoom()
     const r = btn.getBoundingClientRect()
+    const vw = window.innerWidth / z
+    const vh = window.innerHeight / z
+    const rLeft = r.left / z
+    const rTop = r.top / z
+    const rBottom = r.bottom / z
     const popH = 112
     const popW = 168
-    const left = Math.max(8, Math.min(r.left, window.innerWidth - popW - 8))
-    const top = r.bottom + 4 + popH > window.innerHeight - 8 ? Math.max(8, r.top - popH - 4) : r.bottom + 4
+    const left = Math.max(8, Math.min(rLeft, vw - popW - 8))
+    const top = rBottom + 4 + popH > vh - 8 ? Math.max(8, rTop - popH - 4) : rBottom + 4
     setPopKieu({ dongId, left, top })
   }
 
@@ -547,7 +602,9 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
         </div>
       </div>
 
-      <section className="ts1077-khoi" aria-label="Danh sách chỉ tiêu">
+      <div ref={khungRef} className={`ts1078-khung${dangKeo ? ' dang-keo' : ''}`}>
+        <div className="ts1078-tren" style={{ height: `calc(${tiLeTren}% - 3px)` }}>
+          <section className="ts1077-khoi" aria-label="Danh sách chỉ tiêu">
         <div className="ts1077-khoi-dau">
           <h3>Chỉ tiêu</h3>
           <span className="ts1077-goi">
@@ -597,13 +654,12 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                 <th className="c">Lấy số &gt;= 0</th>
                 <th className="c">Ẩn</th>
                 <th className="c">Ẩn khi in</th>
-                <th aria-label="Trạng thái sửa" />
               </tr>
             </thead>
             <tbody>
               {mau.dong.length === 0 && (
                 <tr>
-                  <td colSpan={10} className="ts1077-rong">
+                  <td colSpan={9} className="ts1077-rong">
                     Báo cáo chưa có chỉ tiêu nào. Bấm &quot;Thêm dòng chỉ tiêu&quot; để tạo dòng đầu tiên.
                   </td>
                 </tr>
@@ -621,7 +677,6 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                 ]
                   .filter(Boolean)
                   .join(' ')
-                const tomTat = d.kieu === 'chiTiet' ? moTaChiTieu(d) : ''
 
                 return (
                   <tr
@@ -634,7 +689,14 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                       chonDong(d.id)
                     }}
                   >
-                    <td className="c">{idx + 1}</td>
+                    <td className="c">
+                      {idx + 1}
+                      {daSua && (
+                        <span className="ts1077-da-sua" title="Đã sửa" aria-label="Đã sửa">
+                          <span className="ts1077-cham" />
+                        </span>
+                      )}
+                    </td>
                     <td>
                       {khoa ? (
                         d.ma || ''
@@ -707,12 +769,6 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                           {d.bieuThuc?.trim() || '—'}
                         </span>
                       )}
-                      {d.kieu === 'chiTiet' && (
-                        <span className="ts1077-ct tom" title={tomTat}>
-                          {tomTat}
-                        </span>
-                      )}
-                      {d.kieu === 'nhapTay' && <span className="ts1077-ct tom">Nhập tay</span>}
                     </td>
                     <td className="c">
                       <input
@@ -754,23 +810,25 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                         onChange={e => capNhatDong(d.id, x => ({ ...x, anKhiNop: e.target.checked }))}
                       />
                     </td>
-                    <td>
-                      {daSua && (
-                        <span className="ts1077-da-sua">
-                          <span className="ts1077-cham" />
-                          Đã sửa
-                        </span>
-                      )}
-                    </td>
                   </tr>
                 )
               })}
             </tbody>
           </table>
         </div>
-      </section>
+          </section>
+        </div>
 
-      {dongChon ? (
+        <div
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label="Kéo để chỉnh tỉ lệ giữa bảng Chỉ tiêu và chi tiết dòng"
+          className={`ts1078-vach${dangKeo ? ' is-drag' : ''}`}
+          onPointerDown={batDauKeo}
+        />
+
+        <div className="ts1078-duoi">
+          {dongChon ? (
         dongChon.kieu === 'chiTiet' ? (
           <LuoiThanhPhan
             dong={dongChon}
@@ -855,6 +913,8 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
           <div className="ts1077-rong">Chọn một chỉ tiêu ở bảng trên để xem hoặc sửa công thức.</div>
         </section>
       )}
+        </div>
+      </div>
 
       {popKieu && popDong &&
         createPortal(

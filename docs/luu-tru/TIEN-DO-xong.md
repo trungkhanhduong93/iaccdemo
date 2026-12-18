@@ -4,6 +4,12 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1083 | Công thức báo cáo: thêm nguồn Dư Nợ, Dư Có đối tượng đầu kỳ vào ô Nguồn số liệu; mẫu TT99 B02 dòng 02 loại thêm đối ứng 511 (theo soát TRUNGDEMO T1082) | Trum | 18/12/2026 | `docs/nhat-ky/2026-12-18-trum-hoan-thien-cong-thuc-bao-cao.md` |
+| T1082 | Soát lệch công thức B01, B02, B03 với DB TRUNGDEMO, ghi bảng lệch để Trum duyệt, không sửa code | Trum | 18/12/2026 | `docs/nhat-ky/2026-12-18-trum-hoan-thien-cong-thuc-bao-cao.md` |
+| T1081 | Công thức báo cáo: bút toán giả mang mã đối tượng, quỹ, hàng hoá… để 21 cột lọc tính thật, số báo cáo cũ giữ nguyên | Trum | 18/12/2026 | `docs/nhat-ky/2026-12-18-trum-hoan-thien-cong-thuc-bao-cao.md` |
+| T1080 | Công thức báo cáo: 22 màu cứng mục T1077 W3 đổi sang biến :root, ô Kỳ ở Xem trước báo cáo có khung, ngăn Lịch sử rộng 720px | Trum | 18/12/2026 | `docs/nhat-ky/2026-12-18-trum-hoan-thien-cong-thuc-bao-cao.md` |
+| T1079 | Công thức báo cáo: bảng dưới dòng Chi tiết đổi tên "Chi tiết dòng", bỏ cột Ghi chú, chú thích "Pđ: phủ định" | Trum | 18/12/2026 | `docs/nhat-ky/2026-12-18-trum-hoan-thien-cong-thuc-bao-cao.md` |
+| T1078 | Công thức báo cáo: bảng Chỉ tiêu và Chi tiết dòng chung một khung kín màn, vạch kéo 55/45, menu Kiểu dòng hết lệch (bù zoom), cột Công thức dòng chỉ hiện ở dòng kiểu Công thức dòng, bỏ cột trạng thái cuối (chấm đã sửa dời vào ô STT) | Trum | 18/12/2026 | `docs/nhat-ky/2026-12-18-trum-hoan-thien-cong-thuc-bao-cao.md` |
 | T1077 | Công thức báo cáo gói Pro: khai công thức dòng theo lưới kiểu iPOS, lưới chỉ tiêu ở trên, lưới thành phần có cột lọc ở dưới, hộp Xem trước báo cáo | Trum | 18/12/2026 | [2026-12-18-trum-cong-thuc-dong-ipos.md](../nhat-ky/2026-12-18-trum-cong-thuc-dong-ipos.md) |
 | T1076 | Form có 2 nút Lưu: Lưu là nút chính nằm ngoài cùng bên phải, Lưu và thêm thành nút viền đứng trước; chứng từ, danh mục, bảng giá | Trum | 18/12/2026 | [2026-12-18-trum-nut-luu-chinh](../nhat-ky/2026-12-18-trum-nut-luu-chinh.md) |
 | T1075 | Báo cáo kiểm kê trên app: số đầu thẻ, nhãn Thừa/Thiếu và đếm mặt hàng lệch lấy số thừa trừ số thiếu | Trum | 17/12/2026 | [2026-12-17-trum-chenh-lech-kiem-ke](../nhat-ky/2026-12-17-trum-chenh-lech-kiem-ke.md) |

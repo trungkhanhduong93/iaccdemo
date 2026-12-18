@@ -11,12 +11,6 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| T1083 | Công thức báo cáo: thêm nguồn Dư Nợ, Dư Có đối tượng đầu kỳ vào ô Nguồn số liệu; mẫu TT99 B02 dòng 02 loại thêm đối ứng 511 (theo soát TRUNGDEMO T1082) | Trum | Chờ | Sửa `cong-thuc/cot-loc.ts`, `mau-goc.ts`. Giao sau khi T1081 xong |
-| T1078 | Công thức báo cáo: bảng Chỉ tiêu và Chi tiết dòng chung một khung kín màn, vạch kéo 55/45, menu Kiểu dòng hết lệch (bù zoom), cột Công thức dòng chỉ hiện ở dòng kiểu Công thức dòng, bỏ cột trạng thái cuối (chấm đã sửa dời vào ô STT) | Trum | Chờ | Spec `backup/spec-T1078-T1082.md`. Sửa `TrinhSua.tsx`, cuối `app.css` |
-| T1079 | Công thức báo cáo: bảng dưới dòng Chi tiết đổi tên "Chi tiết dòng", bỏ cột Ghi chú, chú thích "Pđ: phủ định" | Trum | Chờ | Spec `backup/spec-T1078-T1082.md`. Sửa `LuoiThanhPhan.tsx` |
-| T1080 | Công thức báo cáo: 22 màu cứng mục T1077 W3 đổi sang biến :root, ô Kỳ ở Xem trước báo cáo có khung, ngăn Lịch sử rộng 720px | Trum | Chờ | Spec `backup/spec-T1078-T1082.md`. Chỉ sửa `app.css` |
-| T1081 | Công thức báo cáo: bút toán giả mang mã đối tượng, quỹ, hàng hoá… để 21 cột lọc tính thật, số báo cáo cũ giữ nguyên | Trum | Chờ | Spec `backup/spec-T1078-T1082.md`. Sửa `so-cai.ts`, `cong-thuc/cot-loc.ts`, `tinh.ts`, `kieu.ts` |
-| T1082 | Soát lệch công thức B01, B02, B03 với DB TRUNGDEMO, ghi bảng lệch để Trum duyệt, không sửa code | Trum | Chờ | Spec `backup/spec-T1078-T1082.md`. Ghi `docs/thiet-ke/cong-thuc-bao-cao/so-lech-trungdemo.md` |
 | T1073 | Bán hàng POS gói Standard: phiếu chi tiết theo giao diện gói Plus, ẩn nút Thu tiền ngay | dinhlanphuongipacc | Đang làm | `ChungTuBanHang.tsx` |
 | T1058 | Công thức báo cáo gói Pro: nối tab Báo cáo vào Cấu hình kế toán, quyền mới, BCTC Pro tính theo cấu hình | Trum | Chờ | Sau T1025 (dinhlanphuongipacc giữ `HeThong.tsx`, `BaoCaoTaiChinh.tsx`). T1057 đã xong, màn tạm ở Hệ thống › Công thức báo cáo chờ dời vào tab Báo cáo |
 | T1039 | `kiem_tra.py --nhanh` ca "Quy trình tiền → Thu tiền mặt" chập chờn: bấm ô xong chỉ chờ 150 ms, form phiếu thu tải lần đầu chậm hơn nên báo "không mở form" hoặc "Esc không quay về Quy trình" | | Chờ | Gặp 2 trong 4 lần chạy ngày 09/12/2026 (T1035, T1038). Chạy tay chờ 1 giây thì đúng. Bộ kiểm ở `tools/kiem_tra.py:5822-5832`, đổi `wait_for_timeout(150)` thành chờ `.fsf h1` |

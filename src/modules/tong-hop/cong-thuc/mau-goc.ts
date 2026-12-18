@@ -166,7 +166,7 @@ const B02_TT99: MauBaoCao = {
   dong: [
     ...B02_DAU,
     ct('02', 'Các khoản giảm trừ doanh thu', [
-      tp('02-1', 1, PS_NO, ['521'], { doiUng: { kieu: 'tru', tk: ['911'] } }),
+      tp('02-1', 1, PS_NO, ['521'], { doiUng: { kieu: 'tru', tk: ['911', '511'] } }),
       // Sổ cái giả ghi giảm trừ trực tiếp bên Nợ 5111
       tp('02-2', 1, PS_NO, ['511'], { doiUng: { kieu: 'tru', tk: ['911', '521'] } }),
     ]),

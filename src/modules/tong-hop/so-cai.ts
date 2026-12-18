@@ -4,8 +4,9 @@ import { kqkd } from '../../data/mock'
 import { k } from '../../ui/format'
 import { tonBanDauMau } from '../kho/data'
 import type { CheDo } from '../../app/che-do'
+import type { KhoaLoc } from './cong-thuc/kieu'
 
-export type BT = [no: string, co: string, tien: number, nhom: string]
+export type BT = [no: string, co: string, tien: number, nhom: string, loc?: Partial<Record<KhoaLoc, string>>]
 
 /** Số dư 01/08/2026: dương là dư Nợ, âm là dư Có. Tài khoản 421 là phần còn lại để cân. */
 const MO_DAU: Record<string, number> = {
@@ -46,30 +47,51 @@ export function butToan(thang: number): BT[] {
   const ql = [k(cp.luong * 0.38), k(cp.matBang * 0.2), k(cp.dienNuoc * 0.15), cp.khauHao]
   const bhCcdc = q.cpBh - bh.reduce((a, v) => a + v, 0)           // phần còn lại vào phân bổ CCDC để tổng đúng KQKD
   const qlKhac = q.cpQl - ql.reduce((a, v) => a + v, 0)
+  // Chia đều công nợ 131 cho 2 khách giữa các tháng để lọc từng khách đều có số dư Nợ dương
+  const khA = thang === 8 ? 'KH001' : 'KL', khB = thang === 8 ? 'KL' : 'KH001'
+  const ndtA = khA === 'KH001' ? 'KHSI' : 'KHLE', ndtB = khB === 'KH001' ? 'KHSI' : 'KHLE'
+  const ldtA = khA === 'KH001' ? 'DN' : 'CN', ldtB = khB === 'KH001' ? 'DN' : 'CN'
   const bt: BT[] = [
-    ['131', '5111', t.dt, 'ban'], ['131', '33311', t.vat, 'ban'],
-    ['1111', '131', t.tm, 'thu'], ['1121', '131', t.ck + t.the, 'thu'], ['1121', '131', k(t.app * 0.86), 'thu'],
-    ['5111', '131', q.giamTru, 'ban'],
-    ['632', '152', t.gv, 'gv'],
-    ['152', '331', mua, 'mua'], ['1331', '331', thueVao, 'mua'], ['331', '1121', mua + thueVao, 'trancc'],
-    ['6421', '334', bh[0], 'cp'], ['6422', '334', ql[0], 'cp'], ['334', '1121', bh[0] + ql[0], 'luong'],
-    ['6421', '242', bh[1], 'cp'], ['6422', '242', ql[1], 'cp'],
-    ['6421', '331', bh[2], 'cp'], ['6422', '331', ql[2], 'cp'], ['331', '1121', bh[2] + ql[2], 'trancc'],
-    ['6422', '214', ql[3], 'cp'], ['6421', '242', bhCcdc, 'cp'], ['6422', '1111', qlKhac, 'chikhac'],
-    ['1121', '515', q.dtTc, 'tc'], ['635', '1121', q.cpTc, 'laivay'], ['1111', '711', q.tnKhac, 'thukhac'], ['811', '1111', q.cpKhac, 'chikhac'],
-    ['1121', '1111', k(t.tm * 0.78), 'noptien'], ['341', '1121', 25_000_000, 'travay'],
-    ['33311', '1331', Math.min(t.vat, thueVao), 'thue'], ['821', '3334', q.thue, 'thue'],
-    ...(thang === 9 ? [['242', '1121', 1_104_000_000, 'thuetruoc'] as BT] : []),      // trả trước tiền thuê mặt bằng quý 4
+    ['131', '5111', t.dt, 'ban', { ctu: 'BH', dt: khA, ndt: ndtA, ldt: ldtA, cv: 'BAR', ncv: 'KM', dv: 'CH-LELOI', hh: 'PHO01', nhh: 'TP', sp: 'SP01', nt: 'VND', kmdt: 'DT-AN', thue: 'T8' }],
+    ['131', '33311', t.vat, 'ban', { ctu: 'BH', dt: khB, ndt: ndtB, ldt: ldtB, dv: 'CH-NGUYENHUE', nt: 'VND', thue: 'T8' }],
+    ['1111', '131', t.tm, 'thu', { ctu: 'PT', dt: khA, ndt: ndtA, ldt: ldtA, dv: 'CH-LELOI', quy: 'TM01', nt: 'VND' }],
+    ['1121', '131', t.ck + t.the, 'thu', { ctu: 'PT', dt: khA, ndt: ndtA, ldt: ldtA, dv: 'CH-NGUYENHUE', nh: 'NH01', nt: 'VND' }],
+    ['1121', '131', k(t.app * 0.86), 'thu', { ctu: 'PT', dt: khB, ndt: ndtB, ldt: ldtB, dv: 'CH-THAODIEN', nh: 'NH02', nt: 'VND', kmdt: 'DT-GIAO' }],
+    ['5111', '131', q.giamTru, 'ban', { ctu: 'BH', dt: khB, ndt: ndtB, ldt: ldtB, dv: 'CH-LELOI', hh: 'CF01', nhh: 'DU', sp: 'SP03', nt: 'VND', kmdt: 'DT-AN', thue: 'T8' }],
+    ['632', '152', t.gv, 'gv', { ctu: 'XK', cv: 'BEP', ncv: 'SC', dv: 'CH-LELOI', hh: 'PHO01', nhh: 'TP', sp: 'SP02', kho: 'K02', nt: 'VND' }],
+    ['152', '331', mua, 'mua', { ctu: 'NK', dt: 'NCC001', ndt: 'NCCTP', dv: 'CH-LELOI', hh: 'PHO02', nhh: 'TP', kho: 'K01', nt: 'VND', ld: 'TMUA' }],
+    ['1331', '331', thueVao, 'mua', { ctu: 'MH', dt: 'NCC001', ndt: 'NCCTP', dv: 'VP', nt: 'VND', thue: 'T10' }],
+    ['331', '1121', mua + thueVao, 'trancc', { ctu: 'PC', dt: 'NCC001', ndt: 'NCCTP', dv: 'VP', nh: 'NH01', nt: 'VND' }],
+    ['6421', '334', bh[0], 'cp', { ctu: 'TH', dt: 'NV001', mcp: 'CP-LUONG', nmcp: 'NCP-BH', dv: 'CH-LELOI', nt: 'VND' }],
+    ['6422', '334', ql[0], 'cp', { ctu: 'TH', dt: 'NV002', mcp: 'CP-LUONG', nmcp: 'NCP-QL', dv: 'VP', nt: 'VND' }],
+    ['334', '1121', bh[0] + ql[0], 'luong', { ctu: 'PC', dt: 'NV001', mcp: 'CP-LUONG', nmcp: 'NCP-QL', dv: 'VP', nh: 'NH01', nt: 'VND' }],
+    ['6421', '242', bh[1], 'cp', { ctu: 'TH', cv: 'CV01', ncv: 'DA', mcp: 'CP-THUE', nmcp: 'NCP-BH', dv: 'CH-THAODIEN', nt: 'VND', ld: 'GDC' }],
+    ['6422', '242', ql[1], 'cp', { ctu: 'TH', cv: 'CV03', ncv: 'SC', mcp: 'CP-THUE', nmcp: 'NCP-QL', dv: 'VP', nt: 'VND' }],
+    ['6421', '331', bh[2], 'cp', { ctu: 'TH', dt: 'NCC003', ndt: 'NCCDV', mcp: 'CP-DN', nmcp: 'NCP-BH', dv: 'CH-NGUYENHUE', nt: 'VND' }],
+    ['6422', '331', ql[2], 'cp', { ctu: 'TH', dt: 'NCC003', ndt: 'NCCDV', mcp: 'CP-DN', nmcp: 'NCP-QL', dv: 'VP', nt: 'VND' }],
+    ['331', '1121', bh[2] + ql[2], 'trancc', { ctu: 'PC', dt: 'NCC003', ndt: 'NCCDV', dv: 'VP', nh: 'NH02', nt: 'VND' }],
+    ['6422', '214', ql[3], 'cp', { ctu: 'TH', nmcp: 'NCP-QL', dv: 'VP', nt: 'VND', lts: 'TSHH', nv: 'NVCSH', ld: 'GDC' }],
+    ['6421', '242', bhCcdc, 'cp', { ctu: 'TH', cv: 'CV02', ncv: 'KM', mcp: 'CP-QC', nmcp: 'NCP-BH', dv: 'CH-THAODIEN', nt: 'VND', lts: 'CCDC' }],
+    ['6422', '1111', qlKhac, 'chikhac', { ctu: 'PC', mcp: 'CP-VC', nmcp: 'NCP-QL', dv: 'VP', quy: 'TM01', nt: 'VND' }],
+    ['1121', '515', q.dtTc, 'tc', { ctu: 'PT', dv: 'VP', nh: 'NH01', nt: 'USD', kmdt: 'DT-KHAC', thue: 'KCT' }],
+    ['635', '1121', q.cpTc, 'laivay', { ctu: 'PC', dv: 'VP', nh: 'NH01', nt: 'USD', nv: 'NVVAY' }],
+    ['1111', '711', q.tnKhac, 'thukhac', { ctu: 'PT', dv: 'VP', quy: 'TM02', nt: 'VND', kmdt: 'DT-KHAC', thue: 'KCT' }],
+    ['811', '1111', q.cpKhac, 'chikhac', { ctu: 'PC', dv: 'VP', quy: 'TM02', nt: 'VND', ld: 'GTL' }],
+    ['1121', '1111', k(t.tm * 0.78), 'noptien', { ctu: 'TH', dv: 'CH-LELOI', quy: 'TM01', nh: 'NH02', nt: 'VND' }],
+    ['341', '1121', 25_000_000, 'travay', { ctu: 'PC', dv: 'VP', nh: 'NH01', nt: 'VND', nv: 'NVVAY' }],
+    ['33311', '1331', Math.min(t.vat, thueVao), 'thue', { ctu: 'TH', dv: 'VP', nt: 'VND', thue: 'T8' }],
+    ['821', '3334', q.thue, 'thue', { ctu: 'TH', dv: 'VP', nt: 'VND', thue: 'KCT' }],
+    ...(thang === 9 ? [['242', '1121', 1_104_000_000, 'thuetruoc', { ctu: 'PC', mcp: 'CP-THUE', dv: 'VP', nh: 'NH01', nt: 'VND', ld: 'TMUA' }] as BT] : []),      // trả trước tiền thuê mặt bằng quý 4
   ]
   // Kết chuyển cuối kỳ
   const ps = (tk: string, ben: 0 | 1) => bt.reduce((a, b) => a + (b[ben] === tk ? b[2] : 0), 0)
   const kc: BT[] = [
-    ['5111', '911', ps('5111', 1) - ps('5111', 0), 'kc'], ['515', '911', q.dtTc, 'kc'], ['711', '911', q.tnKhac, 'kc'],
-    ['911', '632', t.gv, 'kc'], ['911', '6421', ps('6421', 0), 'kc'], ['911', '6422', ps('6422', 0), 'kc'],
-    ['911', '635', q.cpTc, 'kc'], ['911', '811', q.cpKhac, 'kc'], ['911', '821', q.thue, 'kc'],
+    ['5111', '911', ps('5111', 1) - ps('5111', 0), 'kc', { ctu: 'KC' }], ['515', '911', q.dtTc, 'kc', { ctu: 'KC' }], ['711', '911', q.tnKhac, 'kc', { ctu: 'KC' }],
+    ['911', '632', t.gv, 'kc', { ctu: 'KC' }], ['911', '6421', ps('6421', 0), 'kc', { ctu: 'KC' }], ['911', '6422', ps('6422', 0), 'kc', { ctu: 'KC' }],
+    ['911', '635', q.cpTc, 'kc', { ctu: 'KC' }], ['911', '811', q.cpKhac, 'kc', { ctu: 'KC' }], ['911', '821', q.thue, 'kc', { ctu: 'KC' }],
   ]
   const lai = kc.reduce((a, b) => a + (b[1] === '911' ? b[2] : 0) - (b[0] === '911' ? b[2] : 0), 0)
-  kc.push(lai >= 0 ? ['911', '421', lai, 'kc'] : ['421', '911', -lai, 'kc'])
+  kc.push(lai >= 0 ? ['911', '421', lai, 'kc', { ctu: 'KC', nv: 'NVCSH' }] : ['421', '911', -lai, 'kc', { ctu: 'KC', nv: 'NVCSH' }])
   return [...bt, ...kc].filter(b => b[2] !== 0)
 }
 

@@ -4,6 +4,8 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 18/12/2026
 
+- T1078–T1080: Công thức báo cáo: bảng Chỉ tiêu và Chi tiết dòng chung một khung kéo giãn hết màn, có vạch kéo chia trên dưới. Menu Kiểu dòng mở sát nút. Cột Công thức dòng chỉ hiện ở dòng kiểu Công thức dòng. Bảng dưới đổi tên Chi tiết dòng, bỏ cột Ghi chú. Ô Kỳ ở Xem trước báo cáo có khung, ngăn Lịch sử hẹp lại.
+- T1081, T1083: Công thức báo cáo: 21 cột lọc (đối tượng, quỹ, hàng hoá, kho...) tính thật khi Xem trước báo cáo. Ô Nguồn số liệu có thêm Dư Nợ, Dư Có đối tượng đầu kỳ.
 - T1077: Cấu hình kế toán › Công thức báo cáo: khai công thức theo lưới. Lưới trên là chỉ tiêu, chọn một dòng thì lưới dưới hiện các thành phần với nguồn số liệu, tài khoản, cột lọc. Nút Xem trước báo cáo mở bản in đủ báo cáo với số liệu mẫu.
 - T1076: Form chứng từ, danh mục, bảng giá: nút Lưu thành nút xanh, nằm ngoài cùng bên phải. Lưu và thêm thành nút viền, đứng trước.
 
