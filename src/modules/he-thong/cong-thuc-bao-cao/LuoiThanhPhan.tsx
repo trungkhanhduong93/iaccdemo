@@ -278,6 +278,7 @@ function OLoc({
   )
 }
 
+/** Ô Cột số: tự gõ mã cột (C01, C02…), không chọn từ danh sách (T1091). Gõ mã chưa có thì viền đỏ. */
 function OCotSo({
   giaTri,
   dsCot,
@@ -289,53 +290,29 @@ function OCotSo({
   khoa: boolean
   onDoi: (ma: string) => void
 }) {
-  const [mo, setMo] = useState(false)
-  const btnRef = useRef<HTMLButtonElement>(null)
-  const chon = dsCot.find(c => c.ma === giaTri)
-  const nhan = chon ? chon.ma : giaTri || 'Chọn cột'
+  const [nhap, setNhap] = useState(giaTri)
+  useEffect(() => setNhap(giaTri), [giaTri])
+  const coCot = dsCot.some(c => c.ma === giaTri)
+  const chot = () => {
+    const ma = nhap.trim().toUpperCase()
+    if (ma && ma !== giaTri) onDoi(ma)
+    else setNhap(giaTri)
+  }
 
   return (
-    <>
-      <button
-        ref={btnRef}
-        type="button"
-        disabled={khoa}
-        className="ltp-o-chon"
-        title={nhan}
-        aria-haspopup="listbox"
-        aria-expanded={mo}
-        aria-label="Cột số"
-        onClick={() => setMo(o => !o)}
-      >
-        <span className="ltp-o-chon-txt">{nhan}</span>
-        {!khoa && <Icon n="chevd" className="ic sm" />}
-      </button>
-      {mo && !khoa && (
-        <Popover
-          anchor={btnRef}
-          open={mo}
-          onClose={() => setMo(false)}
-          width={210}
-          role="listbox"
-          className="ltp-pop-nguon"
-        >
-          {dsCot.map(c => (
-            <button
-              key={c.id}
-              data-mi
-              type="button"
-              role="option"
-              aria-selected={c.ma === giaTri}
-              className={`mi${c.ma === giaTri ? ' on' : ''}`}
-              onClick={() => { onDoi(c.ma); setMo(false) }}
-            >
-              <span className="mi-t"><b>{c.ma}</b></span>
-              {c.ma === giaTri && <Icon n="check" className="ic sm mi-ok" />}
-            </button>
-          ))}
-        </Popover>
-      )}
-    </>
+    <input
+      type="text"
+      className="ltp-so"
+      style={{ textAlign: 'left', ...(coCot ? {} : { borderColor: 'var(--red)' }) }}
+      disabled={khoa}
+      value={nhap}
+      placeholder="C01"
+      title={coCot ? undefined : `Chưa có cột ${giaTri}`}
+      aria-label="Cột số"
+      onChange={e => setNhap(e.target.value)}
+      onBlur={chot}
+      onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
+    />
   )
 }
 
@@ -673,32 +650,38 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, dsCot, onDoi }: LuoiThanhPhanP
               ))}
             </tr>
             <tr className="ltp-cot">
-              <th className="ltp-dinh ltp-c" style={{ left: 0, width: W_STT, minWidth: W_STT }}>#</th>
-              <th className="ltp-dinh" style={{ left: LEFT_COT, width: W_COT, minWidth: W_COT }}>Cột số</th>
-              <th className="ltp-dinh ltp-c" style={{ left: LEFT_PHEP, width: W_PHEP, minWidth: W_PHEP }}>Phép tính</th>
-              <th className="ltp-dinh" style={{ left: LEFT_NGUON, width: W_NGUON, minWidth: W_NGUON }}>Nguồn số liệu</th>
-              <th className="ltp-dinh ltp-dinh-cuoi" style={{ left: LEFT_TK, width: W_TK, minWidth: W_TK }}>Tài khoản</th>
+              <th rowSpan={2} className="ltp-dinh ltp-c" style={{ left: 0, width: W_STT, minWidth: W_STT }}>#</th>
+              <th rowSpan={2} className="ltp-dinh" style={{ left: LEFT_COT, width: W_COT, minWidth: W_COT }}>Cột số</th>
+              <th rowSpan={2} className="ltp-dinh ltp-c" style={{ left: LEFT_PHEP, width: W_PHEP, minWidth: W_PHEP }}>Phép tính</th>
+              <th rowSpan={2} className="ltp-dinh" style={{ left: LEFT_NGUON, width: W_NGUON, minWidth: W_NGUON }}>Nguồn số liệu</th>
+              <th rowSpan={2} className="ltp-dinh ltp-dinh-cuoi" style={{ left: LEFT_TK, width: W_TK, minWidth: W_TK }}>Tài khoản</th>
 
-              <th style={{ minWidth: 135 }}>TK đối ứng</th>
-              <th className="ltp-pd" title="Phủ định: loại trừ các mã ở ô bên trái">Pđ</th>
+              <th colSpan={2} className="ltp-cap">TK đối ứng</th>
 
               {cotCtu && (
                 <>
                   <th
-                    className={cotCtu.tinh ? undefined : 'ltp-chua'}
-                    style={{ minWidth: 130 }}
+                    colSpan={2}
+                    className={cotCtu.tinh ? 'ltp-cap' : 'ltp-cap ltp-chua'}
                     title={cotCtu.tinh ? undefined : 'Bản mẫu chưa có dữ liệu để tính cột này'}
                   >
                     <span>{cotCtu.ten}</span>
                   </th>
-                  <th className="ltp-pd" title="Phủ định: loại trừ các mã ở ô bên trái">Pđ</th>
                 </>
               )}
 
-              <th style={{ minWidth: 120 }}>Giá trị gõ vào</th>
+              <th rowSpan={2} style={{ minWidth: 120 }}>Giá trị gõ vào</th>
 
               {cotLocSau.map(c => (
                 <HeaderCotLoc key={c.k} cot={c} />
+              ))}
+            </tr>
+            {/* Tầng dưới tên cột lọc: ô chọn mã và ô Phủ định của chính cột đó (T1091) */}
+            <tr className="ltp-con">
+              <HeaderCon rong={135} />
+              {cotCtu && <HeaderCon rong={130} />}
+              {cotLocSau.map(c => (
+                <HeaderCon key={c.k} rong={DO_RONG_LOC[c.k] ?? 125} />
               ))}
             </tr>
           </thead>
@@ -846,17 +829,22 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, dsCot, onDoi }: LuoiThanhPhanP
 }
 
 function HeaderCotLoc({ cot }: { cot: CotLoc }) {
-  const rong = DO_RONG_LOC[cot.k] ?? 125
+  return (
+    <th
+      colSpan={2}
+      className={cot.tinh ? 'ltp-cap' : 'ltp-cap ltp-chua'}
+      title={cot.tinh ? undefined : 'Bản mẫu chưa có dữ liệu để tính cột này'}
+    >
+      {cot.tinh ? cot.ten : <span>{cot.ten}</span>}
+    </th>
+  )
+}
+
+function HeaderCon({ rong }: { rong: number }) {
   return (
     <>
-      <th
-        className={cot.tinh ? undefined : 'ltp-chua'}
-        style={{ minWidth: rong }}
-        title={cot.tinh ? undefined : 'Bản mẫu chưa có dữ liệu để tính cột này'}
-      >
-        {cot.tinh ? cot.ten : <span>{cot.ten}</span>}
-      </th>
-      <th className="ltp-pd" title="Phủ định: loại trừ các mã ở ô bên trái">Pđ</th>
+      <th style={{ minWidth: rong }}>Chọn</th>
+      <th className="ltp-pd" title="Phủ định: lấy tất cả trừ các mã ở ô Chọn bên trái">Pđ</th>
     </>
   )
 }

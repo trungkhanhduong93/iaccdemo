@@ -52,8 +52,8 @@ export interface NguonLuaChon {
 export const NGUON_LUA_CHON: NguonLuaChon[] = [
   { key: 'phatSinh:co:trongKy', nhan: 'PS Có trong kỳ', nhom: 'Phát sinh', nguon: { loai: 'phatSinh', ben: 'co', khoang: 'trongKy' } },
   { key: 'phatSinh:no:trongKy', nhan: 'PS Nợ trong kỳ', nhom: 'Phát sinh', nguon: { loai: 'phatSinh', ben: 'no', khoang: 'trongKy' } },
-  { key: 'phatSinh:co:luyKe', nhan: 'PS Có luỹ kế', nhom: 'Phát sinh', nguon: { loai: 'phatSinh', ben: 'co', khoang: 'luyKe' } },
-  { key: 'phatSinh:no:luyKe', nhan: 'PS Nợ luỹ kế', nhom: 'Phát sinh', nguon: { loai: 'phatSinh', ben: 'no', khoang: 'luyKe' } },
+  { key: 'phatSinh:co:luyKe', nhan: 'PS Có đến cuối kỳ', nhom: 'Phát sinh', nguon: { loai: 'phatSinh', ben: 'co', khoang: 'luyKe' } },
+  { key: 'phatSinh:no:luyKe', nhan: 'PS Nợ đến cuối kỳ', nhom: 'Phát sinh', nguon: { loai: 'phatSinh', ben: 'no', khoang: 'luyKe' } },
   { key: 'phatSinh:co:kyTruoc', nhan: 'PS Có kỳ trước', nhom: 'Phát sinh', nguon: { loai: 'phatSinh', ben: 'co', khoang: 'kyTruoc' } },
   { key: 'phatSinh:no:kyTruoc', nhan: 'PS Nợ kỳ trước', nhom: 'Phát sinh', nguon: { loai: 'phatSinh', ben: 'no', khoang: 'kyTruoc' } },
   { key: 'phatSinh:co:cungKyNamTruoc', nhan: 'PS Có cùng kỳ năm trước', nhom: 'Phát sinh', nguon: { loai: 'phatSinh', ben: 'co', khoang: 'cungKyNamTruoc' } },

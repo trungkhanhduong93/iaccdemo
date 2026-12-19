@@ -56843,3 +56843,29 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* ── Lưới Chi tiết dòng: tiêu đề cột lọc hai tầng, vạch đậm ngăn từng cặp Chọn và Pđ (T1091) ── */
+.ltp-bang thead tr.ltp-cot th {
+  height: 26px;
+}
+
+.ltp-bang thead tr.ltp-con th {
+  position: sticky;
+  top: 50px;
+  z-index: 2;
+  height: 22px;
+  background: var(--tint);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.ltp-bang thead th.ltp-cap {
+  text-align: center;
+}
+
+.ltp-bang th.ltp-pd,
+.ltp-bang td.ltp-pd,
+.ltp-bang thead th.ltp-cap {
+  border-right: 2px solid var(--muted);
+}
