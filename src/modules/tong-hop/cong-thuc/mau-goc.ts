@@ -62,16 +62,37 @@ const PS_NO: Nguon = { loai: 'phatSinh', ben: 'no', khoang: 'trongKy' }
 const PS_CO: Nguon = { loai: 'phatSinh', ben: 'co', khoang: 'trongKy' }
 const PS_NO_KT: Nguon = { loai: 'phatSinh', ben: 'no', khoang: 'kyTruoc' }
 const PS_CO_KT: Nguon = { loai: 'phatSinh', ben: 'co', khoang: 'kyTruoc' }
+const PS_NO_LK: Nguon = { loai: 'phatSinh', ben: 'no', khoang: 'luyKe' }
+const PS_CO_LK: Nguon = { loai: 'phatSinh', ben: 'co', khoang: 'luyKe' }
 
-const b01 = (id: string, dau: 1 | -1, ben: 'no' | 'co', tk: string[], dt = false): ThanhPhan[] => {
+const b01MotDong = (id: string, dau: 1 | -1, ben: 'no' | 'co', tk: string[], dt = false): ThanhPhan[] => {
   const n1: Nguon = dt ? (ben === 'no' ? DU_DT_NO : DU_DT_CO) : (ben === 'no' ? DU_NO : DU_CO)
   const n2: Nguon = dt ? (ben === 'no' ? DU_DT_NO_DN : DU_DT_CO_DN) : (ben === 'no' ? DU_NO_DN : DU_CO_DN)
   return tp2(id, dau, n1, n2, tk)
 }
 
+// TK Dư Nợ / Dư Có không tách đối tượng: C01 tính từ số dư đầu năm cộng trừ phát sinh luỹ kế để giữ dấu âm TK chi tiết (T1088)
+const b01 = (id: string, dau: 1 | -1, ben: 'no' | 'co', tk: string[], dt = false): ThanhPhan[] => {
+  if (dt) return b01MotDong(id, dau, ben, tk, true)
+  const tru: 1 | -1 = dau === 1 ? -1 : 1
+  const no = ben === 'no'
+  const duChinhDN = no ? DU_NO_DN : DU_CO_DN
+  const duDoiDN = no ? DU_CO_DN : DU_NO_DN
+  const psChinhLK = no ? PS_NO_LK : PS_CO_LK
+  const psDoiLK = no ? PS_CO_LK : PS_NO_LK
+  return [
+    { id, cot: 'C01', dau, nguon: duChinhDN, tk },
+    { id: `${id}-2`, cot: 'C01', dau: tru, nguon: duDoiDN, tk },
+    { id: `${id}-3`, cot: 'C01', dau, nguon: psChinhLK, tk },
+    { id: `${id}-4`, cot: 'C01', dau: tru, nguon: psDoiLK, tk },
+    { id: `${id}-5`, cot: 'C02', dau, nguon: duChinhDN, tk },
+    { id: `${id}-6`, cot: 'C02', dau: tru, nguon: duDoiDN, tk },
+  ]
+}
+
 const b01LuongTinh = (ma: string, tk: string[]): ThanhPhan[] => [
-  ...b01(`${ma}-1`, 1, 'co', tk),
-  ...b01(`${ma}-2`, -1, 'no', tk),
+  ...b01MotDong(`${ma}-1`, 1, 'co', tk),
+  ...b01MotDong(`${ma}-2`, -1, 'no', tk),
 ]
 
 const b02 = (
@@ -114,11 +135,12 @@ const B01_TT99: MauBaoCao = {
     tong('130', 'III. Các khoản phải thu ngắn hạn', '[131]+[132]+[133]+[134]+[135]+[136]+[137]', { dam: true }),
     ct('131', '1. Phải thu ngắn hạn của khách hàng', b01('131-1', 1, 'no', ['131'], true), { cap: 1 }),
     ct('132', '2. Trả trước cho người bán ngắn hạn', b01('132-1', 1, 'no', ['331'], true), { cap: 1 }),
-    ct('133', '3. Phải thu nội bộ ngắn hạn', b01('133-1', 1, 'no', ['1362', '1363', '1368']), { cap: 1 }),
-    ct('134', '4. Phải thu theo tiến độ hợp đồng xây dựng', b01('134-1', 1, 'no', ['337']), { cap: 1, amVe0: true }),
+    ct('133', '3. Phải thu nội bộ ngắn hạn', b01MotDong('133-1', 1, 'no', ['1362', '1363', '1368']), { cap: 1 }),
+    ct('134', '4. Phải thu theo tiến độ hợp đồng xây dựng', b01MotDong('134-1', 1, 'no', ['337']), { cap: 1, amVe0: true }),
     ct('135', '5. Phải thu ngắn hạn khác', [
       ...b01('135-1', 1, 'no', ['1385', '1388', '3388'], true),
-      ...b01('135-2', 1, 'no', ['141', '244', '1283']),
+      ...b01MotDong('135-2', 1, 'no', ['141']),
+      ...b01('135-3', 1, 'no', ['244', '1283']),
     ], { cap: 1 }),
     ct('136', '6. Dự phòng phải thu ngắn hạn khó đòi (*)', b01('136-1', -1, 'co', ['2293']), { cap: 1 }),
     ct('137', '7. Tài sản thiếu chờ xử lý', b01('137-1', 1, 'no', ['1381']), { cap: 1 }),
@@ -140,7 +162,7 @@ const B01_TT99: MauBaoCao = {
     tong('210', 'I. Các khoản phải thu dài hạn', '[211]+[212]+[213]+[214]+[215]+[216]', { dam: true }),
     ct('211', '1. Phải thu dài hạn của khách hàng', [], { cap: 1 }),
     ct('212', '2. Trả trước cho người bán dài hạn', [], { cap: 1 }),
-    ct('213', '3. Vốn kinh doanh ở đơn vị trực thuộc', b01('213-1', 1, 'no', ['1361']), { cap: 1 }),
+    ct('213', '3. Vốn kinh doanh ở đơn vị trực thuộc', b01MotDong('213-1', 1, 'no', ['1361']), { cap: 1 }),
     ct('214', '4. Phải thu nội bộ dài hạn', [], { cap: 1 }),
     ct('215', '5. Phải thu dài hạn khác', [], { cap: 1 }),
     ct('216', '6. Dự phòng phải thu dài hạn khó đòi (*)', [], { cap: 1 }),
@@ -191,14 +213,15 @@ const B01_TT99: MauBaoCao = {
     ct('313', '3. Phải trả cổ tức, lợi nhuận', [], { cap: 1 }),
     tong('314', '4. Thuế và các khoản phải nộp Nhà nước ngắn hạn', bieuThucCong(MA_THUE_NV_TT99), { cap: 1 }),
     ...dongThueAn(MA_THUE_NV_TT99, 'co'),
-    ct('315', '5. Phải trả người lao động', b01('315-1', 1, 'co', ['334']), { cap: 1 }),
+    ct('315', '5. Phải trả người lao động', b01MotDong('315-1', 1, 'co', ['334']), { cap: 1 }),
     ct('316', '6. Chi phí phải trả ngắn hạn', b01('316-1', 1, 'co', ['335']), { cap: 1 }),
-    ct('317', '7. Phải trả nội bộ ngắn hạn', b01('317-1', 1, 'co', ['3362', '3363', '3368']), { cap: 1 }),
-    ct('318', '8. Phải trả theo tiến độ hợp đồng xây dựng ngắn hạn', b01('318-1', 1, 'co', ['337']), { cap: 1, amVe0: true }),
-    ct('319', '9. Doanh thu chờ phân bổ ngắn hạn', b01('319-1', 1, 'co', ['3387']), { cap: 1 }),
+    ct('317', '7. Phải trả nội bộ ngắn hạn', b01MotDong('317-1', 1, 'co', ['3362', '3363', '3368']), { cap: 1 }),
+    ct('318', '8. Phải trả theo tiến độ hợp đồng xây dựng ngắn hạn', b01MotDong('318-1', 1, 'co', ['337']), { cap: 1, amVe0: true }),
+    ct('319', '9. Doanh thu chờ phân bổ ngắn hạn', b01MotDong('319-1', 1, 'co', ['3387']), { cap: 1 }),
     ct('320', '10. Phải trả ngắn hạn khác', [
       ...b01('320-1', 1, 'co', ['1385', '1388', '3388'], true),
-      ...b01('320-2', 1, 'co', ['3381', '3382', '3383', '3384', '3385', '3386', '344']),
+      ...b01MotDong('320-2', 1, 'co', ['3381', '3382', '3383', '3384', '3385', '3386']),
+      ...b01('320-3', 1, 'co', ['344']),
     ], { cap: 1 }),
     ct('321', '11. Vay và nợ thuê tài chính ngắn hạn', [], { cap: 1 }),
     ct('322', '12. Dự phòng phải trả ngắn hạn', b01('322-1', 1, 'co', ['352']), { cap: 1 }),
@@ -210,7 +233,7 @@ const B01_TT99: MauBaoCao = {
     ct('332', '2. Người mua trả tiền trước dài hạn', [], { cap: 1 }),
     ct('333', '3. Thuế và các khoản phải nộp Nhà nước dài hạn', [], { cap: 1 }),
     ct('334', '4. Chi phí phải trả dài hạn', [], { cap: 1 }),
-    ct('335', '5. Phải trả nội bộ về vốn kinh doanh', b01('335-1', 1, 'co', ['3361']), { cap: 1 }),
+    ct('335', '5. Phải trả nội bộ về vốn kinh doanh', b01MotDong('335-1', 1, 'co', ['3361']), { cap: 1 }),
     ct('336', '6. Phải trả nội bộ dài hạn', [], { cap: 1 }),
     ct('337', '7. Doanh thu chờ phân bổ dài hạn', [], { cap: 1 }),
     ct('338', '8. Phải trả dài hạn khác', [], { cap: 1 }),
@@ -261,10 +284,10 @@ const B01_TT133: MauBaoCao = {
     tong('130', 'III. Các khoản phải thu', '[131]+[132]+[133]+[134]+[135]+[136]', { dam: true }),
     ct('131', '1. Phải thu của khách hàng', b01('131-1', 1, 'no', ['131'], true), { cap: 1, drill: '/app/tien/2-2-5' }),
     ct('132', '2. Trả trước cho người bán', b01('132-1', 1, 'no', ['331'], true), { cap: 1 }),
-    ct('133', '3. Vốn kinh doanh ở đơn vị trực thuộc', b01('133-1', 1, 'no', ['1361']), { cap: 1 }),
+    ct('133', '3. Vốn kinh doanh ở đơn vị trực thuộc', b01MotDong('133-1', 1, 'no', ['1361']), { cap: 1 }),
     ct('134', '4. Phải thu khác', [
       ...b01('134-1', 1, 'no', ['1388', '3388'], true),
-      ...b01('134-2', 1, 'no', ['1368', '1386', '141']),
+      ...b01MotDong('134-2', 1, 'no', ['1368', '1386', '141']),
     ], { cap: 1 }),
     ct('135', '5. Tài sản thiếu chờ xử lý', b01('135-1', 1, 'no', ['1381']), { cap: 1 }),
     ct('136', '6. Dự phòng phải thu khó đòi (*)', b01('136-1', -1, 'co', ['2293']), { cap: 1 }),
@@ -290,13 +313,14 @@ const B01_TT133: MauBaoCao = {
     ct('312', '2. Người mua trả tiền trước', b01('312-1', 1, 'co', ['131'], true), { cap: 1 }),
     tong('313', '3. Thuế và các khoản phải nộp Nhà nước', bieuThucCong(MA_THUE_NV_TT133), { cap: 1 }),
     ...dongThueAn(MA_THUE_NV_TT133, 'co'),
-    ct('314', '4. Phải trả người lao động', b01('314-1', 1, 'co', ['334']), { cap: 1 }),
+    ct('314', '4. Phải trả người lao động', b01MotDong('314-1', 1, 'co', ['334']), { cap: 1 }),
     ct('315', '5. Phải trả khác', [
       ...b01('315-1', 1, 'co', ['1388', '3388'], true),
-      ...b01('315-2', 1, 'co', ['335', '3368', '3381', '3382', '3383', '3384', '3385', '3386', '3387']),
+      ...b01MotDong('315-2', 1, 'co', ['3368', '3381', '3382', '3383', '3384', '3385', '3386', '3387']),
+      ...b01('315-3', 1, 'co', ['335']),
     ], { cap: 1 }),
     ct('316', '6. Vay và nợ thuê tài chính', b01('316-1', 1, 'co', ['341']), { cap: 1 }),
-    ct('317', '7. Phải trả nội bộ về vốn kinh doanh', b01('317-1', 1, 'co', ['3361']), { cap: 1 }),
+    ct('317', '7. Phải trả nội bộ về vốn kinh doanh', b01MotDong('317-1', 1, 'co', ['3361']), { cap: 1 }),
     ct('318', '8. Dự phòng phải trả', b01('318-1', 1, 'co', ['352']), { cap: 1 }),
     ct('319', '9. Quỹ khen thưởng, phúc lợi', b01('319-1', 1, 'co', ['353']), { cap: 1 }),
     ct('320', '10. Quỹ phát triển khoa học và công nghệ', b01('320-1', 1, 'co', ['356']), { cap: 1 }),

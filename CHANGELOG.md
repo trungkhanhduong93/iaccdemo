@@ -4,6 +4,9 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 19/12/2026
 
+- T1087: Công thức báo cáo: ô Cột số ở lưới Chi tiết dòng chỉ hiện mã cột (C01, C02).
+- T1088: Mẫu gốc B01: tài khoản dư Nợ, dư Có lấy số cuối kỳ bằng 4 dòng (+Dư Nợ đầu năm, −Dư Có đầu năm, +PS Nợ luỹ kế, −PS Có luỹ kế), số đầu năm bằng 2 dòng; tài khoản lưỡng tính giữ 1 dòng.
+- T1089: Số âm hiện trong ngoặc, ví dụ (50), ở mọi màn; ô nhập số hiểu "(50)" là -50.
 - T1084: Công thức báo cáo: mỗi thành phần ở lưới Chi tiết có ô Cột số (C01..C99), số của cột là tổng các thành phần ghi vào cột đó. Hộp Cấu hình cột có nút "+ Thêm cột số". Dòng Nhập tay nhập riêng từng cột, từng kỳ. Công thức đã sửa trên trình duyệt trở về mẫu gốc.
 - T1085: Công thức báo cáo: cột lọc "Lý do tăng giảm" đổi thành "Lý do nghiệp vụ", chọn theo danh mục lý do thu, chi.
 - T1086: Mẫu gốc B01, B02, B03 theo TT99 và TT133 chép công thức từ phần mềm cũ, mã dòng theo Thông tư 99/2025. B02, B03 có cột kỳ trước.

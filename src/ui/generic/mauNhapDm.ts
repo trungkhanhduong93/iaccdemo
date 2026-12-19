@@ -9,6 +9,17 @@ import { TRUONG_DM, hopPp, type TruongDM, type KhoiDM, type CauHinhDM, type Kieu
 import { heThongTk, locTkChiTiet } from '../../modules/danh-muc/he-thong-tk'
 import { addCatalogRow, ghiDeCatalogRow, danhDauNhap, sinhMaKeTiep, getAllCatalogRows } from './danhMucStore'
 
+/** Đọc số từ ô nhập Excel/bảng: hỗ trợ dấu chấm ngăn nghìn, phẩy thập phân, số âm dấu trừ hoặc trong ngoặc (1.234) */
+function docSoNhap(s: string): number {
+  const t = s.trim()
+  const am = t.startsWith('(') && t.endsWith(')')
+  const bo = am ? t.slice(1, -1).trim() : t
+  if (am && !bo) return NaN
+  const n = Number(bo.replace(/\./g, '').replace(',', '.'))
+  const kq = am ? -n : n
+  return kq === 0 ? 0 : kq
+}
+
 export interface CotMau {
   k: string
   nhan: string
@@ -488,8 +499,7 @@ export async function docFileNhapDm(
           if (typeof raw === 'number') {
             rowVal[c.k] = raw
           } else {
-            const clean = strVal.replace(/\./g, '').replace(',', '.')
-            const num = Number(clean)
+            const num = docSoNhap(strVal)
             if (isNaN(num)) {
               rowLoi.push({ dong: rNum, cot: c.nhanGoc, lyDo: 'Không phải số' })
             } else {
@@ -664,8 +674,7 @@ function parseVaKiemTraGiaTri(
   }
 
   if (c.kieu === 'tien' || c.kieu === 'so') {
-    const clean = strVal.replace(/\./g, '').replace(',', '.')
-    const num = Number(clean)
+    const num = docSoNhap(strVal)
     if (isNaN(num)) {
       lyDo.push(`${c.nhanGoc} không phải số`)
       if (!oLoi.includes(c.k)) oLoi.push(c.k)
@@ -965,7 +974,7 @@ export async function kiemFileNhapDm(
           } else {
             let khac = false
             if (c.kieu === 'tien' || c.kieu === 'so') {
-              const numParsed = Number(strVal.replace(/\./g, '').replace(',', '.'))
+              const numParsed = docSoNhap(strVal)
               khac = isNaN(numParsed) || numParsed !== Number(dongCu[c.k])
             } else if (c.k === '_tt') {
               // _tt kiểu tích nhưng thiếu giá trị là đang sử dụng, nên xét trước nhánh tích

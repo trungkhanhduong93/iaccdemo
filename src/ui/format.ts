@@ -18,14 +18,27 @@ export const money = (n: number) => {
   if (isNaN(n) || !isFinite(n)) return ''
   const thap = layLamTron().vnd   // số thập phân số tiền VND ở Cấu hình kế toán, mặc định 0
   if (thap > 0) {
-    const [ng, le = ''] = Math.abs(n).toFixed(thap).split('.')
-    return (n < 0 && Number(Math.abs(n).toFixed(thap)) !== 0 ? '-' : '') + ng.replace(/\B(?=(\d{3})+(?!\d))/g, dauNgan()) + dauThap() + le
+    const goc = Math.abs(n).toFixed(thap)
+    const [ng, le = ''] = goc.split('.')
+    const chu = ng.replace(/\B(?=(\d{3})+(?!\d))/g, dauNgan()) + dauThap() + le
+    return n < 0 && Number(goc) !== 0 ? `(${chu})` : chu
   }
-  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, dauNgan())
+  const tron = Math.round(n)
+  if (tron === 0) return '0'
+  const chu = Math.abs(tron).toString().replace(/\B(?=(\d{3})+(?!\d))/g, dauNgan())
+  return tron < 0 ? `(${chu})` : chu
 }
 export const moneyD = (n: number) => money(n) + ' đ'
-/** Đọc chuỗi số đã hiện (1.250.000 hoặc 1,250,000; 7,3 hoặc 7.3) ra số theo kiểu chữ số */
-export const docSoChu = (s: string) => Number(s.split(dauNgan()).join('').replace(dauThap(), '.'))
+/** Đọc chuỗi số đã hiện (1.250.000 hoặc 1,250,000; 7,3 hoặc 7.3; số âm trong ngoặc (1.250.000)) ra số theo kiểu chữ số */
+export const docSoChu = (s: string) => {
+  const t = s.trim()
+  const am = t.startsWith('(') && t.endsWith(')')
+  const bo = am ? t.slice(1, -1).trim() : t
+  if (am && !bo) return NaN
+  const n = Number(bo.split(dauNgan()).join('').replace(dauThap(), '.'))
+  const kq = am ? -n : n
+  return kq === 0 ? 0 : kq
+}
 /** Số lượng: có lẻ thì tối đa 2 số thập phân (9,5; 1,25), số nguyên giữ nguyên (T359) */
 export const soLuong = (n: number) => (isNaN(n) || !isFinite(n) ? '' : n.toLocaleString(locSo(), { maximumFractionDigits: 2 }))
 /** 1.284.560.000 -> "1,28 tỷ"; 45.600.000 -> "45,6 tr" */

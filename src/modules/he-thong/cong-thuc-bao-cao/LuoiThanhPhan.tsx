@@ -16,7 +16,7 @@ export interface LuoiThanhPhanProps {
 }
 
 const W_STT = 34
-const W_COT = 150
+const W_COT = 80
 const W_PHEP = 76
 const W_NGUON = 210
 const W_TK = 140
@@ -292,7 +292,7 @@ function OCotSo({
   const [mo, setMo] = useState(false)
   const btnRef = useRef<HTMLButtonElement>(null)
   const chon = dsCot.find(c => c.ma === giaTri)
-  const nhan = chon ? `${chon.ma} – ${chon.ten}` : giaTri || 'Chọn cột'
+  const nhan = chon ? chon.ma : giaTri || 'Chọn cột'
 
   return (
     <>
@@ -329,7 +329,7 @@ function OCotSo({
               className={`mi${c.ma === giaTri ? ' on' : ''}`}
               onClick={() => { onDoi(c.ma); setMo(false) }}
             >
-              <span className="mi-t"><b>{c.ma} – {c.ten}</b></span>
+              <span className="mi-t"><b>{c.ma}</b></span>
               {c.ma === giaTri && <Icon n="check" className="ic sm mi-ok" />}
             </button>
           ))}

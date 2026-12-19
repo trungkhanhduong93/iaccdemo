@@ -196,7 +196,10 @@ export function SoDuBanDau({ sc, mod }: ScreenProps) {
     setCapNhat(null)
   }
   const suaDong = (id: number, p: Row) => setAll(ds => ds.map(r => r.id === id ? { ...r, ...p } : r))
-  const soTien = (v: string) => Number(v.replace(/[^\d-]/g, '')) || 0
+  const soTien = (v: string) => {
+    const n = Number(v.replace(/\D/g, '')) || 0
+    return n && (v.includes('-') || (v.includes('(') && v.includes(')'))) ? -n : n
+  }
   const datSo = (r: Row, k: 'du' | 'no' | 'co', v: number) => {
     if (k === 'du') return suaDong(r.id, { du: v, no: Math.max(0, v), co: Math.max(0, -v) })
     const no = k === 'no' ? v : Number(r.no) || 0, co = k === 'co' ? v : Number(r.co) || 0
@@ -521,7 +524,10 @@ function ChiTietSoDu({ tk, cn, tinhChat, all, setAll, onDong }: { tk: string; cn
     tr?.querySelector<HTMLElement>('button.sel, input')?.focus({ preventScroll: true })
     setDongMoi(null)
   }, [dongMoi])
-  const tuSo = (v: string) => Number(v.replace(/[^\d-]/g, '')) || 0
+  const tuSo = (v: string) => {
+    const n = Number(v.replace(/\D/g, '')) || 0
+    return n && (v.includes('-') || (v.includes('(') && v.includes(')'))) ? -n : n
+  }
   // Ô tìm kiếm lọc các dòng; tổng cộng, STT tính trên các dòng đang hiện
   const [tim, setTim] = useState('')
   const nhanCho: Record<string, Map<string, string>> = { dt: new Map(doiTuong.map(x => [x.v, x.t])), cv: new Map(choCv.map(x => [x.v, x.t])), hh: new Map(hangHoa.map(x => [x.v, x.t])), tp: new Map(choTp.map(x => [x.v, x.t])) }

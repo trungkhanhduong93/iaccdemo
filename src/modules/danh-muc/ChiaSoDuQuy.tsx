@@ -4,8 +4,13 @@
 import { CUA_HANG } from '../../data/mock'
 import { money } from '../../ui/format'
 
-/** Số tiền từ ô nhập: số hoặc chuỗi có dấu chấm ngăn nghìn */
-export const docTien = (x: unknown): number => typeof x === 'number' ? x : Number(String(x ?? '').replace(/[^\d-]/g, '')) || 0
+/** Số tiền từ ô nhập: số hoặc chuỗi có dấu chấm ngăn nghìn, nhận cả số âm trong ngoặc (50) */
+export const docTien = (x: unknown): number => {
+  if (typeof x === 'number') return x
+  const s = String(x ?? '')
+  const n = Number(s.replace(/\D/g, '')) || 0
+  return n && (s.includes('-') || (s.includes('(') && s.includes(')'))) ? -n : n
+}
 
 /** Cửa hàng áp dụng của quỹ theo giá trị form, "Tất cả" hoặc để trống là mọi cửa hàng */
 export function cnCuaQuy(v: Record<string, any>) {

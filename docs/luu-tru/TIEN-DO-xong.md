@@ -4,6 +4,9 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1087 | Công thức báo cáo, lưới Chi tiết dòng: ô Cột số và danh sách thả xuống chỉ hiện mã cột (C01), bỏ tên | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-so-du-4-dong-so-am-ngoac.md` |
+| T1088 | Công thức báo cáo, mẫu gốc B01: TK Dư Nợ, Dư Có lấy số cuối kỳ bằng 4 dòng (+Dư Nợ ĐN −Dư Có ĐN +PS Nợ luỹ kế −PS Có luỹ kế), đầu năm 2 dòng; TK lưỡng tính giữ 1 dòng | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-so-du-4-dong-so-am-ngoac.md` |
+| T1089 | Số âm hiện trong ngoặc (50) ở mọi nơi: hàm money dùng chung, hai hàm đọc số hiểu "(50)" là -50 | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-so-du-4-dong-so-am-ngoac.md` |
 | T1084 | Công thức báo cáo: cột C01..C99 do dòng Chi tiết sinh (ô Cột số kiểu iPOS), thêm nguồn dư đầu/cuối kỳ trước, nút + Thêm cột số, nhập tay theo cột, đổi khoá lưu ct-bc2 | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-cot-so-mau-goc-trungdemo.md` |
 | T1085 | Công thức báo cáo: cột lọc 'Lý do nghiệp vụ' lấy danh mục lý do thu, chi; sổ cái mẫu gắn lý do vào bút toán tiền | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-cot-so-mau-goc-trungdemo.md` |
 | T1086 | Công thức báo cáo: chép công thức TRUNGDEMO vào mẫu gốc B01, B02, B03 trực tiếp theo mã dòng TT99/2025 và TT133 | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-cot-so-mau-goc-trungdemo.md` |
