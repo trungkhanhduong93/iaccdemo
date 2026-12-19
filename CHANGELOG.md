@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 19/12/2026
 
+- T1095: Hộp Cấu hình cột: cột lấy số từ dòng ghi "Lấy số từ công thức chi tiết dòng", không còn đếm thành phần; cột đang chọn có đổ bóng.
 - T1094: Hộp Cấu hình cột: cột đang chọn tô nền xanh nhạt thay vạch màu bên trái; công tắc hiện cột chỉ còn ở danh sách bên trái; dòng "Đang lấy số từ N thành phần" đóng khung cho dễ thấy.
 - T1093: Hộp Cấu hình cột chỉ còn nút "+ Thêm cột". Cột đã gắn thành phần ở lưới Chi tiết thì không gõ công thức cột; cột đã có công thức cột thì ô Cột số ở lưới báo đỏ "đã khai báo công thức cột".
 - T1092: Hộp Cấu hình cột dễ hiểu hơn: nút "Thêm cột lấy số từ sổ", "Thêm cột tính từ cột khác"; ô "Ký hiệu" đổi thành "Số hiệu cột trên mẫu in" kèm giải thích; dưới tên cột ghi số thành phần đang ghi vào cột.

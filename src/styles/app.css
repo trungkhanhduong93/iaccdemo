@@ -56874,7 +56874,7 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 .t1059-item.dang {
   background: var(--tint);
   border-color: var(--line);
-  box-shadow: none;
+  box-shadow: 0 2px 8px rgba(16, 24, 40, .14);
 }
 
 .t1059-item.loi {

@@ -94,7 +94,7 @@ function loiCongThuc(ds: readonly CotBaoCao[], c: CotBaoCao): string {
 
 function moTaNgan(ds: readonly CotBaoCao[], c: CotBaoCao, soTp: number): string {
   if (c.kieu === 'ky') return 'Cột gốc của báo cáo'
-  if (c.kieu === 'dong') return soTp ? `Lấy số từ ${soTp} thành phần` : 'Chưa gắn thành phần hay công thức'
+  if (c.kieu === 'dong') return soTp ? 'Lấy số từ công thức chi tiết dòng' : 'Chưa có công thức dòng hay công thức cột'
   const bt = (c.bieuThuc ?? '').trim()
   if (!bt) return 'Chưa có công thức'
   return loiCongThuc(ds, c) || loiCongDon(c) || '= ' + docCongThuc(ds, bt)
@@ -541,7 +541,7 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
                         className="t1059-ce-xoa"
                         aria-label={`Xoá cột ${col.ma}`}
                         disabled={khoaCt}
-                        title={khoaCt ? `Còn ${soTp} thành phần hoặc dòng nhập tay ghi vào cột này` : 'Xoá cột'}
+                        title={khoaCt ? 'Còn công thức chi tiết dòng ghi vào cột này' : 'Xoá cột'}
                         onClick={() => xoaCot(col)}
                       >
                         <Icon n="trash" className="ic" />
@@ -576,7 +576,7 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
                           Số in ở hàng ngay dưới tiêu đề cột trên mẫu Thông tư, vd 1, 2, 3. Không ảnh hưởng số liệu.
                         </p>
                         <p className="t1094-nguon">
-                          Đang lấy số từ <b>{soTp} thành phần</b> ở lưới Chi tiết. Muốn gõ công thức cột thì xoá hết thành phần ghi {col.ma}.
+                          Đang lấy số từ <b>công thức chi tiết dòng</b>. Muốn gõ công thức cột thì xoá hết công thức chi tiết dòng ghi {col.ma}.
                         </p>
                       </>
                     ) : (
