@@ -56869,3 +56869,28 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 .ltp-bang thead th.ltp-cap {
   border-right: 2px solid var(--muted);
 }
+
+/* ── Cấu hình cột: cột đang chọn tô nền, bỏ vạch màu bên trái (T1094) ── */
+.t1059-item.dang {
+  background: var(--tint);
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+.t1059-item.loi {
+  box-shadow: none;
+}
+
+.t1094-nguon {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  background: var(--tint);
+  border: 1px solid var(--blue3);
+  border-radius: var(--r-sm);
+  color: var(--navy);
+  line-height: 1.5;
+}
+
+.t1094-nguon b {
+  color: var(--blue);
+}

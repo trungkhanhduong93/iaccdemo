@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1094 | Công thức báo cáo, hộp Cấu hình cột: cột đang chọn tô nền xanh nhạt, bỏ vạch màu bên trái; bỏ công tắc hiện cột trùng ở khung phải, chỉ giữ ở danh sách trái; dòng nguồn số đóng khung | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-cot-chon-cau-hinh-cot.md` |
 | T1093 | Công thức báo cáo, hộp Cấu hình cột: gộp 2 nút thành "+ Thêm cột"; cột đã gắn thành phần ở lưới Chi tiết thì khoá công thức cột, cột đã có công thức cột thì ô Cột số ở lưới viền đỏ báo lỗi; cột gốc cùng luật | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-gop-nut-them-cot.md` |
 | T1092 | Công thức báo cáo: hộp Cấu hình cột dễ hiểu hơn: nút "Thêm cột lấy số từ sổ", "Thêm cột tính từ cột khác"; "Ký hiệu" đổi thành "Số hiệu cột trên mẫu in" kèm giải thích; dòng phụ dưới tên cột ghi nguồn số | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-chu-hop-cau-hinh-cot.md` |
 | T1091 | Công thức báo cáo: ô Cột số tự gõ mã cột, bỏ danh sách thả xuống; "PS Nợ/Có luỹ kế" đổi tên "PS Nợ/Có đến cuối kỳ"; tiêu đề cột lọc hai tầng Chọn, Pđ có vạch đậm ngăn từng cặp | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-cot-so-tu-go-phu-dinh.md` |

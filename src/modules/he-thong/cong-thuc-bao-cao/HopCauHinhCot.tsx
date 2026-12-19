@@ -575,21 +575,8 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
                         <p className="t1059-ce-p muted">
                           Số in ở hàng ngay dưới tiêu đề cột trên mẫu Thông tư, vd 1, 2, 3. Không ảnh hưởng số liệu.
                         </p>
-                        <div className="t1059-ce-on">
-                          <button
-                            type="button"
-                            className={`t1059-sw${col.hien ? ' on' : ''}`}
-                            role="switch"
-                            aria-checked={col.hien}
-                            aria-label={`Hiện cột ${col.ma} trên báo cáo`}
-                            onClick={() => capNhatCot(col.id, x => ({ ...x, hien: !x.hien }))}
-                          >
-                            <span />
-                          </button>
-                          <span>{col.hien ? 'Đang hiện trên báo cáo' : 'Đang ẩn khỏi báo cáo'}</span>
-                        </div>
-                        <p className="t1059-ce-p muted">
-                          Đang lấy số từ {soTp} thành phần ở lưới Chi tiết. Muốn gõ công thức cột thì xoá hết thành phần ghi {col.ma}.
+                        <p className="t1094-nguon">
+                          Đang lấy số từ <b>{soTp} thành phần</b> ở lưới Chi tiết. Muốn gõ công thức cột thì xoá hết thành phần ghi {col.ma}.
                         </p>
                       </>
                     ) : (
