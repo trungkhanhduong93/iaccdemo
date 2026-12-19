@@ -11,6 +11,7 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
+| T1092 | Công thức báo cáo: hộp Cấu hình cột dễ hiểu hơn: nút "Thêm cột lấy số từ sổ", "Thêm cột tính từ cột khác"; "Ký hiệu" đổi thành "Số hiệu cột trên mẫu in" kèm giải thích; dòng phụ dưới tên cột ghi nguồn số | Trum | Đang làm | `HopCauHinhCot.tsx` |
 | T1091 | Công thức báo cáo: ô Cột số ở lưới Chi tiết dòng tự gõ mã cột, bỏ danh sách thả xuống; nguồn "PS Nợ/Có luỹ kế" đổi tên thành "PS Nợ/Có đến cuối kỳ" | Trum | Đang làm | `LuoiThanhPhan.tsx`, `cong-thuc/cot-loc.ts` |
 | T1073 | Bán hàng POS gói Standard: phiếu chi tiết theo giao diện gói Plus, ẩn nút Thu tiền ngay | dinhlanphuongipacc | Đang làm | `ChungTuBanHang.tsx` |
 | T1058 | Công thức báo cáo gói Pro: nối tab Báo cáo vào Cấu hình kế toán, quyền mới, BCTC Pro tính theo cấu hình | Trum | Chờ | Sau T1025 (dinhlanphuongipacc giữ `HeThong.tsx`, `BaoCaoTaiChinh.tsx`). T1057 đã xong, màn tạm ở Hệ thống › Công thức báo cáo chờ dời vào tab Báo cáo |
