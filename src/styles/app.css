@@ -57140,3 +57140,12 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
   color: var(--muted);
   background: #fcfcfd;
 }
+
+/* ── Ô Thời gian xem trước mẫu báo cáo (T1098) ── */
+.xtbc-dau .kn-nut {
+  width: auto;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 12.5px;
+}

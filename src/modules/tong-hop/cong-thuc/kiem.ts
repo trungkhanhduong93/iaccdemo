@@ -260,8 +260,10 @@ export function kiemMau(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): Loi[] {
   }
 
   // 7. Cảnh báo riêng B01: TK có số dư cuối kỳ chưa nằm trong chỉ tiêu nào & lệch Tổng tài sản / Nguồn vốn
-  if (laBaoCaoB01(mau) && ky.nam === 2026 && ky.thang >= 8 && ky.thang <= 10) {
-    const cuoi = soCai(ky.thang).cuoi
+  const namDen = ky.den.getFullYear()
+  const thangDen = ky.den.getMonth() + 1
+  if (laBaoCaoB01(mau) && namDen === 2026 && thangDen >= 8 && thangDen <= 10) {
+    const cuoi = soCai(thangDen).cuoi
     const tatCaDauSo = mau.dong
       .filter(d => d.kieu === 'chiTiet' && !d.an)
       .flatMap(d => (d.thanhPhan ?? []).flatMap(tp => tp.tk.map(s => s.trim()).filter(Boolean)))

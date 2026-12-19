@@ -3,6 +3,7 @@ import type { BanGhiDe, CheDo, ChiTieu, KyTinh, MaMau, MauBaoCao, PhienBan } fro
 import { docPhienBan, gopMau } from '../../tong-hop/cong-thuc/luu'
 import { tinhBaoCao } from '../../tong-hop/cong-thuc/tinh'
 import { money } from '../../../ui/format'
+import { khoangThang } from '../../../ui/ChonNgay'
 
 export interface LichSuProps {
   ma: MaMau
@@ -205,7 +206,7 @@ export function LichSu({
   onDong,
 }: LichSuProps) {
   const ds = useMemo(() => docPhienBan(donVi, ma), [donVi, ma])
-  const kyTinh = ky ?? { thang: 10, nam: 2026 }
+  const kyTinh = ky ?? khoangThang(10, 2026)
   const cheDoTinh: CheDo = cheDo ?? (ma.startsWith('TT133') ? 'TT133' : 'TT99')
 
   const hoanTacDong = (idx: number, k: DongKhac) => {

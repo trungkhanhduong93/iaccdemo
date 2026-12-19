@@ -109,8 +109,8 @@ export interface PhienBan {
   noiDung: BanGhiDe | MauBaoCao
 }
 
-/** Kỳ tính: tháng của năm; dữ liệu giả có tháng 8, 9, 10/2026 */
-export interface KyTinh { thang: number; nam: number }
+/** Kỳ tính dạng khoảng ngày; dữ liệu giả có tháng 8, 9, 10/2026 */
+export interface KyTinh { tu: Date; den: Date }
 
 export interface Loi {
   muc: 'nang' | 'nhe'

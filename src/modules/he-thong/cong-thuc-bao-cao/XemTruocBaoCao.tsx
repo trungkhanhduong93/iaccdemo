@@ -1,13 +1,13 @@
 // Hộp Xem trước báo cáo với số liệu mẫu từ sổ cái giả (T1077).
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { CheDo, ChiTieu, KhoaLoc, KyTinh, MauBaoCao } from '../../tong-hop/cong-thuc/kieu'
+import type { CheDo, ChiTieu, KhoaLoc, MauBaoCao } from '../../tong-hop/cong-thuc/kieu'
 import { COT_LOC } from '../../tong-hop/cong-thuc/cot-loc'
 import { cotHien } from '../../tong-hop/cong-thuc/cot'
 import { tinhBaoCao } from '../../tong-hop/cong-thuc/tinh'
 import { CHE_DO, canCu } from '../../../app/che-do'
 import { donViHienTai, useSession } from '../../../app/session'
-import { Select } from '../../../ui/Dropdown'
+import { ChonKhoangNgay, dmy, khoangThang, type KhoangNgay } from '../../../ui/ChonNgay'
 import { IconFigmaDownload, IconFigmaPrinter } from '../../../ui/IconFigma'
 import { locSo, money } from '../../../ui/format'
 import { dsOKy } from '../../../ui/generic/ReportScreen'
@@ -20,20 +20,30 @@ export interface XemTruocBaoCaoProps {
   onDong: () => void
 }
 
-interface KyXemTruoc {
-  v: string
-  t: string
-  ky: KyTinh
-  nhanGiay: string
-  taiNgay: string
-  ngayLap: string
+function dinhDangKhoang(k: KhoangNgay): { nhanGiay: string; taiNgay: string; ngayLap: string } {
+  const { tu, den } = k
+  const nam = tu.getFullYear()
+  const cungNam = nam === den.getFullYear()
+  const cuoiThang = new Date(den.getFullYear(), den.getMonth() + 1, 0).getDate()
+  const tronDauCuoi = cungNam && tu.getDate() === 1 && den.getDate() === cuoiThang
+  let nhanGiay: string
+  if (tronDauCuoi && tu.getMonth() === den.getMonth()) {
+    nhanGiay = `Tháng ${tu.getMonth() + 1} năm ${nam}`
+  } else if (tronDauCuoi && tu.getMonth() % 3 === 0 && den.getMonth() === tu.getMonth() + 2) {
+    nhanGiay = `Quý ${tu.getMonth() / 3 + 1} năm ${nam}`
+  } else if (tronDauCuoi && tu.getMonth() === 0 && den.getMonth() === 11) {
+    nhanGiay = `Năm ${nam}`
+  } else {
+    nhanGiay = `Từ ngày ${dmy(tu)} đến ngày ${dmy(den)}`
+  }
+  const dd = String(den.getDate()).padStart(2, '0')
+  const mm = String(den.getMonth() + 1).padStart(2, '0')
+  return {
+    nhanGiay,
+    taiNgay: dmy(den),
+    ngayLap: `${dd} tháng ${mm} năm ${den.getFullYear()}`,
+  }
 }
-
-const DS_KY_XEM: readonly KyXemTruoc[] = [
-  { v: '9', t: 'Tháng 9/2026', ky: { thang: 9, nam: 2026 }, nhanGiay: 'Tháng 9 năm 2026', taiNgay: '30/09/2026', ngayLap: '30 tháng 09 năm 2026' },
-  { v: '10', t: 'Tháng 10/2026', ky: { thang: 10, nam: 2026 }, nhanGiay: 'Tháng 10 năm 2026', taiNgay: '07/10/2026', ngayLap: '07 tháng 10 năm 2026' },
-  { v: '8', t: 'Tháng 8/2026', ky: { thang: 8, nam: 2026 }, nhanGiay: 'Tháng 8 năm 2026', taiNgay: '31/08/2026', ngayLap: '31 tháng 08 năm 2026' },
-]
 
 const TEN_COT_LOC = new Map<KhoaLoc, string>(COT_LOC.map(c => [c.k, c.ten]))
 
@@ -48,13 +58,13 @@ function dinhDangO(v: number | null | undefined, dinhDang?: 'so' | 'phanTram'): 
 
 export function XemTruocBaoCao({ mau, cheDo, onDong }: XemTruocBaoCaoProps) {
   const { s, toast } = useSession()
-  const [kyKey, setKyKey] = useState('9')
+  const [khoang, setKhoang] = useState<KhoangNgay>(() => khoangThang(9, 2026))
   const [dangIn, setDangIn] = useState(false)
   const giayRef = useRef<HTMLDivElement>(null)
 
-  const kyChon = useMemo(() => DS_KY_XEM.find(k => k.v === kyKey) ?? DS_KY_XEM[0], [kyKey])
+  const thongTinKy = useMemo(() => dinhDangKhoang(khoang), [khoang])
   const dsCot = useMemo(() => cotHien(mau.cot), [mau.cot])
-  const kq = useMemo(() => tinhBaoCao(mau, kyChon.ky, cheDo), [mau, kyChon.ky, cheDo])
+  const kq = useMemo(() => tinhBaoCao(mau, khoang, cheDo), [mau, khoang, cheDo])
   const dongHien = useMemo(() => mau.dong.filter(d => !d.an && !d.anKhiNop), [mau.dong])
 
   const chuaTinhTheoDong = useMemo(() => {
@@ -115,7 +125,7 @@ export function XemTruocBaoCao({ mau, cheDo, onDong }: XemTruocBaoCaoProps) {
   const dv = donViHienTai(s)
   const cdDef = CHE_DO[cheDo]
   const dsKy = useMemo(() => dsOKy('bctc', cheDo, dv.nguoiDaiDien), [cheDo, dv.nguoiDaiDien])
-  const kyChuoi = mau.ma.endsWith(':B01') ? `Tại ngày ${kyChon.taiNgay}` : kyChon.nhanGiay
+  const kyChuoi = mau.ma.endsWith(':B01') ? `Tại ngày ${thongTinKy.taiNgay}` : thongTinKy.nhanGiay
   const cotDanhDauIdx = useMemo(() => {
     const idx = dsCot.findIndex(c => c.kieu === 'dong')
     return idx >= 0 ? idx : 0
@@ -154,7 +164,7 @@ export function XemTruocBaoCao({ mau, cheDo, onDong }: XemTruocBaoCaoProps) {
       kho: dsCot.length >= 5 ? 'ngang' : 'doc',
       bang: [{ cols, rows, kyHieuCot: 'so' }],
       ky: dsKy,
-      ngayLap: `Lập, ngày ${kyChon.ngayLap}`,
+      ngayLap: `Lập, ngày ${thongTinKy.ngayLap}`,
       layHtml: () => giayRef.current?.innerHTML ?? '',
     }
     toast('Đang tạo file Excel…')
@@ -255,7 +265,7 @@ export function XemTruocBaoCao({ mau, cheDo, onDong }: XemTruocBaoCaoProps) {
         style={{ gridTemplateColumns: `repeat(${dsKy.length}, 1fr)` }}
       >
         <div className="xtbc-ngay" style={{ gridColumn: dsKy.length }}>
-          Lập, ngày {kyChon.ngayLap}
+          Lập, ngày {thongTinKy.ngayLap}
         </div>
         {dsKy.map(o => (
           <div key={o.chucDanh}>
@@ -285,15 +295,8 @@ export function XemTruocBaoCao({ mau, cheDo, onDong }: XemTruocBaoCaoProps) {
             <h3>Xem trước báo cáo</h3>
             <span className="xtbc-mau">Số liệu mẫu</span>
             <span className="grow" />
-            <label className="xtbc-ky-lbl">Kỳ</label>
-            <Select
-              className="xtbc-sel"
-              popClass="xtbc-pop"
-              aria-label="Kỳ xem trước"
-              value={kyKey}
-              onChange={e => setKyKey(e.target.value)}
-              ds={DS_KY_XEM.map(k => ({ v: k.v, t: k.t }))}
-            />
+            <label className="xtbc-ky-lbl">Thời gian</label>
+            <ChonKhoangNgay value={khoang} onChange={setKhoang} align="end" />
             <button type="button" className="btn sm" onClick={() => setDangIn(true)}>
               <IconFigmaPrinter />
               In

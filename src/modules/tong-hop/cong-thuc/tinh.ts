@@ -684,26 +684,50 @@ function khopLoc(
   return true
 }
 
+function layKhoangThang(ky: KyTinh): {
+  namTu: number
+  thangTu: number
+  namDen: number
+  thangDen: number
+  truocTu: number
+  truocDen: number
+} {
+  const namTu = ky.tu.getFullYear()
+  const thangTu = ky.tu.getMonth() + 1
+  const namDen = ky.den.getFullYear()
+  const thangDen = ky.den.getMonth() + 1
+  const soThang = thangDen - thangTu + 1
+  return {
+    namTu,
+    thangTu,
+    namDen,
+    thangDen,
+    truocTu: thangTu - soThang,
+    truocDen: thangTu - 1,
+  }
+}
+
 function laySoDuMap(
   moc: MocSoDu,
   ky: KyTinh,
   dieuKien: [KhoaLoc, Set<string>, boolean][],
 ): Record<string, number> {
+  const { thangTu, thangDen, truocTu, truocDen } = layKhoangThang(ky)
   if (dieuKien.length === 0) {
     if (moc === 'dauNam') return soCai(8).mo
-    if (moc === 'dauKy') return soCai(ky.thang).mo
-    if (moc === 'cuoiKy') return soCai(ky.thang).cuoi
-    if (moc === 'dauKyTruoc') return soCai(ky.thang - 1).mo
-    return soCai(ky.thang).mo
+    if (moc === 'dauKy') return soCai(thangTu).mo
+    if (moc === 'cuoiKy') return soCai(thangDen).cuoi
+    if (moc === 'dauKyTruoc') return soCai(truocTu).mo
+    return soCai(thangTu).mo
   }
   // Số dư đầu kỳ (MO_DAU) không có mã cột lọc: chỉ giữ khi mọi cột đang lọc đều bật phủ định
   const map: Record<string, number> = khopLoc(undefined, dieuKien) ? { ...soCai(8).mo } : {}
   const den =
     moc === 'dauNam' ? 7
-    : moc === 'dauKy' ? ky.thang - 1
-    : moc === 'cuoiKy' ? ky.thang
-    : moc === 'dauKyTruoc' ? ky.thang - 2
-    : ky.thang - 1
+    : moc === 'dauKy' ? thangTu - 1
+    : moc === 'cuoiKy' ? thangDen
+    : moc === 'dauKyTruoc' ? truocTu - 1
+    : truocDen
   for (let m = 8; m <= den; m++) {
     for (const bt of soCai(m).bt) {
       if (!khopLoc(bt[4], dieuKien)) continue
@@ -731,7 +755,8 @@ function tinhThanhPhan(
     }
   }
 
-  if (!thangHopLe(ky.nam, ky.thang)) {
+  const { namTu, thangTu, namDen, thangDen, truocTu, truocDen } = layKhoangThang(ky)
+  if (!thangHopLe(namTu, thangTu) || !thangHopLe(namDen, thangDen) || thangTu > thangDen) {
     return { giaTri: null, chiTietTk: [] }
   }
 
@@ -740,7 +765,7 @@ function tinhThanhPhan(
 
   if (tp.nguon.loai === 'soDu' || tp.nguon.loai === 'soDuDoiTuong') {
     const moc = tp.nguon.moc
-    if (moc === 'dauKyTruoc' && !thangHopLe(ky.nam, ky.thang - 1)) {
+    if (moc === 'dauKyTruoc' && !thangHopLe(namTu, truocTu)) {
       return { giaTri: null, chiTietTk: [] }
     }
     const map = laySoDuMap(moc, ky, dieuKien)
@@ -758,16 +783,15 @@ function tinhThanhPhan(
       return { giaTri: null, chiTietTk: [] }
     }
     if (khoang === 'trongKy') {
-      tu = ky.thang
-      den = ky.thang
+      tu = thangTu
+      den = thangDen
     } else if (khoang === 'luyKe') {
       tu = 8
-      den = ky.thang
+      den = thangDen
     } else if (khoang === 'kyTruoc') {
-      const truoc = ky.thang - 1
-      if (!thangHopLe(ky.nam, truoc)) return { giaTri: null, chiTietTk: [] }
-      tu = truoc
-      den = truoc
+      if (!thangHopLe(namTu, truocTu) || !thangHopLe(namTu, truocDen)) return { giaTri: null, chiTietTk: [] }
+      tu = truocTu
+      den = truocDen
     }
 
     for (let m = tu; m <= den; m++) {
@@ -861,7 +885,7 @@ export function tinhBaoCao(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): KetQua {
   }
 
   // 1. Tính từng cột kiểu 'dong'
-  const khoaKy = `${ky.nam}-${String(ky.thang).padStart(2, '0')}`
+  const khoaKy = `${ky.den.getFullYear()}-${String(ky.den.getMonth() + 1).padStart(2, '0')}`
   for (const cot of mau.cot) {
     if (cot.kieu !== 'dong') continue
 

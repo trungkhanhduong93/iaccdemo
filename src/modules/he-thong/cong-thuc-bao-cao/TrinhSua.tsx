@@ -21,6 +21,7 @@ import { docBaoCaoTuTao, luuBaoCaoTuTao } from '../../tong-hop/cong-thuc/tu-tao'
 import { heThongTk } from '../../danh-muc/he-thong-tk'
 import { useSession } from '../../../app/session'
 import { Icon } from '../../../ui/Icon'
+import { khoangThang } from '../../../ui/ChonNgay'
 import { heSoZoom } from '../../../ui/zoom'
 import { HopCauHinhCot } from './HopCauHinhCot'
 import { HopKiemTra } from './HopKiemTra'
@@ -33,7 +34,7 @@ export interface TrinhSuaProps {
   onQuayLai: () => void
 }
 
-const KY_MAC_DINH: KyTinh = { thang: 10, nam: 2026 }
+const KY_MAC_DINH: KyTinh = khoangThang(10, 2026)
 
 const KY_NHAP_TAY: readonly { ma: string; ten: string }[] = [
   { ma: '2026-10', ten: 'Tháng 10/2026' },

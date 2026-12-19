@@ -7,6 +7,7 @@ import { Empty } from '../../ui/Page'
 import { Icon } from '../../ui/Icon'
 import { locSo, money } from '../../ui/format'
 import { layNguonXuat, taoTenFile, xuatFile } from '../../ui/bao-cao/xuat'
+import { khoangThang } from '../../ui/ChonNgay'
 import { KY_CHON, ReportPaper, ReportToolbar, RptTable } from '../../ui/generic/ReportScreen'
 import { cotHien, loiCot } from '../tong-hop/cong-thuc/cot'
 import type { KyTinh, MauBaoCao } from '../tong-hop/cong-thuc/kieu'
@@ -30,7 +31,7 @@ export function XemBaoCaoTuTao({ ma, onQuayLai }: { ma: string; onQuayLai: () =>
     setMau(docBaoCaoTuTao(s.donVi).find(x => x.ma === ma) ?? null)
   }, [ma, s.donVi])
 
-  const kyTinh: KyTinh = useMemo(() => ({ thang: Number(ky) || 9, nam: 2026 }), [ky])
+  const kyTinh: KyTinh = useMemo(() => khoangThang(Number(ky) || 9, 2026), [ky])
 
   const dsCot = useMemo(() => (mau ? cotHien(mau.cot) : []), [mau])
 
