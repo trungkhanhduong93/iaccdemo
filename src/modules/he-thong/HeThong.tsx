@@ -742,10 +742,10 @@ export function CauHinh({ sc, mod }: ScreenProps) {
   // Tab con của Cấu hình kế toán: gom thẻ theo nhóm, tab không có thẻ nào (do gói) thì ẩn
   // Gói Standard chỉ có Cấu hình chung (T990)
   const dsTab = [
-    { k: 'so', t: 'Cấu hình chung' },
-    ...(s.goi !== 'S' && (coHddt || coGiamVat) ? [{ k: 'thue', t: 'Thuế và hóa đơn' }] : []),
-    ...(s.goi !== 'S' ? [{ k: 'ct', t: 'Chứng từ' }] : []),
-    ...(s.goi === 'PR' ? [{ k: 'bc', t: 'Công thức báo cáo' }] : []),
+    { k: 'so', t: 'Cấu hình chung', hd: 'tabSo' },
+    ...(s.goi !== 'S' && (coHddt || coGiamVat) ? [{ k: 'thue', t: 'Thuế và hóa đơn', hd: 'tabThue' }] : []),
+    ...(s.goi !== 'S' ? [{ k: 'ct', t: 'Chứng từ', hd: 'tabCt' }] : []),
+    ...(s.goi === 'PR' ? [{ k: 'bc', t: 'Công thức báo cáo', hd: 'tabBc' }] : []),
   ]
   const tabHt = dsTab.some(x => x.k === tab) ? tab : 'so'
   const cot ={ gridTemplateColumns: 'minmax(0, 1fr)' }   // cột con không nở theo bảng rộng bên trong
@@ -753,7 +753,7 @@ export function CauHinh({ sc, mod }: ScreenProps) {
     <div className={`page ch-kt ht-trang${tabHt === 'ct' ? ' ch-kt-ct' : ''}`}>
       <h1 className="sr-only">{sc.ten}</h1>
       <div className="tabs" role="tablist" aria-label="Nhóm cấu hình kế toán" data-hd="tabCauHinh">
-        {dsTab.map(x => <button key={x.k} role="tab" aria-selected={tabHt === x.k} className={tabHt === x.k ? 'on' : ''} onClick={() => setTab(x.k)}>{x.t}</button>)}
+        {dsTab.map(x => <button key={x.k} role="tab" data-hd={x.hd} aria-selected={tabHt === x.k} className={tabHt === x.k ? 'on' : ''} onClick={() => setTab(x.k)}>{x.t}</button>)}
         {tabHt !== 'ct' && tabHt !== 'bc' && <><span className="grow" /><button className="btn pri" data-hd="luuCh" onClick={luu}>Lưu</button></>}
       </div>
       {tabHt === 'so' && <div className="grid g2" style={{ alignItems: 'start' }}>
@@ -832,7 +832,7 @@ export function CauHinh({ sc, mod }: ScreenProps) {
       </div>}
       {tabHt === 'ct' && <CauHinhChungTu />}
       {tabHt === 'bc' && <CauHinhBaoCao sc={sc} mod={mod} />}
-      {tabHt === 'thue' && <div className="grid g2" style={{ alignItems: 'start' }}>
+      {tabHt === 'thue' && <div className="grid g2" style={{ alignItems: 'start' }} data-hd="thueHd">
         <div className="grid" style={cot}>
         {coHddt && <Card title="Hoá đơn điện tử"><TheCauHinhHddt s={s} h={hd} dat={setHd} toast={toast} phan="trai" /></Card>}
         </div>

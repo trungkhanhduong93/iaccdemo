@@ -71,7 +71,7 @@ export function CauHinhBaoCao({ sc }: ScreenProps) {
   return (
     <>
       <h1 className="sr-only">{sc.ten}</h1>
-      <div className="ct-bc">
+      <div className="ct-bc" data-hd="dsBc">
         <section className="ct-khoi">
           <div className="ct-khoi-h">
             <h2>Báo cáo tài chính ({cheDoBc})</h2>

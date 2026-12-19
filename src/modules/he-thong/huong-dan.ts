@@ -78,19 +78,27 @@ export const huongDan: Record<string, HuongDanMan> = {
   },
 
   'cau-hinh': {
-    muc: 'Thiết lập bộ định khoản tự động và quy tắc đánh số chứng từ cho toàn hệ thống.',
+    muc: 'Đặt quy định kế toán chung của đơn vị: tiền tệ, cách hiện số, giá xuất kho, hoá đơn, đánh số chứng từ, công thức báo cáo.',
     buoc: [
-      { chu: 'Xem quy tắc định khoản tự động: ưu tiên theo hàng hoá, nhóm hàng rồi đến mặc định.', o: 'dinhKhoan' },
-      { chu: 'Bấm Sửa bộ định khoản nếu cần đổi tài khoản Nợ, Có mặc định của từng nghiệp vụ.', o: 'dinhKhoan' },
-      { chu: 'Xem mẫu số và tiền tố đánh số tự động của từng loại chứng từ.', o: 'danhSo' },
-      { chu: 'Bấm Lưu để lưu các thay đổi cấu hình.', o: 'luuCh' },
+      { chu: 'Chọn nhóm cấu hình ở hàng tab trên cùng. Gói Standard chỉ có tab Cấu hình chung.', o: 'tabCauHinh' },
+      { chu: 'Tab Cấu hình chung: chọn tiền tệ chính của đơn vị, mặc định VND.', o: 'tienTeChinh', bam: 'tabSo' },
+      { chu: 'Chọn dấu ngăn hàng nghìn, ngăn phần thập phân. Số trên chứng từ, danh sách, báo cáo hiện theo cách này.', o: 'kieuSo', bam: 'tabSo' },
+      { chu: 'Đặt số chữ số thập phân dùng để làm tròn khi tính thuế, hạch toán.', o: 'lamTronSo', bam: 'tabSo' },
+      { chu: 'Chọn phương pháp tính giá xuất kho.', o: 'giaXuatKho', bam: 'tabSo' },
+      { chu: 'Bấm Lưu để lưu thay đổi ở tab Cấu hình chung và tab Thuế và hóa đơn.', o: 'luuCh', bam: 'tabSo' },
+      { chu: 'Tab Thuế và hóa đơn: khai kết nối hoá đơn điện tử, mẫu số, ký hiệu theo cửa hàng và mức giảm thuế GTGT.', o: 'thueHd', bam: 'tabThue' },
+      { chu: 'Tab Chứng từ: chọn loại chứng từ ở bên trái để xem mẫu số, tiền tố đánh số. Bấm Sửa cách đánh số để đổi.', o: 'cauHinhCt', bam: 'tabCt' },
+      { chu: 'Tab Công thức báo cáo (gói Pro): bấm vào một báo cáo để sửa chỉ tiêu, cột và công thức từng dòng.', o: 'dsBc', bam: 'tabBc' },
     ],
     luuY: [
-      'Chế độ kế toán không dùng tài khoản Nợ, Có thì không có bộ định khoản.',
+      'Cấu hình lưu riêng cho đơn vị kế toán đang chọn trên thanh trên.',
+      'Tab Chứng từ có nút Lưu riêng trong hộp Sửa cách đánh số.',
+      'Tab nào không có trong gói đang dùng thì màn ẩn tab đó.',
     ],
     soDo: [
-      [{ k: 'luuCh', ten: 'Lưu cấu hình', kieu: 'nut' }],
-      [{ k: 'dinhKhoan', ten: 'Bộ định khoản tự động', rong: 1, kieu: 'bang' }, { k: 'danhSo', ten: 'Bảng đánh số chứng từ', rong: 1, kieu: 'bang' }],
+      [{ k: 'tabCauHinh', ten: 'Cấu hình chung · Thuế và hóa đơn · Chứng từ · Công thức báo cáo', rong: 3, kieu: 'tab' }, { k: 'luuCh', ten: 'Lưu', kieu: 'nut' }],
+      [{ k: 'tienTeChinh', ten: 'Tiền tệ' }, { k: 'kieuSo', ten: 'Chữ số, dấu phân cách' }],
+      [{ k: 'lamTronSo', ten: 'Làm tròn số' }, { k: 'giaXuatKho', ten: 'Tính giá xuất kho' }],
     ],
   },
 
