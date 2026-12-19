@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 19/12/2026
 
+- T1090: Dải Tổng tiền ở đáy form chứng từ hiện số âm trong ngoặc (50) như các màn khác.
 - T1087: Công thức báo cáo: ô Cột số ở lưới Chi tiết dòng chỉ hiện mã cột (C01, C02).
 - T1088: Mẫu gốc B01: tài khoản dư Nợ, dư Có lấy số cuối kỳ bằng 4 dòng (+Dư Nợ đầu năm, −Dư Có đầu năm, +PS Nợ luỹ kế, −PS Có luỹ kế), số đầu năm bằng 2 dòng; tài khoản lưỡng tính giữ 1 dòng.
 - T1089: Số âm hiện trong ngoặc, ví dụ (50), ở mọi màn; ô nhập số hiểu "(50)" là -50.

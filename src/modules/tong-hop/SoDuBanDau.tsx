@@ -198,7 +198,7 @@ export function SoDuBanDau({ sc, mod }: ScreenProps) {
   const suaDong = (id: number, p: Row) => setAll(ds => ds.map(r => r.id === id ? { ...r, ...p } : r))
   const soTien = (v: string) => {
     const n = Number(v.replace(/\D/g, '')) || 0
-    return n && (v.includes('-') || (v.includes('(') && v.includes(')'))) ? -n : n
+    return n && /^\s*(-|\(.*\)\s*$)/.test(v) ? -n : n
   }
   const datSo = (r: Row, k: 'du' | 'no' | 'co', v: number) => {
     if (k === 'du') return suaDong(r.id, { du: v, no: Math.max(0, v), co: Math.max(0, -v) })
@@ -526,7 +526,7 @@ function ChiTietSoDu({ tk, cn, tinhChat, all, setAll, onDong }: { tk: string; cn
   }, [dongMoi])
   const tuSo = (v: string) => {
     const n = Number(v.replace(/\D/g, '')) || 0
-    return n && (v.includes('-') || (v.includes('(') && v.includes(')'))) ? -n : n
+    return n && /^\s*(-|\(.*\)\s*$)/.test(v) ? -n : n
   }
   // Ô tìm kiếm lọc các dòng; tổng cộng, STT tính trên các dòng đang hiện
   const [tim, setTim] = useState('')

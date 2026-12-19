@@ -2450,7 +2450,7 @@ export const LY_THEO_DG: [string, string][] = [
 /** Dải tổng cố định ở đáy form (T105): các khoản bên trái, khoản bằng 0 hiện mờ; Tổng tiền bên phải.
  *  tren: các khoản xếp thành hàng ngay trên Tổng tiền ở góc phải (T106) */
 export function DaiTong({ muc, tong, nhan = 'Tổng tiền', tren = [], trai }: { muc: [string, number][]; tong: number; nhan?: string; tren?: [string, number][]; trai?: ReactNode }) {
-  const so = (v: number) => (v < 0 ? `-${money(-v)}` : money(v))
+  const so = money
   return (
     <div className="pos-day">
       {trai}   {/* ô nhập ở đầu dải, vd Chi phí mua hàng (T757) */}

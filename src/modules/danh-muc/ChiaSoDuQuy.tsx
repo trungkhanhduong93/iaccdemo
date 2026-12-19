@@ -9,7 +9,7 @@ export const docTien = (x: unknown): number => {
   if (typeof x === 'number') return x
   const s = String(x ?? '')
   const n = Number(s.replace(/\D/g, '')) || 0
-  return n && (s.includes('-') || (s.includes('(') && s.includes(')'))) ? -n : n
+  return n && /^\s*(-|\(.*\)\s*$)/.test(s) ? -n : n
 }
 
 /** Cửa hàng áp dụng của quỹ theo giá trị form, "Tất cả" hoặc để trống là mọi cửa hàng */
