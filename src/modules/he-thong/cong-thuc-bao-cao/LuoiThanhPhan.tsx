@@ -73,6 +73,7 @@ function saoThanhPhan(tp: ThanhPhan, idMoi: string): ThanhPhan {
   }
 }
 
+/** Khung chọn nhiều hai ngăn: mỗi mục một hàng mã + tên, khung rộng 820px (T1096). */
 function OLoc({
   ma,
   ds,
@@ -168,7 +169,7 @@ function OLoc({
           anchor={khungRef}
           open={mo}
           onClose={() => setMo(false)}
-          width={560}
+          width={820}
           role="dialog"
           className="pop-chc ltp-pop-hc"
         >
@@ -219,9 +220,9 @@ function OLoc({
                     onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); them(x.ma) } }}
                   >
                     <input type="checkbox" className="chc-cb" checked={false} readOnly tabIndex={-1} />
-                    <div className="chc-dong-nd">
-                      <div className="chc-dong-ten">{x.ten}</div>
-                      <div className="chc-dong-ma">Mã: {x.ma}</div>
+                    <div className="chc-dong-nd ltp-hc-hang">
+                      <span className="ltp-hc-ma">{x.ma}</span>
+                      <span className="ltp-hc-ten" title={x.ten}>{x.ten}</span>
                     </div>
                   </div>
                 ))}
@@ -262,9 +263,9 @@ function OLoc({
                     onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bo(x.ma) } }}
                   >
                     <input type="checkbox" className="chc-cb" checked={true} readOnly tabIndex={-1} />
-                    <div className="chc-dong-nd">
-                      <div className="chc-dong-ten">{x.ten}</div>
-                      <div className="chc-dong-ma">Mã: {x.ma}</div>
+                    <div className="chc-dong-nd ltp-hc-hang">
+                      <span className="ltp-hc-ma">{x.ma}</span>
+                      <span className="ltp-hc-ten" title={x.ten}>{x.ten}</span>
                     </div>
                   </div>
                 ))}

@@ -56894,3 +56894,46 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 .t1094-nguon b {
   color: var(--blue);
 }
+
+/* ── Khung chọn nhiều tài khoản: mã và tên cùng hàng, khung rộng hơn (T1096) ── */
+.ltp-pop-hc {
+  max-width: calc(100vw - 32px);
+}
+
+.ltp-pop-hc .chc-than-hai-cot {
+  height: 420px;
+}
+
+.ltp-pop-hc .chc-dong {
+  align-items: center;
+  padding: 5px 8px;
+}
+
+.ltp-pop-hc .chc-cb {
+  margin-top: 0;
+}
+
+.ltp-hc-hang {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.ltp-hc-ma {
+  flex: 0 0 64px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text, #1e293b);
+}
+
+.ltp-hc-ten {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text, #1e293b);
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
