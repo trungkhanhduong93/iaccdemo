@@ -42,7 +42,7 @@ export function CauHinhBaoCao({ sc }: ScreenProps) {
     )
   }
 
-  const dsBctc = ['B01', 'B02', 'B03']
+  const dsBctc = ['B01', 'B02', 'B03', 'B03GT', 'B09', 'F01']
     .map(b => MAU_GOC[`${cheDoBc}:${b}`])
     .filter(Boolean)
 
