@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1092 | Công thức báo cáo: hộp Cấu hình cột dễ hiểu hơn: nút "Thêm cột lấy số từ sổ", "Thêm cột tính từ cột khác"; "Ký hiệu" đổi thành "Số hiệu cột trên mẫu in" kèm giải thích; dòng phụ dưới tên cột ghi nguồn số | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-chu-hop-cau-hinh-cot.md` |
 | T1091 | Công thức báo cáo: ô Cột số tự gõ mã cột, bỏ danh sách thả xuống; "PS Nợ/Có luỹ kế" đổi tên "PS Nợ/Có đến cuối kỳ"; tiêu đề cột lọc hai tầng Chọn, Pđ có vạch đậm ngăn từng cặp | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-cot-so-tu-go-phu-dinh.md` |
 | T1090 | Sau T1089: dải Tổng tiền form chứng từ hiện số âm trong ngoặc; ô số dư đọc số âm chỉ khi dấu trừ đứng đầu hoặc bọc ngoặc ("12-3" không thành -123) | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-so-am-dai-tong.md` |
 | T1087 | Công thức báo cáo, lưới Chi tiết dòng: ô Cột số và danh sách thả xuống chỉ hiện mã cột (C01), bỏ tên | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-so-du-4-dong-so-am-ngoac.md` |

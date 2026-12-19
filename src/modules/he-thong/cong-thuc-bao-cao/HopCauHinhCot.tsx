@@ -61,8 +61,9 @@ function loiCongThuc(ds: readonly CotBaoCao[], c: CotBaoCao): string {
   return loi === 'Tỷ lệ % không cộng dồn được' ? '' : loi
 }
 
-function moTaNgan(ds: readonly CotBaoCao[], c: CotBaoCao, _laBaoCaoThuong: boolean): string {
-  if (c.kieu === 'ky' || c.kieu === 'dong') return 'Cột số của báo cáo'
+function moTaNgan(ds: readonly CotBaoCao[], c: CotBaoCao, soTp: number): string {
+  if (c.kieu === 'ky') return 'Cột gốc của báo cáo'
+  if (c.kieu === 'dong') return soTp ? `Lấy số từ ${soTp} thành phần` : 'Chưa có thành phần nào ghi vào cột này'
   const bt = (c.bieuThuc ?? '').trim()
   if (!bt) return 'Chưa có công thức'
   return loiCongThuc(ds, c) || loiCongDon(c) || '= ' + docCongThuc(ds, bt)
@@ -452,7 +453,7 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
                   <span className={`t1059-ma${c.kieu === 'phepTinh' ? ' calc' : ''}`}>{c.ma}</span>
                   <span className="t1059-txt">
                     <b>{c.ten}</b>
-                    <small className={coLoi ? 'loi' : ''}>{moTaNgan(ds, c, laBaoCaoThuong)}</small>
+                    <small className={coLoi ? 'loi' : ''}>{moTaNgan(ds, c, demThanhPhanCot(c.ma))}</small>
                   </span>
                   {!boQuaCongTac && (
                     <button
@@ -475,11 +476,11 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
             {dsTinh.length === 0 && <div className="t1059-trong">Chưa có cột tính.</div>}
             {!laBaoCaoThuong && (
               <button type="button" className="t1059-add" disabled={!maMoi} onClick={themCotSo}>
-                + Thêm cột số
+                + Thêm cột lấy số từ sổ
               </button>
             )}
             <button type="button" className="t1059-add" disabled={!maMoi} onClick={themCotTinh}>
-              + Thêm cột tính
+              + Thêm cột tính từ cột khác
             </button>
           </div>
 
@@ -532,11 +533,11 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
                           {colErr}
                         </div>
                       )}
-                      <div className="t1059-ce-lbl">Ký hiệu</div>
+                      <div className="t1059-ce-lbl">Số hiệu cột trên mẫu in</div>
                       <input
                         id="ce-kyhieu"
                         className="inp t1059-ce-kh"
-                        aria-label="Ký hiệu cột"
+                        aria-label="Số hiệu cột trên mẫu in"
                         placeholder="Vd: 4, 5…"
                         value={col.kyHieu ?? ''}
                         onChange={e => {
@@ -548,6 +549,9 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
                           capNhatCot(col.id, x => ({ ...x, kyHieu: v || undefined }))
                         }}
                       />
+                      <p className="t1059-ce-p muted">
+                        Số in ở hàng ngay dưới tiêu đề cột trên mẫu Thông tư, vd 1, 2, 3. Không ảnh hưởng số liệu.
+                      </p>
                       <div className="t1059-ce-on">
                         <button
                           type="button"
