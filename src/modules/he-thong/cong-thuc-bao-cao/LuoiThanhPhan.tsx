@@ -278,7 +278,7 @@ function OLoc({
   )
 }
 
-/** Ô Cột số: tự gõ mã cột (C01, C02…), không chọn từ danh sách (T1091). Gõ mã chưa có thì viền đỏ. */
+/** Ô Cột số: tự gõ mã cột (C01, C02…), không chọn từ danh sách (T1091). Mã không có hoặc thuộc cột tính thì viền đỏ. */
 function OCotSo({
   giaTri,
   dsCot,
@@ -292,7 +292,13 @@ function OCotSo({
 }) {
   const [nhap, setNhap] = useState(giaTri)
   useEffect(() => setNhap(giaTri), [giaTri])
-  const coCot = dsCot.some(c => c.ma === giaTri)
+  const cot = dsCot.find(c => c.ma === giaTri)
+  const hopLe = cot?.kieu === 'dong'
+  const loi = hopLe
+    ? undefined
+    : cot?.kieu === 'phepTinh'
+      ? `${giaTri} đã khai báo công thức cột`
+      : `Chưa có cột ${giaTri}`
   const chot = () => {
     const ma = nhap.trim().toUpperCase()
     if (ma && ma !== giaTri) onDoi(ma)
@@ -303,11 +309,11 @@ function OCotSo({
     <input
       type="text"
       className="ltp-so"
-      style={{ textAlign: 'left', ...(coCot ? {} : { borderColor: 'var(--red)' }) }}
+      style={{ textAlign: 'left', ...(hopLe ? {} : { borderColor: 'var(--red)' }) }}
       disabled={khoa}
       value={nhap}
       placeholder="C01"
-      title={coCot ? undefined : `Chưa có cột ${giaTri}`}
+      title={loi}
       aria-label="Cột số"
       onChange={e => setNhap(e.target.value)}
       onBlur={chot}
@@ -698,7 +704,7 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, dsCot, onDoi }: LuoiThanhPhanP
                   <td className="ltp-dinh" style={{ left: LEFT_COT }}>
                     <OCotSo
                       giaTri={tp.cot}
-                      dsCot={dsCotDong}
+                      dsCot={dsCot}
                       khoa={khoa}
                       onDoi={cot => capNhat(idx, x => ({ ...x, cot }))}
                     />

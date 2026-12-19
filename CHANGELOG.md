@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 19/12/2026
 
+- T1093: Hộp Cấu hình cột chỉ còn nút "+ Thêm cột". Cột đã gắn thành phần ở lưới Chi tiết thì không gõ công thức cột; cột đã có công thức cột thì ô Cột số ở lưới báo đỏ "đã khai báo công thức cột".
 - T1092: Hộp Cấu hình cột dễ hiểu hơn: nút "Thêm cột lấy số từ sổ", "Thêm cột tính từ cột khác"; ô "Ký hiệu" đổi thành "Số hiệu cột trên mẫu in" kèm giải thích; dưới tên cột ghi số thành phần đang ghi vào cột.
 - T1091: Công thức báo cáo: ô Cột số tự gõ mã cột (mã chưa có thì viền đỏ); nguồn "PS Nợ/Có luỹ kế" đổi tên "PS Nợ/Có đến cuối kỳ"; tiêu đề mỗi cột lọc phủ hai ô Chọn và Pđ, vạch đậm ngăn từng cặp.
 - T1090: Dải Tổng tiền ở đáy form chứng từ hiện số âm trong ngoặc (50) như các màn khác.

@@ -47,8 +47,39 @@ const PHEP_TINH: readonly [string, string][] = [
 
 const SO_SANH: readonly string[] = ['=', '<>', '>', '<', '>=', '<=']
 
-const chepCot = (ds: readonly CotBaoCao[], dungMacDinh = true): CotBaoCao[] =>
-  JSON.parse(JSON.stringify(ds.length || !dungMacDinh ? ds : COT_MAC_DINH)) as CotBaoCao[]
+const veCotDong = (c: CotBaoCao): CotBaoCao => {
+  const out: CotBaoCao = {
+    id: c.id,
+    ma: c.ma,
+    ten: c.ten,
+    kieu: 'dong',
+    dinhDang: 'so',
+    hien: c.hien,
+  }
+  if (c.kyHieu) out.kyHieu = c.kyHieu
+  return out
+}
+
+const datBieuThuc = (c: CotBaoCao, moi: string, giuPhepTinh: boolean): CotBaoCao => {
+  if (!giuPhepTinh && c.kieu !== 'ky') {
+    if (!moi.trim()) return veCotDong(c)
+    return {
+      ...c,
+      kieu: 'phepTinh',
+      bieuThuc: moi,
+      dinhDang: c.dinhDang ?? 'so',
+      congDon: c.kieu === 'phepTinh' ? c.congDon : true,
+    }
+  }
+  return { ...c, bieuThuc: moi }
+}
+
+const chepCot = (ds: readonly CotBaoCao[], dungMacDinh = true): CotBaoCao[] => {
+  const banSao = JSON.parse(JSON.stringify(ds.length || !dungMacDinh ? ds : COT_MAC_DINH)) as CotBaoCao[]
+  return dungMacDinh
+    ? banSao.map(c => (c.kieu === 'phepTinh' && !(c.bieuThuc ?? '').trim() ? veCotDong(c) : c))
+    : banSao
+}
 
 function loiCongDon(c: CotBaoCao): string {
   return c.kieu === 'phepTinh' && c.dinhDang === 'phanTram' && Boolean(c.congDon)
@@ -63,7 +94,7 @@ function loiCongThuc(ds: readonly CotBaoCao[], c: CotBaoCao): string {
 
 function moTaNgan(ds: readonly CotBaoCao[], c: CotBaoCao, soTp: number): string {
   if (c.kieu === 'ky') return 'Cột gốc của báo cáo'
-  if (c.kieu === 'dong') return soTp ? `Lấy số từ ${soTp} thành phần` : 'Chưa có thành phần nào ghi vào cột này'
+  if (c.kieu === 'dong') return soTp ? `Lấy số từ ${soTp} thành phần` : 'Chưa gắn thành phần hay công thức'
   const bt = (c.bieuThuc ?? '').trim()
   if (!bt) return 'Chưa có công thức'
   return loiCongThuc(ds, c) || loiCongDon(c) || '= ' + docCongThuc(ds, bt)
@@ -201,7 +232,7 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
   const onGoCt = (id: string, el: HTMLInputElement) => {
     const val = el.value
     const pos = el.selectionStart ?? val.length
-    const dsMoi = ds.map(c => (c.id === id ? { ...c, bieuThuc: val } : c))
+    const dsMoi = ds.map(c => (c.id === id ? datBieuThuc(c, val, laBaoCaoThuong) : c))
     setDs(dsMoi)
     setColErr('')
     capNhatGoiY(id, val, pos, dsMoi)
@@ -214,7 +245,7 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
     const moi = el.value.slice(0, pos - goiY.len) + ma + ' ' + el.value.slice(pos)
     const p = pos - goiY.len + ma.length + 1
     setGoiY({ ds: [], len: 0, idx: 0 })
-    capNhatCot(id, c => ({ ...c, bieuThuc: moi }))
+    capNhatCot(id, c => datBieuThuc(c, moi, laBaoCaoThuong))
     requestAnimationFrame(() => {
       el.focus()
       el.setSelectionRange(p, p)
@@ -254,7 +285,7 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
     if (!ham && txt !== '(') them += ' '
     const moi = truoc + them + (ham ? ')' : '') + sau
     const p = a + them.length
-    const dsMoi = ds.map(c => (c.id === id ? { ...c, bieuThuc: moi } : c))
+    const dsMoi = ds.map(c => (c.id === id ? datBieuThuc(c, moi, laBaoCaoThuong) : c))
     setDs(dsMoi)
     setColErr('')
     setGoiY({ ds: [], len: 0, idx: 0 })
@@ -271,42 +302,35 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
       0,
     )
 
-  const themCotSo = () => {
+  const themCot = () => {
     if (!maMoi) {
-      setColErr('Báo cáo đã đủ 99 cột. Xoá bớt cột không dùng rồi thêm lại.')
-      return
-    }
-    const cotMoi: CotBaoCao = {
-      id: maMoi,
-      ma: maMoi,
-      ten: `Cột ${maMoi}`,
-      kieu: 'dong',
-      dinhDang: 'so',
-      hien: true,
-    }
-    setDs(prev => [...prev, cotMoi])
-    setChonId(cotMoi.id)
-    setColErr('')
-    setGoiY({ ds: [], len: 0, idx: 0 })
-    requestAnimationFrame(() => tenRef.current?.select())
-  }
-
-  const themCotTinh = () => {
-    if (!maMoi) {
-      setColErr('Báo cáo đã đủ 99 cột tính. Xoá bớt cột không dùng rồi thêm lại.')
+      setColErr(
+        laBaoCaoThuong
+          ? 'Báo cáo đã đủ 99 cột tính. Xoá bớt cột không dùng rồi thêm lại.'
+          : 'Báo cáo đã đủ 99 cột. Xoá bớt cột không dùng rồi thêm lại.',
+      )
       return
     }
     const so = Number(maMoi.slice(1))
-    const cotMoi: CotBaoCao = {
-      id: maMoi,
-      ma: maMoi,
-      ten: `Cột tính ${so}`,
-      kieu: 'phepTinh',
-      bieuThuc: '',
-      dinhDang: 'so',
-      hien: true,
-      congDon: true,
-    }
+    const cotMoi: CotBaoCao = laBaoCaoThuong
+      ? {
+          id: maMoi,
+          ma: maMoi,
+          ten: `Cột tính ${so}`,
+          kieu: 'phepTinh',
+          bieuThuc: '',
+          dinhDang: 'so',
+          hien: true,
+          congDon: true,
+        }
+      : {
+          id: maMoi,
+          ma: maMoi,
+          ten: `Cột ${maMoi}`,
+          kieu: 'dong',
+          dinhDang: 'so',
+          hien: true,
+        }
     setDs(prev => [...prev, cotMoi])
     setChonId(cotMoi.id)
     setColErr('')
@@ -413,7 +437,7 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
             <div className="t1059-cl-h">
               <span>
                 Cột báo cáo
-                <small>{dsKy.length} gốc · {dsTinh.length}/99 tính</small>
+                <small>{ds.length}/99 cột</small>
               </span>
               {tat > 0 && (
                 <button
@@ -473,384 +497,353 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
                 </div>
               )
             })}
-            {dsTinh.length === 0 && <div className="t1059-trong">Chưa có cột tính.</div>}
-            {!laBaoCaoThuong && (
-              <button type="button" className="t1059-add" disabled={!maMoi} onClick={themCotSo}>
-                + Thêm cột lấy số từ sổ
-              </button>
-            )}
-            <button type="button" className="t1059-add" disabled={!maMoi} onClick={themCotTinh}>
-              + Thêm cột tính từ cột khác
+            <button type="button" className="t1059-add" disabled={!maMoi} onClick={themCot}>
+              + Thêm cột
             </button>
           </div>
 
           <div className="t1059-ed">
-            {col && (col.kieu === 'ky' || col.kieu === 'dong') && (
-              laBaoCaoThuong ? (
-                <>
-                  <div className="t1059-ce-h">
-                    <span className="t1059-ma lg">{col.ma}</span>
-                    <div className="t1059-ce-name">{col.ten}</div>
-                  </div>
-                  <p className="t1059-ce-p">
-                    Cột số mặc định của báo cáo. Ẩn hiện và đổi tên cột ở nút Tuỳ chỉnh › Cột hiển thị.
-                  </p>
-                  <p className="t1059-ce-p muted">
-                    Cột tính dùng số của cột này bằng mã <code>{col.ma}</code>.
-                  </p>
-                </>
-              ) : (
-                (() => {
-                  const soTp = demThanhPhanCot(col.ma)
-                  return (
-                    <>
-                      <div className="t1059-ce-h">
-                        <span className="t1059-ma lg">{col.ma}</span>
-                        <input
-                          ref={tenRef}
-                          id="ce-ten"
-                          className="inp t1059-ce-ten"
-                          aria-label="Tên cột"
-                          value={col.ten}
-                          onChange={e => capNhatCot(col.id, x => ({ ...x, ten: e.target.value }))}
-                          onBlur={e => {
-                            if (!e.target.value.trim()) capNhatCot(col.id, x => ({ ...x, ten: x.ma }))
-                          }}
-                        />
-                        <button
-                          type="button"
-                          className="t1059-ce-xoa"
-                          aria-label={`Xoá cột ${col.ma}`}
-                          disabled={soTp > 0}
-                          title={soTp > 0 ? `Còn ${soTp} thành phần hoặc dòng nhập tay ghi vào cột này` : 'Xoá cột'}
-                          onClick={() => xoaCot(col)}
-                        >
-                          <Icon n="trash" className="ic" />
-                        </button>
-                      </div>
-                      {colErr && (
-                        <div ref={errRef} className="t1059-err">
-                          {colErr}
-                        </div>
-                      )}
-                      <div className="t1059-ce-lbl">Số hiệu cột trên mẫu in</div>
-                      <input
-                        id="ce-kyhieu"
-                        className="inp t1059-ce-kh"
-                        aria-label="Số hiệu cột trên mẫu in"
-                        placeholder="Vd: 4, 5…"
-                        value={col.kyHieu ?? ''}
-                        onChange={e => {
-                          const v = e.target.value
-                          capNhatCot(col.id, x => ({ ...x, kyHieu: v || undefined }))
-                        }}
-                        onBlur={e => {
-                          const v = e.target.value.trim()
-                          capNhatCot(col.id, x => ({ ...x, kyHieu: v || undefined }))
-                        }}
-                      />
-                      <p className="t1059-ce-p muted">
-                        Số in ở hàng ngay dưới tiêu đề cột trên mẫu Thông tư, vd 1, 2, 3. Không ảnh hưởng số liệu.
-                      </p>
-                      <div className="t1059-ce-on">
-                        <button
-                          type="button"
-                          className={`t1059-sw${col.hien ? ' on' : ''}`}
-                          role="switch"
-                          aria-checked={col.hien}
-                          aria-label={`Hiện cột ${col.ma} trên báo cáo`}
-                          onClick={() => capNhatCot(col.id, x => ({ ...x, hien: !x.hien }))}
-                        >
-                          <span />
-                        </button>
-                        <span>{col.hien ? 'Đang hiện trên báo cáo' : 'Đang ẩn khỏi báo cáo'}</span>
-                      </div>
-                      <p className="t1059-ce-p">
-                        Số của cột = tổng các thành phần có Cột số <code>{col.ma}</code> ở lưới Chi tiết.
-                      </p>
-                      <p className="t1059-ce-p muted">
-                        Cột tính dùng số của cột này bằng mã <code>{col.ma}</code>, kể cả khi cột đang ẩn.
-                      </p>
-                    </>
-                  )
-                })()
-              )
-            )}
-
-            {col && col.kieu === 'phepTinh' && (
+            {col && (laBaoCaoThuong && col.kieu !== 'phepTinh' ? (
               <>
                 <div className="t1059-ce-h">
-                  <span className="t1059-ma lg calc">{col.ma}</span>
-                  <input
-                    ref={tenRef}
-                    id="ce-ten"
-                    className="inp t1059-ce-ten"
-                    aria-label="Tên cột"
-                    value={col.ten}
-                    onChange={e => capNhatCot(col.id, x => ({ ...x, ten: e.target.value }))}
-                    onBlur={e => {
-                      if (!e.target.value.trim()) capNhatCot(col.id, x => ({ ...x, ten: x.ma }))
-                    }}
-                  />
-                  <button
-                    type="button"
-                    className="t1059-ce-xoa"
-                    aria-label={`Xoá cột ${col.ma}`}
-                    title="Xoá cột"
-                    onClick={() => xoaCot(col)}
-                  >
-                    <Icon n="trash" className="ic" />
-                  </button>
+                  <span className="t1059-ma lg">{col.ma}</span>
+                  <div className="t1059-ce-name">{col.ten}</div>
                 </div>
-
-                {colErr && (
-                  <div ref={errRef} className="t1059-err">
-                    {colErr}
-                  </div>
-                )}
-
-                <div className="t1059-ce-lbl">Công thức</div>
-                <div className={`t1059-ct-wrap${loiCt ? ' is-err' : ''}`}>
-                  <span className="t1059-ct-ma">{col.ma} =</span>
-                  <input
-                    ref={ctRef}
-                    id="ce-ct"
-                    className="inp t1059-ct-inp"
-                    autoComplete="off"
-                    spellCheck={false}
-                    placeholder="Bấm chọn cột và phép tính bên dưới"
-                    value={bt}
-                    onChange={e => onGoCt(col.id, e.currentTarget)}
-                    onKeyDown={e => onPhimCt(e, col.id)}
-                    onBlur={() => setTimeout(() => setGoiY({ ds: [], len: 0, idx: 0 }), 150)}
-                  />
-                  {goiY.ds.length > 0 && (
-                    <div className="t1059-goiy">
-                      {goiY.ds.map((c, i) => (
-                        <button
-                          key={c.id}
-                          type="button"
-                          className={i === goiY.idx ? 'on' : ''}
-                          onMouseDown={e => {
-                            e.preventDefault()
-                            chonGoiY(col.id, c.ma)
-                          }}
-                        >
-                          <b>{c.ma}</b>
-                          <span>{c.ten}</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div className={`t1059-doc${loiCt ? ' loi' : ''}`}>
-                  {!bt.trim() ? (
-                    'Bấm chọn cột và phép tính bên dưới, hoặc gõ mã cột. Gõ chữ sẽ hiện gợi ý.'
-                  ) : loiCt ? (
-                    loiCt
-                  ) : (
-                    <>
-                      <span className="t1059-doc-l">Đọc là</span>
-                      <span>
-                        {col.ten} = {docCongThuc(ds, bt)}
-                      </span>
-                      {dongThu && (
-                        <span className="t1059-thu">
-                          Thử dòng {dongThu.nhan}: <b>{dinhDangSo(col, dongThu.val)}</b>
-                        </span>
-                      )}
-                    </>
-                  )}
-                </div>
-
-                <div className="t1059-pal">
-                  <div className="t1059-pal-r">
-                    <span className="t1059-pal-l">Cột mặc định</span>
-                    <div>
-                      {dsKy.map(c => (
-                        <button
-                          key={c.id}
-                          type="button"
-                          className="t1059-pal-b cot"
-                          onMouseDown={e => e.preventDefault()}
-                          onClick={() => chenChip(col.id, c.ma)}
-                        >
-                          <b>{c.ma}</b>
-                          <span>{c.ten}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {dsTinh.some(c => c.id !== col.id) && (
-                    <div className="t1059-pal-r">
-                      <span className="t1059-pal-l">Cột tính</span>
-                      <div>
-                        {dsTinh
-                          .filter(c => c.id !== col.id)
-                          .map(c => (
-                            <button
-                              key={c.id}
-                              type="button"
-                              className="t1059-pal-b cot calc"
-                              onMouseDown={e => e.preventDefault()}
-                              onClick={() => chenChip(col.id, c.ma)}
-                            >
-                              <b>{c.ma}</b>
-                              <span>{c.ten}</span>
-                            </button>
-                          ))}
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="t1059-pal-r">
-                    <span className="t1059-pal-l">Phép tính</span>
-                    <div>
-                      {PHEP_TINH.map(([t, n]) => (
-                        <button
-                          key={t}
-                          type="button"
-                          className="t1059-pal-b op"
-                          onMouseDown={e => e.preventDefault()}
-                          onClick={() => chenChip(col.id, t)}
-                        >
-                          {n}
-                        </button>
-                      ))}
-                      <span className="t1059-pal-gap" />
-                      {SO_SANH.map(t => (
-                        <button
-                          key={t}
-                          type="button"
-                          className="t1059-pal-b op"
-                          onMouseDown={e => e.preventDefault()}
-                          onClick={() => chenChip(col.id, t)}
-                        >
-                          {t}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="t1059-pal-r">
-                    <span className="t1059-pal-l">Hàm</span>
-                    <div>
-                      {HAM_COT.map(k => (
-                        <button
-                          key={k}
-                          type="button"
-                          className="t1059-pal-b fn"
-                          title={BANG_HAM.find(r => r.cachViet.startsWith(k + '('))?.yNghia}
-                          onMouseDown={e => e.preventDefault()}
-                          onClick={() => chenChip(col.id, k + '(')}
-                        >
-                          {k}
-                        </button>
-                      ))}
-                      <button
-                        type="button"
-                        className="t1059-pal-xem"
-                        onMouseDown={e => e.preventDefault()}
-                        onClick={() => {
-                          setBangHam(b => {
-                            const mo = !b
-                            if (mo) requestAnimationFrame(() => bangHamRef.current?.scrollIntoView({ block: 'nearest' }))
-                            return mo
-                          })
-                        }}
-                      >
-                        {bangHam ? 'Ẩn bảng hàm' : 'Xem bảng hàm'}
-                      </button>
-                    </div>
-                  </div>
-
-                  {bangHam && (
-                    <div ref={bangHamRef} className="t1059-bang">
-                      <table>
-                        <thead>
-                          <tr>
-                            <th>Cách viết</th>
-                            <th>Ý nghĩa</th>
-                            <th>Ví dụ</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {BANG_HAM.length > 0 ? (
-                            BANG_HAM.map(r => (
-                              <tr key={r.cachViet}>
-                                <td>
-                                  <code>{r.cachViet}</code>
-                                </td>
-                                <td>{r.yNghia}</td>
-                                <td>
-                                  <code>{r.viDu}</code>
-                                </td>
-                              </tr>
-                            ))
-                          ) : (
-                            <tr>
-                              <td colSpan={3}>Chưa có hướng dẫn bảng hàm.</td>
-                            </tr>
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
-
-                <div className="t1059-ce-2c">
-                  <div>
-                    <div className="t1059-ce-lbl">Hiện số dạng</div>
-                    <div className="t1059-seg">
-                      <button
-                        type="button"
-                        className={col.dinhDang !== 'phanTram' ? 'on' : ''}
-                        onClick={() => capNhatCot(col.id, x => ({ ...x, dinhDang: 'so' }))}
-                      >
-                        Số tiền
-                      </button>
-                      <button
-                        type="button"
-                        className={col.dinhDang === 'phanTram' ? 'on' : ''}
-                        onClick={() => capNhatCot(col.id, x => ({ ...x, dinhDang: 'phanTram' }))}
-                      >
-                        Tỷ lệ %
-                      </button>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="t1059-ce-lbl">Dòng tổng</div>
-                    <div className="t1059-ce-on">
-                      <button
-                        type="button"
-                        className={`t1059-sw${col.congDon ? ' on' : ''}`}
-                        role="switch"
-                        aria-checked={Boolean(col.congDon)}
-                        aria-label={`Cộng dồn cột ${col.ma} ở dòng tổng`}
-                        onClick={() => capNhatCot(col.id, x => ({ ...x, congDon: !x.congDon }))}
-                      >
-                        <span />
-                      </button>
-                      <span>Cộng dồn (Sum) các dòng con</span>
-                    </div>
-                    <p className="t1059-ce-p muted">
-                      {col.congDon
-                        ? 'Dòng tổng bằng tổng số của cột này ở các dòng con.'
-                        : 'Dòng tổng tính lại theo công thức, trên số tổng của các cột được dùng.'}
-                    </p>
-                  </div>
-                </div>
-
-                {loiSum && (
-                  <div ref={sumErrRef} id="ce-loi-sum" className="t1059-err">
-                    Cột tỷ lệ % không cộng dồn được ở dòng tổng. Tắt Cộng dồn để dòng tổng tính lại theo công thức, hoặc đổi sang Số tiền.
-                  </div>
-                )}
+                <p className="t1059-ce-p">
+                  Cột số mặc định của báo cáo. Ẩn hiện và đổi tên cột ở nút Tuỳ chỉnh › Cột hiển thị.
+                </p>
+                <p className="t1059-ce-p muted">
+                  Cột tính dùng số của cột này bằng mã <code>{col.ma}</code>.
+                </p>
               </>
-            )}
+            ) : (
+              (() => {
+                const soTp = demThanhPhanCot(col.ma)
+                const khoaCt = col.kieu === 'dong' && soTp > 0
+                const laPhepTinh = col.kieu === 'phepTinh'
+                return (
+                  <>
+                    <div className="t1059-ce-h">
+                      <span className={`t1059-ma lg${laPhepTinh ? ' calc' : ''}`}>{col.ma}</span>
+                      <input
+                        ref={tenRef}
+                        id="ce-ten"
+                        className="inp t1059-ce-ten"
+                        aria-label="Tên cột"
+                        value={col.ten}
+                        onChange={e => capNhatCot(col.id, x => ({ ...x, ten: e.target.value }))}
+                        onBlur={e => {
+                          if (!e.target.value.trim()) capNhatCot(col.id, x => ({ ...x, ten: x.ma }))
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="t1059-ce-xoa"
+                        aria-label={`Xoá cột ${col.ma}`}
+                        disabled={khoaCt}
+                        title={khoaCt ? `Còn ${soTp} thành phần hoặc dòng nhập tay ghi vào cột này` : 'Xoá cột'}
+                        onClick={() => xoaCot(col)}
+                      >
+                        <Icon n="trash" className="ic" />
+                      </button>
+                    </div>
+
+                    {colErr && (
+                      <div ref={errRef} className="t1059-err">
+                        {colErr}
+                      </div>
+                    )}
+
+                    {khoaCt || col.kieu === 'ky' ? (
+                      <>
+                        <div className="t1059-ce-lbl">Số hiệu cột trên mẫu in</div>
+                        <input
+                          id="ce-kyhieu"
+                          className="inp t1059-ce-kh"
+                          aria-label="Số hiệu cột trên mẫu in"
+                          placeholder="Vd: 4, 5…"
+                          value={col.kyHieu ?? ''}
+                          onChange={e => {
+                            const v = e.target.value
+                            capNhatCot(col.id, x => ({ ...x, kyHieu: v || undefined }))
+                          }}
+                          onBlur={e => {
+                            const v = e.target.value.trim()
+                            capNhatCot(col.id, x => ({ ...x, kyHieu: v || undefined }))
+                          }}
+                        />
+                        <p className="t1059-ce-p muted">
+                          Số in ở hàng ngay dưới tiêu đề cột trên mẫu Thông tư, vd 1, 2, 3. Không ảnh hưởng số liệu.
+                        </p>
+                        <div className="t1059-ce-on">
+                          <button
+                            type="button"
+                            className={`t1059-sw${col.hien ? ' on' : ''}`}
+                            role="switch"
+                            aria-checked={col.hien}
+                            aria-label={`Hiện cột ${col.ma} trên báo cáo`}
+                            onClick={() => capNhatCot(col.id, x => ({ ...x, hien: !x.hien }))}
+                          >
+                            <span />
+                          </button>
+                          <span>{col.hien ? 'Đang hiện trên báo cáo' : 'Đang ẩn khỏi báo cáo'}</span>
+                        </div>
+                        <p className="t1059-ce-p muted">
+                          Đang lấy số từ {soTp} thành phần ở lưới Chi tiết. Muốn gõ công thức cột thì xoá hết thành phần ghi {col.ma}.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <div className="t1059-ce-lbl">Công thức</div>
+                        <div className={`t1059-ct-wrap${loiCt ? ' is-err' : ''}`}>
+                          <span className="t1059-ct-ma">{col.ma} =</span>
+                          <input
+                            ref={ctRef}
+                            id="ce-ct"
+                            className="inp t1059-ct-inp"
+                            autoComplete="off"
+                            spellCheck={false}
+                            placeholder="Bấm chọn cột và phép tính bên dưới"
+                            value={bt}
+                            onChange={e => onGoCt(col.id, e.currentTarget)}
+                            onKeyDown={e => onPhimCt(e, col.id)}
+                            onBlur={() => setTimeout(() => setGoiY({ ds: [], len: 0, idx: 0 }), 150)}
+                          />
+                          {goiY.ds.length > 0 && (
+                            <div className="t1059-goiy">
+                              {goiY.ds.map((c, i) => (
+                                <button
+                                  key={c.id}
+                                  type="button"
+                                  className={i === goiY.idx ? 'on' : ''}
+                                  onMouseDown={e => {
+                                    e.preventDefault()
+                                    chonGoiY(col.id, c.ma)
+                                  }}
+                                >
+                                  <b>{c.ma}</b>
+                                  <span>{c.ten}</span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className={`t1059-doc${loiCt ? ' loi' : ''}`}>
+                          {!bt.trim() ? (
+                            'Bấm chọn cột và phép tính bên dưới, hoặc gõ mã cột. Gõ chữ sẽ hiện gợi ý.'
+                          ) : loiCt ? (
+                            loiCt
+                          ) : (
+                            <>
+                              <span className="t1059-doc-l">Đọc là</span>
+                              <span>
+                                {col.ten} = {docCongThuc(ds, bt)}
+                              </span>
+                              {dongThu && (
+                                <span className="t1059-thu">
+                                  Thử dòng {dongThu.nhan}: <b>{dinhDangSo(col, dongThu.val)}</b>
+                                </span>
+                              )}
+                            </>
+                          )}
+                        </div>
+
+                        <div className="t1059-pal">
+                          {dsKy.some(c => c.id !== col.id) && (
+                            <div className="t1059-pal-r">
+                              <span className="t1059-pal-l">Cột mặc định</span>
+                              <div>
+                                {dsKy
+                                  .filter(c => c.id !== col.id)
+                                  .map(c => (
+                                    <button
+                                      key={c.id}
+                                      type="button"
+                                      className="t1059-pal-b cot"
+                                      onMouseDown={e => e.preventDefault()}
+                                      onClick={() => chenChip(col.id, c.ma)}
+                                    >
+                                      <b>{c.ma}</b>
+                                      <span>{c.ten}</span>
+                                    </button>
+                                  ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {dsTinh.some(c => c.id !== col.id) && (
+                            <div className="t1059-pal-r">
+                              <span className="t1059-pal-l">Cột tính</span>
+                              <div>
+                                {dsTinh
+                                  .filter(c => c.id !== col.id)
+                                  .map(c => (
+                                    <button
+                                      key={c.id}
+                                      type="button"
+                                      className="t1059-pal-b cot calc"
+                                      onMouseDown={e => e.preventDefault()}
+                                      onClick={() => chenChip(col.id, c.ma)}
+                                    >
+                                      <b>{c.ma}</b>
+                                      <span>{c.ten}</span>
+                                    </button>
+                                  ))}
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="t1059-pal-r">
+                            <span className="t1059-pal-l">Phép tính</span>
+                            <div>
+                              {PHEP_TINH.map(([t, n]) => (
+                                <button
+                                  key={t}
+                                  type="button"
+                                  className="t1059-pal-b op"
+                                  onMouseDown={e => e.preventDefault()}
+                                  onClick={() => chenChip(col.id, t)}
+                                >
+                                  {n}
+                                </button>
+                              ))}
+                              <span className="t1059-pal-gap" />
+                              {SO_SANH.map(t => (
+                                <button
+                                  key={t}
+                                  type="button"
+                                  className="t1059-pal-b op"
+                                  onMouseDown={e => e.preventDefault()}
+                                  onClick={() => chenChip(col.id, t)}
+                                >
+                                  {t}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="t1059-pal-r">
+                            <span className="t1059-pal-l">Hàm</span>
+                            <div>
+                              {HAM_COT.map(k => (
+                                <button
+                                  key={k}
+                                  type="button"
+                                  className="t1059-pal-b fn"
+                                  title={BANG_HAM.find(r => r.cachViet.startsWith(k + '('))?.yNghia}
+                                  onMouseDown={e => e.preventDefault()}
+                                  onClick={() => chenChip(col.id, k + '(')}
+                                >
+                                  {k}
+                                </button>
+                              ))}
+                              <button
+                                type="button"
+                                className="t1059-pal-xem"
+                                onMouseDown={e => e.preventDefault()}
+                                onClick={() => {
+                                  setBangHam(b => {
+                                    const mo = !b
+                                    if (mo) requestAnimationFrame(() => bangHamRef.current?.scrollIntoView({ block: 'nearest' }))
+                                    return mo
+                                  })
+                                }}
+                              >
+                                {bangHam ? 'Ẩn bảng hàm' : 'Xem bảng hàm'}
+                              </button>
+                            </div>
+                          </div>
+
+                          {bangHam && (
+                            <div ref={bangHamRef} className="t1059-bang">
+                              <table>
+                                <thead>
+                                  <tr>
+                                    <th>Cách viết</th>
+                                    <th>Ý nghĩa</th>
+                                    <th>Ví dụ</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {BANG_HAM.length > 0 ? (
+                                    BANG_HAM.map(r => (
+                                      <tr key={r.cachViet}>
+                                        <td>
+                                          <code>{r.cachViet}</code>
+                                        </td>
+                                        <td>{r.yNghia}</td>
+                                        <td>
+                                          <code>{r.viDu}</code>
+                                        </td>
+                                      </tr>
+                                    ))
+                                  ) : (
+                                    <tr>
+                                      <td colSpan={3}>Chưa có hướng dẫn bảng hàm.</td>
+                                    </tr>
+                                  )}
+                                </tbody>
+                              </table>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="t1059-ce-2c">
+                          <div>
+                            <div className="t1059-ce-lbl">Hiện số dạng</div>
+                            <div className="t1059-seg">
+                              <button
+                                type="button"
+                                className={col.dinhDang !== 'phanTram' ? 'on' : ''}
+                                onClick={() => capNhatCot(col.id, x => ({ ...x, dinhDang: 'so' }))}
+                              >
+                                Số tiền
+                              </button>
+                              <button
+                                type="button"
+                                className={col.dinhDang === 'phanTram' ? 'on' : ''}
+                                onClick={() => capNhatCot(col.id, x => ({ ...x, dinhDang: 'phanTram' }))}
+                              >
+                                Tỷ lệ %
+                              </button>
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="t1059-ce-lbl">Dòng tổng</div>
+                            <div className="t1059-ce-on">
+                              <button
+                                type="button"
+                                className={`t1059-sw${col.congDon ? ' on' : ''}`}
+                                role="switch"
+                                aria-checked={Boolean(col.congDon)}
+                                aria-label={`Cộng dồn cột ${col.ma} ở dòng tổng`}
+                                onClick={() => capNhatCot(col.id, x => ({ ...x, congDon: !x.congDon }))}
+                              >
+                                <span />
+                              </button>
+                              <span>Cộng dồn (Sum) các dòng con</span>
+                            </div>
+                            <p className="t1059-ce-p muted">
+                              {col.congDon
+                                ? 'Dòng tổng bằng tổng số của cột này ở các dòng con.'
+                                : 'Dòng tổng tính lại theo công thức, trên số tổng của các cột được dùng.'}
+                            </p>
+                          </div>
+                        </div>
+
+                        {loiSum && (
+                          <div ref={sumErrRef} id="ce-loi-sum" className="t1059-err">
+                            Cột tỷ lệ % không cộng dồn được ở dòng tổng. Tắt Cộng dồn để dòng tổng tính lại theo công thức, hoặc đổi sang Số tiền.
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </>
+                )
+              })()
+            ))}
           </div>
         </div>
 
