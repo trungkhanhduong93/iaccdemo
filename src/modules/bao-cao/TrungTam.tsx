@@ -27,7 +27,8 @@ export function layNhomBaoCao(s: Session): NhomBaoCaoItem[] {
   const tatCaBC = phanHeBC?.screens.filter(x => x.goc) ?? []
 
   // Sổ, báo cáo có mẫu của thông tư đang dùng gom vào một nhóm riêng đứng đầu ở Tất cả báo cáo (T171)
-  const laSoTT = (x: ScreenDef) => Boolean(kyHieuBC(x.code, s.cheDo, s))
+  // TT99: Sổ quỹ S07-DN, sổ ngân hàng S08-DN nằm ở nhóm Thu chi, không gom vào nhóm thông tư (T1101)
+  const laSoTT = (x: ScreenDef) => Boolean(kyHieuBC(x.code, s.cheDo, s)) && !(s.cheDo === 'TT99' && ['2.2.1', '2.2.3'].includes(x.code ?? ''))
   // Xếp theo ký hiệu mẫu như thứ tự trong thông tư: sổ (S...) trước, báo cáo tài chính (B...) sau
   const thuTuMau = (x: ScreenDef) => { const k = kyHieuBC(x.code, s.cheDo, s) ?? ''; return `${/^S/.test(k) ? 0 : 1}${k}` }
   const soTT = tatCaBC.filter(laSoTT).sort((a, b) => thuTuMau(a).localeCompare(thuTuMau(b), 'vi', { numeric: true }))
