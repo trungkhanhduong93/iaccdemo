@@ -56602,57 +56602,6 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
   padding: 5px 10px;
 }
 
-.ltp-pop-hc {
-  padding: 10px;
-  max-height: none;
-  overflow: visible;
-  border-radius: 12px;
-}
-
-.ltp-pop-hc .chc-than-hai-cot {
-  gap: 10px;
-  height: 350px;
-}
-
-.ltp-pop-hc .chc-cot {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-
-.ltp-pop-hc .chc-cot-trai {
-  border-color: var(--giay-nhat);
-}
-
-.ltp-pop-hc .chc-cot-dau {
-  background: var(--hdb-bg);
-  border-bottom: 1px solid var(--line);
-  height: 38px;
-  padding: 8px 12px;
-  font-size: 13px;
-}
-
-.ltp-pop-hc .chc-tim-khung {
-  border-bottom: 0;
-  padding: 8px 10px 4px;
-}
-
-.ltp-pop-hc .chc-tim-inp {
-  border-radius: 7px;
-  height: 30px;
-}
-
-.ltp-pop-hc .chc-chon-tat-ca {
-  margin: 4px 10px;
-  border-radius: 7px;
-  background: var(--tint);
-  color: var(--blue);
-  border-color: transparent;
-}
-
-.ltp-pop-hc .chc-chon-tat-ca:hover {
-  background: var(--luoi-dong);
-}
-
 /* ── Khung chung chỉ tiêu, vạch kéo (T1078) ── */
 .main:has(.ts1078-khung) {
   overflow: hidden;
@@ -56897,223 +56846,297 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 
 /* ── Khung chọn nhiều tài khoản: mã và tên cùng hàng, khung rộng hơn (T1096) ── */
 .ltp-pop-hc {
+  width: 820px;
   max-width: calc(100vw - 32px);
+  max-height: none;
+  overflow: visible;
+  background: var(--white);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, .16), 0 0 0 1px rgba(15, 23, 42, .06);
+  padding: 12px;
+  font-size: 13px;
+  color: var(--body);
 }
 
 .ltp-pop-hc .chc-than-hai-cot {
-  height: 420px;
-}
-
-.ltp-pop-hc .chc-dong {
-  align-items: center;
-  padding: 5px 8px;
-}
-
-.ltp-pop-hc .chc-cb {
-  margin-top: 0;
-}
-
-.ltp-hc-hang {
-  flex-direction: row;
-  align-items: center;
-  gap: 0;
-}
-
-.ltp-hc-ma,
-.ltp-hc-ten {
-  font-size: 13px;
-  color: var(--text, #1e293b);
-  line-height: 1.35;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ltp-hc-ma {
-  flex: 0 0 var(--ltp-ma, 72px);
-  width: var(--ltp-ma, 72px);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.ltp-hc-ten {
-  flex: 1;
-  min-width: 0;
-  padding-left: 12px;
-}
-
-/* Hàng tiêu đề Mã, Tên; vạch kéo nằm ở mép phải cột Mã */
-.ltp-pop-hc .ltp-hc-dau {
-  cursor: default;
-  padding-top: 3px;
-  padding-bottom: 3px;
-  margin: 2px 10px 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-}
-
-.ltp-pop-hc .ltp-hc-dau:hover {
-  background: none;
-}
-
-.ltp-hc-dau .chc-cb {
-  visibility: hidden;
-}
-
-.ltp-hc-dau .ltp-hc-ma,
-.ltp-hc-dau .ltp-hc-ten {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted, #64748b);
-}
-
-.ltp-hc-keo {
-  flex: none;
-  align-self: stretch;
-  width: 9px;
-  margin: -3px -4px -3px -5px;
-  cursor: col-resize;
-  position: relative;
-  z-index: 1;
-}
-
-.ltp-hc-keo::after {
-  content: '';
-  position: absolute;
-  left: 4px;
-  top: 3px;
-  bottom: 3px;
-  width: 1px;
-  background: var(--line);
-}
-
-.ltp-hc-keo:hover::after {
-  width: 2px;
-  left: 3.5px;
-  background: var(--blue);
-}
-
-/* Hàng tìm theo cột Mã, Tên dưới hàng tiêu đề (thay thanh tìm trên cùng) */
-.ltp-pop-hc .ltp-hc-loc {
-  cursor: default;
-  padding-top: 4px;
-  padding-bottom: 4px;
-  margin: 0 10px;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-}
-
-.ltp-pop-hc .ltp-hc-loc:hover {
-  background: none;
-}
-
-.ltp-hc-loc .chc-cb {
-  visibility: hidden;
-}
-
-.ltp-hc-tim-ma,
-.ltp-hc-tim-ten {
-  min-width: 0;
-  height: 26px;
-  padding: 0 6px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--white);
-  font: inherit;
-  font-size: 12.5px;
-  color: var(--text, #1e293b);
-}
-
-.ltp-hc-tim-ma {
-  flex: 0 0 var(--ltp-ma, 72px);
-  width: var(--ltp-ma, 72px);
-  margin-left: -6px;
-}
-
-.ltp-hc-tim-ten {
-  flex: 1;
-  margin-left: 12px;
-}
-
-.ltp-hc-tim-ma:focus,
-.ltp-hc-tim-ten:focus {
-  outline: none;
-  border-color: var(--blue);
-}
-
-.ltp-pop-hc .ltp-hc-dau {
-  border-bottom: 0;
-}
-
-/* Tiêu đề Mã, Tên và hàng tìm dính liền như đầu lưới: một khung viền, vạch cột thẳng hàng */
-.ltp-pop-hc .ltp-hc-dau,
-.ltp-pop-hc .ltp-hc-loc {
-  align-items: stretch;
-  min-height: 30px;
-  padding: 0 8px;
-  margin: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 0;
-}
-
-.ltp-pop-hc .ltp-hc-dau {
-  margin-top: 6px;
-  border-bottom: 0;
-  background: var(--hdb-bg);
-  border-radius: 7px 7px 0 0;
-}
-
-.ltp-pop-hc .ltp-hc-loc {
-  padding-top: 0;
-  padding-bottom: 0;
-  background: var(--white);
-  border-radius: 0 0 7px 7px;
-  margin-bottom: 4px;
-}
-
-.ltp-pop-hc .ltp-hc-dau .chc-cb,
-.ltp-pop-hc .ltp-hc-loc .chc-cb {
-  align-self: center;
-}
-
-.ltp-pop-hc .ltp-hc-dau .ltp-hc-ma,
-.ltp-pop-hc .ltp-hc-dau .ltp-hc-ten {
-  align-self: center;
-}
-
-.ltp-pop-hc .ltp-hc-keo {
-  margin: 0 -4px 0 -5px;
-}
-
-.ltp-pop-hc .ltp-hc-keo::after {
-  top: 0;
-  bottom: 0;
-}
-
-.ltp-pop-hc .ltp-hc-tim-ma,
-.ltp-pop-hc .ltp-hc-tim-ten {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
   height: auto;
-  border: 0;
-  border-radius: 0;
   background: transparent;
 }
 
-.ltp-pop-hc .ltp-hc-tim-ma {
-  flex-basis: calc(var(--ltp-ma, 72px) + 5px);
-  width: calc(var(--ltp-ma, 72px) + 5px);
+.ltp-pop-hc .chc-cot {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  height: 400px;
+  overflow: hidden;
+  background: var(--white);
+}
+
+.ltp-pop-hc .chc-cot-dau {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  height: 42px;
+  flex: none;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--white);
+}
+
+.ltp-pop-hc .chc-cot-tieu-de {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 13.5px;
+}
+
+.ltp-pop-hc .so {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--blue);
+  background: var(--tint);
+  border-radius: 10px;
+  padding: 1px 8px;
+  line-height: 1.45;
+}
+
+.ltp-pop-hc .chc-bo-tat-ca {
+  background: none;
+  border: 0;
+  color: var(--blue);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.ltp-pop-hc .chc-bo-tat-ca:hover:not(:disabled) {
+  background: var(--tint);
+}
+
+.ltp-pop-hc .chc-bo-tat-ca:disabled {
+  color: var(--faint);
+  background: none;
+  cursor: default;
+  opacity: 1;
+}
+
+.ltp-pop-hc .chc-lam-moi {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: none;
+  border-radius: 6px;
+  padding: 0;
+  color: var(--muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.ltp-pop-hc .chc-lam-moi:hover {
+  background: var(--hdb-bg);
+  color: var(--blue);
+}
+
+.ltp-pop-hc .chc-lam-moi .ic {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2;
+}
+
+.ltp-pop-hc .ltp-hc-hang {
+  display: grid;
+  grid-template-columns: 36px var(--ltp-ma, 88px) 1fr;
+  align-items: center;
+}
+
+.ltp-pop-hc .ltp-hc-hang > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  height: 100%;
+}
+
+.ltp-pop-hc .ltp-hc-dau {
+  background: var(--hdb-bg);
+  height: 32px;
+  flex: none;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.ltp-pop-hc .ltp-hc-dau > div {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  position: relative;
+  min-width: 0;
+}
+
+.ltp-pop-hc .ltp-hc-dau > div:first-child {
+  padding: 0;
+  justify-content: center;
+}
+
+.ltp-pop-hc .ltp-hc-cotma {
   border-right: 1px solid var(--line);
 }
 
-.ltp-pop-hc .ltp-hc-tim-ten {
-  margin-left: 0;
-  padding-left: 13px;
+.ltp-pop-hc .ltp-hc-keo {
+  position: absolute;
+  right: -4px;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+  z-index: 2;
 }
 
-.ltp-pop-hc .ltp-hc-tim-ma:focus,
-.ltp-pop-hc .ltp-hc-tim-ten:focus {
+.ltp-pop-hc .ltp-hc-keo:hover::after,
+.ltp-pop-hc .ltp-hc-keo.on::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--blue);
+}
+
+.ltp-pop-hc .ltp-hc-loc {
+  height: 32px;
+  flex: none;
+  border-bottom: 1px solid var(--line);
+  background: var(--white);
+}
+
+.ltp-pop-hc .ltp-hc-loc > div {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  position: relative;
+}
+
+.ltp-pop-hc .ltp-hc-loc svg {
+  position: absolute;
+  left: 9px;
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.2;
+  color: var(--faint);
+  pointer-events: none;
+}
+
+.ltp-pop-hc .ltp-hc-loc input {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--ink);
+  padding: 0 8px 0 26px;
+}
+
+.ltp-pop-hc .ltp-hc-loc input::placeholder {
+  color: var(--faint);
+}
+
+.ltp-pop-hc .ltp-hc-loc > div:focus-within {
   box-shadow: inset 0 -2px 0 var(--blue);
 }
 
-.ltp-pop-hc .ltp-hc-loc .ltp-hc-hang {
-  align-items: stretch;
+.ltp-pop-hc .ltp-hc-loc > div:focus-within svg {
+  color: var(--blue);
+}
+
+.ltp-pop-hc .chc-ds {
+  flex: 1;
+  overflow: auto;
+  padding: 0;
+  display: block;
+  gap: 0;
+}
+
+.ltp-pop-hc .ltp-hc-dong {
+  height: 32px;
+  cursor: pointer;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.ltp-pop-hc .ltp-hc-dong:hover {
+  background: var(--hdb-bg);
+}
+
+.ltp-pop-hc .ltp-hc-dong > div {
+  padding: 0 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.ltp-pop-hc .ltp-hc-dong > div:first-child {
+  padding: 0;
+}
+
+.ltp-pop-hc .ltp-hc-m {
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ltp-pop-hc .ltp-hc-t {
+  color: var(--body);
+}
+
+.ltp-pop-hc .ltp-hc-dong.chon {
+  background: #f5f9fd;
+}
+
+.ltp-pop-hc input[type=checkbox] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--blue);
+  cursor: pointer;
+  margin: 0;
+}
+
+.ltp-pop-hc input[type=checkbox]:disabled {
+  cursor: default;
+}
+
+.ltp-pop-hc .ltp-hc-trong {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--faint);
+  font-size: 12.5px;
+}
+
+.ltp-pop-hc .ltp-hc-chan {
+  height: 30px;
+  flex: none;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: 11.5px;
+  color: var(--muted);
+  background: #fcfcfd;
 }

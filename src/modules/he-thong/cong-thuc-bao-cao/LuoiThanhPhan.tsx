@@ -105,8 +105,9 @@ function OLoc({
   const [timPhai, setTimPhai] = useState(TIM_TRONG)
   const khungRef = useRef<HTMLDivElement>(null)
   const [rongMa, setRongMa] = useState<number | null>(null)
+  const [dangKeo, setDangKeo] = useState(false)
   const rongMaMacDinh = useMemo(
-    () => Math.min(120, Math.max(48, Math.round(Math.max(0, ...ds.map(x => x.ma.length)) * 8.5) + 8)),
+    () => Math.min(120, Math.max(88, Math.round(Math.max(0, ...ds.map(x => x.ma.length)) * 8.5) + 8)),
     [ds],
   )
   const rongMaHt = rongMa ?? rongMaMacDinh
@@ -114,8 +115,10 @@ function OLoc({
   const batDauKeo = (e: RPointerEvent<HTMLSpanElement>) => {
     e.preventDefault()
     const x0 = e.clientX, w0 = rongMaHt, z = heSoZoom()
-    const di = (ev: PointerEvent) => setRongMa(Math.min(320, Math.max(40, Math.round(w0 + (ev.clientX - x0) / z))))
+    setDangKeo(true)
+    const di = (ev: PointerEvent) => setRongMa(Math.min(260, Math.max(44, Math.round(w0 + (ev.clientX - x0) / z))))
     const tha = () => {
+      setDangKeo(false)
       window.removeEventListener('pointermove', di)
       window.removeEventListener('pointerup', tha)
     }
@@ -123,58 +126,17 @@ function OLoc({
     window.addEventListener('pointerup', tha)
   }
 
-  const hangTim = (tim: { ma: string; ten: string }, datTim: (t: { ma: string; ten: string }) => void) => (
-    <div className="chc-dong ltp-hc-loc">
-      <input type="checkbox" className="chc-cb" tabIndex={-1} readOnly aria-hidden="true" />
-      <div className="chc-dong-nd ltp-hc-hang">
-        <input
-          type="text"
-          className="ltp-hc-tim-ma"
-          placeholder="Tìm mã"
-          aria-label="Tìm theo mã"
-          value={tim.ma}
-          onChange={e => datTim({ ...tim, ma: e.target.value })}
-        />
-        <input
-          type="text"
-          className="ltp-hc-tim-ten"
-          placeholder="Tìm tên"
-          aria-label="Tìm theo tên"
-          value={tim.ten}
-          onChange={e => datTim({ ...tim, ten: e.target.value })}
-        />
-      </div>
-    </div>
-  )
-
-  const dauCot = (
-    <div className="chc-dong ltp-hc-dau" aria-hidden="true">
-      <input type="checkbox" className="chc-cb" tabIndex={-1} readOnly />
-      <div className="chc-dong-nd ltp-hc-hang">
-        <span className="ltp-hc-ma">Mã</span>
-        <span
-          className="ltp-hc-keo"
-          title="Kéo để giãn, thu hẹp cột Mã. Bấm đúp để trả về mặc định"
-          onPointerDown={batDauKeo}
-          onDoubleClick={() => setRongMa(null)}
-        />
-        <span className="ltp-hc-ten">Tên</span>
-      </div>
-    </div>
-  )
-
   const banDoTen = useMemo(() => new Map(ds.map(x => [x.ma, x.ten])), [ds])
   const tapMa = useMemo(() => new Set(ma), [ma])
 
-  const chuaChon = useMemo(() => {
-    return ds.filter(x => !tapMa.has(x.ma) && khopTim(x, timTrai))
-  }, [ds, tapMa, timTrai])
+  const tatCaChuaChon = useMemo(() => ds.filter(x => !tapMa.has(x.ma)), [ds, tapMa])
+  const chuaChon = useMemo(() => tatCaChuaChon.filter(x => khopTim(x, timTrai)), [tatCaChuaChon, timTrai])
 
-  const daChon = useMemo(() => {
-    return ma
-      .map(m => ({ ma: m, ten: banDoTen.get(m) ?? tenMa?.get(m) ?? '' }))
-      .filter(x => khopTim(x, timPhai))
-  }, [ma, banDoTen, tenMa, timPhai])
+  const tatCaDaChon = useMemo(
+    () => ma.map(m => ({ ma: m, ten: banDoTen.get(m) ?? tenMa?.get(m) ?? '' })),
+    [ma, banDoTen, tenMa],
+  )
+  const daChon = useMemo(() => tatCaDaChon.filter(x => khopTim(x, timPhai)), [tatCaDaChon, timPhai])
 
   useEffect(() => {
     if (mo) {
@@ -199,6 +161,62 @@ function OLoc({
   const chonTatCa = () => {
     ghiTuHop(Array.from(new Set([...ma, ...chuaChon.map(x => x.ma)])))
   }
+
+  const boTatCaDangHien = () => {
+    const boSet = new Set(daChon.map(x => x.ma))
+    ghiTuHop(ma.filter(m => !boSet.has(m)))
+  }
+
+  const hangTim = (tim: { ma: string; ten: string }, datTim: (t: { ma: string; ten: string }) => void) => (
+    <div className="ltp-hc-hang ltp-hc-loc">
+      <div />
+      <div className="ltp-hc-cotma">
+        <Icon n="search" className="ic sm" />
+        <input
+          type="text"
+          placeholder="Tìm mã"
+          aria-label="Tìm theo mã"
+          value={tim.ma}
+          onChange={e => datTim({ ...tim, ma: e.target.value })}
+        />
+      </div>
+      <div>
+        <Icon n="search" className="ic sm" />
+        <input
+          type="text"
+          placeholder="Tìm tên"
+          aria-label="Tìm theo tên"
+          value={tim.ten}
+          onChange={e => datTim({ ...tim, ten: e.target.value })}
+        />
+      </div>
+    </div>
+  )
+
+  const dauCot = (trai: boolean) => (
+    <div className="ltp-hc-hang ltp-hc-dau">
+      <div>
+        <input
+          type="checkbox"
+          checked={trai ? false : daChon.length > 0}
+          disabled={trai ? chuaChon.length === 0 : daChon.length === 0}
+          title={trai ? 'Chọn tất cả đang hiện' : 'Bỏ chọn tất cả đang hiện'}
+          aria-label={trai ? 'Chọn tất cả đang hiện' : 'Bỏ chọn tất cả đang hiện'}
+          onChange={trai ? chonTatCa : boTatCaDangHien}
+        />
+      </div>
+      <div className="ltp-hc-cotma">
+        Mã
+        <span
+          className={dangKeo ? 'ltp-hc-keo on' : 'ltp-hc-keo'}
+          title="Kéo để giãn, thu hẹp cột Mã. Bấm đúp để trả về mặc định"
+          onPointerDown={batDauKeo}
+          onDoubleClick={() => setRongMa(null)}
+        />
+      </div>
+      <div>Tên</div>
+    </div>
+  )
 
   const chuHienThi = nhap ?? ma.join(', ')
 
@@ -245,54 +263,45 @@ function OLoc({
             <div className="chc-cot chc-cot-trai">
               <div className="chc-cot-dau">
                 <span className="chc-cot-tieu-de">Chưa chọn</span>
+                <span className="so">{tatCaChuaChon.length}</span>
+                <span className="grow" />
                 <button
                   type="button"
-                  className="icon-btn sm chc-lam-moi"
-                  title="Làm mới tìm kiếm"
-                  aria-label="Làm mới tìm kiếm"
+                  className="chc-lam-moi"
+                  title="Xoá chữ tìm"
+                  aria-label="Xoá chữ tìm"
                   onClick={() => { setTimTrai(TIM_TRONG); setTimPhai(TIM_TRONG) }}
                 >
                   <Icon n="refresh" className="ic sm" />
                 </button>
               </div>
-              {chuaChon.length > 0 && (
-                <div
-                  className="chc-chon-tat-ca"
-                  role="button"
-                  tabIndex={0}
-                  onClick={chonTatCa}
-                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chonTatCa() } }}
-                >
-                  <input type="checkbox" className="chc-cb" checked={false} readOnly tabIndex={-1} />
-                  <span>Chọn tất cả {chuaChon.length}</span>
-                </div>
-              )}
-              {dauCot}
+              {dauCot(true)}
               {hangTim(timTrai, setTimTrai)}
               <div className="chc-ds">
                 {chuaChon.map(x => (
                   <div
                     key={x.ma}
-                    className="chc-dong"
+                    className="ltp-hc-hang ltp-hc-dong"
                     role="button"
                     tabIndex={0}
                     onClick={() => them(x.ma)}
                     onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); them(x.ma) } }}
                   >
-                    <input type="checkbox" className="chc-cb" checked={false} readOnly tabIndex={-1} />
-                    <div className="chc-dong-nd ltp-hc-hang">
-                      <span className="ltp-hc-ma" title={x.ma}>{x.ma}</span>
-                      <span className="ltp-hc-ten" title={x.ten}>{x.ten}</span>
-                    </div>
+                    <div><input type="checkbox" checked={false} readOnly tabIndex={-1} /></div>
+                    <div className="ltp-hc-m" title={x.ma}>{x.ma}</div>
+                    <div className="ltp-hc-t" title={x.ten}>{x.ten}</div>
                   </div>
                 ))}
-                {chuaChon.length === 0 && <div className="chc-trong">Không có dữ liệu</div>}
+                {chuaChon.length === 0 && <div className="ltp-hc-trong">Không có dữ liệu</div>}
               </div>
+              <div className="ltp-hc-chan">Hiện {chuaChon.length} / {tatCaChuaChon.length}</div>
             </div>
 
             <div className="chc-cot chc-cot-phai">
               <div className="chc-cot-dau">
-                <span className="chc-cot-tieu-de">Đã chọn ({ma.length})</span>
+                <span className="chc-cot-tieu-de">Đã chọn</span>
+                <span className="so">{tatCaDaChon.length}</span>
+                <span className="grow" />
                 <button
                   type="button"
                   className="chc-bo-tat-ca"
@@ -302,27 +311,26 @@ function OLoc({
                   Bỏ chọn tất cả
                 </button>
               </div>
-              {dauCot}
+              {dauCot(false)}
               {hangTim(timPhai, setTimPhai)}
               <div className="chc-ds">
                 {daChon.map(x => (
                   <div
                     key={x.ma}
-                    className="chc-dong"
+                    className="ltp-hc-hang ltp-hc-dong chon"
                     role="button"
                     tabIndex={0}
                     onClick={() => bo(x.ma)}
                     onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bo(x.ma) } }}
                   >
-                    <input type="checkbox" className="chc-cb" checked={true} readOnly tabIndex={-1} />
-                    <div className="chc-dong-nd ltp-hc-hang">
-                      <span className="ltp-hc-ma" title={x.ma}>{x.ma}</span>
-                      <span className="ltp-hc-ten" title={x.ten}>{x.ten}</span>
-                    </div>
+                    <div><input type="checkbox" checked={true} readOnly tabIndex={-1} /></div>
+                    <div className="ltp-hc-m" title={x.ma}>{x.ma}</div>
+                    <div className="ltp-hc-t" title={x.ten}>{x.ten}</div>
                   </div>
                 ))}
-                {daChon.length === 0 && <div className="chc-trong">Không có dữ liệu</div>}
+                {daChon.length === 0 && <div className="ltp-hc-trong">Chưa chọn mục nào</div>}
               </div>
+              <div className="ltp-hc-chan">Hiện {daChon.length} / {tatCaDaChon.length}</div>
             </div>
           </div>
         </Popover>
