@@ -4,6 +4,8 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 19/12/2026
 
+- T1097: Nút Hướng dẫn ở màn Cấu hình kế toán chạy tour mới đi qua cả 4 tab Cấu hình chung, Thuế và hóa đơn, Chứng từ, Công thức báo cáo.
+- T1096: Công thức báo cáo, khung chọn tài khoản, cửa hàng ở lưới Chi tiết dòng: mã và tên cùng hàng, tìm riêng theo mã, theo tên, kéo giãn cột Mã, tích tiêu đề để chọn tất cả, khung rộng hơn.
 - T1095: Hộp Cấu hình cột: cột lấy số từ dòng ghi "Lấy số từ công thức chi tiết dòng", không còn đếm thành phần; cột đang chọn có đổ bóng.
 - T1094: Hộp Cấu hình cột: cột đang chọn tô nền xanh nhạt thay vạch màu bên trái; công tắc hiện cột chỉ còn ở danh sách bên trái; dòng "Đang lấy số từ N thành phần" đóng khung cho dễ thấy.
 - T1093: Hộp Cấu hình cột chỉ còn nút "+ Thêm cột". Cột đã gắn thành phần ở lưới Chi tiết thì không gõ công thức cột; cột đã có công thức cột thì ô Cột số ở lưới báo đỏ "đã khai báo công thức cột".
