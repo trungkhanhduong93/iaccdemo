@@ -13,6 +13,7 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 |---|---|---|---|---|
 | T1087 | Công thức báo cáo, lưới Chi tiết dòng: ô Cột số và danh sách thả xuống chỉ hiện mã cột (C01), bỏ tên | Trum | Đang làm | `LuoiThanhPhan.tsx`. Spec backup/spec-T1087.md |
 | T1088 | Công thức báo cáo: nguồn Số dư lấy theo tính chất tài khoản như Bảng cân đối phát sinh, giữ dấu âm (TK Dư Nợ: Nợ ĐN − Có ĐN + PS Nợ − PS Có); lưỡng tính giữ cách cũ | Trum | Đang làm | `cong-thuc/tinh.ts`. Spec backup/spec-T1087.md |
+| T1089 | Số âm hiện trong ngoặc (50) ở mọi nơi: hàm money dùng chung, hai hàm đọc số hiểu "(50)" là -50 | Trum | Đang làm | `src/ui/format.ts`, `src/ui/OSoGo.tsx` (lõi chung, khoảng 170 file đổi theo). Spec backup/spec-T1087.md |
 | T1073 | Bán hàng POS gói Standard: phiếu chi tiết theo giao diện gói Plus, ẩn nút Thu tiền ngay | dinhlanphuongipacc | Đang làm | `ChungTuBanHang.tsx` |
 | T1058 | Công thức báo cáo gói Pro: nối tab Báo cáo vào Cấu hình kế toán, quyền mới, BCTC Pro tính theo cấu hình | Trum | Chờ | Sau T1025 (dinhlanphuongipacc giữ `HeThong.tsx`, `BaoCaoTaiChinh.tsx`). T1057 đã xong, màn tạm ở Hệ thống › Công thức báo cáo chờ dời vào tab Báo cáo |
 | T1039 | `kiem_tra.py --nhanh` ca "Quy trình tiền → Thu tiền mặt" chập chờn: bấm ô xong chỉ chờ 150 ms, form phiếu thu tải lần đầu chậm hơn nên báo "không mở form" hoặc "Esc không quay về Quy trình" | | Chờ | Gặp 2 trong 4 lần chạy ngày 09/12/2026 (T1035, T1038). Chạy tay chờ 1 giây thì đúng. Bộ kiểm ở `tools/kiem_tra.py:5822-5832`, đổi `wait_for_timeout(150)` thành chờ `.fsf h1` |
