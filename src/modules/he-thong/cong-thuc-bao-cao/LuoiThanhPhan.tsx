@@ -79,12 +79,15 @@ function OLoc({
   ds,
   nhan,
   khoa,
+  tenMa,
   onDoi,
 }: {
   ma: string[]
   ds: MucLoc[]
   nhan: string
   khoa: boolean
+  /** Tên tra thêm cho mã không có trong ds, vd tài khoản tổng hợp 111 gõ tay (T1096) */
+  tenMa?: ReadonlyMap<string, string>
   onDoi: (maMoi: string[]) => void
 }) {
   const [mo, setMo] = useState(false)
@@ -104,9 +107,9 @@ function OLoc({
   const daChon = useMemo(() => {
     const q = fold(timPhai.trim())
     return ma
-      .map(m => ({ ma: m, ten: banDoTen.get(m) ?? m }))
+      .map(m => ({ ma: m, ten: banDoTen.get(m) ?? tenMa?.get(m) ?? '' }))
       .filter(x => !q || fold(`${x.ma} ${x.ten}`).includes(q))
-  }, [ma, banDoTen, timPhai])
+  }, [ma, banDoTen, tenMa, timPhai])
 
   useEffect(() => {
     if (mo) {
@@ -494,6 +497,7 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, dsCot, onDoi }: LuoiThanhPhanP
     () => dsTk.filter(t => !t.laCha).map(t => ({ ma: t.so, ten: t.ten })),
     [dsTk],
   )
+  const tenTk = useMemo(() => new Map(dsTk.map(t => [t.so, t.ten])), [dsTk])
 
   const cotCtu = useMemo(() => COT_LOC.find(c => c.k === 'ctu'), [])
   const cotLocSau = useMemo(() => COT_LOC.filter(c => c.k !== 'ctu'), [])
@@ -728,6 +732,7 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, dsCot, onDoi }: LuoiThanhPhanP
                     <OLoc
                       ma={tp.tk}
                       ds={dsTkChiTiet}
+                      tenMa={tenTk}
                       nhan="Tài khoản"
                       khoa={khoa || laGiaTri}
                       onDoi={tk => capNhat(idx, x => ({ ...x, tk }))}
@@ -738,6 +743,7 @@ export function LuoiThanhPhan({ dong, khoa, dsTk, dsCot, onDoi }: LuoiThanhPhanP
                     <OLoc
                       ma={tp.doiUng?.tk ?? []}
                       ds={dsTkChiTiet}
+                      tenMa={tenTk}
                       nhan="TK đối ứng"
                       khoa={khoa}
                       onDoi={tkMoi => capNhat(idx, x => ({
