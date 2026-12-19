@@ -56915,25 +56915,80 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 
 .ltp-hc-hang {
   flex-direction: row;
-  align-items: baseline;
-  gap: 12px;
+  align-items: center;
+  gap: 0;
 }
 
-.ltp-hc-ma {
-  flex: 0 0 64px;
-  font-size: 13px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--text, #1e293b);
-}
-
+.ltp-hc-ma,
 .ltp-hc-ten {
-  flex: 1;
-  min-width: 0;
   font-size: 13px;
   color: var(--text, #1e293b);
   line-height: 1.35;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.ltp-hc-ma {
+  flex: 0 0 var(--ltp-ma, 72px);
+  width: var(--ltp-ma, 72px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ltp-hc-ten {
+  flex: 1;
+  min-width: 0;
+  padding-left: 12px;
+}
+
+/* Hàng tiêu đề Mã, Tên; vạch kéo nằm ở mép phải cột Mã */
+.ltp-pop-hc .ltp-hc-dau {
+  cursor: default;
+  padding-top: 3px;
+  padding-bottom: 3px;
+  margin: 2px 10px 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.ltp-pop-hc .ltp-hc-dau:hover {
+  background: none;
+}
+
+.ltp-hc-dau .chc-cb {
+  visibility: hidden;
+}
+
+.ltp-hc-dau .ltp-hc-ma,
+.ltp-hc-dau .ltp-hc-ten {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted, #64748b);
+}
+
+.ltp-hc-keo {
+  flex: none;
+  align-self: stretch;
+  width: 9px;
+  margin: -3px -4px -3px -5px;
+  cursor: col-resize;
+  position: relative;
+  z-index: 1;
+}
+
+.ltp-hc-keo::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  bottom: 3px;
+  width: 1px;
+  background: var(--line);
+}
+
+.ltp-hc-keo:hover::after {
+  width: 2px;
+  left: 3.5px;
+  background: var(--blue);
 }

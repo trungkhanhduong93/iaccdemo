@@ -1,6 +1,7 @@
 // Lưới thành phần (lưới dưới) cho dòng chỉ tiêu kiểu Chi tiết (T1077).
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react'
 import { Popover } from '../../../ui/Dropdown'
+import { heSoZoom } from '../../../ui/zoom'
 import { Icon } from '../../../ui/Icon'
 import { fold } from '../../../ui/format'
 import type { TaiKhoanDef } from '../../danh-muc/he-thong-tk'
@@ -73,7 +74,8 @@ function saoThanhPhan(tp: ThanhPhan, idMoi: string): ThanhPhan {
   }
 }
 
-/** Khung chọn nhiều hai ngăn: mỗi mục một hàng mã + tên, khung rộng 820px (T1096). */
+/** Khung chọn nhiều hai ngăn: mỗi mục một hàng mã + tên, khung rộng 820px (T1096).
+ *  Cột Mã rộng theo mã dài nhất (tối đa 120px), dài hơn thì ba chấm; kéo vạch giữa Mã và Tên để giãn, bấm đúp trả về mặc định. */
 function OLoc({
   ma,
   ds,
@@ -95,6 +97,40 @@ function OLoc({
   const [timTrai, setTimTrai] = useState('')
   const [timPhai, setTimPhai] = useState('')
   const khungRef = useRef<HTMLDivElement>(null)
+  const [rongMa, setRongMa] = useState<number | null>(null)
+  const rongMaMacDinh = useMemo(
+    () => Math.min(120, Math.max(48, Math.round(Math.max(0, ...ds.map(x => x.ma.length)) * 8.5) + 8)),
+    [ds],
+  )
+  const rongMaHt = rongMa ?? rongMaMacDinh
+
+  const batDauKeo = (e: RPointerEvent<HTMLSpanElement>) => {
+    e.preventDefault()
+    const x0 = e.clientX, w0 = rongMaHt, z = heSoZoom()
+    const di = (ev: PointerEvent) => setRongMa(Math.min(320, Math.max(40, Math.round(w0 + (ev.clientX - x0) / z))))
+    const tha = () => {
+      window.removeEventListener('pointermove', di)
+      window.removeEventListener('pointerup', tha)
+    }
+    window.addEventListener('pointermove', di)
+    window.addEventListener('pointerup', tha)
+  }
+
+  const dauCot = (
+    <div className="chc-dong ltp-hc-dau" aria-hidden="true">
+      <input type="checkbox" className="chc-cb" tabIndex={-1} readOnly />
+      <div className="chc-dong-nd ltp-hc-hang">
+        <span className="ltp-hc-ma">Mã</span>
+        <span
+          className="ltp-hc-keo"
+          title="Kéo để giãn, thu hẹp cột Mã. Bấm đúp để trả về mặc định"
+          onPointerDown={batDauKeo}
+          onDoubleClick={() => setRongMa(null)}
+        />
+        <span className="ltp-hc-ten">Tên</span>
+      </div>
+    </div>
+  )
 
   const banDoTen = useMemo(() => new Map(ds.map(x => [x.ma, x.ten])), [ds])
   const tapMa = useMemo(() => new Set(ma), [ma])
@@ -176,7 +212,7 @@ function OLoc({
           role="dialog"
           className="pop-chc ltp-pop-hc"
         >
-          <div className="chc-than-hai-cot">
+          <div className="chc-than-hai-cot" style={{ '--ltp-ma': `${rongMaHt}px` } as CSSProperties}>
             <div className="chc-cot chc-cot-trai">
               <div className="chc-cot-dau">
                 <span className="chc-cot-tieu-de">Chưa chọn</span>
@@ -212,6 +248,7 @@ function OLoc({
                   <span>Chọn tất cả {chuaChon.length}</span>
                 </div>
               )}
+              {dauCot}
               <div className="chc-ds">
                 {chuaChon.map(x => (
                   <div
@@ -224,7 +261,7 @@ function OLoc({
                   >
                     <input type="checkbox" className="chc-cb" checked={false} readOnly tabIndex={-1} />
                     <div className="chc-dong-nd ltp-hc-hang">
-                      <span className="ltp-hc-ma">{x.ma}</span>
+                      <span className="ltp-hc-ma" title={x.ma}>{x.ma}</span>
                       <span className="ltp-hc-ten" title={x.ten}>{x.ten}</span>
                     </div>
                   </div>
@@ -255,6 +292,7 @@ function OLoc({
                   onChange={e => setTimPhai(e.target.value)}
                 />
               </div>
+              {dauCot}
               <div className="chc-ds">
                 {daChon.map(x => (
                   <div
@@ -267,7 +305,7 @@ function OLoc({
                   >
                     <input type="checkbox" className="chc-cb" checked={true} readOnly tabIndex={-1} />
                     <div className="chc-dong-nd ltp-hc-hang">
-                      <span className="ltp-hc-ma">{x.ma}</span>
+                      <span className="ltp-hc-ma" title={x.ma}>{x.ma}</span>
                       <span className="ltp-hc-ten" title={x.ten}>{x.ten}</span>
                     </div>
                   </div>
