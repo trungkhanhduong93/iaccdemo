@@ -5,7 +5,7 @@ import {
 } from './mau-goc-chung'
 import { taoB03GianTiep } from './mau-goc-b03gt'
 import { taoB09 } from './mau-goc-b09'
-import { taoF01TT133 } from './mau-goc-f01'
+import { taoF01TT133, taoS06TT99 } from './mau-goc-f01'
 
 const TK_THUE_333 = ['33311', '33312', '3332', '3333', '3334', '3335', '3336', '3337', '3338', '3339']
 
@@ -474,5 +474,6 @@ export const MAU_GOC: Record<MaMau, MauBaoCao> = {
   'TT133:B03GT': taoB03GianTiep('TT133', B03_TT133),
   'TT99:B09': taoB09('TT99'),
   'TT133:B09': taoB09('TT133'),
+  'TT99:F01': taoS06TT99(),
   'TT133:F01': taoF01TT133(),
 }

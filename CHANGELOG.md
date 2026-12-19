@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 19/12/2026
 
+- T1100: Báo cáo › Sổ sách kế toán theo TT99, TT133 có đủ bộ báo cáo tài chính: bảng cân đối tài khoản (S06-DN mới cho TT99), B01, B02, B03 trực tiếp, B03 gián tiếp, B09. Số tính theo mẫu ở Công thức báo cáo, gói Pro sửa công thức thì báo cáo đổi theo.
 - T1099: Công thức báo cáo có thêm Báo cáo lưu chuyển tiền tệ phương pháp gián tiếp, Bản thuyết minh báo cáo tài chính (B09) cho TT99 và TT133, Bảng cân đối tài khoản F01-DNN cho TT133. B03 cũ đổi tên thành phương pháp trực tiếp.
 - T1098: Xem trước mẫu báo cáo: ô Kỳ thành ô Thời gian giống bộ lọc danh sách chứng từ, chọn ngày, tháng, quý, nút nhanh.
 - T1097: Nút Hướng dẫn ở màn Cấu hình kế toán chạy tour mới đi qua cả 4 tab Cấu hình chung, Thuế và hóa đơn, Chứng từ, Công thức báo cáo.

@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1100 | Nhóm Sổ sách kế toán theo TT99, TT133 ở Báo cáo: B01, B02, B03 trực tiếp, B03 gián tiếp (10.2.6 mới), B09, bảng cân đối tài khoản (F01-DNN, S06-DN mới cho TT99) tính theo mẫu Công thức báo cáo | Trum | Xong 19/12/2026 | Anti và codex cùng đề, lấy bài anti. Còn: tên trong danh sách theo tên tính năng, điện thoại giữ màn cũ (xem nhật ký) |
 | T1098 | Xem trước mẫu báo cáo: ô Kỳ thành ô chọn Thời gian như danh sách chứng từ (dùng lại `ChonKhoangNgay`); bộ tính báo cáo nhận kỳ từ ngày đến ngày, quy về dải tháng | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-thoi-gian-xem-truoc-bctc-tt99-tt133.md` |
 | T1099 | Công thức báo cáo: thêm B03 gián tiếp, B09 thuyết minh (TT99, TT133), F01-DNN bảng cân đối tài khoản TT133, công thức đủ từng dòng | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-thoi-gian-xem-truoc-bctc-tt99-tt133.md` |
 | T1097 | Hướng dẫn nhanh màn Cấu hình kế toán: tour 9 bước đi qua 4 tab, máy tự bấm sang tab; bỏ bước Bộ định khoản cũ | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-khung-chon-nhieu-tour-cau-hinh.md` |

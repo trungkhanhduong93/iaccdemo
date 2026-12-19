@@ -152,11 +152,12 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
   '8.2.4': baoCao('ngang', { anKhongPS: true }),
   '9.2.1': { loai: 'so', kho: 'ngang', anTam: ALL, kyHieu: { TT133: 'S17-DNN', TT99: 'S36-DN' } },
   '9.2.2': { loai: 'so', kho: 'ngang', anTam: ALL, kyHieu: { TT133: 'S18-DNN', TT99: 'S37-DN' } },
-  '10.2.1': { loai: 'bctc', kho: 'ngang', anTam: ALL, khoa: true, kyHieu: { TT133: 'F01-DNN', TT99: 'S06-DN' }, ten: { TT133: 'Bảng cân đối tài khoản', TT99: 'Bảng cân đối số phát sinh' } },
-  '10.2.2': { loai: 'bctc', kho: 'doc', anTam: ['TT152', 'TT133', 'TT99'], khoa: true, th: [2, 4], kyHieu: { TT58: 'B01-DNSN', TT133: 'B01a-DNN', TT99: 'B01-DN' } },
-  '10.2.3': { loai: 'bctc', kho: 'doc', anTam: ['TT133', 'TT99'], khoa: true, th: [2, 4], kyHieu: { TT58: 'B02-DNSN', TT133: 'B02-DNN', TT99: 'B02-DN' } },
-  '10.2.4': { loai: 'bctc', kho: 'doc', anTam: ALL, khoa: true, kyHieu: { TT133: 'B03-DNN', TT99: 'B03-DN' } },
-  '10.2.5': { loai: 'bctc', kho: 'doc', anTam: ALL, khoa: true, kyHieu: { TT133: 'B09-DNN', TT99: 'B09-DN' } },
+  '10.2.1': { loai: 'bctc', kho: 'ngang', anTam: ['TT152', 'TT58'], khoa: true, kyHieu: { TT133: 'F01-DNN', TT99: 'S06-DN' }, ten: { TT133: 'Bảng cân đối tài khoản', TT99: 'Bảng cân đối số phát sinh' } },
+  '10.2.2': { loai: 'bctc', kho: 'doc', anTam: ['TT152'], khoa: true, th: [2, 4], kyHieu: { TT58: 'B01-DNSN', TT133: 'B01a-DNN', TT99: 'B01-DN' } },
+  '10.2.3': { loai: 'bctc', kho: 'doc', khoa: true, th: [2, 4], kyHieu: { TT58: 'B02-DNSN', TT133: 'B02-DNN', TT99: 'B02-DN' } },
+  '10.2.4': { loai: 'bctc', kho: 'doc', anTam: ['TT152', 'TT58'], khoa: true, kyHieu: { TT133: 'B03-DNN', TT99: 'B03-DN' }, ten: { TT133: 'Báo cáo lưu chuyển tiền tệ (phương pháp trực tiếp)', TT99: 'Báo cáo lưu chuyển tiền tệ (phương pháp trực tiếp)' } },
+  '10.2.5': { loai: 'bctc', kho: 'doc', anTam: ['TT152', 'TT58'], khoa: true, kyHieu: { TT133: 'B09-DNN', TT99: 'B09-DN' } },
+  '10.2.6': { loai: 'bctc', kho: 'doc', anTam: ['TT152', 'TT58'], khoa: true, kyHieu: { TT133: 'B03-DNN', TT99: 'B03-DN' }, ten: { TT133: 'Báo cáo lưu chuyển tiền tệ (phương pháp gián tiếp)', TT99: 'Báo cáo lưu chuyển tiền tệ (phương pháp gián tiếp)' } },
   '10.3.1': baoCao('ngang', { anKhongPS: true }),
   '10.4.1': { loai: 'so', kho: 'ngang', cheDo: ['TT58', 'TT152'], th: [2, 4], hkd: ['loiNhuan'], kyHieu: { TT152: 'S2c-HKD', TT58: 'S2b-DNSN' } },
   '10.4.2': { loai: 'so', kho: 'doc', anTam: ['TT152', 'TT133', 'TT99'], kyHieu: { TT58: 'S4d-DNSN', TT133: 'S23-DNN', TT99: 'S51-DN' } },
@@ -205,10 +206,12 @@ export const CHI_MO_TU_BC_GOI: Partial<Record<Goi, string[]>> = { S: ['5.2.1'] }
 /** Báo cáo ẩn hẳn theo gói: gói Free ẩn Tổng hợp xuất kho 5.2.11, Chi tiết xuất kho 5.2.12, PhuongXT 20/10/2026 (T506) */
 export const AN_BC_GOI: Partial<Record<Goi, string[]>> = { S: ['5.2.11', '5.2.12'] }
 const GIU_TT58 = ['2.2.5', '2.2.7', '3.2.5', '5.2.8', '6.2.4', '6.2.5', '7.2.1', '10.2.2', '10.2.3', '10.4.1', '10.4.2']
+/** Bộ BCTC theo TT99, TT133: 10.2.1..10.2.6 (T1100) */
+const GIU_BCTC_TT = ['10.2.1', '10.2.2', '10.2.3', '10.2.4', '10.2.5', '10.2.6']
 /** Hộ kinh doanh TT152 (T179): S1a, S2a, S2b-HKD (3.2.5), S2c (10.4.1), S2d (5.2.8), S2e (2.2.7); doanh nghiệp gói Standard chạy TT58 nên không có các sổ này (T632) */
 const GIU_TT152_HKD = ['2.2.7', '3.2.5', '5.2.8', '10.4.1']
 export const giuBC = (code: string | undefined, cheDo: CheDo, hkd = false) =>
-  !!code && (GIU_MOI_CHE_DO.includes(code) || MO_IFASTER.includes(code) || (cheDo === 'TT58' && GIU_TT58.includes(code)) || (cheDo === 'TT152' && hkd && GIU_TT152_HKD.includes(code)))
+  !!code && (GIU_MOI_CHE_DO.includes(code) || MO_IFASTER.includes(code) || ((cheDo === 'TT99' || cheDo === 'TT133') && GIU_BCTC_TT.includes(code)) || (cheDo === 'TT58' && GIU_TT58.includes(code)) || (cheDo === 'TT152' && hkd && GIU_TT152_HKD.includes(code)))
 
 /** Doanh nghiệp gói Free (TT58 trường hợp 1) chỉ có sổ doanh thu S1-DNSN; các sổ khác của bộ TT58 ẩn (T632).
  *  Báo cáo kết quả kinh doanh 10.2.3 vẫn mở, bản lãi lỗ đơn giản không ký hiệu mẫu nên nằm ở nhóm Tổng hợp, không vào nhóm sổ TT58 */

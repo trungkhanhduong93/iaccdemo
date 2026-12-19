@@ -1,4 +1,5 @@
-// F01-DNN bảng cân đối tài khoản theo TT133 (T1099).
+// F01-DNN (TT133) và S06-DN (TT99) bảng cân đối tài khoản / số phát sinh.
+import { heThongTk } from '../../danh-muc/he-thong-tk'
 import type { ChiTieu, CotBaoCao, MauBaoCao, ThanhPhan } from './kieu'
 import { PS_CO, PS_NO, ct, tong } from './mau-goc-chung'
 
@@ -66,8 +67,8 @@ const TK_TT133: readonly [string, string][] = [
 
 const TK_LUONG_TINH = new Set(['131', '136', '138', '141', '331', '334', '336', '338'])
 
-const taoThanhPhanTk = (ma: string): ThanhPhan[] => {
-  const loaiDu = TK_LUONG_TINH.has(ma) ? 'soDuDoiTuong' : 'soDu'
+const taoThanhPhanTk = (ma: string, luongTinh = TK_LUONG_TINH.has(ma)): ThanhPhan[] => {
+  const loaiDu = luongTinh ? 'soDuDoiTuong' : 'soDu'
   return [
     { id: `${ma}-1`, cot: 'C01', dau: 1, nguon: { loai: loaiDu, ben: 'no', moc: 'dauKy' }, tk: [ma] },
     { id: `${ma}-2`, cot: 'C02', dau: 1, nguon: { loai: loaiDu, ben: 'co', moc: 'dauKy' }, tk: [ma] },
@@ -85,6 +86,23 @@ export function taoF01TT133(): MauBaoCao {
     ma: 'TT133:F01',
     ten: 'Bảng cân đối tài khoản',
     kyHieu: 'F01-DNN',
+    loai: 'bctc',
+    phienBanGoc: 1,
+    cot: COT_F01,
+    dong: [...dongTk, tong('TONG', 'Tổng cộng', bieuThucTong, { dam: true })],
+  }
+}
+
+export function taoS06TT99(): MauBaoCao {
+  const dsTk = heThongTk('TT99').filter(t => t.cap === 1 && t.so.length === 3)
+  const dongTk: ChiTieu[] = dsTk.map(t =>
+    ct(t.so, t.ten, taoThanhPhanTk(t.so, t.tinhChat === 'Lưỡng tính')),
+  )
+  const bieuThucTong = dsTk.map(t => `[${t.so}]`).join('+')
+  return {
+    ma: 'TT99:F01',
+    ten: 'Bảng cân đối số phát sinh',
+    kyHieu: 'S06-DN',
     loai: 'bctc',
     phienBanGoc: 1,
     cot: COT_F01,

@@ -8,6 +8,7 @@ import { SoDuBanDau } from './SoDuBanDau'
 import { KetChuyen } from './ket-chuyen/KetChuyen'
 import { SO_BO_SUNG } from '../bao-cao/so-bo-sung'
 import { CHUNG_TU_KHAC } from './chung-tu-khac'
+import { B03_GIAN_TIEP } from '../bao-cao/bctc-b03gt'
 
 /** Nhãn ngắn trên thanh tab */
 const NGAN: Record<string, string> = { '10.1.1': 'Chứng từ tổng hợp', '10.1.3': 'Số dư ban đầu', '10.1.4': 'Kiểm tra cuối kỳ', '10.1.5': 'Kết chuyển', '10.1.6': 'Khoá sổ', '10.1.9': 'Kết chuyển số dư' }
@@ -44,6 +45,6 @@ const tongHop: ModuleDef = {
     '10.4.2': { report: SO_BO_SUNG['10.4.2'] },
     '10.4.3': { report: SO_BO_SUNG['10.4.3'] },
     '10.4.4': { report: SO_BO_SUNG['10.4.4'] },
-  }, NGAN).filter(sc => !AN_KHOI_MENU.has(sc.code ?? '')).concat([CHUNG_TU_KHAC]).sort((x, y) => hang(x) - hang(y)),
+  }, NGAN).filter(sc => !AN_KHOI_MENU.has(sc.code ?? '')).concat([CHUNG_TU_KHAC, B03_GIAN_TIEP]).sort((x, y) => hang(x) - hang(y)),
 }
 export default tongHop
