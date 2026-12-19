@@ -56992,3 +56992,55 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
   left: 3.5px;
   background: var(--blue);
 }
+
+/* Hàng tìm theo cột Mã, Tên dưới hàng tiêu đề (thay thanh tìm trên cùng) */
+.ltp-pop-hc .ltp-hc-loc {
+  cursor: default;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  margin: 0 10px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.ltp-pop-hc .ltp-hc-loc:hover {
+  background: none;
+}
+
+.ltp-hc-loc .chc-cb {
+  visibility: hidden;
+}
+
+.ltp-hc-tim-ma,
+.ltp-hc-tim-ten {
+  min-width: 0;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--white);
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--text, #1e293b);
+}
+
+.ltp-hc-tim-ma {
+  flex: 0 0 var(--ltp-ma, 72px);
+  width: var(--ltp-ma, 72px);
+  margin-left: -6px;
+}
+
+.ltp-hc-tim-ten {
+  flex: 1;
+  margin-left: 12px;
+}
+
+.ltp-hc-tim-ma:focus,
+.ltp-hc-tim-ten:focus {
+  outline: none;
+  border-color: var(--blue);
+}
+
+.ltp-pop-hc .ltp-hc-dau {
+  border-bottom: 0;
+}

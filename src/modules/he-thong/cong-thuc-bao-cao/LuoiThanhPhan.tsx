@@ -74,6 +74,11 @@ function saoThanhPhan(tp: ThanhPhan, idMoi: string): ThanhPhan {
   }
 }
 
+const khopTim = (x: MucLoc, tim: { ma: string; ten: string }) => {
+  const qMa = fold(tim.ma.trim()), qTen = fold(tim.ten.trim())
+  return (!qMa || fold(x.ma).includes(qMa)) && (!qTen || fold(x.ten).includes(qTen))
+}
+
 /** Khung chọn nhiều hai ngăn: mỗi mục một hàng mã + tên, khung rộng 820px (T1096).
  *  Cột Mã rộng theo mã dài nhất (tối đa 120px), dài hơn thì ba chấm; kéo vạch giữa Mã và Tên để giãn, bấm đúp trả về mặc định. */
 function OLoc({
@@ -94,8 +99,10 @@ function OLoc({
 }) {
   const [mo, setMo] = useState(false)
   const [nhap, setNhap] = useState<string | null>(null)
-  const [timTrai, setTimTrai] = useState('')
-  const [timPhai, setTimPhai] = useState('')
+  // Ô tìm theo cột Mã, Tên dưới hàng tiêu đề của từng ngăn (T1096)
+  const TIM_TRONG = { ma: '', ten: '' }
+  const [timTrai, setTimTrai] = useState(TIM_TRONG)
+  const [timPhai, setTimPhai] = useState(TIM_TRONG)
   const khungRef = useRef<HTMLDivElement>(null)
   const [rongMa, setRongMa] = useState<number | null>(null)
   const rongMaMacDinh = useMemo(
@@ -115,6 +122,30 @@ function OLoc({
     window.addEventListener('pointermove', di)
     window.addEventListener('pointerup', tha)
   }
+
+  const hangTim = (tim: { ma: string; ten: string }, datTim: (t: { ma: string; ten: string }) => void) => (
+    <div className="chc-dong ltp-hc-loc">
+      <input type="checkbox" className="chc-cb" tabIndex={-1} readOnly aria-hidden="true" />
+      <div className="chc-dong-nd ltp-hc-hang">
+        <input
+          type="text"
+          className="ltp-hc-tim-ma"
+          placeholder="Tìm mã"
+          aria-label="Tìm theo mã"
+          value={tim.ma}
+          onChange={e => datTim({ ...tim, ma: e.target.value })}
+        />
+        <input
+          type="text"
+          className="ltp-hc-tim-ten"
+          placeholder="Tìm tên"
+          aria-label="Tìm theo tên"
+          value={tim.ten}
+          onChange={e => datTim({ ...tim, ten: e.target.value })}
+        />
+      </div>
+    </div>
+  )
 
   const dauCot = (
     <div className="chc-dong ltp-hc-dau" aria-hidden="true">
@@ -136,21 +167,19 @@ function OLoc({
   const tapMa = useMemo(() => new Set(ma), [ma])
 
   const chuaChon = useMemo(() => {
-    const q = fold(timTrai.trim())
-    return ds.filter(x => !tapMa.has(x.ma) && (!q || fold(`${x.ma} ${x.ten}`).includes(q)))
+    return ds.filter(x => !tapMa.has(x.ma) && khopTim(x, timTrai))
   }, [ds, tapMa, timTrai])
 
   const daChon = useMemo(() => {
-    const q = fold(timPhai.trim())
     return ma
       .map(m => ({ ma: m, ten: banDoTen.get(m) ?? tenMa?.get(m) ?? '' }))
-      .filter(x => !q || fold(`${x.ma} ${x.ten}`).includes(q))
+      .filter(x => khopTim(x, timPhai))
   }, [ma, banDoTen, tenMa, timPhai])
 
   useEffect(() => {
     if (mo) {
-      setTimTrai('')
-      setTimPhai('')
+      setTimTrai(TIM_TRONG)
+      setTimPhai(TIM_TRONG)
     }
   }, [mo])
 
@@ -221,20 +250,10 @@ function OLoc({
                   className="icon-btn sm chc-lam-moi"
                   title="Làm mới tìm kiếm"
                   aria-label="Làm mới tìm kiếm"
-                  onClick={() => { setTimTrai(''); setTimPhai('') }}
+                  onClick={() => { setTimTrai(TIM_TRONG); setTimPhai(TIM_TRONG) }}
                 >
                   <Icon n="refresh" className="ic sm" />
                 </button>
-              </div>
-              <div className="chc-tim-khung">
-                <Icon n="search" className="ic sm chc-tim-ic" />
-                <input
-                  type="text"
-                  className="chc-tim-inp"
-                  placeholder="Tìm mã, tên"
-                  value={timTrai}
-                  onChange={e => setTimTrai(e.target.value)}
-                />
               </div>
               {chuaChon.length > 0 && (
                 <div
@@ -249,6 +268,7 @@ function OLoc({
                 </div>
               )}
               {dauCot}
+              {hangTim(timTrai, setTimTrai)}
               <div className="chc-ds">
                 {chuaChon.map(x => (
                   <div
@@ -282,17 +302,8 @@ function OLoc({
                   Bỏ chọn tất cả
                 </button>
               </div>
-              <div className="chc-tim-khung">
-                <Icon n="search" className="ic sm chc-tim-ic" />
-                <input
-                  type="text"
-                  className="chc-tim-inp"
-                  placeholder="Tìm trong đã chọn"
-                  value={timPhai}
-                  onChange={e => setTimPhai(e.target.value)}
-                />
-              </div>
               {dauCot}
+              {hangTim(timPhai, setTimPhai)}
               <div className="chc-ds">
                 {daChon.map(x => (
                   <div
