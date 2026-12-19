@@ -4,6 +4,8 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 19/12/2026
 
+- T1099: Công thức báo cáo có thêm Báo cáo lưu chuyển tiền tệ phương pháp gián tiếp, Bản thuyết minh báo cáo tài chính (B09) cho TT99 và TT133, Bảng cân đối tài khoản F01-DNN cho TT133. B03 cũ đổi tên thành phương pháp trực tiếp.
+- T1098: Xem trước mẫu báo cáo: ô Kỳ thành ô Thời gian giống bộ lọc danh sách chứng từ, chọn ngày, tháng, quý, nút nhanh.
 - T1097: Nút Hướng dẫn ở màn Cấu hình kế toán chạy tour mới đi qua cả 4 tab Cấu hình chung, Thuế và hóa đơn, Chứng từ, Công thức báo cáo.
 - T1096: Công thức báo cáo, khung chọn tài khoản, cửa hàng ở lưới Chi tiết dòng: mã và tên cùng hàng, tìm riêng theo mã, theo tên, kéo giãn cột Mã, tích tiêu đề để chọn tất cả, khung rộng hơn.
 - T1095: Hộp Cấu hình cột: cột lấy số từ dòng ghi "Lấy số từ công thức chi tiết dòng", không còn đếm thành phần; cột đang chọn có đổ bóng.

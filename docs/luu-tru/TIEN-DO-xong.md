@@ -4,6 +4,8 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1098 | Xem trước mẫu báo cáo: ô Kỳ thành ô chọn Thời gian như danh sách chứng từ (dùng lại `ChonKhoangNgay`); bộ tính báo cáo nhận kỳ từ ngày đến ngày, quy về dải tháng | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-thoi-gian-xem-truoc-bctc-tt99-tt133.md` |
+| T1099 | Công thức báo cáo: thêm B03 gián tiếp, B09 thuyết minh (TT99, TT133), F01-DNN bảng cân đối tài khoản TT133, công thức đủ từng dòng | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-thoi-gian-xem-truoc-bctc-tt99-tt133.md` |
 | T1097 | Hướng dẫn nhanh màn Cấu hình kế toán: tour 9 bước đi qua 4 tab, máy tự bấm sang tab; bỏ bước Bộ định khoản cũ | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-khung-chon-nhieu-tour-cau-hinh.md` |
 | T1096 | Công thức báo cáo, khung chọn nhiều hai ngăn: lưới Mã, Tên có hàng tìm theo cột, ô tích tiêu đề, kéo giãn cột Mã, chữ dài "…", khung 820px | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-khung-chon-nhieu-tour-cau-hinh.md` |
 | T1095 | Công thức báo cáo, hộp Cấu hình cột: dòng nguồn số ghi "Lấy số từ công thức chi tiết dòng", bỏ đếm thành phần; cột đang chọn nổi lên có đổ bóng | Trum | 19/12/2026 | `docs/nhat-ky/2026-12-19-trum-nguon-so-do-bong.md` |

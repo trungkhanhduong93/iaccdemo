@@ -11,8 +11,6 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| T1098 | Xem trước mẫu báo cáo (Công thức báo cáo): ô Kỳ đổi thành ô chọn Thời gian như bộ lọc danh sách chứng từ (dùng lại `ChonNgay.tsx`); bộ tính báo cáo nhận kỳ từ ngày đến ngày | Trum | Đang làm | Sửa `XemTruocBaoCao.tsx`, `cong-thuc/kieu.ts`, `tinh.ts`, `kiem.ts`, `LichSu.tsx` |
-| T1099 | Công thức báo cáo: thêm B03 trực tiếp và gián tiếp, B09 thuyết minh, bảng cân đối tài khoản cho TT99 (B0x-DN) và TT133 (B0x-DNN), công thức đủ từng dòng | Trum | Đang làm | Sửa `cong-thuc/mau-goc.ts` (mẫu mới để file riêng), `CauHinhBaoCao.tsx` |
 | T1073 | Bán hàng POS gói Standard: phiếu chi tiết theo giao diện gói Plus, ẩn nút Thu tiền ngay | dinhlanphuongipacc | Đang làm | `ChungTuBanHang.tsx` |
 | T1058 | Công thức báo cáo gói Pro: nối tab Báo cáo vào Cấu hình kế toán, quyền mới, BCTC Pro tính theo cấu hình | Trum | Chờ | Sau T1025 (dinhlanphuongipacc giữ `HeThong.tsx`, `BaoCaoTaiChinh.tsx`). T1057 đã xong, màn tạm ở Hệ thống › Công thức báo cáo chờ dời vào tab Báo cáo |
 | T1039 | `kiem_tra.py --nhanh` ca "Quy trình tiền → Thu tiền mặt" chập chờn: bấm ô xong chỉ chờ 150 ms, form phiếu thu tải lần đầu chậm hơn nên báo "không mở form" hoặc "Esc không quay về Quy trình" | | Chờ | Gặp 2 trong 4 lần chạy ngày 09/12/2026 (T1035, T1038). Chạy tay chờ 1 giây thì đúng. Bộ kiểm ở `tools/kiem_tra.py:5822-5832`, đổi `wait_for_timeout(150)` thành chờ `.fsf h1` |
