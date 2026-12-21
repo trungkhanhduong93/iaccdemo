@@ -1481,3 +1481,5 @@ Trum chốt 14/12/2026 (T1063, T1064, T1065, T1066, T1067):
 - Mẫu gốc B01, B02, B03 (trực tiếp) theo TT99 và TT133 chép công thức từ TRUNGDEMO, đổi mã dòng theo văn bản pháp lý. Lỗi tài khoản sẵn trong TRUNGDEMO thì sửa đúng theo chế độ, ghi vào `docs/thiet-ke/cong-thuc-bao-cao/so-lech-trungdemo.md`.
 - Cột lọc "Lý do" đổi thành "Lý do nghiệp vụ", lấy danh mục lý do thu, chi.
 - Đổi dạng lưu, khoá lưu mới `ct-bc2:`. Bản lưu cũ `ct-bc:` bị xoá, mẫu về bản gốc.
+
+## QD141. Thông tin hóa đơn điện tử theo cửa hàng lấy từ FABi (đang soạn)
