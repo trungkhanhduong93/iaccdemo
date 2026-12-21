@@ -869,6 +869,8 @@ PhuongXT chốt 22/10/2026 (T632). Thay điểm "Free chỉ TT152" của QD31 v�
 - Thuế GTGT, TNDN cố định theo tỷ lệ % doanh thu (trường hợp 1 của TT58). Bộ sổ chỉ có Sổ doanh thu bán hàng hoá, dịch vụ S1-DNSN, hiện ở Báo cáo theo dõi.
 - Báo cáo kết quả kinh doanh gói Free giữ bản đơn giản một cột, không ký hiệu B02-DNSN, nằm ở nhóm Kế toán tổng hợp, không vào nhóm Sổ sách kế toán theo TT58.
 
+- Đổi ngày 21/12/2026: doanh nghiệp gói Standard chọn cách tính thuế GTGT, TNDN thì lưu đúng lựa chọn (trước bị trả về tỷ lệ %). Cách tính ngoài trường hợp 1 vẫn cảnh báo chưa hỗ trợ kê khai.
+
 ## QD80. Bỏ gói Free, còn 3 gói Standard, Plus, Pro (23/10/2026)
 
 Thay phần gói và mã gói của QD27, phần 4 logo của QD44.
@@ -1029,6 +1031,9 @@ Trum chốt 31/10/2026 (T703).
 - Doanh nghiệp gói Standard, Plus (TT58) tính thuế GTGT, TNDN theo tỷ lệ % trên doanh thu của ngành nghề, theo bảng của PhuongXT, bản gốc `docs/NGANH-NGHE-THUE-TT58.xlsx`. Nhóm 1 phân phối hàng hoá: GTGT 1%, TNDN 1%. Nhóm 2 dịch vụ, xây dựng không bao thầu NVL: 5%, 5%. Giáo dục, y tế, biểu diễn nghệ thuật: 5%, 2%. Lãi tiền gửi, tiền vay: không GTGT, TNDN 5%. Nhóm 3 sản xuất, vận tải, ăn uống, xây dựng có bao thầu NVL: 3%, 2%. Nhóm 4 khác: 2%, 2%.
 - Danh sách doanh nghiệp nằm ở file riêng `src/modules/danh-muc/nganh-nghe-dn.ts`, mã có tiền tố `DN`. Hộ kinh doanh (TT152) giữ `nganh-nghe.ts` 37 ngành nghề con của iFaster. Hàng hoá, nhóm hàng lưu ở ô riêng: `nganhNghe`, `thueGtgt`, `thueTn` cho hộ kinh doanh; `nganhNgheDn`, `thueGtgtDn`, `thueTndn` cho doanh nghiệp.
 - Danh mục hàng hoá TT58 hiện cột Thuế GTGT, Thuế TNDN; form có khối Thông tin thuế riêng. Thuế GTGT theo phương pháp khấu trừ thì ẩn cột, ô Thuế GTGT. Thuế TNDN trên thu nhập tính thuế thì ẩn cột, ô Thuế TNDN. Ô chọn Ngành nghề ở hàng hoá, nhóm hàng luôn hiện, kể cả khi cả hai thuế không theo tỷ lệ, vì vẫn cần để tạm tính thuế TNDN theo tỷ lệ nộp hàng quý (PhuongXT, 03/11/2026). Sổ S1, S2a, S3a-DNSN và tờ khai 04/GTGT lấy tỷ lệ từ bảng này, không ghi cứng.
+
+- Đổi ngày 21/12/2026: doanh nghiệp vừa tính GTGT khấu trừ vừa tính TNDN trên thu nhập tính thuế thì ẩn ngành nghề, chỉ còn Thuế suất GTGT chọn theo danh mục loại thuế. Thay câu "Ô chọn Ngành nghề luôn hiện" ở trên. Ô chọn ngành nghề hiện kèm 2 tỷ lệ thuế.
+- Đổi ngày 21/12/2026: gói Standard, ngành nghề và tỷ lệ thuế của hàng hoá lấy theo nhóm hàng hoá, ô Ngành nghề trên hàng hoá chỉ xem. Nhóm chưa khai thì hàng để trống.
 
 Lý do: PhuongXT gửi bảng TT58 ngày 03/11/2026, chọn tách file riêng cho khỏi lẫn với hộ kinh doanh (T720). Bảng cũ dùng nhầm tỷ lệ TNCN của hộ kinh doanh làm TNDN.
 

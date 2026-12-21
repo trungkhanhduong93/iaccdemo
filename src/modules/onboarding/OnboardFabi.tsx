@@ -384,7 +384,7 @@ export function OnboardFabi() {
         dongBoFabi: { ...s.dongBoFabi, [s.donVi]: { bd: Date.now(), ct: soCtDaTao, tc: soTcDaTao } },   // chứng từ đổ về tiếp ở Trang chủ (T687)
         ...(haiBuoc ? { cheDo: cheDoMoi(n.loai, s.goi), ttDv: { ...s.ttDv, [s.donVi]: { ...s.ttDv?.[s.donVi], loai: n.loai, nhom: n.nhom, ppHkd: NHOM_HKD[n.nhom - 1].pp ?? n.ppHkd, ten: n.tenDv.trim(), mst: n.mst.trim(), diaChi: n.diaChi.trim() } },
           // doanh nghiệp: gói Standard chỉ sổ % doanh thu nên giữ tyLe, như popup kê khai thuế
-          ...(n.loai === 'dn' ? { ppGtgt: s.goi === 'S' ? 'tyLe' : n.gtgt ?? 'tyLe', ppTndn: s.goi === 'S' ? 'tyLe' : n.tndn ?? 'tyLe' } as const : {}) } : {}),
+          ...(n.loai === 'dn' ? { ppGtgt: n.gtgt ?? 'tyLe', ppTndn: n.tndn ?? 'tyLe' } as const : {}) } : {}),
         ...(s.dvMoi && s.donVi === s.dvMoi.id ? { cnThem: { ...s.cnThem, [s.donVi]: cnChon.map(c => ({ id: c.id, ten: c.ten, khuVuc: c.khuVuc ?? '', tuNgay: n.ngayLam, banDau: true })) }, dvMoi: { ...s.dvMoi, ...khai, diem: cnChon.length } } : {}),
         ngayDauNam: { ...s.ngayDauNam, [s.donVi]: DAU_NAM }, namTaiChinh: { ...s.namTaiChinh, [s.donVi]: HOM_NAY.getFullYear() }, ngayLamViec: { ...s.ngayLamViec, [s.donVi]: n.ngayLam } })
       try { localStorage.removeItem(KEY) } catch { /* bỏ qua */ }
@@ -399,7 +399,7 @@ export function OnboardFabi() {
       // không chọn gói ở đây (PhuongXT 29/10/2026): giữ gói đang dùng, chế độ theo loại hình
       // doanh nghiệp: gói Standard chỉ sổ trường hợp 1 (% doanh thu) nên giữ tyLe; gói khác lưu đúng thuế GTGT, TNDN đã chọn
       set({ cheDo: cheDoMoi(n.loai, s.goi), ttDv, choKeKhai: { ...s.choKeKhai, [s.donVi]: false },
-        ...(n.loai === 'dn' ? { ppGtgt: s.goi === 'S' ? 'tyLe' : n.gtgt ?? 'tyLe', ppTndn: s.goi === 'S' ? 'tyLe' : n.tndn ?? 'tyLe' } as const : {}),
+        ...(n.loai === 'dn' ? { ppGtgt: n.gtgt ?? 'tyLe', ppTndn: n.tndn ?? 'tyLe' } as const : {}),
         ...(s.dvMoi && s.donVi === s.dvMoi.id ? { dvMoi: { ...s.dvMoi, ten: n.tenDv || s.dvMoi.ten, viettat: vietTat(n.tenDv) || s.dvMoi.viettat, mst: n.mst, diaChi: n.diaChi } } : {}) })
       try { localStorage.removeItem(KEY) } catch { /* bỏ qua */ }
       setN(MAC_DINH)

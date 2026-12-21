@@ -5,6 +5,7 @@ import { kyMacDinh, useSession } from '../../app/session'
 import { fold, money } from '../format'
 import { tenMan } from '../../app/registry'
 import { TRUONG_DM } from '../../modules/danh-muc/truong-dm'
+import { theoNhom } from '../generic/theoNhom'
 import { LY_DO, dungCho } from '../../data/mock'
 import { MDanhSach, type ChipItem } from './MDanhSach'
 import { MFormDm } from './MFormDm'
@@ -83,7 +84,7 @@ export const MDanhMuc: FC<ScreenProps> = ({ sc }) => {
       // giá trị lưu trong phiên như web (vd quỹ: PTTT từ FABi, số dư ban đầu gói Standard, T138; lý do: Là chi phí, Chi phí phân bổ nhiều kỳ, T700)
       const g = cfg.phien ? cfg.phien.gan(r, s) : r
       const chiPhi = chiPhiGhiDe[_k] !== undefined ? chiPhiGhiDe[_k] : g.chiPhi
-      return { ...g, _k, _tt: tt, chiPhi }
+      return { ...(s.goi === 'S' && (sc.slug === '1-2' || sc.code === '1.2') ? theoNhom(g) : g), _k, _tt: tt, chiPhi }
     })
   }, [allGoc, ttGhiDe, chiPhiGhiDe, cols0, cfg.phien, s])
 
@@ -104,7 +105,6 @@ export const MDanhMuc: FC<ScreenProps> = ({ sc }) => {
   const hienFabi = CAC_DM_FABI.includes(sc.code ?? '') || CAC_DM_FABI.includes(sc.slug ?? '')
 
   const [locTrangThai, setLocTrangThai] = useState<'hd' | 'ngung' | 'all'>('hd')
-  const [tabPhanLoai, setTabPhanLoai] = useState<'tat-ca' | 'da-phan-loai' | 'chua-phan-loai'>('tat-ca')
   const [boLocNangCao, setBoLocNangCao] = useState<Record<string, string>>({})
   const [moLoc, setMoLoc] = useState(false)
   const [draftTrangThai, setDraftTrangThai] = useState<'hd' | 'ngung' | 'all'>('hd')
@@ -119,20 +119,8 @@ export const MDanhMuc: FC<ScreenProps> = ({ sc }) => {
 
   useEffect(() => {
     setLocTrangThai('hd')
-    setTabPhanLoai('tat-ca')
     setBoLocNangCao({})
   }, [sc])
-
-  const allSauTrangThai = useMemo(() => {
-    if (!locTrangThai || locTrangThai === 'all') return all
-    if (locTrangThai === 'hd') return all.filter(r => r._tt !== 0)
-    if (locTrangThai === 'ngung') return all.filter(r => r._tt === 0)
-    return all
-  }, [all, locTrangThai])
-
-  const demTatCa = allSauTrangThai.length
-  const demDaPhanLoai = useMemo(() => allSauTrangThai.filter(r => Boolean(r.loai)).length, [allSauTrangThai])
-  const demChuaPhanLoai = useMemo(() => allSauTrangThai.filter(r => !r.loai).length, [allSauTrangThai])
 
   const demDangHd = useMemo(() => all.filter(r => r._tt !== 0).length, [all])
   const demKhongHd = useMemo(() => all.filter(r => r._tt === 0).length, [all])
@@ -161,10 +149,6 @@ export const MDanhMuc: FC<ScreenProps> = ({ sc }) => {
         if (locTrangThai === 'hd' && r._tt === 0) return false
         if (locTrangThai === 'ngung' && r._tt !== 0) return false
       }
-      if (laHangHoa) {
-        if (tabPhanLoai === 'da-phan-loai' && !r.loai) return false
-        if (tabPhanLoai === 'chua-phan-loai' && Boolean(r.loai)) return false
-      }
       for (const [k, v] of Object.entries(boLocNangCao)) {
         if (!v) continue
         if (v === '__co__' && !r[k]) return false
@@ -173,22 +157,15 @@ export const MDanhMuc: FC<ScreenProps> = ({ sc }) => {
       }
       return true
     })
-  }, [all, locTrangThai, laHangHoa, tabPhanLoai, boLocNangCao])
+  }, [all, locTrangThai, boLocNangCao])
 
   const chips: ChipItem[] = useMemo(() => {
-    if (laHangHoa) {
-      return [
-        { k: 'tat-ca', ten: 'Tất cả', dem: demTatCa },
-        { k: 'da-phan-loai', ten: 'Đã phân loại', dem: demDaPhanLoai },
-        { k: 'chua-phan-loai', ten: 'Chưa phân loại', dem: demChuaPhanLoai },
-      ]
-    }
     return [
       { k: 'hd', ten: 'Đang hoạt động', dem: demDangHd },
       { k: 'ngung', ten: 'Không hoạt động', dem: demKhongHd },
       { k: 'all', ten: 'Tất cả', dem: all.length },
     ]
-  }, [laHangHoa, demTatCa, demDaPhanLoai, demChuaPhanLoai, demDangHd, demKhongHd, all.length])
+  }, [demDangHd, demKhongHd, all.length])
 
   const cotSo = useMemo(() => cols0.find(c => c.num || c.k === 'gia'), [cols0])
 
@@ -286,48 +263,6 @@ export const MDanhMuc: FC<ScreenProps> = ({ sc }) => {
         }}
         timPlaceholder="Nhập từ khóa"
         hangTabs={
-          laHangHoa ? (
-            <div className="m-dm-tabs-khoi">
-              <div className="m-dm-chip-tt-wrap">
-                <button
-                  type="button"
-                  className="m-dm-chip-tt"
-                  onClick={() => {
-                    setLocTrangThai(prev => prev === 'hd' ? 'ngung' : prev === 'ngung' ? 'all' : 'hd')
-                  }}
-                  title="Bấm để đổi trạng thái"
-                >
-                  <span>Trạng thái: {locTrangThai === 'hd' ? 'Đang hoạt động' : locTrangThai === 'ngung' ? 'Ngừng hoạt động' : 'Tất cả'}</span>
-                </button>
-              </div>
-              <div className="m-dm-tabs">
-                <button
-                  type="button"
-                  className={`m-dm-tab${tabPhanLoai === 'tat-ca' ? ' active' : ''}`}
-                  onClick={() => setTabPhanLoai('tat-ca')}
-                >
-                  <span>Tất cả</span>
-                  <span className="m-dm-tab-dem">{demTatCa}</span>
-                </button>
-                <button
-                  type="button"
-                  className={`m-dm-tab${tabPhanLoai === 'da-phan-loai' ? ' active' : ''}`}
-                  onClick={() => setTabPhanLoai('da-phan-loai')}
-                >
-                  <span>Đã phân loại</span>
-                  <span className="m-dm-tab-dem">{demDaPhanLoai}</span>
-                </button>
-                <button
-                  type="button"
-                  className={`m-dm-tab${tabPhanLoai === 'chua-phan-loai' ? ' active' : ''}`}
-                  onClick={() => setTabPhanLoai('chua-phan-loai')}
-                >
-                  <span>Chưa phân loại</span>
-                  {demChuaPhanLoai > 0 && <span className="m-dm-tab-dem">{demChuaPhanLoai}</span>}
-                </button>
-              </div>
-            </div>
-          ) : (
             <div className="m-dm-tabs">
               <button
                 type="button"
@@ -346,7 +281,6 @@ export const MDanhMuc: FC<ScreenProps> = ({ sc }) => {
                 <span className="m-dm-tab-dem">{demKhongHd}</span>
               </button>
             </div>
-          )
         }
         nutTrai={
           hienFabi ? (
@@ -392,7 +326,7 @@ export const MDanhMuc: FC<ScreenProps> = ({ sc }) => {
                   ? [`Nguồn: ${r.nguon === 'FABi' ? 'FABi' : 'Thủ công'}`,   // T708
                       dungCho(r.dung, 'Chi tiền') && (laCo(r.phanBo) ? 'Chi phí phân bổ nhiều kỳ' : laCo(r.chiPhi) ? 'Chi phí trong kỳ' : '')].filter(Boolean).join(' · ')   // T700
                   : laHangHoa
-                  ? `Đơn vị tính chính: ${r.dvt || 'Cái'}`
+                  ? [r.loai, `Đơn vị tính chính: ${r.dvt || 'Cái'}`].filter(Boolean).join(' · ')
                   : laQuyTien
                   ? (cotSo && r[cotSo.k] !== undefined
                       ? `Số dư ban đầu: ${typeof r[cotSo.k] === 'number' ? `${money(r[cotSo.k])} đ` : String(r[cotSo.k])}`

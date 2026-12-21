@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1104 | Danh mục Hàng hoá: cột Loại hàng hoá, bỏ tab phân loại, ngành nghề theo nhóm ở gói Standard, lưu được cách tính thuế doanh nghiệp | dinhlanphuongipacc | 21/12/2026 | [2026-12-21-dinhlanphuongipacc-loai-hang-nganh-nghe.md](../nhat-ky/2026-12-21-dinhlanphuongipacc-loai-hang-nganh-nghe.md) |
 | T1103 | Phiếu Bán hàng POS: bỏ cột Giá vốn, Tiền vốn, Tk Gvhb; gói Standard có phiếu thu tự sinh và dòng Tham chiếu | dinhlanphuongipacc | 21/12/2026 | [2026-12-21-dinhlanphuongipacc-pos-gia-von-tham-chieu.md](../nhat-ky/2026-12-21-dinhlanphuongipacc-pos-gia-von-tham-chieu.md) |
 | T1102 | Thuế và hóa đơn: cửa hàng kết nối hoá đơn điện tử lấy từ FABi (chỉ đọc), chọn loại chứng từ bán hàng được xuất | dinhlanphuongipacc | 21/12/2026 | [2026-12-21-dinhlanphuongipacc-hddt-cua-hang-fabi](../nhat-ky/2026-12-21-dinhlanphuongipacc-hddt-cua-hang-fabi.md), đã push |
 | T1100 | Nhóm Sổ sách kế toán theo TT99, TT133 ở Báo cáo: B01, B02, B03 trực tiếp, B03 gián tiếp (10.2.6 mới), B09, bảng cân đối tài khoản (F01-DNN, S06-DN mới cho TT99) tính theo mẫu Công thức báo cáo | Trum | Xong 19/12/2026 | Anti và codex cùng đề, lấy bài anti. Còn: tên trong danh sách theo tên tính năng, điện thoại giữ màn cũ (xem nhật ký) |

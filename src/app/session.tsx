@@ -125,7 +125,7 @@ function doc(): Session {
   } catch { return MAC_DINH }
 }
 
-/** Gói Standard mới (Free cũ) theo loại hình (T632): hộ kinh doanh TT152; doanh nghiệp TT58, thuế GTGT, TNDN theo tỷ lệ % doanh thu (trường hợp 1, sổ S1-DNSN) */
+/** Gói Standard mới (Free cũ) theo loại hình (T632): hộ kinh doanh TT152; doanh nghiệp TT58, cách tính thuế GTGT, TNDN giữ theo lựa chọn đã lưu */
 function chuanHoaStandard(n: Session): Session {
   let goi = n.goi
   let goiBan = n.goiBan
@@ -141,7 +141,7 @@ function chuanHoaStandard(n: Session): Session {
   const s: Session = { ...n, goi, goiBan }
   if (s.goi !== 'S') return s
   if (loaiHinhDv(s, donViHienTai(s)) === 'hkd') return s.cheDo === 'TT152' ? s : { ...s, cheDo: 'TT152' }
-  return { ...s, cheDo: CHE_DO_DN_STANDARD, ppGtgt: 'tyLe', ppTndn: 'tyLe' }
+  return { ...s, cheDo: CHE_DO_DN_STANDARD }
 }
 
 // Toast có loại (T889): không truyền thì loai 'xong'. xong 3 giây, loi và thongTin 5 giây, canhBao đứng tới khi bấm đóng.
@@ -165,7 +165,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   // Đổi gói mà không chỉ định chế độ: hộ kinh doanh lấy TT152 nếu gói cho phép, còn lại lấy mặc định của gói (T179)
   const cheDoKhiDoiGoi = (n: Session, g: Goi): CheDo =>
     loaiHinhDv(n, donViHienTai(n)) === 'hkd' && CHE_DO_HOP_LE[g].includes('TT152') ? 'TT152' : CHE_DO_MAC_DINH[g]
-  const set = (p: Partial<Session>) => setS(x => { const n = { ...x, ...p, goiBan: 2 }; if (p.goi && !p.cheDo) n.cheDo = cheDoKhiDoiGoi(n, p.goi); n.cheDo = chuanHoaCheDo(n.goi, n.cheDo); return chuanHoaStandard(n) })
+  const set = (p: Partial<Session>) => setS(x => { const n = { ...x, ...p, goiBan: 2 }; if (p.goi && !p.cheDo) n.cheDo = cheDoKhiDoiGoi(n, p.goi); if (p.goi === 'S' && x.goi !== 'S') Object.assign(n, { ppGtgt: p.ppGtgt ?? 'tyLe', ppTndn: p.ppTndn ?? 'tyLe' }); n.cheDo = chuanHoaCheDo(n.goi, n.cheDo); return chuanHoaStandard(n) })
   // Kiểu chữ số của đơn vị đặt trước khi vẽ; đổi kiểu thì vẽ lại toàn bộ để mọi số hiện theo kiểu mới (T710)
   const kieu = s.kieuSo?.[s.donVi] ?? 'vn'
   datKieuSo(kieu)

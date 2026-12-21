@@ -44,10 +44,13 @@ import { traCuuMstDm, locMst, locCccd } from '../../modules/danh-muc/tra-mst'
 import { HOM_NAY } from '../../data/mock'
 import { dmy } from '../format'
 import { addCatalogRow, suaCatalogRow, useAddedCatalogRows, sinhMaKeTiep, apGhiDe, useCatalogVersion, useDanhDauNhap } from './danhMucStore'
+import { theoNhom } from './theoNhom'
 import { suaPhieu, useDaXoa, xoaPhieu } from './daXoa'
 import { HopNhapExcel } from './HopNhapExcel'
 import { CAT_KEYS_NHAP_EXCEL, taiDuLieuDm } from './mauNhapDm'
 
+
+const laHang = (slug?: string, code?: string) => code === '1.2' || slug === 'hang-hoa' || slug === '1-2' || slug === '1.2'
 
 /** Ngày đơn "dd/mm/yyyy" nằm trong khoảng lọc "tu|den" (để trống một đầu là không giới hạn đầu đó) */
 function trongKhoangLoc(oDong: unknown, loc: string): boolean {
@@ -119,9 +122,9 @@ export function CatalogScreen({ sc }: ScreenProps) {
       const k = String(r.ma ?? r.so ?? r.username ?? r.id ?? (cols0[0]?.k ? r[cols0[0].k] : undefined) ?? r.ten ?? `_r_${i}`)
       const _k = r._k ?? k
       const tt = ttGhiDe[_k] !== undefined ? ttGhiDe[_k] : r._tt
-      return { ...r, _k, _tt: tt }
+      return { ...(s.goi === 'S' && laHang(sc.slug, sc.code) ? theoNhom(r) : r), _k, _tt: tt }
     })
-  }, [allGoc, ttGhiDe, cols0])
+  }, [allGoc, ttGhiDe, cols0, s.goi, sc, ver])
   const choThem = !cfg.khongThem?.includes(s.goi)
   const [q, setQ] = useState('')
   const [nhom, setNhom] = useState('')
@@ -141,7 +144,6 @@ export function CatalogScreen({ sc }: ScreenProps) {
   const [dangDongBo, setDangDongBo] = useState(false)
   const [ketQuaDongBo, setKetQuaDongBo] = useState<KetQuaHop | null>(null)
 
-  const [tabPhanLoai, setTabPhanLoai] = useState<'tat-ca' | 'da-phan-loai' | 'chua-phan-loai'>('tat-ca')
   // Tab theo giá trị một cột (cfg.tabTheo, vd Bảng giá: Giá nhập, Giá bán, T724)
   const tabTheo = cfg.tabTheo
   const [tabGt, setTabGt] = useState(tabTheo?.ds[0] ?? '')
@@ -158,7 +160,6 @@ export function CatalogScreen({ sc }: ScreenProps) {
 
   useEffect(() => {
     locDm.xoaHet()
-    setTabPhanLoai('tat-ca')
     setTabGt(cfg.tabTheo?.ds[0] ?? '')
     setDangDongBo(false)
     setKetQuaDongBo(null)
@@ -172,10 +173,6 @@ export function CatalogScreen({ sc }: ScreenProps) {
     return all
   }, [all, coTrangThai, locDm.ap.trangThai])
 
-  const demTatCa = allSauTrangThai.length
-  const demDaPhanLoai = useMemo(() => allSauTrangThai.filter(r => Boolean(r.loai)).length, [allSauTrangThai])
-  const demChuaPhanLoai = useMemo(() => allSauTrangThai.filter(r => !r.loai).length, [allSauTrangThai])
-
   const demDangHd = useMemo(() => all.filter(r => r._tt !== 0).length, [all])
   const demKhongHd = useMemo(() => all.filter(r => r._tt === 0).length, [all])
 
@@ -184,18 +181,11 @@ export function CatalogScreen({ sc }: ScreenProps) {
       const mau = ['var(--blue)', 'var(--green)', 'var(--amber)']
       return tabTheo.ds.map((t, i) => ({ k: t, ten: t, mau: mau[i % mau.length], so: allSauTrangThai.filter(r => r[tabTheo.k] === t).length }))
     }
-    if (laHangHoa) {
-      return [
-        { k: 'tat-ca', ten: 'Tất cả', mau: 'var(--blue)', so: demTatCa },
-        { k: 'da-phan-loai', ten: 'Đã phân loại', mau: 'var(--green)', so: demDaPhanLoai },
-        { k: 'chua-phan-loai', ten: 'Chưa phân loại', mau: 'var(--amber)', so: demChuaPhanLoai },
-      ]
-    }
     return [
       { k: 'hd', ten: 'Đang hoạt động', mau: 'var(--green)', so: demDangHd },
       { k: 'ngung', ten: 'Không hoạt động', mau: 'var(--red)', so: demKhongHd },
     ]
-  }, [tabTheo, allSauTrangThai, laHangHoa, demTatCa, demDaPhanLoai, demChuaPhanLoai, demDangHd, demKhongHd])
+  }, [tabTheo, allSauTrangThai, demDangHd, demKhongHd])
 
   const [thamDau] = useSearchParams()   // ?tich=1 mở màn với ô tích lọc nhanh đã bật, vd Khoá sổ mở Quỹ tiền chưa map PTTT (T317)
   const [tichLoc, setTichLoc] = useState(thamDau.get('tich') === '1' || (cfg.tich?.macDinh ?? false))
@@ -241,13 +231,9 @@ export function CatalogScreen({ sc }: ScreenProps) {
       }
       if (tichLoc && cfg.tich && !cfg.tich.loc(r)) return false
       if (tabTheo && r[tabTheo.k] !== tabGt) return false
-      if (laHangHoa) {
-        if (tabPhanLoai === 'da-phan-loai' && !r.loai) return false
-        if (tabPhanLoai === 'chua-phan-loai' && Boolean(r.loai)) return false
-      }
       return true
     })
-  }, [all, dsct, nhom, q, ngayAp, chonAp, locChonHien, locDm.ap, tichLoc, daXoaDm, xoaTheoPhieu.ban, coTrangThai, laHangHoa, tabPhanLoai, tabTheo, tabGt, cfg])
+  }, [all, dsct, nhom, q, ngayAp, chonAp, locChonHien, locDm.ap, tichLoc, daXoaDm, xoaTheoPhieu.ban, coTrangThai, tabTheo, tabGt, cfg])
   const cols: Col[] = useMemo(() => [
     ...(cfg.stt ? [{ k: '_stt', t: 'STT', w: 60, c: true }] : []),
     ...cols0.map(c => {
@@ -320,7 +306,7 @@ export function CatalogScreen({ sc }: ScreenProps) {
   const trangHt = Math.min(trang, Math.max(1, Math.ceil(rowsHien.length / coTrang)))
   const rowsTrang = useMemo(() => rowsHien.slice((trangHt - 1) * coTrang, trangHt * coTrang), [rowsHien, trangHt, coTrang])
   // Đổi danh mục, tìm, lọc thì về trang 1 (T153)
-  useEffect(() => { setTrang(1) }, [sc, q, nhom, tichLoc, locDm.ap, tabPhanLoai, tabGt])
+  useEffect(() => { setTrang(1) }, [sc, q, nhom, tichLoc, locDm.ap, tabGt])
   // Nút Xem của hộp chặn: tới trang có thẻ, bỏ ô Ẩn thẻ hết phân bổ nếu đang che thẻ đó, rồi cuộn dòng vào giữa màn
   useEffect(() => {
     if (!tieuDiem || !dsct?.cotSo) return
@@ -644,10 +630,9 @@ export function CatalogScreen({ sc }: ScreenProps) {
                 {coTrangThai && (
                   <ChipTrangThai
                     ds={chips}
-                    chon={tabTheo ? tabGt : laHangHoa ? tabPhanLoai : (locDm.ap.trangThai || 'hd')}
+                    chon={tabTheo ? tabGt : (locDm.ap.trangThai || 'hd')}
                     onChon={k => {
                       if (tabTheo) setTabGt(k)
-                      else if (laHangHoa) setTabPhanLoai(k as 'tat-ca' | 'da-phan-loai' | 'chua-phan-loai')
                       else {
                         locDm.datVaAp('trangThai', k as 'hd' | 'ngung')
                         setTrang(1)
@@ -879,6 +864,9 @@ export function CatalogPanel({
     }
     return v
   })
+  useEffect(() => {
+    if (s.goi === 'S' && laHang(scSlug)) setFormVal(v => theoNhom(v))
+  }, [formVal.nhom, s.goi, scSlug])
   // Form có cấu hình ẩn Lưu và thêm theo dữ liệu (vd thẻ chi phí phân bổ ghi tăng đều xuất phát từ chứng từ gốc, T969)
   const anNutThemTiep = anNutThemTiepGoc || Boolean(cauHinh?.anThemTiep?.(formVal))
 
@@ -1071,7 +1059,7 @@ export function CatalogPanel({
           const loiTk = loiTkTongHop(formVal[tr.k], s.cheDo, s.goi)
           if (loiTk) errs[tr.k] = loiTk
         }
-        if (tr.batBuoc) {
+        if (tr.batBuoc && !(s.goi === 'S' && laHang(scSlug) && tr.k.startsWith('nganhNghe'))) {
           const val = formVal[tr.k]
           if (tr.kieu === 'tich') {
             if (val === undefined || val === null || val === 0 || val === '0' || val === false || val === 'false') {
@@ -1206,7 +1194,7 @@ export function CatalogPanel({
                             setErrors(err => ({ ...err, [tr.k]: '' }))
                           }}
                         />
-                        <span>{tr.nhan}{tr.batBuoc && <em>*</em>}</span>
+                        <span>{tr.nhan}{tr.batBuoc && !(isChiDoc && tr.k.startsWith('nganhNghe')) && <em>*</em>}</span>
                       </label>
                       {chuThich && <small className="muted pn-chu-thich">{chuThich}</small>}
                       {errors[tr.k] && <span className="pn-loi pn-tich-loi">{errors[tr.k]}</span>}
@@ -1223,7 +1211,7 @@ export function CatalogPanel({
                 return (
                   <div className={`f${hangDai ? ' pn-hang-dai' : ''}${tr.chiem === 2 ? ' pn-chiem-2' : ''}`} key={tr.k}>
                     <label>
-                      {tr.nhan} {tr.batBuoc && <em>*</em>}
+                      {tr.nhan} {tr.batBuoc && !(isChiDoc && tr.k.startsWith('nganhNghe')) && <em>*</em>}
                     </label>
                     {tr.kieu === 'nhieuDong' ? (
                       <textarea
@@ -1254,10 +1242,12 @@ export function CatalogPanel({
                       </fieldset>
                     ) : tr.kieu === 'chonTim' ? (
                       // Ô chọn có tìm, mỗi dòng tên và mã; ô đã chọn hiện "mã · tên" (T151), có maDs thì "Tên (MÃ)" (T154)
-                      <ChonCoTim nhan={tr.nhan} value={String(formVal[tr.k] ?? '')}
-                        ds={(tr.ds ?? []).map(v => ({ v, t: tr.nhanDs ? tr.nhanDs(v) : v, phu: tr.maDs ? (tr.maDs(v) && `Mã: ${tr.maDs(v)}`) : `Mã: ${v}` }))}
-                        hienChon={m => tr.chiTen ? m.t : tr.maDs ? (tr.maDs(m.v) ? `${m.t} (${tr.maDs(m.v)})` : m.t) : `${m.v} · ${m.t}`}
-                        onChange={v => { doiO(tr.k, v); setErrors(err => ({ ...err, [tr.k]: '' })) }} />
+                      <fieldset className="pn-fs" disabled={isChiDoc}>
+                        <ChonCoTim nhan={tr.nhan} value={String(formVal[tr.k] ?? '')}
+                          ds={(tr.ds ?? []).map(v => ({ v, t: tr.nhanDs ? tr.nhanDs(v) : v, phu: tr.phuDs ? tr.phuDs(v) : tr.maDs ? (tr.maDs(v) && `Mã: ${tr.maDs(v)}`) : `Mã: ${v}` }))}
+                          hienChon={m => tr.chiTen ? m.t : tr.maDs ? (tr.maDs(m.v) ? `${m.t} (${tr.maDs(m.v)})` : m.t) : `${m.v} · ${m.t}`}
+                          onChange={v => { doiO(tr.k, v); setErrors(err => ({ ...err, [tr.k]: '' })) }} />
+                      </fieldset>
                     ) : tr.kieu === 'khoangNgay' ? (
                       // Khoảng ngày lưu "dd/mm/yyyy - dd/mm/yyyy", dùng khung chọn khoảng ngày chung (T154)
                       <ChonKhoangNgay value={docKhoang(String(formVal[tr.k] ?? ''))}

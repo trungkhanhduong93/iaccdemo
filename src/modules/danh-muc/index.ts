@@ -206,19 +206,20 @@ const danhMuc: ModuleDef = {
     '1.2': { catalog: {
       them: 'Thêm hàng hoá', nhomLoc: 'nhom',
       nutPhu: { nhan: 'Đồng bộ FABi', bao: `Đã đồng bộ ${DS_HANG_HOA_12.length} hàng hoá từ FABi` },
-      cols: (goi, cheDo, s) => [{ k: 'ma', t: 'Mã', cls: 'code' }, { k: 'ten', t: 'Tên hàng hoá' }, { k: 'nhom', t: 'Nhóm' }, { k: 'dvt', t: 'ĐVT' },
+      cols: (goi, cheDo, s) => [{ k: 'ma', t: 'Mã', cls: 'code' }, { k: 'ten', t: 'Tên hàng hoá' }, { k: 'loai', t: 'Loại hàng hoá', w: 160 }, { k: 'nhom', t: 'Nhóm' }, { k: 'dvt', t: 'ĐVT' },
         { k: 'thuongHieu', t: 'Thương hiệu' },
         // TT152, TT58 tính thuế theo tỷ lệ % trên doanh thu của ngành nghề; TT133, TT99 theo thuế suất GTGT (T151)
         ...(goi === 'S' || goi === 'PL' ? [] : [{ k: 'gia', t: 'Giá bán', num: true }]),
         // T720: doanh nghiệp TT58 hiện 2 tỷ lệ theo ngành nghề doanh nghiệp, ô riêng với hộ kinh doanh.
         // GTGT khấu trừ thì cột GTGT là thuế suất người dùng tự chọn, không theo ngành nghề; TNDN trên thu nhập tính thuế thì bỏ cột TNDN
         ...(cheDo === 'TT58'
+          // GTGT khấu trừ: cột thuế suất GTGT theo danh mục loại thuế
           ? [s?.ppGtgt === 'khauTru'
-              ? { k: 'ts', t: 'Thuế GTGT', num: true, w: 100, r: (r: Row) => r.ts === undefined || r.ts === '' ? '—' : r.ts === 'KCT' ? 'KCT' : `${r.ts}%` }
+              ? { k: 'ts', t: 'Thuế suất GTGT', num: true, w: 130, r: (r: Row) => r.ts === undefined || r.ts === '' ? '—' : r.ts === 'KCT' ? 'KCT' : `${r.ts}%` }
               : { k: 'thueGtgtDn', t: 'Thuế GTGT', num: true, w: 100, r: (r: Row) => tyLeO(r.thueGtgtDn) },
             ...(s?.ppTndn === 'thuNhap' ? [] : [{ k: 'thueTndn', t: 'Thuế TNDN', num: true, w: 100, r: (r: Row) => tyLeO(r.thueTndn) }])]
           : cheDo === 'TT152'
-          ? [{ k: 'thueGtgt', t: 'Thuế suất', num: true, r: (r: Row) => r.thueGtgt === undefined || r.thueGtgt === '' ? '—' : `${String(r.thueGtgt).replace('.', dauThap())}%` }]
+          ? [{ k: 'thueGtgt', t: 'Thuế GTGT', num: true, w: 100, r: (r: Row) => tyLeO(r.thueGtgt) }, { k: 'thueTn', t: 'Thuế TNCN', num: true, w: 100, r: (r: Row) => tyLeO(r.thueTn) }]
           : [{ k: 'ts', t: 'Thuế suất', num: true, r: (r: Row) => r.ts ? `${r.ts}%` : 'KCT' }]),
         { k: 'tonKho', t: 'Theo dõi tồn', c: true, w: 110, r: (r: Row) => createElement('input', { type: 'checkbox', className: 'o-tich-xem', checked: Boolean(r.tonKho), readOnly: true, tabIndex: -1, 'aria-label': 'Theo dõi tồn kho' }) },   // T114
         ...(kieuGhiSo(cheDo) === 'noco' ? [tkCot('tkDt', 'TK doanh thu'), tkCot('tkGv', 'TK giá vốn'), tkCot('tkKho', 'TK kho'), tkCot('tkTraLai', 'TK hàng bán trả lại'), tkCot('tkGiamGia', 'TK giảm giá'), tkCot('tkChietKhau', 'TK chiết khấu')] : [])],

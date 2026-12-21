@@ -789,7 +789,7 @@ export const MThongTinDonVi: FC<ScreenProps> = () => {
   const dnCoDinh = s.goi === 'PR'
   const ppCoDinh = NHOM_HKD[f.nhom - 1]?.pp ?? null
   const tndnCoDinh = f.loai === 'dn' && dnCoDinh
-  const dnStandard = s.goi === 'S'   // doanh nghiệp gói Standard: TT58 trường hợp 1, thuế theo tỷ lệ % doanh thu, không chọn (T632)
+  const dnStandard = s.goi === 'S'   // doanh nghiệp gói Standard: TT58 trường hợp 1, chỉ dùng TT58 (T632)
   // Gói Standard chọn được mọi cách tính thuế; ngoài phần kê khai được thì báo gói cao hơn, như bản máy tính
   const ngoaiStd = s.goi !== 'S' ? [] : f.loai === 'hkd'
     ? ((ppCoDinh ?? f.ppHkd) === 'loiNhuan' ? ['thuế TNCN theo lợi nhuận'] : [])
@@ -830,8 +830,8 @@ export const MThongTinDonVi: FC<ScreenProps> = () => {
       ...nvl,
       choKeKhai: { ...s.choKeKhai, [s.donVi]: false },
       cheDo: cheDoTheoLoai(loai),
-      ppGtgt: loai === 'hkd' || dnStandard ? 'tyLe' : dnCoDinh ? 'khauTru' : f.ppGtgt,
-      ppTndn: tndnCoDinh ? 'thuNhap' : dnStandard ? 'tyLe' : f.ppTndn,
+      ppGtgt: loai === 'hkd' ? 'tyLe' : dnCoDinh ? 'khauTru' : f.ppGtgt,
+      ppTndn: tndnCoDinh ? 'thuNhap' : f.ppTndn,
       ngayDauNam: { ...s.ngayDauNam, [s.donVi]: dauNam }, ngayLamViec: { ...s.ngayLamViec, [s.donVi]: ngayLam },
       namTaiChinh: { ...s.namTaiChinh, [s.donVi]: nam },
       ttDv: {

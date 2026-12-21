@@ -5,8 +5,9 @@ import { DON_VI_TINH, TEN_DVT, TEN_NHOM_HANG, TEN_NHOM_DOI_TUONG, TEN_NHOM_MUC_C
 import { CUA_HANG, DS_DUNG_CHO, KHACH, KHO, NCC, NHAN_VIEN, NHOM_LY_DO, dsNhomChoLyDo, dsDungCho, dungCho, nhomMacDinh } from '../../data/mock'
 import { DS_CUA_HANG_POS, dsKhoCuaHang } from './tham-chieu-kho'
 import { NGANH_NGHE_CON, timNganhNghe } from './nganh-nghe'
-import { DN_AN_UONG, NGANH_NGHE_DN, timNganhNgheDn } from './nganh-nghe-dn'
+import { DN_AN_UONG, NGANH_NGHE_DN, nhanTyLe, timNganhNgheDn } from './nganh-nghe-dn'
 import { cauHinhGiamVat, type CauHinhGiamVat } from '../ban-hang/giam-thue'
+import { dauThap } from '../../ui/format'
 import { DS_GT_THUE_SUAT, nhanThueSuat } from './thue-suat'
 import { KhoiQuyDoi } from './QuyDoiDvt'
 import { KhoiPtttQuy } from './QuyPttt'
@@ -54,20 +55,31 @@ const nhanQuyTien = (ma: string) => {
 /** Ngành nghề con trong ô chọn: lưu mã, hiện tên (T151) */
 const MA_NGANH_NGHE = NGANH_NGHE_CON.map(n => n.ma)
 const tenNganhNghe = (ma: string) => NGANH_NGHE_CON.find(n => n.ma === ma)?.ten.replace(/\s*\n\s*/g, ' ') ?? ma
+/** Dòng phụ trong ô chọn ngành nghề: mã và 2 tỷ lệ thuế */
+const phuNganhNghe = (ma: string) => {
+  const n = timNganhNghe(ma)
+  return n ? `Mã: ${ma} · Thuế GTGT: ${nhanTyLe(n.gtgt, dauThap())} · Thuế TNCN: ${nhanTyLe(n.tncn, dauThap())}` : `Mã: ${ma}`
+}
+const phuNganhDn = (ma: string) => {
+  const n = timNganhNgheDn(ma)
+  return n ? `Mã: ${ma} · Thuế GTGT: ${nhanTyLe(n.gtgt, dauThap())} · Thuế TNDN: ${nhanTyLe(n.tndn, dauThap())}` : `Mã: ${ma}`
+}
 /** Tỷ lệ % kiểu Việt trong ô nhập: 1,5 */
 const soPhay = (n: number) => String(n).replace('.', ',')
 /** Chọn ngành nghề con thì tự điền nhóm ngành nghề và 2 tỷ lệ mẫu; tỷ lệ vẫn sửa được (T151) */
-const dienNganhNghe = (ma: string) => {
+export const dienNganhNghe = (ma: string) => {
   const n = timNganhNghe(ma)
   return { nhomNganh: n?.tenNhom ?? '', thueGtgt: n ? soPhay(n.gtgt) : '', thueTn: n ? soPhay(n.tncn) : '' }
 }
 /** Doanh nghiệp TT58 dùng danh sách ngành nghề riêng, lưu ở ô riêng để không lẫn với hộ kinh doanh (T720) */
 const MA_NGANH_DN = NGANH_NGHE_DN.map(n => n.ma)
 const tenNganhDn = (ma: string) => NGANH_NGHE_DN.find(n => n.ma === ma)?.ten ?? ma
-const dienNganhDn = (ma: string) => {
+export const dienNganhDn = (ma: string) => {
   const n = timNganhNgheDn(ma)
   return { nhomNganhDn: n?.tenNhom ?? '', thueGtgtDn: n && n.gtgt !== null ? soPhay(n.gtgt) : '', thueTndn: n ? soPhay(n.tndn) : '' }
 }
+/** Gói Standard: ngành nghề của hàng hoá theo nhóm hàng hoá, chỉ xem (ui/generic/theoNhom.ts) */
+const theoNhomHang = (_v: unknown, s?: { goi?: string }) => s?.goi === 'S'
 /** Ô tích đang bật: 1, true, '1' (T473) */
 const laTich = (x: unknown) => x === 1 || x === true || x === '1'
 /** Ô Theo dõi tồn kho đang tích: chưa đặt cũng hiểu là tích, như ô tích của form */
@@ -112,6 +124,7 @@ export interface TruongDM {
   chiDoc?: boolean | ((v: Record<string, any>, s?: NguCanh) => boolean)   // ô tự sinh, không sửa được; hàm: chỉ đọc theo giá trị form, vd khi sửa thẻ có sẵn (T165)
   chuThich?: string | null | ((v: Record<string, any>, s?: NguCanh) => string | null)   // dòng chú thích nhỏ dưới ô
   goiY?: string                                // chữ mờ khi ô chọn nhiều để trống (T151)
+  phuDs?: (v: string) => string                // dòng phụ của mục trong ô chọn có tìm, thay dòng "Mã: X"
   maDs?: (v: string) => string                 // mã của mục trong ô chọn nhiều, ô chọn có tìm: dòng hiện "Mã: X", ô hiện "Tên (MÃ)" (T154)
   chiTen?: boolean                             // ô chọn có tìm đã chọn chỉ hiện tên, không kèm mã, vd đơn vị tính ở quy đổi ĐVT
   // Ô ngày khi thêm mới so với ngày đầu năm của đơn vị: 'tu' phải từ ngày đầu năm trở đi, 'truoc' phải trước ngày đầu năm (khai số dư)
@@ -119,13 +132,15 @@ export interface TruongDM {
 }
 
 /** Ô, cột thuế theo tỷ lệ % trên doanh thu của doanh nghiệp TT58 (T720): GTGT khấu trừ thì ẩn ô GTGT,
- *  TNDN trên thu nhập tính thuế thì ẩn ô TNDN. Ngành nghề luôn hiện: vẫn cần để tạm tính TNDN theo tỷ lệ nộp hàng quý.
+ *  TNDN trên thu nhập tính thuế thì ẩn ô TNDN.
+ *  nganhDn: ô ngành nghề, chỉ ẩn khi vừa GTGT khấu trừ vừa TNDN trên thu nhập tính thuế.
  *  gtgtKt: ô thuế suất GTGT người dùng tự chọn, chỉ hiện khi GTGT khấu trừ */
-export type PpThue = 'gtgt' | 'gtgtKt' | 'tndn' | 'giamVat' | 'giamVatDn'
+export type PpThue = 'gtgt' | 'gtgtKt' | 'tndn' | 'giamVat' | 'giamVatDn' | 'nganhDn'
 /** giamVat: ô chỉ hiện khi Cấu hình kế toán bật giảm thuế GTGT theo nghị quyết (T754); giamVatDn: thêm điều kiện GTGT theo % doanh thu */
 export function hopPp(pp: PpThue | undefined, s: { ppGtgt?: string; ppTndn?: string; donVi?: string; goi?: string; giamVat?: Record<string, CauHinhGiamVat> }): boolean {
-  if (pp === 'giamVat' || pp === 'giamVatDn') return cauHinhGiamVat({ donVi: s.donVi ?? '', goi: s.goi, giamVat: s.giamVat }).bat && (pp === 'giamVat' || s.ppGtgt !== 'khauTru')
-  return !pp || (pp === 'gtgt' ? s.ppGtgt !== 'khauTru' : pp === 'gtgtKt' ? s.ppGtgt === 'khauTru' : s.ppTndn !== 'thuNhap')
+  const kt = s.ppGtgt === 'khauTru', ln = s.ppTndn === 'thuNhap'
+  if (pp === 'giamVat' || pp === 'giamVatDn') return cauHinhGiamVat({ donVi: s.donVi ?? '', goi: s.goi, giamVat: s.giamVat }).bat && (pp === 'giamVat' || !kt)
+  return !pp || (pp === 'gtgt' ? !kt : pp === 'gtgtKt' ? kt : pp === 'nganhDn' ? !(kt && ln) : !ln)
 }
 
 export interface KhoiDM {
@@ -215,7 +230,7 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
         ten: 'Thông tin thuế',
         cheDo: ['TT152'],
         truong: [
-          { k: 'nganhNghe', nhan: 'Nhóm ngành nghề con', kieu: 'chonTim', batBuoc: true, caHang: true, ds: MA_NGANH_NGHE, nhanDs: tenNganhNghe },
+          { k: 'nganhNghe', nhan: 'Nhóm ngành nghề con', kieu: 'chonTim', batBuoc: true, chiDoc: theoNhomHang, caHang: true, ds: MA_NGANH_NGHE, nhanDs: tenNganhNghe, phuDs: phuNganhNghe },
           { k: 'nhomNganh', nhan: 'Nhóm ngành nghề', kieu: 'chu', chiDoc: true, caHang: true },
           // T154: 2 tỷ lệ chỉ đọc, tự điền theo ngành nghề con; chưa chọn ngành nghề thì trống
           { k: 'thueGtgt', nhan: 'Thuế GTGT (%)', kieu: 'so', chiDoc: true },
@@ -228,10 +243,10 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
         ten: 'Thông tin thuế',
         cheDo: ['TT58'],
         truong: [
-          { k: 'nganhNgheDn', nhan: 'Ngành nghề', kieu: 'chonTim', batBuoc: true, caHang: true, ds: MA_NGANH_DN, nhanDs: tenNganhDn },
-          { k: 'nhomNganhDn', nhan: 'Nhóm ngành nghề', kieu: 'chu', chiDoc: true, caHang: true },
+          { k: 'nganhNgheDn', nhan: 'Ngành nghề', kieu: 'chonTim', batBuoc: true, chiDoc: theoNhomHang, caHang: true, ds: MA_NGANH_DN, nhanDs: tenNganhDn, phuDs: phuNganhDn, pp: 'nganhDn' },
+          { k: 'nhomNganhDn', nhan: 'Nhóm ngành nghề', kieu: 'chu', chiDoc: true, caHang: true, pp: 'nganhDn' },
           { k: 'thueGtgtDn', nhan: 'Thuế GTGT (%)', kieu: 'so', chiDoc: true, pp: 'gtgt' },
-          // GTGT khấu trừ: thuế suất không theo bảng ngành nghề, người dùng tự chọn
+          // GTGT khấu trừ: người dùng tự chọn thuế suất theo danh mục loại thuế
           { k: 'ts', nhan: 'Thuế suất GTGT (%)', kieu: 'chon', ds: DS_GT_THUE_SUAT, nhanDs: nhanThueSuat, cot: 'VAT_TAX_ID', pp: 'gtgtKt' },
           { k: 'thueTndn', nhan: 'Thuế TNDN (%)', kieu: 'so', chiDoc: true, pp: 'tndn' },
           { k: 'giamVat', nhan: 'Giảm thuế theo quy định', kieu: 'tich', oVuong: true, pp: 'giamVatDn', goi: ['PL', 'PR'] },   // T754; gói Standard ẩn (T1015)
@@ -808,8 +823,8 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
           { k: 'ten', nhan: 'Tên nhóm', kieu: 'chu', batBuoc: true, chiem: 2 },
           { k: 'dienGiai', nhan: 'Diễn giải', kieu: 'chu', caHang: true },   // T154: bỏ loại hàng hoá
           // T151: ngầm định ngành nghề nằm ở Thông tin chung vì TT152, TT58 chỉ có ở gói Free, Standard, không có khối Ngầm định
-          { k: 'nganhNghe', nhan: 'Nhóm ngành nghề con', kieu: 'chonTim', caHang: true, ds: MA_NGANH_NGHE, nhanDs: tenNganhNghe, cheDo: ['TT152'] },
-          { k: 'nganhNgheDn', nhan: 'Ngành nghề', kieu: 'chonTim', caHang: true, ds: MA_NGANH_DN, nhanDs: tenNganhDn, cheDo: ['TT58'] },   // T720
+          { k: 'nganhNghe', nhan: 'Nhóm ngành nghề con', kieu: 'chonTim', caHang: true, ds: MA_NGANH_NGHE, nhanDs: tenNganhNghe, phuDs: phuNganhNghe, cheDo: ['TT152'] },
+          { k: 'nganhNgheDn', nhan: 'Ngành nghề', kieu: 'chonTim', caHang: true, ds: MA_NGANH_DN, nhanDs: tenNganhDn, phuDs: phuNganhDn, cheDo: ['TT58'], pp: 'nganhDn' },   // T720
         ],
       },
       {
