@@ -20,7 +20,7 @@
 
 - Commit còn trên máy, chờ người dùng bảo push.
 - Chỉ Bán hàng, Hoá đơn bán hàng có nút phát hành hoá đơn; Bán hàng nội bộ, Hàng bán trả lại, các phiếu xuất kho chọn được nhưng form chưa có nút.
-- Ô chọn chứng từ dùng `ChonHaiCot`, kèm bảng danh sách đã chọn, có Mẫu số, Ký hiệu mặc định; ký hiệu để Theo cửa hàng thì lấy của cửa hàng. Ô chọn ghi đủ tên (`dayDu`). Mẫu số cũng có Theo cửa hàng; ký hiệu lọc theo mẫu số (dữ liệu giả lập mẫu 1, 2, 5, 6). Xuất điều chuyển cố định mẫu 6, ký hiệu loại N; theo TT32/2025, chưa đối chiếu được Phụ lục I của TT91/2026.
+- Ô chọn chứng từ dùng `ChonHaiCot`, kèm bảng danh sách đã chọn, có Mẫu số, Ký hiệu mặc định; ký hiệu để Theo cửa hàng thì lấy của cửa hàng. Ô chọn ghi đủ tên (`dayDu`). Mẫu số cũng có Theo cửa hàng; ký hiệu lọc theo mẫu số (dữ liệu giả lập mẫu 1, 2, 5, 6). Xuất điều chuyển cố định mẫu 6, ký hiệu loại N; theo TT32/2025, chưa đối chiếu được Phụ lục I của TT91/2026. Ký hiệu mặc định tự điền khi thêm mới, chọn lại được trên phiếu web và hộp Xuất HĐĐT (bỏ gõ tay); phiếu trên điện thoại chưa có ô chọn.
 - Dữ liệu mẫu cho cả 3 cửa hàng đều đã kết nối.
 
 ## Bẫy, quyết định mới

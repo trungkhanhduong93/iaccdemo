@@ -334,7 +334,8 @@ function cauHinhPhatHanh(s: Session): CauHinhHddt {
   return { ...daLuu, bat: true }
 }
 /** Mẫu số + ký hiệu của chứng từ theo cửa hàng, vd 1C26TAA */
-const kyHieuCua = (h: CauHinhHddt, r: Row) => kyHieuXuat(h, String(r._cnId ?? CUA_HANG.find(c => c.ten === r.cn)?.id ?? ''), khoaHd('3.1.7'))
+const kyHieuCua = (h: CauHinhHddt, r: Row) => (KY_HIEU_DU.test(String(r._kyHieuHd ?? '')) ? String(r._kyHieuHd)
+  : kyHieuXuat(h, String(r._cnId ?? CUA_HANG.find(c => c.ten === r.cn)?.id ?? ''), khoaHd('3.1.7')))
 /** Mẫu số + ký hiệu mặc định theo tên cửa hàng lập chứng từ (form lập tay, T785) */
 export const kyHieuTheoCh = (s: Session, tenCh: string, code = '3.1.7') => kyHieuXuat(cauHinhHddt(s), idCh(tenCh), khoaHd(code))
 
@@ -343,6 +344,7 @@ export function dsKyHieu(h: CauHinhHddt): { v: string; t: string }[] {
   const ds = new Map<string, string[]>()
   const them = (v: string, nhan: string) => ds.set(v, [...(ds.get(v) ?? []), nhan])
   for (const c of CUA_HANG) if (h.cuaHang[c.id]) them(kyHieuXuat(h, c.id), c.ten)
+  for (const m of ['1', '2', '5'] as const) for (const k of DS_KY_HIEU_INVOICE[m]) if (!ds.has(m + k)) them(m + k, 'Invoice')
   return [...ds].map(([v, nhan]) => ({ v, t: `${TEN_MAU[v[0]] ?? 'Hoá đơn'}${laMayTinhTien(v) ? ' máy tính tiền' : ''} · ${nhan.join(', ')}` }))
 }
 /** Ký hiệu đầy đủ đúng dạng 7 ký tự, vd 1C26TAA */
@@ -819,16 +821,11 @@ function HopMot({ s, man, r, boQua, onDong, toast }: { s: Session; man: string; 
   )
 }
 
-/** Ô Mẫu số - Ký hiệu: chọn trong danh sách ký hiệu đã khai báo hoặc gõ tay (gõ để lọc) */
-export function OKyHieu({ h, value, onChange, className = 'hddt-inp code', id }: { h: CauHinhHddt; value: string; onChange: (v: string) => void; className?: string; id?: string }) {
-  const ds = dsKyHieu(h)
-  const dsId = `hddt-kh-${id ?? 'chung'}`
-  return <>
-    <input className={className} value={value} maxLength={7} placeholder="Gõ để lọc ký hiệu" aria-label="Mẫu số - Ký hiệu" list={dsId}
-      title="Gồm mẫu số và ký hiệu, vd 1C26TAA; mặc định theo cửa hàng lấy từ FABi"
-      onChange={e => onChange(e.target.value.toUpperCase().replace(/\s/g, ''))} />
-    <datalist id={dsId}>{ds.map(x => <option key={x.v} value={x.v}>{x.t}</option>)}</datalist>
-  </>
+/** Ô Mẫu số - Ký hiệu: điền sẵn mặc định, chọn lại trong danh sách ký hiệu */
+export function OKyHieu({ h, value, onChange, className = 'hddt-inp code' }: { h: CauHinhHddt; value: string; onChange: (v: string) => void; className?: string; id?: string }) {
+  const ds = dsKyHieu(h).map(x => ({ v: x.v, t: x.v }))
+  return <Select className={className} value={value} aria-label="Mẫu số - Ký hiệu" onChange={e => onChange(e.target.value)}
+    ds={ds.some(x => x.v === value) ? ds : [{ v: value, t: value }, ...ds]} />
 }
 
 /** Kết quả phát hành một chứng từ: có hoá đơn hoặc lý do lỗi nhà cung cấp trả về */
