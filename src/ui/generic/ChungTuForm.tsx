@@ -1874,7 +1874,9 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
                 : laHuyBan ? <span className="ct-hd-nhan">Huỷ bán · không xuất hoá đơn</span>
                 : hdDienTu && dangSua && choXuatHd(s, sc.code, cuaHang) && <label className="row" style={{ gap: 6, cursor: 'pointer', fontSize: 13 }}>
                   <input type="checkbox" className="bat-tat" checked={phatHd}
-                    onChange={e => { setPhatHd(e.target.checked); if (e.target.checked) setKhongLayHd(!laKhachCty(doiTuong)) }} />
+                    onChange={e => { setPhatHd(e.target.checked); if (!e.target.checked) return; setKhongLayHd(!laKhachCty(doiTuong))
+                      // Bật là điền ký hiệu mặc định theo loại chứng từ, cửa hàng (T1102); giá trị mặc định người dùng đặt được ưu tiên
+                      setKyHieuHd(kyHieuDung(md['dau:kyHieuHd'] ?? '') ? md['dau:kyHieuHd'] : kyHieuTheoCh(s, cuaHang, sc.code)) }} />
                   Xuất HĐĐT
                 </label>}
               {/* Ô tích kèm hoá đơn chỉ khi thêm mới, sửa; xem chi tiết thì bỏ, thông tin hoá đơn vẫn hiện ở đầu phiếu (T162) */}

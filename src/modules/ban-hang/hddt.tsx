@@ -162,7 +162,7 @@ export function TheHddt({ h, dat, dsCt }: { h: CauHinhHddt; dat: (h: CauHinhHddt
                     <td>{c.t}</td>
                     <td><Select className="inp" tim={false} value={d.mau ?? ''} aria-label={`Mẫu số mặc định ${c.t}`} onChange={e => { const m = e.target.value as '' | MauSo; datD({ mau: m, kyHieu: DS_KY_HIEU_INVOICE[m || h.mau].includes(d.kyHieu ?? '') ? d.kyHieu : '' }) }}
                       ds={[...(dc ? [] : [{ v: '', t: 'Theo cửa hàng' }]), ...DS_MAU_SO.filter(m => !dc || m.v === '6').map(m => ({ v: m.v, t: `${m.v}. ${m.ten}`, off: m.off }))]} /></td>
-                    <td><Select className="inp" tim={false} value={d.kyHieu ?? ''} aria-label={`Ký hiệu mặc định ${c.t}`} onChange={e => datD({ kyHieu: e.target.value })}
+                    <td><Select className="inp" tim value={d.kyHieu ?? ''} aria-label={`Ký hiệu mặc định ${c.t}`} onChange={e => datD({ kyHieu: e.target.value })}
                       ds={[...(dc ? [] : [{ v: '', t: 'Theo cửa hàng' }]), ...DS_KY_HIEU_INVOICE[d.mau || h.mau].filter(v => !dc || v[3] === 'N').map(v => ({ v, t: v }))]} /></td>
                     <td>{d.mau && d.kyHieu ? <b className="code">{d.mau + d.kyHieu}</b>
                       : <span className="dim">{d.mau ? `${d.mau} + ký hiệu cửa hàng` : d.kyHieu ? `Mẫu số cửa hàng + ${d.kyHieu}` : 'Theo cửa hàng'}</span>}</td>
@@ -824,7 +824,7 @@ function HopMot({ s, man, r, boQua, onDong, toast }: { s: Session; man: string; 
 /** Ô Mẫu số - Ký hiệu: điền sẵn mặc định, chọn lại trong danh sách ký hiệu */
 export function OKyHieu({ h, value, onChange, className = 'hddt-inp code' }: { h: CauHinhHddt; value: string; onChange: (v: string) => void; className?: string; id?: string }) {
   const ds = dsKyHieu(h).map(x => ({ v: x.v, t: x.v }))
-  return <Select className={className} value={value} aria-label="Mẫu số - Ký hiệu" onChange={e => onChange(e.target.value)}
+  return <Select tim className={className} value={value} aria-label="Mẫu số - Ký hiệu" onChange={e => onChange(e.target.value)}
     ds={ds.some(x => x.v === value) ? ds : [{ v: value, t: value }, ...ds]} />
 }
 
