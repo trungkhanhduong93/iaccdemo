@@ -1301,7 +1301,7 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
   const khoXuat: string = CUA_HANG.find(c => c.ten === row.cn)?.kho?.[0] ?? ''
   // Hoá đơn FABi đã xuất: cửa hàng có cấu hình HĐĐT thì Số hoá đơn là link kèm mắt xem hoá đơn, như xuất bán lập tay (T785)
   const hdPos = row._hdPos as HdDaXuat | undefined
-  const coXemHd = Boolean(hdPos) && cauHinhHddt(s).bat
+  const coXemHd = coPlus && Boolean(hdPos) && cauHinhHddt(s).bat   // nút xem hoá đơn chỉ Plus, Pro (T1103)
   const [xemHdPos, setXemHdPos] = useState(false)
   const o = (nhan: string, v: ReactNode, tit?: string) => (
     <div className="xp637-o"><span className="xp637-nhan" title={tit}>{nhan}</span><div className="xp637-tri">{v}</div></div>
