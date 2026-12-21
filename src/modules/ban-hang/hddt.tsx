@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { Icon } from '../../ui/Icon'
 import type { Row } from '../types'
 import { gtgtTyLe, type Session } from '../../app/session'
-import { coTrongGoi } from '../../app/plan'
+import { ChonHaiCot } from '../../ui/ChonHaiCot'
 import { CUA_HANG, DON_VI, HOM_NAY, KHACH, NHAN_VIEN } from '../../data/mock'
 import { Select } from '../../ui/Dropdown'
 import { Note } from '../../ui/Page'
@@ -30,16 +30,15 @@ export interface KyHieuCh { mau: '' | MauSo; kyHieu: string; tenKhachLe: string 
 /** Thiết lập xuất hoá đơn điện tử của một đơn vị: người dùng chỉ chọn bật tắt và loại chứng từ; phần theo cửa hàng lấy từ FABi (T1102) */
 export interface CauHinhHddt {
   bat: boolean
-  ct: string[]                           // mã màn của các chứng từ bán hàng được xuất hoá đơn điện tử
+  ct: string[]                           // khoá loại chứng từ (bán hàng, xuất kho) được xuất hoá đơn điện tử
   mau: MauSo                             // theo phương pháp tính thuế (1 GTGT, 2 bán hàng)
   kyHieu: string                         // ký hiệu dùng khi chứng từ chưa rõ cửa hàng
   cuaHang: Record<string, KyHieuCh>      // cửa hàng đã kết nối hoá đơn điện tử, cửa hàng không có ở đây thì không được xuất
   guiEmail: boolean                      // luôn gửi hoá đơn qua email cho người mua có email: mặc định của HĐĐT, không có ô tích
 }
 
-/** Chứng từ bán hàng trên menu Bán hàng chọn được để xuất hoá đơn điện tử; Bán hàng POS đã xuất tại FABi nên không có ở đây */
-const DS_CT_HDDT: [string, string][] = [['3.1.7', 'Bán hàng'], ['3.1.2', 'Hoá đơn bán hàng'], ['3.1.3', 'Bán hàng nội bộ'], ['3.1.4', 'Hàng bán trả lại']]
-const CT_MAC_DINH = ['3.1.7', '3.1.2']
+/** Chứng từ được xuất mặc định, khoá như cấu hình chứng từ (khoaCt): Bán hàng, Hoá đơn bán hàng */
+const CT_MAC_DINH = ['ban-hang/3-1-7', 'ban-hang/3-1-2']
 
 /** Ký hiệu chung mặc định: C (có mã của cơ quan thuế) + 2 số cuối năm + T + AA */
 const KY_HIEU_MAC_DINH = `C${String(HOM_NAY.getFullYear()).slice(2)}TAA`
@@ -77,7 +76,8 @@ export const tenKlCua = (h: CauHinhHddt, cn: unknown) => h.cuaHang[idCh(cn)]?.te
 /** Chứng từ của màn này, ở cửa hàng này có được xuất hoá đơn điện tử không; 3.1.1 tab lập tay tính là Bán hàng */
 export function choXuatHd(s: Session, code: string | undefined, cn?: unknown): boolean {
   const h = cauHinhHddt(s)
-  return h.bat && h.ct.includes(code === '3.1.1' ? '3.1.7' : code ?? '') && (!cn || Boolean(h.cuaHang[idCh(cn)]))
+  const khoa = `ban-hang/${(code === '3.1.1' ? '3.1.7' : code ?? '').replace(/\./g, '-')}`
+  return h.bat && h.ct.includes(khoa) && (!cn || Boolean(h.cuaHang[idCh(cn)]))
 }
 
 /** Ký hiệu 6 ký tự; chữ thứ 4 là loại hoá đơn, M là hoá đơn khởi tạo từ máy tính tiền */
@@ -128,7 +128,8 @@ function BangHddtFabi({ h }: { h: CauHinhHddt }) {
 }
 
 /** Thẻ Hoá đơn điện tử ở Cấu hình kế toán: công tắc ở đầu, bật thì hiện cửa hàng từ FABi và chứng từ được xuất (T1102) */
-export function TheHddt({ s, h, dat }: { s: Session; h: CauHinhHddt; dat: (h: CauHinhHddt) => void }) {
+export function TheHddt({ h, dat, dsCt }: { h: CauHinhHddt; dat: (h: CauHinhHddt) => void; dsCt: { v: string; t: string; phanHe: string }[] }) {
+  const daChon = dsCt.filter(c => h.ct.includes(c.v))
   return (
     <div className="ch-hd" data-hd="hddt">
       <label className="ch-gv-bat"><input type="checkbox" className="bat-tat" checked={h.bat} onChange={e => dat({ ...h, bat: e.target.checked })} />
@@ -136,12 +137,16 @@ export function TheHddt({ s, h, dat }: { s: Session; h: CauHinhHddt; dat: (h: Ca
       {h.bat && <>
         <BangHddtFabi h={h} />
         <div className="ch-hd-khoi ch-hd-ct" data-hd="hddtMacDinh">
-          <h4>Chứng từ xuất hoá đơn điện tử</h4>
-          {DS_CT_HDDT.filter(([ma]) => coTrongGoi(ma, s.goi)).map(([ma, ten]) => (
-            <label key={ma} className="ch-hd-loai"><input type="checkbox" checked={h.ct.includes(ma)}
-              onChange={e => dat({ ...h, ct: e.target.checked ? [...h.ct, ma] : h.ct.filter(x => x !== ma) })} />{ten}</label>
-          ))}
-          <Note kind="gray">Chỉ chứng từ được chọn mới xuất hoá đơn điện tử.</Note>
+          <h4>Danh sách chứng từ xuất hoá đơn điện tử</h4>
+          <ChonHaiCot chip ds={dsCt} value={h.ct} onChange={ct => dat({ ...h, ct })} nhan="Loại chứng từ" goiY="Chọn loại chứng từ" btnClass="ds-o-sel" />
+          <table className="tbl ch-hd-tbl">
+            <thead><tr><th>Loại chứng từ</th><th>Phân hệ</th></tr></thead>
+            <tbody>
+              {daChon.map(c => <tr key={c.v}><td>{c.t}</td><td>{c.phanHe}</td></tr>)}
+              {!daChon.length && <tr><td colSpan={2} className="dim">Chưa chọn chứng từ nào</td></tr>}
+            </tbody>
+          </table>
+          <Note kind="gray">Chỉ chứng từ trong danh sách mới xuất hoá đơn điện tử.</Note>
         </div>
       </>}
     </div>

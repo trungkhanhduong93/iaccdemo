@@ -1,5 +1,5 @@
 // Danh sách loại chứng từ cho Cấu hình kế toán, tab Chứng từ: lấy thẳng từ các màn chứng từ trong registry,
-// nên thêm hoặc bỏ một màn chứng từ thì danh sách này đi theo. Chỉ HeThong.tsx dùng file này (import registry ở đây, không ở cau-hinh-ct.ts, để khỏi vòng import).
+// nên thêm hoặc bỏ một màn chứng từ thì danh sách này đi theo. Chỉ màn Hệ thống dùng file này (import registry ở đây, không ở cau-hinh-ct.ts, để khỏi vòng import).
 import { MODULES, tenMan } from './registry'
 import { CT_TU_DONG, khoaCt } from './cau-hinh-ct'
 

@@ -19,7 +19,8 @@
 ## Dở dang, việc tiếp theo
 
 - Commit còn trên máy, chờ người dùng bảo push.
-- Bán hàng nội bộ, Hàng bán trả lại chọn được nhưng form chưa có nút phát hành hoá đơn.
+- Chỉ Bán hàng, Hoá đơn bán hàng có nút phát hành hoá đơn; Bán hàng nội bộ, Hàng bán trả lại, các phiếu xuất kho chọn được nhưng form chưa có nút.
+- Ô chọn chứng từ dùng `ChonHaiCot`, kèm bảng danh sách đã chọn.
 - Dữ liệu mẫu cho cả 3 cửa hàng đều đã kết nối.
 
 ## Bẫy, quyết định mới

@@ -23,6 +23,7 @@ import type { CauHinhDM } from '../danh-muc/truong-dm'
 import type { KieuSo } from '../../ui/format'
 import { LAM_TRON_MAC_DINH, O_LAM_TRON, type LamTronSo } from '../../app/lam-tron-so'
 import { CauHinhChungTu } from './CauHinhChungTu'
+import { dsLoaiCt } from '../../app/ds-loai-ct'
 import { CauHinhBaoCao } from './cong-thuc-bao-cao/CauHinhBaoCao'
 import { DS_TIEN_TE, TIEN_TE_MAC_DINH } from '../danh-muc/tien-te'
 import { TheHddt, cauHinhHddt, loiHddt, type CauHinhHddt } from '../ban-hang/hddt'
@@ -709,6 +710,10 @@ export function CauHinh({ sc, mod }: ScreenProps) {
   // Hoá đơn điện tử (T763): gói Plus, Pro có màn Xuất hoá đơn điện tử
   const coHddt = s.goi === 'PL' || s.goi === 'PR'
   const [hd, setHd] = useState<CauHinhHddt>(cauHinhHddt(s))
+  // Chứng từ chọn để xuất hoá đơn điện tử: của phân hệ Bán hàng và các phiếu xuất kho (T1102)
+  const dsCtHddt = dsLoaiCt().flatMap(n => n.ds
+    .filter(c => (c.k.startsWith('ban-hang/') && coTrongGoi(c.k.split('/')[1].replace(/-/g, '.'), s.goi)) || (c.k.startsWith('kho/') && c.ten.startsWith('Xuất')))
+    .map(c => ({ v: c.k, t: c.ten, phanHe: n.nhom })))
   // Gói Pro: tài khoản hàng hoá kế thừa từ nhóm hàng hoá; chưa đặt là bật
   const coTkNhom = s.goi === 'PR'
   const [tkNhom, setTkNhom] = useState(s.tkTheoNhom?.[s.donVi] !== false)
@@ -834,7 +839,7 @@ export function CauHinh({ sc, mod }: ScreenProps) {
       {tabHt === 'bc' && <CauHinhBaoCao sc={sc} mod={mod} />}
       {tabHt === 'thue' && <div className={coGiamVat ? 'grid g2' : 'grid'} style={coGiamVat ? { alignItems: 'start' } : cot} data-hd="thueHd">
         <div className="grid" style={cot}>
-        {coHddt && <Card title="Hoá đơn điện tử"><TheHddt s={s} h={hd} dat={setHd} /></Card>}
+        {coHddt && <Card title="Hoá đơn điện tử"><TheHddt h={hd} dat={setHd} dsCt={dsCtHddt} /></Card>}
         </div>
         <div className="grid" style={cot}>
         {coGiamVat && (

@@ -1485,4 +1485,4 @@ Trum chốt 14/12/2026 (T1063, T1064, T1065, T1066, T1067):
 ## QD141. Thông tin hoá đơn điện tử theo cửa hàng lấy từ FABi (21/12/2026)
 
 - Cấu hình kế toán không còn khai kết nối iPOS Invoice, tên người mua mặc định, mẫu số, ký hiệu. Các thông tin này FABi trả về theo cửa hàng, chỉ đọc.
-- Người dùng chỉ bật Xuất hoá đơn điện tử và chọn loại chứng từ bán hàng được xuất. Cửa hàng không có trong danh sách FABi thì không được xuất.
+- Người dùng chỉ bật Xuất hoá đơn điện tử và chọn loại chứng từ được xuất từ các chứng từ bán hàng, phiếu xuất kho. Cửa hàng không có trong danh sách FABi thì không được xuất.
