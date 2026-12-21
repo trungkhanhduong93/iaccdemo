@@ -14,7 +14,7 @@ import { ctTtCon, dsTraBanCon, dsTtCon, MAN_TRA_BAN, soDaTra } from '../generic/
 import type { TraTu } from '../generic/ChungTuForm'
 import { dtDong } from '../../modules/ban-hang/BangHangBan'
 import { giamThueHang } from '../../modules/ban-hang/giam-thue'
-import { HopXemHd, HopXuatHddt, TEN_LOAI_CT, dsHdMoiCon, hdCua, hdGocCua, type CtLq, type HdDaXuat, type LoaiCt, laHdMoiCua, loaiCtCua, ttHdGoc } from '../../modules/ban-hang/hddt'
+import { HopXemHd, HopXuatHddt, TEN_LOAI_CT, choXuatHd, dsHdMoiCon, hdCua, hdGocCua, type CtLq, type HdDaXuat, type LoaiCt, laHdMoiCua, loaiCtCua, ttHdGoc } from '../../modules/ban-hang/hddt'
 import { DI_XDL } from '../../modules/ban-hang/xdl-ban-tay'
 import { MChon } from './MChon'
 import { MChonKhoangNgay } from './MChonKhoangNgay'
@@ -131,7 +131,7 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
   const manTra = timMan('ban-hang', '3-1-4').sc
   const hd = ct ? hdCua(ct) : undefined
   const loaiCt = ct ? loaiCtCua(ct) : 'XBAN'
-  const coXuatHd = Boolean(ct) && !hd && loaiCt === 'XBAN' && ct?.nguon !== 'FABi'
+  const coXuatHd = Boolean(ct) && !hd && loaiCt === 'XBAN' && ct?.nguon !== 'FABi' && choXuatHd(s, '3.1.7', ct?.cn)
   const coTraLai = Boolean(ct) && (loaiCt === 'XBAN' || loaiCt === 'HDTHAYTHE') && ct?.nguon !== 'FABi'
     && ttHdGoc(man, ct!) !== 'Bị thay thế' && Boolean(manTra) && moDuoc(manTra!, s.goi)
   const nv = ct ? ttNghiepVu(ct) : undefined

@@ -2,6 +2,10 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 21/12/2026
+
+- T1102: Cấu hình kế toán, Thuế và hóa đơn: danh sách cửa hàng kết nối hoá đơn điện tử lấy từ FABi (chỉ xem, có Tên đối tượng không lấy hoá đơn); chọn loại chứng từ bán hàng được xuất hoá đơn điện tử.
+
 ## 19/12/2026
 
 - T1100: Báo cáo › Sổ sách kế toán theo TT99, TT133 có đủ bộ báo cáo tài chính: bảng cân đối tài khoản (S06-DN mới cho TT99), B01, B02, B03 trực tiếp, B03 gián tiếp, B09. Số tính theo mẫu ở Công thức báo cáo, gói Pro sửa công thức thì báo cáo đổi theo.

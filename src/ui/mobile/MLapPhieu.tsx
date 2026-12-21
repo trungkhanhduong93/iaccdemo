@@ -8,7 +8,7 @@ import { duongDan, tenMan } from '../../app/registry'
 import { cuaHangHienTai, gtgtTyLe, ngayDauNam, truocDauNam, useSession } from '../../app/session'
 import { giamThueHang } from '../../modules/ban-hang/giam-thue'
 import { taoXdlBanTay } from '../../modules/ban-hang/xdl-ban-tay'
-import { cauHinhHddt, hdCua, khachTheoTen, kyHieuDung, kyHieuTheoCh, laKhachCty, phatHanhHd, thieuKhach } from '../../modules/ban-hang/hddt'
+import { choXuatHd, hdCua, khachTheoTen, kyHieuDung, kyHieuTheoCh, laKhachCty, phatHanhHd, thieuKhach } from '../../modules/ban-hang/hddt'
 import { KENH_BAN } from '../../modules/bao-cao/tt152'
 import { type Goi, kieuGhiSoDv } from '../../app/plan'
 import { CCDC_HANG, CUA_HANG, HANG, HOM_NAY, KHACH, KHO, LY_CAN_DOI_TUONG, LY_DO, NCC, NHAN_VIEN, NVL, MA_LY_CHO_PHAN_BO, TK_NGAN_HANG, dungCho } from '../../data/mock'
@@ -921,7 +921,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
   // GTGT theo % doanh thu (T855, như web T450): Bán hàng, Hàng bán trả lại không có ô VAT, thuế 0, trừ Giảm trừ thuế
   const tyLeBan = khuonMua && cfg.thue !== 0 && gtgtTyLe(s)
   const hdDaXuat = laBanTay && row ? hdCua(row) : undefined
-  const [phatHd, setPhatHd] = useState(() => laBanTay && !row && cauHinhHddt(s).bat)
+  const [phatChon, setPhatHd] = useState(() => laBanTay && !row)
   // Xuất định lượng (gói Plus, như web T936): bật thì lưu xong sinh luôn phiếu xuất kho bán hàng, số phiếu hiện ở Tham chiếu
   const coXdl = laBanTay && s.goi === 'PL'
   const xdlDaCo = coXdl && row ? String(row._xdlSo ?? '') : ''
@@ -930,6 +930,9 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
   const [moChonKenh, setMoChonKenh] = useState(false)
   const cnChon = cuaHangHienTai(s)
   const [cuaHang, setCuaHang] = useState(() => (gocData?.cn ? String(gocData.cn) : cnChon?.ten ?? ''))
+  // Chỉ chứng từ, cửa hàng được cấu hình mới xuất hoá đơn điện tử (T1102)
+  const choHd = choXuatHd(s, '3.1.7', cuaHang)
+  const phatHd = phatChon && choHd
   const tenLoai = loai?.ten ?? (gocData?.tenLoai ? String(gocData.tenLoai) : tenMan(sc))
   const man = `${mod.key}/${sc.slug}`
   const soCtDuKien = dangSua ? String(row?.so ?? gocData?.so ?? '') : soKeTiep(man, `${cfg.prefix}2610-`)
@@ -2880,13 +2883,13 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
                         {xdlDaCo ? 'Đã xuất kho BH' : 'Xuất kho BH'}
                       </button>
                     )}
-                    <button type="button" role="checkbox" aria-checked={Boolean(hdDaXuat) || phatHd} disabled={Boolean(hdDaXuat)}
+                    {(hdDaXuat || choHd) && <button type="button" role="checkbox" aria-checked={Boolean(hdDaXuat) || phatHd} disabled={Boolean(hdDaXuat)}
                       className={`m-t655-tich ${hdDaXuat || phatHd ? 'on' : ''}`} onClick={() => setPhatHd(v => !v)}>
                       <span className="hop">
                         {(hdDaXuat || phatHd) && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>}
                       </span>
                       {hdDaXuat ? 'Đã xuất HĐĐT' : 'Xuất HĐĐT'}
-                    </button>
+                    </button>}
                   </div>
                 )}
                 <div className="m-t656-tich-hang">

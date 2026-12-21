@@ -50,7 +50,7 @@ import { tkCongNoDoiTuong } from '../tien/dinh-khoan-pro'
 import { DS_PTTT, DS_QUY_TIEN_112 } from '../danh-muc/data'
 import { cauHinhGiamVat, coGiamThue, giamThueHang, giamThueHkd, hangDuocGiam } from './giam-thue'
 import {
-  HopXemHd, HopXuatHddt, TEN_LOAI_CT, cauHinhHddt, dauDong, dkCtMau, dsHdMoiCon, hdCua, hdGocCua, hdMau, laHdMoiCua, loaiCtCua, mauTuGoc, soHdMau, tenHd, thayTheNhap, ttHdGoc,
+  HopXemHd, HopXuatHddt, TEN_LOAI_CT, cauHinhHddt, choXuatHd, dauDong, dkCtMau, dsHdMoiCon, hdCua, hdGocCua, hdMau, laHdMoiCua, loaiCtCua, mauTuGoc, soHdMau, tenHd, thayTheNhap, ttHdGoc,
   KHACH_TRONG, type CtLq, type HdDaXuat, type HdGoc,
 } from './hddt'
 
@@ -487,7 +487,7 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
         chanThem={<>
           {/* Chứng từ chưa xuất kho bán hàng: nút Tạo xuất kho bán hàng; đã có thì số phiếu hiện ở Tham chiếu */}
           {canXdlBanTay(dongXem) && !(dongXem as Row)._xdlSo && <button type="button" className="xp-btn-outline" onClick={() => toast(`Đã tạo xuất kho bán hàng ${taoXdlBanTay(String(dongXem.id), s.ten, String(dongXem.ngay), [ctTtCon(dongXem), ...dsTtCon(dongXem)].flatMap(c => (c ? [c] : [])))}`)}><Icon n="khohang" className="ic sm" /><span>Tạo xuất kho bán hàng</span></button>}
-          {!hd && loaiCtCua(dongXem) === 'XBAN' && <button type="button" className="xp-btn-outline" onClick={() => setMoHd(true)}><Icon n="receipt" className="ic sm" /><span>Xuất HĐĐT</span></button>}
+          {!hd && loaiCtCua(dongXem) === 'XBAN' && choXuatHd(s, '3.1.7', dongXem.cn) && <button type="button" className="xp-btn-outline" onClick={() => setMoHd(true)}><Icon n="receipt" className="ic sm" /><span>Xuất HĐĐT</span></button>}
         </>}>
         {moHd && <HopXuatHddt s={s} man={`${mod.key}/${sc.slug}`} ds={[dongXem]} onDong={() => setMoHd(false)} toast={toast} />}
       </ChungTuForm>
@@ -827,7 +827,8 @@ function DanhSach({ sc, mod, rows, tay, dsXdl }: ScreenProps & { rows: Row[]; ta
     // Xuất HĐĐT cho chứng từ bán hàng chưa xuất, Xem hoá đơn khi đã xuất; huỷ bán, hoá đơn thay thế, điều chỉnh không xuất ở đây (T787)
     ...(tay ? [{ k: 'thaoTac', t: 'Thao tác', w: 76, c: true, dinh: 'phai', r: (r: Row) => {
       const hd = hdCua(r)
-      const lyXuat = hd ? 'Chứng từ đã xuất hoá đơn điện tử' : loaiCtCua(r) !== 'XBAN' ? `${TEN_LOAI_CT[loaiCtCua(r)]} không xuất hoá đơn ở danh sách này` : null
+      const lyXuat = hd ? 'Chứng từ đã xuất hoá đơn điện tử' : loaiCtCua(r) !== 'XBAN' ? `${TEN_LOAI_CT[loaiCtCua(r)]} không xuất hoá đơn ở danh sách này`
+        : !choXuatHd(s, '3.1.7', r.cn) ? 'Cấu hình kế toán chưa cho chứng từ, cửa hàng này xuất hoá đơn điện tử' : null
       const viec: [string, string, string, string | null, () => void][] = [
         ['xuat', 'Xuất HĐĐT', 'receipt', lyXuat, () => setXuatMot(r)],
         ['xem', 'Xem hoá đơn', 'eye', hd ? null : 'Chứng từ chưa có hoá đơn điện tử', () => setXemHd(r)],
@@ -906,7 +907,7 @@ function DanhSach({ sc, mod, rows, tay, dsXdl }: ScreenProps & { rows: Row[]; ta
               </button>
             )}
             <div className="ds-toolbar-phai ds-cong-cu-h2">
-              {tay && (
+              {tay && choXuatHd(s, '3.1.7') && (
                 <button type="button" className="btn sm" title="Xuất hoá đơn điện tử cho các chứng từ lập tay đã chọn"
                   onClick={() => {
                     // T785: chỉ chọn dòng đã xuất thì báo; chọn lẫn thì bỏ qua dòng đã xuất, báo số dòng bỏ qua, mở popup cho phần còn lại

@@ -1,0 +1,27 @@
+# Cửa hàng kết nối hoá đơn điện tử từ FABi, chọn chứng từ xuất (T1102)
+
+- Ngày: 21/12/2026
+- Người: dinhlanphuongipacc, agent: Claude Code
+- Trạng thái cuối phiên: Xong, chưa push
+
+## Đã làm
+
+- Cấu hình kế toán, tab Thuế và hóa đơn: bỏ khung kết nối iPOS Invoice, khung Thông tin mặc định; bảng cửa hàng chỉ đọc, thêm cột Tên đối tượng không lấy hoá đơn; khung mới Chứng từ xuất hoá đơn điện tử (`hddt.tsx`, `HeThong.tsx`, cuối `app.css`).
+- Chỉ loại chứng từ được chọn, cửa hàng trong danh sách mới có công tắc, nút Xuất HĐĐT (`ChungTuForm.tsx`, `ChungTuBanHang.tsx`, `MBanHangTay.tsx`, `MLapPhieu.tsx`).
+
+## Đã kiểm
+
+- `npm run typecheck`, `npm run build`: không lỗi.
+- `python tools/kiem_tra.py --nhanh`: chưa qua. Hai lần đều dừng vì quá 30 giây chờ (nút In báo cáo; màn báo cáo tài chính 10.2), mở tay 3 màn 10.2 thì hiện bình thường. Phải chạy lại cho ra `Không có lỗi.` trước khi push.
+- `python tools/xuat_bao_cao_he_thong.py`: lỗi thiếu module `build_present`, chưa làm mới file Excel.
+- Xem tay tab Thuế và hóa đơn gói Pro trên cổng 5180. Chưa thử bỏ tích một loại chứng từ rồi mở chứng từ đó, chưa xem điện thoại, gói Plus.
+
+## Dở dang, việc tiếp theo
+
+- Commit còn trên máy, chờ người dùng bảo push.
+- Bán hàng nội bộ, Hàng bán trả lại chọn được nhưng form chưa có nút phát hành hoá đơn.
+- Dữ liệu mẫu cho cả 3 cửa hàng đều đã kết nối.
+
+## Bẫy, quyết định mới
+
+- QD141 trong `docs/QUYET-DINH.md`.

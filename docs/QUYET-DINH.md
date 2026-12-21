@@ -1482,4 +1482,7 @@ Trum chốt 14/12/2026 (T1063, T1064, T1065, T1066, T1067):
 - Cột lọc "Lý do" đổi thành "Lý do nghiệp vụ", lấy danh mục lý do thu, chi.
 - Đổi dạng lưu, khoá lưu mới `ct-bc2:`. Bản lưu cũ `ct-bc:` bị xoá, mẫu về bản gốc.
 
-## QD141. Thông tin hóa đơn điện tử theo cửa hàng lấy từ FABi (đang soạn)
+## QD141. Thông tin hoá đơn điện tử theo cửa hàng lấy từ FABi (21/12/2026)
+
+- Cấu hình kế toán không còn khai kết nối iPOS Invoice, tên người mua mặc định, mẫu số, ký hiệu. Các thông tin này FABi trả về theo cửa hàng, chỉ đọc.
+- Người dùng chỉ bật Xuất hoá đơn điện tử và chọn loại chứng từ bán hàng được xuất. Cửa hàng không có trong danh sách FABi thì không được xuất.
