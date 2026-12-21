@@ -33,7 +33,7 @@ export interface CauHinhHddt {
   ct: string[]                           // khoá loại chứng từ (bán hàng, xuất kho) được xuất hoá đơn điện tử
   mau: MauSo                             // theo phương pháp tính thuế (1 GTGT, 2 bán hàng)
   kyHieu: string                         // ký hiệu dùng khi chứng từ chưa rõ cửa hàng
-  mauCt: Record<string, { mau?: MauSo; kyHieu?: string }>   // mẫu số, ký hiệu mặc định theo loại chứng từ; trống thì theo cửa hàng
+  mauCt: Record<string, { mau?: '' | MauSo; kyHieu?: string }>   // mẫu số, ký hiệu mặc định theo loại chứng từ; trống thì theo cửa hàng
   cuaHang: Record<string, KyHieuCh>      // cửa hàng đã kết nối hoá đơn điện tử, cửa hàng không có ở đây thì không được xuất
   guiEmail: boolean                      // luôn gửi hoá đơn qua email cho người mua có email: mặc định của HĐĐT, không có ô tích
 }
@@ -44,8 +44,14 @@ const CT_MAC_DINH = ['ban-hang/3-1-7', 'ban-hang/3-1-2']
 /** Ký hiệu chung mặc định: C (có mã của cơ quan thuế) + 2 số cuối năm + T + AA */
 const KY_HIEU_MAC_DINH = `C${String(HOM_NAY.getFullYear()).slice(2)}TAA`
 
-/** Ký hiệu Invoice trả về (giả lập): thường, máy tính tiền, không mã của cơ quan thuế */
-const DS_KY_HIEU_INVOICE = ['TAA', 'MAB'].map(x => `C${String(HOM_NAY.getFullYear()).slice(2)}${x}`).concat(`K${String(HOM_NAY.getFullYear()).slice(2)}TAA`)
+/** Ký hiệu Invoice trả về theo từng mẫu số (giả lập): chữ thứ 4 là loại hoá đơn, M máy tính tiền, N phiếu xuất kho kiêm vận chuyển nội bộ, B gửi bán đại lý */
+const NAM_KH = String(HOM_NAY.getFullYear()).slice(2)
+const DS_KY_HIEU_INVOICE: Record<MauSo, string[]> = {
+  '1': [`C${NAM_KH}TAA`, `C${NAM_KH}MAB`, `K${NAM_KH}TAA`],
+  '2': [`C${NAM_KH}TBB`, `C${NAM_KH}MBB`],
+  '5': [`C${NAM_KH}TVE`],
+  '6': [`C${NAM_KH}NAA`, `C${NAM_KH}BAA`],
+}
 /** Mẫu số gợi ý theo phương pháp thuế: khấu trừ dùng hoá đơn GTGT (1), tính theo % doanh thu dùng hoá đơn bán hàng (2) */
 export const mauSoHd = (s: Session): MauSo => (gtgtTyLe(s) ? '2' : '1')
 /** Chín mẫu số hoá đơn; off là mẫu chưa mở cho chọn, hiện mờ */
@@ -148,16 +154,16 @@ export function TheHddt({ h, dat, dsCt }: { h: CauHinhHddt; dat: (h: CauHinhHddt
             <tbody>
               {daChon.map(c => {
                 const d = h.mauCt[c.v] ?? {}
-                const datD = (p: { mau?: MauSo; kyHieu?: string }) => dat({ ...h, mauCt: { ...h.mauCt, [c.v]: { ...d, ...p } } })
-                const mau = d.mau ?? h.mau
+                const datD = (p: { mau?: '' | MauSo; kyHieu?: string }) => dat({ ...h, mauCt: { ...h.mauCt, [c.v]: { ...d, ...p } } })
                 return (
                   <tr key={c.v}>
                     <td>{c.t}</td>
-                    <td><Select className="inp" tim={false} value={mau} aria-label={`Mẫu số mặc định ${c.t}`} onChange={e => datD({ mau: e.target.value as MauSo })}
-                      ds={DS_MAU_SO.map(m => ({ v: m.v, t: `${m.v}. ${m.ten}`, off: m.off }))} /></td>
+                    <td><Select className="inp" tim={false} value={d.mau ?? ''} aria-label={`Mẫu số mặc định ${c.t}`} onChange={e => { const m = e.target.value as '' | MauSo; datD({ mau: m, kyHieu: DS_KY_HIEU_INVOICE[m || h.mau].includes(d.kyHieu ?? '') ? d.kyHieu : '' }) }}
+                      ds={[{ v: '', t: 'Theo cửa hàng' }, ...DS_MAU_SO.map(m => ({ v: m.v, t: `${m.v}. ${m.ten}`, off: m.off }))]} /></td>
                     <td><Select className="inp" tim={false} value={d.kyHieu ?? ''} aria-label={`Ký hiệu mặc định ${c.t}`} onChange={e => datD({ kyHieu: e.target.value })}
-                      ds={[{ v: '', t: 'Theo cửa hàng' }, ...DS_KY_HIEU_INVOICE.map(v => ({ v, t: v }))]} /></td>
-                    <td>{d.kyHieu ? <b className="code">{mau + d.kyHieu}</b> : <span className="dim">{mau} + ký hiệu cửa hàng</span>}</td>
+                      ds={[{ v: '', t: 'Theo cửa hàng' }, ...DS_KY_HIEU_INVOICE[d.mau || h.mau].map(v => ({ v, t: v }))]} /></td>
+                    <td>{d.mau && d.kyHieu ? <b className="code">{d.mau + d.kyHieu}</b>
+                      : <span className="dim">{d.mau ? `${d.mau} + ký hiệu cửa hàng` : d.kyHieu ? `Mẫu số cửa hàng + ${d.kyHieu}` : 'Theo cửa hàng'}</span>}</td>
                   </tr>
                 )
               })}
