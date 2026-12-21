@@ -454,7 +454,7 @@ export function ChungTuBanHang({ sc, mod }: ScreenProps) {
       _xuatTt: xuatPos.get(String(i))?.tt ?? 'khong', _xuatLyDo: xuatPos.get(String(i))?.lyDo ?? '',
       _xdlPos: xdlCuaPos.get(String(i)),   // số phiếu Xuất kho bán hàng của đơn POS, tham chiếu ở phiếu chi tiết cả 3 gói (T1004)
       ...(plus ? { thamChieu: [xdlCuaPos.get(String(i)), i >= 3 ? thuPosCua(String(i))?.so : ''].filter(Boolean).join(', ') } : {}),
-      ...(plus && i >= 3 ? { _ctTt: thuPosCua(String(i)) } : {}),   // đơn đã thanh toán: phiếu thu tự sinh khi kéo từ POS về   // phiếu xuất kho bán hàng của đơn POS
+      ...(i >= 3 ? { _ctTt: thuPosCua(String(i)) } : {}),   // đơn đã thanh toán: phiếu thu tự sinh khi kéo từ POS về   // phiếu xuất kho bán hàng của đơn POS
       ngayTao: `${dmy(x.date)} 23:30`, nguoiTao: 'Hệ thống',   // tạo khi đồng bộ FABi cuối ngày (T132)
       ...hdFabi(x, tyLe),
     })), [tyLe, xdlCuaPos, xuatPos, plus])
@@ -1077,7 +1077,7 @@ function DanhSach({ sc, mod, rows, tay, dsXdl }: ScreenProps & { rows: Row[]; ta
 const COT_POS: [string, string][] = [
   ['ma', 'Mã hàng'], ['dvt', 'ĐVT'], ['sl', 'Số lượng'], ['gia', 'Đơn giá'], ['thanh', 'Thành tiền'], ['pt', '% Giảm giá'], ['giam', 'Tiền giảm giá'],
   ['ptCk', '% CK'], ['ck', 'Tiền CK'], ['ptPhiDv', '% Phí dịch vụ'], ['phiDv', 'Phí dịch vụ'], ['giamThue', 'Giảm thuế GTGT'], ['phiVc', 'Phí vận chuyển'],
-  ['dtTruocThue', 'Doanh thu tính thuế'], ['ts', 'Thuế suất'], ['thue', 'Tiền thuế'], ['giamVat', 'Được giảm thuế'], ['tongTien', 'Tổng tiền'], ['giaVon', 'Giá vốn'], ['tienVon', 'Tiền vốn'], ['tonKho', 'Theo dõi tồn kho'],
+  ['dtTruocThue', 'Doanh thu tính thuế'], ['ts', 'Thuế suất'], ['thue', 'Tiền thuế'], ['giamVat', 'Được giảm thuế'], ['tongTien', 'Tổng tiền'], ['tonKho', 'Theo dõi tồn kho'],
 ]
 const AN_POS_MAC_DINH = ['giamThue', 'phiVc', 'giamVat']
 
@@ -1157,16 +1157,11 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
             }] : []),
             // Tổng tiền của dòng = doanh thu tính thuế + tiền thuế (theo % doanh thu: trừ giảm thuế GTGT), như chứng từ bán hàng lập tay; mọi gói
             { k: 'tongTien', t: 'Tổng tiền', num: true, w: 115 },
-            ...(coPlus ? [
-              { k: 'giaVon', t: 'Giá vốn', num: true, w: 110, r: (r: (typeof dong)[number]) => r.giaVon === undefined ? '' : money(r.giaVon) },
-              { k: 'tienVon', t: 'Tiền vốn', num: true, w: 120, r: (r: (typeof dong)[number]) => r.tienVon === undefined ? '' : money(r.tienVon) },
-            ] : []),
             // Tài khoản theo danh mục hàng hoá, chỉ xem, chỉ gói ghi sổ Nợ/Có
             ...(kieu === 'noco' ? [
               { k: 'tkDt', t: 'Tk dthu', cls: 'code', w: 85, r: (r: (typeof dong)[number]) => tkHangBan(r.ma).dt },
               { k: 'tkGg', t: 'Tk g.giá', cls: 'code', w: 85, r: (r: (typeof dong)[number]) => tkHangBan(r.ma).giam },
               { k: 'tkCk', t: 'Tk c.khấu', cls: 'code', w: 90, r: (r: (typeof dong)[number]) => tkHangBan(r.ma).ck },
-              { k: 'tkGvhb', t: 'Tk Gvhb', cls: 'code', w: 85, r: (r: (typeof dong)[number]) => tkHangBan(r.ma).gv },
             ] : []),
             // Theo danh mục hàng hoá: tích là mặt hàng theo dõi tồn kho, chỉ xem; cột cuối, cố định phải (T114)
             // Plus, Pro: Công việc theo kho của cửa hàng, Thành phẩm theo mã hàng bán như chứng từ bán hàng lập tay
@@ -1196,7 +1191,6 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
             ten: `Tổng cộng (${dong.length} dòng)`,   // nhãn ở cột Hàng hoá để cột # cố định không giãn (T106)
             ...Object.fromEntries((['sl', 'thanh', 'giam', 'ck', 'phiDv', 'giamThue', 'phiVc', 'dtTruocThue', 'thue', 'tongTien'] as const)
               .map(k => [k, dong.reduce((a, r) => a + r[k], 0)])),
-            ...(coPlus && dong.some(r => r.tienVon !== undefined) ? { tienVon: dong.reduce((a, r) => a + (r.tienVon ?? 0), 0) } : {}),
           }}
         />
       )}
@@ -1290,7 +1284,7 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
   const dp = donPosCua(x as XPos)
   const pttt = PTTT.filter(([k]) => Number(x[k]) > 0).map(([, t]) => t).join(', ')
   // Hình thức thanh toán của đơn: phiếu thu đã có quyết định trước, chưa có thì theo phương thức đơn đã trả; đơn App giao đồ ăn chưa thu (nền tảng đối soát sau)
-  const coPlus = laPlus(s.goi)   // Standard cùng đầu phiếu với Plus, Pro (T1073) nhưng không thu tiền tại phiếu; cột kho, công việc, giá vốn chỉ Plus, Pro
+  const coPlus = laPlus(s.goi)   // Standard cùng đầu phiếu với Plus, Pro (T1073) nhưng không thu tiền tại phiếu; cột kho, công việc chỉ Plus, Pro
   const thuCu = [ctTtCon(row), ...dsTtCon(row)].flatMap(c => (c ? [c] : []))
   // Đã thu: phiếu thu tự sinh khi kéo về là thu đủ; phiếu thu lập thêm cộng dồn (thu từng phần)
   const daThu = ctTtCon(row) ? tong : dsTtCon(row).reduce((a, c) => a + c.tien, 0)
@@ -1498,7 +1492,7 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
       {phieuIn && <HopInChungTu ds={phieuIn} onDong={() => setPhieuIn(null)} />}
       {hopTt && <HopThanhToan tieuDe={`Thu tiền ngay cho ${row.so}`} chiTt={false} conLai={conLai} quyTm={quyTmPos} ngay0={dmy(x.date)} dg0={`Thu tiền bán hàng theo ${row.so}`} onDong={() => setHopTt(false)} onLuu={lapThanhToan} />}
       {hopGt && s.goi === 'PR' && <HopGiaTriMacDinh ma="3.1.1" tenPhieu="Chứng từ bán hàng" anTruong={['luoi:km', 'luoi:cv']} onDong={() => setHopGt(false)} />}
-      {hopCot && <HopCotPhieu ds={COT_POS.filter(([k]) => !cotChinh.includes(k) && (coPlus || (k !== 'giaVon' && k !== 'tienVon')))} an={anCot} macDinh={AN_POS_MAC_DINH} onDoi={doiAnCot} onDong={() => setHopCot(false)} />}
+      {hopCot && <HopCotPhieu ds={COT_POS.filter(([k]) => !cotChinh.includes(k))} an={anCot} macDinh={AN_POS_MAC_DINH} onDoi={doiAnCot} onDong={() => setHopCot(false)} />}
     </FormToanMan>
   )
 }

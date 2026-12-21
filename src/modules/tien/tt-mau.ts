@@ -89,5 +89,5 @@ export function phieuGocCoTt(seed: string): Row[] {
 /** Phiếu thu, chi mẫu bên Thu chi 2.1.1, chỉ của màn mua, bán có trong gói đang dùng */
 export function phieuTtMau(s?: Session): Row[] {
   // Gói Plus, Pro: thêm phiếu thu của chứng từ bán hàng lập tay mẫu đã thu (T855); Pro thiếu thì bấm số phiếu thu ở Tham chiếu ra màn Thêm mới
-  return [...NGUON.filter(n => !s || coTrongGoi(n.seed, s.goi)).flatMap(n => tinh(n).phieu), ...(s && (s.goi === 'PL' || s.goi === 'PR') ? phieuThuTay(gtgtTyLe(s)) : []), ...(s && (s.goi === 'PL' || s.goi === 'PR') ? phieuThuPos(gtgtTyLe(s)) : [])]   // đơn POS đã thanh toán: phiếu thu tự sinh khi kéo về
+  return [...NGUON.filter(n => !s || coTrongGoi(n.seed, s.goi)).flatMap(n => tinh(n).phieu), ...(s && (s.goi === 'PL' || s.goi === 'PR') ? phieuThuTay(gtgtTyLe(s)) : []), ...(s ? phieuThuPos(gtgtTyLe(s), s.goi !== 'S') : [])]   // đơn POS đã thanh toán: phiếu thu tự sinh khi kéo về
 }

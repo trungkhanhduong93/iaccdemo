@@ -42,13 +42,13 @@ export const thuPosCua = (idx: string): { id: string; so: string; loai: string }
 }
 
 /** Phiếu thu mẫu bên Thu chi */
-export function phieuThuPos(tyLe: boolean): Row[] {
+export function phieuThuPos(tyLe: boolean, coXdl = true): Row[] {   // Standard đánh số phiếu xuất kho theo cách khác nên không tham chiếu sang
   return [...tinh().values()].map(({ id, so, loai, idx, p }) => {
     const ngay = dmy(p.date), tien = tyLe ? p.dt - giamThuePhieu(p) : p.dt + p.vat
     const dg = `Thu tiền bán hàng theo ${soXb(p.seed)}`, ly = 'Thu tiền bán hàng'
     const dt = donPosCua(p).khach?.ten ?? 'Khách lẻ POS'
     const ch = CUA_HANG.find(c => cnTen(p.cn) === c.ten)
-    const xdl = dongCuaPhieu(p).some(m => xuatTheoDinhLuong(m.ma))
+    const xdl = coXdl && dongCuaPhieu(p).some(m => xuatTheoDinhLuong(m.ma))
       ? [{ so: `XBH${String(p.date.getFullYear()).slice(2)}${pad(p.date.getMonth() + 1)}-${pad(Number(idx) + 1, 4)}`, to: `/app/ban-hang/5-1-2/${idx}` }] : []
     const quy = loai === 'thu' ? `Quỹ tiền mặt ${ch?.ngan ?? ''}`.trim() : (DS_QUY_TIEN_112.find(q => q.ma === 'NH01')?.ten ?? '')
     return { id, so, loai, tenLoai: TEN[loai], ngay, gio: p.gio, thang: p.date.getMonth() + 1, cn: cnTen(p.cn), doiTuong: dt, dienGiai: dg,

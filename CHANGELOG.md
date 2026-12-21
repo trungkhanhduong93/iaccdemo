@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 21/12/2026
 
+- T1103: Phiếu chi tiết Bán hàng POS bỏ cột Giá vốn, Tiền vốn, Tk Gvhb. Gói Standard: đơn đã thu tiền có phiếu thu bên Thu chi và dòng Tham chiếu trên phiếu bán.
 - T1102: Cấu hình kế toán, Thuế và hóa đơn: danh sách cửa hàng kết nối hoá đơn điện tử lấy từ FABi (chỉ xem, có Tên đối tượng không lấy hoá đơn); chọn loại chứng từ bán hàng, xuất kho được xuất hoá đơn điện tử.
 
 ## 19/12/2026
