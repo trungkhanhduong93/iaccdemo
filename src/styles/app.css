@@ -57153,4 +57153,5 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 /* ── Thuế và hóa đơn: bảng cửa hàng từ FABi, chọn chứng từ xuất hoá đơn điện tử (T1102) ── */
 .ch-hd-cuon { overflow-x: auto; }
 .ch-hd-ct { display: flex; flex-direction: column; gap: 10px; }
-.ch-hd-ct > .ds-o-sel, .ch-hd-ct > div:first-of-type { max-width: 360px; }
+.ch-hd-ct .chc-o { width: 100%; height: auto; min-height: 34px; }
+.ch-hd-ct .chc-o .chc-gia-tri-wrap, .ch-hd-ct .chc-o .chc-mot-ten { white-space: normal; overflow: visible; }

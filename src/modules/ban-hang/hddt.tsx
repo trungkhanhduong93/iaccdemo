@@ -33,6 +33,7 @@ export interface CauHinhHddt {
   ct: string[]                           // khoá loại chứng từ (bán hàng, xuất kho) được xuất hoá đơn điện tử
   mau: MauSo                             // theo phương pháp tính thuế (1 GTGT, 2 bán hàng)
   kyHieu: string                         // ký hiệu dùng khi chứng từ chưa rõ cửa hàng
+  mauCt: Record<string, { mau?: MauSo; kyHieu?: string }>   // mẫu số, ký hiệu mặc định theo loại chứng từ; trống thì theo cửa hàng
   cuaHang: Record<string, KyHieuCh>      // cửa hàng đã kết nối hoá đơn điện tử, cửa hàng không có ở đây thì không được xuất
   guiEmail: boolean                      // luôn gửi hoá đơn qua email cho người mua có email: mặc định của HĐĐT, không có ô tích
 }
@@ -43,6 +44,8 @@ const CT_MAC_DINH = ['ban-hang/3-1-7', 'ban-hang/3-1-2']
 /** Ký hiệu chung mặc định: C (có mã của cơ quan thuế) + 2 số cuối năm + T + AA */
 const KY_HIEU_MAC_DINH = `C${String(HOM_NAY.getFullYear()).slice(2)}TAA`
 
+/** Ký hiệu Invoice trả về (giả lập): thường, máy tính tiền, không mã của cơ quan thuế */
+const DS_KY_HIEU_INVOICE = ['TAA', 'MAB'].map(x => `C${String(HOM_NAY.getFullYear()).slice(2)}${x}`).concat(`K${String(HOM_NAY.getFullYear()).slice(2)}TAA`)
 /** Mẫu số gợi ý theo phương pháp thuế: khấu trừ dùng hoá đơn GTGT (1), tính theo % doanh thu dùng hoá đơn bán hàng (2) */
 export const mauSoHd = (s: Session): MauSo => (gtgtTyLe(s) ? '2' : '1')
 /** Chín mẫu số hoá đơn; off là mẫu chưa mở cho chọn, hiện mờ */
@@ -66,18 +69,19 @@ export function cauHinhHddt(s: Session): CauHinhHddt {
   // Giả lập danh sách FABi trả về; cửa hàng thứ hai dùng ký hiệu máy tính tiền
   const cuaHang = Object.fromEntries(CUA_HANG.map((c, i): [string, KyHieuCh] => [c.id,
     { mau: '', kyHieu: i === 1 ? KY_HIEU_MAC_DINH.slice(0, 3) + 'MAB' : KY_HIEU_MAC_DINH, tenKhachLe: KHACH_LE_HD }]))
-  return { bat: da.bat ?? true, ct: da.ct ?? CT_MAC_DINH, mau, kyHieu: KY_HIEU_MAC_DINH, cuaHang, guiEmail: true }
+  return { bat: da.bat ?? true, ct: da.ct ?? CT_MAC_DINH, mauCt: da.mauCt ?? {}, mau, kyHieu: KY_HIEU_MAC_DINH, cuaHang, guiEmail: true }
 }
 
 /** Mã cửa hàng từ mã hoặc tên */
 const idCh = (cn: unknown) => CUA_HANG.find(c => c.id === cn || c.ten === cn)?.id ?? ''
+/** Khoá loại chứng từ bán hàng theo mã màn; 3.1.1 tab lập tay tính là Bán hàng */
+const khoaHd = (code?: string) => `ban-hang/${(code === '3.1.1' ? '3.1.7' : code ?? '').replace(/\./g, '-')}`
 /** Tên đối tượng không lấy hoá đơn của cửa hàng */
 export const tenKlCua = (h: CauHinhHddt, cn: unknown) => h.cuaHang[idCh(cn)]?.tenKhachLe || KHACH_LE_HD
 /** Chứng từ của màn này, ở cửa hàng này có được xuất hoá đơn điện tử không; 3.1.1 tab lập tay tính là Bán hàng */
 export function choXuatHd(s: Session, code: string | undefined, cn?: unknown): boolean {
   const h = cauHinhHddt(s)
-  const khoa = `ban-hang/${(code === '3.1.1' ? '3.1.7' : code ?? '').replace(/\./g, '-')}`
-  return h.bat && h.ct.includes(khoa) && (!cn || Boolean(h.cuaHang[idCh(cn)]))
+  return h.bat && h.ct.includes(khoaHd(code)) && (!cn || Boolean(h.cuaHang[idCh(cn)]))
 }
 
 /** Ký hiệu 6 ký tự; chữ thứ 4 là loại hoá đơn, M là hoá đơn khởi tạo từ máy tính tiền */
@@ -87,10 +91,10 @@ const KY_HIEU_DU = /^[1256][CK]\d{2}[TDLMNBGHX][A-Z]{2}$/
 /** Ký hiệu máy tính tiền: chữ M ở vị trí thứ 4 của ký hiệu, nhận cả ký hiệu có mẫu số đứng trước */
 export const laMayTinhTien = (k: string) => (k.length === 7 ? k[4] : k[3]) === 'M'
 
-/** Mẫu số + ký hiệu dùng khi xuất cho một cửa hàng, vd 1C26TAA; ô nào của cửa hàng để trống thì lấy khai báo chung */
-export function kyHieuXuat(h: CauHinhHddt, cnId: string): string {
-  const ch = h.cuaHang[cnId]
-  return (ch?.mau || h.mau) + (ch?.kyHieu.trim() || h.kyHieu)
+/** Mẫu số + ký hiệu dùng khi xuất cho một cửa hàng, vd 1C26TAA; loại chứng từ có mặc định riêng thì lấy theo loại chứng từ */
+export function kyHieuXuat(h: CauHinhHddt, cnId: string, khoa = ''): string {
+  const ch = h.cuaHang[cnId], d = h.mauCt[khoa]
+  return (d?.mau || ch?.mau || h.mau) + (d?.kyHieu || ch?.kyHieu.trim() || h.kyHieu)
 }
 
 /** Lỗi thiết lập trước khi lưu, không lỗi trả null */
@@ -128,7 +132,7 @@ function BangHddtFabi({ h }: { h: CauHinhHddt }) {
 }
 
 /** Thẻ Hoá đơn điện tử ở Cấu hình kế toán: công tắc ở đầu, bật thì hiện cửa hàng từ FABi và chứng từ được xuất (T1102) */
-export function TheHddt({ h, dat, dsCt }: { h: CauHinhHddt; dat: (h: CauHinhHddt) => void; dsCt: { v: string; t: string; phanHe: string }[] }) {
+export function TheHddt({ h, dat, dsCt }: { h: CauHinhHddt; dat: (h: CauHinhHddt) => void; dsCt: { v: string; t: string }[] }) {
   const daChon = dsCt.filter(c => h.ct.includes(c.v))
   return (
     <div className="ch-hd" data-hd="hddt">
@@ -138,12 +142,26 @@ export function TheHddt({ h, dat, dsCt }: { h: CauHinhHddt; dat: (h: CauHinhHddt
         <BangHddtFabi h={h} />
         <div className="ch-hd-khoi ch-hd-ct" data-hd="hddtMacDinh">
           <h4>Danh sách chứng từ xuất hoá đơn điện tử</h4>
-          <ChonHaiCot chip ds={dsCt} value={h.ct} onChange={ct => dat({ ...h, ct })} nhan="Loại chứng từ" goiY="Chọn loại chứng từ" btnClass="ds-o-sel" />
+          <ChonHaiCot chip dayDu ds={dsCt} value={h.ct} onChange={ct => dat({ ...h, ct })} nhan="Loại chứng từ" goiY="Chọn loại chứng từ" btnClass="ds-o-sel" />
           <table className="tbl ch-hd-tbl">
-            <thead><tr><th>Loại chứng từ</th><th>Phân hệ</th></tr></thead>
+            <thead><tr><th>Loại chứng từ</th><th>Mẫu số mặc định</th><th>Ký hiệu mặc định</th><th>Thể hiện trên HĐĐT</th></tr></thead>
             <tbody>
-              {daChon.map(c => <tr key={c.v}><td>{c.t}</td><td>{c.phanHe}</td></tr>)}
-              {!daChon.length && <tr><td colSpan={2} className="dim">Chưa chọn chứng từ nào</td></tr>}
+              {daChon.map(c => {
+                const d = h.mauCt[c.v] ?? {}
+                const datD = (p: { mau?: MauSo; kyHieu?: string }) => dat({ ...h, mauCt: { ...h.mauCt, [c.v]: { ...d, ...p } } })
+                const mau = d.mau ?? h.mau
+                return (
+                  <tr key={c.v}>
+                    <td>{c.t}</td>
+                    <td><Select className="inp" tim={false} value={mau} aria-label={`Mẫu số mặc định ${c.t}`} onChange={e => datD({ mau: e.target.value as MauSo })}
+                      ds={DS_MAU_SO.map(m => ({ v: m.v, t: `${m.v}. ${m.ten}`, off: m.off }))} /></td>
+                    <td><Select className="inp" tim={false} value={d.kyHieu ?? ''} aria-label={`Ký hiệu mặc định ${c.t}`} onChange={e => datD({ kyHieu: e.target.value })}
+                      ds={[{ v: '', t: 'Theo cửa hàng' }, ...DS_KY_HIEU_INVOICE.map(v => ({ v, t: v }))]} /></td>
+                    <td>{d.kyHieu ? <b className="code">{mau + d.kyHieu}</b> : <span className="dim">{mau} + ký hiệu cửa hàng</span>}</td>
+                  </tr>
+                )
+              })}
+              {!daChon.length && <tr><td colSpan={4} className="dim">Chưa chọn chứng từ nào</td></tr>}
             </tbody>
           </table>
           <Note kind="gray">Chỉ chứng từ trong danh sách mới xuất hoá đơn điện tử.</Note>
@@ -308,9 +326,9 @@ function cauHinhPhatHanh(s: Session): CauHinhHddt {
   return { ...daLuu, bat: true }
 }
 /** Mẫu số + ký hiệu của chứng từ theo cửa hàng, vd 1C26TAA */
-const kyHieuCua = (h: CauHinhHddt, r: Row) => kyHieuXuat(h, String(r._cnId ?? CUA_HANG.find(c => c.ten === r.cn)?.id ?? ''))
+const kyHieuCua = (h: CauHinhHddt, r: Row) => kyHieuXuat(h, String(r._cnId ?? CUA_HANG.find(c => c.ten === r.cn)?.id ?? ''), khoaHd('3.1.7'))
 /** Mẫu số + ký hiệu mặc định theo tên cửa hàng lập chứng từ (form lập tay, T785) */
-export const kyHieuTheoCh = (s: Session, tenCh: string) => kyHieuXuat(cauHinhHddt(s), CUA_HANG.find(c => c.ten === tenCh)?.id ?? '')
+export const kyHieuTheoCh = (s: Session, tenCh: string, code = '3.1.7') => kyHieuXuat(cauHinhHddt(s), idCh(tenCh), khoaHd(code))
 
 /** Ký hiệu đã khai báo ở Cấu hình kế toán để chọn trên chứng từ: khai báo chung rồi từng cửa hàng, kèm mô tả */
 export function dsKyHieu(h: CauHinhHddt): { v: string; t: string }[] {

@@ -713,7 +713,7 @@ export function CauHinh({ sc, mod }: ScreenProps) {
   // Chứng từ chọn để xuất hoá đơn điện tử: của phân hệ Bán hàng và các phiếu xuất kho (T1102)
   const dsCtHddt = dsLoaiCt().flatMap(n => n.ds
     .filter(c => (c.k.startsWith('ban-hang/') && coTrongGoi(c.k.split('/')[1].replace(/-/g, '.'), s.goi)) || (c.k.startsWith('kho/') && c.ten.startsWith('Xuất')))
-    .map(c => ({ v: c.k, t: c.ten, phanHe: n.nhom })))
+    .map(c => ({ v: c.k, t: c.ten })))
   // Gói Pro: tài khoản hàng hoá kế thừa từ nhóm hàng hoá; chưa đặt là bật
   const coTkNhom = s.goi === 'PR'
   const [tkNhom, setTkNhom] = useState(s.tkTheoNhom?.[s.donVi] !== false)

@@ -325,7 +325,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   useEffect(() => {
     if (!hdDienTu || hdDaXuat) return
     setNgayHd(c => (r0?._hd || r0?._khachHd ? c : dmy(HOM_NAY)))
-    setKyHieuHd(c => (r0?._khachHd ? c : moi && kyHieuDung(md['dau:kyHieuHd'] ?? '') ? md['dau:kyHieuHd'] : kyHieuTheoCh(s, cuaHang)))
+    setKyHieuHd(c => (r0?._khachHd ? c : moi && kyHieuDung(md['dau:kyHieuHd'] ?? '') ? md['dau:kyHieuHd'] : kyHieuTheoCh(s, cuaHang, sc.code)))
   }, [hdDienTu])   // eslint-disable-line react-hooks/exhaustive-deps
   // Lý do mặc định khi thêm mới: theo mã lý do trên đường dẫn (?ly=mã lý do Chi phí chờ phân bổ, vd mở từ sơ đồ Chi phí phân bổ), không có thì lấy mặc định cửa hàng hoặc đoán từ diễn giải
   const lyUrl = moi ? LY_DO.find(x => x.ma === sp.get('ly'))?.ten : undefined
