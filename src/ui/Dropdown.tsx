@@ -143,13 +143,14 @@ export const MenuHead = ({ children, right }: { children: ReactNode; right?: Rea
 export const MenuSep = () => <div className="ms" />
 
 /** Thay cho thẻ select: giữ cách viết <option>, value, defaultValue, onChange(e.target.value).
+ *  Mục có `gon` thì ô đã đóng hiện chữ gọn, danh sách vẫn hiện `t`.
  *  Danh sách dài thì truyền `ds` (mảng dữ liệu) thay cho <option> để khỏi dựng JSX mỗi lần vẽ; trên 8 lựa chọn có ô tìm (T81) */
 export function Select({ value, defaultValue, onChange, children, ds, className = '', style, disabled, tim: epTim, popClass = '', 'aria-label': ariaLabel }: {
   value?: string; defaultValue?: string; onChange?: (e: { target: { value: string } }) => void
-  children?: ReactNode; ds?: { v: string; t: string; off?: boolean }[]; className?: string; style?: CSSProperties; disabled?: boolean; 'aria-label'?: string
+  children?: ReactNode; ds?: { v: string; t: string; off?: boolean; gon?: string }[]; className?: string; style?: CSSProperties; disabled?: boolean; 'aria-label'?: string
   tim?: boolean; popClass?: string   // tim: ép hiện ô tìm (mặc định khi trên 8 lựa chọn); popClass: lớp thêm cho khung thả (T955)
 }) {
-  const opts: { v: string; t: string; off?: boolean }[] = ds ?? docOption(children)
+  const opts: { v: string; t: string; off?: boolean; gon?: string }[] = ds ?? docOption(children)
   const [trong, setTrong] = useState(defaultValue ?? opts[0]?.v ?? '')
   const v = value ?? trong
   const cur = opts.find(o => o.v === v) ?? opts[0]
@@ -177,7 +178,7 @@ export function Select({ value, defaultValue, onChange, children, ds, className 
           // Ô có ô tìm: đứng ở ô rồi gõ chữ là mở danh sách và tìm luôn, khỏi dùng chuột
           else if (coTim && !open && e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); setTim(e.key); setOpen(true) }
         }}>
-        <span className="sel-v">{cur?.t}</span><Icon n="chevd" className="ic sm sel-c" />
+        <span className="sel-v">{cur?.gon ?? cur?.t}</span><Icon n="chevd" className="ic sm sel-c" />
       </button>
       <Popover anchor={btn} open={open} onClose={dong} role="listbox" className={`pop-sel${coTim ? ' co-tim' : ''}${popClass ? ' ' + popClass : ''}`}>
         {coTim && (
