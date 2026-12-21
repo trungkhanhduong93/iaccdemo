@@ -8,7 +8,7 @@ import { duongDan, tenMan } from '../../app/registry'
 import { cuaHangHienTai, gtgtTyLe, ngayDauNam, truocDauNam, useSession } from '../../app/session'
 import { giamThueHang } from '../../modules/ban-hang/giam-thue'
 import { taoXdlBanTay } from '../../modules/ban-hang/xdl-ban-tay'
-import { choXuatHd, hdCua, khachTheoTen, kyHieuDung, kyHieuTheoCh, laKhachCty, phatHanhHd, thieuKhach } from '../../modules/ban-hang/hddt'
+import { choXuatHd, hdCua, khachTheoTen, kyHieuDung, kyHieuTheoCh, laKhachCty, macDinhXuatHd, phatHanhHd, thieuKhach } from '../../modules/ban-hang/hddt'
 import { KENH_BAN } from '../../modules/bao-cao/tt152'
 import { type Goi, kieuGhiSoDv } from '../../app/plan'
 import { CCDC_HANG, CUA_HANG, HANG, HOM_NAY, KHACH, KHO, LY_CAN_DOI_TUONG, LY_DO, NCC, NHAN_VIEN, NVL, MA_LY_CHO_PHAN_BO, TK_NGAN_HANG, dungCho } from '../../data/mock'
@@ -921,7 +921,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
   // GTGT theo % doanh thu (T855, như web T450): Bán hàng, Hàng bán trả lại không có ô VAT, thuế 0, trừ Giảm trừ thuế
   const tyLeBan = khuonMua && cfg.thue !== 0 && gtgtTyLe(s)
   const hdDaXuat = laBanTay && row ? hdCua(row) : undefined
-  const [phatChon, setPhatHd] = useState(() => laBanTay && !row)
+  const [phatChon, setPhatHd] = useState(() => laBanTay && !row && macDinhXuatHd(s, '3.1.7'))
   // Xuất định lượng (gói Plus, như web T936): bật thì lưu xong sinh luôn phiếu xuất kho bán hàng, số phiếu hiện ở Tham chiếu
   const coXdl = laBanTay && s.goi === 'PL'
   const xdlDaCo = coXdl && row ? String(row._xdlSo ?? '') : ''

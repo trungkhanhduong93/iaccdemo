@@ -34,6 +34,7 @@ export interface CauHinhHddt {
   mau: MauSo                             // theo phương pháp tính thuế (1 GTGT, 2 bán hàng)
   kyHieu: string                         // ký hiệu dùng khi chứng từ chưa rõ cửa hàng
   mauCt: Record<string, { mau?: '' | MauSo; kyHieu?: string }>   // mẫu số, ký hiệu mặc định theo loại chứng từ; trống thì theo cửa hàng
+  tuBat?: string[]                       // khoá loại chứng từ bật sẵn công tắc Xuất HĐĐT khi thêm mới; chưa đặt là tắt
   cuaHang: Record<string, KyHieuCh>      // cửa hàng đã kết nối hoá đơn điện tử, cửa hàng không có ở đây thì không được xuất
   guiEmail: boolean                      // luôn gửi hoá đơn qua email cho người mua có email: mặc định của HĐĐT, không có ô tích
 }
@@ -75,7 +76,7 @@ export function cauHinhHddt(s: Session): CauHinhHddt {
   // Giả lập danh sách FABi trả về; cửa hàng thứ hai dùng ký hiệu máy tính tiền
   const cuaHang = Object.fromEntries(CUA_HANG.map((c, i): [string, KyHieuCh] => [c.id,
     { mau: '', kyHieu: i === 1 ? KY_HIEU_MAC_DINH.slice(0, 3) + 'MAB' : KY_HIEU_MAC_DINH, tenKhachLe: KHACH_LE_HD }]))
-  return { bat: da.bat ?? true, ct: da.ct ?? CT_MAC_DINH, mauCt: da.mauCt ?? {}, mau, kyHieu: KY_HIEU_MAC_DINH, cuaHang, guiEmail: true }
+  return { bat: da.bat ?? true, ct: da.ct ?? CT_MAC_DINH, mauCt: da.mauCt ?? {}, tuBat: da.tuBat ?? [], mau, kyHieu: KY_HIEU_MAC_DINH, cuaHang, guiEmail: true }
 }
 
 /** Mã cửa hàng từ mã hoặc tên */
@@ -89,6 +90,9 @@ export function choXuatHd(s: Session, code: string | undefined, cn?: unknown): b
   const h = cauHinhHddt(s)
   return h.bat && h.ct.includes(khoaHd(code)) && (!cn || Boolean(h.cuaHang[idCh(cn)]))
 }
+
+/** Thêm mới chứng từ màn này thì công tắc Xuất HĐĐT bật sẵn hay không (cột Mặc định xuất HĐĐT ở Cấu hình kế toán) */
+export const macDinhXuatHd = (s: Session, code: string | undefined) => Boolean(cauHinhHddt(s).tuBat?.includes(khoaHd(code)))
 
 /** Ký hiệu 6 ký tự; chữ thứ 4 là loại hoá đơn, M là hoá đơn khởi tạo từ máy tính tiền */
 const KY_HIEU_DUNG = /^[CK]\d{2}[TDLMNBGHX][A-Z]{2}$/
@@ -150,7 +154,7 @@ export function TheHddt({ h, dat, dsCt }: { h: CauHinhHddt; dat: (h: CauHinhHddt
           <h4>Danh sách chứng từ xuất hoá đơn điện tử</h4>
           <ChonHaiCot chip dayDu ds={dsCt} value={h.ct} onChange={ct => dat({ ...h, ct })} nhan="Loại chứng từ" goiY="Chọn loại chứng từ" btnClass="ds-o-sel" />
           <table className="tbl ch-hd-tbl">
-            <thead><tr><th>Loại chứng từ</th><th>Mẫu số mặc định</th><th>Ký hiệu mặc định</th><th>Thể hiện trên HĐĐT</th></tr></thead>
+            <thead><tr><th>Loại chứng từ</th><th>Mẫu số mặc định</th><th>Ký hiệu mặc định</th><th>Thể hiện trên HĐĐT</th><th style={{ width: 170, textAlign: 'center' }}>Mặc định Xuất HĐĐT</th></tr></thead>
             <tbody>
               {daChon.map(c => {
                 // Xuất điều chuyển nội bộ dùng phiếu xuất kho kiêm vận chuyển nội bộ: mẫu 6, ký tự thứ 4 là N, không theo ký hiệu bán hàng của cửa hàng
@@ -166,10 +170,12 @@ export function TheHddt({ h, dat, dsCt }: { h: CauHinhHddt; dat: (h: CauHinhHddt
                       ds={[...(dc ? [] : [{ v: '', t: 'Theo cửa hàng' }]), ...DS_KY_HIEU_INVOICE[d.mau || h.mau].filter(v => !dc || v[3] === 'N').map(v => ({ v, t: v }))]} /></td>
                     <td>{d.mau && d.kyHieu ? <b className="code">{d.mau + d.kyHieu}</b>
                       : <span className="dim">{d.mau ? `${d.mau} + ký hiệu cửa hàng` : d.kyHieu ? `Mẫu số cửa hàng + ${d.kyHieu}` : 'Theo cửa hàng'}</span>}</td>
+                    <td style={{ textAlign: 'center' }}><input type="checkbox" className="bat-tat" aria-label={`Mặc định Xuất HĐĐT ${c.t}`} checked={Boolean(h.tuBat?.includes(c.v))}
+                      onChange={e => dat({ ...h, tuBat: e.target.checked ? [...(h.tuBat ?? []), c.v] : (h.tuBat ?? []).filter(x => x !== c.v) })} /></td>
                   </tr>
                 )
               })}
-              {!daChon.length && <tr><td colSpan={4} className="dim">Chưa chọn chứng từ nào</td></tr>}
+              {!daChon.length && <tr><td colSpan={5} className="dim">Chưa chọn chứng từ nào</td></tr>}
             </tbody>
           </table>
           <Note kind="gray">Chỉ chứng từ trong danh sách mới xuất hoá đơn điện tử.</Note>
@@ -346,6 +352,12 @@ export function dsKyHieu(h: CauHinhHddt): { v: string; t: string }[] {
   for (const c of CUA_HANG) if (h.cuaHang[c.id]) them(kyHieuXuat(h, c.id), c.ten)
   for (const m of ['1', '2', '5'] as const) for (const k of DS_KY_HIEU_INVOICE[m]) if (!ds.has(m + k)) them(m + k, 'Invoice')
   return [...ds].map(([v, nhan]) => ({ v, t: `${TEN_MAU[v[0]] ?? 'Hoá đơn'}${laMayTinhTien(v) ? ' máy tính tiền' : ''} · ${nhan.join(', ')}` }))
+}
+/** Ký hiệu 7 ký tự mặc định và danh sách chọn cho phiếu xuất kho; xuất điều chuyển chỉ dùng mẫu 6, ký tự thứ 4 là N (như Cấu hình kế toán) */
+export function kyHieuKho(h: CauHinhHddt, khoa: string, cnId: string): { md: string; ds: string[] } {
+  if (khoa !== 'kho/5-1-4') return { md: kyHieuXuat(h, cnId, khoa), ds: dsKyHieu(h).map(x => x.v) }
+  const n = DS_KY_HIEU_INVOICE['6'].filter(k => k[3] === 'N')
+  return { md: '6' + (h.mauCt[khoa]?.kyHieu || n[0]), ds: n.map(k => '6' + k) }
 }
 /** Ký hiệu đầy đủ đúng dạng 7 ký tự, vd 1C26TAA */
 export const kyHieuDung = (k: string) => KY_HIEU_DU.test(k)

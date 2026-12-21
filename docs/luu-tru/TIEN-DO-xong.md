@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1107 | Phiếu xuất kho: công tắc Lập kèm hoá đơn hoặc Xuất HĐĐT; cột Mặc định Xuất HĐĐT ở Cấu hình kế toán; xuất điều chuyển mới có sẵn một dòng | dinhlanphuongipacc | 21/12/2026 | [2026-12-21-dinhlanphuongipacc-hddt-phieu-xuat-kho](../nhat-ky/2026-12-21-dinhlanphuongipacc-hddt-phieu-xuat-kho.md) |
 | T1105 | Thuế và hóa đơn: ô Mẫu số mặc định đã đóng chỉ hiện số, cột bảng chứng từ không đổi độ rộng | dinhlanphuongipacc | 21/12/2026 | [2026-12-21-dinhlanphuongipacc-hddt-cot-mau-so](../nhat-ky/2026-12-21-dinhlanphuongipacc-hddt-cot-mau-so.md), đã push |
 | T1104 | Danh mục Hàng hoá: cột Loại hàng hoá, bỏ tab phân loại, ngành nghề theo nhóm ở gói Standard, lưu được cách tính thuế doanh nghiệp | dinhlanphuongipacc | 21/12/2026 | [2026-12-21-dinhlanphuongipacc-loai-hang-nganh-nghe.md](../nhat-ky/2026-12-21-dinhlanphuongipacc-loai-hang-nganh-nghe.md) |
 | T1103 | Phiếu Bán hàng POS: bỏ cột Giá vốn, Tiền vốn, Tk Gvhb; gói Standard có phiếu thu tự sinh và dòng Tham chiếu | dinhlanphuongipacc | 21/12/2026 | [2026-12-21-dinhlanphuongipacc-pos-gia-von-tham-chieu.md](../nhat-ky/2026-12-21-dinhlanphuongipacc-pos-gia-von-tham-chieu.md) |
