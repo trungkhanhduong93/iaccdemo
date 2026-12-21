@@ -99,9 +99,10 @@ export function loiHddt(h: CauHinhHddt): string | null {
 }
 
 /** Cửa hàng kết nối hoá đơn điện tử lấy từ FABi, chỉ đọc (T1102) */
-export function BangHddtFabi({ h }: { h: CauHinhHddt }) {
+function BangHddtFabi({ h }: { h: CauHinhHddt }) {
   return (
-    <div className="ch-hd" data-hd="hddt">
+    <div className="ch-hd-khoi">
+      <h4>Cửa hàng kết nối hoá đơn điện tử</h4>
       <div className="ch-hd-cuon">
         <table className="tbl ch-hd-tbl">
           <thead><tr><th>Cửa hàng</th><th>Mẫu số</th><th>Ký hiệu</th><th>Thể hiện trên HĐĐT</th><th>Tên đối tượng không lấy hoá đơn</th></tr></thead>
@@ -126,18 +127,22 @@ export function BangHddtFabi({ h }: { h: CauHinhHddt }) {
   )
 }
 
-/** Bật xuất hoá đơn điện tử và chọn chứng từ bán hàng được xuất (T1102) */
-export function TheChungTuHddt({ s, h, dat }: { s: Session; h: CauHinhHddt; dat: (h: CauHinhHddt) => void }) {
+/** Thẻ Hoá đơn điện tử ở Cấu hình kế toán: công tắc ở đầu, bật thì hiện cửa hàng từ FABi và chứng từ được xuất (T1102) */
+export function TheHddt({ s, h, dat }: { s: Session; h: CauHinhHddt; dat: (h: CauHinhHddt) => void }) {
   return (
-    <div className="ch-hd ch-hd-ct" data-hd="hddtMacDinh">
+    <div className="ch-hd" data-hd="hddt">
       <label className="ch-gv-bat"><input type="checkbox" className="bat-tat" checked={h.bat} onChange={e => dat({ ...h, bat: e.target.checked })} />
         Xuất hoá đơn điện tử</label>
       {h.bat && <>
-        {DS_CT_HDDT.filter(([ma]) => coTrongGoi(ma, s.goi)).map(([ma, ten]) => (
-          <label key={ma} className="ch-hd-loai"><input type="checkbox" checked={h.ct.includes(ma)}
-            onChange={e => dat({ ...h, ct: e.target.checked ? [...h.ct, ma] : h.ct.filter(x => x !== ma) })} />{ten}</label>
-        ))}
-        <Note kind="gray">Chỉ chứng từ được chọn mới xuất hoá đơn điện tử.</Note>
+        <BangHddtFabi h={h} />
+        <div className="ch-hd-khoi ch-hd-ct" data-hd="hddtMacDinh">
+          <h4>Chứng từ xuất hoá đơn điện tử</h4>
+          {DS_CT_HDDT.filter(([ma]) => coTrongGoi(ma, s.goi)).map(([ma, ten]) => (
+            <label key={ma} className="ch-hd-loai"><input type="checkbox" checked={h.ct.includes(ma)}
+              onChange={e => dat({ ...h, ct: e.target.checked ? [...h.ct, ma] : h.ct.filter(x => x !== ma) })} />{ten}</label>
+          ))}
+          <Note kind="gray">Chỉ chứng từ được chọn mới xuất hoá đơn điện tử.</Note>
+        </div>
       </>}
     </div>
   )

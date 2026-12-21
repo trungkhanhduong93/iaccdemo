@@ -25,7 +25,7 @@ import { LAM_TRON_MAC_DINH, O_LAM_TRON, type LamTronSo } from '../../app/lam-tro
 import { CauHinhChungTu } from './CauHinhChungTu'
 import { CauHinhBaoCao } from './cong-thuc-bao-cao/CauHinhBaoCao'
 import { DS_TIEN_TE, TIEN_TE_MAC_DINH } from '../danh-muc/tien-te'
-import { BangHddtFabi, TheChungTuHddt, cauHinhHddt, loiHddt, type CauHinhHddt } from '../ban-hang/hddt'
+import { TheHddt, cauHinhHddt, loiHddt, type CauHinhHddt } from '../ban-hang/hddt'
 import { CACH_NVL, DS_CACH_NVL, cachNvlHienTai, datCachNvl, type CachNvl } from '../home/chi-phi-nvl'
 import { NGHI_QUYET_GIAM_VAT, cauHinhGiamVat, coCauHinhGiamVat, coGiamThue, type CauHinhGiamVat, type DongGiamVat } from '../ban-hang/giam-thue'
 
@@ -834,8 +834,7 @@ export function CauHinh({ sc, mod }: ScreenProps) {
       {tabHt === 'bc' && <CauHinhBaoCao sc={sc} mod={mod} />}
       {tabHt === 'thue' && <div className={coGiamVat ? 'grid g2' : 'grid'} style={coGiamVat ? { alignItems: 'start' } : cot} data-hd="thueHd">
         <div className="grid" style={cot}>
-        {coHddt && <Card title="Cửa hàng kết nối hoá đơn điện tử"><BangHddtFabi h={hd} /></Card>}
-        {coHddt && <Card title="Chứng từ xuất hoá đơn điện tử"><TheChungTuHddt s={s} h={hd} dat={setHd} /></Card>}
+        {coHddt && <Card title="Hoá đơn điện tử"><TheHddt s={s} h={hd} dat={setHd} /></Card>}
         </div>
         <div className="grid" style={cot}>
         {coGiamVat && (
