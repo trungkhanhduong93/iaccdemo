@@ -153,15 +153,17 @@ export function TheHddt({ h, dat, dsCt }: { h: CauHinhHddt; dat: (h: CauHinhHddt
             <thead><tr><th>Loại chứng từ</th><th>Mẫu số mặc định</th><th>Ký hiệu mặc định</th><th>Thể hiện trên HĐĐT</th></tr></thead>
             <tbody>
               {daChon.map(c => {
-                const d = h.mauCt[c.v] ?? {}
+                // Xuất điều chuyển nội bộ dùng phiếu xuất kho kiêm vận chuyển nội bộ: mẫu 6, ký tự thứ 4 là N, không theo ký hiệu bán hàng của cửa hàng
+                const dc = c.v === 'kho/5-1-4'
+                const d = dc ? { mau: '6' as const, kyHieu: h.mauCt[c.v]?.kyHieu || DS_KY_HIEU_INVOICE['6'].find(k => k[3] === 'N')! } : h.mauCt[c.v] ?? {}
                 const datD = (p: { mau?: '' | MauSo; kyHieu?: string }) => dat({ ...h, mauCt: { ...h.mauCt, [c.v]: { ...d, ...p } } })
                 return (
                   <tr key={c.v}>
                     <td>{c.t}</td>
                     <td><Select className="inp" tim={false} value={d.mau ?? ''} aria-label={`Mẫu số mặc định ${c.t}`} onChange={e => { const m = e.target.value as '' | MauSo; datD({ mau: m, kyHieu: DS_KY_HIEU_INVOICE[m || h.mau].includes(d.kyHieu ?? '') ? d.kyHieu : '' }) }}
-                      ds={[{ v: '', t: 'Theo cửa hàng' }, ...DS_MAU_SO.map(m => ({ v: m.v, t: `${m.v}. ${m.ten}`, off: m.off }))]} /></td>
+                      ds={[...(dc ? [] : [{ v: '', t: 'Theo cửa hàng' }]), ...DS_MAU_SO.filter(m => !dc || m.v === '6').map(m => ({ v: m.v, t: `${m.v}. ${m.ten}`, off: m.off }))]} /></td>
                     <td><Select className="inp" tim={false} value={d.kyHieu ?? ''} aria-label={`Ký hiệu mặc định ${c.t}`} onChange={e => datD({ kyHieu: e.target.value })}
-                      ds={[{ v: '', t: 'Theo cửa hàng' }, ...DS_KY_HIEU_INVOICE[d.mau || h.mau].map(v => ({ v, t: v }))]} /></td>
+                      ds={[...(dc ? [] : [{ v: '', t: 'Theo cửa hàng' }]), ...DS_KY_HIEU_INVOICE[d.mau || h.mau].filter(v => !dc || v[3] === 'N').map(v => ({ v, t: v }))]} /></td>
                     <td>{d.mau && d.kyHieu ? <b className="code">{d.mau + d.kyHieu}</b>
                       : <span className="dim">{d.mau ? `${d.mau} + ký hiệu cửa hàng` : d.kyHieu ? `Mẫu số cửa hàng + ${d.kyHieu}` : 'Theo cửa hàng'}</span>}</td>
                   </tr>
