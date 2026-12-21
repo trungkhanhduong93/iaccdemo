@@ -1,4 +1,6 @@
 // Bảng dòng chứng từ gõ trực tiếp và xem chi tiết theo chuẩn AMIS
+import { useCatalogVersion } from './danhMucStore'
+import { dsHangBan } from '../../modules/ban-hang/hang-ban'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { VoucherCfg } from '../../modules/types'
@@ -14,7 +16,7 @@ import { ThKeo, type DoRong } from '../Table'
 import { type Dong } from './gen'
 import { DM_NHOM_HHDV_MUA } from './KeKhaiHoaDon'
 import { tkKhoCua } from './tk-mua'
-import { tkHangBan } from '../../modules/ban-hang/tk-hang-ban'
+import { tkHangBan, tkKhoBan } from '../../modules/ban-hang/tk-hang-ban'
 import { tinhDong } from '../../modules/ban-hang/BangHangBan'
 import { ThemHangLoat, type HangChon } from './ThemHangLoat'
 import { quyDoiTuDanhMuc } from '../../modules/danh-muc/QuyDoiDvt'
@@ -189,9 +191,10 @@ export function BangSua({
   const cvDong = tienDong && coKm && hien('cv')
   const dtDong = tienDong && cfg.doiTuong !== 'none' && hien('dt')   // phiếu chuyển quỹ không có đối tượng
   const lyDong = tienDong && Boolean(lyDo) && hien('ly')
-  const danhMucHang = cfg.dong === 'nvl' ? NVL : HANG
+  useCatalogVersion()
+  const danhMucHang = cfg.dong === 'nvl' ? NVL : dsHangBan()   // phiếu bán lấy hàng đang hoạt động của danh mục (T1109)
   // Phiếu dòng NVL chọn được cả hàng thực đơn từ FABi (T705), nên tra mã ở cả hai danh mục
-  const dsTraHang: { ma: string; ten: string; dvt: string; gia: number; ts: number }[] = cfg.dong === 'nvl' ? [...NVL, ...HANG] : HANG
+  const dsTraHang: { ma: string; ten: string; dvt: string; gia: number; ts: number }[] = cfg.dong === 'nvl' ? [...NVL, ...HANG] : danhMucHang
   const tabHang: TabDm[] | undefined = cfg.dong === 'nvl' ? [
     { k: 'td', t: 'Thực đơn', ds: HANG.map(x => ({ v: x.ma, t: `${x.ma} - ${x.ten}` })), khongThem: true },
     { k: 'nvl', t: 'NVL', ds: NVL.map(x => ({ v: x.ma, t: `${x.ma} - ${x.ten}` })), dm: 'nvl', macDinh: true },
@@ -224,8 +227,9 @@ export function BangSua({
     ? 2 + (maCot ? 1 : 0) + (dvtCot ? 1 : 0) + (coKho ? 1 : 0) + (loCot ? 1 : 0) + (hsdCot ? 1 : 0) + (coTk ? (tkBan ? 0 : anTkBen ? 1 : 2) : 0)
     : 2 + (coKho ? 1 : 0) + (coTk ? (tkBan ? 0 : anTkBen ? 1 : 2) : 0) + (lyDong ? 1 : 0) + (dtDong ? 1 : 0) + (kmDong ? 1 : 0) + (cvDong ? 1 : 0)
 
-  const COT_TK_BAN: [string, string, 'dt' | 'gv' | 'giam' | 'ck', 'tkCo' | 'tkGv' | 'tkGg' | 'tkCk'][] = [['tkCo', nhanTk[1], 'dt', 'tkCo'], ['tkGv', 'TK GVHB', 'gv', 'tkGv'], ['tkGg', 'TK g.giá', 'giam', 'tkGg'], ['tkCk', 'TK c.khấu', 'ck', 'tkCk']]
-  const tkBanCua = (d: Dong, f: 'dt' | 'gv' | 'giam' | 'ck') => (f === 'dt' ? d.tkCo || tkHangBan(d.ma, d).dt : tkHangBan(d.ma, d)[f])
+  // Cột Tk kho ('kho') chỉ xem, lấy theo danh mục hàng hoá
+  const COT_TK_BAN: [string, string, 'dt' | 'gv' | 'giam' | 'ck' | 'kho', 'tkCo' | 'tkGv' | 'tkGg' | 'tkCk'][] = [['tkCo', nhanTk[1], 'dt', 'tkCo'], ['tkGv', 'TK GVHB', 'gv', 'tkGv'], ['tkGg', 'TK g.giá', 'giam', 'tkGg'], ['tkCk', 'TK c.khấu', 'ck', 'tkCk'], ['tkKho', 'TK kho', 'kho', 'tkCo']]
+  const tkBanCua = (d: Dong, f: 'dt' | 'gv' | 'giam' | 'ck' | 'kho') => (f === 'kho' ? (d.ma ? tkKhoBan(d.ma) : '') : f === 'dt' ? d.tkCo || tkHangBan(d.ma, d).dt : tkHangBan(d.ma, d)[f])
 
   const chuanBan = (d: Dong): Dong => (tkBan ? tinhDong(d, { giaGomThue: Boolean(gomThue) }) : d)
 
@@ -817,7 +821,7 @@ export function BangSua({
                 {tkMua && (tkMua.khongKho && tkMua.dsTk
                   ? <td><ChonDanhMuc dm="taiKhoan" nhan="tài khoản" className="inp sm" chiMa khongThem trong="—" value={tkKhoCua(d, true, tkMua.tkCpGoiY)} onChange={v => capNhat(i, { tkCp: v === tkKhoCua({ ...d, tkCp: '' }, true, tkMua.tkCpGoiY) ? '' : v })} ds={tkMua.dsTk} /></td>
                   : <td className="code">{tkKhoCua(d, tkMua.khongKho, tkMua.tkCpGoiY)}</td>)}
-                {tkBan && COT_TK_BAN.map(([k, ten, f, tr]) => <td key={k} data-o={`${i}:${k}`}>
+                {tkBan && COT_TK_BAN.map(([k, ten, f, tr]) => f === 'kho' ? <td key={k} className="code">{tkBanCua(d, f) || '—'}</td> : <td key={k} data-o={`${i}:${k}`}>
                   {dsTk
                     ? <ChonDanhMuc dm="taiKhoan" nhan="tài khoản" className="inp sm" chiMa khongThem trong="—" value={tkBanCua(d, f)} onChange={v => capNhat(i, { [tr]: v })} ds={dsTk} />
                     : <input type="text" className="inp sm code" value={tkBanCua(d, f)} placeholder={ten} onChange={e => capNhat(i, { [tr]: e.target.value })} />}

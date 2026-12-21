@@ -58,7 +58,7 @@ export function ChonDanhMuc({ dm, nhan, value, onChange, ds, className = 'inp', 
   }
   const tabCo = tabs?.findIndex(t => dsTab(t).some(x => x.v === value)) ?? -1
   const [tab, setTab] = useState(0)
-  const tatCa: MucDm[] = tabs ? (tabs[tab] ? dsTab(tabs[tab]) : []) : [...ds.map(doiMuc), ...them]
+  const tatCa: MucDm[] = tabs ? (tabs[tab] ? dsTab(tabs[tab]) : []) : [...ds.map(doiMuc), ...them.filter(m => !ds.some(d => doiMuc(d).v === m.v))]
   const khongThem = khongThemGoc || Boolean(tabs?.[tab]?.khongThem)
   const cur = tabs ? tabs.flatMap(dsTab).find(x => x.v === value) : tatCa.find(x => x.v === value)
   const [mo, setMo] = useState(false)

@@ -4,6 +4,8 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 21/12/2026
 
+- T1109: Phiếu bán hàng chọn được mọi hàng đang hoạt động của danh mục Hàng hoá, trừ nguyên vật liệu, công cụ dụng cụ. Gói Pro: chứng từ bán hàng, hàng bán trả lại, bán nội bộ, Bán hàng POS hiện cột Tk kho; tài khoản trên phiếu lấy đúng theo danh mục hàng hoá.
+- T1108: Gói Pro, đổi nhóm hàng hoá làm đổi tài khoản đã phát sinh thì cảnh báo, nêu tài khoản, mặt hàng, loại chứng từ, ngày phát sinh đầu tiên; kỳ đã khoá sổ thì yêu cầu mở sổ, chưa cho lưu.
 - T1107: Phiếu xuất kho, xuất điều chuyển có công tắc Lập kèm hoá đơn; loại phiếu nằm trong danh sách xuất hoá đơn điện tử thì là công tắc Xuất HĐĐT. Cấu hình kế toán thêm cột Mặc định Xuất HĐĐT, mặc định tắt cho mọi chứng từ, kể cả bán hàng. Phiếu xuất điều chuyển mới có sẵn một dòng.
 
 - T1105: Cấu hình kế toán, Thuế và hóa đơn: ô Mẫu số mặc định chỉ hiện số, sổ ra chọn mới hiện tên; cột không đổi độ rộng khi chọn lại.

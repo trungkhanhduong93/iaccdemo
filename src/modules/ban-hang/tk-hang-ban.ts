@@ -1,5 +1,5 @@
 // Tài khoản hạch toán theo hàng hoá của chứng từ thuộc menu Bán hàng: lấy từ danh mục hàng hoá (1.2), hàng chưa khai thì dùng mặc định
-import { getAllCatalogRows } from '../../ui/generic/danhMucStore'
+import { dsDanhMucHang } from './hang-ban'
 import type { Dong } from '../../ui/generic/gen'
 import type { DongButToan } from '../../ui/generic/tk-mua'
 import { giaVonBq, tienVon } from '../kho/tinh-gia-von/giaVonBq'
@@ -19,8 +19,16 @@ export interface TkHangBan {
 /** Mặc định khi danh mục hàng hoá chưa khai: 5111, 5212, 632, 5213, 5211 */
 export const TK_HANG_BAN_MAC_DINH: TkHangBan = { dt: '5111', hbtl: '5212', gv: '632', giam: '5213', ck: '5211' }
 
+const dongDanhMuc = (ma?: string) => (ma ? dsDanhMucHang().find(x => String(x.ma ?? '') === ma) : undefined)
+
+/** Tk kho của hàng theo danh mục hàng hoá; chưa khai thì hàng theo dõi tồn 156, còn lại 152 */
+export function tkKhoBan(ma?: string): string {
+  const tk = dongDanhMuc(ma)?.tkKho
+  return (typeof tk === 'string' && tk.trim()) || (HANG.find(h => h.ma === ma)?.tonKho ? '156' : '152')
+}
+
 export function tkHangBan(ma?: string, d?: Pick<Dong, 'tkDt' | 'tkGv' | 'tkGg' | 'tkCk' | 'tkHbtl'>): TkHangBan {
-  const r = ma ? getAllCatalogRows('1.2').find(x => String(x.ma ?? '') === ma) : undefined
+  const r = dongDanhMuc(ma)
   const lay = (k: string, md: string) => (typeof r?.[k] === 'string' && (r[k] as string).trim()) || md
   return {
     dt: lay('tkDt', TK_HANG_BAN_MAC_DINH.dt),
@@ -43,9 +51,7 @@ export function loiChiTietBan(dong: Dong[], o: { tkCn: string; doiTuong: string;
   for (const [i, d] of dong.entries()) {
     if (!d.ma && !d.ten) continue
     const tk = tkHangBan(d.ma, d)
-    const hang = HANG.find(h => h.ma === d.ma)
-    const r = getAllCatalogRows('1.2').find(x => String(x.ma ?? '') === d.ma)
-    const tkKho = (typeof r?.tkKho === 'string' && r.tkKho.trim()) || (hang?.tonKho ? '156' : '152')
+    const tkKho = tkKhoBan(d.ma)
     // Hoá đơn bán hàng không xuất kho: không kiểm Tk giá vốn, Tk kho
     const dsTk = [o.tkCn, o.traLai ? tk.hbtl : tk.dt, ...(o.khongXuatKho ? [] : [tk.gv, tkKho]), ...(d.giam ? [tk.giam] : []), ...(d.ck ? [tk.ck] : [])]
     for (const so of new Set(dsTk)) {
@@ -84,9 +90,7 @@ export function butToanBan(dong: Dong[], o: { tkCn: string; tkThue: string; soCt
     const tk = tkHangBan(d.ma, d)
     const ten = d.ten || d.ma || 'Hàng'
     const tkDtDong = o.traLai ? tk.hbtl : tk.dt
-    const hang = (HANG.find(h => h.ma === d.ma))
-    const r = getAllCatalogRows('1.2').find(x => String(x.ma ?? '') === d.ma)
-    const tkKho = (typeof r?.tkKho === 'string' && r.tkKho.trim()) || (hang?.tonKho ? '156' : '152')
+    const tkKho = tkKhoBan(d.ma)
     const von = o.ngay ? tienVon(giaVonBq(d.ma, o.ngay), d.sl) ?? 0 : 0
     // Đơn giá gồm thuế: tách tiền thuế ra, các khoản hạch toán theo số chưa thuế (tỷ lệ chưa thuế / gồm thuế, làm tròn theo số thập phân VND),
     // thành tiền nhận phần lẻ để Có doanh thu − giảm giá − chiết khấu + phí dịch vụ đúng bằng doanh thu tính thuế

@@ -41,7 +41,7 @@ import { ghiNhatKy, apKhoPhieu } from '../../ui/generic/daXoa'
 import { dongKkTuChungTu } from '../../ui/generic/kkTheoDong'
 import { dkNguonKk } from '../../ui/generic/kkNguon'
 import { dongTuHang, dtDong, tinhDong } from './BangHangBan'
-import { tkHangBan } from './tk-hang-ban'
+import { tkHangBan, tkKhoBan } from './tk-hang-ban'
 import { HopCotPhieu } from '../../ui/generic/BangSua'
 import { HopGiaTriMacDinh } from '../../ui/generic/HopGiaTriMacDinh'
 import { macDinhCuaHang } from '../../ui/generic/giaTriMacDinh'
@@ -1162,6 +1162,7 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
               { k: 'tkDt', t: 'Tk dthu', cls: 'code', w: 85, r: (r: (typeof dong)[number]) => tkHangBan(r.ma).dt },
               { k: 'tkGg', t: 'Tk g.giá', cls: 'code', w: 85, r: (r: (typeof dong)[number]) => tkHangBan(r.ma).giam },
               { k: 'tkCk', t: 'Tk c.khấu', cls: 'code', w: 90, r: (r: (typeof dong)[number]) => tkHangBan(r.ma).ck },
+              { k: 'tkKho', t: 'Tk kho', cls: 'code', w: 85, r: (r: (typeof dong)[number]) => tkKhoBan(r.ma) },
             ] : []),
             // Theo danh mục hàng hoá: tích là mặt hàng theo dõi tồn kho, chỉ xem; cột cuối, cố định phải (T114)
             // Plus, Pro: Công việc theo kho của cửa hàng, Thành phẩm theo mã hàng bán như chứng từ bán hàng lập tay

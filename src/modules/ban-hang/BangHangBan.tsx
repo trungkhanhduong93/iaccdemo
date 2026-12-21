@@ -1,4 +1,6 @@
 // Bảng hàng bán gõ tay của chứng từ Bán hàng gói Plus (T753): cùng cột như chi tiết Bán hàng POS, thêm ô gõ
+import { dsHangBan } from './hang-ban'
+import { useCatalogVersion } from '../../ui/generic/danhMucStore'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Dong } from '../../ui/generic/gen'
 import { DS_LOAI_THUE_DONG, maThueDong, suaThueDong } from '../danh-muc/thue-suat'
@@ -11,7 +13,7 @@ import { dauThap, money } from '../../ui/format'
 import { ThemHangLoat } from '../../ui/generic/ThemHangLoat'
 import { ThKeo, type DoRong } from '../../ui/Table'
 import { giaVonBq, tienVon, useGiaVonBq } from '../kho/tinh-gia-von/giaVonBq'
-import { dongBocThue, tkHangBan } from './tk-hang-ban'
+import { dongBocThue, tkHangBan, tkKhoBan } from './tk-hang-ban'
 import { dsChiTiet } from '../tien/dinh-khoan-pro'
 import { loaiHangBan } from './xuat-kho-ban'
 import { thueTachRa, tronVnd } from '../../app/lam-tron-so'
@@ -188,18 +190,19 @@ export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], ch
   const sua = cheDo === 'sua' && Boolean(onChange)
   const dat = (i: number, p: Partial<Dong>) => onChange?.(dong.map((d, j) => (j === i ? tinhDong(d, p) : d)))
   const chonHang = (i: number, ma: string) => {
-    const h = HANG.find(x => x.ma === ma)
+    const h = dsHangBan().find(x => x.ma === ma)
     if (!h) { dat(i, { ma }); return }
     dat(i, { ma: h.ma, ten: h.ten, dvt: h.dvt, gia: h.gia, ts: h.ts ?? tsMacDinh })
   }
-  const them = () => onChange?.([...dong, dongTuHang(HANG.find(h => h.ma === macDinh?.ma) ?? HANG[0], 1, tsMacDinh, { kho: khoMacDinh, giaGomThue: gomThue, ...macDinh?.dong })])
+  const them = () => onChange?.([...dong, dongTuHang(dsHangBan().find(h => h.ma === macDinh?.ma) ?? HANG[0], 1, tsMacDinh, { kho: khoMacDinh, giaGomThue: gomThue, ...macDinh?.dong })])
   // Thêm hàng loạt như phiếu mua hàng (T790): tích nhiều hàng, mỗi hàng một dòng số lượng 1, giá bán theo danh mục
   const [moHangLoat, setMoHangLoat] = useState(false)
-  const themHangLoat = (ma: string[]) => onChange?.([...dong, ...ma.flatMap(m => { const h = HANG.find(x => x.ma === m); return h ? [dongTuHang(h, 1, tsMacDinh, { kho: khoMacDinh, giaGomThue: gomThue, ...macDinh?.dong })] : [] })])
+  const themHangLoat = (ma: string[]) => onChange?.([...dong, ...ma.flatMap(m => { const h = dsHangBan().find(x => x.ma === m); return h ? [dongTuHang(h, 1, tsMacDinh, { kho: khoMacDinh, giaGomThue: gomThue, ...macDinh?.dong })] : [] })])
   const xoa = (i: number) => onChange?.(dong.filter((_, j) => j !== i))
-  const tonKho = (ma: string) => Boolean(HANG.find(h => h.ma === ma)?.tonKho)
+  const tonKho = (ma: string) => Boolean(dsHangBan().find(h => h.ma === ma)?.tonKho)
   const gt = (d: Dong) => (tyLe && giamThue ? giamThue(dtDong(d), d.ma) : 0)
   useGiaVonBq()
+  useCatalogVersion()   // danh mục hàng hoá đổi thì vẽ lại ô chọn (T1109)
   const gv = (d: Dong) => (ngay ? giaVonBq(d.ma, ngay) : undefined)
   const tv = (d: Dong) => tienVon(gv(d), d.sl)
   const soTrong = (v?: number) => (v === undefined ? '' : money(v))
@@ -216,7 +219,7 @@ export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], ch
       : d.kho ?? '' }] : []),
     { k: 'ma', t: 'Mã hàng', w: 110, o: (d: Dong, i: number) => sua && !chiDongCo ? (
       <ChonDanhMuc dm="hang" nhan="hàng hoá" coMa chiMa className="inp sm" trong="Chọn" value={d.ma}
-        onChange={v => chonHang(i, v)} ds={HANG.map(h => ({ v: h.ma, t: `${h.ma} - ${h.ten}` }))} />
+        onChange={v => chonHang(i, v)} ds={dsHangBan().map(h => ({ v: h.ma, t: `${h.ma} - ${h.ten}` }))} />
     ) : d.ma },
     { k: 'dvt', t: 'ĐVT', w: 65, o: (d: Dong) => d.dvt },
     { k: 'sl', t: 'Số lượng', w: 85, o: (d: Dong, i: number) => o(d.sl, sl => dat(i, { sl }), false, true, chiDongCo ? d.slMax : undefined), tong: (d: Dong) => d.sl || 0 },
@@ -270,6 +273,8 @@ export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], ch
         { k: 'tkCk', t: 'Tk c.khấu', w: 90, o: (d: Dong) => tkHangBan(d.ma, d).ck },
         { k: 'tkGvhb', t: 'Tk Gvhb', w: 85, o: (d: Dong) => tkHangBan(d.ma, d).gv },
       ]) : []),
+    // Tk kho: hoá đơn bán hàng (goTien) không xuất kho nên không có
+    ...(coTk && !goTien ? [{ k: 'tkKho', t: 'Tk kho', w: 85, o: (d: Dong) => tkKhoBan(d.ma) }] : []),
   ]).filter(c => hien(c.k))
 
   return (
@@ -314,7 +319,7 @@ export function BangHangBan({ dong, onChange, cheDo, tyLe, giamThue, an = [], ch
           {!chiDongCo && <button type="button" className="btn sm ghost" onClick={them}><Icon n="plus" className="ic sm" />Thêm dòng</button>}
           {!chiDongCo && <button type="button" className="btn sm ghost" onClick={() => setMoHangLoat(true)}><Icon n="plus" className="ic sm" />Thêm hàng loạt</button>}
           {moHangLoat && (
-            <ThemHangLoat ds={HANG.map(h => ({ ma: h.ma, ten: h.ten, dvt: h.dvt, nhom: h.nhom, loai: 'Hàng hoá' }))} daCo={dong.map(d => d.ma ?? '')}
+            <ThemHangLoat ds={dsHangBan().map(h => ({ ma: h.ma, ten: h.ten, dvt: h.dvt, nhom: h.nhom, loai: 'Hàng hoá' }))} daCo={dong.map(d => d.ma ?? '')}
               onDong={() => setMoHangLoat(false)} onXacNhan={ds => themHangLoat(ds.map(h => h.ma))} />
           )}
           {dong.length > 0 && (

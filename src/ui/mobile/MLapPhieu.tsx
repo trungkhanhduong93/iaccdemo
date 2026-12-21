@@ -1,3 +1,4 @@
+import { dsHangBan } from '../../modules/ban-hang/hang-ban'
 import { DS_MUC_THUE_SUAT } from '../../modules/danh-muc/thue-suat'
 import { Fragment, useEffect, useMemo, useRef, useState, type FC } from 'react'
 import { baoDaLuu, ganForm, huongDanDangChay } from '../../ui/huongDanForm'
@@ -945,8 +946,8 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
 
   // Nguồn hàng
   const danhMucHang = useMemo(() => {
-    const base = cfg.dong === 'nvl' ? NVL : HANG
-    const added = addedHang.map(h => ({
+    const base = cfg.dong === 'nvl' ? NVL : dsHangBan()   // phiếu bán lấy hàng đang hoạt động của danh mục, gồm cả hàng thêm trong phiên (T1109)
+    const added = (cfg.dong === 'nvl' ? addedHang : []).map(h => ({
       ma: String(h.ma ?? ''),
       ten: String(h.ten ?? ''),
       nhom: String(h.nhom ?? ''),

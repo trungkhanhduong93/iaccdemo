@@ -18,6 +18,7 @@ import { TRUONG_DM, hopPp, type CauHinhDM, type HoiThem, type KhoiDM, type Truon
 import { heThongTk, locTkChiTiet, loiTkTongHop } from '../../modules/danh-muc/he-thong-tk'
 import { FormToanMan } from '../FormToanMan'
 import { ThongBao } from '../ThongBao'
+import { O_DOI_THEO_NHOM, phatSinhTkDoi } from '../../modules/danh-muc/tk-phat-sinh'
 import { ThanhDongBo } from '../ThanhDongBo'
 import { HopKetQuaDongBo, type KetQuaHop } from '../HopKetQuaDongBo'
 import { LichSu } from './ChungTuForm'
@@ -43,7 +44,7 @@ import { GoiYLapPhieu } from './GoiYLapPhieu'
 import { traCuuMstDm, locMst, locCccd } from '../../modules/danh-muc/tra-mst'
 import { HOM_NAY } from '../../data/mock'
 import { dmy } from '../format'
-import { addCatalogRow, suaCatalogRow, useAddedCatalogRows, sinhMaKeTiep, apGhiDe, useCatalogVersion, useDanhDauNhap } from './danhMucStore'
+import { addCatalogRow, suaCatalogRow, useAddedCatalogRows, sinhMaKeTiep, apGhiDe, useCatalogVersion, useDanhDauNhap, ghiDeCatalogRow } from './danhMucStore'
 import { theoNhom } from './theoNhom'
 import { suaPhieu, useDaXoa, xoaPhieu } from './daXoa'
 import { HopNhapExcel } from './HopNhapExcel'
@@ -902,6 +903,7 @@ export function CatalogPanel({
     return () => window.removeEventListener('keydown', onKey)
   }, [xem])
   const huySua = () => { setFormVal(goc.current); setErrors({}); setXem(true) }
+  const [canMoSo, setCanMoSo] = useState<string | null>(null)   // T1108: đổi tài khoản vướng kỳ đã khoá sổ
   const [hoiBoSua, setHoiBoSua] = useState(false)
   const coThayDoi = () => {
     const ks = new Set([...Object.keys(formVal), ...Object.keys(goc.current)])
@@ -1090,6 +1092,15 @@ export function CatalogPanel({
       setHoi({ ...loi, themTiep, luu: true })
       return
     }
+    // T1108, gói Pro: đổi nhóm hàng làm đổi tài khoản đã phát sinh thì báo; có phiếu trong kỳ đã khoá sổ thì không cho lưu
+    if (s.goi === 'PR' && laHang(scSlug) && dangSua && edit && formVal.nhom !== edit.nhom) {
+      const ps = phatSinhTkDoi(edit, formVal)
+      if (ps) {
+        if (ps.khoa) setCanMoSo(`${ps.cau} Cần mở sổ tới trước ngày phát sinh và cập nhật lại.`)
+        else setHoi({ tieuDe: 'Cập nhật tài khoản hàng hoá', hoi: ps.cau, sua: {}, nut: 'Lưu', themTiep, luu: true })
+        return
+      }
+    }
     luuXong(themTiep)
   }
   // Form toàn màn đang thêm, sửa: Ctrl+S lưu, Ctrl+Shift+S lưu và thêm như phiếu chứng từ (T297)
@@ -1110,6 +1121,9 @@ export function CatalogPanel({
   }, [edit, xem, anNutThemTiep, dangSua, onDong])
 
   const luuXong = (themTiep: boolean) => {
+    // Đổi nhóm hàng (T1108): ghi nhóm và tài khoản mới lên dòng hàng, kể cả dòng mẫu, để chứng từ lấy đúng tài khoản
+    if (s.goi === 'PR' && laHang(scSlug) && dangSua && edit?.ma && formVal.nhom !== edit.nhom)
+      ghiDeCatalogRow('1.2', String(edit.ma), Object.fromEntries(O_DOI_THEO_NHOM.map(k => [k, formVal[k]])) as Row)
     onLuu?.(formVal, themTiep)
     if (themTiep) {
       const resetVal = cauHinh?.moi?.(all, { kieu: formVal._kieu, ngayDauNam: ngayDauNam(s) }) ?? {}
@@ -1526,6 +1540,11 @@ export function CatalogPanel({
             </table>
           )}
         </ThongBao>
+      )}
+
+      {canMoSo && (
+        <ThongBao loai="chan" nhan="Kỳ đã khoá sổ" tieuDe="Cần mở sổ cập nhật thay đổi" moTa={canMoSo}
+          nutPhu={null} onDong={() => setCanMoSo(null)} nut={{ ten: 'Đóng', onClick: () => setCanMoSo(null) }} />
       )}
 
       {hoiBoSua && (

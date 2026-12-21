@@ -4,6 +4,8 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1109 | Phiếu bán chọn hàng theo danh mục đang hoạt động; gói Pro hiện cột Tk kho trên chứng từ bán | dinhlanphuongipacc | 21/12/2026 | [2026-12-21-dinhlanphuongipacc-doi-nhom-hang-tk-kho](../nhat-ky/2026-12-21-dinhlanphuongipacc-doi-nhom-hang-tk-kho.md) |
+| T1108 | Gói Pro: đổi nhóm hàng làm đổi tài khoản đã phát sinh thì cảnh báo, khoá sổ thì chặn lưu | dinhlanphuongipacc | 21/12/2026 | [2026-12-21-dinhlanphuongipacc-doi-nhom-hang-tk-kho](../nhat-ky/2026-12-21-dinhlanphuongipacc-doi-nhom-hang-tk-kho.md) |
 | T1107 | Phiếu xuất kho: công tắc Lập kèm hoá đơn hoặc Xuất HĐĐT; cột Mặc định Xuất HĐĐT ở Cấu hình kế toán; xuất điều chuyển mới có sẵn một dòng | dinhlanphuongipacc | 21/12/2026 | [2026-12-21-dinhlanphuongipacc-hddt-phieu-xuat-kho](../nhat-ky/2026-12-21-dinhlanphuongipacc-hddt-phieu-xuat-kho.md) |
 | T1105 | Thuế và hóa đơn: ô Mẫu số mặc định đã đóng chỉ hiện số, cột bảng chứng từ không đổi độ rộng | dinhlanphuongipacc | 21/12/2026 | [2026-12-21-dinhlanphuongipacc-hddt-cot-mau-so](../nhat-ky/2026-12-21-dinhlanphuongipacc-hddt-cot-mau-so.md), đã push |
 | T1104 | Danh mục Hàng hoá: cột Loại hàng hoá, bỏ tab phân loại, ngành nghề theo nhóm ở gói Standard, lưu được cách tính thuế doanh nghiệp | dinhlanphuongipacc | 21/12/2026 | [2026-12-21-dinhlanphuongipacc-loai-hang-nganh-nghe.md](../nhat-ky/2026-12-21-dinhlanphuongipacc-loai-hang-nganh-nghe.md) |
