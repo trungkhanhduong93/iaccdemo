@@ -9,7 +9,7 @@ import { baoCaoBanHang, baoCaoDoanhThu } from './data'
 import { BNB_CFG, mauBnb } from './noi-bo'
 import { LY_BAN_HANG } from '../../data/mock'
 import { SO_BO_SUNG } from '../bao-cao/so-bo-sung'
-import { banHangTheoNgay, chiTietBanHang, tongHopBanHang } from './bao-cao'
+import { banHangTheoNgay, banHangTheoPttt, chiTietBanHang, tongHopBanHang } from './bao-cao'
 import { colsCongNo, rowsCongNo } from '../bao-cao/cong-no'
 import { XuatDinhLuong } from '../kho/XuatDinhLuong'
 import { chungTu, ttNghiepVu } from '../../ui/generic/gen'
@@ -30,7 +30,8 @@ const hdbMau = () => chungTu(HDB, '3.1.2').map(r => {
 // Gói Free tạm ẩn các báo cáo bán hàng (T216), PhuongXT mở lại 19/10/2026 (T452); gói Free chỉ có Tổng hợp bán hàng, Bảng kê chi tiết bán hàng (T458)
 const baoCaoMoi = (slug: string, ten: string, report: Omit<ReportCfg, 'kieu'>, goi?: ScreenDef['goi']): ScreenDef =>
   ({ slug, ten, nhom: 'Sổ sách, báo cáo', kind: 'report', ...(goi ? { goi } : {}), report: { kieu: 'bangke', theoCn: true, theoGtgt: true, ...report } })
-const BAO_CAO_MOI = [baoCaoMoi('3-2-6', 'Bán hàng theo ngày', banHangTheoNgay, ['PL', 'PR']), baoCaoMoi('3-2-7', 'Tổng hợp bán hàng', tongHopBanHang), baoCaoMoi('3-2-8', 'Bảng kê chi tiết bán hàng', chiTietBanHang),
+const BAO_CAO_MOI = [baoCaoMoi('3-2-6', 'Bán hàng theo ngày', banHangTheoNgay, ['PL', 'PR']), baoCaoMoi('3-2-7', 'Tổng hợp bán hàng', tongHopBanHang),
+  baoCaoMoi('3-2-10', 'Tổng hợp hàng bán theo phương thức thanh toán', banHangTheoPttt), baoCaoMoi('3-2-8', 'Bảng kê chi tiết bán hàng', chiTietBanHang),
   // theo mẫu iFaster, bấm tên mở lịch sử công nợ (T185); gói Free ẩn, PhuongXT chốt 20/10/2026 (T491)
   baoCaoMoi('3-2-9', 'Công nợ khách hàng', { cols: colsCongNo('kh'), rows: (t, cn) => rowsCongNo('kh', t, cn) }, ['PL', 'PR'])]
 

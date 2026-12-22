@@ -114,7 +114,7 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
   // (b) Mọi sổ, báo cáo TT152 (-HKD): 3.2.5, 10.4.1, 5.2.8, 2.2.7 (nếu không có hook TT152)
   // (c) Báo cáo nhiều cột số: 3.2.7, 4.2.2 (bỏ 4.2.7 để vào MBangKeMua T403)
   const isHkdMau = !laTT152Hook && s.cheDo === 'TT152' && kyHieuStr.endsWith('-HKD')
-  const isBcKd = !laTT152Hook && (maBcStr.startsWith('3.2.1') || maBcStr.startsWith('3.2.2') || maBcStr.startsWith('3.2.3') || maBcStr.startsWith('3.2.4') || maBcStr.startsWith('3.2.5'))
+  const isBcKd = !laTT152Hook && /^3\.2\.[1-5](?!\d)/.test(maBcStr)
   const isNhieuCotSo = maBcStr === '4.2.2'
   const isUuTienBang = !laMauD && !laTT152Hook && (isHkdMau || isBcKd || isNhieuCotSo)
 

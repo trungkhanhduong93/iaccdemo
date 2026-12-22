@@ -18,6 +18,8 @@ function emitChange() {
 }
 /** Báo kho danh mục đã đổi để các màn vẽ lại, dùng khi dữ liệu mẫu của màn được sửa tại chỗ (thẻ chi phí phân bổ) */
 export const baoDoiDanhMuc = emitChange
+/** Số lần kho danh mục đã đổi, cho nơi nhớ sẵn kết quả ngoài React (T1112) */
+export const lanDoiDanhMuc = () => version
 
 /** Chuẩn hoá mã danh mục về mã chuẩn (1.2, 1.3, 1.5, 1.6, 1.7, 1.8, 1.12, 1.16) */
 export function chieuKhoa(dm: string): string {

@@ -57171,3 +57171,6 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 
 /* ── Thẻ Tiền tệ: ô Sử dụng ngoại tệ cùng hàng với Tiền tệ chính, thẳng hàng với ô chọn ── */
 .ch-nt-ngoai .ch-nt-bat { display: flex; align-items: center; gap: 10px; height: 40px; font-weight: 500; color: var(--ink); cursor: pointer; }
+
+/* ── Cuộn mẫu báo cáo tài chính (T1111) ── */
+.main:has(.bc-chon) .g2-xem .report > .g2-giay { flex: 1; min-height: 0; overflow: auto; }

@@ -4,6 +4,9 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1113 | Báo cáo 3.2.10 Tổng hợp hàng bán theo phương thức thanh toán: Phải thu, từng phương thức, Chênh lệch (QD142) | Trum | 22/12/2026 | [nhật ký](../nhat-ky/2026-12-22-trum-bao-cao-pttt-cuon-tt99.md) |
+| T1112 | Sinh phiếu thu tham chiếu cho đơn POS đã thu của mọi ngày | Trum | 22/12/2026 | [nhật ký](../nhat-ky/2026-12-22-trum-bao-cao-pttt-cuon-tt99.md) |
+| T1111 | Mẫu báo cáo tài chính TT99, TT133 (10.2.1 tới 10.2.6) cuộn lên xuống được | Trum | 22/12/2026 | [nhật ký](../nhat-ky/2026-12-22-trum-bao-cao-pttt-cuon-tt99.md) |
 | T1110 | Báo cáo kiểm kê web (5.2.15): gói Standard thêm cột Tồn hệ thống, Tồn thực tế trước Thừa, Thiếu; Plus, Pro đổi tên hai cột này (bỏ chữ "cuối") | Trum | Xong 22/12/2026 | [nhật ký](../nhat-ky/2026-12-22-trum-bao-cao-kiem-ke-ton-standard.md) |
 | T1109 | Phiếu bán chọn hàng theo danh mục đang hoạt động; gói Pro hiện cột Tk kho trên chứng từ bán | dinhlanphuongipacc | 21/12/2026 | [2026-12-21-dinhlanphuongipacc-doi-nhom-hang-tk-kho](../nhat-ky/2026-12-21-dinhlanphuongipacc-doi-nhom-hang-tk-kho.md) |
 | T1108 | Gói Pro: đổi nhóm hàng làm đổi tài khoản đã phát sinh thì cảnh báo, khoá sổ thì chặn lưu | dinhlanphuongipacc | 21/12/2026 | [2026-12-21-dinhlanphuongipacc-doi-nhom-hang-tk-kho](../nhat-ky/2026-12-21-dinhlanphuongipacc-doi-nhom-hang-tk-kho.md) |

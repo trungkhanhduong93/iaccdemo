@@ -4,6 +4,9 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 22/12/2026
 
+- T1113: Thêm báo cáo 3.2.10 Tổng hợp hàng bán theo phương thức thanh toán. Mỗi ngày, cửa hàng một dòng, so tiền phải thu với tiền đã thu từng phương thức, cột cuối là Chênh lệch.
+- T1112: Đơn Bán hàng POS đã thanh toán ngày nào cũng có phiếu thu tham chiếu ở Thu chi, trước chỉ có ngày 07/10/2026.
+- T1111: Các mẫu báo cáo tài chính TT99, TT133 (10.2.1 tới 10.2.6) cuộn lên xuống được.
 - T1110: Báo cáo kiểm kê gói Standard có thêm cột Tồn hệ thống, Tồn thực tế. Gói Plus, Pro đổi tên hai cột này cho gọn.
 
 ## 21/12/2026

@@ -7,7 +7,7 @@ import { dsDonVi, loaiHinhDv, type Session } from '../../app/session'
 import { DON_VI } from '../../data/mock'
 import { thTT58 } from './tt58'
 import { DS_HANG_S2D, DS_NHOM_HANG_S2D, DS_QUY_S2E, KENH_BAN, KENH_NOI_BO } from './tt152'
-import { KHOA_LOC_NGUON, khoCuaCn, LOC_BAN, LOC_KHO_BC, LOC_KHO_BC_MOT, LOC_MUA } from './loc-nguon'
+import { KHOA_LOC_NGUON, khoCuaCn, LOC_BAN, LOC_KENH, LOC_KHO_BC, LOC_KHO_BC_MOT, LOC_MUA } from './loc-nguon'
 
 export type LoaiBC = 'so' | 'bctc' | 'baocao' | 'tokhai'
 export interface LocBC {
@@ -96,6 +96,7 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
   '3.2.7': baoCao('ngang', { loc: LOC_BAN, nhomDuoc: ['nhom'], anKhongPS: true }),
   '3.2.8': baoCao('ngang', { loc: LOC_BAN, nhomDuoc: ['kenh', 'ngay', 'so', 'ten'], anKhongPS: true, phanTrang: 100 }),
   '3.2.9': baoCao('ngang', { loc: [{ k: 'ten', nhan: 'Khách hàng', kieu: 'chonNhieu' }], anKhongPS: true }),   // Công nợ khách hàng theo iFaster (T185)
+  '3.2.10': baoCao('ngang', { loc: [LOC_KENH], anKhongPS: true }),
   // Bộ lọc kho, hàng hoá, nhóm hàng hoá, nhà cung cấp lọc phiếu, dòng hàng trước khi cộng (T207)
   '4.2.1': baoCao('ngang', { loc: [...LOC_MUA, { k: 'nguon', nhan: 'Nguồn', kieu: 'chon' }], nhomDuoc: ['doiTuong', 'ngay'], anKhongPS: true }),
   '4.2.2': baoCao('ngang', { loc: LOC_MUA, anKhongPS: true }),   // thêm Thành tiền, Chiết khấu, Tiền trước thuế nên in khổ ngang (T200)
@@ -190,7 +191,7 @@ export const chonCuaHang = (loc: Record<string, string[]>) => { const v = loc[K_
 const GIU_MOI_CHE_DO = ['2.2.1', '2.2.3']
 /** Báo cáo lấy theo danh sách iFaster, mở mọi gói, mọi chế độ, PhuongXT chốt 13/10/2026 (T185): quỹ tiền,
  *  công nợ nhà cung cấp 4.2.3, khách hàng 3.2.9, quản trị, kho, mua hàng, bán hàng. Sổ công nợ 2.2.5 bỏ (PhuongXT: thay bằng Công nợ nhà cung cấp, Công nợ khách hàng theo iFaster); TT58 vẫn giữ S4a-DNSN. Không lọc theo anTam, cheDo, trường hợp thuế; muốn ẩn ở gói nào thì bỏ mã khỏi đây hoặc lọc thêm */
-export const MO_IFASTER = ['2.2.8', '2.2.9', '4.2.3', '3.2.9', '4.2.7', '10.2.3', '10.4.3', '10.4.4', '5.2.3', '5.2.11', '5.2.12', '5.2.9', '5.2.10', '4.2.2', '4.2.8', '4.2.1', '4.2.6', '3.2.7', '3.2.8', '3.2.6',
+export const MO_IFASTER = ['2.2.8', '2.2.9', '4.2.3', '3.2.9', '4.2.7', '10.2.3', '10.4.3', '10.4.4', '5.2.3', '5.2.11', '5.2.12', '5.2.9', '5.2.10', '4.2.2', '4.2.8', '4.2.1', '4.2.6', '3.2.7', '3.2.10', '3.2.8', '3.2.6',
   '5.2.1', '5.2.15',   // Thẻ kho mở lại mọi gói để bấm hàng hoá ở Xuất nhập tồn mở thẻ kho, PhuongXT chốt 14/10/2026 (T211); Báo cáo kiểm kê mọi gói (T244)
   '3.2.1', '3.2.2', '3.2.3', '5.2.5']   // gói Plus theo roadmap: Báo cáo bán hàng, Đối soát với POS, Báo cáo doanh thu, Đối chiếu xuất kho với định lượng, PhuongXT 04/11/2026 (T721)
 /** Nhóm báo cáo Công nợ riêng, đứng sau nhóm Mua hàng: công nợ nhà cung cấp, khách hàng rời nhóm phân hệ, PhuongXT chốt 14/10/2026 (T217) */

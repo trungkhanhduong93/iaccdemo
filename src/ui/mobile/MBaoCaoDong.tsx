@@ -28,6 +28,7 @@ export const BANG_KHUON_DONG: Record<string, LoaiKhuonDong> = {
   '2.2.5': 'chi-tiet-ngay',
   '3.2.6': 'chi-tiet-ngay',
   '3.2.8': 'chi-tiet-ngay',
+  '3.2.10': 'chi-tiet-ngay',
   '4.2.1': 'chi-tiet-ngay',
   '4.2.6': 'chi-tiet-ngay',
   '4.2.7': 'chi-tiet-ngay',
@@ -207,6 +208,7 @@ const Khuon1ChiTietNgay: FC<{ maBc?: string; rows: Row[]; q?: string; xemTatCaCn
   }, [dsPhatSinh])
   const laBanHangChiTiet = (maNorm === '3.2.8' || (maNorm.startsWith('3.2.') && coDongHang)) && !laTheKho
   const laBanHangTheoNgay = maNorm === '3.2.6' && !laTheKho
+  const laBanHangTheoPttt = maNorm === '3.2.10' && !laTheKho
 
   // Thẻ tổng cho Bảng kê chi tiết bán hàng (4 ô: Số đơn, SL bán, Doanh thu, TB/đơn)
   const soDon328 = useMemo(() => {
@@ -300,8 +302,32 @@ const Khuon1ChiTietNgay: FC<{ maBc?: string; rows: Row[]; q?: string; xemTatCaCn
           </div>
         </div>
       )}
+      {/* Thẻ tổng 3 ô cho Tổng hợp hàng bán theo PTTT (T1113) */}
+      {!laTheKho && rTong && laBanHangTheoPttt && (() => {
+        const daThu = (Number(rTong.ptTm) || 0) + (Number(rTong.ptCk) || 0) + (Number(rTong.ptThe) || 0) + (Number(rTong.ptApp) || 0)
+        const lech = Number(rTong.lech ?? 0)
+        const dauLech = lech < 0 ? '-' : lech > 0 ? '+' : ''
+        return (
+          <div className="m-so-dong-tong m-t476-tong-ban-hang">
+            <div className="m-so-dong-tong-o">
+              <span className="m-so-dong-tong-nhan">Tổng tiền</span>
+              <b className="m-so-dong-tong-so m-so-dong-num">{rutGonSo(Number(rTong.tong ?? 0))}</b>
+            </div>
+            <div className="m-so-dong-tong-o">
+              <span className="m-so-dong-tong-nhan">Đã thu</span>
+              <b className="m-so-dong-tong-so m-so-dong-num">{rutGonSo(daThu)}</b>
+            </div>
+            <div className="m-so-dong-tong-o">
+              <span className="m-so-dong-tong-nhan">Chênh lệch</span>
+              <b className="m-so-dong-tong-so m-so-dong-num" style={lech ? { color: lech < 0 ? 'var(--red)' : 'var(--green)' } : undefined}>
+                {dauLech}{rutGonSo(lech)}
+              </b>
+            </div>
+          </div>
+        )
+      })()}
       {/* Dòng tổng 3 ô đầu danh sách cho các báo cáo khác */}
-      {!laTheKho && rTong && !laBanHangChiTiet && !laBanHangTheoNgay && (
+      {!laTheKho && rTong && !laBanHangChiTiet && !laBanHangTheoNgay && !laBanHangTheoPttt && (
         <div className="m-so-dong-tong">
           <div className="m-so-dong-tong-o">
             <span className="m-so-dong-tong-nhan">
@@ -359,6 +385,24 @@ const Khuon1ChiTietNgay: FC<{ maBc?: string; rows: Row[]; q?: string; xemTatCaCn
             </div>
             <div className="m-so-dong-the">
               {nhom.ds.map((r, i) => {
+                if (laBanHangTheoPttt) {
+                  const daThu = (Number(r.ptTm) || 0) + (Number(r.ptCk) || 0) + (Number(r.ptThe) || 0) + (Number(r.ptApp) || 0)
+                  const lech = Number(r.lech ?? 0)
+                  return (
+                    <div className="m-bcd-dong m-bcd-item" key={i}>
+                      <div className="m-so-dong-trai">
+                        <div className="m-so-dong-dg">{String(r.cn || 'Cửa hàng')}</div>
+                        <div className="m-so-dong-phu">{money(Number(r.don ?? 0))} đơn · Đã thu {money(daThu)}</div>
+                      </div>
+                      <div className="m-so-dong-phai">
+                        <div className="m-so-dong-tien m-so-dong-num">{money(Number(r.tong ?? 0))}</div>
+                        <div className="m-so-dong-phu m-so-dong-num" style={{ fontSize: 11, ...(lech ? { color: lech < 0 ? 'var(--red)' : 'var(--green)' } : {}) }}>
+                          Chênh lệch {money(lech)}
+                        </div>
+                      </div>
+                    </div>
+                  )
+                }
                 const soCt = String(r.so || r.soCt || r.soHieu || r.thu || r.chi || '')
                 const dg = String(r.dg || r.dienGiai || r.ten || r.tenHang || r.ncc || r.kh || 'Giao dịch')
                 const to = layDuongDan(soCt)

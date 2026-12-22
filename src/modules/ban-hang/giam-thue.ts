@@ -65,6 +65,8 @@ let pt = 20
 let phien: PhienGiamVat = { donVi: '' }
 let laDn = false
 export const datGiamVat = (s: PhienGiamVat, dn: boolean) => { pt = ptGiamHienHanh(cauHinhGiamVat(s)); phien = s; laDn = dn }
+/** Phiên đang dùng để tính giảm thuế: nơi nhớ sẵn kết quả so tham chiếu này, khác thì tính lại (T1112) */
+export const phienGiamVat = () => phien
 
 /** Giảm thuế GTGT trên tổng doanh thu khi không biết từng hàng (danh sách, báo cáo): tỷ lệ ngành ăn uống × % giảm; tắt giảm hoặc hết hiệu lực thì 0 */
 export const giamThueHkd = (dt: number) => (pt ? Math.round(dt * tlGtgtHang(undefined, laDn) * pt / 10000) : 0)
