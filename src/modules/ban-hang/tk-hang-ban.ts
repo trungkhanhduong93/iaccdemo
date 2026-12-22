@@ -21,6 +21,12 @@ export const TK_HANG_BAN_MAC_DINH: TkHangBan = { dt: '5111', hbtl: '5212', gv: '
 
 const dongDanhMuc = (ma?: string) => (ma ? dsDanhMucHang().find(x => String(x.ma ?? '') === ma) : undefined)
 
+/** Tk kho đã khai ở danh mục hàng hoá (1.2); chưa khai thì rỗng */
+export function tkKhoDanhMuc(ma?: string): string {
+  const tk = dongDanhMuc(ma)?.tkKho
+  return typeof tk === 'string' ? tk.trim() : ''
+}
+
 /** Tk kho của hàng theo danh mục hàng hoá; chưa khai thì hàng theo dõi tồn 156, còn lại 152 */
 export function tkKhoBan(ma?: string): string {
   const tk = dongDanhMuc(ma)?.tkKho

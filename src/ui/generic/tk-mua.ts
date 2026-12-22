@@ -1,5 +1,6 @@
 // Tài khoản hạch toán của chứng từ mua hàng (4.1.1, 4.1.2): Tk thanh toán, Tk kho, Tk thuế theo từng dòng
 import { CCDC_HANG, NVL } from '../../data/mock'
+import { tkKhoDanhMuc } from '../../modules/ban-hang/tk-hang-ban'
 import { tkCuaQuy, type Dong } from './gen'
 
 /** Giá trị mặc định chứng từ nhập mua của cửa hàng lập phiếu. Tạm cố định, chưa có màn khai báo theo cửa hàng.
@@ -37,6 +38,8 @@ export function tkPhieuMua(r: Record<string, unknown> | undefined, _httt: HinhTh
 export function tkKhoCua(d: Dong, khongKho?: boolean, tkCpGoiY?: string): string {
   if (khongKho) return d.tkCp || tkCpGoiY || '6422'
   if (d.tkCp) return d.tkCp   // mặc định dòng theo cửa hàng (Giá trị mặc định)
+  const tkDm = tkKhoDanhMuc(d.ma)   // Tk kho khai ở danh mục hàng hoá (1.2) được ưu tiên
+  if (tkDm) return tkDm
   return (NVL as { ma: string; tkKho?: string }[]).find(h => h.ma === d.ma)?.tkKho || (CCDC_HANG.some(h => h.ma === d.ma) ? '153' : '152')
 }
 
