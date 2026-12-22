@@ -29,6 +29,8 @@ export interface ChonHaiCotProps {
   the?: boolean
   /** Cùng chip: ghi đủ tên đã chọn, cách nhau dấu phẩy, ô cao theo nội dung (T1102) */
   dayDu?: boolean
+  /** Cùng dayDu: ô chỉ ghi giá trị (vd số tài khoản) cách nhau dấu phẩy, không ghi tên */
+  chiGiaTri?: boolean
 }
 
 export function ChonHaiCot({
@@ -45,6 +47,7 @@ export function ChonHaiCot({
   chip = false,
   the = false,
   dayDu = false,
+  chiGiaTri = false,
 }: ChonHaiCotProps) {
   const laMobile = useLaMobile()
   const [mo, setMo] = useState(false)
@@ -382,7 +385,7 @@ export function ChonHaiCot({
                 <span className="chc-goi-y">{goiY || 'Tất cả'}</span>
               ) : daChon.length === 1 || dayDu ? (
                 <span className="chc-mot-ten">
-                  {daChon.map(x => x.t).join(', ')}
+                  {daChon.map(x => chiGiaTri ? x.v : x.t).join(', ')}
                 </span>
               ) : (
                 <>

@@ -60,9 +60,12 @@ export interface Session {
   lamTronSo?: Record<string, LamTronSo>   // quy định làm tròn số theo đơn vị, chọn ở Cấu hình kế toán; chưa đặt là đơn giá 2, tiền ngoại tệ 2, tiền VND 0, số lượng 2, định lượng 2, tỷ lệ 2
   kieuSo?: Record<string, KieuSo>   // quy định chữ số và dấu phân cách theo đơn vị, chọn ở Cấu hình kế toán: 'vn' 1.234.567,89 (mặc định), 'qt' 1,234,567.89 (T710)
   tienTeChinh?: Record<string, string>   // tiền tệ chính theo đơn vị, chọn ở Cấu hình kế toán > Cấu hình chung; chưa đặt là VND
+  suDungNgoaiTe?: Record<string, boolean>   // tích Sử dụng ngoại tệ ở Cấu hình kế toán > Cấu hình chung > Tiền tệ, theo đơn vị; chưa đặt là tắt
   lyDoGhiDe?: Record<string, Record<string, { chiPhi: number; phanBo: number; nhomCp: string; tk?: string; tkTraTruoc?: string }>>   // lý do nghiệp vụ có sẵn sửa tích Là chi phí, Chi phí phân bổ nhiều kỳ, nhóm lý do theo đơn vị; khoá mã lý do (T700)
   giamVat?: Record<string, CauHinhGiamVat>   // giảm thuế GTGT theo nghị quyết theo đơn vị, chọn ở Cấu hình kế toán; chưa đặt là giảm 20% theo nghị quyết mới nhất (T754)
   tuDongPhanBo?: Record<string, boolean>   // gói Plus, Pro: Tự động phân bổ chi phí trả trước, theo đơn vị; chưa đặt là tắt, bật thì tới ngày cuối kỳ kỳ phân bổ tự chuyển Đã phân bổ (T969)
+  tkChiPhiGiaThanh?: Record<string, string>   // gói Plus, Pro: Tài khoản chi phí giá thành theo đơn vị, chọn ở Cấu hình kế toán > Cấu hình chung > Giá thành; tích chọn nhiều, cả tài khoản tổng hợp lẫn chi tiết; lưu một chuỗi, các số tài khoản cách nhau dấu phẩy; chưa đặt là 621,622,627
+  tkTinhGiaThanh?: Record<string, string>   // gói Plus, Pro: Tài khoản tính giá thành theo đơn vị, cùng cách chọn và cách lưu với tkChiPhiGiaThanh; chưa đặt là 154
   tkTheoNhom?: Record<string, boolean>   // gói Pro: Tài khoản hàng hoá theo nhóm hàng hoá, theo đơn vị; chưa đặt là bật, hàng hoá kế thừa tài khoản của nhóm, chỉ đọc
   hddt?: Record<string, CauHinhHddt>   // thiết lập xuất hoá đơn điện tử theo đơn vị, chọn ở Cấu hình kế toán (T763)
   hangGiamVat?: Record<string, Record<string, boolean>>   // ô tích Giảm thuế theo quy định của hàng hoá theo đơn vị; khoá mã hàng (T754)

@@ -57153,10 +57153,21 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 /* ── Thuế và hóa đơn: bảng cửa hàng từ FABi, chọn chứng từ xuất hoá đơn điện tử (T1102) ── */
 .ch-hd-cuon { overflow-x: auto; }
 .ch-hd-ct { display: flex; flex-direction: column; gap: 10px; }
-.ch-hd-ct .chc-o { width: 100%; height: auto; min-height: 34px; }
+.ch-hd-ct .chc-o { width: 100%; height: auto; min-height: 34px; }
+
 .ch-hd-ct .chc-o .chc-gia-tri-wrap, .ch-hd-ct .chc-o .chc-mot-ten { white-space: normal; overflow: visible; }
 
 /* ── Bảng chứng từ xuất HĐĐT: cột cố định, đổi lựa chọn không nhảy độ rộng (T1102) ── */
 .ch-hd-ct .ch-hd-tbl { table-layout: fixed; }
 .ch-hd-ct .ch-hd-tbl th:nth-child(1) { width: 30%; }
 .ch-hd-ct .ch-hd-tbl th:nth-child(2), .ch-hd-ct .ch-hd-tbl th:nth-child(3) { width: 20%; }
+
+/* ── Giá thành: ô chọn nhiều tài khoản ghi số cách nhau dấu phẩy, ô cao theo nội dung ── */
+[data-hd="tkGiaThanh"] .chc-o { height: auto; min-height: 40px; align-items: flex-start; padding-top: 8px; padding-bottom: 8px; }
+[data-hd="tkGiaThanh"] .chc-o .chc-gia-tri-wrap, [data-hd="tkGiaThanh"] .chc-o .chc-mot-ten { white-space: normal; overflow: visible; word-break: break-word; }
+
+/* ── Thẻ Hàng hoá gộp ô tính giá xuất kho và công tắc tài khoản theo nhóm: cách nhau ── */
+.ch-hh-tk { margin-top: 16px; }
+
+/* ── Thẻ Tiền tệ: ô Sử dụng ngoại tệ cùng hàng với Tiền tệ chính, thẳng hàng với ô chọn ── */
+.ch-nt-ngoai .ch-nt-bat { display: flex; align-items: center; gap: 10px; height: 40px; font-weight: 500; color: var(--ink); cursor: pointer; }

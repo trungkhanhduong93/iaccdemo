@@ -243,7 +243,7 @@ export function ChonCoTim({ ds, value, onChange, nhan, hienChon, dau, chan, clas
 }
 
 /** Ô chọn nhiều hai cột dùng chung (T154, T380, T381): bảng hai cột Chưa chọn | Đã chọn */
-export function ChonNhieu({ ds, value, onChange, nhan, goiY, the }: {
+export function ChonNhieu({ ds, value, onChange, nhan, goiY, the, dayDu, chiGiaTri }: {
   ds: MucTim[]
   value: string[]
   onChange: (v: string[]) => void
@@ -251,6 +251,8 @@ export function ChonNhieu({ ds, value, onChange, nhan, goiY, the }: {
   goiY: string                               // chữ mờ khi để trống
   tenDm?: string                             // tên mục trong nút thêm mới, vd "kho", mặc định theo tên ô
   the?: boolean                              // hiện các mục đã chọn dạng thẻ có nút x (T751, T995)
+  dayDu?: boolean                            // ô ghi đủ mục đã chọn cách nhau dấu phẩy, ô cao theo nội dung
+  chiGiaTri?: boolean                        // cùng dayDu: chỉ ghi mã (giá trị v), không ghi tên
 }) {
   return (
     <ChonHaiCot
@@ -260,6 +262,9 @@ export function ChonNhieu({ ds, value, onChange, nhan, goiY, the }: {
       nhan={nhan}
       goiY={goiY}
       the={the}
+      chip={dayDu}
+      dayDu={dayDu}
+      chiGiaTri={chiGiaTri}
     />
   )
 }

@@ -23,6 +23,12 @@ import type { CauHinhDM } from '../danh-muc/truong-dm'
 import type { KieuSo } from '../../ui/format'
 import { LAM_TRON_MAC_DINH, O_LAM_TRON, type LamTronSo } from '../../app/lam-tron-so'
 import { CauHinhChungTu } from './CauHinhChungTu'
+import { heThongTk } from '../danh-muc/he-thong-tk'
+import { ChonNhieu } from '../danh-muc/QuyDoiDvt'
+
+// Tài khoản chi phí giá thành mặc định khi đơn vị chưa lưu cấu hình (đã lưu rỗng thì giữ rỗng)
+const TK_CHI_PHI_GT_MAC_DINH = '621,622,627'
+const TK_TINH_GT_MAC_DINH = '154'
 import { dsLoaiCt } from '../../app/ds-loai-ct'
 import { CauHinhBaoCao } from './cong-thuc-bao-cao/CauHinhBaoCao'
 import { DS_TIEN_TE, TIEN_TE_MAC_DINH } from '../danh-muc/tien-te'
@@ -722,10 +728,17 @@ export function CauHinh({ sc, mod }: ScreenProps) {
   const [tuDongPb, setTuDongPb] = useState(Boolean(s.tuDongPhanBo?.[s.donVi]))
   // Quy định làm tròn số: số thập phân từng loại số, dùng khi tính, làm tròn (bóc tách thuế khi đơn giá gồm thuế) và hiện số tiền VND
   const [lt, setLt] = useState<LamTronSo>({ ...LAM_TRON_MAC_DINH, ...s.lamTronSo?.[s.donVi] })
+  // Giá thành: tài khoản chi phí giá thành, chọn nhiều, được chọn cả tài khoản tổng hợp (gói Plus, Pro)
+  const coGiaThanh = s.goi === 'PL' || s.goi === 'PR'
+  const tachTk = (v?: string) => (v ?? '').split(',').map(x => x.trim()).filter(Boolean)
+  const [tkGt, setTkGt] = useState<string[]>(tachTk(s.tkChiPhiGiaThanh?.[s.donVi] ?? TK_CHI_PHI_GT_MAC_DINH))
+  const [tkTinhGt, setTkTinhGt] = useState<string[]>(tachTk(s.tkTinhGiaThanh?.[s.donVi] ?? TK_TINH_GT_MAC_DINH))
+  const dsTkGt = useMemo(() => heThongTk(s.cheDo).map(t => ({ v: t.so, t: `${t.so} - ${t.ten}` })), [s.cheDo])
   // Kỳ kết chuyển cuối kỳ (T1025): tháng, quý hoặc năm; màn Tổng hợp › Kết chuyển chỉ cho chọn kỳ theo kiểu này
   const coKetChuyen = coTrongGoi('10.1.5', s.goi) && (s.cheDo === 'TT99' || s.cheDo === 'TT133')
   const [kyKc, setKyKc] = useState<'thang' | 'quy' | 'nam'>(s.kyKetChuyen?.[s.donVi] ?? 'thang')
   // Tiền tệ chính của đơn vị: mặc định VND; danh sách lấy từ danh mục tiền tệ (1.9)
+  const [ngoaiTe, setNgoaiTe] = useState(Boolean(s.suDungNgoaiTe?.[s.donVi]))
   const [tienTe, setTienTe] = useState(s.tienTeChinh?.[s.donVi] ?? TIEN_TE_MAC_DINH)
   const [searchParams] = useSearchParams()
   const tabQuery = searchParams.get('tab')
@@ -737,10 +750,11 @@ export function CauHinh({ sc, mod }: ScreenProps) {
     const loi = loiGv() ?? (coHddt ? loiHddt(hd) : null)
     if (loi) { toast(loi, { loai: 'loi' }); return }
     const gvLuu = { ...gv, ds: [dongGv] }
-    set({ kieuSo: { ...s.kieuSo, [s.donVi]: kieu }, tienTeChinh: { ...s.tienTeChinh, [s.donVi]: tienTe }, lamTronSo: { ...s.lamTronSo, [s.donVi]: lt }, ...(suaGiamVat ? { giamVat: { ...s.giamVat, [s.donVi]: gvLuu } } : {}),
+    set({ kieuSo: { ...s.kieuSo, [s.donVi]: kieu }, tienTeChinh: { ...s.tienTeChinh, [s.donVi]: tienTe }, suDungNgoaiTe: { ...s.suDungNgoaiTe, [s.donVi]: ngoaiTe }, lamTronSo: { ...s.lamTronSo, [s.donVi]: lt }, ...(suaGiamVat ? { giamVat: { ...s.giamVat, [s.donVi]: gvLuu } } : {}),
       ...(coHddt ? { hddt: { ...s.hddt, [s.donVi]: hd } } : {}),
       ...(coTkNhom ? { tkTheoNhom: { ...s.tkTheoNhom, [s.donVi]: tkNhom } } : {}),
       ...(coTuDongPb ? { tuDongPhanBo: { ...s.tuDongPhanBo, [s.donVi]: tuDongPb } } : {}),
+      ...(coGiaThanh ? { tkChiPhiGiaThanh: { ...s.tkChiPhiGiaThanh, [s.donVi]: tkGt.join(',') }, tkTinhGiaThanh: { ...s.tkTinhGiaThanh, [s.donVi]: tkTinhGt.join(',') } } : {}),
       ...(coKetChuyen ? { kyKetChuyen: { ...s.kyKetChuyen, [s.donVi]: kyKc } } : {}) }); toast('Đã lưu cấu hình')
   }
   // Hai cột xếp riêng (T784): cột phải là Hoá đơn điện tử, Giảm thuế GTGT; không có hai thẻ này thì Bộ định khoản, Đánh số chứng từ sang cột phải
@@ -768,6 +782,11 @@ export function CauHinh({ sc, mod }: ScreenProps) {
             <div className="f c2"><label>Tiền tệ chính</label>
               <Select className="inp" value={tienTe} aria-label="Tiền tệ chính" onChange={e => setTienTe(e.target.value)}
                 ds={DS_TIEN_TE.map(t => ({ v: t.ma, t: `${t.ma} - ${t.ten}` }))} /></div>
+            <div className="f ch-nt-ngoai" data-hd="suDungNgoaiTe">
+              <label aria-hidden="true">&nbsp;</label>
+              <label className="ch-nt-bat"><input type="checkbox" className="bat-tat" checked={ngoaiTe} onChange={e => setNgoaiTe(e.target.checked)} />
+                Sử dụng ngoại tệ</label>
+            </div>
           </div>
           <Note kind="gray">Mặc định VND. Các tiền tệ khác trong danh mục tiền tệ được coi là ngoại tệ khi hạch toán.</Note>
         </Card>
@@ -792,26 +811,23 @@ export function CauHinh({ sc, mod }: ScreenProps) {
                   onChange={e => { const n = Number(e.target.value.replace(/\D/g, '').slice(-1) || 0); setLt(x => ({ ...x, [k]: Math.min(n, k === 'vnd' ? 4 : 6) })) }} /></div>
             ))}
           </div>
-          <Note kind="gray">Số thập phân VND dùng để làm tròn khi tính thuế, hạch toán, ví dụ tách tiền thuế khi chứng từ bán hàng tích Đơn giá bao gồm thuế.</Note>
         </Card>
         </div>
         <div className="grid" style={cot}>
         {/* Chuyển từ Thông tin đơn vị sang Cấu hình kế toán; gói Standard ẩn, mặc định bình quân cuối kỳ (T268) */}
         {s.goi !== 'S' && (
-          <Card title="Tính giá xuất kho">
+          <Card title="Hàng hoá">
             <div className="form-grid ch-so" data-hd="giaXuatKho">
               <div className="f c2"><label>Phương pháp tính giá xuất kho</label>
                 <Select className="inp" aria-label="Phương pháp tính giá xuất kho"><option>Bình quân gia quyền cuối kỳ</option>{/* Tạm thời chỉ giữ bình quân gia quyền; bình quân tức thời, nhập trước xuất trước sẽ mở lại sau */}</Select></div>
             </div>
-          </Card>
-        )}
-        {coTkNhom && (
-          <Card title="Hàng hoá">
-            <div className="ch-gv" data-hd="tkTheoNhom">
-              <label className="ch-gv-bat"><input type="checkbox" className="bat-tat" checked={tkNhom} onChange={e => setTkNhom(e.target.checked)} />
-                Tài khoản hàng hoá theo nhóm hàng hoá</label>
-            </div>
-            <Note kind="gray">{tkNhom ? 'Chọn nhóm hàng hoá thì hàng hoá lấy tài khoản của nhóm, không sửa được ở hàng hoá.' : 'Không tích: sửa được tài khoản kho, doanh thu, giá vốn, chi phí, hàng bán trả lại ngay ở hàng hoá.'}</Note>
+            {coTkNhom && <>
+              <div className="ch-gv ch-hh-tk" data-hd="tkTheoNhom">
+                <label className="ch-gv-bat"><input type="checkbox" className="bat-tat" checked={tkNhom} onChange={e => setTkNhom(e.target.checked)} />
+                  Tài khoản hàng hoá theo nhóm hàng hoá</label>
+              </div>
+              <Note kind="gray">{tkNhom ? 'Chọn nhóm hàng hoá thì hàng hoá lấy tài khoản của nhóm, không sửa được ở hàng hoá.' : 'Không tích: sửa được tài khoản kho, doanh thu, giá vốn, chi phí, hàng bán trả lại ngay ở hàng hoá.'}</Note>
+            </>}
           </Card>
         )}
         {coKetChuyen && (
@@ -821,7 +837,16 @@ export function CauHinh({ sc, mod }: ScreenProps) {
                 <Select className="inp" value={kyKc} aria-label="Kỳ kết chuyển cuối kỳ" onChange={e => setKyKc(e.target.value as 'thang' | 'quy' | 'nam')}
                   ds={[{ v: 'thang', t: 'Theo tháng' }, { v: 'quy', t: 'Theo quý' }, { v: 'nam', t: 'Theo năm' }]} /></div>
             </div>
-            <Note kind="gray">Màn Tổng hợp, Kết chuyển chọn kỳ theo cách này. Ngày chứng từ kết chuyển là ngày cuối của kỳ.</Note>
+          </Card>
+        )}
+        {coGiaThanh && (
+          <Card title="Giá thành">
+            <div className="form-grid ch-so" data-hd="tkGiaThanh">
+              <div className="f c2"><label>Tài khoản chi phí giá thành</label>
+                <ChonNhieu ds={dsTkGt} value={tkGt} onChange={setTkGt} nhan="tài khoản chi phí giá thành" goiY="Chọn tài khoản" dayDu chiGiaTri /></div>
+              <div className="f c2"><label>Tài khoản tính giá thành</label>
+                <ChonNhieu ds={dsTkGt} value={tkTinhGt} onChange={setTkTinhGt} nhan="tài khoản tính giá thành" goiY="Chọn tài khoản" dayDu chiGiaTri /></div>
+            </div>
           </Card>
         )}
         {coTuDongPb && (
@@ -830,7 +855,6 @@ export function CauHinh({ sc, mod }: ScreenProps) {
               <label className="ch-gv-bat"><input type="checkbox" className="bat-tat" checked={tuDongPb} onChange={e => setTuDongPb(e.target.checked)} />
                 Tự động phân bổ chi phí trả trước</label>
             </div>
-            <Note kind="gray">{tuDongPb ? 'Tới ngày cuối kỳ, kỳ phân bổ của thẻ chi phí phân bổ tự chuyển sang Đã phân bổ.' : 'Không tích: bấm Phân bổ ở danh sách thẻ chi phí phân bổ thì kỳ đang chọn mới chuyển sang Đã phân bổ.'}{s.goi === 'PR' && ' Gói Pro: Đã phân bổ sinh bút toán Nợ TK chi phí, Có TK chi phí trả trước trên thẻ.'}</Note>
           </Card>
         )}
         </div>
