@@ -839,6 +839,7 @@ export function tinhBaoCao(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): KetQua {
   const dienGiai: Record<string, Record<string, DienGiai[]>> = {}
   const loi: Loi[] = []
   const chuaTinh: KetQua['chuaTinh'] = []
+  const tach: KetQua['tach'] = {}
 
   for (const d of mau.dong) {
     if (d.kieu !== 'chiTiet') continue
@@ -876,7 +877,7 @@ export function tinhBaoCao(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): KetQua {
       dongId: kqToPoDong.dongId,
       thongBao: `Vòng tính: ${kqToPoDong.chuoi.join(' → ')}.`,
     })
-    return { giaTri, dienGiai, loi, chuaTinh }
+    return { giaTri, dienGiai, loi, chuaTinh, tach }
   }
 
   for (const d of mau.dong) {
@@ -974,7 +975,7 @@ export function tinhBaoCao(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): KetQua {
       muc: 'nang',
       thongBao: `Vòng tính cột: ${kqToPoCot.chuoi.join(' → ')}.`,
     })
-    return { giaTri, dienGiai, loi, chuaTinh }
+    return { giaTri, dienGiai, loi, chuaTinh, tach }
   }
 
   const cotTheoId = new Map(mau.cot.map(c => [c.id, c]))
@@ -1023,5 +1024,5 @@ export function tinhBaoCao(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): KetQua {
     }
   }
 
-  return { giaTri, dienGiai, loi, chuaTinh }
+  return { giaTri, dienGiai, loi, chuaTinh, tach }
 }

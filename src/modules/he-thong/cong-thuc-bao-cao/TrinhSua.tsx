@@ -158,7 +158,7 @@ function taoPatchDong(d: ChiTieu, g: ChiTieu): Partial<TruongDe> {
   if (Boolean(d.amVe0) !== Boolean(g.amVe0)) patch.amVe0 = Boolean(d.amVe0)
   if (Boolean(d.dam) !== Boolean(g.dam)) patch.dam = Boolean(d.dam)
   if (Boolean(d.an) !== Boolean(g.an)) patch.an = Boolean(d.an)
-  if (Boolean(d.anKhiNop) !== Boolean(g.anKhiNop)) patch.anKhiNop = Boolean(d.anKhiNop)
+  if (d.nhom !== g.nhom) patch.nhom = d.nhom
   if ((d.bieuThuc ?? '') !== (g.bieuThuc ?? '')) patch.bieuThuc = d.bieuThuc ?? ''
   const tpD = chuanHoaDsThanhPhan(d.thanhPhan)
   const tpG = chuanHoaDsThanhPhan(g.thanhPhan)
@@ -264,6 +264,9 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
 
   const dsTk = useMemo(() => heThongTk(cheDoBc), [cheDoBc])
   const dsCotDong = useMemo(() => mau.cot.filter(c => c.kieu === 'dong'), [mau.cot])
+  const [maCotChon, setMaCotChon] = useState('')
+  /** Cột đang khai ở khung dưới; cột đã chọn bị xoá thì về cột số đầu tiên */
+  const cotChon = dsCotDong.find(c => c.ma === maCotChon) ?? dsCotDong[0] ?? null
 
   const dongTheoMa = useMemo(() => {
     const m = new Map<string, ChiTieu>()
@@ -345,7 +348,6 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
         kieu: 'chiTiet',
         thanhPhan: [],
         chaId: cha.id,
-        anKhiNop: mau.loai === 'bctc',
         phapDinh: false,
       }
       const idxCha = ds.findIndex(x => x.id === cha.id)
@@ -688,13 +690,12 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                 <th className="c">In đậm</th>
                 <th className="c">Lấy số &gt;= 0</th>
                 <th className="c">Ẩn</th>
-                <th className="c">Ẩn khi in</th>
               </tr>
             </thead>
             <tbody>
               {mau.dong.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="ts1077-rong">
+                  <td colSpan={8} className="ts1077-rong">
                     Báo cáo chưa có chỉ tiêu nào. Bấm &quot;Thêm dòng chỉ tiêu&quot; để tạo dòng đầu tiên.
                   </td>
                 </tr>
@@ -835,16 +836,6 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                         onChange={e => capNhatDong(d.id, x => ({ ...x, an: e.target.checked }))}
                       />
                     </td>
-                    <td className="c">
-                      <input
-                        type="checkbox"
-                        className="ts1077-chk"
-                        aria-label={`Ẩn khi in dòng ${d.ma || idx + 1}`}
-                        checked={Boolean(d.anKhiNop)}
-                        disabled={laTieuDe}
-                        onChange={e => capNhatDong(d.id, x => ({ ...x, anKhiNop: e.target.checked }))}
-                      />
-                    </td>
                   </tr>
                 )
               })}
@@ -864,12 +855,12 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
 
         <div className="ts1078-duoi">
           {dongChon ? (
-        dongChon.kieu === 'chiTiet' ? (
+        dongChon.kieu === 'chiTiet' && cotChon ? (
           <LuoiThanhPhan
             dong={dongChon}
+            cot={cotChon}
             khoa={s.goi !== 'PR'}
             dsTk={dsTk}
-            dsCot={mau.cot}
             onDoi={ds => capNhatDong(dongChon.id, d => ({ ...d, thanhPhan: ds }))}
           />
         ) : (

@@ -42,6 +42,12 @@ export const COT_LOC: CotLoc[] = [
   { k: 'ld', ten: 'Lý do nghiệp vụ', nhom: 'Thuế, tài sản', tinh: true, ds: () => LY_DO.filter(x => x.ma.startsWith('THU') || x.ma.startsWith('CHI')).map(x => ({ ma: x.ma, ten: x.ten })) },
 ]
 
+const haChuDau = (s: string) => (/^\p{Lu}{2}/u.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1))
+/** Nhãn cột lọc ở ô Field nhóm: 'Mã lý do nghiệp vụ' */
+export const nhanFieldNhom = (c: CotLoc) => `Mã ${haChuDau(c.ten)}`
+/** Nhãn cột lọc ở ô Bảng nhóm: 'Danh mục lý do nghiệp vụ' */
+export const nhanBangNhom = (c: CotLoc) => `Danh mục ${haChuDau(c.ten)}`
+
 export interface NguonLuaChon {
   key: string
   nhan: string

@@ -65,7 +65,7 @@ export function XemTruocBaoCao({ mau, cheDo, onDong }: XemTruocBaoCaoProps) {
   const thongTinKy = useMemo(() => dinhDangKhoang(khoang), [khoang])
   const dsCot = useMemo(() => cotHien(mau.cot), [mau.cot])
   const kq = useMemo(() => tinhBaoCao(mau, khoang, cheDo), [mau, khoang, cheDo])
-  const dongHien = useMemo(() => mau.dong.filter(d => !d.an && !d.anKhiNop), [mau.dong])
+  const dongHien = useMemo(() => mau.dong.filter(d => !d.an), [mau.dong])
 
   const chuaTinhTheoDong = useMemo(() => {
     const map = new Map<string, Set<KhoaLoc>>()

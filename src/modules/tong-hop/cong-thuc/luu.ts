@@ -83,7 +83,7 @@ function chepTruongDe(dich: ChiTieu, nguon: Partial<TruongDe>): void {
   if (nguon.amVe0 !== undefined) dich.amVe0 = nguon.amVe0
   if (nguon.dam !== undefined) dich.dam = nguon.dam
   if (nguon.an !== undefined) dich.an = nguon.an
-  if (nguon.anKhiNop !== undefined) dich.anKhiNop = nguon.anKhiNop
+  if (nguon.nhom !== undefined) dich.nhom = nguon.nhom
 }
 
 /** Gộp mẫu gốc với phần sửa của công ty: chỉ đè TruongDe trên dòng pháp định, chèn them sau chaId. */

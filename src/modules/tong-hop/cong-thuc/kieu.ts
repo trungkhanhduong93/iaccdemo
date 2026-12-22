@@ -51,7 +51,8 @@ export interface ChiTieu {
   amVe0?: boolean
   dam?: boolean
   an?: boolean
-  anKhiNop?: boolean
+  /** kieu = 'chiTiet': tách dòng theo mã của cột lọc này khi hiện báo cáo (Field nhóm, Bảng nhóm, QD143) */
+  nhom?: KhoaLoc
   phapDinh?: boolean
   chaId?: string
   drill?: string
@@ -84,7 +85,7 @@ export interface MauBaoCao {
 }
 
 /** Trường của dòng pháp định công ty được đè */
-export type TruongDe = Pick<ChiTieu, 'kieu' | 'thanhPhan' | 'bieuThuc' | 'nhapTay' | 'amVe0' | 'dam' | 'an' | 'anKhiNop'>
+export type TruongDe = Pick<ChiTieu, 'kieu' | 'thanhPhan' | 'bieuThuc' | 'nhapTay' | 'amVe0' | 'dam' | 'an' | 'nhom'>
 
 export interface BanGhiDe {
   maMau: MaMau
@@ -121,6 +122,16 @@ export interface Loi {
 /** Một dòng của hộp "Vì sao ra số này" */
 export interface DienGiai { thanhPhanId: string; tk: string; giaTri: number }
 
+/** Một dòng con của chỉ tiêu có `nhom` (QD143) */
+export interface DongTach {
+  /** Mã trong danh mục nhóm; '' là phần bút toán không có mã */
+  ma: string
+  /** Tên trong danh mục, không có tên thì là mã; phần không có mã thì là tên chỉ tiêu */
+  ten: string
+  /** Khoá là id cột, cùng khoá với giaTri[dongId] */
+  giaTri: Record<string, number | null>
+}
+
 export interface KetQua {
   /** giaTri[dongId][cotId]; null là ô trống (dòng tiêu đề, chia cho 0, chưa có dữ liệu) */
   giaTri: Record<string, Record<string, number | null>>
@@ -128,10 +139,13 @@ export interface KetQua {
   loi: Loi[]
   /** Thành phần có lọc theo cột chưa có dữ liệu mẫu (tinh: false): không cộng, ghi chú dưới báo cáo */
   chuaTinh: { dongId: string; thanhPhanId: string; cot: KhoaLoc[] }[]
+  /** tach[dongId]: dòng con của chỉ tiêu có `nhom`, đã xếp thứ tự. Không có khoá thì dòng hiện như thường */
+  tach: Record<string, DongTach[]>
 }
 
 // Chữ ký hàm chốt cho các file cùng thư mục:
 // tinh.ts:     export function tinhBaoCao(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): KetQua
+// dong-hien.ts: export function dongHienBaoCao(mau: MauBaoCao, kq: KetQua): DongHien[]
 // kiem.ts:     export function kiemMau(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): Loi[]
 // mau-goc.ts:  export const MAU_GOC: Record<MaMau, MauBaoCao>
 // luu.ts:      export function gopMau(goc: MauBaoCao, de: BanGhiDe | null): MauBaoCao

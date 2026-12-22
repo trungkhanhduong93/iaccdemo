@@ -12,7 +12,9 @@ export interface LuoiThanhPhanProps {
   dong: ChiTieu
   khoa: boolean
   dsTk: readonly TaiKhoanDef[]
-  dsCot: CotBaoCao[]
+  /** Cột của ô đang khai: lưới chỉ hiện và chỉ thêm thành phần của cột này (QD143) */
+  cot: CotBaoCao
+  /** Nhận cả danh sách thành phần của dòng, gồm thành phần của cột khác giữ nguyên */
   onDoi: (ds: ThanhPhan[]) => void
 }
 
@@ -540,7 +542,8 @@ function ONguon({
   )
 }
 
-export function LuoiThanhPhan({ dong, khoa, dsTk, dsCot, onDoi }: LuoiThanhPhanProps) {
+export function LuoiThanhPhan({ dong, cot, khoa, dsTk, onDoi }: LuoiThanhPhanProps) {
+  const dsCot = useMemo(() => [cot], [cot])
   const ds = dong.thanhPhan ?? []
   const [chonId, setChonId] = useState<string | null>(() => ds[0]?.id ?? null)
   const dsCotDong = useMemo(() => dsCot.filter(c => c.kieu === 'dong'), [dsCot])
