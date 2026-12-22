@@ -100,6 +100,7 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 | T243 | `tools/kiem_tra.py` (bước T238) lưu ảnh chụp vào đường dẫn cố định `C:/Users/trung.duong/.gemini/...`, máy khác chạy `--nhanh` báo PermissionError, dừng giữa chừng. Đổi sang thư mục tạm hoặc bỏ chụp | | Chờ | Phát hiện khi PhuongXT kiểm T232 ngày 14/10/2026; đã kiểm bằng bản sao tạm đổi đường dẫn, không lỗi |
 | T249 | Báo cáo bán hàng (`src/modules/ban-hang/bao-cao.ts`, hàm `dongBan`) còn đọc chứng từ Xuất bán POS theo kênh (`theoKenh`), số chứng từ trên báo cáo khác số hoá đơn ở danh sách từ T247; đổi sang `theoDon` để bấm số mở đúng phiếu | | Chờ | Phát hiện khi làm T247 ngày 15/10/2026. Tổng doanh thu không đổi |
 | T619 | Web, phiếu sản xuất và điều chuyển kho (`BangSanXuat.tsx`, `BangDieuChuyen.tsx`, tiêu đề 2 tầng): kéo giãn độ rộng cột như chi tiết chứng từ khác (T618) |  | Chờ | Dùng `ThKeo`, `useDoRongCot` trong `Table.tsx` |
+| T1115 | Báo cáo 3.2.10: phân rõ khu Phải thu và Phương thức thanh toán, bỏ cột Số hoá đơn, số liệu mẫu nhiều ngày khớp, vài ngày lệch | Trum | Đang làm | Sửa `ban-hang/bao-cao.ts`, `ChungTuBanHang.tsx` (luật đơn chưa thu), `thu-pos.ts`, `ReportScreen.tsx`, `MBaoCaoDong.tsx`, `app.css` |
 
 ## Đã xong
 
