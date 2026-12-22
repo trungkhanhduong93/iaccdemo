@@ -1498,3 +1498,5 @@ Trum chốt 14/12/2026 (T1063, T1064, T1065, T1066, T1067):
 - Phải thu cộng từ đơn Bán hàng POS 3.1.1. Cột phương thức chỉ cộng phiếu thu tham chiếu tới đơn đó, phiếu thu tạo tay không tính.
 - Chênh lệch = tiền đã thu trừ Tổng tiền: âm là thiếu, dương là thừa. Đơn app giao đồ ăn chưa có phiếu thu nên tính là thiếu.
 - Mở cho gói Standard, Plus, Pro.
+
+## QD143. Khai công thức báo cáo theo từng ô, Field nhóm và Bảng nhóm (đang soạn)
