@@ -2,6 +2,10 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 22/12/2026
+
+- T1110: Báo cáo kiểm kê gói Standard có thêm cột Tồn hệ thống, Tồn thực tế. Gói Plus, Pro đổi tên hai cột này cho gọn.
+
 ## 21/12/2026
 
 - T1109: Phiếu bán hàng chọn được mọi hàng đang hoạt động của danh mục Hàng hoá, trừ nguyên vật liệu, công cụ dụng cụ. Gói Pro: chứng từ bán hàng, hàng bán trả lại, bán nội bộ, Bán hàng POS hiện cột Tk kho; tài khoản trên phiếu lấy đúng theo danh mục hàng hoá.

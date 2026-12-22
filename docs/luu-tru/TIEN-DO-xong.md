@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1110 | Báo cáo kiểm kê web (5.2.15): gói Standard thêm cột Tồn hệ thống, Tồn thực tế trước Thừa, Thiếu; Plus, Pro đổi tên hai cột này (bỏ chữ "cuối") | Trum | Xong 22/12/2026 | [nhật ký](../nhat-ky/2026-12-22-trum-bao-cao-kiem-ke-ton-standard.md) |
 | T1109 | Phiếu bán chọn hàng theo danh mục đang hoạt động; gói Pro hiện cột Tk kho trên chứng từ bán | dinhlanphuongipacc | 21/12/2026 | [2026-12-21-dinhlanphuongipacc-doi-nhom-hang-tk-kho](../nhat-ky/2026-12-21-dinhlanphuongipacc-doi-nhom-hang-tk-kho.md) |
 | T1108 | Gói Pro: đổi nhóm hàng làm đổi tài khoản đã phát sinh thì cảnh báo, khoá sổ thì chặn lưu | dinhlanphuongipacc | 21/12/2026 | [2026-12-21-dinhlanphuongipacc-doi-nhom-hang-tk-kho](../nhat-ky/2026-12-21-dinhlanphuongipacc-doi-nhom-hang-tk-kho.md) |
 | T1107 | Phiếu xuất kho: công tắc Lập kèm hoá đơn hoặc Xuất HĐĐT; cột Mặc định Xuất HĐĐT ở Cấu hình kế toán; xuất điều chuyển mới có sẵn một dòng | dinhlanphuongipacc | 21/12/2026 | [2026-12-21-dinhlanphuongipacc-hddt-phieu-xuat-kho](../nhat-ky/2026-12-21-dinhlanphuongipacc-hddt-phieu-xuat-kho.md) |
