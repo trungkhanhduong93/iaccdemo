@@ -1491,3 +1491,5 @@ Trum chốt 14/12/2026 (T1063, T1064, T1065, T1066, T1067):
 
 - Cấu hình kế toán không còn khai kết nối iPOS Invoice, tên người mua mặc định, mẫu số, ký hiệu. Các thông tin này FABi trả về theo cửa hàng, chỉ đọc.
 - Người dùng chỉ bật Xuất hoá đơn điện tử và chọn loại chứng từ được xuất từ các chứng từ bán hàng, phiếu xuất kho, kèm mẫu số, ký hiệu mặc định từng loại (danh sách Invoice trả về). Cửa hàng không có trong danh sách FABi thì không được xuất.
+
+## QD142. Báo cáo hàng bán theo phương thức thanh toán lấy tiền từ phiếu thu tham chiếu (đang soạn)
