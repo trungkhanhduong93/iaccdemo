@@ -10,7 +10,7 @@ import { kieuGhiSo } from '../../app/plan'
 import { CUA_HANG } from '../../data/mock'
 import { soQuyCn } from '../../modules/tien/SoQuy'
 import { dsTkTheoCheDo } from '../../modules/tong-hop/so-cai'
-import { CAU_HINH_BC, kyHieuBC, tenBC, tenQuyTm } from '../../modules/bao-cao/danh-sach'
+import { CAU_HINH_BC, kyHieuBC, phienMotCh, tenBC, tenQuyTm } from '../../modules/bao-cao/danh-sach'
 import { layNguonXuat, xuatFile, type NguonXuat } from '../bao-cao/xuat'
 import { fold, money, moneyD, rutGonSo } from '../format'
 import { Icon } from '../Icon'
@@ -128,7 +128,7 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
   const { loc, daXem } = useTrangThaiLoc(path)
   const kyDaXem = daXem?.ky || '9'
   const thang = Number(kyDaXem)
-  const cn = cfg.theoCn ? cuaHangHienTai(s) : undefined
+  const cn = cfg.theoCn ? cuaHangHienTai(phienMotCh(s, sc.slug, loc)) : undefined
   const chonQuy = loc.locQuy?.[0]
   const chonTk = (loc as any).locTk?.[0] || (loc as any).tk?.[0]
   const knMobile = useKhoangNgayMobile(path, kyDaXem)

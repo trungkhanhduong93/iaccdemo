@@ -7,7 +7,7 @@ import { tenMan } from '../../app/registry'
 import { kieuGhiSo } from '../../app/plan'
 import { cuaHangHienTai, donViHienTai, dsCuaHang, useSession, cheDoHienTai, gtgtTyLe } from '../../app/session'
 import { canCu, type CheDo } from '../../app/che-do'
-import { K_CUA_HANG, cachHkd, chonCuaHang, cauHinhBC, kyHieuBC, laDauBcMoi, laHkd, tenBC, tenTkNh, type LoaiBC } from '../../modules/bao-cao/danh-sach'
+import { K_CUA_HANG, cachHkd, chonCuaHang, cauHinhBC, kyHieuBC, laDauBcMoi, laHkd, motCuaHang, phienMotCh, tenBC, tenTkNh, type LoaiBC } from '../../modules/bao-cao/danh-sach'
 import * as HKD from '../../modules/bao-cao/tt152'
 import { dsTkTheoCheDo } from '../../modules/tong-hop/so-cai'
 import { CUA_HANG, HANG, HOM_NAY, KHACH, NCC, NVL, TK_NGAN_HANG } from '../../data/mock'
@@ -26,7 +26,7 @@ import { datNguonXuat, layNguonXuat, taoTenFile, xuatFile, type NguonXuat } from
 import { ChonHaiCot } from '../ChonHaiCot'
 import { OChonMot } from '../OChonMot'
 import {
-  useTrangThaiLoc, datLoc, datCotNhuDangXem, datTuyChon, xoaLoc,
+  useTrangThaiLoc, datLoc, datSanLoc, datCotNhuDangXem, datTuyChon, xoaLoc,
   datColsGoc, datDsKyMacDinh, datKyNhap, datKyMacDinh, xemBaoCao, useTuyChinhBC, bienDoiBang, luuTuyChinh,
   luuRongCotBC, taoCotGocTuCols, tinhGiaTriCotDong,
 } from '../bao-cao/tuyChinhBC'
@@ -132,12 +132,14 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
   const [khoangXem, setKhoangXem] = useState(khoang)
   const [moTuyChinh, setMoTuyChinh] = useState(false)
   const [moCauHinhCot, setMoCauHinhCot] = useState(false)
-  const { s, toast } = useSession()
+  const { s: phien, toast } = useSession()
   const laMobile = useLaMobile()
   const viTri = useLocation()
   const path = viTri.pathname
   const nav = useNavigate()
   const slug = useParams().slug?.replace(/-/g, '.')
+  const tt = useTrangThaiLoc(path)
+  const s = useMemo(() => phienMotCh(phien, slug, tt.loc), [phien, slug, tt.loc])
   const cfgBC = cauHinhBC(slug)
   // Mở từ Trung tâm báo cáo: bật popup lọc trước khi hiện báo cáo; mở thẳng đường dẫn, tải lại trang thì hiện ngay (T288)
   const hoiLoc = useHoiLoc(path)
@@ -158,7 +160,6 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
   useLayoutEffect(() => {
     if (dauMoi) setChoDau({ moTa: document.querySelector('.bc-dau-moi .bc-dau-mo-ta'), nut: document.querySelector('.bc-dau-moi .bc-dau-nut') })
   }, [dauMoi, path])
-  const tt = useTrangThaiLoc(path)
   const boLoc = useBoLoc(path)
   const tim = useTim(path)
   const [timNhap, setTimNhap] = useState(tim)
@@ -171,6 +172,15 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
       datKyMacDinh(path, ky)
     }
   }, [ky, path])
+
+  // Báo cáo chỉ xem một cửa hàng: ô Cửa hàng điền sẵn cửa hàng ở thanh trên, không có thì cửa hàng đầu tiên; đổi cửa hàng ở thanh trên thì ô đổi theo (T1119)
+  const chMacDinh = motCuaHang(slug) ? (cuaHangHienTai(phien) ?? CUA_HANG[0]).ten : undefined
+  const chMacDinhCu = useRef(chMacDinh)
+  useEffect(() => {
+    const doiThanhTren = chMacDinhCu.current !== undefined && chMacDinhCu.current !== chMacDinh
+    chMacDinhCu.current = chMacDinh
+    if (chMacDinh && (doiThanhTren || !tt.daXem.loc[K_CUA_HANG]?.length)) datSanLoc(path, K_CUA_HANG, [chMacDinh])
+  }, [path, chMacDinh])   // eslint-disable-line react-hooks/exhaustive-deps
 
   // Tờ giấy (ToGiay) nghe sự kiện này để in đúng các trang đang xem
   const inBaoCao = () => window.dispatchEvent(new CustomEvent('bc-in'))
@@ -200,6 +210,7 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
   const apDungXem = () => {
     datTim(path, timNhap)
     setKhoangXem(khoang)
+    if (chMacDinh && !tt.nhap.loc[K_CUA_HANG]?.length) datLoc(path, K_CUA_HANG, [chMacDinh])   // để trống mà bấm Lọc (T1119)
     xemBaoCao(path)
     setKy(tt.nhap.ky)
   }
@@ -281,7 +292,7 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
     return { ...cauHinhLocLuu, ngoai: ['khoangNgay', K_CUA_HANG, ...ngoai].slice(0, 4) }
   }, [cauHinhLocLuu, dsKhoa])
 
-  const soLoc = (boLoc?.ds ?? []).filter(l => (tt.loc[l.k] ?? []).length > 0).length
+  const soLoc = (boLoc?.ds ?? []).filter(l => !(chMacDinh && l.k === K_CUA_HANG) && (tt.loc[l.k] ?? []).length > 0).length
   const dangLoc = soLoc > 0 || Boolean(tim.trim())
   const khacKhoang = khoang.tu.getTime() !== khoangXem.tu.getTime() || khoang.den.getTime() !== khoangXem.den.getTime()
   const khacNhap = tt.coThayDoi || timNhap !== tim || khacKhoang
@@ -807,11 +818,13 @@ export function tachSub(sub: string): { subLines: string[]; periodText?: string 
  *  Mẫu số, tên in, khổ, ô ký lấy theo mã báo cáo trên đường dẫn và chế độ kế toán (modules/bao-cao/danh-sach.ts); mau chỉ dùng cho màn chưa có cấu hình */
 /** theoCn: số liệu tính theo cửa hàng (tự lọc theo ô Cửa hàng), có ô Cửa hàng kể cả khi bảng không có cột cửa hàng (T576) */
 export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn }: { title: string; sub: string; mau?: string; children: ReactNode; ky?: boolean; kho?: Kho; theoCn?: boolean }) {
-  const { s } = useSession()
-  const dv = donViHienTai(s)
-  const cd = cheDoHienTai(s)
+  const { s: phien } = useSession()
   const path = useLocation().pathname
   const slug = useParams().slug?.replace(/-/g, '.')
+  const tt = useTrangThaiLoc(path)
+  const s = useMemo(() => phienMotCh(phien, slug, tt.loc), [phien, slug, tt.loc])
+  const dv = donViHienTai(s)
+  const cd = cheDoHienTai(s)
   const cfg = cauHinhBC(slug)
   const kyHieu = cfg ? kyHieuBC(slug, s.cheDo, s) : cd.ma !== 'TT152' ? mau : undefined
   const loai: LoaiBC = cfg?.loai ?? 'baocao'
@@ -820,7 +833,6 @@ export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn 
   const layHtmlRef = useRef<(() => string) | null>(null)
 
   const tc = useTuyChinhBC(s.donVi, slug)
-  const tt = useTrangThaiLoc(path)
   const hoiLoc = useHoiLoc(path)
 
   const [tamRong, setTamRong] = useState<Record<string, number>>({})
@@ -1192,12 +1204,13 @@ const dsTongHop: Record<string, { ma: string; ten: string }[]> = {
 }
 
 export function ReportScreen({ sc, mod }: ScreenProps) {
-  const { s } = useSession()
+  const { s: phien } = useSession()
   const [ky, setKy] = useState('9')
   const cfg: ReportCfg = sc.report ?? { kieu: 'tonghop', doiTuong: 'tk' }
   const ten = tenMan(sc)
   const path = useLocation().pathname
   const { loc, daXem } = useTrangThaiLoc(path)
+  const s = useMemo(() => phienMotCh(phien, sc.slug, loc), [phien, sc.slug, loc])
   const kyDaXem = daXem?.ky ?? ky
   const thang = Number(kyDaXem)
   const cn = cfg.theoCn ? cuaHangHienTai(s) : undefined

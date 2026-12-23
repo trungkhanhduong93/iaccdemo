@@ -187,6 +187,15 @@ export function datLoc(path: string, k: string, vals: string[]) {
   phatSong()
 }
 
+/** Đặt sẵn giá trị ô lọc ở cả bản đang nhập và bản đã xem, giữ kỳ và các ô khác (T1119) */
+export function datSanLoc(path: string, k: string, vals: string[]) {
+  const s = layTrangThai(path)
+  const gan = (b: BanLoc): BanLoc => ({ ...b, loc: { ...b.loc, [k]: vals } })
+  const daXem = gan(s.daXem)
+  khoPath.set(path, { ...s, nhap: gan(s.nhap), daXem, loc: daXem.loc })
+  phatSong()
+}
+
 export function datCotNhuDangXem(path: string, v: boolean) {
   const s = layTrangThai(path)
   khoPath.set(path, { ...s, cotNhuDangXem: v })

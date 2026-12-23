@@ -3,7 +3,7 @@ import type { CheDo } from '../../app/che-do'
 import type { Goi } from '../../app/plan'
 import type { Kho } from '../../ui/bao-cao/ToGiay'
 import { CUA_HANG, LY_CHI_PHI, LY_PHAN_BO_TEN, TK_NGAN_HANG } from '../../data/mock'
-import { dsDonVi, loaiHinhDv, type Session } from '../../app/session'
+import { cuaHangHienTai, dsDonVi, loaiHinhDv, type Session } from '../../app/session'
 import { DON_VI } from '../../data/mock'
 import { thTT58 } from './tt58'
 import { DS_HANG_S2D, DS_NHOM_HANG_S2D, DS_QUY_S2E, KENH_BAN, KENH_NOI_BO } from './tt152'
@@ -96,7 +96,8 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
   '3.2.7': baoCao('ngang', { loc: LOC_BAN, nhomDuoc: ['nhom'], anKhongPS: true }),
   '3.2.8': baoCao('ngang', { loc: LOC_BAN, nhomDuoc: ['kenh', 'ngay', 'so', 'ten'], anKhongPS: true, phanTrang: 100 }),
   '3.2.9': baoCao('ngang', { loc: [{ k: 'ten', nhan: 'Khách hàng', kieu: 'chonNhieu' }], anKhongPS: true }),   // Công nợ khách hàng theo iFaster (T185)
-  '3.2.10': baoCao('ngang', { loc: [{ ...LOC_KENH, ds: () => ['Tại quán', 'Mang về'] }], anKhongPS: true }),   // không có đơn qua sàn (T1117)
+  '3.2.10': baoCao('ngang', { loc: [{ k: 'cuaHang', nhan: 'Cửa hàng', kieu: 'chon', ds: () => CUA_HANG.map(c => c.ten) },   // xem từng cửa hàng một (T1119)
+    { ...LOC_KENH, ds: () => ['Tại quán', 'Mang về'] }], anKhongPS: true }),   // không có đơn qua sàn (T1117)
   // Bộ lọc kho, hàng hoá, nhóm hàng hoá, nhà cung cấp lọc phiếu, dòng hàng trước khi cộng (T207)
   '4.2.1': baoCao('ngang', { loc: [...LOC_MUA, { k: 'nguon', nhan: 'Nguồn', kieu: 'chon' }], nhomDuoc: ['doiTuong', 'ngay'], anKhongPS: true }),
   '4.2.2': baoCao('ngang', { loc: LOC_MUA, anKhongPS: true }),   // thêm Thành tiền, Chiết khấu, Tiền trước thuế nên in khổ ngang (T200)
@@ -185,6 +186,14 @@ export const laDauBcMoi = (slug?: string) => Boolean(slug && !DAU_BC_CU.has(slug
 export const K_CUA_HANG = 'cuaHang'
 /** Cửa hàng chọn ở ô lọc Cửa hàng; chọn đủ mọi cửa hàng thì như xem tất cả (trả rỗng), không cộng từng cửa hàng */
 export const chonCuaHang = (loc: Record<string, string[]>) => { const v = loc[K_CUA_HANG] ?? []; return v.length >= CUA_HANG.length ? [] : v }
+/** Báo cáo chỉ xem một cửa hàng: ô Cửa hàng khai kiểu chọn một (T1119) */
+export const motCuaHang = (slug?: string) => Boolean(CAU_HINH_BC[slug?.replace(/-/g, '.') ?? '']?.loc?.some(l => l.k === K_CUA_HANG && l.kieu === 'chon'))
+/** Phiên dùng để tính báo cáo chỉ xem một cửa hàng: theo ô Cửa hàng, để trống thì theo thanh trên, thanh trên xem tất cả thì cửa hàng đầu tiên. Báo cáo khác giữ nguyên phiên (T1119) */
+export const phienMotCh = (s: Session, slug: string | undefined, loc: Record<string, string[]>): Session => {
+  if (!motCuaHang(slug)) return s
+  const { id } = CUA_HANG.find(c => c.ten === loc[K_CUA_HANG]?.[0]) ?? cuaHangHienTai(s) ?? CUA_HANG[0]
+  return id === s.cuaHang ? s : { ...s, cuaHang: id }
+}
 
 /** Báo cáo còn giữ (T171,PhuongXT chốt 13/10/2026): mọi gói chỉ còn Sổ quỹ tiền mặt, Sổ ngân hàng;
  *  chế độ TT58 thêm bộ sổ S1 đến S4d-DNSN và báo cáo tài chính B01, B02-DNSN. Báo cáo khác ẩn ở mọi gói, cấu hình vẫn giữ để mở lại */

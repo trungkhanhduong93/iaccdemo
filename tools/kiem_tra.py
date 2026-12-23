@@ -4131,7 +4131,7 @@ DS_MAN_20_B = [
     # Khuôn 1: Chi tiết theo ngày (8 màn mới + 3 màn cũ)
     ('3.2.6', 'ban-hang/3-2-6', 'Bán hàng theo ngày', 'chi-tiet-ngay', 'PR'),
     ('3.2.8', 'ban-hang/3-2-8', 'Bảng kê chi tiết bán hàng', 'chi-tiet-ngay', 'PR'),
-    ('3.2.10', 'ban-hang/3-2-10', 'Tổng hợp hàng bán theo phương thức thanh toán', 'chi-tiet-ngay', 'PR'),
+    ('3.2.10', 'ban-hang/3-2-10', 'Bảng kê doanh thu theo phương thức thanh toán', 'chi-tiet-ngay', 'PR'),
     ('4.2.1', 'mua-hang/4-2-1', 'Chi tiết mua hàng', 'chi-tiet-ngay', 'PR'),
     ('4.2.6', 'mua-hang/4-2-6', 'Mua hàng theo ngày', 'chi-tiet-ngay', 'PR'),
     ('4.2.7', 'mua-hang/4-2-7', 'Bảng kê chi tiết mua hàng', 'chi-tiet-ngay', 'PR'),

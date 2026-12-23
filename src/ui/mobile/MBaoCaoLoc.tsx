@@ -4,7 +4,7 @@ import type { ScreenDef } from '../../modules/types'
 import { dsCuaHang, useSession } from '../../app/session'
 import { CUA_HANG } from '../../data/mock'
 import { HANG_XNT } from '../../modules/kho/data'
-import { CAU_HINH_BC } from '../../modules/bao-cao/danh-sach'
+import { CAU_HINH_BC, motCuaHang, phienMotCh } from '../../modules/bao-cao/danh-sach'
 import { khoCuaCn } from '../../modules/bao-cao/loc-nguon'
 import {
   datKyNhap,
@@ -50,7 +50,10 @@ export const MBaoCaoLoc: FC<MBaoCaoLocProps> = ({ mo, onDong, path, sc, onApDung
 
   const [draftTuNgay, setDraftTuNgay] = useState<string>(() => layKhoangNgayMobile(path, daXem?.ky).tu)
   const [draftDenNgay, setDraftDenNgay] = useState<string>(() => layKhoangNgayMobile(path, daXem?.ky).den)
-  const [draftCn, setDraftCn] = useState<string>(() => s.cuaHang || 'all')
+  // Báo cáo chỉ xem một cửa hàng thì bỏ mục Tất cả cửa hàng (T1119)
+  const motCh = motCuaHang(sc?.slug)
+  const cnXem = phienMotCh(s, sc?.slug, loc).cuaHang || 'all'
+  const [draftCn, setDraftCn] = useState<string>(cnXem)
   const [params] = useSearchParams()
   // Thẻ kho (5.2.1): Kho và Hàng hoá bắt buộc chọn một; mở từ Xuất nhập tồn thì lấy sẵn theo đường dẫn
   const laTheKho = (sc?.code ?? sc?.slug ?? '').replace(/-/g, '.') === '5.2.1'
@@ -78,13 +81,13 @@ export const MBaoCaoLoc: FC<MBaoCaoLocProps> = ({ mo, onDong, path, sc, onApDung
       const kn = layKhoangNgayMobile(path, daXem?.ky)
       setDraftTuNgay(kn.tu)
       setDraftDenNgay(kn.den)
-      setDraftCn(s.cuaHang || 'all')
+      setDraftCn(cnXem)
       setDraftLoc(locBanDau())
       setTrangCon(null)
       setTimKiem('')
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mo, daXem, s.cuaHang, path])
+  }, [mo, daXem, cnXem, path])
 
   if (!mo) return null
 
@@ -139,7 +142,7 @@ export const MBaoCaoLoc: FC<MBaoCaoLocProps> = ({ mo, onDong, path, sc, onApDung
   const handleReset = () => {
     setDraftTuNgay('2026-09-01')
     setDraftDenNgay('2026-09-30')
-    setDraftCn('all')
+    setDraftCn(motCh ? CUA_HANG[0].id : 'all')
     setDraftLoc({})
   }
 
@@ -150,7 +153,7 @@ export const MBaoCaoLoc: FC<MBaoCaoLocProps> = ({ mo, onDong, path, sc, onApDung
     const thang = String(Number(draftTuNgay.split('-')[1]) || 9)
     datKyNhap(path, thang)
     datKhoangNgayMobile(path, { tu: draftTuNgay, den: draftDenNgay })
-    if (draftCn !== s.cuaHang) {
+    if (draftCn !== cnXem) {
       set({ cuaHang: draftCn })
     }
     const draftLocHopLe = locBoKhoNgoaiCn(draftLoc, khoCuaCn(draftCn))
@@ -290,13 +293,13 @@ export const MBaoCaoLoc: FC<MBaoCaoLocProps> = ({ mo, onDong, path, sc, onApDung
             </button>
           </div>
           <div className="m-loc-ds-muc" style={{ padding: '8px 16px' }}>
-            <div
+            {!motCh && <div
               className={`m-loc-muc-dong ${draftCn === 'all' ? 'on' : ''}`}
               onClick={() => setDraftCn('all')}
             >
               <span className="m-loc-muc-ten">Tất cả cửa hàng</span>
               {draftCn === 'all' && <Icon n="check" className="ic sm" />}
-            </div>
+            </div>}
             {dsCn.map(c => {
               const chon = draftCn === c.id
               return (
