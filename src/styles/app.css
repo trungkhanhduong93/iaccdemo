@@ -57181,8 +57181,10 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 .tbl thead tr.tbl-nhom th[data-nhom="Phiếu thu tiền"],
 .tbl thead tr.tbl-nhom th[data-nhom="Phiếu thu tiền"] + th,
 .tbl thead tr.tbl-nhom:has(th[data-nhom="Phiếu thu tiền"]) + tr.tbl-cot th:not([data-k^="thu"]) + th[data-k^="thu"],
-.tbl td:not(.o-thu) + td.o-thu,
-.tbl td.o-thu + td:not(.o-thu) { border-left: 1px solid var(--faint); }
+.tbl.mot-dong.ke-doc:has(th[data-nhom="Phiếu thu tiền"]) tbody tr > td:not(.o-thu) + td.o-thu,
+.tbl.mot-dong.ke-doc:has(th[data-nhom="Phiếu thu tiền"]) tbody tr > td.o-thu + td:not(.o-thu) { border-left: 1px solid var(--faint); }
+.tbl.mot-dong.ke-doc:has(th[data-nhom="Phiếu thu tiền"]) tbody tr > td.o-tong { font-weight: 700; }
+.tbl thead tr.tbl-nhom:has(th[data-nhom="Phiếu thu tiền"]) + tr.tbl-cot th[data-k^="thu"] + th:not([data-k^="thu"]) { border-left: 1px solid var(--faint); }
 
 /* ── Khai công thức báo cáo theo từng ô (T1114) ── */
 .ts1114-chip {

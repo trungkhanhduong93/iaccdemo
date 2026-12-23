@@ -129,9 +129,9 @@ export const banHangTheoPttt = {
   cols: [
     { k: 'ngay', t: 'Ngày', w: 92, wCung: true },
     ...COT_PTTT.map(([k, ma, md]) => cotDeu({ k: `pos${k}`, t: tenPttt(ma, md), nhom: 'Bán hàng POS' })),
-    cotDeu({ k: 'posTong', t: 'Tổng cộng', nhom: 'Bán hàng POS' }),
+    cotDeu({ k: 'posTong', t: 'Tổng cộng', nhom: 'Bán hàng POS', cls: 'o-tong' }),
     ...COT_PTTT.map(([k, ma, md]) => cotDeu({ k: `thu${k}`, t: tenPttt(ma, md), nhom: 'Phiếu thu tiền', cls: 'o-thu', r: thuSoPos(`thu${k}`, `pos${k}`) })),
-    cotDeu({ k: 'thuTong', t: 'Tổng cộng', nhom: 'Phiếu thu tiền', cls: 'o-thu', r: thuSoPos('thuTong', 'posTong') }),
+    cotDeu({ k: 'thuTong', t: 'Tổng cộng', nhom: 'Phiếu thu tiền', cls: 'o-thu o-tong', r: thuSoPos('thuTong', 'posTong') }),
     cotDeu({ k: 'chenh', t: 'Chênh lệch', r: mauLech }),
   ] as Col[],
   rows: (thang: number, cn?: string, loc?: Record<string, string[]>, tyLe?: boolean): Row[] => {
