@@ -57223,3 +57223,9 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 .ts1114-nhom:hover, .ts1114-nhom.open { border-color: var(--line); background: var(--white); }
 .ts1114-nhom:focus-visible { border-color: var(--blue); background: var(--white); outline: none; }
 .pop-sel.ts1114-pop-nhom { min-width: 240px; max-height: 280px; overflow-y: auto; }
+
+/* ── Báo cáo 3.2.10 trên điện thoại theo mẫu D (T1121) ── */
+.m-bkm-3210 .m-bkm-ncc-ten { color: var(--muted); }
+.m-bkm-3210 .m-bkm-khu + .m-bkm-khu { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.m-bkm-3210 .m-bkm-khu > .m-bkm-hang-sub { margin-bottom: 8px; }
+.m-bkm-3210 .lech { color: var(--red); }

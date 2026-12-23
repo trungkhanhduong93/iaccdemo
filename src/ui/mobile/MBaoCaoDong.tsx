@@ -11,6 +11,7 @@ import { cuaHangHienTai, useSession } from '../../app/session'
 import { khoCuaCn } from '../../modules/bao-cao/loc-nguon'
 import { MBangKeMua } from './MBangKeMua'
 import { MTongHopBanHang } from './MTongHopBanHang'
+import { MDoanhThuPttt } from './MDoanhThuPttt'
 import { MBaoCaoKiemKe } from './MBaoCaoKiemKe'
 import { MBaoCaoChiTietMauD } from './MBaoCaoChiTietMauD'
 import { MBaoCaoTongHopMauD } from './MBaoCaoTongHopMauD'
@@ -188,7 +189,7 @@ interface Props {
 }
 
 // ── KHUÔN 1: CHI TIẾT THEO NGÀY ──
-const Khuon1ChiTietNgay: FC<{ maBc?: string; cols?: Col[]; rows: Row[]; q?: string; xemTatCaCn?: boolean }> = ({ maBc, cols = [], rows, q = '', xemTatCaCn }) => {
+const Khuon1ChiTietNgay: FC<{ maBc?: string; rows: Row[]; q?: string; xemTatCaCn?: boolean }> = ({ maBc, rows, q = '', xemTatCaCn }) => {
   // Tìm dòng tổng nếu có
   const rDau = rows.find(r => r._b === 1 || String(r.dg || r.dienGiai || '').toLowerCase().includes('đầu kỳ'))
   const rTong = rows.find(r => r._t === 1)
@@ -208,7 +209,6 @@ const Khuon1ChiTietNgay: FC<{ maBc?: string; cols?: Col[]; rows: Row[]; q?: stri
   }, [dsPhatSinh])
   const laBanHangChiTiet = (maNorm === '3.2.8' || (maNorm.startsWith('3.2.') && coDongHang)) && !laTheKho
   const laBanHangTheoNgay = maNorm === '3.2.6' && !laTheKho
-  const laBanHangTheoPttt = maNorm === '3.2.10' && !laTheKho
 
   // Thẻ tổng cho Bảng kê chi tiết bán hàng (4 ô: Số đơn, SL bán, Doanh thu, TB/đơn)
   const soDon328 = useMemo(() => {
@@ -302,31 +302,8 @@ const Khuon1ChiTietNgay: FC<{ maBc?: string; cols?: Col[]; rows: Row[]; q?: stri
           </div>
         </div>
       )}
-      {/* Thẻ tổng 3 ô cho Tổng hợp hàng bán theo PTTT (T1113) */}
-      {!laTheKho && rTong && laBanHangTheoPttt && (() => {
-        const lech = Number(rTong.chenh ?? 0)
-        const dauLech = lech < 0 ? '-' : lech > 0 ? '+' : ''
-        return (
-          <div className="m-so-dong-tong m-t476-tong-ban-hang">
-            <div className="m-so-dong-tong-o">
-              <span className="m-so-dong-tong-nhan">Bán hàng POS</span>
-              <b className="m-so-dong-tong-so m-so-dong-num">{rutGonSo(Number(rTong.posTong ?? 0))}</b>
-            </div>
-            <div className="m-so-dong-tong-o">
-              <span className="m-so-dong-tong-nhan">Phiếu thu</span>
-              <b className="m-so-dong-tong-so m-so-dong-num">{rutGonSo(Number(rTong.thuTong ?? 0))}</b>
-            </div>
-            <div className="m-so-dong-tong-o">
-              <span className="m-so-dong-tong-nhan">Chênh lệch</span>
-              <b className="m-so-dong-tong-so m-so-dong-num" style={lech ? { color: lech < 0 ? 'var(--red)' : 'var(--green)' } : undefined}>
-                {dauLech}{rutGonSo(lech)}
-              </b>
-            </div>
-          </div>
-        )
-      })()}
       {/* Dòng tổng 3 ô đầu danh sách cho các báo cáo khác */}
-      {!laTheKho && rTong && !laBanHangChiTiet && !laBanHangTheoNgay && !laBanHangTheoPttt && (
+      {!laTheKho && rTong && !laBanHangChiTiet && !laBanHangTheoNgay && (
         <div className="m-so-dong-tong">
           <div className="m-so-dong-tong-o">
             <span className="m-so-dong-tong-nhan">
@@ -384,26 +361,6 @@ const Khuon1ChiTietNgay: FC<{ maBc?: string; cols?: Col[]; rows: Row[]; q?: stri
             </div>
             <div className="m-so-dong-the">
               {nhom.ds.map((r, i) => {
-                if (laBanHangTheoPttt) {
-                  // Mỗi phương thức thanh toán của Bán hàng POS một dòng, rồi mỗi quỹ tiền nhận phiếu thu một dòng kèm chênh lệch (T1120)
-                  return cols.filter(c => c.nhom && c.k !== 'posTong' && c.k !== 'thuTong').map(c => {
-                    const tien = Number(r[c.k]) || 0, laQuy = c.k.startsWith('thu'), lech = laQuy ? tien - (Number(r[`_du${c.k}`]) || 0) : 0
-                    return (
-                      <div className="m-bcd-dong m-bcd-item" key={c.k}>
-                        <div className="m-so-dong-trai">
-                          <div className="m-so-dong-dg">{c.t}</div>
-                          <div className="m-so-dong-phu">{c.nhom}</div>
-                        </div>
-                        <div className="m-so-dong-phai">
-                          <div className="m-so-dong-tien m-so-dong-num">{money(tien)}</div>
-                          {laQuy && <div className="m-so-dong-phu m-so-dong-num" style={{ fontSize: 11, ...(lech ? { color: lech < 0 ? 'var(--red)' : 'var(--green)' } : {}) }}>
-                            Chênh lệch {money(lech)}
-                          </div>}
-                        </div>
-                      </div>
-                    )
-                  })
-                }
                 const soCt = String(r.so || r.soCt || r.soHieu || r.thu || r.chi || '')
                 const dg = String(r.dg || r.dienGiai || r.ten || r.tenHang || r.ncc || r.kh || 'Giao dịch')
                 const to = layDuongDan(soCt)
@@ -994,6 +951,10 @@ export const MBaoCaoDong: FC<Props> = ({ maBc, khuon, cols, rows, q = '', xemTat
     return <MBaoCaoKiemKe rows={rows} q={q} />
   }
 
+  if (maNorm === '3.2.10') {
+    return <MDoanhThuPttt cols={cols} rows={rows} q={q} />
+  }
+
   // T1029, T1031: 10.2.3 và 4.2.8 theo bản vẽ duyệt 08/12/2026 (QD131)
   if (maNorm === '10.2.3' || maNorm.endsWith('.10.2.3') || maNorm.endsWith('/10.2.3')) {
     return <MKetQuaKinhDoanh maBc={maBc} rows={rows} q={q} />
@@ -1028,7 +989,7 @@ export const MBaoCaoDong: FC<Props> = ({ maBc, khuon, cols, rows, q = '', xemTat
 
   switch (khuon) {
     case 'chi-tiet-ngay':
-      return <Khuon1ChiTietNgay maBc={maBc} cols={cols} rows={rows} q={q} xemTatCaCn={xemTatCaCn} />
+      return <Khuon1ChiTietNgay maBc={maBc} rows={rows} q={q} xemTatCaCn={xemTatCaCn} />
     case 'tong-hop-doi-tuong':
       return <Khuon2TongHopDoiTuong rows={rows} q={q} />
     case 'chi-tieu-phan-cap':
