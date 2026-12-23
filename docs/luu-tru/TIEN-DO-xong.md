@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1122 | Báo cáo 3.2.10 chỉ so tổng Bán hàng POS với tổng Phiếu thu tiền, bỏ so từng quỹ (QD142) | Trum | 23/12/2026 | [nhật ký](../nhat-ky/2026-12-23-trum-3-2-10-chi-so-tong.md) |
 | T1121 | Báo cáo 3.2.10 trên điện thoại dựng theo mẫu D như 3.2.7, 3.2.8 (QD142) | Trum | 23/12/2026 | [nhật ký](../nhat-ky/2026-12-23-trum-3-2-10-dien-thoai-mau-d.md) |
 | T1120 | Báo cáo 3.2.10: khu Phiếu thu tiền chia cột theo quỹ tiền, chỉ hiện quỹ có phát sinh (QD142) | Trum | 23/12/2026 | [nhật ký](../nhat-ky/2026-12-23-trum-cot-quy-tien-3-2-10.md) |
 | T1119 | Báo cáo 3.2.10 đổi tên thành Bảng kê doanh thu theo phương thức thanh toán, thêm ô lọc Cửa hàng chọn một (QD142) | Trum | 23/12/2026 | [nhật ký](../nhat-ky/2026-12-23-trum-loc-cua-hang-pttt.md) |

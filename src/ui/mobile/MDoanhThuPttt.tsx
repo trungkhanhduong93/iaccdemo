@@ -37,18 +37,14 @@ export const MDoanhThuPttt: FC<{ cols?: Col[]; rows: Row[]; q?: string }> = ({ c
               <div key={k.ten} className="m-bkm-khu">
                 <div className="m-bkm-hang-top m-bkm-khu-dau"><span>{k.ten}</span><span className="num">{money(so(r, k.tong))}</span></div>
                 <div className="m-bkm-ds-hang">
-                  {k.cot.map(c => {
-                    const lechQuy = c.k.startsWith('thu') ? so(r, c.k) - so(r, `_du${c.k}`) : 0
-                    return (
-                      <div key={c.k} className="m-bkm-hang-item">
-                        <div className="m-bkm-hang-top">
-                          <span className="m-bkm-hang-ten">{c.t}</span>
-                          <span className="m-bkm-hang-tien num">{money(so(r, c.k))}</span>
-                        </div>
-                        {lechQuy !== 0 && <div className="m-bkm-hang-sub lech">{chuLech(lechQuy)}</div>}
+                  {k.cot.map(c => (
+                    <div key={c.k} className="m-bkm-hang-item">
+                      <div className="m-bkm-hang-top">
+                        <span className="m-bkm-hang-ten">{c.t}</span>
+                        <span className="m-bkm-hang-tien num">{money(so(r, c.k))}</span>
                       </div>
-                    )
-                  })}
+                    </div>
+                  ))}
                 </div>
               </div>
             ))}

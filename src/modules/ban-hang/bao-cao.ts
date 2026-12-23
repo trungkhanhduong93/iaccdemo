@@ -111,19 +111,13 @@ const COT_PTTT: [string, string, string][] = [
   ['The', 'THE', 'Thẻ'],
 ]
 /** Cột khu Phiếu thu tiền là quỹ tiền phiếu ghi vào (T1120); phiếu ghi quỹ ngoài danh mục dồn vào Quỹ khác để tổng không hụt.
- *  Khoá `_du...` trên dòng là tiền Bán hàng POS phải về quỹ đó */
+ *  Chỉ so tổng hai bên ở cột Chênh lệch, không so từng quỹ (T1122) */
 const QUY_THU = [...DS_QUY_TIEN_112.map(q => ({ k: `thu${q.ma}`, ten: q.ten })), { k: 'thuKhac', ten: 'Quỹ khác' }]
-const quyCuaPttt = (ma: string) => `thu${DS_PTTT.find(p => p.ma === ma)?.quyTien ?? 'Khac'}`
 const mauLech = (x: Row) => {
   const v = Number(x.chenh) || 0
   return v === 0 ? money(0) : createElement('span', { style: { color: v < 0 ? 'var(--red)' : 'var(--green)' } }, money(v))
 }
 
-/** Phiếu thu lệch với Bán hàng POS thì số hiện chữ đỏ (T1117) */
-const thuSoPos = (thu: string, pos: string) => (x: Row) => {
-  const v = Number(x[thu]) || 0
-  return v === (Number(x[pos]) || 0) ? money(v) : createElement('span', { style: { color: 'var(--red)' } }, money(v))
-}
 /** Mọi cột tiền rộng bằng nhau, số dài hơn thì cột tự nới (app.css T1117) */
 const cotDeu = (c: Col): Col => ({ ...c, num: true, w: 110, wCung: true })
 const tenPttt = (ma: string, md: string) => DS_PTTT.find(p => p.ma === ma)?.ten ?? md
@@ -134,8 +128,8 @@ export const banHangTheoPttt = {
     { k: 'ngay', t: 'Ngày', w: 92, wCung: true },
     ...COT_PTTT.map(([k, ma, md]) => cotDeu({ k: `pos${k}`, t: tenPttt(ma, md), nhom: 'Bán hàng POS' })),
     cotDeu({ k: 'posTong', t: 'Tổng cộng', nhom: 'Bán hàng POS', cls: 'o-tong' }),
-    ...QUY_THU.map(q => cotDeu({ k: q.k, t: q.ten, nhom: 'Phiếu thu tiền', cls: 'o-thu', anTrong: true, r: thuSoPos(q.k, `_du${q.k}`) })),
-    cotDeu({ k: 'thuTong', t: 'Tổng cộng', nhom: 'Phiếu thu tiền', cls: 'o-thu o-tong', r: thuSoPos('thuTong', 'posTong') }),
+    ...QUY_THU.map(q => cotDeu({ k: q.k, t: q.ten, nhom: 'Phiếu thu tiền', cls: 'o-thu', anTrong: true })),
+    cotDeu({ k: 'thuTong', t: 'Tổng cộng', nhom: 'Phiếu thu tiền', cls: 'o-thu o-tong' }),
     cotDeu({ k: 'chenh', t: 'Chênh lệch', r: mauLech }),
   ] as Col[],
   rows: (thang: number, cn?: string, loc?: Record<string, string[]>, tyLe?: boolean): Row[] => {
@@ -151,7 +145,7 @@ export const banHangTheoPttt = {
       if (!muc) {
         muc = { ts: p.date.getTime(), row: { ngay } }
         for (const [k] of COT_PTTT) muc.row[`pos${k}`] = 0
-        for (const { k } of QUY_THU) muc.row[k] = muc.row[`_du${k}`] = 0
+        for (const { k } of QUY_THU) muc.row[k] = 0
         theoNgay.set(ngay, muc)
       }
       donLoc.set(i, muc.row)
@@ -159,11 +153,6 @@ export const banHangTheoPttt = {
       them(muc.row, 'posTm', q.tm)
       them(muc.row, 'posCk', q.ck)
       them(muc.row, 'posThe', q.the)
-      // Tiền mặt về quỹ tiền mặt của cửa hàng bán, các phương thức khác về quỹ khai ở danh mục Phương thức thanh toán
-      const tenCh = CUA_HANG.find(c => c.id === p.cn)?.ten
-      them(muc.row, `_duthu${DS_QUY_TIEN_112.find(x => x.loai === 'Tiền mặt' && x.cn === tenCh)?.ma ?? 'Khac'}`, q.tm)
-      them(muc.row, `_du${quyCuaPttt('CK')}`, q.ck)
-      them(muc.row, `_du${quyCuaPttt('THE')}`, q.the)
     })
     for (const r of apKhoPhieu('tien/2-1-1', phieuThuPos(Boolean(tyLe)))) {
       if (r.loai !== 'thu' && r.loai !== 'bc') continue
@@ -179,7 +168,7 @@ export const banHangTheoPttt = {
     }
     const ds = [...theoNgay.values()].sort((a, b) => a.ts - b.ts).map(({ row }) => chot(row))
     const tc: Row = { ngay: 'Tổng cộng', _t: 1 }
-    for (const k of [...COT_PTTT.map(([k]) => `pos${k}`), ...QUY_THU.flatMap(q => [q.k, `_du${q.k}`])]) tc[k] = cong(ds, k)
+    for (const k of [...COT_PTTT.map(([k]) => `pos${k}`), ...QUY_THU.map(q => q.k)]) tc[k] = cong(ds, k)
     return [...ds, chot(tc)]
   },
 }
