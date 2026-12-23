@@ -57227,5 +57227,5 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 /* ── Báo cáo 3.2.10 trên điện thoại theo mẫu D (T1121) ── */
 .m-bkm-3210 .m-bkm-ncc-ten { color: var(--muted); }
 .m-bkm-3210 .m-bkm-khu + .m-bkm-khu { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
-.m-bkm-3210 .m-bkm-khu > .m-bkm-hang-sub { margin-bottom: 8px; }
+.m-bkm-3210 .m-bkm-khu-dau { margin-bottom: 8px; font-size: 14px; font-weight: 700; color: var(--blue); }
 .m-bkm-3210 .lech { color: var(--red); }

@@ -4,7 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 23/12/2026
 
-- T1121: Báo cáo 3.2.10 trên điện thoại dựng lại giống các báo cáo bán hàng khác. Mỗi ngày một thẻ bấm mở ra xem, thẻ ghi Đã thu đủ hoặc Thiếu bao nhiêu, tổng chênh lệch nằm ở đáy màn.
+- T1121: Báo cáo 3.2.10 trên điện thoại dựng lại giống các báo cáo bán hàng khác. Đầu màn có thẻ Tổng cộng cả kỳ của Bán hàng POS và Phiếu thu tiền. Bên dưới mỗi ngày một thẻ bấm mở ra xem, thẻ ghi Đã thu đủ hoặc Thiếu bao nhiêu, tổng chênh lệch nằm ở đáy màn.
 - T1120: Báo cáo 3.2.10: khu Phiếu thu tiền chia cột theo quỹ tiền, vd Quỹ tiền mặt Lê Lợi, Vietcombank. Chỉ hiện quỹ có phiếu thu trong kỳ. Quỹ nhận lệch với tiền Bán hàng POS thì số hiện chữ đỏ. Điện thoại cũng đổi theo.
 - T1118: Công thức báo cáo gói Pro: nút ở cột C01, C02 chỉ ghi "Khai báo", bỏ số dòng. Cột Field nhóm, Bảng nhóm hẹp lại, tên chỉ tiêu hiện dài hơn. Hộp Tạo báo cáo bỏ hai mẫu gợi ý. Hộp Xem trước báo cáo cao gần hết màn hình.
 - T1118: Chỉ tiêu của mẫu báo cáo tài chính hết khoá: sửa được mã, tên, xoá được dòng. Muốn về mẫu gốc thì bấm "Khôi phục dòng theo mẫu" hoặc "Khôi phục mẫu".

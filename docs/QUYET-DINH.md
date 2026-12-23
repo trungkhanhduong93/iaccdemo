@@ -1502,7 +1502,7 @@ Trum chốt 14/12/2026 (T1063, T1064, T1065, T1066, T1067):
 - Chỉ hiện cột quỹ có phiếu thu trong kỳ. Phiếu ghi quỹ ngoài danh mục Quỹ tiền thì vào cột Quỹ khác.
 - Mỗi quỹ so với tiền các phương thức đổ về quỹ đó: tiền mặt về quỹ tiền mặt của cửa hàng, phương thức khác theo quỹ khai ở danh mục Phương thức thanh toán. Tiền QR vẫn về Vietcombank, chưa chuyển sang Techcombank (Trum chốt).
 - Chênh lệch = Phiếu thu trừ Bán hàng POS: âm là thiếu, dương là thừa. Ô phiếu thu lệch hiện chữ đỏ, không tô nền. Đơn chưa có phiếu thu tính là thiếu.
-- Trên điện thoại dùng mẫu D như 3.2.7, 3.2.8: mỗi ngày một thẻ gập mở, chênh lệch ghim đáy màn (Trum chốt 23/12/2026, T1121).
+- Trên điện thoại dùng mẫu D như 3.2.7, 3.2.8: thẻ Tổng cộng cả kỳ ở đầu, rồi mỗi ngày một thẻ gập mở. Mỗi khu trong thẻ ghi số tổng của khu đó, chênh lệch ghim đáy màn (Trum chốt 23/12/2026, T1121).
 - Mở cho gói Standard, Plus, Pro.
 
 ## QD143. Khai công thức báo cáo theo từng ô, Field nhóm và Bảng nhóm (23/12/2026)
