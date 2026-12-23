@@ -84,8 +84,8 @@ export interface MauBaoCao {
   dong: ChiTieu[]
 }
 
-/** Trường của dòng pháp định công ty được đè */
-export type TruongDe = Pick<ChiTieu, 'kieu' | 'thanhPhan' | 'bieuThuc' | 'nhapTay' | 'amVe0' | 'dam' | 'an' | 'nhom'>
+/** Trường của dòng pháp định công ty được đè. Mã, tên mở từ T1118 */
+export type TruongDe = Pick<ChiTieu, 'ma' | 'ten' | 'kieu' | 'thanhPhan' | 'bieuThuc' | 'nhapTay' | 'amVe0' | 'dam' | 'an' | 'nhom'>
 
 export interface BanGhiDe {
   maMau: MaMau
@@ -93,6 +93,8 @@ export interface BanGhiDe {
   phienBanGoc: number
   sua: Record<string, Partial<TruongDe>>
   them: ChiTieu[]
+  /** id dòng mẫu công ty đã xoá (T1118) */
+  xoa?: string[]
   /** Bộ cột công ty cấu hình cho mẫu này; không có thì dùng cột của mẫu gốc */
   cot?: CotBaoCao[]
   suaLuc: string

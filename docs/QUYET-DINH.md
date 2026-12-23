@@ -1428,7 +1428,7 @@ Trum chốt 13/12/2026 (T1050).
 
 Trum chốt 13/12/2026 (T1054, T1055). Thiết kế đầy đủ ở `docs/thiet-ke/cong-thuc-bao-cao/THIET-KE.md`.
 
-- Chỉ gói Pro, chỉ trên máy tính. Sửa được công thức B01, B02, B03 theo TT99, TT133. Không xoá, không đổi mã, tên, thứ tự chỉ tiêu pháp định; được thêm dòng con dưới một chỉ tiêu.
+- Chỉ gói Pro, chỉ trên máy tính. Sửa được công thức B01, B02, B03 theo TT99, TT133. Được sửa mã, tên, xoá chỉ tiêu của mẫu và thêm dòng con dưới một chỉ tiêu (Trum đổi 23/12/2026, T1118; trước đó khoá). Xoá hay đổi mã mà công thức dòng khác còn nhắc mã cũ thì không cho lưu.
 - Tạo được báo cáo quản trị riêng: tự khai dòng, cột kỳ, cột phép tính. Báo cáo này hiện ở Trung tâm báo cáo, nhóm "Báo cáo tự tạo".
 - Công thức khai một lần theo kỳ tương đối; mỗi cột chỉ nói lấy kỳ nào.
 - Ô chọn tài khoản trong công thức cho chọn cả tài khoản tổng hợp, khớp theo đầu số lúc tính. Đây là ngoại lệ của QD119.

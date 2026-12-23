@@ -76,6 +76,8 @@ function chep<T>(x: T): T {
 }
 
 function chepTruongDe(dich: ChiTieu, nguon: Partial<TruongDe>): void {
+  if (nguon.ma !== undefined) dich.ma = nguon.ma
+  if (nguon.ten !== undefined) dich.ten = nguon.ten
   if (nguon.kieu !== undefined) dich.kieu = nguon.kieu
   if (nguon.thanhPhan !== undefined) dich.thanhPhan = chuanHoaDsTp(chep(nguon.thanhPhan) as ThanhPhanCu[])
   if (nguon.bieuThuc !== undefined) dich.bieuThuc = nguon.bieuThuc
@@ -86,7 +88,7 @@ function chepTruongDe(dich: ChiTieu, nguon: Partial<TruongDe>): void {
   if (nguon.nhom !== undefined) dich.nhom = nguon.nhom
 }
 
-/** Gộp mẫu gốc với phần sửa của công ty: chỉ đè TruongDe trên dòng pháp định, chèn them sau chaId. */
+/** Gộp mẫu gốc với phần sửa của công ty: đè TruongDe trên dòng pháp định, chèn them sau chaId, bỏ dòng trong xoa. */
 export function gopMau(goc: MauBaoCao, de: BanGhiDe | null): MauBaoCao {
   const ketQua = chep(goc)
   if (!de) return ketQua
@@ -109,6 +111,11 @@ export function gopMau(goc: MauBaoCao, de: BanGhiDe | null): MauBaoCao {
     let pos = idxCha + 1
     while (pos < ketQua.dong.length && ketQua.dong[pos].chaId === banChep.chaId) pos++
     ketQua.dong.splice(pos, 0, banChep)
+  }
+
+  if (deSach.xoa?.length) {
+    const xoa = new Set(deSach.xoa)
+    ketQua.dong = ketQua.dong.filter(d => !xoa.has(d.id))
   }
 
   return ketQua
@@ -140,7 +147,7 @@ export function luuBanGhiDe(de: BanGhiDe): void {
     donVi: de.donVi,
     luc: de.suaLuc || new Date().toISOString(),
     boi: de.suaBoi,
-    soDongDoi: Object.keys(de.sua).length + de.them.length,
+    soDongDoi: Object.keys(de.sua).length + de.them.length + (de.xoa?.length ?? 0),
     noiDung: banLuu,
   }
   const ls = [pb, ...docPhienBan(de.donVi, de.maMau)].slice(0, GIOI_HAN_LS)

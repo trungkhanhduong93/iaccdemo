@@ -103,7 +103,11 @@ function tinhKhacBiet(
         ma: dMoi.ma || '—',
         ten: dMoi.ten,
         loai: 'sua',
-        moTa: `${txtCu} → ${txtMoi}`,
+        moTa: [
+          dCu.ma !== dMoi.ma ? `Mã: ${dCu.ma || 'trống'} → ${dMoi.ma || 'trống'}` : '',
+          dCu.ten !== dMoi.ten ? `Tên: ${dCu.ten} → ${dMoi.ten}` : '',
+          txtCu !== txtMoi ? `${txtCu} → ${txtMoi}` : '',
+        ].filter(Boolean).join(' · '),
         soTruoc: soCu[dMoi.id] ?? null,
         soSau: soMoi[dMoi.id] ?? null,
       })
@@ -160,6 +164,8 @@ function taoBanHoanTac(
     if (laPhapDinh) {
       if (deCu?.sua[dongId]) deMoi.sua[dongId] = chep(deCu.sua[dongId])
       else delete deMoi.sua[dongId]
+      deMoi.xoa = (deMoi.xoa ?? []).filter(id => id !== dongId)
+      if (deCu?.xoa?.includes(dongId)) deMoi.xoa.push(dongId)
       return deMoi
     }
     const dCuThem = deCu?.them.find(d => d.id === dongId)

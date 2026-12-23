@@ -98,7 +98,7 @@ export function CauHinhBaoCao({ sc }: ScreenProps) {
             <tbody>
               {dsBctc.map(mau => {
                 const de = docBanGhiDe(s.donVi, mau.ma)
-                const soDong = de ? Object.keys(de.sua).length + de.them.length : 0
+                const soDong = de ? Object.keys(de.sua).length + de.them.length + (de.xoa?.length ?? 0) : 0
                 const daSua = Boolean(de && (soDong > 0 || de.cot))
                 const laB03 = mau.ma.endsWith(':B03') || Boolean(mau.kyHieu?.startsWith('B03'))
                 const tinhTrang = !daSua

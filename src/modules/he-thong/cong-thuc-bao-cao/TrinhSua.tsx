@@ -158,6 +158,8 @@ function chuanHoaNhapTay(
 
 function taoPatchDong(d: ChiTieu, g: ChiTieu): Partial<TruongDe> {
   const patch: Partial<TruongDe> = {}
+  if ((d.ma ?? '') !== (g.ma ?? '')) patch.ma = d.ma ?? ''
+  if (d.ten !== g.ten) patch.ten = d.ten
   if (d.kieu !== g.kieu) patch.kieu = d.kieu
   if (Boolean(d.amVe0) !== Boolean(g.amVe0)) patch.amVe0 = Boolean(d.amVe0)
   if (Boolean(d.dam) !== Boolean(g.dam)) patch.dam = Boolean(d.dam)
@@ -194,6 +196,7 @@ function taoBanGhiDe(mau: MauBaoCao, goc: MauBaoCao, donVi: string, nguoi: strin
     if (Object.keys(patch).length > 0) sua[d.id] = patch
   }
 
+  const xoa = goc.dong.filter(g => !mau.dong.some(d => d.id === g.id)).map(g => g.id)
   const doiCot = JSON.stringify(mau.cot) !== JSON.stringify(goc.cot)
   return {
     maMau: goc.ma,
@@ -201,6 +204,7 @@ function taoBanGhiDe(mau: MauBaoCao, goc: MauBaoCao, donVi: string, nguoi: strin
     phienBanGoc: goc.phienBanGoc,
     sua,
     them,
+    ...(xoa.length ? { xoa } : {}),
     ...(doiCot ? { cot: chep(mau.cot) } : {}),
     suaLuc: new Date().toISOString(),
     suaBoi: nguoi,
@@ -280,10 +284,10 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
     return m
   }, [mau.dong])
 
-  const khoaDong = (d: ChiTieu) => Boolean(d.phapDinh) && mau.loai === 'bctc'
   const dongChon = mau.dong.find(d => d.id === selectedId) ?? mau.dong.find(d => d.kieu !== 'tieuDe') ?? null
-  const khoaChon = dongChon ? khoaDong(dongChon) : false
+  const chonTuMau = Boolean(dongChon && mauGoc?.dong.some(g => g.id === dongChon.id))
   const daSuaChon = dongChon ? dongKhacGoc(dongChon, mauGoc) : false
+  const soDongXoa = mauGoc ? mauGoc.dong.filter(g => !mau.dong.some(d => d.id === g.id)).length : 0
   const soDongSua = useMemo(
     () => (mauGoc ? mau.dong.filter(d => dongKhacGoc(d, mauGoc)).length : 0),
     [mau.dong, mauGoc],
@@ -648,6 +652,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
           <span className="ts1077-goi">
             {mau.dong.length} dòng
             {mau.loai === 'bctc' && soDongSua > 0 ? ` · ${soDongSua} dòng đã sửa` : ''}
+            {mau.loai === 'bctc' && soDongXoa > 0 ? ` · ${soDongXoa} dòng đã xoá` : ''}
           </span>
           <span className="ts1077-sp" />
           <button
@@ -658,7 +663,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
           >
             Thêm dòng chỉ tiêu
           </button>
-          {dongChon && !khoaChon && (
+          {dongChon && (
             <button
               type="button"
               className="btn sm ts1077-btn-do"
@@ -671,7 +676,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
             <button
               type="button"
               className="btn sm"
-              disabled={!dongChon || !khoaChon || !daSuaChon}
+              disabled={!chonTuMau || !daSuaChon}
               onClick={() => dongChon && khoiPhucDong(dongChon.id)}
             >
               Khôi phục dòng theo mẫu
@@ -714,7 +719,6 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                 </tr>
               )}
               {mau.dong.map((d, idx) => {
-                const khoa = khoaDong(d)
                 const daSua = dongKhacGoc(d, mauGoc)
                 const chon = dongChon?.id === d.id
                 const laTieuDe = d.kieu === 'tieuDe'
@@ -722,7 +726,6 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                   chon ? 'chon' : '',
                   d.dam ? 'dam' : '',
                   laTieuDe ? 'tieu-de' : '',
-                  laTieuDe && khoa ? 'khong-bam' : '',
                 ]
                   .filter(Boolean)
                   .join(' ')
@@ -735,7 +738,6 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                     onClick={e => {
                       if (!e.currentTarget.contains(e.target as Node)) return
                       if ((e.target as HTMLElement).tagName === 'INPUT') return
-                      if (laTieuDe && khoa) return
                       chonDong(d.id)
                     }}
                   >
@@ -748,39 +750,24 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                       )}
                     </td>
                     <td className="ts1114-d2">
-                      {khoa ? (
-                        d.ma || ''
-                      ) : (
-                        <input
-                          className="ts1077-inp-inline ts1077-inp-ma"
-                          aria-label={`Mã chỉ tiêu dòng ${idx + 1}`}
-                          value={d.ma ?? ''}
-                          onFocus={() => chonDong(d.id)}
-                          onChange={e => capNhatDong(d.id, x => ({ ...x, ma: e.target.value }))}
-                        />
-                      )}
+                      <input
+                        className="ts1077-inp-inline ts1077-inp-ma"
+                        aria-label={`Mã chỉ tiêu dòng ${idx + 1}`}
+                        value={d.ma ?? ''}
+                        onFocus={() => chonDong(d.id)}
+                        onChange={e => capNhatDong(d.id, x => ({ ...x, ma: e.target.value }))}
+                      />
                     </td>
                     <td className="ts1077-td-ten ts1114-d3">
                       <div className={`ts1077-ten-wrap${d.cap > 0 ? ` cap${Math.min(3, d.cap)}` : ''}`}>
-                        {khoa ? (
-                          <>
-                            <span title={d.ten}>{d.ten}</span>
-                            <span
-                              className="ts1077-khoa"
-                              title="Chỉ tiêu pháp định: không đổi mã, tên, thứ tự, không xoá"
-                            >
-                              <Icon n="lock" kieu="net" className="ic" />
-                            </span>
-                          </>
-                        ) : (
-                          <input
-                            className="ts1077-inp-inline"
-                            aria-label={`Tên chỉ tiêu dòng ${idx + 1}`}
-                            value={d.ten}
-                            onFocus={() => chonDong(d.id)}
-                            onChange={e => capNhatDong(d.id, x => ({ ...x, ten: e.target.value }))}
-                          />
-                        )}
+                        <input
+                          className="ts1077-inp-inline"
+                          aria-label={`Tên chỉ tiêu dòng ${idx + 1}`}
+                          title={d.ten}
+                          value={d.ten}
+                          onFocus={() => chonDong(d.id)}
+                          onChange={e => capNhatDong(d.id, x => ({ ...x, ten: e.target.value }))}
+                        />
                       </div>
                     </td>
                     <td>

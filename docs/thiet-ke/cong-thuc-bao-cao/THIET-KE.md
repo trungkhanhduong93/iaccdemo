@@ -78,7 +78,7 @@ interface ChiTieu {
   dam?: boolean
   an?: boolean                           // ẩn khi xem và in
   nhom?: KhoaLoc                         // Field nhóm: tách dòng theo cột lọc này (QD143)
-  phapDinh?: boolean                     // khoá mã, tên, thứ tự, không xoá
+  phapDinh?: boolean                     // dòng của mẫu gốc; từ T1118 sửa được mã, tên, xoá được
   chaId?: string                         // dòng con thêm nằm dưới chỉ tiêu nào
   drill?: string                         // đường dẫn mở sổ chi tiết
 }
@@ -194,7 +194,8 @@ Gộp mẫu khi mở một BCTC:
 1. Lấy mẫu gốc `MauBaoCao` theo `ma` = `<chế độ của đơn vị>:<B01|B02|B03>`.
 2. Với mỗi `id` trong `BanGhiDe.sua`: đè các trường cho phép (mục 4).
 3. Chèn `BanGhiDe.them` ngay sau dòng có `id = chaId` và các dòng con trước đó của nó.
-4. `BanGhiDe.phienBanGoc` nhỏ hơn `MauBaoCao.phienBanGoc` thì đánh dấu các dòng đã sửa là "Mẫu gốc đã đổi sau khi bạn sửa".
+4. Bỏ các dòng có `id` trong `BanGhiDe.xoa` (T1118).
+5. `BanGhiDe.phienBanGoc` nhỏ hơn `MauBaoCao.phienBanGoc` thì đánh dấu các dòng đã sửa là "Mẫu gốc đã đổi sau khi bạn sửa".
 
 Khôi phục một dòng là xoá khoá đó khỏi `sua`. Khôi phục cả báo cáo là xoá `BanGhiDe`. Cả hai đều tạo một `PhienBan` mới, nên khôi phục nhầm vẫn quay lại được.
 
@@ -243,7 +244,7 @@ Mở toàn màn, thanh trên cùng:
 - Nút "Lịch sử", "Khôi phục mẫu" (chỉ BCTC), "Lưu".
 
 Thân là danh sách dòng chỉ tiêu, mỗi dòng gồm:
-- Tay nắm ⋮⋮ để kéo đổi thứ tự hoặc kéo ngang để thụt cấp. Dòng pháp định thay tay nắm bằng ổ khoá.
+- Tay nắm ⋮⋮ để kéo đổi thứ tự hoặc kéo ngang để thụt cấp. Dòng của mẫu gốc cũng sửa được mã, tên, xoá được (T1118).
 - Mã, tên. Tên dòng pháp định không sửa được.
 - Công thức dạng thẻ chip: "+ Dư Nợ cuối kỳ · 131", "− Phát sinh Có trong kỳ · 111, 112 · chỉ đối ứng 334". Dòng tổng hiện "[110 Tiền] + [120 Đầu tư tài chính]".
 - Số chạy thử của từng cột kỳ. Bấm số mở hộp "Vì sao ra số này": từng thành phần, từng TK, số của nó.
