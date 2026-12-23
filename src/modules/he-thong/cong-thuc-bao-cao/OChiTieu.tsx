@@ -61,8 +61,7 @@ export function OKhaiCot({ dong, cot, dangChon, onChon }: OKhaiCotProps) {
     )
   }
 
-  const soTp = (dong.thanhPhan ?? []).filter(tp => tp.cot === cot.ma).length
-  const daKhai = soTp > 0
+  const daKhai = (dong.thanhPhan ?? []).some(tp => tp.cot === cot.ma)
   return (
     <td className="ts1114-td-o">
       <button
@@ -75,7 +74,7 @@ export function OKhaiCot({ dong, cot, dangChon, onChon }: OKhaiCotProps) {
           onChon()
         }}
       >
-        {daKhai ? `Khai báo (${soTp})` : 'Khai báo'}
+        Khai báo
       </button>
     </td>
   )

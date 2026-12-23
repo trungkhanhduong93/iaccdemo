@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 23/12/2026
 
+- T1118: Công thức báo cáo gói Pro: nút ở cột C01, C02 chỉ ghi "Khai báo", bỏ số dòng. Cột Field nhóm, Bảng nhóm hẹp lại, tên chỉ tiêu hiện dài hơn. Hộp Tạo báo cáo bỏ hai mẫu gợi ý.
 - T1116: Hướng dẫn nhanh trên điện thoại ở Thu chi, Kiểm kê chạy trọn các bước: khoanh đúng danh sách cửa hàng, ô nhập và nút Lưu, lưu phiếu mẫu rồi tự xoá khi tắt hướng dẫn.
 - T1117: Báo cáo 3.2.10 đối chiếu tiền từng phương thức thanh toán: bên trái theo Bán hàng POS, bên phải theo phiếu thu tiền, cuối là Chênh lệch. Mỗi ngày một dòng, phương thức nào phiếu thu lệch với POS thì số hiện chữ đỏ.
 - T1115: Số liệu mẫu của báo cáo 3.2.10 khớp ở hầu hết các ngày, chỉ 5 trên 37 ngày của tháng 9 và 10 còn chênh lệch.

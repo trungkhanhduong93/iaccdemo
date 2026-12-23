@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1118 | Công thức báo cáo gói Pro: bỏ mẫu gợi ý ở hộp Tạo báo cáo, nút Khai báo bỏ số dòng, chỉnh độ rộng cột bảng Chỉ tiêu (QD143) | Trum | 23/12/2026 | [nhật ký](../nhat-ky/2026-12-23-trum-chinh-bang-chi-tieu.md) |
 | T1117 | Báo cáo 3.2.10 đối chiếu phương thức thanh toán: mỗi ngày một dòng, trái theo Bán hàng POS, phải theo phiếu thu tiền, một cột Chênh lệch (QD142) | Trum | 23/12/2026 | [nhật ký](../nhat-ky/2026-12-23-trum-doi-chieu-pttt.md) |
 | T1116 | Sửa Hướng dẫn nhanh trên điện thoại ở Thu chi, Kiểm kê: khoanh đúng danh sách cửa hàng, lưu được phiếu mẫu | Trum | 23/12/2026 | [nhật ký](../nhat-ky/2026-12-23-trum-tour-dien-thoai.md) |
 | T1115 | Báo cáo 3.2.10: phân rõ khu Phải thu và Phương thức thanh toán trên một màn, bỏ cột Số hoá đơn, số liệu mẫu 104 trên 111 dòng khớp (QD142) | Trum | 23/12/2026 | [nhật ký](../nhat-ky/2026-12-23-trum-bao-cao-pttt-hai-khu.md) |

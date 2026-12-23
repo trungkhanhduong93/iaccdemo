@@ -1506,11 +1506,11 @@ Trum chốt 14/12/2026 (T1063, T1064, T1065, T1066, T1067):
 Trum chốt 23/12/2026 (T1114). Thay phần bố cục bảng Chỉ tiêu, lưới thành phần của QD139, QD140 và phần tạo báo cáo mới của QD140.
 
 - Bảng Chỉ tiêu có các cột: STT, Mã, Tên chỉ tiêu, Kiểu dòng, Công thức dòng, mọi cột C của báo cáo, Field nhóm, Bảng nhóm, In đậm, Lấy số >= 0, Ẩn. Đầu cột C chỉ ghi mã và tên, không ghi công thức cột.
-- Mỗi ô dòng × cột khai riêng. Bấm "Khai báo" ở ô nào thì khung dưới chỉ hiện nguồn số liệu của ô đó. Dòng Nhập tay có nút "Nhập số". Dòng Công thức dòng ghi mờ "theo CT dòng", cột phép tính ghi mờ "theo CT cột".
+- Mỗi ô dòng × cột khai riêng. Bấm "Khai báo" ở ô nào thì khung dưới chỉ hiện nguồn số liệu của ô đó. Nút không ghi số dòng, ô đã khai có viền và nền xanh (T1118). Dòng Nhập tay có nút "Nhập số". Dòng Công thức dòng ghi mờ "theo CT dòng", cột phép tính ghi mờ "theo CT cột".
 - Kiểu dòng "Chi tiết" đổi tên thành "Nguồn số liệu".
 - Bỏ cột "Ẩn khi in" và luật đi kèm. Muốn giấu dòng thì tích Ẩn.
 - Field nhóm và Bảng nhóm giữ tên quen của iPOS, chỉ dùng cho dòng Nguồn số liệu. Chọn "Mã lý do nghiệp vụ" ở ô này thì ô kia tự điền "Danh mục lý do nghiệp vụ", và ngược lại. Hai ô lưu chung một khoá `nhom`.
 - Dòng có nhóm thì báo cáo thay dòng đó bằng mỗi mã một dòng, in tên trong danh mục, ô mã số để trống. Bút toán không có mã gom vào một dòng mang tên chỉ tiêu, nằm cuối. Mục có mọi cột bằng 0 thì không in. Không tách ra mã nào thì in dòng gốc, giữ mã số.
 - Tổng của chỉ tiêu không đổi khi tách. Dòng khác nhắc mã chỉ tiêu vẫn lấy tổng đó. Cột phép tính tính riêng cho từng dòng tách.
-- Hộp Tạo báo cáo có hai lựa chọn: Báo cáo trống (chưa có chỉ tiêu, chưa có cột) và Báo cáo mẫu. Báo cáo mẫu chép từ báo cáo tài chính công ty đang dùng, mẫu gợi ý hoặc báo cáo tự tạo.
+- Hộp Tạo báo cáo có hai lựa chọn: Báo cáo trống (chưa có chỉ tiêu, chưa có cột) và Báo cáo mẫu. Báo cáo mẫu chép từ báo cáo tài chính công ty đang dùng hoặc báo cáo tự tạo. Bỏ hai mẫu gợi ý (T1118).
 - Bỏ nút "Kiểm tra". Bấm Lưu vẫn kiểm: có lỗi nặng thì mở hộp lỗi, không lưu.

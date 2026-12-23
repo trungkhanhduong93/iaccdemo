@@ -4,7 +4,7 @@ import type { CheDo, MaMau } from '../../tong-hop/cong-thuc/kieu'
 import { cotHien } from '../../tong-hop/cong-thuc/cot'
 import { docBanGhiDe, docPhienBan } from '../../tong-hop/cong-thuc/luu'
 import { MAU_GOC } from '../../tong-hop/cong-thuc/mau-goc'
-import { docBaoCaoTuTao, goiYTuTao, luuBaoCaoTuTao, taoBaoCaoMoi } from '../../tong-hop/cong-thuc/tu-tao'
+import { docBaoCaoTuTao, luuBaoCaoTuTao, taoBaoCaoMoi } from '../../tong-hop/cong-thuc/tu-tao'
 import { useSession } from '../../../app/session'
 import { TrinhSua } from './TrinhSua'
 
@@ -71,7 +71,7 @@ export function CauHinhBaoCao({ sc }: ScreenProps) {
       coLoi = true
     }
     if (coLoi) return
-    const mauMoi = taoBaoCaoMoi(ten, kieuTao === 'trong' ? 'trong' : nguonMau, cheDoBc, s.donVi)
+    const mauMoi = taoBaoCaoMoi(ten, kieuTao === 'trong' ? 'trong' : nguonMau, s.donVi)
     luuBaoCaoTuTao(s.donVi, mauMoi)
     setMoTao(false)
     setTick(t => t + 1)
@@ -285,25 +285,6 @@ export function CauHinhBaoCao({ sc }: ScreenProps) {
                         />
                         <div>
                           <b>{m.kyHieu ? `${m.kyHieu} · ${m.ten}` : m.ten}</b>
-                        </div>
-                      </label>
-                    ))}
-
-                    <div className="ct-chip-phu" style={{ marginTop: 6 }}>Mẫu gợi ý</div>
-                    {goiYTuTao(cheDoBc).map(g => (
-                      <label key={g.khoa} className={`ct-tao-opt ${nguonMau === g.khoa ? 'chon' : ''}`}>
-                        <input
-                          type="radio"
-                          name="ct-mau-chep"
-                          checked={nguonMau === g.khoa}
-                          onChange={() => {
-                            setNguonMau(g.khoa)
-                            if (loiNguon) setLoiNguon('')
-                          }}
-                        />
-                        <div>
-                          <b>{g.ten}</b>
-                          <small>{g.moTa}</small>
                         </div>
                       </label>
                     ))}

@@ -687,7 +687,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                 <th className="ts1114-d2">Mã</th>
                 <th className="ts1114-d3">Tên chỉ tiêu</th>
                 <th>Kiểu dòng</th>
-                <th style={{ minWidth: 160 }}>Công thức dòng</th>
+                <th className="ts1114-th-ct">Công thức dòng</th>
                 {mau.cot.map(c => (
                   <th
                     key={c.id}

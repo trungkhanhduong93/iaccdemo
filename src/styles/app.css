@@ -57200,7 +57200,7 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 }
 .ts1077-bang th.ts1114-d1, .ts1077-bang td.ts1114-d1 { position: sticky; left: 0; z-index: 2; width: 48px; min-width: 48px; max-width: 48px; }
 .ts1077-bang th.ts1114-d2, .ts1077-bang td.ts1114-d2 { position: sticky; left: 48px; z-index: 2; width: 84px; min-width: 84px; max-width: 84px; }
-.ts1077-bang th.ts1114-d3, .ts1077-bang td.ts1114-d3 { position: sticky; left: 132px; z-index: 2; width: 280px; min-width: 280px; max-width: 280px; box-shadow: 3px 0 0 -1px var(--luoi-dong); }
+.ts1077-bang th.ts1114-d3, .ts1077-bang td.ts1114-d3 { position: sticky; left: 132px; z-index: 2; min-width: 280px; max-width: 280px; box-shadow: 3px 0 0 -1px var(--luoi-dong); }
 .ts1077-bang thead th.ts1114-d1,
 .ts1077-bang thead th.ts1114-d2,
 .ts1077-bang thead th.ts1114-d3 { z-index: 4; background: var(--th); }
@@ -57225,13 +57225,17 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 .ts1077-bang thead th.ts1114-th-c.tat small { opacity: .6; }
 .ts1114-inp-bt { min-width: 140px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
 .ts1077-bang td.ts1114-td-o { padding: 3px 6px; text-align: center; }
-.ts1114-kb { width: 96px; height: 24px; border-radius: 7px; border: 1px dashed var(--giay-nhat); background: var(--white); color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap; }
+.ts1114-kb { width: 80px; height: 24px; border-radius: 7px; border: 1px dashed var(--giay-nhat); background: var(--white); color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap; }
 .ts1114-kb:hover { border-color: var(--blue); color: var(--blue); }
 .ts1114-kb.co { border-style: solid; border-color: var(--blue); background: var(--tint); color: var(--blue); font-weight: 600; }
 .ts1114-kb.chon { border-style: solid; border-color: var(--blue); background: var(--blue); color: var(--white); font-weight: 600; }
 .ts1114-nhe { color: var(--faint); font-size: 11.5px; }
+/* Màn rộng dư chỗ thì chỉ cột Tên chỉ tiêu, Công thức dòng giãn, các cột khác vừa nội dung (T1118) */
+:where(.ts1077-bang thead th:not(.ts1114-th-ct, .ts1114-d3)) { width: 1px; }
+.ts1077-bang th.ts1114-th-ct { min-width: 160px; }
 .ts1077-bang td.ts1114-td-nhom { padding: 0 4px; }
-.ts1114-nhom { width: 196px; max-width: 210px; height: 24px; padding: 0 6px; border: 1px solid transparent; border-radius: 5px; font-size: 12.5px; color: var(--ink); }
+.ts1077-bang td.ts1114-td-nhom + td.ts1114-td-nhom .ts1114-nhom { width: 192px; }
+.ts1114-nhom { width: 150px; height: 24px; padding: 0 6px; border: 1px solid transparent; border-radius: 5px; font-size: 12.5px; color: var(--ink); }
 .ts1114-nhom:hover, .ts1114-nhom.open { border-color: var(--line); background: var(--white); }
 .ts1114-nhom:focus-visible { border-color: var(--blue); background: var(--white); outline: none; }
 .pop-sel.ts1114-pop-nhom { min-width: 240px; max-height: 280px; overflow-y: auto; }
