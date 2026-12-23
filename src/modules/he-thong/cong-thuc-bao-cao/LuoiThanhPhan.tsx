@@ -535,19 +535,6 @@ export function LuoiThanhPhan({ dong, cot, khoa, dsTk, onDoi }: LuoiThanhPhanPro
     return m
   }, [])
 
-  const nhomHeader = useMemo(() => {
-    const out: { nhom: string; span: number }[] = [
-      // Nhóm Tài khoản: TK đối ứng (2) + Loại chứng từ nếu có (2) + Giá trị gõ vào (1)
-      { nhom: 'Tài khoản', span: 2 + (cotCtu ? 2 : 0) + 1 },
-    ]
-    for (const c of cotLocSau) {
-      const cuoi = out[out.length - 1]
-      if (cuoi && cuoi.nhom === c.nhom) cuoi.span += 2
-      else out.push({ nhom: c.nhom, span: 2 })
-    }
-    return out
-  }, [cotCtu, cotLocSau])
-
   if (dong.kieu !== 'chiTiet') return null
 
   const idxChon = chonId ? dsHien.findIndex(x => x.id === chonId) : -1
@@ -677,16 +664,6 @@ export function LuoiThanhPhan({ dong, cot, khoa, dsTk, onDoi }: LuoiThanhPhanPro
       <div className="ltp-cuon">
         <table className="ltp-bang">
           <thead>
-            <tr className="ltp-nhom">
-              <th className="ltp-dinh" style={{ left: 0 }} />
-              <th className="ltp-dinh" style={{ left: LEFT_COT }} />
-              <th className="ltp-dinh" style={{ left: LEFT_PHEP }} />
-              <th className="ltp-dinh" style={{ left: LEFT_NGUON }} />
-              <th className="ltp-dinh ltp-dinh-cuoi" style={{ left: LEFT_TK }} />
-              {nhomHeader.map(g => (
-                <th key={g.nhom} colSpan={g.span}>{g.nhom}</th>
-              ))}
-            </tr>
             <tr className="ltp-cot">
               <th rowSpan={2} className="ltp-dinh ltp-c" style={{ left: 0, width: W_STT, minWidth: W_STT }}>#</th>
               <th rowSpan={2} className="ltp-dinh" style={{ left: LEFT_COT, width: W_COT, minWidth: W_COT }}>Cột số</th>

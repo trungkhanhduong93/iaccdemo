@@ -56260,21 +56260,9 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
   background: var(--white);
 }
 
-.ltp-bang thead tr.ltp-nhom th {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  height: 24px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--blue);
-  background: var(--luoi-dong);
-  border-right: 1px solid var(--giay-nhat);
-}
-
 .ltp-bang thead tr.ltp-cot th {
   position: sticky;
-  top: 24px;
+  top: 0;
   z-index: 2;
   background: var(--tint);
   color: var(--ink);
@@ -56321,11 +56309,6 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
   position: sticky;
   z-index: 1;
   background: var(--white);
-}
-
-.ltp-bang thead tr.ltp-nhom th.ltp-dinh {
-  z-index: 4;
-  background: var(--luoi-dong);
 }
 
 .ltp-bang thead tr.ltp-cot th.ltp-dinh {
@@ -56784,7 +56767,7 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 
 .ltp-bang thead tr.ltp-con th {
   position: sticky;
-  top: 50px;
+  top: 26px;
   z-index: 2;
   height: 22px;
   background: var(--tint);
@@ -57209,10 +57192,10 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 .ts1077-bang thead th.ts1114-th-c.tat small { opacity: .6; }
 .ts1114-inp-bt { min-width: 140px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
 .ts1077-bang td.ts1114-td-o { padding: 3px 6px; text-align: center; }
-.ts1114-kb { width: 80px; height: 24px; border-radius: 7px; border: 1px dashed var(--giay-nhat); background: var(--white); color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap; }
-.ts1114-kb:hover { border-color: var(--blue); color: var(--blue); }
-.ts1114-kb.co { border-style: solid; border-color: var(--blue); background: var(--tint); color: var(--blue); font-weight: 600; }
-.ts1114-kb.chon { border-style: solid; border-color: var(--blue); background: var(--blue); color: var(--white); font-weight: 600; }
+.ts1114-kb { width: 80px; height: 24px; border-radius: 7px; border: 0; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap; }
+.ts1114-kb:hover { color: var(--blue); }
+.ts1114-kb.co { color: var(--blue); font-weight: 600; }
+.ts1114-kb.chon { background: var(--blue); color: var(--white); font-weight: 600; }
 .ts1114-nhe { color: var(--faint); font-size: 11.5px; }
 /* Màn rộng dư chỗ thì chỉ cột Tên chỉ tiêu, Công thức dòng giãn, các cột khác vừa nội dung (T1118) */
 :where(.ts1077-bang thead th:not(.ts1114-th-ct, .ts1114-d3)) { width: 1px; }

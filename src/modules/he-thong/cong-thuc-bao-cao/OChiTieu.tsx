@@ -10,12 +10,12 @@ export interface OKhaiCotProps {
 }
 
 const DS_FIELD_NHOM = [
-  { v: '', t: 'Không nhóm' },
+  { v: '', t: 'Không nhóm', gon: '' },
   ...COT_LOC.map(c => ({ v: c.k, t: nhanFieldNhom(c) })),
 ]
 
 const DS_BANG_NHOM = [
-  { v: '', t: 'Không nhóm' },
+  { v: '', t: 'Không nhóm', gon: '' },
   ...COT_LOC.map(c => ({ v: c.k, t: nhanBangNhom(c) })),
 ]
 
