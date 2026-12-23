@@ -188,7 +188,7 @@ interface Props {
 }
 
 // ── KHUÔN 1: CHI TIẾT THEO NGÀY ──
-const Khuon1ChiTietNgay: FC<{ maBc?: string; rows: Row[]; q?: string; xemTatCaCn?: boolean }> = ({ maBc, rows, q = '', xemTatCaCn }) => {
+const Khuon1ChiTietNgay: FC<{ maBc?: string; cols?: Col[]; rows: Row[]; q?: string; xemTatCaCn?: boolean }> = ({ maBc, cols = [], rows, q = '', xemTatCaCn }) => {
   // Tìm dòng tổng nếu có
   const rDau = rows.find(r => r._b === 1 || String(r.dg || r.dienGiai || '').toLowerCase().includes('đầu kỳ'))
   const rTong = rows.find(r => r._t === 1)
@@ -237,7 +237,7 @@ const Khuon1ChiTietNgay: FC<{ maBc?: string; rows: Row[]; q?: string; xemTatCaCn
     const map = new Map<string, { ngay: string; ds: Row[]; tongTien: number }>()
     for (const r of dsPhatSinh) {
       const ngay = String(r.ngay || r.date || r.ngayCt || '') || 'Giao dịch trong kỳ'
-      const tienDong = Number(r.tien ?? r.thanhTien ?? r.dtThuan ?? r.tong ?? r.tienHang ?? ((Number(r.no) || 0) + (Number(r.co) || 0)))   // cùng thứ tự cột tiền của dòng bên dưới
+      const tienDong = Number(r.tien ?? r.thanhTien ?? r.dtThuan ?? r.tong ?? r.posTong ?? r.tienHang ?? ((Number(r.no) || 0) + (Number(r.co) || 0)))   // cùng thứ tự cột tiền của dòng bên dưới
       const nhom = map.get(ngay)
       if (nhom) {
         nhom.ds.push(r)
@@ -304,18 +304,17 @@ const Khuon1ChiTietNgay: FC<{ maBc?: string; rows: Row[]; q?: string; xemTatCaCn
       )}
       {/* Thẻ tổng 3 ô cho Tổng hợp hàng bán theo PTTT (T1113) */}
       {!laTheKho && rTong && laBanHangTheoPttt && (() => {
-        const daThu = (Number(rTong.ptTm) || 0) + (Number(rTong.ptCk) || 0) + (Number(rTong.ptThe) || 0) + (Number(rTong.ptApp) || 0)
-        const lech = Number(rTong.lech ?? 0)
+        const lech = Number(rTong.chenh ?? 0)
         const dauLech = lech < 0 ? '-' : lech > 0 ? '+' : ''
         return (
           <div className="m-so-dong-tong m-t476-tong-ban-hang">
             <div className="m-so-dong-tong-o">
-              <span className="m-so-dong-tong-nhan">Tổng tiền</span>
-              <b className="m-so-dong-tong-so m-so-dong-num">{rutGonSo(Number(rTong.tong ?? 0))}</b>
+              <span className="m-so-dong-tong-nhan">Bán hàng POS</span>
+              <b className="m-so-dong-tong-so m-so-dong-num">{rutGonSo(Number(rTong.posTong ?? 0))}</b>
             </div>
             <div className="m-so-dong-tong-o">
-              <span className="m-so-dong-tong-nhan">Đã thu</span>
-              <b className="m-so-dong-tong-so m-so-dong-num">{rutGonSo(daThu)}</b>
+              <span className="m-so-dong-tong-nhan">Phiếu thu</span>
+              <b className="m-so-dong-tong-so m-so-dong-num">{rutGonSo(Number(rTong.thuTong ?? 0))}</b>
             </div>
             <div className="m-so-dong-tong-o">
               <span className="m-so-dong-tong-nhan">Chênh lệch</span>
@@ -386,22 +385,24 @@ const Khuon1ChiTietNgay: FC<{ maBc?: string; rows: Row[]; q?: string; xemTatCaCn
             <div className="m-so-dong-the">
               {nhom.ds.map((r, i) => {
                 if (laBanHangTheoPttt) {
-                  const daThu = (Number(r.ptTm) || 0) + (Number(r.ptCk) || 0) + (Number(r.ptThe) || 0) + (Number(r.ptApp) || 0)
-                  const lech = Number(r.lech ?? 0)
-                  return (
-                    <div className="m-bcd-dong m-bcd-item" key={i}>
-                      <div className="m-so-dong-trai">
-                        <div className="m-so-dong-dg">{String(r.cn || 'Cửa hàng')}</div>
-                        <div className="m-so-dong-phu">Đã thu {money(daThu)}</div>
-                      </div>
-                      <div className="m-so-dong-phai">
-                        <div className="m-so-dong-tien m-so-dong-num">{money(Number(r.tong ?? 0))}</div>
-                        <div className="m-so-dong-phu m-so-dong-num" style={{ fontSize: 11, ...(lech ? { color: lech < 0 ? 'var(--red)' : 'var(--green)' } : {}) }}>
-                          Chênh lệch {money(lech)}
+                  // Mỗi phương thức thanh toán một dòng: trái phiếu thu, phải Bán hàng POS (T1117)
+                  return cols.filter(c => c.nhom === 'Bán hàng POS' && c.k !== 'posTong').map(c => {
+                    const pos = Number(r[c.k]) || 0, thu = Number(r[c.k.replace('pos', 'thu')]) || 0, lech = thu - pos
+                    return (
+                      <div className="m-bcd-dong m-bcd-item" key={c.k}>
+                        <div className="m-so-dong-trai">
+                          <div className="m-so-dong-dg">{c.t}</div>
+                          <div className="m-so-dong-phu">Phiếu thu {money(thu)}</div>
+                        </div>
+                        <div className="m-so-dong-phai">
+                          <div className="m-so-dong-tien m-so-dong-num">{money(pos)}</div>
+                          <div className="m-so-dong-phu m-so-dong-num" style={{ fontSize: 11, ...(lech ? { color: lech < 0 ? 'var(--red)' : 'var(--green)' } : {}) }}>
+                            Chênh lệch {money(lech)}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  )
+                    )
+                  })
                 }
                 const soCt = String(r.so || r.soCt || r.soHieu || r.thu || r.chi || '')
                 const dg = String(r.dg || r.dienGiai || r.ten || r.tenHang || r.ncc || r.kh || 'Giao dịch')
@@ -1027,7 +1028,7 @@ export const MBaoCaoDong: FC<Props> = ({ maBc, khuon, cols, rows, q = '', xemTat
 
   switch (khuon) {
     case 'chi-tiet-ngay':
-      return <Khuon1ChiTietNgay maBc={maBc} rows={rows} q={q} xemTatCaCn={xemTatCaCn} />
+      return <Khuon1ChiTietNgay maBc={maBc} cols={cols} rows={rows} q={q} xemTatCaCn={xemTatCaCn} />
     case 'tong-hop-doi-tuong':
       return <Khuon2TongHopDoiTuong rows={rows} q={q} />
     case 'chi-tieu-phan-cap':

@@ -1494,9 +1494,11 @@ Trum chốt 14/12/2026 (T1063, T1064, T1065, T1066, T1067):
 
 ## QD142. Báo cáo hàng bán theo phương thức thanh toán lấy tiền từ phiếu thu tham chiếu (22/12/2026)
 
-- Mỗi dòng là một ngày của một cửa hàng. Bên trái là Phải thu, bên phải là từng phương thức thanh toán, cột cuối là Chênh lệch.
-- Phải thu cộng từ đơn Bán hàng POS 3.1.1. Cột phương thức chỉ cộng phiếu thu tham chiếu tới đơn đó, phiếu thu tạo tay không tính.
-- Chênh lệch = tiền đã thu trừ Tổng tiền: âm là thiếu, dương là thừa. Đơn chưa có phiếu thu, kể cả đơn app sàn chưa đối soát, tính là thiếu (sửa 23/12/2026, T1115).
+- Mục đích: đối chiếu tiền từng phương thức thanh toán ở Bán hàng POS với phiếu thu tiền, xem phiếu thu về đủ chưa (sửa 23/12/2026, T1117. Bản đầu đặt Phải thu gồm Thành tiền, Giảm giá, Thuế ở bên trái, Trum bỏ).
+- Mỗi ngày đúng một dòng, cộng mọi cửa hàng. Xem riêng một cửa hàng thì chọn ở thanh lọc. Cửa hàng này thiếu, cửa hàng kia thừa thì bù nhau, Trum đã biết và chấp nhận.
+- Bên trái là phương thức theo đơn Bán hàng POS 3.1.1, bên phải là phương thức theo phiếu thu tham chiếu tới đơn đó, phiếu thu tạo tay không tính. Ngày lấy theo ngày của đơn.
+- Phiếu thu chưa có ô ghi phương thức: phiếu thu tiền mặt tính là Tiền mặt, báo có thì lấy theo phương thức của đơn.
+- Chênh lệch = Phiếu thu trừ Bán hàng POS: âm là thiếu, dương là thừa. Ô phiếu thu lệch hiện chữ đỏ, không tô nền. Đơn chưa có phiếu thu, kể cả đơn app sàn chưa đối soát, tính là thiếu.
 - Mở cho gói Standard, Plus, Pro.
 
 ## QD143. Khai công thức báo cáo theo từng ô, Field nhóm và Bảng nhóm (23/12/2026)

@@ -4,7 +4,7 @@ import { createElement, type MouseEvent } from 'react'
 import type { Col, Row } from '../types'
 import { CUA_HANG, DAILY, HANG, cnTen, trongThang } from '../../data/mock'
 import { dmy, money } from '../../ui/format'
-import { dongCuaPhieu, soFabi, theoKenh } from './ChungTuBanHang'
+import { dongCuaPhieu, soFabi, theoKenh, ttHkd } from './ChungTuBanHang'
 import { giamThueHang } from './giam-thue'
 import { docLocNguon, KHOA_LOC_NGUON, quaLocDong, quaLocDt, quaLocKenh } from '../bao-cao/loc-nguon'
 import { daXemTrangHienTai, linkBaoCaoTabMoi } from '../../ui/bao-cao/tuyChinhBC'
@@ -105,72 +105,74 @@ export const tongHopBanHang = {
 }
 
 const COT_PTTT: [string, string, string][] = [
-  ['ptTm', 'TM', 'Tiền mặt'],
-  ['ptCk', 'CK', 'Chuyển khoản, QR'],
-  ['ptThe', 'THE', 'Thẻ'],
-  ['ptApp', 'APP', 'App giao đồ ăn'],
+  ['Tm', 'TM', 'Tiền mặt'],
+  ['Ck', 'CK', 'Chuyển khoản, QR'],
+  ['The', 'THE', 'Thẻ'],
+  ['App', 'APP', 'App giao đồ ăn'],
 ]
 const mauLech = (x: Row) => {
-  const v = Number(x.lech) || 0
+  const v = Number(x.chenh) || 0
   return v === 0 ? money(0) : createElement('span', { style: { color: v < 0 ? 'var(--red)' : 'var(--green)' } }, money(v))
 }
 
-/** Mọi cột tiền rộng bằng nhau, số dài hơn thì cột tự nới (app.css T1115), cả bảng nằm gọn màn 1440 (T1115) */
-const cotDeu = (c: Col): Col => ({ ...c, w: 90, wCung: true })
+/** Phiếu thu lệch với Bán hàng POS thì số hiện chữ đỏ (T1117) */
+const thuSoPos = (thu: string, pos: string) => (x: Row) => {
+  const v = Number(x[thu]) || 0
+  return v === (Number(x[pos]) || 0) ? money(v) : createElement('span', { style: { color: 'var(--red)' } }, money(v))
+}
+/** Mọi cột tiền rộng bằng nhau, số dài hơn thì cột tự nới (app.css T1117) */
+const cotDeu = (c: Col): Col => ({ ...c, num: true, w: 110, wCung: true })
+const tenPttt = (ma: string, md: string) => DS_PTTT.find(p => p.ma === ma)?.ten ?? md
 
-/** Tổng hợp hàng bán theo phương thức thanh toán: mỗi ngày, cửa hàng một dòng; trái Phải thu, phải PTTT từ phiếu thu tham chiếu (T1113) */
+/** Đối chiếu phương thức thanh toán: mỗi ngày một dòng; trái là tiền theo Bán hàng POS, phải là phiếu thu tham chiếu tới các đơn đó (T1113, T1117) */
 export const banHangTheoPttt = {
   cols: [
-    { k: 'ngay', t: 'Ngày', w: 84, wCung: true },
-    { k: 'cn', t: 'Cửa hàng', w: 146, wCung: true },
-    ...COT_TIEN.map(c => cotDeu({ ...c, nhom: 'Phải thu' })),
-    ...COT_PTTT.map(([k, ma, md]) => cotDeu({ k, t: DS_PTTT.find(p => p.ma === ma)?.ten ?? md, num: true, nhom: 'Phương thức thanh toán', cls: 'o-pttt' })),
-    cotDeu({ k: 'lech', t: 'Chênh lệch', num: true, r: mauLech }),
+    { k: 'ngay', t: 'Ngày', w: 92, wCung: true },
+    ...COT_PTTT.map(([k, ma, md]) => cotDeu({ k: `pos${k}`, t: tenPttt(ma, md), nhom: 'Bán hàng POS' })),
+    cotDeu({ k: 'posTong', t: 'Tổng cộng', nhom: 'Bán hàng POS' }),
+    ...COT_PTTT.map(([k, ma, md]) => cotDeu({ k: `thu${k}`, t: tenPttt(ma, md), nhom: 'Phiếu thu tiền', cls: 'o-thu', r: thuSoPos(`thu${k}`, `pos${k}`) })),
+    cotDeu({ k: 'thuTong', t: 'Tổng cộng', nhom: 'Phiếu thu tiền', cls: 'o-thu', r: thuSoPos('thuTong', 'posTong') }),
+    cotDeu({ k: 'chenh', t: 'Chênh lệch', r: mauLech }),
   ] as Col[],
   rows: (thang: number, cn?: string, loc?: Record<string, string[]>, tyLe?: boolean): Row[] => {
     const f = docLocNguon(loc)
     const id = CUA_HANG.find(c => c.ten === cn)?.id
-    const thuTuCn = new Map(CUA_HANG.map((c, i) => [c.id, i]))
-    const nhom = new Map<string, { row: Row; ts: number; thuTu: number }>()
-    const donLoc = new Map<number, { k: string; p: ReturnType<typeof dsDonPos>[number] }>()
-    const dsDon = dsDonPos()
-    for (let i = 0; i < dsDon.length; i++) {
-      const p = dsDon[i]
-      if (!trongThang(p.date, thang, 2026) || (id && p.cn !== id) || !quaLocKenh(f, p.kenh)) continue
-      const ngay = dmy(p.date), k = `${ngay}|${p.cn}`
-      donLoc.set(i, { k, p })
-      let muc = nhom.get(k)
+    const theoNgay = new Map<string, { row: Row; ts: number }>()
+    const donLoc = new Map<number, { row: Row; p: ReturnType<typeof dsDonPos>[number] }>()
+    const them = (row: Row, k: string, tien: number) => { row[k] = (Number(row[k]) || 0) + tien }
+    dsDonPos().forEach((p, i) => {
+      if (!trongThang(p.date, thang, 2026) || (id && p.cn !== id) || !quaLocKenh(f, p.kenh)) return
+      const ngay = dmy(p.date)
+      let muc = theoNgay.get(ngay)
       if (!muc) {
-        muc = {
-          ts: p.date.getTime(),
-          thuTu: thuTuCn.get(p.cn) ?? 99,
-          row: { ngay, cn: cnTen(p.cn), ptTm: 0, ptCk: 0, ptThe: 0, ptApp: 0, lech: 0 },
-        }
-        nhom.set(k, muc)
+        muc = { ts: p.date.getTime(), row: { ngay } }
+        for (const [k] of COT_PTTT) muc.row[`pos${k}`] = muc.row[`thu${k}`] = 0
+        theoNgay.set(ngay, muc)
       }
-      for (const d of dongCuaPhieu(p)) congTien(muc.row, tienDong({ ...d, phieuGg: 0 }, tyLe))
-    }
+      donLoc.set(i, { row: muc.row, p })
+      const q = tyLe ? ttHkd(p) : p
+      them(muc.row, 'posTm', q.tm)
+      them(muc.row, 'posCk', q.ck)
+      them(muc.row, 'posThe', q.the)
+      them(muc.row, 'posApp', q.app)
+    })
     for (const r of apKhoPhieu('tien/2-1-1', phieuThuPos(Boolean(tyLe)))) {
       if (r.loai !== 'thu' && r.loai !== 'bc') continue
       const m = typeof r._thamChieuDi === 'string' ? /^\/app\/ban-hang\/3-1-1\/(\d+)$/.exec(r._thamChieuDi) : null
-      if (!m) continue
-      const goc = donLoc.get(Number(m[1]))
+      const goc = m && donLoc.get(Number(m[1]))
       if (!goc) continue
-      const muc = nhom.get(goc.k)
-      if (!muc) continue
-      const cot = r.loai === 'thu' ? 'ptTm' : goc.p.the > 0 ? 'ptThe' : goc.p.app > 0 ? 'ptApp' : 'ptCk'
-      muc.row[cot] = (Number(muc.row[cot]) || 0) + (Number(r.tong ?? r.tien) || 0)
+      // Phiếu thu không ghi phương thức: thu tiền mặt là Tiền mặt, báo có thì theo phương thức của đơn
+      them(goc.row, r.loai === 'thu' ? 'thuTm' : goc.p.the > 0 ? 'thuThe' : goc.p.app > 0 ? 'thuApp' : 'thuCk', Number(r.tong ?? r.tien) || 0)
     }
-    const ds = [...nhom.values()]
-      .sort((a, b) => a.ts - b.ts || a.thuTu - b.thuTu)
-      .map(({ row }) => {
-        const thu = Number(row.ptTm) + Number(row.ptCk) + Number(row.ptThe) + Number(row.ptApp)
-        row.lech = thu - (Number(row.tong) || 0)
-        return row
-      })
-    const ptTm = cong(ds, 'ptTm'), ptCk = cong(ds, 'ptCk'), ptThe = cong(ds, 'ptThe'), ptApp = cong(ds, 'ptApp')
-    const tt = tongTien(ds)
-    return [...ds, { ngay: 'Tổng cộng', ...tt, ptTm, ptCk, ptThe, ptApp, lech: ptTm + ptCk + ptThe + ptApp - Number(tt.tong), _t: 1 }]
+    const chot = (row: Row): Row => {
+      const tong = (dau: string) => COT_PTTT.reduce((a, [k]) => a + (Number(row[dau + k]) || 0), 0)
+      const posTong = tong('pos'), thuTong = tong('thu')
+      return { ...row, posTong, thuTong, chenh: thuTong - posTong }
+    }
+    const ds = [...theoNgay.values()].sort((a, b) => a.ts - b.ts).map(({ row }) => chot(row))
+    const tc: Row = { ngay: 'Tổng cộng', _t: 1 }
+    for (const [k] of COT_PTTT) for (const kk of [`pos${k}`, `thu${k}`]) tc[kk] = cong(ds, kk)
+    return [...ds, chot(tc)]
   },
 }
 

@@ -278,10 +278,9 @@ export function useTrangThaiLoc(path: string): TrangThaiLoc {
 
 const khoaLuu = (donVi: string, ma: string) => `bc-tuy-chinh:${donVi}:${ma}`
 /** Tuỳ chỉnh sẵn của báo cáo khi người dùng chưa lưu gì, Về mặc định cũng quay lại đây.
- *  Chi tiết bán hàng gom theo kênh bán, mở vào Chi tiết (T455). Báo cáo 3.2.10 ẩn sẵn Doanh thu tính thuế, Phí vận chuyển (T1115) */
+ *  Chi tiết bán hàng gom theo kênh bán, mở vào Chi tiết (T455) */
 const TC_MAC_DINH: Record<string, TuyChinhLuu> = {
   '3.2.8': { nhom: ['kenh'], xemNhom: 'chiTiet' },
-  '3.2.10': { cot: [{ k: 'dtTt', an: true }, { k: 'phiVc', an: true }] },
 }
 const boNhoTuyChinh = new Map<string, { raw: string | null; val: TuyChinhLuu | null }>()
 
