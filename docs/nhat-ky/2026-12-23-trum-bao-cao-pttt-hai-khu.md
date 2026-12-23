@@ -11,7 +11,8 @@
 - `bao-cao.ts`: bỏ cột Số hoá đơn, đặt bề rộng tối thiểu cho từng cột tiền.
 - `tuyChinhBC.ts`: ẩn sẵn Doanh thu tính thuế, Phí vận chuyển ở 3.2.10. Người dùng bật lại trong Cấu hình cột.
 - `Table.tsx`: ô tiêu đề nhóm có thêm `data-nhom` để CSS nhận ra khu.
-- `app.css`, mục T1115: màu nền hai khu, đường kẻ đậm giữa khu, hai dòng tổng chữ 12px.
+- `app.css`, mục T1115: kẻ xám giữa hai khu, hai dòng tổng chữ 12px. Bản đầu tô nền xanh dương, xanh lá, Trum chê màu mè nên đã bỏ.
+- `bao-cao.ts`: mọi cột tiền khai cùng bề rộng 90 (`cotDeu`), Trum yêu cầu các cột đều nhau.
 - `MBaoCaoDong.tsx`: thẻ trên điện thoại bỏ số đơn, giữ Đã thu.
 
 ## Đã kiểm

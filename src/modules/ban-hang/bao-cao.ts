@@ -115,18 +115,17 @@ const mauLech = (x: Row) => {
   return v === 0 ? money(0) : createElement('span', { style: { color: v < 0 ? 'var(--red)' : 'var(--green)' } }, money(v))
 }
 
-/** Bề rộng tối thiểu của cột, số dài hơn thì cột tự nới (app.css T1115), để hai khu Phải thu và Phương thức thanh toán nằm chung một màn 1440 (T1115) */
-const RONG_PTTT: Record<string, number> = { thanh: 88, giam: 74, ck: 84, phiDv: 84, thue: 88, phieuGg: 66, tong: 88, ptTm: 88, ptCk: 88, ptThe: 80, ptApp: 80, lech: 80 }
-const gonCot = (c: Col): Col => RONG_PTTT[c.k] ? { ...c, w: RONG_PTTT[c.k], wCung: true } : c
+/** Mọi cột tiền rộng bằng nhau, số dài hơn thì cột tự nới (app.css T1115), cả bảng nằm gọn màn 1440 (T1115) */
+const cotDeu = (c: Col): Col => ({ ...c, w: 90, wCung: true })
 
 /** Tổng hợp hàng bán theo phương thức thanh toán: mỗi ngày, cửa hàng một dòng; trái Phải thu, phải PTTT từ phiếu thu tham chiếu (T1113) */
 export const banHangTheoPttt = {
   cols: [
     { k: 'ngay', t: 'Ngày', w: 84, wCung: true },
-    { k: 'cn', t: 'Cửa hàng' },
-    ...COT_TIEN.map(c => gonCot({ ...c, nhom: 'Phải thu' })),
-    ...COT_PTTT.map(([k, ma, md]) => gonCot({ k, t: DS_PTTT.find(p => p.ma === ma)?.ten ?? md, num: true, nhom: 'Phương thức thanh toán', cls: 'o-pttt' })),
-    gonCot({ k: 'lech', t: 'Chênh lệch', num: true, r: mauLech }),
+    { k: 'cn', t: 'Cửa hàng', w: 146, wCung: true },
+    ...COT_TIEN.map(c => cotDeu({ ...c, nhom: 'Phải thu' })),
+    ...COT_PTTT.map(([k, ma, md]) => cotDeu({ k, t: DS_PTTT.find(p => p.ma === ma)?.ten ?? md, num: true, nhom: 'Phương thức thanh toán', cls: 'o-pttt' })),
+    cotDeu({ k: 'lech', t: 'Chênh lệch', num: true, r: mauLech }),
   ] as Col[],
   rows: (thang: number, cn?: string, loc?: Record<string, string[]>, tyLe?: boolean): Row[] => {
     const f = docLocNguon(loc)
