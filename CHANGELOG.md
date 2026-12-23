@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 23/12/2026
 
+- T1123: Công thức báo cáo gói Pro: nút "Khai báo" bỏ khung, ô đã khai chữ xanh, ô chưa khai chữ xám. Cột Field nhóm, Bảng nhóm để trống khi chưa chọn. Lưới nguồn số liệu ở dưới bỏ dòng nhóm tiêu đề phía trên tên cột.
 - T1122: Báo cáo 3.2.10 chỉ so tổng Phiếu thu tiền với tổng Bán hàng POS, không báo thiếu từng quỹ nữa. Trên web chỉ cột Chênh lệch hiện màu.
 - T1121: Báo cáo 3.2.10 trên điện thoại dựng lại giống các báo cáo bán hàng khác. Đầu màn có thẻ Tổng cộng cả kỳ của Bán hàng POS và Phiếu thu tiền. Bên dưới mỗi ngày một thẻ bấm mở ra xem, thẻ ghi Đã thu đủ hoặc Thiếu bao nhiêu, tổng chênh lệch nằm ở đáy màn.
 - T1120: Báo cáo 3.2.10: khu Phiếu thu tiền chia cột theo quỹ tiền, vd Quỹ tiền mặt Lê Lợi, Vietcombank. Chỉ hiện quỹ có phiếu thu trong kỳ. Quỹ nhận lệch với tiền Bán hàng POS thì số hiện chữ đỏ. Điện thoại cũng đổi theo.
