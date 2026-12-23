@@ -104,11 +104,11 @@ export const tongHopBanHang = {
   },
 }
 
+/** Không có App giao đồ ăn: Trum bỏ khỏi báo cáo 3.2.10, đơn trả qua sàn không vào cột nào, không vào tổng (T1117) */
 const COT_PTTT: [string, string, string][] = [
   ['Tm', 'TM', 'Tiền mặt'],
   ['Ck', 'CK', 'Chuyển khoản, QR'],
   ['The', 'THE', 'Thẻ'],
-  ['App', 'APP', 'App giao đồ ăn'],
 ]
 const mauLech = (x: Row) => {
   const v = Number(x.chenh) || 0
@@ -141,7 +141,7 @@ export const banHangTheoPttt = {
     const donLoc = new Map<number, { row: Row; p: ReturnType<typeof dsDonPos>[number] }>()
     const them = (row: Row, k: string, tien: number) => { row[k] = (Number(row[k]) || 0) + tien }
     dsDonPos().forEach((p, i) => {
-      if (!trongThang(p.date, thang, 2026) || (id && p.cn !== id) || !quaLocKenh(f, p.kenh)) return
+      if (p.app > 0 || !trongThang(p.date, thang, 2026) || (id && p.cn !== id) || !quaLocKenh(f, p.kenh)) return
       const ngay = dmy(p.date)
       let muc = theoNgay.get(ngay)
       if (!muc) {
@@ -154,7 +154,6 @@ export const banHangTheoPttt = {
       them(muc.row, 'posTm', q.tm)
       them(muc.row, 'posCk', q.ck)
       them(muc.row, 'posThe', q.the)
-      them(muc.row, 'posApp', q.app)
     })
     for (const r of apKhoPhieu('tien/2-1-1', phieuThuPos(Boolean(tyLe)))) {
       if (r.loai !== 'thu' && r.loai !== 'bc') continue
@@ -162,7 +161,7 @@ export const banHangTheoPttt = {
       const goc = m && donLoc.get(Number(m[1]))
       if (!goc) continue
       // Phiếu thu không ghi phương thức: thu tiền mặt là Tiền mặt, báo có thì theo phương thức của đơn
-      them(goc.row, r.loai === 'thu' ? 'thuTm' : goc.p.the > 0 ? 'thuThe' : goc.p.app > 0 ? 'thuApp' : 'thuCk', Number(r.tong ?? r.tien) || 0)
+      them(goc.row, r.loai === 'thu' ? 'thuTm' : goc.p.the > 0 ? 'thuThe' : 'thuCk', Number(r.tong ?? r.tien) || 0)
     }
     const chot = (row: Row): Row => {
       const tong = (dau: string) => COT_PTTT.reduce((a, [k]) => a + (Number(row[dau + k]) || 0), 0)
