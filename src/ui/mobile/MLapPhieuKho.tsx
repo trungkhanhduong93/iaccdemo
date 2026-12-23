@@ -1,4 +1,4 @@
-import { useMemo, useState, type FC } from 'react'
+import { useEffect, useMemo, useRef, useState, type FC } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { Row, ScreenProps } from '../../modules/types'
 import { duongDan, tenMan } from '../../app/registry'
@@ -26,6 +26,7 @@ import { goSoVN, docSoVN } from '../OSoGo'
 import { MFormDm } from './MFormDm'
 import { TheHangMua } from './MLapPhieu'
 import { MThanhCong, type DongTomTat } from './MThanhCong'
+import { baoDaLuu, ganForm, huongDanDangChay } from '../huongDanForm'
 import { addCatalogRow, getDmMeta, useAddedCatalogRows } from '../generic/danhMucStore'
 
 export interface MLapPhieuKhoProps extends ScreenProps {
@@ -383,6 +384,11 @@ const ThanLapPhieuKho: FC<ThanLapPhieuKhoProps> = ({ sc, mod, id, row }) => {
   const loc = useLocation()
   const [sp] = useSearchParams()
   const path = duongDan(mod, sc)
+  // Tour Hướng dẫn nhanh khoanh ô trong form kiểm kê, tắt tour thì về danh sách (T1116)
+  const formRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (formRef.current) return ganForm(formRef.current, () => nav(path, { replace: true }))
+  }, [path, nav])
 
   const cfgMan = sc.voucher ?? { prefix: 'CT', doiTuong: 'none', dienGiai: [tenMan(sc)], tien: [0, 0] }
   const saoChep = (loc.state as { saoChep?: Row } | null)?.saoChep
@@ -1034,7 +1040,9 @@ const ThanLapPhieuKho: FC<ThanLapPhieuKhoProps> = ({ sc, mod, id, row }) => {
     toast(`Đã lưu ${soCt}`)
 
     if (laKk) {
-      nav(`${path}/${idLuu}`, { replace: true })
+      const tour = huongDanDangChay()
+      baoDaLuu({ man, id: idLuu, so: soCt })
+      nav(tour ? path : `${path}/${idLuu}`, { replace: true })
       return
     }
 
@@ -1555,7 +1563,7 @@ const ThanLapPhieuKho: FC<ThanLapPhieuKhoProps> = ({ sc, mod, id, row }) => {
 
   if (laKk) {
     return (
-      <div className="m-kk-form-man">
+      <div className="m-kk-form-man" ref={formRef}>
         {/* Thanh đầu */}
         <header className="m-pb-thanh-dau">
           <button type="button" className="m-pb-btn-back" onClick={handleQuayLai} aria-label="Quay lại">
@@ -1654,7 +1662,7 @@ const ThanLapPhieuKho: FC<ThanLapPhieuKhoProps> = ({ sc, mod, id, row }) => {
             ))}
           </div>
 
-          <div id="m-lp-o-hang" className="m-t449-hang-ds">
+          <div id="m-lp-o-hang" className="m-t449-hang-ds" data-hd="chi-tiet">
             {dsDongKkHienThi.map(({ d, originalIndex }) => {
               const tonHt = Number(d.tonHt ?? 0)
               const chenh = chenhKk(d)
@@ -1779,6 +1787,7 @@ const ThanLapPhieuKho: FC<ThanLapPhieuKhoProps> = ({ sc, mod, id, row }) => {
           <button
             type="button"
             className="m-pb-btn-sua"
+            data-hd="luu"
             onClick={() => thucHienLuu(false)}
           >
             Lưu phiếu kiểm kê

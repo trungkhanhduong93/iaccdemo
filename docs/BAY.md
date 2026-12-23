@@ -141,3 +141,8 @@ Lỗi đã từng làm mất thời gian, kèm cách tránh. Đọc trước khi
 - Nguyên nhân: kỳ báo cáo điện thoại lưu dạng `2026-09-01`. `docNgay` trả `new Date('2026-09-01')`, JavaScript đọc chuỗi này theo UTC, ra 07:00 giờ VN. Dòng ngày 01/09 đọc ra 00:00 nên nhỏ hơn mốc Từ ngày và bị lọc mất.
 - Cách tránh: đọc chuỗi ngày bằng `docNgay` (đã đọc YYYY-MM-DD theo giờ máy), không dùng `new Date(chuỗi)`. Kiểm sổ theo kỳ phải có dòng ngày đầu kỳ.
 
+## Hướng dẫn nhanh điện thoại đứng ở bước chọn cửa hàng (T1116)
+
+- Hiện tượng: Hướng dẫn nhanh ở Thu chi, Kiểm kê không khoanh được danh sách cửa hàng, không lưu được phiếu mẫu. `kiem_tra.py` lúc báo lỗi, lúc báo đúng.
+- Nguyên nhân: T889 chuyển hộp chọn cửa hàng sang `ThongBao`, lớp `.ccht-m-hop`, `.ccht-m-dong` mất nhưng `MHuongDanNhanh.tsx` vẫn tìm hai lớp đó. Form kiểm kê vẽ khung riêng, không gắn `ganForm`, `data-hd`, `baoDaLuu`.
+- Cách tránh: đổi lớp CSS hay khung của hộp dùng chung thì tìm tên lớp cũ trong cả `src/` và `tools/`. Form mới có hướng dẫn thì gắn đủ `ganForm`, `data-hd="chi-tiet"`, `data-hd="luu"`, `baoDaLuu`.

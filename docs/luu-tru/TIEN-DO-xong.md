@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1116 | Sửa Hướng dẫn nhanh trên điện thoại ở Thu chi, Kiểm kê: khoanh đúng danh sách cửa hàng, lưu được phiếu mẫu | Trum | 23/12/2026 | [nhật ký](../nhat-ky/2026-12-23-trum-tour-dien-thoai.md) |
 | T1114 | Công thức báo cáo gói Pro: khai nguồn số liệu theo từng ô, Field nhóm, Bảng nhóm tách dòng theo danh mục, hộp Tạo báo cáo hai lựa chọn (QD143) | Trum | 23/12/2026 | [nhật ký](../nhat-ky/2026-12-23-trum-cong-thuc-bao-cao-theo-o.md) |
 | T1113 | Báo cáo 3.2.10 Tổng hợp hàng bán theo phương thức thanh toán: Phải thu, từng phương thức, Chênh lệch (QD142) | Trum | 22/12/2026 | [nhật ký](../nhat-ky/2026-12-22-trum-bao-cao-pttt-cuon-tt99.md) |
 | T1112 | Sinh phiếu thu tham chiếu cho đơn POS đã thu của mọi ngày | Trum | 22/12/2026 | [nhật ký](../nhat-ky/2026-12-22-trum-bao-cao-pttt-cuon-tt99.md) |

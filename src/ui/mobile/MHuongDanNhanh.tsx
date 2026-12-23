@@ -42,7 +42,7 @@ function choTourDt(hd: HuongDanMan, x: BuocTour, form: HTMLElement | null, so?: 
   const o = x.k === 'buoc' ? hd.buoc[x.n].o : undefined
   let r: DOMRect | null = null
   if (x.k === 'cn') {
-    const el = form?.querySelector('.chon-cn') ?? document.querySelector('.ccht-m-hop, .chon-cn')
+    const el = timPhanTuCho('cn', form)
     r = el && coKhung(el) ? el.getBoundingClientRect() : null
   } else if (x.k === 'vua') {
     const el = so ? timPhieuVua(so) : undefined
@@ -63,7 +63,7 @@ function timPhanTuCho(k: string, form: HTMLElement | null): Element | null {
     return r.width > 0 && r.height > 0
   })
   if (rieng) return rieng
-  if (k === 'cn') return document.querySelector('.ccht-m-hop, .chon-cn')
+  if (k === 'cn') return document.querySelector('.ccht-tb-ds, .chon-cn')
   if (form) return null
   if (k === 'tab') return document.querySelector('.m-tc-tabs, .mtabs-in')
   if (k === 'loc') return document.querySelector('.m-tc-loc-bar, .ds-toolbar-figma')
@@ -265,7 +265,7 @@ export const MTourOverlay: FC = () => {
     let daCuon = false
 
     const bam = () => {
-      const el = x.k === 'cn' ? form?.querySelector('.chon-cn')
+      const el = x.k === 'cn' ? timPhanTuCho('cn', form)
         : x.k === 'vua' ? (timPhieuVua(phieuTour().at(-1)?.so ?? '') ?? timPhanTuCho('bang', form))
         : x.k === 'buoc' && hd.buoc[x.n].o ? timPhanTuCho(hd.buoc[x.n].o!, form)
         : null
@@ -336,7 +336,7 @@ export const MTourOverlay: FC = () => {
   function tiep() {
     if (!hd || !x) return
     if (x.k === 'cn') {
-      const nutCn = document.querySelector<HTMLElement>('.ccht-m-dong, .chon-cn-ds button, .chon-cn button')
+      const nutCn = document.querySelector<HTMLElement>('.ccht-tb-dong, .chon-cn-ds button, .chon-cn button')
       if (nutCn) nutCn.click()
       toi(i + 1)
       return

@@ -5439,6 +5439,8 @@ def kiem_tra_t675_tour_dien_thoai():
             pg.evaluate(f"localStorage.setItem('iacc-cloud-session', {json.dumps(phien('S'))})")
             pg.goto(f'{URL}?goi=S&p={abs(hash(path))}#{path}')
             pg.wait_for_timeout(500)
+            if path == '/app/tien/2-2-1':   # vào sổ thì hộp lọc luôn mở trước, máy chậm mở trễ hơn 0,5 giây
+                pg.wait_for_selector('.m-loc-overlay:visible', timeout=8000)
             if pg.locator('.m-loc-overlay:visible').count():
                 btn = pg.locator('.m-loc-btn-apply:visible, .m-loc-btn-dong:visible')
                 if btn.count():
@@ -5492,6 +5494,8 @@ def kiem_tra_t675_tour_dien_thoai():
                     if k == 'cuoi':
                         break
                     da.append(k)
+                    if k == 'vua' and not re.search(r'Phiếu \S+ vừa lưu nằm', pg.locator('.hdn-dt-tour .hdn-dt-bong').inner_text()):
+                        loi.append(f'{ten}: tour không lưu được phiếu mẫu (bước chọn cửa hàng hoặc bước Lưu hỏng)')
                     nut('Tiếp')
                     pg.wait_for_timeout(250)
                 if k != 'cuoi':
