@@ -5,6 +5,8 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 ## 23/12/2026
 
 - T1116: Hướng dẫn nhanh trên điện thoại ở Thu chi, Kiểm kê chạy trọn các bước: khoanh đúng danh sách cửa hàng, ô nhập và nút Lưu, lưu phiếu mẫu rồi tự xoá khi tắt hướng dẫn.
+- T1115: Báo cáo 3.2.10 tô khu Phải thu nền xanh dương, khu Phương thức thanh toán nền xanh lá, cả hai nằm chung một màn. Bỏ cột Số hoá đơn, ẩn sẵn Doanh thu tính thuế và Phí vận chuyển (bật lại ở Cấu hình cột).
+- T1115: Số liệu mẫu của báo cáo 3.2.10 khớp ở hầu hết các ngày, chỉ 7 trên 111 dòng của tháng 9 và 10 còn chênh lệch.
 - T1114: Công thức báo cáo gói Pro khai nguồn số liệu riêng cho từng ô. Bảng Chỉ tiêu hiện đủ các cột C01, C02, bấm "Khai báo" ở ô nào thì khai ô đó.
 - T1114: Thêm Field nhóm, Bảng nhóm. Chọn Mã lý do nghiệp vụ thì báo cáo tách chỉ tiêu thành từng dòng theo tên lý do, tổng giữ nguyên.
 - T1114: Tạo báo cáo có hai lựa chọn: Báo cáo trống, hoặc Báo cáo mẫu chép từ báo cáo đang có. Bỏ cột Ẩn khi in và nút Kiểm tra, bấm Lưu vẫn báo lỗi công thức.

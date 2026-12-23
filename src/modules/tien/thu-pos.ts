@@ -1,5 +1,5 @@
 // Phiếu thu tự sinh khi kéo đơn POS từ FABi về (mẫu): đơn đã thanh toán tại quầy (tiền mặt, chuyển khoản, thẻ) có phiếu thu bên Thu chi,
-// đơn App giao đồ ăn chưa thu (nền tảng đối soát sau) nên không có. Sinh cho mọi đơn trong danh sách Bán hàng POS (T1112).
+// đơn App giao đồ ăn có phiếu thu ngân hàng khi sàn đã đối soát, chưa đối soát thì không có (T1115). Sinh cho mọi đơn trong danh sách Bán hàng POS (T1112).
 // Chứng từ Bán hàng POS giữ _ctTt, phiếu thu trỏ về chứng từ qua _thamChieu và tới phiếu xuất kho định lượng qua _thamChieuThem.
 import type { Row } from '../types'
 import { CUA_HANG, DAILY, cnTen } from '../../data/mock'
@@ -8,7 +8,7 @@ import { DS_QUY_TIEN_112 } from '../danh-muc/data'
 import { xuatTheoDinhLuong } from '../ban-hang/xuat-kho-ban'
 import { phienGiamVat } from '../ban-hang/giam-thue'
 import { lanDoiDanhMuc } from '../../ui/generic/danhMucStore'
-import { donChuaThu, donPosCua, dongCuaPhieu, giamThuePhieu, soFabi, soXb, theoDon, type XPos } from '../ban-hang/ChungTuBanHang'
+import { donChuaThu, donPosCua, dongCuaPhieu, giamThuePhieu, khachBillCua, soFabi, soXb, theoDon, type XPos } from '../ban-hang/ChungTuBanHang'
 
 const TEN: Record<string, string> = { thu: 'Thu tiền mặt', bc: 'Thu ngân hàng' }
 const LY_DO = 'Thu tiền bán hàng'
@@ -37,7 +37,7 @@ export const dsDonPos = (): XPos[] => donPos ??= DAILY.filter(x => x.date.getMon
 function tinh(): Map<string, Thu> {
   if (daTinh) return daTinh
   const co = dsDonPos().map((p, i) => ({ p, idx: String(i) }))
-    .filter(({ p }, i) => !donChuaThu(p, i) && (p.tm > 0 || p.ck > 0 || p.the > 0))   // đơn chưa thu (nháp, app, ghi nợ) không có phiếu thu
+    .filter(({ p }, i) => !donChuaThu(p, i) && (p.tm > 0 || p.ck > 0 || p.the > 0 || p.app > 0))   // đơn chưa thu (nháp, ghi nợ) không có phiếu thu
     .sort((a, b) => a.p.date.getTime() - b.p.date.getTime() || a.p.gio.localeCompare(b.p.gio) || a.p.seed.localeCompare(b.p.seed))
   const dem = new Map<string, number>()
   const ra = new Map<string, Thu>()
@@ -76,7 +76,7 @@ export function phieuThuPos(tyLe: boolean, coXdl = true): Row[] {   // Standard 
     const { ngay, yyMm, thang } = thongTinNgay(p.date)
     const tien = tyLe ? p.dt - giamThuePhieu(p) : p.dt + p.vat
     const xb = soXb(p.seed), dg = `Thu tiền bán hàng theo ${xb}`
-    const dt = donPosCua(p).khach?.ten ?? 'Khách lẻ POS'
+    const dt = p.app > 0 ? khachBillCua(p, Number(idx)) : donPosCua(p).khach?.ten ?? 'Khách lẻ POS'   // đơn App: sàn trả tiền (T1115)
     const cn = cnTen(p.cn)
     const quy = loai === 'thu' ? `Quỹ tiền mặt ${chNgan!.get(cn) ?? ''}`.trim() : quyNh01!
     const row: Row = { id, so, loai, tenLoai: TEN[loai], ngay, gio: p.gio, thang, cn, doiTuong: dt, dienGiai: dg,

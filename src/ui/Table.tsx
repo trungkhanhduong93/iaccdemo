@@ -365,7 +365,7 @@ export function Table({
                 if (c.nhom && cols[i - 1]?.nhom === c.nhom) return null
                 let n = 1
                 while (c.nhom && cols[i + n]?.nhom === c.nhom) n++
-                return <th key={c.k} colSpan={n} className={c.nhom ? 'c' : 'trong'}>{c.nhom ?? ''}</th>
+                return <th key={c.k} colSpan={n} data-nhom={c.nhom} className={c.nhom ? 'c' : 'trong'}>{c.nhom ?? ''}</th>
               })}
             </tr>
           )}

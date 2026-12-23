@@ -392,7 +392,7 @@ const Khuon1ChiTietNgay: FC<{ maBc?: string; rows: Row[]; q?: string; xemTatCaCn
                     <div className="m-bcd-dong m-bcd-item" key={i}>
                       <div className="m-so-dong-trai">
                         <div className="m-so-dong-dg">{String(r.cn || 'Cửa hàng')}</div>
-                        <div className="m-so-dong-phu">{money(Number(r.don ?? 0))} đơn · Đã thu {money(daThu)}</div>
+                        <div className="m-so-dong-phu">Đã thu {money(daThu)}</div>
                       </div>
                       <div className="m-so-dong-phai">
                         <div className="m-so-dong-tien m-so-dong-num">{money(Number(r.tong ?? 0))}</div>

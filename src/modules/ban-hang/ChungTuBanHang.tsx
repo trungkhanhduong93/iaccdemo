@@ -517,13 +517,23 @@ function monCua(x: NgayPOS) {
   return ds
 }
 /** Phương thức thanh toán của chứng từ theo số tiền thu được (T116, T137) */
-/** Đơn POS chưa thu tiền (mẫu): đơn App giao đồ ăn nền tảng đối soát sau, và một phần đơn khách chưa trả tại quầy (ghi nợ). Chứng từ nháp đầu danh sách cũng chưa thu */
-export const donChuaThu = (x: XPos, i: number) => i < 3 || x.app > 0 || i % 8 === 5
-/** Khách hàng ghi trên bill POS (Plus, Pro, T1020): mặc định Khách lẻ POS; đơn ghi công nợ lấy khách nợ (đơn App giao đồ ăn là sàn giao đồ ăn, đơn khác là khách công ty).
+/** Ngày của cửa hàng còn đơn chưa thu (mẫu, T1115): ngày mới nhất và vài ngày rải rác, các ngày khác thu đủ */
+const NGAY_CUOI = Math.max(...DAILY.map(x => x.date.getTime()))
+const conNo = new Map<string, boolean>()
+function ngayConNo(x: XPos): boolean {
+  const k = `${x.date.getTime()}|${x.cn}`
+  let v = conNo.get(k)
+  if (v === undefined) { v = x.date.getTime() === NGAY_CUOI || rng(`con-no-${k}`)() < 0.05; conNo.set(k, v) }
+  return v
+}
+/** Đơn POS chưa thu tiền (mẫu): chứng từ nháp đầu danh sách; ở ngày còn nợ là đơn App nền tảng chưa đối soát và một phần đơn khách ghi nợ */
+export const donChuaThu = (x: XPos, i: number) => i < 3 || (ngayConNo(x) && (x.app > 0 || i % 8 === 5))
+/** Khách hàng ghi trên bill POS (Plus, Pro, T1020): mặc định Khách lẻ POS; đơn App giao đồ ăn là sàn giao đồ ăn, đơn khác ghi công nợ là khách công ty.
  *  Khác với Thông tin VAT là đơn vị mua ghi trên hoá đơn VAT. */
 export function khachBillCua(x: XPos, i: number): string {
-  if (!donChuaThu(x, i) || i < 3) return KHACH[0].ten   // chứng từ nháp đầu danh sách chưa chốt công nợ
+  if (i < 3) return KHACH[0].ten   // chứng từ nháp đầu danh sách chưa chốt công nợ
   if (x.app > 0) return KHACH.find(k => k.nhom === 'Sàn giao đồ ăn')?.ten ?? KHACH[0].ten
+  if (!donChuaThu(x, i)) return KHACH[0].ten
   const no = KHACH.filter(k => k.nhom === 'Khách công ty')
   return no.length ? no[Math.floor(rng(`kh-no-${x.seed}`)() * no.length)].ten : KHACH[0].ten
 }
@@ -1284,7 +1294,7 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
   ]
   const dp = donPosCua(x as XPos)
   const pttt = PTTT.filter(([k]) => Number(x[k]) > 0).map(([, t]) => t).join(', ')
-  // Hình thức thanh toán của đơn: phiếu thu đã có quyết định trước, chưa có thì theo phương thức đơn đã trả; đơn App giao đồ ăn chưa thu (nền tảng đối soát sau)
+  // Hình thức thanh toán của đơn: phiếu thu đã có quyết định trước, chưa có thì theo phương thức đơn đã trả; đơn chưa thu ghi công nợ
   const coPlus = laPlus(s.goi)   // Standard cùng đầu phiếu với Plus, Pro (T1073) nhưng không thu tiền tại phiếu; cột kho, công việc chỉ Plus, Pro
   const thuCu = [ctTtCon(row), ...dsTtCon(row)].flatMap(c => (c ? [c] : []))
   // Đã thu: phiếu thu tự sinh khi kéo về là thu đủ; phiếu thu lập thêm cộng dồn (thu từng phần)
@@ -1292,7 +1302,7 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
   const conLai = Math.max(0, tong - daThu)
   const htttPos: 'congno' | 'tienmat' | 'chuyenkhoan' = thuCu.length && conLai <= 0 ? (thuCu[0].loai === 'thu' ? 'tienmat' : 'chuyenkhoan')
     : daThu > 0 || donChuaThu(x as XPos, Number(row.id)) ? 'congno'
-    : Number(x.tm) > 0 ? 'tienmat' : Number(x.ck) > 0 || Number(x.the) > 0 ? 'chuyenkhoan' : 'congno'
+    : Number(x.tm) > 0 ? 'tienmat' : Number(x.ck) > 0 || Number(x.the) > 0 || Number(x.app) > 0 ? 'chuyenkhoan' : 'congno'
   const quyTmPos = `Quỹ tiền mặt ${CUA_HANG.find(c => c.ten === row.cn)?.ngan ?? CUA_HANG[0].ngan}`
   const quyPos = htttPos === 'tienmat' ? quyTmPos : (DS_QUY_TIEN_112.find(q => q.ma === 'NH01')?.ten ?? '')
   const tkMdPos = tkMacDinhPos(s, row.cn, row.doiTuong)

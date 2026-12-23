@@ -115,15 +115,18 @@ const mauLech = (x: Row) => {
   return v === 0 ? money(0) : createElement('span', { style: { color: v < 0 ? 'var(--red)' : 'var(--green)' } }, money(v))
 }
 
+/** Bề rộng tối thiểu của cột, số dài hơn thì cột tự nới (app.css T1115), để hai khu Phải thu và Phương thức thanh toán nằm chung một màn 1440 (T1115) */
+const RONG_PTTT: Record<string, number> = { thanh: 88, giam: 74, ck: 84, phiDv: 84, thue: 88, phieuGg: 66, tong: 88, ptTm: 88, ptCk: 88, ptThe: 80, ptApp: 80, lech: 80 }
+const gonCot = (c: Col): Col => RONG_PTTT[c.k] ? { ...c, w: RONG_PTTT[c.k], wCung: true } : c
+
 /** Tổng hợp hàng bán theo phương thức thanh toán: mỗi ngày, cửa hàng một dòng; trái Phải thu, phải PTTT từ phiếu thu tham chiếu (T1113) */
 export const banHangTheoPttt = {
   cols: [
-    { k: 'ngay', t: 'Ngày', w: 92 },
+    { k: 'ngay', t: 'Ngày', w: 84, wCung: true },
     { k: 'cn', t: 'Cửa hàng' },
-    { k: 'don', t: 'Số hoá đơn', num: true, w: 90 },
-    ...COT_TIEN.map(c => ({ ...c, nhom: 'Phải thu' })),
-    ...COT_PTTT.map(([k, ma, md]): Col => ({ k, t: DS_PTTT.find(p => p.ma === ma)?.ten ?? md, num: true, nhom: 'Phương thức thanh toán' })),
-    { k: 'lech', t: 'Chênh lệch', num: true, r: mauLech },
+    ...COT_TIEN.map(c => gonCot({ ...c, nhom: 'Phải thu' })),
+    ...COT_PTTT.map(([k, ma, md]) => gonCot({ k, t: DS_PTTT.find(p => p.ma === ma)?.ten ?? md, num: true, nhom: 'Phương thức thanh toán', cls: 'o-pttt' })),
+    gonCot({ k: 'lech', t: 'Chênh lệch', num: true, r: mauLech }),
   ] as Col[],
   rows: (thang: number, cn?: string, loc?: Record<string, string[]>, tyLe?: boolean): Row[] => {
     const f = docLocNguon(loc)
@@ -142,11 +145,10 @@ export const banHangTheoPttt = {
         muc = {
           ts: p.date.getTime(),
           thuTu: thuTuCn.get(p.cn) ?? 99,
-          row: { ngay, cn: cnTen(p.cn), don: 0, ptTm: 0, ptCk: 0, ptThe: 0, ptApp: 0, lech: 0 },
+          row: { ngay, cn: cnTen(p.cn), ptTm: 0, ptCk: 0, ptThe: 0, ptApp: 0, lech: 0 },
         }
         nhom.set(k, muc)
       }
-      muc.row.don = Number(muc.row.don) + 1
       for (const d of dongCuaPhieu(p)) congTien(muc.row, tienDong({ ...d, phieuGg: 0 }, tyLe))
     }
     for (const r of apKhoPhieu('tien/2-1-1', phieuThuPos(Boolean(tyLe)))) {
@@ -169,7 +171,7 @@ export const banHangTheoPttt = {
       })
     const ptTm = cong(ds, 'ptTm'), ptCk = cong(ds, 'ptCk'), ptThe = cong(ds, 'ptThe'), ptApp = cong(ds, 'ptApp')
     const tt = tongTien(ds)
-    return [...ds, { ngay: 'Tổng cộng', don: cong(ds, 'don'), ...tt, ptTm, ptCk, ptThe, ptApp, lech: ptTm + ptCk + ptThe + ptApp - Number(tt.tong), _t: 1 }]
+    return [...ds, { ngay: 'Tổng cộng', ...tt, ptTm, ptCk, ptThe, ptApp, lech: ptTm + ptCk + ptThe + ptApp - Number(tt.tong), _t: 1 }]
   },
 }
 

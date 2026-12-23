@@ -57175,6 +57175,19 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 /* ── Cuộn mẫu báo cáo tài chính (T1111) ── */
 .main:has(.bc-chon) .g2-xem .report > .g2-giay { flex: 1; min-height: 0; overflow: auto; }
 
+/* ── Báo cáo 3.2.10: hai khu Phải thu, Phương thức thanh toán khác nền, kẻ đậm giữa khu (T1115) ── */
+.tbl.mot-dong.ke-doc:has(th[data-nhom="Phương thức thanh toán"]) :is(td, thead tr.tbl-cot th) { padding-left: 4px; padding-right: 4px; max-width: none !important; }
+.tbl.mot-dong.ke-doc:has(th[data-nhom="Phương thức thanh toán"]) tr.bc-dong-tong > td { font-size: 12px; font-weight: 700; letter-spacing: -.2px; }
+.tbl thead tr.tbl-nhom th[data-nhom="Phải thu"] { background: #cfe3fb; }
+.tbl thead tr.tbl-nhom th[data-nhom="Phương thức thanh toán"] { background: #cdeedd; }
+.tbl thead tr.tbl-nhom:has(th[data-nhom="Phương thức thanh toán"]) + tr.tbl-cot th[data-k^="pt"] { background: #e6f7ee; }
+.tbl tbody tr:not(:hover) > td.o-pttt { background: #f4fbf7; }
+.tbl thead tr.tbl-nhom th[data-nhom="Phương thức thanh toán"],
+.tbl thead tr.tbl-nhom th[data-nhom="Phương thức thanh toán"] + th,
+.tbl thead tr.tbl-nhom:has(th[data-nhom="Phương thức thanh toán"]) + tr.tbl-cot :is(th:not([data-k^="pt"]) + th[data-k^="pt"], th[data-k^="pt"] + th:not([data-k^="pt"])),
+.tbl td:not(.o-pttt) + td.o-pttt,
+.tbl td.o-pttt + td:not(.o-pttt) { border-left: 2px solid #7fa3c7; }
+
 /* ── Khai công thức báo cáo theo từng ô (T1114) ── */
 .ts1114-chip {
   display: inline-flex;
