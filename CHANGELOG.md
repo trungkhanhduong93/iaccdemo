@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 23/12/2026
 
+- T1120: Báo cáo 3.2.10: khu Phiếu thu tiền chia cột theo quỹ tiền, vd Quỹ tiền mặt Lê Lợi, Vietcombank. Chỉ hiện quỹ có phiếu thu trong kỳ. Quỹ nhận lệch với tiền Bán hàng POS thì số hiện chữ đỏ. Điện thoại cũng đổi theo.
 - T1118: Công thức báo cáo gói Pro: nút ở cột C01, C02 chỉ ghi "Khai báo", bỏ số dòng. Cột Field nhóm, Bảng nhóm hẹp lại, tên chỉ tiêu hiện dài hơn. Hộp Tạo báo cáo bỏ hai mẫu gợi ý. Hộp Xem trước báo cáo cao gần hết màn hình.
 - T1118: Chỉ tiêu của mẫu báo cáo tài chính hết khoá: sửa được mã, tên, xoá được dòng. Muốn về mẫu gốc thì bấm "Khôi phục dòng theo mẫu" hoặc "Khôi phục mẫu".
 - T1116: Hướng dẫn nhanh trên điện thoại ở Thu chi, Kiểm kê chạy trọn các bước: khoanh đúng danh sách cửa hàng, ô nhập và nút Lưu, lưu phiếu mẫu rồi tự xoá khi tắt hướng dẫn.

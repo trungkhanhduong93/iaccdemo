@@ -385,20 +385,20 @@ const Khuon1ChiTietNgay: FC<{ maBc?: string; cols?: Col[]; rows: Row[]; q?: stri
             <div className="m-so-dong-the">
               {nhom.ds.map((r, i) => {
                 if (laBanHangTheoPttt) {
-                  // Mỗi phương thức thanh toán một dòng: trái phiếu thu, phải Bán hàng POS (T1117)
-                  return cols.filter(c => c.nhom === 'Bán hàng POS' && c.k !== 'posTong').map(c => {
-                    const pos = Number(r[c.k]) || 0, thu = Number(r[c.k.replace('pos', 'thu')]) || 0, lech = thu - pos
+                  // Mỗi phương thức thanh toán của Bán hàng POS một dòng, rồi mỗi quỹ tiền nhận phiếu thu một dòng kèm chênh lệch (T1120)
+                  return cols.filter(c => c.nhom && c.k !== 'posTong' && c.k !== 'thuTong').map(c => {
+                    const tien = Number(r[c.k]) || 0, laQuy = c.k.startsWith('thu'), lech = laQuy ? tien - (Number(r[`_du${c.k}`]) || 0) : 0
                     return (
                       <div className="m-bcd-dong m-bcd-item" key={c.k}>
                         <div className="m-so-dong-trai">
                           <div className="m-so-dong-dg">{c.t}</div>
-                          <div className="m-so-dong-phu">Phiếu thu {money(thu)}</div>
+                          <div className="m-so-dong-phu">{c.nhom}</div>
                         </div>
                         <div className="m-so-dong-phai">
-                          <div className="m-so-dong-tien m-so-dong-num">{money(pos)}</div>
-                          <div className="m-so-dong-phu m-so-dong-num" style={{ fontSize: 11, ...(lech ? { color: lech < 0 ? 'var(--red)' : 'var(--green)' } : {}) }}>
+                          <div className="m-so-dong-tien m-so-dong-num">{money(tien)}</div>
+                          {laQuy && <div className="m-so-dong-phu m-so-dong-num" style={{ fontSize: 11, ...(lech ? { color: lech < 0 ? 'var(--red)' : 'var(--green)' } : {}) }}>
                             Chênh lệch {money(lech)}
-                          </div>
+                          </div>}
                         </div>
                       </div>
                     )

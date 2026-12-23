@@ -1497,9 +1497,10 @@ Trum chốt 14/12/2026 (T1063, T1064, T1065, T1066, T1067):
 - Mục đích: đối chiếu tiền từng phương thức thanh toán ở Bán hàng POS với phiếu thu tiền, xem phiếu thu về đủ chưa (sửa 23/12/2026, T1117. Bản đầu đặt Phải thu gồm Thành tiền, Giảm giá, Thuế ở bên trái, Trum bỏ).
 - Mỗi ngày đúng một dòng, mỗi lần xem một cửa hàng (Trum chốt 23/12/2026, T1119, thay cách cộng mọi cửa hàng). Ô Cửa hàng để trống mà bấm Lọc thì lấy cửa hàng ở thanh trên, thanh trên để Tất cả thì lấy cửa hàng đầu tiên.
 - Tên báo cáo: Bảng kê doanh thu theo phương thức thanh toán (T1119).
-- Bên trái là phương thức theo đơn Bán hàng POS 3.1.1, bên phải là phương thức theo phiếu thu tham chiếu tới đơn đó, phiếu thu tạo tay không tính. Ngày lấy theo ngày của đơn.
+- Bên trái là phương thức theo đơn Bán hàng POS 3.1.1, bên phải là quỹ tiền ghi trên phiếu thu tham chiếu tới đơn đó (Trum chốt 23/12/2026, T1120, thay cách chia theo phương thức). Phiếu thu tạo tay không tính. Ngày lấy theo ngày của đơn.
 - Báo cáo không có App giao đồ ăn (Trum chốt 23/12/2026): đơn trả qua GrabFood, ShopeeFood không vào cột nào, không vào Tổng cộng. Vì vậy Tổng cộng Bán hàng POS nhỏ hơn Tổng tiền của 3.2.7 đúng bằng tiền các đơn này.
-- Phiếu thu chưa có ô ghi phương thức: phiếu thu tiền mặt tính là Tiền mặt, báo có thì lấy theo phương thức của đơn.
+- Chỉ hiện cột quỹ có phiếu thu trong kỳ. Phiếu ghi quỹ ngoài danh mục Quỹ tiền thì vào cột Quỹ khác.
+- Mỗi quỹ so với tiền các phương thức đổ về quỹ đó: tiền mặt về quỹ tiền mặt của cửa hàng, phương thức khác theo quỹ khai ở danh mục Phương thức thanh toán. Tiền QR vẫn về Vietcombank, chưa chuyển sang Techcombank (Trum chốt).
 - Chênh lệch = Phiếu thu trừ Bán hàng POS: âm là thiếu, dương là thừa. Ô phiếu thu lệch hiện chữ đỏ, không tô nền. Đơn chưa có phiếu thu tính là thiếu.
 - Mở cho gói Standard, Plus, Pro.
 

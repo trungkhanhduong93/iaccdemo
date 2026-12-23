@@ -1365,7 +1365,7 @@ export function renderReport(cfg: ReportCfg, seed: string, thang: number, cd: Ch
       const rows = cfg.theoCn && chonCh.length
         ? gopTheoCuaHang(cfg.cols, chonCh.map(ten => cfg.rows!(thang, ten, loc, tyLe, session?.goi)))
         : cfg.rows(thang, CUA_HANG.find(c => c.id === cn)?.ten, loc, tyLe, session?.goi)
-      return <RptTable cols={cols} rows={ganLocNguon(rows, loc)} />
+      return <RptTable cols={cols.filter(c => !c.anTrong || rows.some(x => Number(x[c.k])))} rows={ganLocNguon(rows, loc)} />
     }
     const rows = chungTu({ prefix: 'HD', doiTuong: 'ncc', dienGiai: ['Mua hàng'], tien: [2e6, 40e6], dong: 'nvl' }, seed).filter(x => x.thang === thang || thang === 8)
     return <RptTable cols={[{ k: 'stt', t: 'STT', c: true, w: 50 }, { k: 'so', t: 'Số hoá đơn', cls: 'code' }, { k: 'ngay', t: 'Ngày' }, { k: 'doiTuong', t: 'Tên người bán' },
