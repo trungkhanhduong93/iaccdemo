@@ -4,7 +4,6 @@ import { createPortal } from 'react-dom'
 import type { CotBaoCao } from '../../tong-hop/cong-thuc/kieu'
 import {
   BANG_HAM,
-  COT_MAC_DINH,
   HAM_COT,
   cotDangDung,
   docCongThuc,
@@ -75,7 +74,7 @@ const datBieuThuc = (c: CotBaoCao, moi: string, giuPhepTinh: boolean): CotBaoCao
 }
 
 const chepCot = (ds: readonly CotBaoCao[], dungMacDinh = true): CotBaoCao[] => {
-  const banSao = JSON.parse(JSON.stringify(ds.length || !dungMacDinh ? ds : COT_MAC_DINH)) as CotBaoCao[]
+  const banSao = JSON.parse(JSON.stringify(ds)) as CotBaoCao[]
   return dungMacDinh
     ? banSao.map(c => (c.kieu === 'phepTinh' && !(c.bieuThuc ?? '').trim() ? veCotDong(c) : c))
     : banSao
@@ -172,7 +171,7 @@ function TayKeoCot() {
 
 export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotChon, onApDung, onHuy }: HopCauHinhCotProps) {
   const laBaoCaoThuong = Boolean(cotGoc)
-  const nguonCot = cotGoc ?? (mau?.cot.length ? mau.cot : COT_MAC_DINH)
+  const nguonCot = cotGoc ?? (mau?.cot ?? [])
   const [ds, setDs] = useState<CotBaoCao[]>(() => chepCot(nguonCot, !cotGoc))
   const [chonId, setChonId] = useState<string>(() => {
     if (cotChon) {
@@ -451,6 +450,11 @@ export function HopCauHinhCot({ tenBaoCao, mau, ky, cheDo, cotGoc, tinhThu, cotC
                 </button>
               )}
             </div>
+            {ds.length === 0 && (
+              <div className="muted" style={{ padding: '14px 12px', fontSize: 13 }}>
+                Chưa có cột nào. Bấm + Thêm cột để tạo C01.
+              </div>
+            )}
             {hienThi.map(c => {
               const boQuaCongTac = laBaoCaoThuong && c.kieu === 'ky'
               const coLoi = c.kieu === 'phepTinh' && Boolean(loiCot(ds, c))

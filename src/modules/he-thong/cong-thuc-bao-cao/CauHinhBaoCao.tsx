@@ -22,8 +22,10 @@ export function CauHinhBaoCao({ sc }: ScreenProps) {
   const [, setTick] = useState(0)
   const [moTao, setMoTao] = useState(false)
   const [tenMoi, setTenMoi] = useState('')
-  const [nguonMoi, setNguonMoi] = useState('trong')
+  const [kieuTao, setKieuTao] = useState<'trong' | 'mau'>('trong')
+  const [nguonMau, setNguonMau] = useState('')
   const [loiTen, setLoiTen] = useState('')
+  const [loiNguon, setLoiNguon] = useState('')
 
   const cheDoBc: CheDo = s.cheDo === 'TT133' ? 'TT133' : 'TT99'
 
@@ -50,18 +52,26 @@ export function CauHinhBaoCao({ sc }: ScreenProps) {
 
   const moHopTao = () => {
     setTenMoi('')
-    setNguonMoi('trong')
+    setKieuTao('trong')
+    setNguonMau('')
     setLoiTen('')
+    setLoiNguon('')
     setMoTao(true)
   }
 
   const taoMoi = () => {
     const ten = tenMoi.trim()
+    let coLoi = false
     if (!ten) {
       setLoiTen('Nhập tên báo cáo để tạo.')
-      return
+      coLoi = true
     }
-    const mauMoi = taoBaoCaoMoi(ten, nguonMoi, cheDoBc)
+    if (kieuTao === 'mau' && !nguonMau) {
+      setLoiNguon('Chọn một báo cáo mẫu để sao chép.')
+      coLoi = true
+    }
+    if (coLoi) return
+    const mauMoi = taoBaoCaoMoi(ten, kieuTao === 'trong' ? 'trong' : nguonMau, cheDoBc, s.donVi)
     luuBaoCaoTuTao(s.donVi, mauMoi)
     setMoTao(false)
     setTick(t => t + 1)
@@ -200,11 +210,11 @@ export function CauHinhBaoCao({ sc }: ScreenProps) {
       {moTao && (
         <div className="overlay ct-modal-bg" role="dialog" aria-modal="true" aria-label="Tạo báo cáo mới">
           <div className="ct-modal">
-            <div className="pn-dau ct-modal-h">
+            <div className="pn-dau ct-modal-h" style={{ flexShrink: 0 }}>
               <h3>Tạo báo cáo</h3>
               <button type="button" className="btn sm" onClick={() => setMoTao(false)}>Đóng</button>
             </div>
-            <div className="pn-than ct-modal-b">
+            <div className="pn-than ct-modal-b" style={{ minHeight: 0 }}>
               <div className="f">
                 <label htmlFor="ct-ten-bao-cao">Tên báo cáo</label>
                 <input
@@ -223,48 +233,107 @@ export function CauHinhBaoCao({ sc }: ScreenProps) {
               <div className="f">
                 <label>Khởi tạo từ</label>
                 <div className="ct-tao-chon">
-                  <label className={`ct-tao-opt ${nguonMoi === 'trong' ? 'chon' : ''}`}>
+                  <label className={`ct-tao-opt ${kieuTao === 'trong' ? 'chon' : ''}`}>
                     <input
                       type="radio"
                       name="ct-nguon-tao"
-                      checked={nguonMoi === 'trong'}
-                      onChange={() => setNguonMoi('trong')}
+                      checked={kieuTao === 'trong'}
+                      onChange={() => {
+                        setKieuTao('trong')
+                        if (loiNguon) setLoiNguon('')
+                      }}
                     />
                     <div>
-                      <b>Trống</b>
-                      <small>Tạo báo cáo mới chưa có chỉ tiêu</small>
+                      <b>Báo cáo trống</b>
+                      <small>Chưa có chỉ tiêu, chưa có cột</small>
                     </div>
                   </label>
-                  <label className={`ct-tao-opt ${nguonMoi === 'chepB02' ? 'chon' : ''}`}>
+                  <label className={`ct-tao-opt ${kieuTao === 'mau' ? 'chon' : ''}`}>
                     <input
                       type="radio"
                       name="ct-nguon-tao"
-                      checked={nguonMoi === 'chepB02'}
-                      onChange={() => setNguonMoi('chepB02')}
+                      checked={kieuTao === 'mau'}
+                      onChange={() => {
+                        setKieuTao('mau')
+                        if (loiNguon) setLoiNguon('')
+                      }}
                     />
                     <div>
-                      <b>Chép từ B02</b>
-                      <small>Lấy sẵn các chỉ tiêu và cột của B02 ({cheDoBc})</small>
+                      <b>Báo cáo mẫu</b>
+                      <small>Sao chép từ một báo cáo đang có</small>
                     </div>
                   </label>
-                  {goiYTuTao(cheDoBc).map(g => (
-                    <label key={g.khoa} className={`ct-tao-opt ${nguonMoi === g.khoa ? 'chon' : ''}`}>
-                      <input
-                        type="radio"
-                        name="ct-nguon-tao"
-                        checked={nguonMoi === g.khoa}
-                        onChange={() => setNguonMoi(g.khoa)}
-                      />
-                      <div>
-                        <b>{g.ten}</b>
-                        <small>{g.moTa}</small>
-                      </div>
-                    </label>
-                  ))}
                 </div>
               </div>
+
+              {kieuTao === 'mau' && (
+                <div className="f">
+                  <label>Chọn báo cáo muốn sao chép</label>
+                  {loiNguon && <div className="ct-chip-phu" style={{ color: 'var(--red)', marginBottom: 6 }}>{loiNguon}</div>}
+                  <div className="ct-tao-chon">
+                    <div className="ct-chip-phu">Báo cáo tài chính ({cheDoBc})</div>
+                    {dsBctc.map(m => (
+                      <label key={m.ma} className={`ct-tao-opt ${nguonMau === m.ma ? 'chon' : ''}`}>
+                        <input
+                          type="radio"
+                          name="ct-mau-chep"
+                          checked={nguonMau === m.ma}
+                          onChange={() => {
+                            setNguonMau(m.ma)
+                            if (loiNguon) setLoiNguon('')
+                          }}
+                        />
+                        <div>
+                          <b>{m.kyHieu ? `${m.kyHieu} · ${m.ten}` : m.ten}</b>
+                        </div>
+                      </label>
+                    ))}
+
+                    <div className="ct-chip-phu" style={{ marginTop: 6 }}>Mẫu gợi ý</div>
+                    {goiYTuTao(cheDoBc).map(g => (
+                      <label key={g.khoa} className={`ct-tao-opt ${nguonMau === g.khoa ? 'chon' : ''}`}>
+                        <input
+                          type="radio"
+                          name="ct-mau-chep"
+                          checked={nguonMau === g.khoa}
+                          onChange={() => {
+                            setNguonMau(g.khoa)
+                            if (loiNguon) setLoiNguon('')
+                          }}
+                        />
+                        <div>
+                          <b>{g.ten}</b>
+                          <small>{g.moTa}</small>
+                        </div>
+                      </label>
+                    ))}
+
+                    {dsTuTao.length > 0 && (
+                      <>
+                        <div className="ct-chip-phu" style={{ marginTop: 6 }}>Báo cáo tự tạo</div>
+                        {dsTuTao.map(m => (
+                          <label key={m.ma} className={`ct-tao-opt ${nguonMau === m.ma ? 'chon' : ''}`}>
+                            <input
+                              type="radio"
+                              name="ct-mau-chep"
+                              checked={nguonMau === m.ma}
+                              onChange={() => {
+                                setNguonMau(m.ma)
+                                if (loiNguon) setLoiNguon('')
+                              }}
+                            />
+                            <div>
+                              <b>{m.ten}</b>
+                            </div>
+                          </label>
+                        ))}
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
-            <div className="pn-chan ct-modal-f">
+            <div className="pn-chan ct-modal-f" style={{ flexShrink: 0 }}>
               <button type="button" className="btn" onClick={() => setMoTao(false)}>Huỷ</button>
               <button type="button" className="btn pri" onClick={taoMoi}>Tạo báo cáo</button>
             </div>

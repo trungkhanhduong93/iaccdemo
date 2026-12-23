@@ -2,6 +2,12 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 23/12/2026
+
+- T1114: Công thức báo cáo gói Pro khai nguồn số liệu riêng cho từng ô. Bảng Chỉ tiêu hiện đủ các cột C01, C02, bấm "Khai báo" ở ô nào thì khai ô đó.
+- T1114: Thêm Field nhóm, Bảng nhóm. Chọn Mã lý do nghiệp vụ thì báo cáo tách chỉ tiêu thành từng dòng theo tên lý do, tổng giữ nguyên.
+- T1114: Tạo báo cáo có hai lựa chọn: Báo cáo trống, hoặc Báo cáo mẫu chép từ báo cáo đang có. Bỏ cột Ẩn khi in và nút Kiểm tra, bấm Lưu vẫn báo lỗi công thức.
+
 ## 22/12/2026
 
 - T1113: Thêm báo cáo 3.2.10 Tổng hợp hàng bán theo phương thức thanh toán. Mỗi ngày, cửa hàng một dòng, so tiền phải thu với tiền đã thu từng phương thức, cột cuối là Chênh lệch.

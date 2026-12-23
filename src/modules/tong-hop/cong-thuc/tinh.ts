@@ -4,6 +4,7 @@ import type {
   ChiTieu,
   CotBaoCao,
   DienGiai,
+  DongTach,
   KetQua,
   KhoaLoc,
   KyTinh,
@@ -738,11 +739,53 @@ function laySoDuMap(
   return map
 }
 
+function laySoDuTheoMa(
+  moc: MocSoDu,
+  ky: KyTinh,
+  dieuKien: [KhoaLoc, Set<string>, boolean][],
+  nhom: KhoaLoc,
+): { tong: Record<string, number>; theoMa: Record<string, Record<string, number>> } {
+  const { thangTu, thangDen, truocTu, truocDen } = layKhoangThang(ky)
+  const tong: Record<string, number> = {}
+  const theoMa: Record<string, Record<string, number>> = {}
+  const cong = (khoa: string, ma: string, val: number) => {
+    tong[khoa] = (tong[khoa] ?? 0) + val
+    let byMa = theoMa[khoa]
+    if (!byMa) {
+      byMa = {}
+      theoMa[khoa] = byMa
+    }
+    byMa[ma] = (byMa[ma] ?? 0) + val
+  }
+  // Số dư đầu (soCai(8).mo) không có mã cột lọc: gom vào mã '' nếu qua điều kiện lọc
+  if (khopLoc(undefined, dieuKien)) {
+    for (const [khoa, val] of Object.entries(soCai(8).mo)) {
+      cong(khoa, '', val)
+    }
+  }
+  const den =
+    moc === 'dauNam' ? 7
+    : moc === 'dauKy' ? thangTu - 1
+    : moc === 'cuoiKy' ? thangDen
+    : moc === 'dauKyTruoc' ? truocTu - 1
+    : truocDen
+  for (let m = 8; m <= den; m++) {
+    for (const bt of soCai(m).bt) {
+      if (dieuKien.length > 0 && !khopLoc(bt[4], dieuKien)) continue
+      const ma = bt[4]?.[nhom] || ''
+      cong(bt[0], ma, bt[2])
+      cong(bt[1], ma, -bt[2])
+    }
+  }
+  return { tong, theoMa }
+}
+
 function tinhThanhPhan(
   tp: ThanhPhan,
   ky: KyTinh,
   cheDo: CheDo,
-): { giaTri: number | null; chiTietTk: DienGiai[] } {
+  nhom?: KhoaLoc,
+): { giaTri: number | null; chiTietTk: DienGiai[]; theoMa?: Map<string, number> } {
   if (cotChuaTinhCuaTp(tp).length > 0) {
     return { giaTri: null, chiTietTk: [] }
   }
@@ -752,6 +795,7 @@ function tinhThanhPhan(
     return {
       giaTri: coDau,
       chiTietTk: coDau !== 0 ? [{ thanhPhanId: tp.id, tk: 'Giá trị gõ vào', giaTri: coDau }] : [],
+      theoMa: nhom ? new Map([['', coDau]]) : undefined,
     }
   }
 
@@ -761,6 +805,69 @@ function tinhThanhPhan(
   }
 
   const dieuKien = cotLocCoMa(tp.loc)
+
+  if (nhom) {
+    const theoMa = new Map<string, number>()
+    let tong = 0
+
+    if (tp.nguon.loai === 'soDu' || tp.nguon.loai === 'soDuDoiTuong') {
+      const moc = tp.nguon.moc
+      if (moc === 'dauKyTruoc' && !thangHopLe(namTu, truocTu)) {
+        return { giaTri: null, chiTietTk: [] }
+      }
+      const { tong: tongMap, theoMa: theoKhoaMa } = laySoDuTheoMa(moc, ky, dieuKien, nhom)
+      for (const [khoa, bal] of Object.entries(tongMap)) {
+        const tkHienThi = tkTheoCheDo(khoa, cheDo).so
+        if (!khopDauSo(tkHienThi, tp.tk)) continue
+        const rong = tp.nguon.ben === 'no' ? bal : -bal
+        if (rong <= 0) continue
+        tong += tp.dau * rong
+        for (const [ma, maBal] of Object.entries(theoKhoaMa[khoa] ?? {})) {
+          const coDau = tp.dau * (tp.nguon.ben === 'no' ? maBal : -maBal)
+          if (coDau !== 0) theoMa.set(ma, (theoMa.get(ma) ?? 0) + coDau)
+        }
+      }
+    } else {
+      const khoang = tp.nguon.khoang
+      let tu = 0
+      let den = -1
+      if (khoang === 'cungKyNamTruoc') return { giaTri: null, chiTietTk: [] }
+      if (khoang === 'trongKy') {
+        tu = thangTu
+        den = thangDen
+      } else if (khoang === 'luyKe') {
+        tu = 8
+        den = thangDen
+      } else if (khoang === 'kyTruoc') {
+        if (!thangHopLe(namTu, truocTu) || !thangHopLe(namTu, truocDen)) return { giaTri: null, chiTietTk: [] }
+        tu = truocTu
+        den = truocDen
+      }
+
+      for (let m = tu; m <= den; m++) {
+        for (const bt of soCai(m).bt as BT[]) {
+          if (dieuKien.length > 0 && !khopLoc(bt[4], dieuKien)) continue
+          const chinhKhoa = tp.nguon.ben === 'no' ? bt[0] : bt[1]
+          const chinhTk = tkTheoCheDo(chinhKhoa, cheDo).so
+          if (!khopDauSo(chinhTk, tp.tk)) continue
+          if (tp.doiUng) {
+            const doiUngKhoa = tp.nguon.ben === 'no' ? bt[1] : bt[0]
+            const doiUngTk = tkTheoCheDo(doiUngKhoa, cheDo).so
+            const khopDoiUng = khopDauSo(doiUngTk, tp.doiUng.tk)
+            const dat = tp.doiUng.kieu === 'chi' ? khopDoiUng : !khopDoiUng
+            if (!dat) continue
+          }
+          const ma = bt[4]?.[nhom] || ''
+          const coDau = tp.dau * bt[2]
+          tong += coDau
+          theoMa.set(ma, (theoMa.get(ma) ?? 0) + coDau)
+        }
+      }
+    }
+
+    return { giaTri: tong, chiTietTk: [], theoMa }
+  }
+
   const theoTk = new Map<string, number>()
 
   if (tp.nguon.loai === 'soDu' || tp.nguon.loai === 'soDuDoiTuong') {
@@ -1022,6 +1129,104 @@ export function tinhBaoCao(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): KetQua {
           : null
       }
     }
+  }
+
+  // 3. Dựng dòng tách cho chỉ tiêu chi tiết có Field nhóm (QD143)
+  const dsCotDong = mau.cot.filter(c => c.kieu === 'dong')
+  const tenCotLocTheoKhoa = new Map<KhoaLoc, Map<string, string>>()
+  const thuTuCotLocTheoKhoa = new Map<KhoaLoc, Map<string, number>>()
+  const layDanhMucNhom = (nhom: KhoaLoc) => {
+    let tenMap = tenCotLocTheoKhoa.get(nhom)
+    let thuTuMap = thuTuCotLocTheoKhoa.get(nhom)
+    if (!tenMap || !thuTuMap) {
+      tenMap = new Map()
+      thuTuMap = new Map()
+      const dsMuc = COT_LOC.find(c => c.k === nhom)?.ds() ?? []
+      dsMuc.forEach((m, idx) => {
+        if (!tenMap!.has(m.ma)) tenMap!.set(m.ma, m.ten)
+        if (!thuTuMap!.has(m.ma)) thuTuMap!.set(m.ma, idx)
+      })
+      tenCotLocTheoKhoa.set(nhom, tenMap)
+      thuTuCotLocTheoKhoa.set(nhom, thuTuMap)
+    }
+    return { tenMap, thuTuMap }
+  }
+
+  for (const d of mau.dong) {
+    if (d.kieu !== 'chiTiet' || !d.nhom) continue
+    const nhom = d.nhom
+    const cotMapTheoId = new Map<string, Map<string, number>>()
+    const tatCaMa = new Set<string>()
+
+    for (const cot of dsCotDong) {
+      if (giaTri[d.id][cot.id] === null) continue
+      const dsTp = (d.thanhPhan ?? []).filter(tp => tp.cot === cot.ma)
+      const cotMap = new Map<string, number>()
+      let tongTho = 0
+      for (const tp of dsTp) {
+        const kqTp = tinhThanhPhan(tp, ky, cheDo, nhom)
+        if (kqTp.giaTri === null || !kqTp.theoMa) continue
+        tongTho += kqTp.giaTri
+        for (const [ma, val] of kqTp.theoMa.entries()) {
+          if (val !== 0) cotMap.set(ma, (cotMap.get(ma) ?? 0) + val)
+        }
+      }
+      if (d.amVe0 && tongTho < 0) continue
+      cotMapTheoId.set(cot.id, cotMap)
+      for (const [ma, val] of cotMap.entries()) {
+        if (val !== 0) tatCaMa.add(ma)
+      }
+    }
+
+    if (tatCaMa.size === 0) {
+      tach[d.id] = [{ ma: '', ten: d.ten, giaTri: { ...giaTri[d.id] } }]
+      continue
+    }
+
+    const { tenMap, thuTuMap } = layDanhMucNhom(nhom)
+    const dsMa = [...tatCaMa].sort((a, b) => {
+      if (a === '') return 1
+      if (b === '') return -1
+      const ia = thuTuMap.get(a)
+      const ib = thuTuMap.get(b)
+      if (ia !== undefined && ib !== undefined) return ia - ib
+      if (ia !== undefined) return -1
+      if (ib !== undefined) return 1
+      return a.localeCompare(b)
+    })
+
+    tach[d.id] = dsMa.map((ma): DongTach => {
+      const conGiaTri: Record<string, number | null> = {}
+      for (const cot of dsCotDong) {
+        conGiaTri[cot.id] =
+          giaTri[d.id][cot.id] === null ? null : (cotMapTheoId.get(cot.id)?.get(ma) ?? 0)
+      }
+      for (const cotId of kqToPoCot.thuTu) {
+        const cot = cotTheoId.get(cotId)!
+        const kq = parsedCot.get(cotId)
+        if (!kq?.ok) {
+          conGiaTri[cot.id] = null
+          continue
+        }
+        const v = tinhCayCot(kq.cay, (cotRef, maRef) => {
+          if (cotRef) {
+            const c = cotTheoRef.get(cotRef.toUpperCase())
+            const targetDong = dongTheoMa.get(maRef)
+            if (!c || !targetDong) return 0
+            return giaTri[targetDong.id]?.[c.id] ?? 0
+          }
+          const c = cotTheoRef.get(maRef.toUpperCase())
+          if (!c) return 0
+          return conGiaTri[c.id] ?? 0
+        })
+        conGiaTri[cot.id] = cot.dinhDang === 'phanTram' ? v * 100 : v
+      }
+      return {
+        ma,
+        ten: ma === '' ? d.ten : (tenMap.get(ma) ?? ma),
+        giaTri: conGiaTri,
+      }
+    })
   }
 
   return { giaTri, dienGiai, loi, chuaTinh, tach }

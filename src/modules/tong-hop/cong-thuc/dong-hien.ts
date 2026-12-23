@@ -11,13 +11,13 @@ export interface DongHien {
   giaTri: Record<string, number | null>
 }
 
-/** Bỏ dòng tích Ẩn; chỉ tiêu có nhóm thì thay bằng các dòng con, dòng con không in mã số. */
+/** Bỏ dòng tích Ẩn; chỉ tiêu có nhóm thì thay bằng các dòng con, dòng con không in mã số. Không tách ra mã nào thì giữ dòng gốc. */
 export function dongHienBaoCao(mau: MauBaoCao, kq: KetQua): DongHien[] {
   return mau.dong
     .filter(d => !d.an)
     .flatMap((d): DongHien[] => {
       const con = kq.tach[d.id]
-      if (con) return con.map(x => ({ key: `${d.id}:${x.ma}`, dong: d, ma: '', ten: x.ten, giaTri: x.giaTri }))
+      if (con?.some(x => x.ma)) return con.map(x => ({ key: `${d.id}:${x.ma}`, dong: d, ma: '', ten: x.ten, giaTri: x.giaTri }))
       return [{ key: d.id, dong: d, ma: d.ma ?? '', ten: d.ten, giaTri: kq.giaTri[d.id] ?? {} }]
     })
 }

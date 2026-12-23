@@ -10,6 +10,7 @@ import { layNguonXuat, taoTenFile, xuatFile } from '../../ui/bao-cao/xuat'
 import { khoangThang } from '../../ui/ChonNgay'
 import { KY_CHON, ReportPaper, ReportToolbar, RptTable } from '../../ui/generic/ReportScreen'
 import { cotHien, loiCot } from '../tong-hop/cong-thuc/cot'
+import { dongHienBaoCao } from '../tong-hop/cong-thuc/dong-hien'
 import type { KyTinh, MauBaoCao } from '../tong-hop/cong-thuc/kieu'
 import { tinhBaoCao } from '../tong-hop/cong-thuc/tinh'
 import { docBaoCaoTuTao, luuBaoCaoTuTao } from '../tong-hop/cong-thuc/tu-tao'
@@ -65,21 +66,20 @@ export function XemBaoCaoTuTao({ ma, onQuayLai }: { ma: string; onQuayLai: () =>
 
   const rows: Row[] = useMemo(() => {
     if (!mau || !kq) return []
-    return mau.dong
-      .filter(d => !d.an)
-      .map(d => {
-        const row: Row = {
-          ct: d.ten,
-          ma: d.ma ?? '',
-          _b: d.dam || d.kieu === 'tieuDe' || d.kieu === 'tong',
-          _cap: d.cap,
-          _z: d.kieu !== 'tieuDe',
-        }
-        for (const c of dsCot) {
-          row[c.id] = kq.giaTri[d.id]?.[c.id] ?? null
-        }
-        return row
-      })
+    return dongHienBaoCao(mau, kq).map(h => {
+      const d = h.dong
+      const row: Row = {
+        ct: h.ten,
+        ma: h.ma,
+        _b: d.dam || d.kieu === 'tieuDe' || d.kieu === 'tong',
+        _cap: d.cap,
+        _z: d.kieu !== 'tieuDe',
+      }
+      for (const c of dsCot) {
+        row[c.id] = h.giaTri[c.id] ?? null
+      }
+      return row
+    })
   }, [mau, kq, dsCot])
 
   if (!mau) {

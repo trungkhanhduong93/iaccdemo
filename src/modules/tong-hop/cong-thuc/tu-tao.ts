@@ -2,7 +2,7 @@
 import type { CheDo, ChiTieu, MaMau, MauBaoCao, Nguon, PhienBan } from './kieu'
 import { heThongTk } from '../../danh-muc/he-thong-tk'
 import { COT_MAC_DINH } from './cot'
-import { docPhienBan } from './luu'
+import { docBanGhiDe, docPhienBan, gopMau } from './luu'
 import { MAU_GOC } from './mau-goc'
 
 const KHOA = (donVi: string) => `ct-bc2-tu-tao:${donVi}`
@@ -31,9 +31,6 @@ export function goiYTuTao(cheDo: CheDo): readonly GoiYTuTao[] {
     },
   ]
 }
-
-/** Mẫu gợi ý ở hộp Tạo báo cáo, ngoài "Trống" và "Chép từ B02" */
-export const GOI_Y_TU_TAO: readonly GoiYTuTao[] = goiYTuTao('TT99')
 
 const PS_NO: Nguon = { loai: 'phatSinh', ben: 'no', khoang: 'trongKy' }
 const PS_CO: Nguon = { loai: 'phatSinh', ben: 'co', khoang: 'trongKy' }
@@ -140,22 +137,39 @@ export function xoaBaoCaoTuTao(donVi: string, ma: MaMau): void {
   localStorage.setItem(KHOA(donVi), JSON.stringify(docBaoCaoTuTao(donVi).filter(m => m.ma !== ma)))
 }
 
-/** nguon: 'trong', 'chepB02' hoặc khoa của GOI_Y_TU_TAO. Chưa lưu, gọi luuBaoCaoTuTao để lưu */
-export function taoBaoCaoMoi(ten: string, nguon: string, cheDo: CheDo): MauBaoCao {
+/** nguon: 'trong', mã mẫu gốc ('TT99:B02'…), mã tự tạo ('tu-tao:…') hoặc khoá của goiYTuTao. */
+export function taoBaoCaoMoi(ten: string, nguon: string, cheDo: CheDo, donVi: string): MauBaoCao {
   const ma = 'tu-tao:' + Date.now().toString(36) + (demMa++ ? '-' + demMa.toString(36) : '')
   const cheDoChuan: CheDo = cheDo === 'TT133' ? 'TT133' : 'TT99'
-  const b02 = MAU_GOC[`${cheDoChuan}:B02`]
-  if (nguon === 'chepB02' && b02) return { ...chep(b02), ma, ten, loai: 'tuTao', phienBanGoc: 1 }
+  if (nguon === 'trong') return { ma, ten, loai: 'tuTao', phienBanGoc: 1, cot: [], dong: [] }
+
   const taoDong = DONG_GOI_Y[nguon]
-  if (!taoDong) return { ma, ten, loai: 'tuTao', phienBanGoc: 1, cot: chep([...COT_MAC_DINH]), dong: [] }
-  const dsTk = heThongTk(cheDoChuan)
-  const locTk = (ds: string[]) => ds.filter(tk => dsTk.some(t => t.so.startsWith(tk)))
-  return {
-    ma,
-    ten,
-    loai: 'tuTao',
-    phienBanGoc: 1,
-    cot: chep([...COT_MAC_DINH]),
-    dong: taoDong(locTk, cheDoChuan === 'TT133'),
+  if (taoDong) {
+    const dsTk = heThongTk(cheDoChuan)
+    const locTk = (ds: string[]) => ds.filter(tk => dsTk.some(t => t.so.startsWith(tk)))
+    return {
+      ma,
+      ten,
+      loai: 'tuTao',
+      phienBanGoc: 1,
+      cot: chep([...COT_MAC_DINH]),
+      dong: taoDong(locTk, cheDoChuan === 'TT133'),
+    }
   }
+
+  const mauGoc = MAU_GOC[nguon]
+  if (mauGoc) {
+    const banChep = chep(gopMau(mauGoc, docBanGhiDe(donVi, mauGoc.ma)))
+    delete banChep.kyHieu
+    return { ...banChep, ma, ten, loai: 'tuTao', phienBanGoc: 1 }
+  }
+
+  const tuTao = docBaoCaoTuTao(donVi).find(m => m.ma === nguon)
+  if (tuTao) {
+    const banChep = chep(tuTao)
+    delete banChep.kyHieu
+    return { ...banChep, ma, ten, loai: 'tuTao', phienBanGoc: 1 }
+  }
+
+  return { ma, ten, loai: 'tuTao', phienBanGoc: 1, cot: [], dong: [] }
 }

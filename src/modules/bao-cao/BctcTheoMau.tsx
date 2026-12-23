@@ -8,6 +8,7 @@ import { locSo, money } from '../../ui/format'
 import { khoangThang } from '../../ui/ChonNgay'
 import { KY_CHON, ReportPaper, ReportToolbar, RptTable } from '../../ui/generic/ReportScreen'
 import { cotHien } from '../tong-hop/cong-thuc/cot'
+import { dongHienBaoCao } from '../tong-hop/cong-thuc/dong-hien'
 import type { CheDo, KyTinh, MaMau } from '../tong-hop/cong-thuc/kieu'
 import { docBanGhiDe, gopMau } from '../tong-hop/cong-thuc/luu'
 import { MAU_GOC } from '../tong-hop/cong-thuc/mau-goc'
@@ -73,21 +74,20 @@ export function BctcTheoMau({ sc }: { sc: ScreenDef; mod: ModuleDef }) {
 
   const rows: Row[] = useMemo(() => {
     if (!mau || !kq) return []
-    return mau.dong
-      .filter(d => !d.an)
-      .map(d => {
-        const row: Row = {
-          ct: d.ten,
-          ma: d.ma ?? '',
-          _b: d.dam || d.kieu === 'tieuDe' || d.kieu === 'tong',
-          _cap: d.cap,
-          _z: d.kieu !== 'tieuDe',
-        }
-        for (const c of dsCot) {
-          row[c.id] = d.kieu === 'nhapTay' ? null : (kq.giaTri[d.id]?.[c.id] ?? null)
-        }
-        return row
-      })
+    return dongHienBaoCao(mau, kq).map(h => {
+      const d = h.dong
+      const row: Row = {
+        ct: h.ten,
+        ma: h.ma,
+        _b: d.dam || d.kieu === 'tieuDe' || d.kieu === 'tong',
+        _cap: d.cap,
+        _z: d.kieu !== 'tieuDe',
+      }
+      for (const c of dsCot) {
+        row[c.id] = d.kieu === 'nhapTay' ? null : (h.giaTri[c.id] ?? null)
+      }
+      return row
+    })
   }, [mau, kq, dsCot])
 
   if (!mau) {

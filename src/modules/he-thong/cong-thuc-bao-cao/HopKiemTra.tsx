@@ -7,14 +7,13 @@ export interface HopKiemTraProps {
   mau: MauBaoCao
   ky: KyTinh
   cheDo: CheDo
-  tuLuu?: boolean
   onVanLuu?: () => void
   onNhayDong: (dongId: string) => void
   onDong: () => void
 }
 
 /** Hộp kiểm tra lỗi công thức báo cáo (màn c): chia Lỗi phải sửa và Nên xem lại. */
-export function HopKiemTra({ mau, ky, cheDo, tuLuu: _tuLuu, onVanLuu, onNhayDong, onDong }: HopKiemTraProps) {
+export function HopKiemTra({ mau, ky, cheDo, onVanLuu, onNhayDong, onDong }: HopKiemTraProps) {
   const dsLoi = useMemo(() => kiemMau(mau, ky, cheDo), [mau, ky, cheDo])
   const loiNang = dsLoi.filter(l => l.muc === 'nang')
   const canhBao = dsLoi.filter(l => l.muc === 'nhe')

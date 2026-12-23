@@ -77,7 +77,7 @@ interface ChiTieu {
   amVe0?: boolean                        // âm thì hiện 0
   dam?: boolean
   an?: boolean                           // ẩn khi xem và in
-  anKhiNop?: boolean                     // dòng con thêm: ẩn khi in bản nộp
+  nhom?: KhoaLoc                         // Field nhóm: tách dòng theo cột lọc này (QD143)
   phapDinh?: boolean                     // khoá mã, tên, thứ tự, không xoá
   chaId?: string                         // dòng con thêm nằm dưới chỉ tiêu nào
   drill?: string                         // đường dẫn mở sổ chi tiết
@@ -230,7 +230,7 @@ Trum duyệt art T1055 ngày 13/12/2026: https://claude.ai/artifact/GbC1CLjEwWyX
 
 Hai khối thẻ:
 - "Báo cáo tài chính · TT99": ba thẻ B01, B02, B03. Mỗi thẻ ghi "Theo mẫu" hoặc "Đã sửa 3 dòng · 13/12/2026 · Kế toán trưởng". Bấm thẻ mở trình sửa.
-- "Báo cáo tự tạo": các thẻ báo cáo của công ty và thẻ "+ Tạo báo cáo". Tạo mới cho chọn: Trống, Chép từ B02, mẫu gợi ý "Chi phí theo tháng", "Doanh thu và lãi gộp theo tháng".
+- "Báo cáo tự tạo": các thẻ báo cáo của công ty và thẻ "+ Tạo báo cáo". Tạo mới cho chọn: Báo cáo trống hoặc Báo cáo mẫu, chép từ một báo cáo đang có (QD143).
 
 Góc phải: "Chép từ công ty…", "Xuất file", "Nhập file".
 
@@ -240,7 +240,7 @@ Ghi chú 13/12/2026: art đã duyệt (T1055) thay mục này. Trình sửa là 
 
 Mở toàn màn, thanh trên cùng:
 - Tên báo cáo, ô chọn kỳ chạy thử (mặc định kỳ đang làm việc).
-- Nút "Kiểm tra", "Lịch sử", "Khôi phục mẫu" (chỉ BCTC), "Lưu".
+- Nút "Lịch sử", "Khôi phục mẫu" (chỉ BCTC), "Lưu".
 
 Thân là danh sách dòng chỉ tiêu, mỗi dòng gồm:
 - Tay nắm ⋮⋮ để kéo đổi thứ tự hoặc kéo ngang để thụt cấp. Dòng pháp định thay tay nắm bằng ổ khoá.

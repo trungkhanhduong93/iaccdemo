@@ -341,50 +341,6 @@ function OLoc({
   )
 }
 
-/** Ô Cột số: tự gõ mã cột (C01, C02…), không chọn từ danh sách (T1091). Mã không có hoặc thuộc cột tính thì viền đỏ. */
-function OCotSo({
-  giaTri,
-  dsCot,
-  khoa,
-  onDoi,
-}: {
-  giaTri: string
-  dsCot: readonly CotBaoCao[]
-  khoa: boolean
-  onDoi: (ma: string) => void
-}) {
-  const [nhap, setNhap] = useState(giaTri)
-  useEffect(() => setNhap(giaTri), [giaTri])
-  const cot = dsCot.find(c => c.ma === giaTri)
-  const hopLe = cot?.kieu === 'dong'
-  const loi = hopLe
-    ? undefined
-    : cot?.kieu === 'phepTinh'
-      ? `${giaTri} đã khai báo công thức cột`
-      : `Chưa có cột ${giaTri}`
-  const chot = () => {
-    const ma = nhap.trim().toUpperCase()
-    if (ma && ma !== giaTri) onDoi(ma)
-    else setNhap(giaTri)
-  }
-
-  return (
-    <input
-      type="text"
-      className="ltp-so"
-      style={{ textAlign: 'left', ...(hopLe ? {} : { borderColor: 'var(--red)' }) }}
-      disabled={khoa}
-      value={nhap}
-      placeholder="C01"
-      title={loi}
-      aria-label="Cột số"
-      onChange={e => setNhap(e.target.value)}
-      onBlur={chot}
-      onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
-    />
-  )
-}
-
 function OPhepTinh({
   dau,
   khoa,
@@ -543,15 +499,20 @@ function ONguon({
 }
 
 export function LuoiThanhPhan({ dong, cot, khoa, dsTk, onDoi }: LuoiThanhPhanProps) {
-  const dsCot = useMemo(() => [cot], [cot])
   const ds = dong.thanhPhan ?? []
-  const [chonId, setChonId] = useState<string | null>(() => ds[0]?.id ?? null)
-  const dsCotDong = useMemo(() => dsCot.filter(c => c.kieu === 'dong'), [dsCot])
-  const cotMacDinh = dsCotDong[0]?.ma ?? 'C01'
+  const dsHien = useMemo(() => ds.filter(tp => tp.cot === cot.ma), [ds, cot.ma])
+  const [chonId, setChonId] = useState<string | null>(() => dsHien[0]?.id ?? null)
+  const oKey = `${dong.id}|${cot.ma}`
+  const prevOKey = useRef(oKey)
 
   useEffect(() => {
-    setChonId(prev => (prev && ds.some(x => x.id === prev) ? prev : ds[0]?.id ?? null))
-  }, [dong.id, ds])
+    if (prevOKey.current !== oKey) {
+      prevOKey.current = oKey
+      setChonId(dsHien[0]?.id ?? null)
+      return
+    }
+    setChonId(prev => (prev && dsHien.some(x => x.id === prev) ? prev : dsHien[0]?.id ?? null))
+  }, [oKey, dsHien])
 
   const dsTkChiTiet = useMemo(
     () => dsTk.filter(t => !t.laCha).map(t => ({ ma: t.so, ten: t.ten })),
@@ -589,15 +550,15 @@ export function LuoiThanhPhan({ dong, cot, khoa, dsTk, onDoi }: LuoiThanhPhanPro
 
   if (dong.kieu !== 'chiTiet') return null
 
-  const idxChon = chonId ? ds.findIndex(x => x.id === chonId) : -1
+  const idxChon = chonId ? dsHien.findIndex(x => x.id === chonId) : -1
 
-  const capNhat = (idx: number, doi: (tp: ThanhPhan) => ThanhPhan) => {
+  const capNhat = (id: string, doi: (tp: ThanhPhan) => ThanhPhan) => {
     if (khoa) return
-    onDoi(ds.map((x, i) => (i === idx ? doi(x) : x)))
+    onDoi(ds.map(x => (x.id === id ? doi(x) : x)))
   }
 
-  const doiLoc = (idx: number, k: KhoaLoc, capNhatLoc: (cu?: LocThanhPhan) => LocThanhPhan | undefined) => {
-    capNhat(idx, tp => {
+  const doiLoc = (id: string, k: KhoaLoc, capNhatLoc: (cu?: LocThanhPhan) => LocThanhPhan | undefined) => {
+    capNhat(id, tp => {
       const locMoi = { ...(tp.loc ?? {}) }
       const giaTriMoi = capNhatLoc(locMoi[k])
       if (giaTriMoi && (giaTriMoi.ma.length > 0 || giaTriMoi.pd)) {
@@ -612,8 +573,8 @@ export function LuoiThanhPhan({ dong, cot, khoa, dsTk, onDoi }: LuoiThanhPhanPro
     })
   }
 
-  const doiNguon = (idx: number, nguonMoi: Nguon) => {
-    capNhat(idx, tp => ({
+  const doiNguon = (id: string, nguonMoi: Nguon) => {
+    capNhat(id, tp => ({
       ...tp,
       nguon: nguonMoi,
       tk: nguonMoi.loai === 'giaTri' ? [] : tp.tk,
@@ -622,18 +583,19 @@ export function LuoiThanhPhan({ dong, cot, khoa, dsTk, onDoi }: LuoiThanhPhanPro
   }
 
   const themCuoi = (nguon = NGUON_LUA_CHON[0].nguon) => {
-    if (khoa || !dsCotDong.length) return
+    if (khoa) return
     const idMoi = taoIdMoi(dong.id, ds)
-    const tpMoi: ThanhPhan = { id: idMoi, cot: cotMacDinh, dau: 1, nguon: { ...nguon }, tk: [] }
+    const tpMoi: ThanhPhan = { id: idMoi, cot: cot.ma, dau: 1, nguon: { ...nguon }, tk: [] }
     onDoi([...ds, tpMoi])
     setChonId(idMoi)
   }
 
   const chenSau = () => {
-    if (khoa || !dsCotDong.length) return
+    if (khoa) return
     const idMoi = taoIdMoi(dong.id, ds)
-    const tpMoi: ThanhPhan = { id: idMoi, cot: cotMacDinh, dau: 1, nguon: { ...NGUON_LUA_CHON[0].nguon }, tk: [] }
-    const viTri = idxChon >= 0 ? idxChon + 1 : ds.length
+    const tpMoi: ThanhPhan = { id: idMoi, cot: cot.ma, dau: 1, nguon: { ...NGUON_LUA_CHON[0].nguon }, tk: [] }
+    const idxFull = chonId ? ds.findIndex(x => x.id === chonId) : -1
+    const viTri = idxFull >= 0 ? idxFull + 1 : ds.length
     const dsMoi = [...ds]
     dsMoi.splice(viTri, 0, tpMoi)
     onDoi(dsMoi)
@@ -642,27 +604,31 @@ export function LuoiThanhPhan({ dong, cot, khoa, dsTk, onDoi }: LuoiThanhPhanPro
 
   const saoDong = () => {
     if (khoa || idxChon < 0) return
+    const tpGoc = dsHien[idxChon]
     const idMoi = taoIdMoi(dong.id, ds)
-    const tpMoi = saoThanhPhan(ds[idxChon], idMoi)
+    const tpMoi: ThanhPhan = { ...saoThanhPhan(tpGoc, idMoi), cot: cot.ma }
+    const idxFull = ds.findIndex(x => x.id === tpGoc.id)
     const dsMoi = [...ds]
-    dsMoi.splice(idxChon + 1, 0, tpMoi)
+    dsMoi.splice(idxFull + 1, 0, tpMoi)
     onDoi(dsMoi)
     setChonId(idMoi)
   }
 
   const xoaDong = () => {
     if (khoa || idxChon < 0) return
-    const dsMoi = ds.filter((_, i) => i !== idxChon)
+    const idXoa = dsHien[idxChon].id
+    const dsMoi = ds.filter(x => x.id !== idXoa)
     onDoi(dsMoi)
-    const keTiep = dsMoi[Math.min(idxChon, dsMoi.length - 1)]
+    const dsHienCon = dsHien.filter(x => x.id !== idXoa)
+    const keTiep = dsHienCon[Math.min(idxChon, dsHienCon.length - 1)]
     setChonId(keTiep?.id ?? null)
   }
 
-  const dongChuaTinh = ds
+  const dongChuaTinh = dsHien
     .map((tp, i) => ({ idx: i + 1, cot: Object.entries(tp.loc ?? {}).filter(([k, v]) => v && v.ma.length > 0 && tenCotChuaTinh.has(k as KhoaLoc)).map(([k]) => tenCotChuaTinh.get(k as KhoaLoc)!) }))
     .filter(x => x.cot.length > 0)
 
-  const renderOThanhPhanLoc = (tp: ThanhPhan, idx: number, c: CotLoc) => {
+  const renderOThanhPhanLoc = (tp: ThanhPhan, c: CotLoc) => {
     const loc = tp.loc?.[c.k]
     return (
       <FragmentCotLoc
@@ -671,8 +637,8 @@ export function LuoiThanhPhan({ dong, cot, khoa, dsTk, onDoi }: LuoiThanhPhanPro
         loc={loc}
         ds={dsTheoCot.get(c.k) ?? []}
         khoa={khoa}
-        onDoiMa={maMoi => doiLoc(idx, c.k, cu => ({ ma: maMoi, pd: cu?.pd }))}
-        onDoiPd={pd => doiLoc(idx, c.k, cu => ({ ma: cu?.ma ?? [], pd: pd || undefined }))}
+        onDoiMa={maMoi => doiLoc(tp.id, c.k, cu => ({ ma: maMoi, pd: cu?.pd }))}
+        onDoiPd={pd => doiLoc(tp.id, c.k, cu => ({ ma: cu?.ma ?? [], pd: pd || undefined }))}
       />
     )
   }
@@ -680,8 +646,9 @@ export function LuoiThanhPhan({ dong, cot, khoa, dsTk, onDoi }: LuoiThanhPhanPro
   return (
     <div className="ltp-khoi">
       <div className="ltp-dau">
-        <h3>Chi tiết dòng {dong.ma || dong.id}</h3>
-        <span className="ltp-goi">{tenSach(dong.ten)} · Chi tiết</span>
+        <span className="ts1114-chip">{cot.ma}</span>
+        <h3>{dong.ma ? `${dong.ma} ${tenSach(dong.ten)}` : tenSach(dong.ten)}</h3>
+        <span className="ltp-goi">Cột {cot.ten}</span>
         <span className="ltp-sp" />
         {!khoa && (
           <>
@@ -757,7 +724,7 @@ export function LuoiThanhPhan({ dong, cot, khoa, dsTk, onDoi }: LuoiThanhPhanPro
             </tr>
           </thead>
           <tbody>
-            {ds.map((tp, idx) => {
+            {dsHien.map((tp, idx) => {
               const laGiaTri = tp.nguon.loai === 'giaTri'
               return (
                 <tr
@@ -766,26 +733,21 @@ export function LuoiThanhPhan({ dong, cot, khoa, dsTk, onDoi }: LuoiThanhPhanPro
                   onClick={() => setChonId(tp.id)}
                 >
                   <td className="ltp-dinh ltp-stt" style={{ left: 0 }}>{idx + 1}</td>
-                  <td className="ltp-dinh" style={{ left: LEFT_COT }}>
-                    <OCotSo
-                      giaTri={tp.cot}
-                      dsCot={dsCot}
-                      khoa={khoa}
-                      onDoi={cot => capNhat(idx, x => ({ ...x, cot }))}
-                    />
+                  <td className="ltp-dinh ltp-c" style={{ left: LEFT_COT, color: 'var(--muted)' }}>
+                    {cot.ma}
                   </td>
                   <td className="ltp-dinh" style={{ left: LEFT_PHEP }}>
                     <OPhepTinh
                       dau={tp.dau}
                       khoa={khoa}
-                      onDoi={d => capNhat(idx, x => ({ ...x, dau: d }))}
+                      onDoi={d => capNhat(tp.id, x => ({ ...x, dau: d }))}
                     />
                   </td>
                   <td className="ltp-dinh" style={{ left: LEFT_NGUON }}>
                     <ONguon
                       giaTri={tp.nguon}
                       khoa={khoa}
-                      onDoi={n => doiNguon(idx, n)}
+                      onDoi={n => doiNguon(tp.id, n)}
                     />
                   </td>
                   <td className="ltp-dinh ltp-dinh-cuoi" style={{ left: LEFT_TK }}>
@@ -795,7 +757,7 @@ export function LuoiThanhPhan({ dong, cot, khoa, dsTk, onDoi }: LuoiThanhPhanPro
                       tenMa={tenTk}
                       nhan="Tài khoản"
                       khoa={khoa || laGiaTri}
-                      onDoi={tk => capNhat(idx, x => ({ ...x, tk }))}
+                      onDoi={tk => capNhat(tp.id, x => ({ ...x, tk }))}
                     />
                   </td>
 
@@ -806,7 +768,7 @@ export function LuoiThanhPhan({ dong, cot, khoa, dsTk, onDoi }: LuoiThanhPhanPro
                       tenMa={tenTk}
                       nhan="TK đối ứng"
                       khoa={khoa}
-                      onDoi={tkMoi => capNhat(idx, x => ({
+                      onDoi={tkMoi => capNhat(tp.id, x => ({
                         ...x,
                         doiUng: tkMoi.length > 0 || x.doiUng?.kieu === 'tru'
                           ? { kieu: x.doiUng?.kieu ?? 'chi', tk: tkMoi }
@@ -822,7 +784,7 @@ export function LuoiThanhPhan({ dong, cot, khoa, dsTk, onDoi }: LuoiThanhPhanPro
                       aria-label="Phủ định TK đối ứng"
                       onChange={e => {
                         const kieu = e.target.checked ? 'tru' : 'chi'
-                        capNhat(idx, x => {
+                        capNhat(tp.id, x => {
                           const tkDu = x.doiUng?.tk ?? []
                           return {
                             ...x,
@@ -833,7 +795,7 @@ export function LuoiThanhPhan({ dong, cot, khoa, dsTk, onDoi }: LuoiThanhPhanPro
                     />
                   </td>
 
-                  {cotCtu && renderOThanhPhanLoc(tp, idx, cotCtu)}
+                  {cotCtu && renderOThanhPhanLoc(tp, cotCtu)}
 
                   <td>
                     <input
@@ -846,7 +808,7 @@ export function LuoiThanhPhan({ dong, cot, khoa, dsTk, onDoi }: LuoiThanhPhanPro
                       onChange={e => {
                         const raw = e.target.value.trim()
                         const n = raw === '' ? undefined : Number(raw)
-                        capNhat(idx, x => ({
+                        capNhat(tp.id, x => ({
                           ...x,
                           giaTri: n !== undefined && !Number.isNaN(n) ? n : undefined,
                         }))
@@ -854,7 +816,7 @@ export function LuoiThanhPhan({ dong, cot, khoa, dsTk, onDoi }: LuoiThanhPhanPro
                     />
                   </td>
 
-                  {cotLocSau.map(c => renderOThanhPhanLoc(tp, idx, c))}
+                  {cotLocSau.map(c => renderOThanhPhanLoc(tp, c))}
                 </tr>
               )
             })}

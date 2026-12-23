@@ -27,6 +27,7 @@ import { HopCauHinhCot } from './HopCauHinhCot'
 import { HopKiemTra } from './HopKiemTra'
 import { LichSu } from './LichSu'
 import { LuoiThanhPhan } from './LuoiThanhPhan'
+import { OKhaiCot, ONhom } from './OChiTieu'
 import { XemTruocBaoCao } from './XemTruocBaoCao'
 
 export interface TrinhSuaProps {
@@ -43,14 +44,14 @@ const KY_NHAP_TAY: readonly { ma: string; ten: string }[] = [
 ]
 
 const KIEU_NHAN: Record<ChiTieu['kieu'], string> = {
-  chiTiet: 'Chi tiết',
+  chiTiet: 'Nguồn số liệu',
   tong: 'Công thức dòng',
   nhapTay: 'Nhập tay',
   tieuDe: 'Tiêu đề',
 }
 
 const KIEU_LUA_CHON: { kieu: Exclude<ChiTieu['kieu'], 'tieuDe'>; nhan: string }[] = [
-  { kieu: 'chiTiet', nhan: 'Chi tiết' },
+  { kieu: 'chiTiet', nhan: 'Nguồn số liệu' },
   { kieu: 'tong', nhan: 'Công thức dòng' },
   { kieu: 'nhapTay', nhan: 'Nhập tay' },
 ]
@@ -77,9 +78,10 @@ export function moTaThanhPhan(tp: ThanhPhan): string {
   const dau = tp.dau === -1 ? '−' : '+'
   const khoa = khoaNguon(tp.nguon)
   const nguonStr = NGUON_LUA_CHON.find(o => o.key === khoa)?.nhan ?? khoa
+  const tienTo = tp.cot ? `${tp.cot}: ` : ''
   if (tp.nguon.loai === 'giaTri') {
     const gt = typeof tp.giaTri === 'number' && !Number.isNaN(tp.giaTri) ? tp.giaTri : 0
-    return `${dau} ${nguonStr}: ${gt}`
+    return `${tienTo}${dau} ${nguonStr}: ${gt}`
   }
 
   const tk = tp.tk.length > 0 ? tp.tk.join(', ') : '(chưa chọn TK)'
@@ -96,7 +98,7 @@ export function moTaThanhPhan(tp: ThanhPhan): string {
       }
     }
   }
-  return `${dau} ${nguonStr} · ${tk}${du}${locParts.join('')}`
+  return `${tienTo}${dau} ${nguonStr} · ${tk}${du}${locParts.join('')}`
 }
 
 export function moTaChiTieu(d: ChiTieu): string {
@@ -104,8 +106,10 @@ export function moTaChiTieu(d: ChiTieu): string {
   if (d.kieu === 'tong') return d.bieuThuc?.trim() || '(chưa nhập biểu thức)'
   if (d.kieu === 'nhapTay') return 'Nhập tay theo kỳ'
   const ds = d.thanhPhan ?? []
-  if (ds.length === 0) return '(chưa có thành phần)'
-  return ds.map(moTaThanhPhan).join(' · ')
+  const goc = ds.length === 0 ? '(chưa có thành phần)' : ds.map(moTaThanhPhan).join(' · ')
+  if (!d.nhom) return goc
+  const cotNhom = COT_LOC.find(c => c.k === d.nhom)
+  return cotNhom ? `${goc} · Nhóm theo ${cotNhom.ten.toLowerCase()}` : goc
 }
 
 function chuanHoaThanhPhan(tp: ThanhPhan): ThanhPhan {
@@ -258,7 +262,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
   const [tongGoiYMo, setTongGoiYMo] = useState(false)
   const [moXemTruoc, setMoXemTruoc] = useState(false)
   const [hopCot, setHopCot] = useState<{ mo: boolean; cotChon?: string }>({ mo: false })
-  const [hopKiem, setHopKiem] = useState<{ mo: boolean; tuLuu: boolean }>({ mo: false, tuLuu: false })
+  const [hopKiem, setHopKiem] = useState(false)
   const [moLichSu, setMoLichSu] = useState(false)
   const tongInpRef = useRef<HTMLInputElement | null>(null)
 
@@ -417,7 +421,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
     const dsLoi = kiemMau(mau, KY_MAC_DINH, cheDoBc)
     const coNang = dsLoi.some(l => l.muc === 'nang')
     if (coNang) {
-      setHopKiem({ mo: true, tuLuu: true })
+      setHopKiem(true)
       return
     }
     ghiLuu()
@@ -435,7 +439,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
   }
 
   const nhayDenDong = (dongId: string) => {
-    setHopKiem({ mo: false, tuLuu: false })
+    setHopKiem(false)
     chonDong(dongId)
     requestAnimationFrame(() => {
       const el = document.querySelector(`[data-dong-id="${dongId}"]`)
@@ -622,9 +626,6 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
           <button type="button" className="btn sm" onClick={() => setHopCot({ mo: true })}>
             Cấu hình cột
           </button>
-          <button type="button" className="btn sm" onClick={() => setHopKiem({ mo: true, tuLuu: false })}>
-            Kiểm tra
-          </button>
           <button type="button" className="btn sm" onClick={() => setMoLichSu(true)}>
             Lịch sử
           </button>
@@ -682,11 +683,23 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
           <table className="ts1077-bang">
             <thead>
               <tr>
-                <th className="c">STT</th>
-                <th>Mã</th>
-                <th>Diễn giải</th>
+                <th className="c ts1114-d1">STT</th>
+                <th className="ts1114-d2">Mã</th>
+                <th className="ts1114-d3">Tên chỉ tiêu</th>
                 <th>Kiểu dòng</th>
-                <th style={{ minWidth: 260 }}>Công thức dòng</th>
+                <th style={{ minWidth: 160 }}>Công thức dòng</th>
+                {mau.cot.map(c => (
+                  <th
+                    key={c.id}
+                    className={`ts1114-th-c${c.hien === false ? ' tat' : ''}`}
+                    title={c.hien === false ? 'Cột đang tắt trên báo cáo' : undefined}
+                  >
+                    <span>{c.ma}</span>
+                    <small>{c.ten}</small>
+                  </th>
+                ))}
+                <th>Field nhóm</th>
+                <th>Bảng nhóm</th>
                 <th className="c">In đậm</th>
                 <th className="c">Lấy số &gt;= 0</th>
                 <th className="c">Ẩn</th>
@@ -695,7 +708,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
             <tbody>
               {mau.dong.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="ts1077-rong">
+                  <td colSpan={10 + mau.cot.length} className="ts1077-rong">
                     Báo cáo chưa có chỉ tiêu nào. Bấm &quot;Thêm dòng chỉ tiêu&quot; để tạo dòng đầu tiên.
                   </td>
                 </tr>
@@ -720,12 +733,13 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                     className={cls || undefined}
                     data-dong-id={d.id}
                     onClick={e => {
+                      if (!e.currentTarget.contains(e.target as Node)) return
                       if ((e.target as HTMLElement).tagName === 'INPUT') return
                       if (laTieuDe && khoa) return
                       chonDong(d.id)
                     }}
                   >
-                    <td className="c">
+                    <td className="c ts1114-d1">
                       {idx + 1}
                       {daSua && (
                         <span className="ts1077-da-sua" title="Đã sửa" aria-label="Đã sửa">
@@ -733,7 +747,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                         </span>
                       )}
                     </td>
-                    <td>
+                    <td className="ts1114-d2">
                       {khoa ? (
                         d.ma || ''
                       ) : (
@@ -746,11 +760,11 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                         />
                       )}
                     </td>
-                    <td className="ts1077-td-ten">
+                    <td className="ts1077-td-ten ts1114-d3">
                       <div className={`ts1077-ten-wrap${d.cap > 0 ? ` cap${Math.min(3, d.cap)}` : ''}`}>
                         {khoa ? (
                           <>
-                            <span>{d.ten}</span>
+                            <span title={d.ten}>{d.ten}</span>
                             <span
                               className="ts1077-khoa"
                               title="Chỉ tiêu pháp định: không đổi mã, tên, thứ tự, không xoá"
@@ -761,7 +775,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                         ) : (
                           <input
                             className="ts1077-inp-inline"
-                            aria-label={`Diễn giải dòng ${idx + 1}`}
+                            aria-label={`Tên chỉ tiêu dòng ${idx + 1}`}
                             value={d.ten}
                             onFocus={() => chonDong(d.id)}
                             onChange={e => capNhatDong(d.id, x => ({ ...x, ten: e.target.value }))}
@@ -801,11 +815,32 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                     </td>
                     <td>
                       {d.kieu === 'tong' && (
-                        <span className="ts1077-ct" title={d.bieuThuc || ''}>
-                          {d.bieuThuc?.trim() || '—'}
-                        </span>
+                        <input
+                          className="ts1077-inp-inline ts1114-inp-bt"
+                          aria-label={`Công thức dòng ${d.ma || idx + 1}`}
+                          placeholder="vd: [01]-[02]"
+                          value={d.bieuThuc ?? ''}
+                          onFocus={() => chonDong(d.id)}
+                          onChange={e => capNhatDong(d.id, x => ({ ...x, bieuThuc: e.target.value }))}
+                        />
                       )}
                     </td>
+                    {mau.cot.map(c => (
+                      <OKhaiCot
+                        key={c.id}
+                        dong={d}
+                        cot={c}
+                        dangChon={chon && cotChon?.ma === c.ma}
+                        onChon={() => {
+                          chonDong(d.id)
+                          setMaCotChon(c.ma)
+                        }}
+                      />
+                    ))}
+                    <ONhom
+                      dong={d}
+                      onDoi={nhom => capNhatDong(d.id, x => ({ ...x, nhom }))}
+                    />
                     <td className="c">
                       <input
                         type="checkbox"
@@ -855,14 +890,79 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
 
         <div className="ts1078-duoi">
           {dongChon ? (
-        dongChon.kieu === 'chiTiet' && cotChon ? (
-          <LuoiThanhPhan
-            dong={dongChon}
-            cot={cotChon}
-            khoa={s.goi !== 'PR'}
-            dsTk={dsTk}
-            onDoi={ds => capNhatDong(dongChon.id, d => ({ ...d, thanhPhan: ds }))}
-          />
+        dongChon.kieu === 'chiTiet' ? (
+          cotChon ? (
+            <LuoiThanhPhan
+              dong={dongChon}
+              cot={cotChon}
+              khoa={s.goi !== 'PR'}
+              dsTk={dsTk}
+              onDoi={ds => capNhatDong(dongChon.id, d => ({ ...d, thanhPhan: ds }))}
+            />
+          ) : (
+            <section className="ts1077-khoi" aria-label="Công thức dòng đang chọn">
+              <div className="ts1077-khoi-dau">
+                <h3>{dongChon.ma ? `${dongChon.ma} · ${dongChon.ten}` : dongChon.ten}</h3>
+                <span className="ts1077-goi">{KIEU_NHAN[dongChon.kieu]}</span>
+              </div>
+              <div className="ts1077-rong">Chưa có cột số nào. Bấm Cấu hình cột để thêm C01, C02.</div>
+            </section>
+          )
+        ) : dongChon.kieu === 'nhapTay' ? (
+          <section className="ts1077-khoi" aria-label="Công thức dòng đang chọn">
+            {cotChon ? (
+              <>
+                <div className="ts1077-khoi-dau">
+                  <span className="ts1114-chip">{cotChon.ma}</span>
+                  <h3>{dongChon.ma ? `${dongChon.ma} · ${dongChon.ten}` : dongChon.ten}</h3>
+                  <span className="ts1077-goi">Cột {cotChon.ten}</span>
+                </div>
+                <div className="ts1077-tong-wrap">
+                  <div className="ts1077-doc">
+                    Dòng này không lấy số từ tài khoản. Nhập số từng kỳ cho cột {cotChon.ma}.
+                  </div>
+                  <div className="ts1084-nt-wrap">
+                    <table className="ts1084-nt-bang">
+                      <thead>
+                        <tr>
+                          <th>Kỳ</th>
+                          <th>{cotChon.ma} – {cotChon.ten}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {KY_NHAP_TAY.map(k => {
+                          const v = dongChon.nhapTay?.[cotChon.ma]?.[k.ma]
+                          return (
+                            <tr key={k.ma}>
+                              <th>{k.ten}</th>
+                              <td>
+                                <input
+                                  type="number"
+                                  className="inp ts1084-nt-inp"
+                                  aria-label={`${k.ten} · ${cotChon.ma} – ${cotChon.ten}`}
+                                  placeholder="0"
+                                  value={v !== undefined ? String(v) : ''}
+                                  onChange={e => capNhatNhapTay(dongChon.id, cotChon.ma, k.ma, e.target.value)}
+                                />
+                              </td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="ts1077-khoi-dau">
+                  <h3>{dongChon.ma ? `${dongChon.ma} · ${dongChon.ten}` : dongChon.ten}</h3>
+                  <span className="ts1077-goi">{KIEU_NHAN[dongChon.kieu]}</span>
+                </div>
+                <div className="ts1077-rong">Chưa có cột số nào. Bấm Cấu hình cột để thêm C01, C02.</div>
+              </>
+            )}
+          </section>
         ) : (
           <section className="ts1077-khoi" aria-label="Công thức dòng đang chọn">
             <div className="ts1077-khoi-dau">
@@ -922,52 +1022,6 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                   <div className="ts1077-doc loi">{loiTong}</div>
                 ) : (
                   <div className="ts1077-doc">Đọc là: {renderDocBieuThuc(bieuThucTong)}</div>
-                )}
-              </div>
-            )}
-
-            {dongChon.kieu === 'nhapTay' && (
-              <div className="ts1077-tong-wrap">
-                <div className="ts1077-doc">
-                  Dòng này không lấy số từ tài khoản. Nhập số từng kỳ theo từng cột số của mẫu.
-                </div>
-                {dsCotDong.length === 0 ? (
-                  <div className="ts1077-doc">Mẫu chưa có cột số nào.</div>
-                ) : (
-                  <div className="ts1084-nt-wrap">
-                    <table className="ts1084-nt-bang">
-                      <thead>
-                        <tr>
-                          <th>Kỳ</th>
-                          {dsCotDong.map(c => (
-                            <th key={c.id}>{c.ma} – {c.ten}</th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {KY_NHAP_TAY.map(k => (
-                          <tr key={k.ma}>
-                            <th>{k.ten}</th>
-                            {dsCotDong.map(c => {
-                              const v = dongChon.nhapTay?.[c.ma]?.[k.ma]
-                              return (
-                                <td key={c.id}>
-                                  <input
-                                    type="number"
-                                    className="inp ts1084-nt-inp"
-                                    aria-label={`${k.ten} · ${c.ma} – ${c.ten}`}
-                                    placeholder="0"
-                                    value={v !== undefined ? String(v) : ''}
-                                    onChange={e => capNhatNhapTay(dongChon.id, c.ma, k.ma, e.target.value)}
-                                  />
-                                </td>
-                              )
-                            })}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
                 )}
               </div>
             )}
@@ -1031,15 +1085,14 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
         />
       )}
 
-      {hopKiem.mo && (
+      {hopKiem && (
         <HopKiemTra
           mau={mau}
           ky={KY_MAC_DINH}
           cheDo={cheDoBc}
-          tuLuu={hopKiem.tuLuu}
           onVanLuu={ghiLuu}
           onNhayDong={nhayDenDong}
-          onDong={() => setHopKiem({ mo: false, tuLuu: false })}
+          onDong={() => setHopKiem(false)}
         />
       )}
 

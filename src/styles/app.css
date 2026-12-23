@@ -57174,3 +57174,53 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 
 /* ── Cuộn mẫu báo cáo tài chính (T1111) ── */
 .main:has(.bc-chon) .g2-xem .report > .g2-giay { flex: 1; min-height: 0; overflow: auto; }
+
+/* ── Khai công thức báo cáo theo từng ô (T1114) ── */
+.ts1114-chip {
+  display: inline-flex;
+  align-items: center;
+  background: var(--blue);
+  color: var(--white);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ts1077-bang th.ts1114-d1, .ts1077-bang td.ts1114-d1 { position: sticky; left: 0; z-index: 2; width: 48px; min-width: 48px; max-width: 48px; }
+.ts1077-bang th.ts1114-d2, .ts1077-bang td.ts1114-d2 { position: sticky; left: 48px; z-index: 2; width: 84px; min-width: 84px; max-width: 84px; }
+.ts1077-bang th.ts1114-d3, .ts1077-bang td.ts1114-d3 { position: sticky; left: 132px; z-index: 2; width: 280px; min-width: 280px; max-width: 280px; box-shadow: 3px 0 0 -1px var(--luoi-dong); }
+.ts1077-bang thead th.ts1114-d1,
+.ts1077-bang thead th.ts1114-d2,
+.ts1077-bang thead th.ts1114-d3 { z-index: 4; background: var(--th); }
+.ts1077-bang tbody td.ts1114-d1,
+.ts1077-bang tbody td.ts1114-d2,
+.ts1077-bang tbody td.ts1114-d3 { background: var(--white); }
+.ts1077-bang tbody tr.tieu-de td.ts1114-d1,
+.ts1077-bang tbody tr.tieu-de td.ts1114-d2,
+.ts1077-bang tbody tr.tieu-de td.ts1114-d3 { background: var(--hdb-bg); }
+.ts1077-bang tbody tr:not(.tieu-de):hover td.ts1114-d1,
+.ts1077-bang tbody tr:not(.tieu-de):hover td.ts1114-d2,
+.ts1077-bang tbody tr:not(.tieu-de):hover td.ts1114-d3 { background: var(--hdb-chan); }
+.ts1077-bang tbody tr.chon td.ts1114-d1,
+.ts1077-bang tbody tr.chon td.ts1114-d2,
+.ts1077-bang tbody tr.chon td.ts1114-d3 { background: var(--tint); }
+.ts1114-d3 .ts1077-ten-wrap > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.ts1077-bang thead th.ts1114-th-c { background: var(--luoi-vien); text-align: center; height: 40px; line-height: 1.25; padding: 4px 8px; }
+.ts1077-bang thead th.ts1114-th-c span { display: block; }
+.ts1077-bang thead th.ts1114-th-c small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; line-height: 1.2; }
+.ts1077-bang thead th.ts1114-th-c.tat { color: var(--muted); }
+.ts1077-bang thead th.ts1114-th-c.tat span,
+.ts1077-bang thead th.ts1114-th-c.tat small { opacity: .6; }
+.ts1114-inp-bt { min-width: 140px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.ts1077-bang td.ts1114-td-o { padding: 3px 6px; text-align: center; }
+.ts1114-kb { width: 96px; height: 24px; border-radius: 7px; border: 1px dashed var(--giay-nhat); background: var(--white); color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap; }
+.ts1114-kb:hover { border-color: var(--blue); color: var(--blue); }
+.ts1114-kb.co { border-style: solid; border-color: var(--blue); background: var(--tint); color: var(--blue); font-weight: 600; }
+.ts1114-kb.chon { border-style: solid; border-color: var(--blue); background: var(--blue); color: var(--white); font-weight: 600; }
+.ts1114-nhe { color: var(--faint); font-size: 11.5px; }
+.ts1077-bang td.ts1114-td-nhom { padding: 0 4px; }
+.ts1114-nhom { width: 196px; max-width: 210px; height: 24px; padding: 0 6px; border: 1px solid transparent; border-radius: 5px; font-size: 12.5px; color: var(--ink); }
+.ts1114-nhom:hover, .ts1114-nhom.open { border-color: var(--line); background: var(--white); }
+.ts1114-nhom:focus-visible { border-color: var(--blue); background: var(--white); outline: none; }
+.pop-sel.ts1114-pop-nhom { min-width: 240px; max-height: 280px; overflow-y: auto; }

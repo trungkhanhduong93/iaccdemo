@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { CheDo, ChiTieu, KhoaLoc, MauBaoCao } from '../../tong-hop/cong-thuc/kieu'
 import { COT_LOC } from '../../tong-hop/cong-thuc/cot-loc'
+import { dongHienBaoCao } from '../../tong-hop/cong-thuc/dong-hien'
 import { cotHien } from '../../tong-hop/cong-thuc/cot'
 import { tinhBaoCao } from '../../tong-hop/cong-thuc/tinh'
 import { CHE_DO, canCu } from '../../../app/che-do'
@@ -65,7 +66,7 @@ export function XemTruocBaoCao({ mau, cheDo, onDong }: XemTruocBaoCaoProps) {
   const thongTinKy = useMemo(() => dinhDangKhoang(khoang), [khoang])
   const dsCot = useMemo(() => cotHien(mau.cot), [mau.cot])
   const kq = useMemo(() => tinhBaoCao(mau, khoang, cheDo), [mau, khoang, cheDo])
-  const dongHien = useMemo(() => mau.dong.filter(d => !d.an), [mau.dong])
+  const dongHien = useMemo(() => dongHienBaoCao(mau, kq), [mau, kq])
 
   const chuaTinhTheoDong = useMemo(() => {
     const map = new Map<string, Set<KhoaLoc>>()
@@ -82,9 +83,12 @@ export function XemTruocBaoCao({ mau, cheDo, onDong }: XemTruocBaoCaoProps) {
 
   const ghiChuChuaTinh = useMemo(() => {
     const out: { dong: ChiTieu; cotTen: string[] }[] = []
-    for (const d of dongHien) {
+    const daGhi = new Set<string>()
+    for (const { dong: d } of dongHien) {
+      if (daGhi.has(d.id)) continue
       const set = chuaTinhTheoDong.get(d.id)
       if (!set || set.size === 0) continue
+      daGhi.add(d.id)
       out.push({
         dong: d,
         cotTen: [...set].map(k => TEN_COT_LOC.get(k) ?? k),
@@ -138,17 +142,18 @@ export function XemTruocBaoCao({ mau, cheDo, onDong }: XemTruocBaoCaoProps) {
       { k: 'tm', t: 'Thuyết minh', c: true, w: 80 },
       ...dsCot.map((c): Col => ({ k: c.id, t: c.ten, num: true })),
     ]
-    const rows: Row[] = dongHien.map(d => {
+    const rows: Row[] = dongHien.map(h => {
+      const d = h.dong
       const row: Row = {
-        ct: d.ten,
-        ma: d.ma ?? '',
+        ct: h.ten,
+        ma: h.ma,
         tm: '',
         _b: d.dam || d.kieu === 'tieuDe' || d.kieu === 'tong',
         _i: d.cap,
         _z: d.kieu !== 'tieuDe',
       }
       for (const c of dsCot) {
-        const v = kq.giaTri[d.id]?.[c.id] ?? null
+        const v = h.giaTri[c.id] ?? null
         row[c.id] = c.dinhDang === 'phanTram' && typeof v === 'number' ? fmtPhanTram(v) : v
       }
       return row
@@ -220,22 +225,23 @@ export function XemTruocBaoCao({ mau, cheDo, onDong }: XemTruocBaoCaoProps) {
           </tr>
         </thead>
         <tbody>
-          {dongHien.map(d => {
+          {dongHien.map(h => {
+            const d = h.dong
             const laDam = Boolean(d.dam || d.kieu === 'tieuDe' || d.kieu === 'tong')
-            const laCon = d.ten.startsWith('Trong đó:')
+            const laCon = h.ten.startsWith('Trong đó:')
             const coChuaTinh = chuaTinhTheoDong.has(d.id)
             return (
-              <tr key={d.id} className={`${laDam ? 'xtbc-dam' : ''} ${laCon ? 'xtbc-con' : ''}`.trim()}>
+              <tr key={h.key} className={`${laDam ? 'xtbc-dam' : ''} ${laCon ? 'xtbc-con' : ''}`.trim()}>
                 <td
                   className="xtbc-ten"
                   style={d.cap > 0 ? { paddingLeft: 8 + d.cap * 18 } : undefined}
                 >
-                  {d.ten}
+                  {h.ten}
                 </td>
-                <td className="xtbc-c">{d.ma ?? ''}</td>
+                <td className="xtbc-c">{h.ma}</td>
                 <td className="xtbc-tm" />
                 {dsCot.map((c, idx) => {
-                  const v = d.kieu === 'tieuDe' ? null : (kq.giaTri[d.id]?.[c.id] ?? null)
+                  const v = d.kieu === 'tieuDe' ? null : (h.giaTri[c.id] ?? null)
                   const chu = dinhDangO(v, c.dinhDang)
                   const hien = coChuaTinh && idx === cotDanhDauIdx ? (chu ? `${chu} *` : '*') : chu
                   return (
