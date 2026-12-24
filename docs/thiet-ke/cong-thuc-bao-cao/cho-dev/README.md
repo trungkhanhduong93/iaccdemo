@@ -14,7 +14,7 @@ Bản mẫu bấm thử: https://iaccdemo.pages.dev, chọn gói Pro, vào Hệ 
 
 | Trong gói | Nội dung |
 |---|---|
-| `CHO-DEV.md` | File này |
+| `README.md` | File này |
 | `vi-du/so-cai.json` | Số dư đầu năm 2026 và 36 bút toán quý 1/2026 |
 | `vi-du/ca-test.json` | 18 ca: công thức vào, số phải ra |
 | `vi-du/tinh_mau.py` | Bộ tính tham chiếu bằng Python, đọc để biết cách tính |

@@ -1527,7 +1527,7 @@ Trum chốt 24/12/2026 (T1124). Thay ý "người dùng gói Pro tự cấu hìn
 - Khách không được vào mục Công thức báo cáo, kể cả quản trị của khách. Kỹ thuật IACC khai công thức cho từng công ty, khách chỉ xem báo cáo đã khai.
 - Trên accdev, máy chủ phải chặn các API sửa công thức, không chỉ ẩn menu. Màn phân quyền của khách không liệt kê quyền này.
 - Bản mẫu iaccdemo chưa chặn: mở gói Pro là vào được, để dev và kỹ thuật bấm thử.
-- Tài liệu cho dev ở `docs/thiet-ke/cong-thuc-bao-cao/cho-dev/CHO-DEV.md`. `THIET-KE.md` là bản thiết kế đầu, nhiều chỗ đã cũ.
+- Tài liệu cho dev ở `docs/thiet-ke/cong-thuc-bao-cao/cho-dev/README.md`. `THIET-KE.md` là bản thiết kế đầu, nhiều chỗ đã cũ.
 
 ## QD145. Phân hệ Tài sản cố định làm lại
 

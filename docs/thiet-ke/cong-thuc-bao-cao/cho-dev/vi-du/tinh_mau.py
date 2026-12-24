@@ -4,7 +4,7 @@
     python tinh_mau.py 05         chạy ca 05, in cả bảng số
 
 Chỉ dùng thư viện có sẵn của Python 3.9 trở lên. Bản này duyệt từng bút toán cho dễ đọc;
-máy chủ thật phải gom sổ cái bằng SQL trước, xem mục 5 của CHO-DEV.md.
+máy chủ thật phải gom sổ cái bằng SQL trước, xem mục 5 của README.md.
 """
 import calendar
 import json
