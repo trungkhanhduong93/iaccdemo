@@ -1,5 +1,6 @@
 // Màn xem báo cáo tài chính theo mẫu Công thức báo cáo (TT99, TT133) (T1100).
 import { useMemo, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import type { Col, ModuleDef, Row, ScreenDef } from '../types'
 import { tenMan } from '../../app/registry'
 import { cuaHangHienTai, donViHienTai, useSession } from '../../app/session'
@@ -7,13 +8,15 @@ import { Empty } from '../../ui/Page'
 import { locSo, money } from '../../ui/format'
 import { khoangThang } from '../../ui/ChonNgay'
 import { KY_CHON, ReportPaper, ReportToolbar, RptTable } from '../../ui/generic/ReportScreen'
+import { useTrangThaiLoc } from '../../ui/bao-cao/tuyChinhBC'
+import { theoCuaHang } from '../tong-hop/so-cai'
 import { cotHien } from '../tong-hop/cong-thuc/cot'
 import { dongHienBaoCao } from '../tong-hop/cong-thuc/dong-hien'
 import type { CheDo, KyTinh, MaMau } from '../tong-hop/cong-thuc/kieu'
 import { docBanGhiDe, gopMau } from '../tong-hop/cong-thuc/luu'
 import { MAU_GOC } from '../tong-hop/cong-thuc/mau-goc'
 import { tinhBaoCao } from '../tong-hop/cong-thuc/tinh'
-import { tenBC } from './danh-sach'
+import { chonCuaHang, tenBC } from './danh-sach'
 
 const MAP_BCTC: Record<string, string> = {
   '10.2.1': 'F01',
@@ -47,7 +50,12 @@ export function BctcTheoMau({ sc }: { sc: ScreenDef; mod: ModuleDef }) {
   const mau = useMemo(() => (khoa ? gopMau(MAU_GOC[khoa], docBanGhiDe(s.donVi, khoa)) : null), [khoa, s.donVi])
   const kyTinh: KyTinh = useMemo(() => khoangThang(Number(ky) || 9, 2026), [ky])
   const dsCot = useMemo(() => (mau ? cotHien(mau.cot) : []), [mau])
-  const kq = useMemo(() => (mau ? tinhBaoCao(mau, kyTinh, s.cheDo) : null), [mau, kyTinh, s.cheDo])
+  // Bảng cân đối số phát sinh xem dạng lưới như sổ, không kèm đầu mẫu in; lọc theo cửa hàng, tài khoản (T1125)
+  const luoi = sc.code === '10.2.1'
+  const { loc } = useTrangThaiLoc(useLocation().pathname)
+  const cn = cuaHangHienTai(s)
+  const tenCh = !luoi ? [] : cn ? [cn.ten] : chonCuaHang(loc)
+  const kq = useMemo(() => (mau ? theoCuaHang(tenCh, () => tinhBaoCao(mau, kyTinh, s.cheDo)) : null), [mau, kyTinh, s.cheDo, tenCh.join()])
 
   const cols: Col[] = useMemo(() => [
     {
@@ -82,13 +90,17 @@ export function BctcTheoMau({ sc }: { sc: ScreenDef; mod: ModuleDef }) {
         _b: d.dam || d.kieu === 'tieuDe' || d.kieu === 'tong',
         _cap: d.cap,
         _z: d.kieu !== 'tieuDe',
+        // Dòng tổng cộng lại theo tài khoản đang lọc
+        _t: luoi && d.kieu === 'tong' ? 1 : undefined,
+        ...(luoi && d.kieu === 'tong' ? { ma: '' } : {}),
+        tkLoc: luoi && h.ma ? `${h.ma} - ${h.ten}` : undefined,
       }
       for (const c of dsCot) {
         row[c.id] = d.kieu === 'nhapTay' ? null : (h.giaTri[c.id] ?? null)
       }
       return row
     })
-  }, [mau, kq, dsCot])
+  }, [mau, kq, dsCot, luoi])
 
   if (!mau) {
     return (
@@ -101,18 +113,21 @@ export function BctcTheoMau({ sc }: { sc: ScreenDef; mod: ModuleDef }) {
   }
 
   const dv = donViHienTai(s)
-  const cn = cuaHangHienTai(s)
   const tenHienThi = tenBC(sc.code, s.cheDo, s) ?? tenMan(sc)
 
   return (
     <>
-      <div className="page t1059-xem g2-xem">
+      <div className={luoi ? 'page page-report' : 'page t1059-xem g2-xem'}>
         <section className="report">
           <ReportToolbar ky={ky} setKy={setKy} />
           {rows.length === 0 ? (
             <div className="card">
               <Empty title="Báo cáo chưa có dòng chỉ tiêu" sub="Bổ sung chỉ tiêu trong trình sửa công thức để xem số liệu." />
             </div>
+          ) : luoi ? (
+            <ReportPaper title={tenHienThi} sub={kyTen(ky)} theoCn>
+              <RptTable cols={cols} rows={rows} />
+            </ReportPaper>
           ) : (
             <div className="g2-giay">
               <div className="g2-giay-dau">

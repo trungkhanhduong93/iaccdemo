@@ -154,7 +154,7 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
   '8.2.4': baoCao('ngang', { anKhongPS: true }),
   '9.2.1': { loai: 'so', kho: 'ngang', anTam: ALL, kyHieu: { TT133: 'S17-DNN', TT99: 'S36-DN' } },
   '9.2.2': { loai: 'so', kho: 'ngang', anTam: ALL, kyHieu: { TT133: 'S18-DNN', TT99: 'S37-DN' } },
-  '10.2.1': { loai: 'bctc', kho: 'ngang', anTam: ['TT152', 'TT58'], khoa: true, kyHieu: { TT133: 'F01-DNN', TT99: 'S06-DN' }, ten: { TT133: 'Bảng cân đối tài khoản', TT99: 'Bảng cân đối số phát sinh' } },
+  '10.2.1': { loai: 'bctc', kho: 'ngang', anTam: ['TT152', 'TT58'], khoa: true, loc: [{ k: 'tkLoc', nhan: 'Tài khoản', kieu: 'chonNhieu' }], kyHieu: { TT133: 'F01-DNN', TT99: 'S06-DN' }, ten: { TT133: 'Bảng cân đối tài khoản', TT99: 'Bảng cân đối số phát sinh' } },
   '10.2.2': { loai: 'bctc', kho: 'doc', anTam: ['TT152'], khoa: true, th: [2, 4], kyHieu: { TT58: 'B01-DNSN', TT133: 'B01a-DNN', TT99: 'B01-DN' } },
   '10.2.3': { loai: 'bctc', kho: 'doc', khoa: true, th: [2, 4], kyHieu: { TT58: 'B02-DNSN', TT133: 'B02-DNN', TT99: 'B02-DN' } },
   '10.2.4': { loai: 'bctc', kho: 'doc', anTam: ['TT152', 'TT58'], khoa: true, kyHieu: { TT133: 'B03-DNN', TT99: 'B03-DN' }, ten: { TT133: 'Báo cáo lưu chuyển tiền tệ (phương pháp trực tiếp)', TT99: 'Báo cáo lưu chuyển tiền tệ (phương pháp trực tiếp)' } },

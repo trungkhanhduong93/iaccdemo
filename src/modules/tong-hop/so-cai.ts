@@ -1,6 +1,6 @@
 // Sổ cái giả: sinh bút toán từng tháng từ DAILY và kqkd(), cộng dồn số dư từ 01/08/2026.
 // KQKD, bảng cân đối số phát sinh, bảng cân đối kế toán, lưu chuyển tiền tệ, Tổng quan đều đọc từ đây nên khớp tới từng đồng.
-import { kqkd } from '../../data/mock'
+import { CUA_HANG, kqkd, tongKy } from '../../data/mock'
 import { k } from '../../ui/format'
 import { tonBanDauMau } from '../kho/data'
 import type { CheDo } from '../../app/che-do'
@@ -99,13 +99,29 @@ export interface SoDu { mo: Record<string, number>; no: Record<string, number>; 
 
 /** Số dư đầu kỳ, phát sinh, cuối kỳ của tháng (8, 9 hoặc 10/2026) */
 export function soCai(thang: number): SoDu {
-  let mo = { ...MO_DAU }
+  let mo = moDau()
   for (let m = 8; m < thang; m++) mo = soCai1(m, mo).cuoi
   return soCai1(thang, mo)
 }
 
+/** Tỷ trọng cửa hàng đang xem; 1 là cả công ty */
+let TY_LE = 1
+/** Tính trên sổ của riêng vài cửa hàng (T1125). Sổ cái mẫu không ghi cửa hàng nên chia theo doanh thu tháng 9; bỏ trống là cả công ty */
+export function theoCuaHang<T>(tenCh: string[], tinh: () => T): T {
+  const ids = CUA_HANG.filter(c => tenCh.includes(c.ten)).map(c => c.id)
+  if (ids.length) TY_LE = ids.reduce((a, id) => a + tongKy(9, 2026, id).dt, 0) / tongKy(9, 2026).dt
+  try { return tinh() } finally { TY_LE = 1 }
+}
+/** Số dư đầu theo tỷ trọng; phần lẻ do làm tròn dồn vào 421 cho Nợ bằng Có */
+function moDau() {
+  const mo = Object.fromEntries(Object.entries(MO_DAU).map(([t, v]) => [t, Math.round(v * TY_LE)]))
+  mo['421'] -= Object.values(mo).reduce((a, v) => a + v, 0)
+  return mo
+}
+
 function soCai1(thang: number, mo: Record<string, number>): SoDu {
-  const bt = butToan(thang)
+  // Chia từng bút toán nên hai vế Nợ, Có vẫn bằng nhau
+  const bt = butToan(thang).map(([n, c, v, ...con]): BT => [n, c, Math.round(v * TY_LE), ...con])
   const no: Record<string, number> = {}, co: Record<string, number> = {}
   for (const [n, c, v] of bt) { no[n] = (no[n] ?? 0) + v; co[c] = (co[c] ?? 0) + v }
   const cuoi: Record<string, number> = {}

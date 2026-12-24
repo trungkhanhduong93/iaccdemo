@@ -2,6 +2,10 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 24/12/2026
+
+- T1125: Bảng cân đối số phát sinh (TT99, TT133) xem ra dạng lưới như Sổ quỹ tiền mặt, mẫu in chỉ hiện khi bấm In. Thêm ô lọc Tài khoản, ô Cửa hàng khi đang xem tất cả cửa hàng.
+
 ## 23/12/2026
 
 - T1123: Công thức báo cáo gói Pro: nút "Khai báo" bỏ khung, ô đã khai chữ xanh, ô chưa khai chữ xám. Cột Field nhóm, Bảng nhóm để trống khi chưa chọn. Lưới nguồn số liệu ở dưới bỏ dòng nhóm tiêu đề phía trên tên cột.
