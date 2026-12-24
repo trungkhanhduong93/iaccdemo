@@ -2,6 +2,12 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 25/12/2026
+
+- T1134: Gói Standard có nút Đồng bộ IVT ở Mua hàng, lấy phiếu nhập mua và phiếu thanh toán công nợ (thành phiếu chi). Ở Kiểm kê, nút này lấy tồn thực tế rồi sinh phiếu điều chỉnh.
+- T1134: Phiếu IVT thuộc kỳ đã khoá sổ hiện trong hộp cảnh báo, kèm nhãn vàng trên danh sách. Mở khoá sổ rồi bấm Đồng bộ lại.
+- T1134: Phiếu thu chi FABi xoá được, không sửa được. Muốn lấy lại phiếu đã xoá thì tích "Đồng bộ lại phiếu đã có".
+
 ## 24/12/2026
 
 - T1125: Trung tâm báo cáo đổi tên nhóm "Sổ sách kế toán theo TT99/TT133" thành "Báo cáo tài chính TT99/TT133".

@@ -38,6 +38,7 @@ import { NGUON, QUY_TIEN, dongCua, nguoiTaoMau, tkCuaQuy, tkTheoLyDo, ttNghiepVu
 import { boO, nhomCua, theoLoai, TT_TIEN } from './nhom'
 import { BangKiemKe, COT_KK } from './BangKiemKe'
 import { MAN_DC, phieuDieuChinh, type LoaiDc } from '../../modules/kho/dieu-chinh'
+import { laPhieuDongBo } from '../../modules/mua-hang/dong-bo-ivt'
 import { BangSanXuat, OThamChieuSx, cotSx, useDsPhieuSx } from '../../modules/kho/BangSanXuat'
 import { SX, TT_SX, dongNhapTuXuat, type DongSx } from '../../modules/kho/san-xuat'
 import { BangDieuChuyen, DauDieuChuyen, cotDcn } from '../../modules/kho/BangDieuChuyen'
@@ -96,13 +97,11 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const [lyDoHd, setLyDoHd] = useState(String(r0?._lyDoHd ?? ''))
   const [thuLuuHd, setThuLuuHd] = useState(false)
   const [xemGoc, setXemGoc] = useState(false)
-  // Phiếu thu, chi đồng bộ từ FABi chỉ xem: sửa, xoá ở FABi (T283)
-  const tuFabi = mod.key === 'tien' && row?.nguon === 'FABi'
   const khoaKy = !moi && !!row && daKhoaSo(row.ngay, row.cn)   // phiếu thuộc tháng đã khoá sổ của cửa hàng (T19): chỉ xem, không sửa, không xoá (T315)
-  const khoaDc = dsDcCon(row).length > 0   // phiếu kiểm kê đã sinh phiếu Xuất, Nhập điều chỉnh: không sửa, vẫn xoá được (T657)
+  const khoaDc = dsDcCon(row).length > 0 || laPhieuDongBo(mod.key, row, s.goi)   // phiếu kiểm kê đã sinh phiếu Xuất, Nhập điều chỉnh (T657), phiếu đồng bộ từ FABi, IVT (QD146): không sửa, vẫn xoá được
   // Phiếu nhập điều chuyển chờ nhập (T748): mở ra là sửa được thực nhận, bấm Nhập kho; không có nút Sửa, Huỷ
   const ndcCho = cfgMan.dieuChuyen === 'ndc' && row?.ttSx === 'cho'
-  const [dangSua, setDangSua] = useState(moi || (ndcCho && !khoaKy) || (sp.get('sua') === '1' && !tuFabi && !khoaKy && !khoaDc))
+  const [dangSua, setDangSua] = useState(moi || (ndcCho && !khoaKy) || (sp.get('sua') === '1' && !khoaKy && !khoaDc))
   // Hoá đơn điều chỉnh không điều chỉnh thông tin (QD107): khối thông tin chung chỉ xem; ngày, ký hiệu hoá đơn, ngày chứng từ, lý do vẫn sửa (dinhlanphuongipacc 11/11/2026)
   const suaTtc = dangSua && loaiCt !== 'HDDIEUCHINH'
   const [tab, setTab] = useState('ct')
@@ -127,7 +126,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const mnbPhieu = cfgMan.prefix === 'MNB' && !moi   // Mua nội bộ chỉ do Bán nội bộ sinh: không sửa, không xoá, chỉ Nhập kho khi Chờ nhập
   const mnbCho = mnbPhieu && row?.tt === 'nhap'
   const ndcPhieu = cfgMan.dieuChuyen === 'ndc'   // phiếu nhập điều chuyển chỉ do phiếu xuất sinh: thực nhận bằng số xuất không sửa, không xoá, chỉ Nhập kho khi Chờ nhập
-  const khoaSua = mnbPhieu || laDc || tuFabi || khoaKy || ndcPhieu || Boolean(hdDaXuat) || laHuyBan   // không sửa, không xoá (T129, T283, T315, T748, T785); xuất điều chuyển đã nhập vẫn hiện nút Sửa, Xoá để báo lý do; huỷ bán sửa, xoá ở hoá đơn thay thế (T787)
+  const khoaSua = mnbPhieu || laDc || khoaKy || ndcPhieu || Boolean(hdDaXuat) || laHuyBan   // không sửa, không xoá (T129, T315, T748, T785); xuất điều chuyển đã nhập vẫn hiện nút Sửa, Xoá để báo lý do; huỷ bán sửa, xoá ở hoá đơn thay thế (T787)
   // Phiếu sản xuất theo iPOS Inventory (T152): đầu phiếu gọn như kiểm kê, bảng dòng riêng; phiếu nhập bắt buộc tham chiếu phiếu xuất
   const sx = cfg.sanXuat
   const laSx = Boolean(sx)
@@ -1255,7 +1254,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
         else luu(false)
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e') {
         e.preventDefault()
-        if (!khoaSua && !khoaDc) batSuaRef.current()   // phiếu điều chỉnh, phiếu FABi chỉ xem (T129, T283); phiếu có thẻ chi phí thì báo (T439)
+        if (!khoaSua && !khoaDc) batSuaRef.current()   // phiếu điều chỉnh, phiếu FABi, IVT không sửa (T129, QD146); phiếu có thẻ chi phí thì báo (T439)
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'q') {
         // Huỷ thay đổi như nút Huỷ (T297)
         e.preventDefault()
@@ -1776,7 +1775,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
             )}
             {hoiXoa && row && (
               (kem => <ThongBao loai="xoa" tieuDe={`Xoá phiếu ${row.so}?`}
-                moTa={kem.length ? 'Xoá xong không lấy lại được. Các chứng từ dưới đây xoá theo:' : 'Xoá xong không lấy lại được.'} duKien={kem}
+                moTa={`${laPhieuDongBo(mod.key, row, s.goi) ? 'Muốn lấy lại thì tích Đồng bộ lại phiếu đã có khi đồng bộ.' : 'Xoá xong không lấy lại được.'}${kem.length ? ' Các chứng từ dưới đây xoá theo:' : ''}`} duKien={kem}
                 nut={{ ten: kem.length ? `Xoá phiếu và ${kem.length} chứng từ kèm` : 'Xoá phiếu', onClick: () => { setHoiXoa(false); xoaPhieu(manLuu, [{ id: String(row.id), so: soCt }, ...(row._huyBan ? [{ id: (row._huyBan as CtLq).id, so: (row._huyBan as CtLq).so }] : [])], s.ten); xoaTheCuaPhieu([row], s.ten); if (coTcNhap && row._thamChieuId) suaPhieu(manDoi, String(row._thamChieuId), { ttSx: 'cho', _phieuNhap: undefined }); if (laKk) xoaPhieu(MAN_DC, dsDcCon(row).map(c => ({ id: c.id, so: c.so })), s.ten); if (dcn === 'xdc' && row._phieuNhap) xoaPhieu(DCN.ndc.man, [row._phieuNhap as CtTt], s.ten); if (laBnb && row._phieuMua) xoaPhieu(MAN_MNB, [row._phieuMua as CtTt], s.ten); toast(`Đã xoá ${row.so}`); dongForm() } }} onDong={() => setHoiXoa(false)} />)([
                 ...theCuaPhieu(row).map(so => ({ nhan: 'Thẻ chi phí phân bổ', gt: so })),
                 ...(row._huyBan ? [{ nhan: 'Huỷ bán', gt: (row._huyBan as CtLq).so }] : []),

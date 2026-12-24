@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import type { Row, ScreenProps } from '../../modules/types'
 import { duongDan } from '../../app/registry'
 import { useSession } from '../../app/session'
+import { laPhieuDongBo } from '../../modules/mua-hang/dong-bo-ivt'
 import { fold, money } from '../format'
 import { QUY_TIEN, theCuaPhieu } from '../generic/ChungTuForm'
 import { MLichSu } from './MLichSu'
@@ -87,6 +88,7 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
   const soCt = String(row.so ?? '')
   const tongSoTien = Number(row.tong) || Number(row.tien) || 0
   const laFabi = row.nguon === 'FABi' || soCt.startsWith('FB')
+  const dongBoVe = laPhieuDongBo('tien', row, s.goi)   // phiếu đồng bộ từ FABi, IVT không sửa, vẫn xoá được (QD146)
 
   const diaChiHienThi = String(
     row._diaChi ||
@@ -370,16 +372,18 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
           </svg>
         </button>
 
-        <button
-          type="button"
-          className="m-tc-btn-sua-chinh"
-          onClick={moSua}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-          </svg>
-          <span>Sửa phiếu</span>
-        </button>
+        {!dongBoVe && (
+          <button
+            type="button"
+            className="m-tc-btn-sua-chinh"
+            onClick={moSua}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg>
+            <span>Sửa phiếu</span>
+          </button>
+        )}
       </footer>
 
       {/* ── BOTTOM SHEET THAO TÁC CHỨNG TỪ THEO FIGMA MB04.1 ── */}
@@ -390,20 +394,24 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
             <h2 className="m-tc-sheet-tieu-de">Thao tác chứng từ</h2>
 
             <div className="m-tc-sheet-ds">
-              <button
-                type="button"
-                className="m-tc-sheet-item"
-                onClick={() => {
-                  setMoSheetThaoTac(false)
-                  moSua()
-                }}
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                </svg>
-                <span>Sửa chứng từ</span>
-              </button>
-              <div className="m-tc-sheet-divider" />
+              {!dongBoVe && (
+                <>
+                  <button
+                    type="button"
+                    className="m-tc-sheet-item"
+                    onClick={() => {
+                      setMoSheetThaoTac(false)
+                      moSua()
+                    }}
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                    </svg>
+                    <span>Sửa chứng từ</span>
+                  </button>
+                  <div className="m-tc-sheet-divider" />
+                </>
+              )}
 
               <button
                 type="button"
@@ -500,7 +508,7 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
           <ThongBao
             loai="xoa"
             tieuDe={`Xoá phiếu ${soCt}?`}
-            moTa={kem.length ? 'Xoá xong không lấy lại được. Các chứng từ dưới đây xoá theo:' : 'Xoá xong không lấy lại được.'}
+            moTa={`${dongBoVe ? 'Muốn lấy lại thì tích Đồng bộ lại phiếu đã có khi đồng bộ.' : 'Xoá xong không lấy lại được.'}${kem.length ? ' Các chứng từ dưới đây xoá theo:' : ''}`}
             duKien={kem}
             nut={{ ten: kem.length ? `Xoá phiếu và ${kem.length} chứng từ kèm` : 'Xoá phiếu', onClick: thucHienXoa }}
             onDong={() => setHoiXoa(false)}

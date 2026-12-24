@@ -1524,4 +1524,14 @@ Trum chốt 23/12/2026 (T1114). Thay phần bố cục bảng Chỉ tiêu, lư�
 
 - Việc T1126 đến T1132. Số QD144 để cho T1124.
 
-## QD146. Gói Standard đồng bộ mua hàng, kiểm kê từ IVT (đang soạn)
+## QD146. Gói Standard đồng bộ mua hàng, kiểm kê từ IVT
+
+Trum chốt 25/12/2026, việc T1134. Thay ý "không tải mua hàng từ iPOS Inventory" của T64 và ý "phiếu thu chi FABi không xoá được" của T283.
+
+- Gói Standard có nút Đồng bộ IVT ở danh sách Mua hàng và danh sách Kiểm kê. Plus, Pro giữ màn Đặt lịch, không có nút này.
+- Phiếu nhập mua IVT thành phiếu Mua hàng. Phiếu thanh toán công nợ IVT thành Phiếu chi, lý do "Thanh toán nợ NCC từ IVT" (CHI36, đối ứng 331).
+- Phiếu kiểm kê IVT lấy cột tồn thực tế thành phiếu Kiểm kê. Accounting tự sinh phiếu xuất điều chỉnh khi thiếu, nhập điều chỉnh khi thừa.
+- Nhà cung cấp, hàng hoá chưa có thì Accounting tạo theo mã IVT.
+- Phiếu đồng bộ về chỉ xoá được, không sửa được: phiếu IVT ở gói Standard, phiếu thu chi FABi ở cả 3 gói. Phiếu đã ghi sổ hoặc thuộc kỳ đã khoá sổ vẫn theo luật chung, không xoá.
+- Xoá rồi thì hệ thống không tự lấy lại. Người dùng bấm đồng bộ, tích "Đồng bộ lại phiếu đã có" thì phiếu về lại, giữ số cũ.
+- Lý do duy nhất làm phiếu IVT chưa vào sổ là kỳ đã khoá sổ. Mở khoá sổ rồi bấm Đồng bộ lại.

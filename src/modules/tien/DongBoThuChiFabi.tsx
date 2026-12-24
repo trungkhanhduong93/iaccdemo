@@ -11,10 +11,12 @@ import { Icon } from '../../ui/Icon'
 import { HopDongBo } from '../../ui/HopDongBo'
 import { NutDongBo } from '../../ui/CongCuDs'
 import { dmy, locSo } from '../../ui/format'
-import { CUA_HANG } from '../../data/mock'
+import { daKhoaSo, CUA_HANG } from '../../data/mock'
 import { phanDaVe, useDongBoFabi } from '../home/NhacDonViMoi'
+import { khoiPhucPhieu, laDaXoa } from '../../ui/generic/daXoa'
 import { batDongBoThuChi, phieuThuChiFabi, type PhieuChoFabi } from './dong-bo-fabi'
 
+const MAN_THU_CHI = 'tien/2-1-1'
 const tien = (n: number) => n.toLocaleString(locSo())
 /** Ngày dd/mm/yyyy của phiếu thành Date để so với kỳ chọn */
 const ngayCua = (n: string) => { const [d, m, y] = n.split('/').map(Number); return new Date(y, m - 1, d) }
@@ -52,7 +54,7 @@ export function NutDongBoThuChiFabi() {
   const { s } = useSession()
   const db = useDongBoFabi()
   const [hop, setHop] = useState(false)
-  const { cho, khoa } = phieuThuChiFabi(s)
+  const { da, cho, khoa } = phieuThuChiFabi(s)
   const tong = cho.length + khoa.length
   const [lan, capNhatLan] = useLan(tong)
   const ketQuaRef = useRef<{ vao: number; conCho: number }>({ vao: 0, conCho: 0 })
@@ -71,14 +73,18 @@ export function NutDongBoThuChiFabi() {
           ds={CUA_HANG.map(c => ({ ma: c.id, ten: c.ten, phu: batDongBoThuChi(s, c.id) ? 'Đang tự động đồng bộ' : 'Đã tắt tự động đồng bộ' }))}
           chonSan={CUA_HANG.filter(c => batDongBoThuChi(s, c.id)).map(c => c.id)}
           nhanLamLai="Đồng bộ lại phiếu đã có"
-          ghiChuLamLai="Lấy lại phiếu đã vào sổ trong kỳ, không nhân đôi"
+          ghiChuLamLai="Gồm cả phiếu đã xoá trên Accounting"
           nutChinh="Đồng bộ ngay"
           donVi="phiếu thu chi"
           onDong={() => setHop(false)}
-          onDongBo={({ tu, den, chon }) => {
+          onDongBo={({ tu, den, chon, lamLai }) => {
             const tenChon = CUA_HANG.filter(c => chon.includes(c.id)).map(c => c.ten)
-            const conCho = [...cho, ...khoa].filter(p => tenChon.includes(p.cn) && ngayCua(p.ngay) >= tu && ngayCua(p.ngay) <= den).length
-            const vao = Math.max(0, lan.cho - tong)
+            const trongKy = (p: { cn?: unknown; ngay?: unknown }) => tenChon.includes(String(p.cn)) && ngayCua(String(p.ngay)) >= tu && ngayCua(String(p.ngay)) <= den
+            const conCho = [...cho, ...khoa].filter(trongKy).length
+            // Phiếu đã xoá trên Accounting chỉ về lại khi tích Đồng bộ lại phiếu đã có (QD146)
+            const layLai = lamLai && chon.length > 1 ? da.filter(p => laDaXoa(MAN_THU_CHI, p.id) && trongKy(p) && !daKhoaSo(String(p.ngay), String(p.cn))).map(p => String(p.id)) : []
+            if (layLai.length) khoiPhucPhieu(MAN_THU_CHI, layLai)
+            const vao = Math.max(0, lan.cho - tong) + layLai.length
             ketQuaRef.current = { vao, conCho }
             // Chọn đúng 1 cửa hàng là ca lỗi giả, không ghi lần đồng bộ cuối (T950)
             if (chon.length > 1) capNhatLan({ luc: gioNay(), cho: tong })

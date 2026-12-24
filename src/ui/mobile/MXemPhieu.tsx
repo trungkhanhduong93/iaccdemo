@@ -17,6 +17,7 @@ import { rowTuPhieuXdl, useDsPhieuXdl } from '../../modules/kho/xuat-dinh-luong'
 import { SX, TT_SX } from '../../modules/kho/san-xuat'
 import { DCN } from '../../modules/kho/dieu-chuyen'
 import { MAN_DC } from '../../modules/kho/dieu-chinh'
+import { laPhieuDongBo } from '../../modules/mua-hang/dong-bo-ivt'
 import { CUA_HANG, KHOAN_MUC, LY_DO, TK_NGAN_HANG, daKhoaSo, khoaSoDenCua, dungCho } from '../../data/mock'
 import { apKhoPhieu, ctTtCon, dsDcCon, dsTraCon, dsTtCon, MAN_TRA_MUA, ghiNhatKy, soDaTra, soKeTiep, suaPhieu, themPhieu, ttThamChieu, xoaPhieu } from '../generic/daXoa'
 import { MAN_THU_CHI, TEN_CT_TT, TIEN_TO_CT_TT, lyDoKhongXoaTheCuaPhieu, theCuaPhieu, xoaTheCuaPhieu, type TraTu } from '../generic/ChungTuForm'
@@ -383,7 +384,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
   // Nút hành động chính và phụ ở chân màn hình
   const coNutGhiSo = kieu !== 'khong' && !laDc   // gói Standard, Plus hộ kinh doanh không ghi sổ (QD81)
   // Phiếu kiểm kê đã sinh phiếu Xuất, Nhập điều chỉnh thì không sửa nữa (T657)
-  const khoaKk = laKk && dsDc.length > 0
+  const khoaKk = (laKk && dsDc.length > 0) || laPhieuDongBo(mod.key, row, s.goi)   // phiếu đồng bộ từ FABi, IVT không sửa (QD146)
   const coTheSua = !laDc && !khoaKk && (!coNutGhiSo || row.tt !== 'ghi')
   let nutPhu: { nhan: string; action: () => void } | null = null
   let nutChinh: { nhan: string; laThanhToan?: boolean; action: () => void } | null = null
@@ -1804,7 +1805,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
           <ThongBao
             loai="xoa"
             tieuDe={`Xoá phiếu ${soCt}?`}
-            moTa={kem.length ? 'Xoá xong không lấy lại được. Các chứng từ dưới đây xoá theo:' : 'Xoá xong không lấy lại được.'}
+            moTa={`${laPhieuDongBo(mod.key, row, s.goi) ? 'Muốn lấy lại thì tích Đồng bộ lại phiếu đã có khi đồng bộ.' : 'Xoá xong không lấy lại được.'}${kem.length ? ' Các chứng từ dưới đây xoá theo:' : ''}`}
             duKien={kem}
             nut={{ ten: kem.length ? `Xoá phiếu và ${kem.length} chứng từ kèm` : 'Xoá phiếu', onClick: thucHienXoa }}
             onDong={() => setHoiXoa(false)}

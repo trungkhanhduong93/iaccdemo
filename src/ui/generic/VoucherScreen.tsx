@@ -30,6 +30,7 @@ import { kkTheoDong, laKkTheoDong } from './kkTheoDong'
 import { ctTtCon, dsDcCon, dsTraCon, dsTtCon, MAN_TRA_MUA, soDaTra, ttTienTheoTra, useDaXoa, xoaPhieu } from './daXoa'
 import { MAN_DC, MAN_KK, TEN_DC } from '../../modules/kho/dieu-chinh'
 import { NutDongBoThuChiFabi } from '../../modules/tien/DongBoThuChiFabi'
+import { NutDongBoIvt } from '../../modules/mua-hang/DongBoIvt'
 
 import { CUA_HANG, HANG, NHAN_VIEN, NVL } from '../../data/mock'
 import { nhanThueDong } from '../../modules/danh-muc/thue-suat'
@@ -724,7 +725,7 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
             onOpenChange={setMoHangLoat}
             onIn={() => setPhieuIn(selectedRows.map(phieuCua))}
             khongXoa={cfg.dieuChinh}
-            khoaXoa={mod.key === 'tien' ? { la: r => r.nguon === 'FABi' || Boolean(lyDoKhongXoaTheCuaPhieu(r)), ly: 'đồng bộ từ FABi hoặc có thẻ chi phí thuộc kỳ đã khoá sổ' }
+            khoaXoa={mod.key === 'tien' ? { la: r => Boolean(lyDoKhongXoaTheCuaPhieu(r)), ly: 'có thẻ chi phí thuộc kỳ đã khoá sổ' }
               : cfg.prefix === 'MNB' ? { la: () => true, ly: 'phiếu mua nội bộ do phiếu bán nội bộ sinh ra, không sửa, không xoá' }
                 : cfg.prefix === 'BNB' ? { la: r => Boolean(r._phieuMua) && mnbCuaBnb(r)?.tt !== 'nhap', ly: 'phiếu mua nội bộ tương ứng đã nhập kho' } : undefined}
           />
@@ -781,6 +782,7 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
                   <NutDongBo ten={NGUON[cfg.nguon][1]} onDongBo={() => setDangDongBo(true)} />
                 )
               )}
+              {s.goi === 'S' && (sc.code === '4.1.1' || cfg.kiemKe) && <NutDongBoIvt man={cfg.kiemKe ? 'kk' : 'mua'} />}
               {laKkThue ? congCuNut : !cfg.khongThem && (() => {
                 const dsLoai = nhomChon ? loaiNhom : cfg.loai
                 return (

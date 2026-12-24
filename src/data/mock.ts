@@ -295,7 +295,7 @@ export const TK_LY_DO: Record<string, string> = {   // theo sheet Lý do nghiệ
   'Chi phí in ấn tài liệu': '6427', 'Chi phí khác': '6428', 'Chi phí vận chuyển': '6427', 'Chuyển tiền cho nhà hàng': '6428',
   'Chi tiền nộp thuế': '3334', 'Công tác phí': '6428', 'Chi tiền quảng cáo, marketing': '6428', 'Chi tiền thuê nhà': '6428', 'Phí ngân hàng': '635',
   'Trả nợ': '341', 'Chi phí tài sản cố định': '6424', 'Chi phí nguyên liệu phụ': '632', 'Chi phí sửa chữa': '6422', 'Chi phí tư vấn, setup': '6422',
-  'Trả lãi vay': '635', 'Thanh toán tiền bảo hiểm': '6427', 'Thanh toán tiền cho nhà cung cấp': '331', 'Thanh toán tiền điện': '6427',
+  'Trả lãi vay': '635', 'Thanh toán tiền bảo hiểm': '6427', 'Thanh toán tiền cho nhà cung cấp': '331', 'Thanh toán nợ NCC từ IVT': '331', 'Thanh toán tiền điện': '6427',
   'Thanh toán tiền điện thoại': '6427', 'Thanh toán tiền internet': '6427', 'Thanh toán tiền lương': '334',
   'Chi tiền khác (Không đưa vào chi phí)': '', 'Chi tiền tiếp khách': '6428', 'Phí an ninh': '6428', 'Thanh toán tiền nước': '6427',
   'Thanh toán tiền vay': '341', 'Tạm ứng cho nhân viên': '141', 'Cho vay': '1283', 'Chi phí chờ phân bổ': '6422', 'Xuất huỷ hàng hỏng': '6422',
@@ -357,6 +357,7 @@ export const LY_DO = [
   ['CHI33', 'Tạm ứng cho nhân viên', 'Chi tiền'],
   ['CHI34', 'Cho vay', 'Chi tiền'],
   ['CHI35', 'Chi phí chờ phân bổ', 'Chi tiền'],
+  ['CHI36', 'Thanh toán nợ NCC từ IVT', 'Chi tiền'],   // lý do hệ thống của phiếu chi đồng bộ từ IVT, không tính chi phí (QD146)
   ['XK01', 'Xuất huỷ hàng hỏng', 'Xuất huỷ'],
   ['XK02', 'Xuất dùng nội bộ', 'Xuất khác'],
   ['XK04', 'Điều chuyển', 'Xuất điều chuyển'],   // lý do hệ thống của phiếu Xuất điều chuyển, mặc định Tk đ/ứ 1368; không dùng cho Xuất huỷ, Xuất khác
@@ -381,11 +382,11 @@ export const LY_DO = [
   const phanBo = LY_PHAN_BO.includes(ma), chiPhi = !phanBo && LY_LA_CHI_PHI.includes(ma)
   // Nguồn: THU, CHI là FABi; Bán hàng, Bán hàng nội bộ, Xuất kho bán hàng là Hệ thống; còn lại Thủ công, sửa xoá được.
   // dungMd: nghiệp vụ mặc định của lý do FABi, Hệ thống, ô Dùng cho không bỏ tích được, chỉ thêm nghiệp vụ khác
-  const nguon = ma.startsWith('BH') || ma.startsWith('KHAC') || ma === 'XK03' || ma === 'XK04' || ma === 'XK05' || ma === 'NK02' ? 'Hệ thống' : /^(THU|CHI)/.test(ma) && ma !== MA_LY_CHO_PHAN_BO ? 'FABi' : 'Thủ công'
+  const nguon = ma.startsWith('BH') || ma.startsWith('KHAC') || ma === 'XK03' || ma === 'XK04' || ma === 'XK05' || ma === 'NK02' || ma === 'CHI36' ? 'Hệ thống' : /^(THU|CHI)/.test(ma) && ma !== MA_LY_CHO_PHAN_BO ? 'FABi' : 'Thủ công'
   return { ma, ten, dung, dungMd: nguon === 'Thủ công' ? '' : dung, nguon, tk: ten in TK_LY_DO ? TK_LY_DO[ten] : (dung === 'Chi tiền' ? '6422' : ''), tkTraTruoc: phanBo ? TK_TRA_TRUOC : '', chiPhi, phanBo, nhomCp: nhomMacDinh(ten, dung, chiPhi || phanBo) }
 })
 /** Tên lý do thu, chi bắt buộc chọn đối tượng: Thu nợ, Đi vay, Thanh toán công nợ nhà cung cấp, Cho vay; lý do khác để trống được (T330) */
-export const LY_CAN_DOI_TUONG = LY_DO.filter(x => ['THU02', 'THU10', 'CHI02', 'CHI34'].includes(x.ma)).map(x => x.ten)
+export const LY_CAN_DOI_TUONG = LY_DO.filter(x => ['THU02', 'THU10', 'CHI02', 'CHI34', 'CHI36'].includes(x.ma)).map(x => x.ten)
 /** Tên lý do chi tiền được tích là chi phí: báo cáo chi phí (Sổ chi phí, Chi phí trong tháng) chỉ lấy các lý do này (T231) */
 export const LY_CHI_PHI = LY_DO.filter(x => dungCho(x.dung, 'Chi tiền') && x.chiPhi).map(x => x.ten)
 /** Tên lý do chi tích Chi phí phân bổ nhiều kỳ: Sổ chi phí không lấy phiếu chi, lấy số phân bổ từng tháng của thẻ chi phí (T700) */

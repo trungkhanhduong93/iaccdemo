@@ -9,7 +9,7 @@ import { KHOA_LOC_NGUON, docLocNguon, quaLocDong, quaLocDt } from '../bao-cao/lo
 
 const MUA = ['Mua thịt bò, xương ống', 'Mua bánh phở tươi', 'Mua cà phê hạt Robusta', 'Mua bia Sài Gòn', 'Mua rau thơm các loại', 'Mua dầu ăn, gia vị']
 
-/** Phiếu mua hàng 4.1.1; nguồn Thủ công hoặc Excel, không tải từ iPOS Inventory (T64) */
+/** Phiếu mua hàng 4.1.1; nguồn Thủ công hoặc Excel; gói Standard có thêm phiếu đồng bộ từ IVT (QD146, thay T64) */
 export const PHIEU_MUA: VoucherCfg = { prefix: 'MH', doiTuong: 'ncc', nhan: 'Nhà cung cấp', them: 'Thêm phiếu mua hàng', dong: 'nvl', tien: [0, 0], nguon: 'excel', dienGiai: MUA, soPhieu: 80,
   soTT58: 'Sổ chi tiết vật liệu, dụng cụ, hàng hoá', noCo: [['152', '331', 'Nhập kho nguyên vật liệu'], ['1331', '331', 'Thuế GTGT được khấu trừ']] }
 

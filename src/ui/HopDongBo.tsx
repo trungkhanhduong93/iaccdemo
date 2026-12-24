@@ -42,6 +42,7 @@ export interface HopDongBoProps {
   chonSan?: string[]        // mã chọn sẵn khi mở hộp, vd cửa hàng đang làm việc (T117)
   lamLaiMacDinh?: boolean   // ô tích ở chân hộp tích sẵn hay không (T117)
   ghiChuLamLai?: string     // dòng giải thích dưới ô tích (T117)
+  luuY?: string             // thay dòng Lưu ý mặc định, chuỗi rỗng thì ẩn (T1134)
   tichPhu?: { nhan: string; ghiChu?: string; macDinh?: boolean }   // ô tích thứ hai ở chân hộp (T137)
   onDong: () => void
   onDongBo: (ketQua: KetQuaDongBo) => void
@@ -73,6 +74,7 @@ export function HopDongBo({
   chonSan = [],
   lamLaiMacDinh = false,
   ghiChuLamLai,
+  luuY,
   tichPhu,
   onDong,
   onDongBo,
@@ -515,9 +517,11 @@ export function HopDongBo({
             </div>
           )}
 
-          <div className="hdb-luu-y">
-            Lưu ý: Hệ thống sẽ đồng bộ dữ liệu cho {chon.length} {tenNhanDs} đã chọn từ {fNgay(khoangNgay.tu)} 00:00 đến {fNgay(khoangNgay.den)} 23:59
-          </div>
+          {luuY !== '' && (
+            <div className="hdb-luu-y">
+              {luuY ?? `Lưu ý: Hệ thống sẽ đồng bộ dữ liệu cho ${chon.length} ${tenNhanDs} đã chọn từ ${fNgay(khoangNgay.tu)} 00:00 đến ${fNgay(khoangNgay.den)} 23:59`}
+            </div>
+          )}
         </div>
 
         <footer className={`hdb-chan${trangThai !== 'san' ? ' hdb-chan-cot' : ''}`}>

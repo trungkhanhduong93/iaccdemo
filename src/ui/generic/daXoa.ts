@@ -45,6 +45,25 @@ export function xoaPhieu(man: string, ds: { id: string; so: string }[], ai: stri
   nghe.forEach(f => f())
 }
 
+/** Bỏ dấu đã xoá khi người dùng đồng bộ lại phiếu FABi (T1134) */
+export function khoiPhucPhieu(man: string, ids: string[]) {
+  ids.forEach(id => daXoa.delete(`${man}|${id}`))
+  banSo++
+  nghe.forEach(f => f())
+}
+/** Phiếu có trong kho phiên, kể cả đã xoá */
+export const phieuPhien = (man: string, id: string) => phieuMoi.get(man)?.find(r => String(r.id) === id)
+/** Đưa phiếu đồng bộ vào danh sách. Đã từng có thì thay tại chỗ, bỏ dấu đã xoá (T1134) */
+export function napPhieu(man: string, row: Row, ai: string) {
+  const id = String(row.id), cu = phieuPhien(man, id)
+  if (!cu) { themPhieu(man, row, ai); return }
+  phieuMoi.set(man, phieuMoi.get(man)!.map(r => r === cu ? { ...cu, ...row } : r))
+  const k = `${man}|${id}`, sua = daSua.get(k)
+  // Ghi đè nội dung theo phiếu đồng bộ, giữ liên kết lập trên Accounting như phiếu chi đã trả
+  if (sua) daSua.set(k, Object.fromEntries(Object.entries(sua).filter(([c]) => !(c in row))))
+  khoiPhucPhieu(man, [id])
+}
+
 /** Chứng từ thu, chi sinh từ phiếu mua, bán trả tiền ngay (T85), còn chưa bị xoá. Còn thì chưa xoá được phiếu gốc */
 export interface CtTt { id: string; so: string; loai: string }
 export function ctTtCon(r: Row | undefined): CtTt | undefined {

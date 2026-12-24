@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ThongBao, type LoaiThongBao } from './ThongBao'
 
 export interface KetQuaHop {
@@ -5,6 +6,7 @@ export interface KetQuaHop {
   tieuDe: string
   dong: string
   chiTiet?: string[]
+  bang?: ReactNode   // bảng phiếu chưa vào sổ (T1134)
   thongTin?: [string, string][]
   nutChinh?: { ten: string; onClick: () => void }
 }
@@ -37,6 +39,8 @@ export function HopKetQuaDongBo({ kq, onDong }: { kq: KetQuaHop; onDong: () => v
       nut={kq.nutChinh}
       nutPhu="Đóng"
       onDong={onDong}
-    />
+    >
+      {kq.bang}
+    </ThongBao>
   )
 }
