@@ -695,6 +695,7 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
     <>
           {/* FABi chỉ đẩy phiếu thu, chi: tab Chuyển quỹ không có nút Đồng bộ lại (T899) */}
           {mod.key === 'tien' && nhomChon?.k !== 'cq' && <NutDongBoThuChiFabi />}
+          {s.goi === 'S' && (sc.code === '4.1.1' || cfg.kiemKe) && <NutDongBoIvt man={cfg.kiemKe ? 'kk' : 'mua'} />}
           <NutExcel
             label={<IconExcel />}
             onNhap={() => toast('Nhập chứng từ từ file Excel')}
@@ -782,7 +783,6 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
                   <NutDongBo ten={NGUON[cfg.nguon][1]} onDongBo={() => setDangDongBo(true)} />
                 )
               )}
-              {s.goi === 'S' && (sc.code === '4.1.1' || cfg.kiemKe) && <NutDongBoIvt man={cfg.kiemKe ? 'kk' : 'mua'} />}
               {laKkThue ? congCuNut : !cfg.khongThem && (() => {
                 const dsLoai = nhomChon ? loaiNhom : cfg.loai
                 return (
