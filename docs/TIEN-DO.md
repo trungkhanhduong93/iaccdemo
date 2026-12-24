@@ -11,6 +11,7 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
+| T1125 | Bảng cân đối số phát sinh (10.2.1, TT99, TT133): bỏ phần đầu mẫu in trên màn xem, hiện dạng lưới như Sổ quỹ tiền mặt; thêm ô lọc Tài khoản, ô Cửa hàng khi xem tất cả cửa hàng | dinhlanphuongipacc | Đang làm | `BctcTheoMau.tsx`, `danh-sach.ts`, `so-cai.ts` |
 | T1124 | Tài liệu bàn giao cho dev accdev: công cụ khai công thức báo cáo, kèm ví dụ có số và file zip | Trum | Đang làm | Chỉ thêm file trong `docs/thiet-ke/cong-thuc-bao-cao/`, không sửa `src/` |
 | T1058 | Công thức báo cáo gói Pro: nối tab Báo cáo vào Cấu hình kế toán, quyền mới, BCTC Pro tính theo cấu hình | Trum | Chờ | Sau T1025 (dinhlanphuongipacc giữ `HeThong.tsx`, `BaoCaoTaiChinh.tsx`). T1057 đã xong, màn tạm ở Hệ thống › Công thức báo cáo chờ dời vào tab Báo cáo |
 | T1039 | `kiem_tra.py --nhanh` ca "Quy trình tiền → Thu tiền mặt" chập chờn: bấm ô xong chỉ chờ 150 ms, form phiếu thu tải lần đầu chậm hơn nên báo "không mở form" hoặc "Esc không quay về Quy trình" | | Chờ | Gặp 2 trong 4 lần chạy ngày 09/12/2026 (T1035, T1038). Chạy tay chờ 1 giây thì đúng. Bộ kiểm ở `tools/kiem_tra.py:5822-5832`, đổi `wait_for_timeout(150)` thành chờ `.fsf h1` |
