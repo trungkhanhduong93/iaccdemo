@@ -9,6 +9,7 @@ import { heThongTk } from '../danh-muc/he-thong-tk'
 import { thTT58 } from './tt58'
 import { DS_HANG_S2D, DS_NHOM_HANG_S2D, DS_QUY_S2E, KENH_BAN, KENH_NOI_BO } from './tt152'
 import { KHOA_LOC_NGUON, khoCuaCn, LOC_BAN, LOC_KENH, LOC_KHO_BC, LOC_KHO_BC_MOT, LOC_MUA } from './loc-nguon'
+import { dsTaiSan } from '../tscd/kho-ts'
 
 export type LoaiBC = 'so' | 'bctc' | 'baocao' | 'tokhai'
 export interface LocBC {
@@ -150,10 +151,11 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
   '6.2.3': { loai: 'tokhai', kho: 'doc', anTam: ALL, khoa: true },
   '6.2.4': { loai: 'so', kho: 'doc', anTam: ['TT152', 'TT133', 'TT99'], th: [3, 4], kyHieu: { TT58: 'S3b-DNSN', TT133: 'S25-DNN', TT99: 'S61-DN' } },
   '6.2.5': { loai: 'so', kho: 'doc', cheDo: ['TT152', 'TT58'], kyHieu: { TT152: 'S3a-HKD', TT58: 'S4c-DNSN' } },
-  '7.2.1': { loai: 'so', kho: 'ngang', anTam: ['TT152', 'TT133', 'TT99'], kyHieu: { TT58: 'S4b-DNSN', TT133: 'S09-DNN', TT99: 'S21-DN' }, anKhongPS: true },
+  '7.2.1': { loai: 'so', kho: 'ngang', anTam: ['TT152'], kyHieu: { TT58: 'S4b-DNSN', TT133: 'S09-DNN', TT99: 'S21-DN' }, anKhongPS: true },
   '7.2.2': baoCao('ngang', { anKhongPS: true }),
-  '7.2.3': { loai: 'so', kho: 'doc', anTam: ALL, kyHieu: { TT133: 'S11-DNN', TT99: 'S23-DN' } },
-  '7.2.4': { loai: 'so', kho: 'ngang', anTam: ALL, kyHieu: { TT133: 'S10-DNN', TT99: 'S22-DN' } },
+  '7.2.3': { loai: 'so', kho: 'doc', anTam: ['TT152', 'TT58'], kyHieu: { TT133: 'S11-DNN', TT99: 'S23-DN' }, loc: [{ k: 'ts', nhan: 'Tài sản', kieu: 'chon', ds: () => dsTaiSan().map(t => `${t.ma} - ${t.ten}`) }] },
+  '7.2.4': { loai: 'so', kho: 'ngang', anTam: ['TT152', 'TT58'], kyHieu: { TT133: 'S10-DNN', TT99: 'S22-DN' } },
+  '7.2.5': baoCao('ngang'),
   '8.2.1': baoCao('ngang', { anKhongPS: true }),
   '8.2.2': baoCao('ngang', { anKhongPS: true }),
   '8.2.3': baoCao('ngang', { anKhongPS: true }),
@@ -233,10 +235,12 @@ export const AN_BC_GOI: Partial<Record<Goi, string[]>> = { S: ['5.2.11', '5.2.12
 const GIU_TT58 = ['2.2.5', '2.2.7', '3.2.5', '5.2.8', '6.2.4', '6.2.5', '7.2.1', '10.2.2', '10.2.3', '10.4.1', '10.4.2']
 /** Bộ BCTC theo TT99, TT133: 10.2.1..10.2.6 (T1100) */
 const GIU_BCTC_TT = ['10.2.1', '10.2.2', '10.2.3', '10.2.4', '10.2.5', '10.2.6']
+/** Bộ sổ báo cáo TSCĐ theo TT99, TT133: 7.2.1..7.2.5 (T1131) */
+const GIU_TSCD_TT = ['7.2.1', '7.2.2', '7.2.3', '7.2.4', '7.2.5']
 /** Hộ kinh doanh TT152 (T179): S1a, S2a, S2b-HKD (3.2.5), S2c (10.4.1), S2d (5.2.8), S2e (2.2.7); doanh nghiệp gói Standard chạy TT58 nên không có các sổ này (T632) */
 const GIU_TT152_HKD = ['2.2.7', '3.2.5', '5.2.8', '10.4.1']
 export const giuBC = (code: string | undefined, cheDo: CheDo, hkd = false) =>
-  !!code && (GIU_MOI_CHE_DO.includes(code) || MO_IFASTER.includes(code) || ((cheDo === 'TT99' || cheDo === 'TT133') && GIU_BCTC_TT.includes(code)) || (cheDo === 'TT58' && GIU_TT58.includes(code)) || (cheDo === 'TT152' && hkd && GIU_TT152_HKD.includes(code)))
+  !!code && (GIU_MOI_CHE_DO.includes(code) || MO_IFASTER.includes(code) || ((cheDo === 'TT99' || cheDo === 'TT133') && (GIU_BCTC_TT.includes(code) || GIU_TSCD_TT.includes(code))) || (cheDo === 'TT58' && GIU_TT58.includes(code)) || (cheDo === 'TT152' && hkd && GIU_TT152_HKD.includes(code)))
 
 /** Doanh nghiệp gói Free (TT58 trường hợp 1) chỉ có sổ doanh thu S1-DNSN; các sổ khác của bộ TT58 ẩn (T632).
  *  Báo cáo kết quả kinh doanh 10.2.3 vẫn mở, bản lãi lỗ đơn giản không ký hiệu mẫu nên nằm ở nhóm Tổng hợp, không vào nhóm sổ TT58 */

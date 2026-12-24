@@ -3,6 +3,7 @@ import type { ModuleDef, ScreenDef } from '../types'
 import { tuExcel } from '../types'
 import { quyTrinh } from './quy-trinh'
 import { SO_BO_SUNG } from '../bao-cao/so-bo-sung'
+import { BC_TS } from './bao-cao-ts'
 import { tinhTrang } from '../../data/tai-san'
 import { dsBienDong, dsTaiSan, thangDaTinh } from './kho-ts'
 
@@ -87,10 +88,11 @@ const tscd: ModuleDef = {
     '7.1.3': { tool: { nut: 'Tính khấu hao tháng 9/2026', mota: 'Tính khấu hao đường thẳng theo số tháng sử dụng của từng tài sản. Sinh bút toán Nợ 6421, 6422 / Có 214 theo bộ phận sử dụng.',
       caiDat: [['Kỳ tính', 'Tháng 9/2026'], ['Phương pháp', 'Đường thẳng'], ['Phân bổ chi phí', 'Theo cửa hàng sử dụng tài sản']],
       nhatKy: [['30/09/2026 17:30', 'Khấu hao 5 tài sản: 31.250.000 đ', 'Xong'], ['31/08/2026 17:12', 'Khấu hao 5 tài sản: 31.250.000 đ', 'Xong']] } },
-    '7.2.1': { report: { kieu: 'tonghop', doiTuong: 'ts' } },
-    '7.2.2': { report: { kieu: 'tonghop', doiTuong: 'ts' } },
+    '7.2.1': { report: BC_TS['7.2.1'] },
+    '7.2.2': { report: BC_TS['7.2.2'] },
     '7.2.3': { report: SO_BO_SUNG['7.2.3'] },
     '7.2.4': { report: SO_BO_SUNG['7.2.4'] },
+    '7.2.5': { report: BC_TS['7.2.5'] },
   }, NGAN).concat(dmTaiSan),
 }
 export default tscd

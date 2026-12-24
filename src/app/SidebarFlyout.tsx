@@ -211,8 +211,9 @@ export const FLYOUT_CONFIG: Record<string, FlyoutData> = {
     phai: {
       tieuDe: 'Tiện ích',
       items: [
-        { ten: 'Bảng tính khấu hao TSCĐ', di: '/app/tscd/7-2-1' },
-        { ten: 'Sổ tài sản cố định', di: '/app/tscd/7-2-2' },
+        { ten: 'Sổ tài sản cố định', di: '/app/tscd/7-2-1' },
+        { ten: 'Tăng, giảm TSCĐ', di: '/app/tscd/7-2-2' },
+        { ten: 'Bảng tính và phân bổ khấu hao', di: '/app/tscd/7-2-5' },
         { ten: 'Danh mục loại TSCĐ', di: '/app/tscd/1-13' },
         { ten: 'Báo cáo tài sản', di: '/app/tscd/bao-cao' },
       ],

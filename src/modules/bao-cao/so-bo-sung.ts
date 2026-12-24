@@ -1,5 +1,6 @@
 // Sổ bổ sung theo thông tư (T47, kế hoạch mục 7.1, 7.3). Số liệu đọc từ nguồn có sẵn.
 import type { Col, ReportCfg, Row } from '../types'
+import type { Goi } from '../../app/plan'
 import { soCai } from '../tong-hop/so-cai'
 import { createElement } from 'react'
 import { Link } from 'react-router-dom'
@@ -8,7 +9,8 @@ import { phanBoTrongThang, bangKePhanBoThang } from '../ccdc'
 import { datLocDaXem } from '../../ui/bao-cao/tuyChinhBC'
 import { chonCuaHang, tenQuyTm, tenTkNh } from './danh-sach'
 import { between, pad, rng } from '../../ui/format'
-import { TAI_SAN_MAU } from '../../data/tai-san'
+import { tinhTrang } from '../../data/tai-san'
+import { dsBienDong, dsPhieuTs, dsTaiSan, thangDaTinh } from '../tscd/kho-ts'
 import { hoaDonMuaChiPhiThang } from '../mua-hang/hoa-don-mua'
 
 // ── 2.2.6 Sổ chi tiết tiền vay (TK 341) ──
@@ -351,26 +353,115 @@ const cols723: Col[] = [
   { k: 'congDon', t: 'Cộng dồn', num: true },
 ]
 
-function rows723(thang: number): Row[] {
-  const ts = TAI_SAN_MAU[0]
-  const { ma, ten, loai, ngayTang: ngaySd, nguyenGia, soThang } = ts
-  const khThang = Math.round(nguyenGia / soThang)
-  const hm2024 = 10 * khThang
-  const cd2024 = hm2024
-  const hm2025 = 12 * khThang
-  const cd2025 = cd2024 + hm2025
-  const hm2026 = thang * khThang
-  const cd2026 = cd2025 + hm2026
-  const ngay2026 = thang === 10 ? '07/10/2026' : `30/${pad(thang)}/2026`
+const parseNgayTs = (s: string) => {
+  const [d, m, y] = s.split('/').map(Number)
+  return { d, m, y, so: y * 10000 + m * 100 + d }
+}
 
-  return [
-    { dienGiai: `Tên: ${ten} · Số hiệu: ${ma} · Nhóm: ${loai} · Ngày đưa vào sử dụng: ${ngaySd}`, _b: 1 },
-    { so: 'TS2403-0001', ngay: ngaySd, dienGiai: 'Ghi tăng tài sản cố định', nguyenGia, nam: '2024', haoMon: 0, congDon: 0 },
-    { so: 'KH2412-0001', ngay: '31/12/2024', dienGiai: 'Trích khấu hao năm 2024 (10 tháng)', nam: '2024', haoMon: hm2024, congDon: cd2024 },
-    { so: 'KH2512-0001', ngay: '31/12/2025', dienGiai: 'Trích khấu hao năm 2025 (12 tháng)', nam: '2025', haoMon: hm2025, congDon: cd2025 },
-    { so: `KH26${pad(thang)}-0001`, ngay: ngay2026, dienGiai: `Trích khấu hao năm 2026 (${thang} tháng)`, nam: '2026', haoMon: hm2026, congDon: cd2026 },
-    { dienGiai: 'Giá trị còn lại', nguyenGia: nguyenGia - cd2026, _t: 1 },
+const cuoiThangTs = (thang: number, nam: number) =>
+  `${pad(new Date(nam, thang, 0).getDate())}/${pad(thang)}/${nam}`
+
+function rows723(thang: number, _cn?: string, loc?: Record<string, string[]>): Row[] {
+  const dsTs = dsTaiSan()
+  if (!dsTs.length) return []
+  const maChon = loc?.ts?.[0]?.split(' - ')[0].trim()
+  const ts = (maChon ? dsTs.find(t => t.ma === maChon) : undefined) ?? dsTs[0]
+  const bdTs = dsBienDong().filter(b => b.ma === ts.ma)
+  const phieuTang = dsPhieuTs().find(p => p._ts?.ma === ts.ma)
+  const soTang = String(phieuTang?.so ?? `TS${ts.ma.slice(2)}`)
+
+  const daTinh = thangDaTinh()
+  const kyXem = 2026 * 12 + thang
+  const kyTinh = daTinh.nam * 12 + daTinh.thang
+  const chuaTinh = kyXem > kyTinh
+  const kyDen = chuaTinh ? daTinh : { thang, nam: 2026 }
+  const denNgay = cuoiThangTs(kyDen.thang, kyDen.nam)
+  const xemDenNgay = cuoiThangTs(thang, 2026)
+  const denNgaySo = parseNgayTs(denNgay).so
+  const xemDenSo = parseNgayTs(xemDenNgay).so
+
+  const ngayTang = parseNgayTs(ts.ngayTang)
+  const ngayKh = parseNgayTs(ts.ngayKh)
+  const suKien: { soNgay: number; thuTu: number; row: Row }[] = []
+
+  if (ngayTang.so <= xemDenSo) {
+    suKien.push({
+      soNgay: ngayTang.so,
+      thuTu: 0,
+      row: {
+        so: soTang,
+        ngay: ts.ngayTang,
+        dienGiai: 'Ghi tăng tài sản cố định',
+        nguyenGia: ts.nguyenGia,
+        nam: String(ngayTang.y),
+        haoMon: 0,
+        congDon: 0,
+      },
+    })
+  }
+
+  // Khấu hao tính tới tháng đã tính, tài sản thanh lý trước đó thì dừng ở ngày thanh lý
+  const ngayTl = bdTs.find(b => b.kieu === 'tl')?.ngay
+  const ngayDung = ngayTl && parseNgayTs(ngayTl).so < denNgaySo ? ngayTl : denNgay
+  const dung = parseNgayTs(ngayDung)
+  for (let nam = ngayKh.y; nam <= dung.y; nam++) {
+    const mStart = nam === ngayKh.y ? ngayKh.m : 1
+    const mEnd = nam === dung.y ? dung.m : 12
+    if (mEnd < mStart) continue
+    const ngayMoc = nam < dung.y ? `31/12/${nam}` : ngayDung
+    const hmTruoc = nam === ngayKh.y ? 0 : tinhTrang(ts, bdTs, `31/12/${nam - 1}`).haoMon
+    const hmDen = tinhTrang(ts, bdTs, ngayMoc).haoMon
+    const hmNam = hmDen - hmTruoc
+    if (hmNam > 0) {
+      suKien.push({
+        soNgay: parseNgayTs(ngayMoc).so,
+        thuTu: 2,
+        row: {
+          so: `KH${String(nam).slice(-2)}${pad(mEnd)}-0001`,
+          ngay: ngayMoc,
+          dienGiai: `Trích khấu hao năm ${nam} (${mEnd - mStart + 1} tháng)`,
+          nam: String(nam),
+          haoMon: hmNam,
+          congDon: hmDen,
+        },
+      })
+    }
+  }
+
+  for (const b of bdTs) {
+    if (b.kieu !== 'dg' && b.kieu !== 'tl') continue
+    const nb = parseNgayTs(b.ngay)
+    if (nb.so > xemDenSo) continue
+    const tr = tinhTrang(ts, bdTs, b.ngay)
+    const hmDen = nb.so <= denNgaySo ? tr.haoMon : tinhTrang(ts, bdTs, denNgay).haoMon
+    suKien.push({
+      soNgay: nb.so,
+      thuTu: b.kieu === 'dg' ? 1 : 3,
+      row: {
+        so: b.so,
+        ngay: b.ngay,
+        dienGiai: b.kieu === 'dg' ? 'Đánh giá lại tài sản cố định' : 'Thanh lý tài sản cố định',
+        nguyenGia: tr.nguyenGia,
+        nam: String(nb.y),
+        haoMon: 0,
+        congDon: hmDen,
+      },
+    })
+  }
+
+  suKien.sort((a, b) => a.soNgay - b.soNgay || a.thuTu - b.thuTu)
+
+  const cuoi = tinhTrang(ts, bdTs, denNgay)
+  const daTl = bdTs.some(b => b.kieu === 'tl' && parseNgayTs(b.ngay).so <= xemDenSo)
+  const rows: Row[] = [
+    { dienGiai: `Tên: ${ts.ten} · Số hiệu: ${ts.ma} · Nhóm: ${ts.loai} · Ngày đưa vào sử dụng: ${ts.ngayTang}`, _b: 1 },
+    ...suKien.map(x => x.row),
   ]
+  if (chuaTinh) {
+    rows.push({ dienGiai: `Tháng ${pad(thang)}/2026 chưa tính khấu hao.` })
+  }
+  rows.push({ dienGiai: 'Giá trị còn lại', nguyenGia: daTl ? 0 : cuoi.conLai, _t: 1 })
+  return rows
 }
 
 // ── 7.2.4 Sổ theo dõi TSCĐ, CCDC tại nơi sử dụng ──
@@ -392,35 +483,95 @@ const DS_CCDC = [
   { ma: 'CCDC0005', ten: 'Dao thớt bếp trọn bộ', dvt: 'Bộ', sl: 5, donGia: 2_400_000, ngay: '10/02/2026' },
 ]
 
-const PHAN_BO_TS: Record<string, { tscd: string[]; ccdc: string[] }> = {
-  q1: { tscd: ['TS001', 'TS002'], ccdc: ['CCDC0001', 'CCDC0005'] },
-  q5: { tscd: ['TS003'], ccdc: ['CCDC0003', 'CCDC0004'] },
-  td: { tscd: ['TS004', 'TS005'], ccdc: ['CCDC0002'] },
+const CCDC_THEO_CH: Record<string, string[]> = {
+  q1: ['CCDC0001', 'CCDC0005'],
+  q5: ['CCDC0003', 'CCDC0004'],
+  td: ['CCDC0002'],
 }
 
-function rows724(): Row[] {
-  const rows: Row[] = []
-  let tongCong = 0
-  for (const cn of CUA_HANG) {
-    rows.push({ ten: `Cửa hàng sử dụng: ${cn.ten}`, _b: 1 })
-    const pb = PHAN_BO_TS[cn.id] ?? { tscd: [], ccdc: [] }
-    for (const ma of pb.tscd) {
-      const ts = TAI_SAN_MAU.find(t => t.ma === ma)
-      if (ts) {
-        const { ma: maTs, ten: tenTs, ngayTang: ngay, nguyenGia: ng } = ts
-        tongCong += ng
-        rows.push({
-          ngay,
-          so: `TS${maTs.slice(2)}`,
-          ten: tenTs,
-          dvt: 'Cái',
-          sl: 1,
-          donGia: ng,
+function rows724(thang = 9, cn?: string): Row[] {
+  const xemDenNgay = cuoiThangTs(thang, 2026)
+  const xemDenSo = parseNgayTs(xemDenNgay).so
+  const allBd = dsBienDong()
+  const dsPhieu = dsPhieuTs()
+  const tscdTheoCh = new Map<string, Row[]>()
+  const themTs = (chId: string, row: Row) => {
+    const ds = tscdTheoCh.get(chId) ?? []
+    ds.push(row)
+    tscdTheoCh.set(chId, ds)
+  }
+
+  for (const ts of dsTaiSan()) {
+    if (parseNgayTs(ts.ngayTang).so > xemDenSo) continue
+    const bdTs = allBd
+      .filter(b => b.ma === ts.ma && b.kieu !== 'ngung' && parseNgayTs(b.ngay).so <= xemDenSo)
+      .sort((a, b) => parseNgayTs(a.ngay).so - parseNgayTs(b.ngay).so)
+    const sl = ts.soLuong || 1
+    const dg0 = Math.round(ts.nguyenGia / sl)
+    let chHienTai = ts.ch
+    let ngHienTai = ts.nguyenGia
+    themTs(chHienTai, {
+      ngay: ts.ngayTang,
+      so: String(dsPhieu.find(p => p._ts?.ma === ts.ma)?.so ?? ts.ma),
+      ten: ts.ten,
+      dvt: ts.dvt,
+      sl,
+      donGia: dg0,
+      thanhTien: ts.nguyenGia,
+    })
+
+    for (const b of bdTs) {
+      const ng = tinhTrang(ts, allBd, b.ngay).nguyenGia
+      const dg = Math.round(ng / sl)
+      if (b.kieu === 'dg') {
+        // Đánh giá lại chỉ đổi nguyên giá, không đổi số lượng: ghi phần chênh để cộng cửa hàng về đúng nguyên giá mới
+        themTs(chHienTai, { ngay: b.ngay, so: b.so, ten: `${ts.ten} (Đánh giá lại)`, dvt: ts.dvt, sl: 0, donGia: dg, thanhTien: ng - ngHienTai })
+        ngHienTai = ng
+      } else if (b.kieu === 'dc') {
+        themTs(chHienTai, {
+          ngay: b.ngay,
+          so: b.so,
+          ten: `${ts.ten} (Điều chuyển đi)`,
+          dvt: ts.dvt,
+          sl: -sl,
+          donGia: dg,
+          thanhTien: -ng,
+        })
+        const chMoi = tinhTrang(ts, allBd, b.ngay).ch
+        themTs(chMoi, {
+          ngay: b.ngay,
+          so: b.so,
+          ten: `${ts.ten} (Điều chuyển đến)`,
+          dvt: ts.dvt,
+          sl,
+          donGia: dg,
           thanhTien: ng,
+        })
+        chHienTai = chMoi
+      } else if (b.kieu === 'tl') {
+        themTs(chHienTai, {
+          ngay: b.ngay,
+          so: b.so,
+          ten: `${ts.ten} (Thanh lý)`,
+          dvt: ts.dvt,
+          sl: -sl,
+          donGia: dg,
+          thanhTien: -ng,
         })
       }
     }
-    for (const ma of pb.ccdc) {
+  }
+
+  const dsCh = cn ? CUA_HANG.filter(c => c.ten === cn || c.id === cn) : CUA_HANG
+  const rows: Row[] = []
+  let tongCong = 0
+  for (const ch of dsCh) {
+    rows.push({ ten: `Cửa hàng sử dụng: ${ch.ten}`, _b: 1 })
+    for (const r of tscdTheoCh.get(ch.id) ?? []) {
+      tongCong += Number(r.thanhTien ?? 0)
+      rows.push(r)
+    }
+    for (const ma of CCDC_THEO_CH[ch.id] ?? []) {
       const cc = DS_CCDC.find(c => c.ma === ma)
       if (cc) {
         const tt = cc.sl * cc.donGia
@@ -735,7 +886,7 @@ const DS_CHI_PHI = [
   { kmcp: 'Văn phòng phẩm & in ấn', nhomCp: 'Chi phí quản lý', lyDo: 'Chi phí khác', nd: 'Chi tiền in thực đơn và giấy tờ quản lý', cp: 3_200_000, ngay: 25 },
 ]
 
-function rows1043(thang: number): Row[] {
+function rows1043(thang: number, _cn?: string, _loc?: Record<string, string[]>, _tyLe?: boolean, goi?: Goi): Row[] {
   // Sổ chi phí chỉ lấy khoản có lý do được tích là chi phí ở danh mục Lý do nghiệp vụ (T231)
   const filtered = DS_CHI_PHI.filter(x => (thang !== 10 || x.ngay <= 7) && LY_CHI_PHI.includes(x.lyDo))
   let tongCp = 0
@@ -759,7 +910,7 @@ function rows1043(thang: number): Row[] {
   })
   // Lý do Chi phí phân bổ nhiều kỳ không lấy phiếu chi, lấy số phân bổ từng tháng của thẻ chi phí, ghi ngày cuối tháng (T700)
   const cuoi = `${pad(new Date(2026, thang, 0).getDate())}/${pad(thang)}/2026`
-  phanBoTrongThang(thang).forEach(r => {
+  phanBoTrongThang(thang, goi).forEach(r => {
     const ten = String(r.ten), cp = Number(r.kyNay)
     tongCp += cp
     rows.push({
@@ -793,10 +944,10 @@ const cols1044: Col[] = [
 ]
 
 // Chỉ dòng còn giá trị đầu kỳ, đầu kỳ đã hết phân bổ thì bỏ; cuối bảng có dòng Tổng cộng các cột giá trị
-function rows1044(thang: number, cn?: string, loc?: Record<string, string[]>): Row[] {
+function rows1044(thang: number, cn?: string, loc?: Record<string, string[]>, _tyLe?: boolean, goi?: Goi): Row[] {
   // Cửa hàng chọn trên thanh trên, hoặc ô lọc Cửa hàng khi xem tất cả cửa hàng (tên cửa hàng trên thẻ)
   const chon = cn ? CUA_HANG.filter(c => c.id === cn).map(c => c.ten) : chonCuaHang(loc ?? {})
-  const ds = bangKePhanBoThang(thang).filter(r => Number(r.dauKy) > 0 && (!chon.length || chon.includes(String(r.cn))))
+  const ds = bangKePhanBoThang(thang, goi).filter(r => Number(r.dauKy) > 0 && (!chon.length || chon.includes(String(r.cn))))
   const tong = (k: string) => ds.reduce((s, r) => s + Number(r[k] ?? 0), 0)
   return [...ds, { ten: 'Tổng cộng', nguyenGia: tong('nguyenGia'), daPb: tong('daPb'), dauKy: tong('dauKy'), kyNay: tong('kyNay'), luyKe: tong('luyKe'), con: tong('con'), _t: 1 }]
 }
@@ -811,7 +962,7 @@ export const SO_BO_SUNG: Record<string, ReportCfg> = {
   '6.2.4': { kieu: 'bangke', cols: cols624, rows: rows624 },
   '6.2.5': { kieu: 'bangke', cols: cols625, rows: rows625 },
   '7.2.3': { kieu: 'bangke', cols: cols723, rows: rows723 },
-  '7.2.4': { kieu: 'bangke', cols: cols724, rows: () => rows724() },
+  '7.2.4': { kieu: 'bangke', theoCn: true, cols: cols724, rows: rows724 },
   '10.4.1': { kieu: 'bangke', cols: cols1041, rows: rows1041 },
   '10.4.2': { kieu: 'bangke', cols: cols1042, rows: rows1042 },
   '10.4.3': { kieu: 'bangke', cols: cols1043, rows: rows1043 },

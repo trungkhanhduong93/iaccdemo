@@ -47,15 +47,16 @@ export const quyTrinh: QuyTrinhDef = {
     },
     {
       ten: 'Sổ sách, báo cáo',
-      moTa: 'Xem sổ tài sản cố định và bảng tính khấu hao theo kỳ.',
+      moTa: 'Xem sổ tài sản cố định, báo cáo tăng giảm và bảng tính khấu hao theo kỳ.',
       baoCao: true,
       nut: [
         { ten: 'Sổ tài sản cố định', icon: 'book', di: 'tscd/7-2-1' },
-        { ten: 'Bảng tính khấu hao TSCĐ', icon: 'calc', di: 'tscd/7-2-2' },
+        { ten: 'Tăng, giảm TSCĐ', icon: 'doc', di: 'tscd/7-2-2' },
+        { ten: 'Bảng tính và phân bổ khấu hao', icon: 'calc', di: 'tscd/7-2-5' },
       ],
     },
   ],
-  baoCao: ['7-2-1', '7-2-2'],
+  baoCao: ['7-2-1', '7-2-2', '7-2-5'],
   danhMuc: ['tscd/1-13', 'danh-muc/1-5'],
   tienIch: ['tien-ich/11-14'],
 }
