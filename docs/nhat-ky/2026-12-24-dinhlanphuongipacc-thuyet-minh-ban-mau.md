@@ -11,6 +11,8 @@
 - `ThanhChon.tsx`: báo cáo không nằm trong nhóm vẫn hiện đúng tên (trước đó 10.2.5 hiện nhầm "Sổ chi phí").
 - `app.css` mục T1133.
 
+- Sửa theo góp ý: mục lục thoáng hơn; gộp Lưu và Chốt thành một nút Lưu (đã lưu thì thành Sửa); cảnh báo đầu tờ khi sổ đổi sau khi lưu (nút Lấy lại số liệu) hoặc khi lệch báo cáo tài chính; ghim thanh nút khi cuộn.
+
 ## Đã kiểm
 
 - `npm run typecheck`, `npm run build`: không lỗi. `kiem_tra.py --nhanh`: Không có lỗi. `kiem_van.py`: 0 đỏ.

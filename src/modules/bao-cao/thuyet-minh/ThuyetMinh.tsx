@@ -30,7 +30,7 @@ export function ThuyetMinh(_: { sc: ScreenDef; mod: ModuleDef }) {
 }
 
 function Soan() {
-  const { s } = useSession()
+  const { s, toast } = useSession()
   const dv = donViHienTai(s)
   const tt = s.ttDv?.[s.donVi]
   const muc = useMemo(
@@ -47,13 +47,27 @@ function Soan() {
   const suaSo = (k: string, v: number) => doi({ ...nd, so: { ...nd.so, [k]: v } })
   const traLai = (k: string) => { const so = { ...nd.so }; delete so[k]; doi({ ...nd, so }) }
 
-  // Chốt: ghi mọi số đang hiện thành số cố định, sổ đổi sau đó không làm đổi bản đã chốt
-  const chot = () => {
+  // Lưu: ghi mọi số đang hiện thành số cố định và khoá; Sửa: mở khoá, số chưa sửa tay lấy lại theo sổ.
+  // Đang soạn thì từng ô vẫn tự lưu ngầm, thoát ra không mất.
+  const ghiSo = (nguon: SoLieu, suaTay: Record<string, number>, thongBao: string) => {
     const so: Record<string, number> = {}
-    for (const d of sl.dong) if (d.kieu === 'chiTiet' || d.kieu === 'nhapTay') for (const c of COT) so[`${d.id}.${c}`] = sl.so(d.id, c)
-    doi({ ...nd, so, chot: new Date().toLocaleString('vi-VN'), suaTruocChot: nd.so })
+    for (const d of nguon.dong) if (d.kieu === 'chiTiet' || d.kieu === 'nhapTay') for (const c of COT) so[`${d.id}.${c}`] = nguon.so(d.id, c)
+    doi({ ...nd, so, chot: new Date().toLocaleString('vi-VN'), suaTruocChot: suaTay })
+    toast(thongBao)
   }
-  const boChot = () => doi({ ...nd, chot: undefined, suaTruocChot: undefined, so: nd.suaTruocChot ?? {} })
+  const luu = () => ghiSo(sl, nd.so, 'Đã lưu thuyết minh')
+
+  // Bản đã lưu: so với số tính theo sổ hiện tại (vẫn giữ ô sửa tay) để biết sổ có đổi sau khi lưu
+  const moiNhat = useMemo(
+    () => nd.chot ? tinhSoLieu(s.donVi, s.cheDo, nd.suaTruocChot ?? {}) : null,
+    [s.donVi, s.cheDo, nd.chot, nd.suaTruocChot],
+  )
+  const doiSo = !moiNhat ? [] : sl.dong
+    .filter(d => d.kieu === 'chiTiet' || d.kieu === 'nhapTay')
+    .flatMap(d => COT.map(c => ({ khoa: `${d.id}.${c}`, ten: d.ten, cot: c, cu: sl.so(d.id, c), moi: moiNhat.so(d.id, c) })))
+    .filter(x => Math.abs(x.cu - x.moi) >= 1)
+  const layLai = () => { if (moiNhat) ghiSo(moiNhat, nd.suaTruocChot ?? {}, 'Đã lấy lại số liệu và lưu') }
+  const sua = () => doi({ ...nd, chot: undefined, suaTruocChot: undefined, so: nd.suaTruocChot ?? {} })
 
   const oSo = (id: string, cot: string, ten: string, k: Khoi, nhapDuoc: boolean) => {
     const khoaO = `${id}.${cot}`
@@ -195,6 +209,7 @@ function Soan() {
           : bangSo(k)
 
   const tatCa = muc.flatMap(m => m.khoi)
+  const lechBc = tatCa.flatMap(k => chenhLech(k, sl).map(d => ({ ...d, khoi: k })))
   const dem = (t: TrangThai) => tatCa.filter(k => trangThai(k, nd, sl) === t).length
   const toi = (id: string) => document.getElementById('tm-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
@@ -215,21 +230,28 @@ function Soan() {
 
   return (
     <div className="page tm">
-      <PageHead title="" meta={`${s.cheDo === 'TT99' ? 'B09-DN' : 'B09-DNN'} · Năm ${NAM}${nd.chot ? ` · Đã chốt lúc ${nd.chot}` : ''}`}>
+      <PageHead title="" meta={`${s.cheDo === 'TT99' ? 'B09-DN' : 'B09-DNN'} · Năm ${NAM} · ${nd.chot ? `Đã lưu lúc ${nd.chot}` : 'Bản nháp'}`}>
         <button className="btn" onClick={() => setXemIn(!xemIn)}>{xemIn ? 'Quay lại soạn' : 'Xem bản in'}</button>
         {xemIn && <button className="btn" onClick={() => window.print()}>In</button>}
-        {nd.chot ? <button className="btn" onClick={boChot}>Bỏ chốt</button> : <button className="btn pri" onClick={chot}>Chốt số liệu</button>}
+        {nd.chot ? <button className="btn" onClick={sua}>Sửa</button> : <button className="btn pri" onClick={luu}>Lưu</button>}
       </PageHead>
       <div className={`tm-khung${xemIn ? ' xem-in' : ''}`}>
         {!xemIn && (
           <nav className="card tm-muc">
-            <div className="tm-dem">{dem('thieu')} khối còn thiếu · {dem('lech')} khối lệch</div>
+            <div className="tm-dem">
+              {dem('thieu') + dem('lech') === 0 && <span className="du">Đã điền đủ, số khớp báo cáo</span>}
+              {(['thieu', 'lech'] as const).map(t => dem(t) > 0 && (
+                <button key={t} className={t} onClick={() => toi(tatCa.find(k => trangThai(k, nd, sl) === t)!.id)}>
+                  <i className={`tm-cham ${t}`} />{dem(t)} {t === 'thieu' ? 'mục chưa điền đủ' : 'mục lệch số với báo cáo'}
+                </button>
+              ))}
+            </div>
             {muc.map(m => (
-              <div key={m.id}>
-                <button className="tm-muc-lon" onClick={() => toi(m.khoi[0].id)}>{m.id}. {m.ten}</button>
+              <div key={m.id} className="tm-nhom">
+                <button className="tm-muc-lon" onClick={() => toi(m.khoi[0].id)}><b>{m.id}.</b><span>{m.ten}</span></button>
                 {m.khoi.map(k => {
                   const t = trangThai(k, nd, sl)
-                  return <button key={k.id} onClick={() => toi(k.id)}><i className={`tm-cham ${t}`} title={NHAN[t]} />{k.ten}</button>
+                  return <button key={k.id} className="tm-muc-con" onClick={() => toi(k.id)}><i className={`tm-cham ${t}`} title={NHAN[t]} /><span>{k.ten}</span></button>
                 })}
               </div>
             ))}
@@ -239,6 +261,30 @@ function Soan() {
           <h2>BẢN THUYẾT MINH BÁO CÁO TÀI CHÍNH</h2>
           <p className="tm-ky">Năm {NAM}. Đơn vị tính: đồng</p>
           {!xemIn && <p className="tm-ky">Bản mẫu: số lấy từ sổ tháng 8 đến 10/{NAM}, chưa có số năm trước.</p>}
+          {!xemIn && (doiSo.length > 0 || lechBc.length > 0) && (
+            <div className="tm-bao" role="alert">
+              {doiSo.length > 0 && (
+                <div>
+                  <b>Sổ đã thay đổi sau khi lưu: {doiSo.length} số khác.</b>
+                  <ul>
+                    {doiSo.slice(0, 5).map(x => <li key={x.khoa}>{x.ten} ({x.cot === 'C01' ? 'cuối năm' : 'đầu năm'}): đã lưu {money(x.cu)}, hiện là {money(x.moi)}</li>)}
+                    {doiSo.length > 5 && <li>Còn {doiSo.length - 5} số khác.</li>}
+                  </ul>
+                  <button className="btn sm pri" onClick={layLai}>Lấy lại số liệu</button>
+                </div>
+              )}
+              {lechBc.length > 0 && (
+                <div>
+                  <b>{lechBc.length} chỉ tiêu khác với báo cáo tài chính.</b>
+                  <ul>
+                    {lechBc.map(d => (
+                      <li key={d.dong}><button onClick={() => toi(d.khoi.id)}>{d.khoi.ten}</button>: thuyết minh {money(d.tm)}, {d.mau === 'B01' ? 'Báo cáo tình hình tài chính' : 'Báo cáo kết quả kinh doanh'} chỉ tiêu {d.ma} là {money(d.b!)}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
           {muc.map(m => (
             <section key={m.id}>
               <h3>{m.id}. {m.ten}</h3>

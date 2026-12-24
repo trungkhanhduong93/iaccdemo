@@ -11,7 +11,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 ## 24/12/2026
 
 - T1125: Trung tâm báo cáo đổi tên nhóm "Sổ sách kế toán theo TT99/TT133" thành "Báo cáo tài chính TT99/TT133".
-- T1133: Bản mẫu màn soạn Thuyết minh báo cáo tài chính (TT99, TT133): mục lục theo khối, sửa chữ và số tại chỗ, xem nguồn số, báo lệch với báo cáo chính, chốt số liệu.
+- T1133: Bản mẫu màn soạn Thuyết minh báo cáo tài chính (TT99, TT133): mục lục theo khối, sửa chữ và số tại chỗ, xem nguồn số, báo lệch với báo cáo chính. Nút Lưu giữ số đã lưu; sổ đổi sau đó thì cảnh báo và có nút Lấy lại số liệu.
 - T1125: Lưu chuyển tiền tệ gián tiếp theo đúng mẫu trên Công báo. TT99 sửa tên các chỉ tiêu 02, 05, 11, 12. TT133 đánh lại mã: Điều chỉnh cho các khoản là 02, các dòng sau từ 03 đến 18.
 - T1125: Báo cáo tài chính TT99, TT133: tiêu đề cột số (Số cuối kỳ, Số đầu năm...) canh phải, thẳng với số bên dưới.
 - T1125: Báo cáo tài chính TT99, TT133 (trừ bảng cân đối) mặc định hiện đủ chỉ tiêu (ô số dòng mỗi trang chọn "Tất cả"), vẫn chọn chia 100, 200, 500 dòng được.
