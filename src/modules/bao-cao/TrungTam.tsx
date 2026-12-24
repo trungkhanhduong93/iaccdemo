@@ -4,14 +4,13 @@ import { Link, useSearchParams } from 'react-router-dom'
 import type { ModuleDef, ScreenDef, ScreenProps } from '../types'
 import { MODULES, apDung, hienMan, hienPhanHe, maKhoa, moDuoc, phanHeKhoa, tenMan } from '../../app/registry'
 import { useSession, type Session } from '../../app/session'
-import { CHE_DO } from '../../app/che-do'
 import { anNgoaiGoi, minGoi } from '../../app/plan'
 import { Icon, ONen } from '../../ui/Icon'
 import { PageHead, Pk } from '../../ui/Page'
 import { fold } from '../../ui/format'
 import { ThanhLoc } from '../../ui/ThanhLoc'
 import { NutHuongDan } from '../../ui/HuongDanNhanh'
-import { AN_BC_GOI, AN_NHOM_BC, CHI_MO_TU_BC, CHI_MO_TU_BC_GOI, DAU_NHOM_BC, NHOM_CONG_NO, cauHinhBC, kyHieuBC, laSoSach } from './danh-sach'
+import { AN_BC_GOI, AN_NHOM_BC, CHI_MO_TU_BC, CHI_MO_TU_BC_GOI, DAU_NHOM_BC, NHOM_CONG_NO, cauHinhBC, kyHieuBC, laSoSach, tenNhomSoSach } from './danh-sach'
 import { baoCaoCuaPhanHe } from './cuaPhanHe'
 import { docBaoCaoTuTao } from '../tong-hop/cong-thuc/tu-tao'
 import { XemBaoCaoTuTao } from './XemBaoCaoTuTao'
@@ -32,7 +31,7 @@ export function layNhomBaoCao(s: Session): NhomBaoCaoItem[] {
   // Xếp theo ký hiệu mẫu như thứ tự trong thông tư: sổ (S...) trước, báo cáo tài chính (B...) sau
   const thuTuMau = (x: ScreenDef) => { const k = kyHieuBC(x.code, s.cheDo, s) ?? ''; return `${/^S/.test(k) ? 0 : 1}${k}` }
   const soTT = tatCaBC.filter(laSoTT).sort((a, b) => thuTuMau(a).localeCompare(thuTuMau(b), 'vi', { numeric: true }))
-  const tenSoTT = `Sổ sách kế toán theo ${CHE_DO[s.cheDo].ngan}`
+  const tenSoTT = tenNhomSoSach(s.cheDo)
 
   // Công nợ nhà cung cấp, khách hàng gom vào nhóm Công nợ riêng, đứng sau nhóm Mua hàng (T217)
   const viTriCongNo = (x: ScreenDef) => NHOM_CONG_NO.ma.indexOf(x.code ?? x.slug.replace(/-/g, '.'))
@@ -57,7 +56,7 @@ export function layNhomBaoCao(s: Session): NhomBaoCaoItem[] {
   const iSau = nhomGoc.findIndex(g => g.mod.key === NHOM_CONG_NO.sau)
   nhomGoc.splice(iSau < 0 ? nhomGoc.length : iSau + 1, 0, nhomCongNo)
 
-  const modSoTT = { key: 'so-sach', ten: tenSoTT, ngan: 'Sổ sách', mota: `Sổ sách và báo cáo theo ${CHE_DO[s.cheDo].ngan}` } as ModuleDef
+  const modSoTT = { key: 'so-sach', ten: tenSoTT, ngan: tenNhomSoSach(s.cheDo, true), mota: tenSoTT } as ModuleDef
   return [{ mod: modSoTT, screens: soTT }, ...nhomGoc]
 }
 
@@ -244,7 +243,7 @@ export function TrungTamBaoCao({ sc, mod }: ScreenProps) {
             {demSoTT > 0 && (
               <Link to="/app/bao-cao/tat-ca?nhom=so-sach" className={chiSoTT ? 'on' : ''} title={tenSoTT}>
                 <Icon n="book" />
-                <span>Sổ sách {CHE_DO[s.cheDo].ngan}</span>
+                <span>{tenNhomSoSach(s.cheDo, true)}</span>
                 <span className="bc-dem">{demSoTT}</span>
               </Link>
             )}

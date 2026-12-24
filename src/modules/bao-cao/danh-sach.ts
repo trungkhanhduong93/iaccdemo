@@ -181,6 +181,13 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
  *  dòng thông số lọc, nút Xuất, Tuỳ chỉnh, In cùng hàng tên; thanh lọc khung riêng có ô Tìm, ô Cửa hàng khi xem tất cả cửa hàng.
  *  Báo cáo nào cần giữ đầu cũ thì thêm mã vào DAU_BC_CU */
 const DAU_BC_CU = new Set<string>()
+/** Tên nhóm báo cáo theo chế độ: TT99, TT133 gọi là Báo cáo tài chính; hộ kinh doanh, siêu nhỏ giữ tên sổ sách (T1125) */
+export function tenNhomSoSach(cheDo: CheDo, ngan = false): string {
+  const bctc = cheDo === 'TT99' || cheDo === 'TT133'
+  if (ngan) return `${bctc ? 'Báo cáo tài chính' : 'Sổ sách'} ${cheDo}`
+  return bctc ? `Báo cáo tài chính ${cheDo}` : `Sổ sách kế toán theo ${cheDo}`
+}
+
 /** Báo cáo nằm ở nhóm "Sổ sách kế toán theo <chế độ>" của Trung tâm báo cáo: có ký hiệu mẫu; TT99 để Sổ quỹ, Sổ ngân hàng ở nhóm phân hệ */
 export const laSoSach = (code: string | undefined, cd: CheDo, s?: Session) => Boolean(kyHieuBC(code, cd, s)) && !(cd === 'TT99' && ['2.2.1', '2.2.3'].includes(code ?? ''))
 export const laDauBcMoi = (slug?: string) => Boolean(slug && !DAU_BC_CU.has(slug.replace(/-/g, '.')))

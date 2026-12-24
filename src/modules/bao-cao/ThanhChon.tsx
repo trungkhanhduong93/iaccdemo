@@ -4,11 +4,10 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import type { ModuleDef, ScreenDef } from '../types'
 import { MODULES, hienMan, maKhoa, moDuoc, tenMan } from '../../app/registry'
 import { useSession } from '../../app/session'
-import { CHE_DO } from '../../app/che-do'
 import { GOI, minGoi } from '../../app/plan'
 import { Icon } from '../../ui/Icon'
 import { Select } from '../../ui/Dropdown'
-import { kyHieuBC, laDauBcMoi, laSoSach } from './danh-sach'
+import { kyHieuBC, laDauBcMoi, laSoSach, tenNhomSoSach } from './danh-sach'
 import { docGhim, luuGhim } from './TrungTam'
 import { baoCaoCuaPhanHe } from './cuaPhanHe'
 import { laTuTrangChu } from '../../app/tuTrangChu'
@@ -84,7 +83,7 @@ export function ThanhChonBaoCao({ sc, trongPhanHe }: { sc: ScreenDef; trongPhanH
             {tuTrangChu && <><Link to="/app/trang-chu/tong-quan">Trang chủ</Link><span className="bc-duong-cach">/</span></>}
             <Link className="bc-duong-ve" to={trongPhanHe ? `/app/${trongPhanHe.key}/bao-cao` : '/app/bao-cao/tat-ca'}><Icon n="chevl" className="ic sm" />Báo cáo</Link>
             {/* Tên nhóm là liên kết về đúng nhóm báo cáo đang xem, không phải Tất cả báo cáo (T910) */}
-            {soSach && <><span className="bc-duong-cach">/</span><Link to="/app/bao-cao/tat-ca?nhom=so-sach">Sổ sách kế toán theo {CHE_DO[s.cheDo].ngan}</Link></>}
+            {soSach && <><span className="bc-duong-cach">/</span><Link to="/app/bao-cao/tat-ca?nhom=so-sach">{tenNhomSoSach(s.cheDo)}</Link></>}
             {!soSach && nhom && <><span className="bc-duong-cach">/</span><Link to={trongPhanHe ? `/app/${trongPhanHe.key}/bao-cao` : `/app/bao-cao/nhom-${nhom.key}`} title={`Về nhóm báo cáo ${nhom.ngan ?? nhom.ten}`}>{nhom.ngan ?? nhom.ten}</Link></>}
             {truoc && <><span className="bc-duong-cach">/</span><button type="button" onClick={() => nav(-1)} title={`Quay lại ${truoc.ten}`}>{truoc.ten}</button></>}
           </div>
