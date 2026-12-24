@@ -1,0 +1,35 @@
+// Dòng tài khoản chi tiết của Bảng cân đối số phát sinh (T1125): số lấy từ sổ cái, dòng tổng hợp bằng tổng các dòng dưới nó.
+import type { Row } from '../types'
+import type { CheDo } from '../../app/che-do'
+import { heThongTk } from '../danh-muc/he-thong-tk'
+import { soCai, tkTheoCheDo } from '../tong-hop/so-cai'
+
+// Sổ cái mẫu còn ghi thẳng vào tài khoản tổng hợp: đưa về tài khoản chi tiết này, không khai thì lấy tài khoản con đầu tiên
+const CHI_TIET: Record<string, string> = { '421': '4212' }
+
+/** Chèn dòng tài khoản con có số dưới từng dòng tài khoản. cot: 6 mã cột theo thứ tự dư đầu Nợ, Có, phát sinh Nợ, Có, dư cuối Nợ, Có */
+export function themTkChiTiet(rows: Row[], cot: string[], thang: number, cd: CheDo): Row[] {
+  const ds = heThongTk(cd)
+  const sd = soCai(thang)
+  const laCua = (so: string) => {
+    let tk = ds.find(t => t.so === so)
+    while (tk?.laCha) tk = ds.find(t => t.so === CHI_TIET[tk!.so]) ?? ds.find(t => t.cha === tk!.so)
+    return tk?.so ?? so
+  }
+  const so = [...new Set([...Object.keys(sd.mo), ...Object.keys(sd.no), ...Object.keys(sd.co)])]
+    .map(t => ({ la: laCua(tkTheoCheDo(t, cd).so), mo: sd.mo[t] ?? 0, no: sd.no[t] ?? 0, co: sd.co[t] ?? 0, cuoi: sd.cuoi[t] ?? 0 }))
+  const giaTri = (tk: string) => so.filter(x => x.la.startsWith(tk)).reduce(
+    (a, x) => [Math.max(0, x.mo), Math.max(0, -x.mo), x.no, x.co, Math.max(0, x.cuoi), Math.max(0, -x.cuoi)].map((v, i) => a[i] + v),
+    [0, 0, 0, 0, 0, 0])
+  const con = (cha: string, cap: number): Row[] => ds.filter(t => t.cha === cha).flatMap(t => {
+    const v = giaTri(t.so)
+    if (!v.some(Boolean)) return []
+    const duoi = con(t.so, cap + 1)
+    return [{ ma: t.so, ct: t.ten, _cap: cap, _z: 1, _tk: t.so, _b: duoi.length > 0, tkLoc: `${t.so} - ${t.ten}`, ...Object.fromEntries(cot.map((k, i) => [k, v[i]])) }, ...duoi]
+  })
+  return rows.flatMap(r => {
+    if (!r._tk) return [r]
+    const duoi = con(String(r._tk), 1)
+    return [{ ...r, _b: duoi.length > 0 }, ...duoi]
+  })
+}

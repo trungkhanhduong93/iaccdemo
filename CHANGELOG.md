@@ -4,7 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 24/12/2026
 
-- T1125: Bảng cân đối số phát sinh (TT99, TT133) xem ra dạng lưới như Sổ quỹ tiền mặt, mẫu in chỉ hiện khi bấm In. Thêm ô lọc Tài khoản, ô Cửa hàng khi đang xem tất cả cửa hàng.
+- T1125: Bảng cân đối số phát sinh (TT99, TT133) xem ra dạng lưới như Sổ quỹ tiền mặt, mẫu in chỉ hiện khi bấm In. Thêm ô lọc Tài khoản, ô Cửa hàng khi đang xem tất cả cửa hàng. Số tài khoản đứng trước tên, tiêu đề cột 2 cấp, có dòng tài khoản chi tiết dưới dòng tổng hợp in đậm. Đường dẫn ghi đúng nhóm Sổ sách kế toán.
 
 ## 23/12/2026
 

@@ -11,7 +11,7 @@ import { PageHead, Pk } from '../../ui/Page'
 import { fold } from '../../ui/format'
 import { ThanhLoc } from '../../ui/ThanhLoc'
 import { NutHuongDan } from '../../ui/HuongDanNhanh'
-import { AN_BC_GOI, AN_NHOM_BC, CHI_MO_TU_BC, CHI_MO_TU_BC_GOI, DAU_NHOM_BC, NHOM_CONG_NO, cauHinhBC, kyHieuBC } from './danh-sach'
+import { AN_BC_GOI, AN_NHOM_BC, CHI_MO_TU_BC, CHI_MO_TU_BC_GOI, DAU_NHOM_BC, NHOM_CONG_NO, cauHinhBC, kyHieuBC, laSoSach } from './danh-sach'
 import { baoCaoCuaPhanHe } from './cuaPhanHe'
 import { docBaoCaoTuTao } from '../tong-hop/cong-thuc/tu-tao'
 import { XemBaoCaoTuTao } from './XemBaoCaoTuTao'
@@ -28,7 +28,7 @@ export function layNhomBaoCao(s: Session): NhomBaoCaoItem[] {
 
   // Sổ, báo cáo có mẫu của thông tư đang dùng gom vào một nhóm riêng đứng đầu ở Tất cả báo cáo (T171)
   // TT99: Sổ quỹ S07-DN, sổ ngân hàng S08-DN nằm ở nhóm Thu chi, không gom vào nhóm thông tư (T1101)
-  const laSoTT = (x: ScreenDef) => Boolean(kyHieuBC(x.code, s.cheDo, s)) && !(s.cheDo === 'TT99' && ['2.2.1', '2.2.3'].includes(x.code ?? ''))
+  const laSoTT = (x: ScreenDef) => laSoSach(x.code, s.cheDo, s)
   // Xếp theo ký hiệu mẫu như thứ tự trong thông tư: sổ (S...) trước, báo cáo tài chính (B...) sau
   const thuTuMau = (x: ScreenDef) => { const k = kyHieuBC(x.code, s.cheDo, s) ?? ''; return `${/^S/.test(k) ? 0 : 1}${k}` }
   const soTT = tatCaBC.filter(laSoTT).sort((a, b) => thuTuMau(a).localeCompare(thuTuMau(b), 'vi', { numeric: true }))

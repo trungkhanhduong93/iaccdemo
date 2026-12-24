@@ -542,6 +542,12 @@ export function tinhGiaTriCotDong(cot: CotBaoCao, ds: readonly CotBaoCao[], row:
   return typeof val === 'number' && Number.isFinite(val) ? val : null
 }
 
+/** Bảng theo tài khoản (dòng có _tk): bỏ dòng con khi dòng tài khoản cha cũng có mặt, để cộng tổng không tính hai lần (T1125) */
+export function boTkCon<T extends Row>(ds: T[]): T[] {
+  const co = new Set(ds.map(r => String(r._tk ?? '')).filter(Boolean))
+  return ds.filter(r => !r._tk || ![...co].some(t => t !== r._tk && String(r._tk).startsWith(t)))
+}
+
 export function bienDoiBang(
   cols: Col[],
   rows: Row[],
@@ -564,7 +570,7 @@ export function bienDoiBang(
   for (const r of rows) {
     if (r._t) {
       dongTongCuoi.push({ ...r })
-    } else if (r._b && !daGapChiTiet) {
+    } else if (r._b && !r._tk && !daGapChiTiet) {
       dongDau.push({ ...r })
     } else {
       daGapChiTiet = true
@@ -807,7 +813,7 @@ export function bienDoiBang(
         for (const c of cols) {
           // Chỉ cột dòng tổng gốc có số; cột số dư luỹ kế (Tồn ở thẻ kho) để trống thì giữ trống (T869)
           if (c.num && c.k !== 'gia' && !c.t.includes('Đơn giá') && tRow[c.k] != null && tRow[c.k] !== '') {
-            moi[c.k] = conLai.reduce((acc, r) => acc + soO(r[c.k]), 0)
+            moi[c.k] = boTkCon(conLai).reduce((acc, r) => acc + soO(r[c.k]), 0)
           }
         }
       }

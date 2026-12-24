@@ -17,6 +17,7 @@ import { docBanGhiDe, gopMau } from '../tong-hop/cong-thuc/luu'
 import { MAU_GOC } from '../tong-hop/cong-thuc/mau-goc'
 import { tinhBaoCao } from '../tong-hop/cong-thuc/tinh'
 import { chonCuaHang, tenBC } from './danh-sach'
+import { themTkChiTiet } from './tai-khoan-chi-tiet'
 
 const MAP_BCTC: Record<string, string> = {
   '10.2.1': 'F01',
@@ -41,6 +42,12 @@ const kyTenGiay = (ky: string) => `Tháng ${Number(ky) || 9} năm 2026`
 
 const fmtPhanTram = (v: number) => `${(Math.round(v * 10) / 10).toLocaleString(locSo(), { maximumFractionDigits: 1 })}%`
 
+/** Tiêu đề 2 cấp của bảng cân đối số phát sinh: "Số dư đầu kỳ Nợ" thành nhóm "Dư đầu kỳ", cột "Nợ". Tên cột tự đặt khác thì giữ nguyên */
+function tieuDeHaiCap(ten: string): { t: string; nhom?: string } {
+  const m = ten.match(/^(.+) (Nợ|Có)$/)
+  return m ? { t: m[2], nhom: m[1].replace(/^Số dư/, 'Dư') } : { t: ten }
+}
+
 /** Màn xem BCTC tính số từ mẫu Công thức báo cáo đã gộp bản ghi đè của đơn vị. */
 export function BctcTheoMau({ sc }: { sc: ScreenDef; mod: ModuleDef }) {
   const { s } = useSession()
@@ -57,16 +64,18 @@ export function BctcTheoMau({ sc }: { sc: ScreenDef; mod: ModuleDef }) {
   const tenCh = !luoi ? [] : cn ? [cn.ten] : chonCuaHang(loc)
   const kq = useMemo(() => (mau ? theoCuaHang(tenCh, () => tinhBaoCao(mau, kyTinh, s.cheDo)) : null), [mau, kyTinh, s.cheDo, tenCh.join()])
 
-  const cols: Col[] = useMemo(() => [
-    {
+  const cols: Col[] = useMemo(() => {
+    const ten: Col = {
       k: 'ct',
-      t: 'Chỉ tiêu',
+      t: luoi ? 'Tên tài khoản' : 'Chỉ tiêu',
       r: (x: Row) => (x._cap ? <span style={{ paddingLeft: Number(x._cap) * 14 }}>{x.ct}</span> : x.ct),
-    },
-    { k: 'ma', t: 'Mã số', c: true, w: 70 },
+    }
+    const ma: Col = { k: 'ma', t: luoi ? 'Số tài khoản' : 'Mã số', c: !luoi, w: luoi ? 100 : 70 }
+    return [
+    ...(luoi ? [ma, ten] : [ten, ma]),
     ...dsCot.map((c): Col => ({
       k: c.id,
-      t: c.ten,
+      ...(luoi ? tieuDeHaiCap(c.ten) : { t: c.ten }),
       num: true,
       r: c.dinhDang === 'phanTram'
         ? (row: Row) => {
@@ -78,11 +87,12 @@ export function BctcTheoMau({ sc }: { sc: ScreenDef; mod: ModuleDef }) {
             return typeof v === 'number' && Number.isFinite(v) ? money(v) : ''
           },
     })),
-  ], [dsCot])
+    ]
+  }, [dsCot, luoi])
 
   const rows: Row[] = useMemo(() => {
     if (!mau || !kq) return []
-    return dongHienBaoCao(mau, kq).map(h => {
+    const ds = dongHienBaoCao(mau, kq).map(h => {
       const d = h.dong
       const row: Row = {
         ct: h.ten,
@@ -94,12 +104,14 @@ export function BctcTheoMau({ sc }: { sc: ScreenDef; mod: ModuleDef }) {
         _t: luoi && d.kieu === 'tong' ? 1 : undefined,
         ...(luoi && d.kieu === 'tong' ? { ma: '' } : {}),
         tkLoc: luoi && h.ma ? `${h.ma} - ${h.ten}` : undefined,
+        _tk: luoi && d.kieu !== 'tong' && h.ma ? h.ma : undefined,
       }
       for (const c of dsCot) {
         row[c.id] = d.kieu === 'nhapTay' ? null : (h.giaTri[c.id] ?? null)
       }
       return row
     })
+    return luoi ? theoCuaHang(tenCh, () => themTkChiTiet(ds, dsCot.map(c => c.id), Number(ky) || 9, s.cheDo)) : ds
   }, [mau, kq, dsCot, luoi])
 
   if (!mau) {

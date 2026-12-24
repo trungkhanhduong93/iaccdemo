@@ -910,7 +910,7 @@ export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn 
       const khoi = tachKhoi(children)
       for (const kh of khoi) {
         if (kh.loai === 'bang') {
-          const dongCT = kh.rows.filter(r => !r._b && !r._t)
+          const dongCT = kh.rows.filter(r => (!r._b || r._tk) && !r._t)
           const nhomCols = new Map<string, { quyTac: AnhXaDanhMuc; col: Col; vals: string[] }[]>()
 
           for (const c of kh.cols) {
@@ -975,7 +975,7 @@ export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn 
     }
     for (const kh of khoi) {
       if (kh.loai === 'bang') {
-        const dongCT = kh.rows.filter(r => !r._b && !r._t)
+        const dongCT = kh.rows.filter(r => (!r._b || r._tk) && !r._t)
         for (const l of cfg?.loc ?? []) {
           const vals = l.ds ? l.ds(cuaHangHienTai(s)?.id) : [...new Set(dongCT.map(r => String(r[l.k] ?? '')).filter(Boolean))].sort()
           datTuyChon(path, l.k, vals)

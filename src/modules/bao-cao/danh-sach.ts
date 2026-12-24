@@ -181,6 +181,8 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
  *  dòng thông số lọc, nút Xuất, Tuỳ chỉnh, In cùng hàng tên; thanh lọc khung riêng có ô Tìm, ô Cửa hàng khi xem tất cả cửa hàng.
  *  Báo cáo nào cần giữ đầu cũ thì thêm mã vào DAU_BC_CU */
 const DAU_BC_CU = new Set<string>()
+/** Báo cáo nằm ở nhóm "Sổ sách kế toán theo <chế độ>" của Trung tâm báo cáo: có ký hiệu mẫu; TT99 để Sổ quỹ, Sổ ngân hàng ở nhóm phân hệ */
+export const laSoSach = (code: string | undefined, cd: CheDo, s?: Session) => Boolean(kyHieuBC(code, cd, s)) && !(cd === 'TT99' && ['2.2.1', '2.2.3'].includes(code ?? ''))
 export const laDauBcMoi = (slug?: string) => Boolean(slug && !DAU_BC_CU.has(slug.replace(/-/g, '.')))
 /** Khoá ô lọc Cửa hàng chung (T576): ghi tên gốc cửa hàng, chỉ có khi thanh trên xem tất cả cửa hàng */
 export const K_CUA_HANG = 'cuaHang'

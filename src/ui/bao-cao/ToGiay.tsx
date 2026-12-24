@@ -14,7 +14,7 @@ import { docSoChu, fold, locSo } from '../format'
 import { heSoZoom } from '../zoom'
 import { PhanTrang } from '../PhanTrang'
 import { chiaCot, paddingTheoMatDo, tinhCoChu, trichDoDaiCot, type DoDaiCot } from './chiaCot'
-import { useTrangThaiLoc } from './tuyChinhBC'
+import { boTkCon, useTrangThaiLoc } from './tuyChinhBC'
 
 export type Kho = 'doc' | 'ngang'
 type CheDoXem = 'lien' | 'tung'
@@ -274,7 +274,7 @@ export function ToGiay({ dau, than, cuoi, khoMacDinh, kyHieuCot, congChuyen, gia
     if (!bangDau) return []
     const q = fold(tim?.trim() ?? '')
     if (!q) return bangDau.rows
-    return bangDau.rows.filter(r => r._t || (!r._b && !r._nhom && bangDau.cols.some(c => fold(String(r[c.k] ?? '')).includes(q))))
+    return bangDau.rows.filter(r => r._t || ((!r._b || r._tk) && !r._nhom && bangDau.cols.some(c => fold(String(r[c.k] ?? '')).includes(q))))
   }, [bangDau, tim])
   const tongDong = khoi.reduce((a, k) => a + (k.loai === 'bang' ? k.rows.length : 0), 0)
 
@@ -342,7 +342,7 @@ export function ToGiay({ dau, than, cuoi, khoMacDinh, kyHieuCot, congChuyen, gia
       return typeof v === 'string' && v.trim().length > 0
     })?.k ?? (bangDau.cols.find(c => c.k === 'ten' || c.k === 'dienGiai' || c.k === 'dg')?.k ?? bangDau.cols[0]?.k)
 
-    const dongHopLe = dongTrangDuLieu.filter(r => !r._nhom && !r._cong && !r._t && !(r as any).isGroup && !(r._b && Object.values(r).some(v => typeof v === 'string' && /đầu kỳ/i.test(v))))
+    const dongHopLe = boTkCon(dongTrangDuLieu).filter(r => !r._nhom && !r._cong && !r._t && !(r as any).isGroup && !(r._b && Object.values(r).some(v => typeof v === 'string' && /đầu kỳ/i.test(v))))
 
     const dongTongTrang: Row = {
       _t: 1,
