@@ -1519,3 +1519,7 @@ Trum chốt 23/12/2026 (T1114). Thay phần bố cục bảng Chỉ tiêu, lư�
 - Tổng của chỉ tiêu không đổi khi tách. Dòng khác nhắc mã chỉ tiêu vẫn lấy tổng đó. Cột phép tính tính riêng cho từng dòng tách.
 - Hộp Tạo báo cáo có hai lựa chọn: Báo cáo trống (chưa có chỉ tiêu, chưa có cột) và Báo cáo mẫu. Báo cáo mẫu chép từ báo cáo tài chính công ty đang dùng hoặc báo cáo tự tạo. Bỏ hai mẫu gợi ý (T1118).
 - Bỏ nút "Kiểm tra". Bấm Lưu vẫn kiểm: có lỗi nặng thì mở hộp lỗi, không lưu.
+
+## QD145. Phân hệ Tài sản cố định làm lại (đang soạn)
+
+- Việc T1126 đến T1132. Số QD144 để cho T1124.

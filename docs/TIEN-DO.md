@@ -11,6 +11,13 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
+| T1126 | TSCĐ 1/7: lõi số liệu và công thức khấu hao, 5 tài sản mẫu khớp TK 211, 214 | Trum | Đang làm | Spec `backup/spec-T1126.md` trên máy Trum, QD145. `src/data/tai-san.ts` (mới), `mock.ts` (dòng khauHao), `so-cai.ts` (MO_DAU), `tt58.ts` (S4b), `so-bo-sung.ts`, `tscd/` |
+| T1127 | TSCĐ 2/7: bản vẽ form ghi tăng và màn tính khấu hao | Trum | Đang làm | Trum duyệt rồi mới code giao diện. Chỉ thêm file trong `docs/thiet-ke/` |
+| T1128 | TSCĐ 3/7: danh mục Loại TSCĐ (1.13), danh sách và chi tiết tài sản (7.1.1) | Trum | Chờ | Sau T1126, T1127. `tscd/`, `danh-muc/truong-dm.ts` |
+| T1129 | TSCĐ 4/7: phiếu 7.1.2 có form riêng: ghi tăng, đánh giá lại, điều chuyển, ngừng khấu hao, thanh lý | Trum | Chờ | Sau T1128. `tscd/`, `types.ts`, `VoucherScreen.tsx`, `duLieuIn.ts`, `mau-in.ts` |
+| T1130 | TSCĐ 5/7: tính khấu hao 7.1.3 theo tháng, sinh chứng từ vào Chứng từ khác | Trum | Chờ | Sau T1126, T1127. `tscd/`, `chung-tu-khac.ts`, `cau-hinh-ct.ts`, `MTacVu.tsx` |
+| T1131 | TSCĐ 6/7: báo cáo 7.2.1 đến 7.2.4 lấy số thật, thêm 7.2.5 Bảng tính và phân bổ khấu hao | Trum | Chờ | Sau T1126, gồm phần TSCĐ của T07. `so-bo-sung.ts`, `danh-sach.ts`, `plan.ts`, `ReportScreen.tsx`, `SidebarFlyout.tsx` |
+| T1132 | TSCĐ 7/7: gói Pro bỏ loại TSCĐ khỏi thẻ 8.1.1, điện thoại chỉ xem, kiểm cả luồng | Trum | Chờ | Sau T1129, T1130, T1131. `ccdc/`, `manMobile.ts`, `kiem_tra.py` |
 | T1124 | Tài liệu bàn giao cho dev accdev: công cụ khai công thức báo cáo, kèm ví dụ có số và file zip | Trum | Đang làm | Chỉ thêm file trong `docs/thiet-ke/cong-thuc-bao-cao/`, không sửa `src/` |
 | T1058 | Công thức báo cáo gói Pro: nối tab Báo cáo vào Cấu hình kế toán, quyền mới, BCTC Pro tính theo cấu hình | Trum | Chờ | Sau T1025 (dinhlanphuongipacc giữ `HeThong.tsx`, `BaoCaoTaiChinh.tsx`). T1057 đã xong, màn tạm ở Hệ thống › Công thức báo cáo chờ dời vào tab Báo cáo |
 | T1039 | `kiem_tra.py --nhanh` ca "Quy trình tiền → Thu tiền mặt" chập chờn: bấm ô xong chỉ chờ 150 ms, form phiếu thu tải lần đầu chậm hơn nên báo "không mở form" hoặc "Esc không quay về Quy trình" | | Chờ | Gặp 2 trong 4 lần chạy ngày 09/12/2026 (T1035, T1038). Chạy tay chờ 1 giây thì đúng. Bộ kiểm ở `tools/kiem_tra.py:5822-5832`, đổi `wait_for_timeout(150)` thành chờ `.fsf h1` |
