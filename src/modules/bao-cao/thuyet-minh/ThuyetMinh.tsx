@@ -253,8 +253,8 @@ function Soan() {
       <dl>
         <dt>Ô đang chọn</dt><dd>{chon.ten}, {chon.cot === 'C01' ? 'cuối năm hoặc năm nay' : 'đầu năm hoặc năm trước'}</dd>
         <dt>Nguồn</dt><dd>{tk.length ? `${chon.khoi.nguon}. Tài khoản ${tk.join(', ')}` : NHAP_TAY}</dd>
-        <dt>Số máy tính</dt><dd>{money(sl.may(chon.id, chon.cot))}</dd>
-        {khoaO in nd.so && !nd.chot && <><dt>Số đã sửa</dt><dd>{money(nd.so[khoaO])}</dd><dd><button className="btn sm" onClick={() => traLai(khoaO)}>Trả lại số máy tính</button></dd></>}
+        <dt>Số hệ thống tính toán</dt><dd>{money(sl.may(chon.id, chon.cot))}</dd>
+        {khoaO in nd.so && !nd.chot && <><dt>Số đã sửa</dt><dd>{money(nd.so[khoaO])}</dd><dd><button className="btn sm" onClick={() => traLai(khoaO)}>Trả lại số hệ thống tính toán</button></dd></>}
       </dl>
     )
   }
