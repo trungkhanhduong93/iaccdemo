@@ -12,7 +12,6 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
 | T1138 | Điện thoại, phiếu chuyển quỹ gói Pro: hiện hạch toán Nợ theo Đến quỹ, Có theo Từ quỹ ở màn lập và màn xem; gói Plus bỏ dòng Nợ, Có | Trum | Đang làm | Sửa `MDtThuChiLap.tsx`, `MDtThuChiXem.tsx` |
-| T1124 | Tài liệu bàn giao cho dev accdev: công cụ khai công thức báo cáo, kèm ví dụ có số và file zip | Trum | Đang làm | Chỉ thêm file trong `docs/thiet-ke/cong-thuc-bao-cao/`, không sửa `src/` |
 | T1058 | Công thức báo cáo gói Pro: nối tab Báo cáo vào Cấu hình kế toán, quyền mới, BCTC Pro tính theo cấu hình | Trum | Chờ | Sau T1025 (dinhlanphuongipacc giữ `HeThong.tsx`, `BaoCaoTaiChinh.tsx`). T1057 đã xong, màn tạm ở Hệ thống › Công thức báo cáo chờ dời vào tab Báo cáo |
 | T1039 | `kiem_tra.py --nhanh` ca "Quy trình tiền → Thu tiền mặt" chập chờn: bấm ô xong chỉ chờ 150 ms, form phiếu thu tải lần đầu chậm hơn nên báo "không mở form" hoặc "Esc không quay về Quy trình" | | Chờ | Gặp 2 trong 4 lần chạy ngày 09/12/2026 (T1035, T1038). Chạy tay chờ 1 giây thì đúng. Bộ kiểm ở `tools/kiem_tra.py:5822-5832`, đổi `wait_for_timeout(150)` thành chờ `.fsf h1` |
 | T1034 | `kiem_tra.py --nhanh` báo lỗi mới "Sổ quỹ: kiểm tour điện thoại lỗi Locator.click: Timeout 30000ms" | | Chờ | Thấy khi kiểm T1033 ngày 09/12/2026, lặp 2 lần chạy, lần 3 không lặp nên có thể chập chờn. Không dính T1033 (chỉ sửa 10.2.3). Bộ kiểm ở `tools/kiem_tra.py:5474-5506` |

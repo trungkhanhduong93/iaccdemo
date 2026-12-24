@@ -1,0 +1,2170 @@
+[
+ {
+  "id": "01",
+  "ten": "Doanh thu, trừ đối ứng",
+  "yNghia": "Phải bỏ bút kết chuyển 911, 521. Dòng 01X khai thiếu phần trừ nên ra 0.",
+  "ky": {
+   "tu": "2026-02-01",
+   "den": "2026-02-28"
+  },
+  "mau": {
+   "ma": "test:01",
+   "ten": "Doanh thu, trừ đối ứng",
+   "loai": "tuTao",
+   "phienBanGoc": 1,
+   "cot": [
+    {
+     "id": "C01",
+     "ma": "C01",
+     "ten": "Kỳ này",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    }
+   ],
+   "dong": [
+    {
+     "id": "01",
+     "ma": "01",
+     "ten": "Doanh thu",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp1",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "co",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "511"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911",
+         "521"
+        ]
+       }
+      },
+      {
+       "id": "tp2",
+       "cot": "C01",
+       "dau": -1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "511"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911",
+         "521"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "01X",
+     "ma": "01X",
+     "ten": "Doanh thu khai thiếu trừ đối ứng",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp3",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "co",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "511"
+       ]
+      },
+      {
+       "id": "tp4",
+       "cot": "C01",
+       "dau": -1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "511"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "02",
+     "ma": "02",
+     "ten": "Giảm trừ doanh thu",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp5",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "521"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "511"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "10",
+     "ma": "10",
+     "ten": "Doanh thu thuần",
+     "cap": 0,
+     "kieu": "tong",
+     "bieuThuc": "[01]-[02]"
+    }
+   ]
+  },
+  "ketQua": {
+   "01": {
+    "C01": 150000000
+   },
+   "01X": {
+    "C01": 0
+   },
+   "02": {
+    "C01": 10000000
+   },
+   "10": {
+    "C01": 140000000
+   }
+  }
+ },
+ {
+  "id": "02",
+  "ten": "Chỉ lấy đối ứng",
+  "yNghia": "Tiền chi cho người lao động, cho nhà cung cấp. Dấu trừ nên ra số âm.",
+  "ky": {
+   "tu": "2026-02-01",
+   "den": "2026-02-28"
+  },
+  "mau": {
+   "ma": "test:02",
+   "ten": "Chỉ lấy đối ứng",
+   "loai": "tuTao",
+   "phienBanGoc": 1,
+   "cot": [
+    {
+     "id": "C01",
+     "ma": "C01",
+     "ten": "Kỳ này",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    }
+   ],
+   "dong": [
+    {
+     "id": "03",
+     "ma": "03",
+     "ten": "Chi trả người lao động",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp6",
+       "cot": "C01",
+       "dau": -1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "co",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "111",
+        "112"
+       ],
+       "doiUng": {
+        "kieu": "chi",
+        "tk": [
+         "334"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "02",
+     "ma": "02",
+     "ten": "Chi trả nhà cung cấp",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp7",
+       "cot": "C01",
+       "dau": -1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "co",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "111",
+        "112"
+       ],
+       "doiUng": {
+        "kieu": "chi",
+        "tk": [
+         "331"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "ketQua": {
+   "03": {
+    "C01": -15000000
+   },
+   "02": {
+    "C01": -70000000
+   }
+  }
+ },
+ {
+  "id": "03",
+  "ten": "Khớp theo đầu số",
+  "yNghia": "Khai 64 thì lấy cả 641 và 642.",
+  "ky": {
+   "tu": "2026-02-01",
+   "den": "2026-02-28"
+  },
+  "mau": {
+   "ma": "test:03",
+   "ten": "Khớp theo đầu số",
+   "loai": "tuTao",
+   "phienBanGoc": 1,
+   "cot": [
+    {
+     "id": "C01",
+     "ma": "C01",
+     "ten": "Kỳ này",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    }
+   ],
+   "dong": [
+    {
+     "id": "64",
+     "ma": "64",
+     "ten": "Chi phí bán hàng và quản lý",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp8",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "64"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "641",
+     "ma": "641",
+     "ten": "Chi phí bán hàng",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp9",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "641"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "ketQua": {
+   "64": {
+    "C01": 46000000
+   },
+   "641": {
+    "C01": 23000000
+   }
+  }
+ },
+ {
+  "id": "04",
+  "ten": "Số dư không bù giữa các tài khoản",
+  "yNghia": "131 dư Nợ 68 triệu, 331 dư Có 35 triệu. Dư Nợ của \"131, 331\" là 68, không phải 33.",
+  "ky": {
+   "tu": "2026-01-01",
+   "den": "2026-01-31"
+  },
+  "mau": {
+   "ma": "test:04",
+   "ten": "Số dư không bù giữa các tài khoản",
+   "loai": "tuTao",
+   "phienBanGoc": 1,
+   "cot": [
+    {
+     "id": "C01",
+     "ma": "C01",
+     "ten": "Kỳ này",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    }
+   ],
+   "dong": [
+    {
+     "id": "A",
+     "ma": "A",
+     "ten": "Dư Nợ 131, 331",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp10",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "soDu",
+        "ben": "no",
+        "moc": "cuoiKy"
+       },
+       "tk": [
+        "131",
+        "331"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "ma": "B",
+     "ten": "Dư Có 131, 331",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp11",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "soDu",
+        "ben": "co",
+        "moc": "cuoiKy"
+       },
+       "tk": [
+        "131",
+        "331"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "ketQua": {
+   "A": {
+    "C01": 68000000
+   },
+   "B": {
+    "C01": 35000000
+   }
+  }
+ },
+ {
+  "id": "05",
+  "ten": "Số dư công nợ theo đối tượng",
+  "yNghia": "KH001 nợ 78, KH002 ứng trước 10: phải thu 78, người mua trả trước 10, không bù thành 68.",
+  "ky": {
+   "tu": "2026-01-01",
+   "den": "2026-01-31"
+  },
+  "mau": {
+   "ma": "test:05",
+   "ten": "Số dư công nợ theo đối tượng",
+   "loai": "tuTao",
+   "phienBanGoc": 1,
+   "cot": [
+    {
+     "id": "C01",
+     "ma": "C01",
+     "ten": "Kỳ này",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    }
+   ],
+   "dong": [
+    {
+     "id": "131",
+     "ma": "131",
+     "ten": "Phải thu khách hàng",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp12",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "soDuDoiTuong",
+        "ben": "no",
+        "moc": "cuoiKy"
+       },
+       "tk": [
+        "131"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "312",
+     "ma": "312",
+     "ten": "Người mua trả trước",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp13",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "soDuDoiTuong",
+        "ben": "co",
+        "moc": "cuoiKy"
+       },
+       "tk": [
+        "131"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "311",
+     "ma": "311",
+     "ten": "Phải trả người bán",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp14",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "soDuDoiTuong",
+        "ben": "co",
+        "moc": "cuoiKy"
+       },
+       "tk": [
+        "331"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "132",
+     "ma": "132",
+     "ten": "Trả trước cho người bán",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp15",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "soDuDoiTuong",
+        "ben": "no",
+        "moc": "cuoiKy"
+       },
+       "tk": [
+        "331"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "ketQua": {
+   "131": {
+    "C01": 78000000
+   },
+   "312": {
+    "C01": 10000000
+   },
+   "311": {
+    "C01": 40000000
+   },
+   "132": {
+    "C01": 5000000
+   }
+  },
+  "doiChieuBanMau": false
+ },
+ {
+  "id": "06",
+  "ten": "Năm mốc số dư",
+  "yNghia": "Kỳ tháng 3. Kỳ trước là tháng 2.",
+  "ky": {
+   "tu": "2026-03-01",
+   "den": "2026-03-31"
+  },
+  "mau": {
+   "ma": "test:06",
+   "ten": "Năm mốc số dư",
+   "loai": "tuTao",
+   "phienBanGoc": 1,
+   "cot": [
+    {
+     "id": "C01",
+     "ma": "C01",
+     "ten": "Cuối kỳ",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    },
+    {
+     "id": "C02",
+     "ma": "C02",
+     "ten": "Đầu kỳ",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    },
+    {
+     "id": "C03",
+     "ma": "C03",
+     "ten": "Đầu kỳ trước",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    },
+    {
+     "id": "C04",
+     "ma": "C04",
+     "ten": "Cuối kỳ trước",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    },
+    {
+     "id": "C05",
+     "ma": "C05",
+     "ten": "Đầu năm",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    }
+   ],
+   "dong": [
+    {
+     "id": "131",
+     "ma": "131",
+     "ten": "Dư Nợ 131",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp16",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "soDu",
+        "ben": "no",
+        "moc": "cuoiKy"
+       },
+       "tk": [
+        "131"
+       ]
+      },
+      {
+       "id": "tp17",
+       "cot": "C02",
+       "dau": 1,
+       "nguon": {
+        "loai": "soDu",
+        "ben": "no",
+        "moc": "dauKy"
+       },
+       "tk": [
+        "131"
+       ]
+      },
+      {
+       "id": "tp18",
+       "cot": "C03",
+       "dau": 1,
+       "nguon": {
+        "loai": "soDu",
+        "ben": "no",
+        "moc": "dauKyTruoc"
+       },
+       "tk": [
+        "131"
+       ]
+      },
+      {
+       "id": "tp19",
+       "cot": "C04",
+       "dau": 1,
+       "nguon": {
+        "loai": "soDu",
+        "ben": "no",
+        "moc": "cuoiKyTruoc"
+       },
+       "tk": [
+        "131"
+       ]
+      },
+      {
+       "id": "tp20",
+       "cot": "C05",
+       "dau": 1,
+       "nguon": {
+        "loai": "soDu",
+        "ben": "no",
+        "moc": "dauNam"
+       },
+       "tk": [
+        "131"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "ketQua": {
+   "131": {
+    "C01": 249600000,
+    "C02": 220000000,
+    "C03": 68000000,
+    "C04": 220000000,
+    "C05": 20000000
+   }
+  }
+ },
+ {
+  "id": "07",
+  "ten": "Ba khoảng phát sinh",
+  "yNghia": "Dòng 632 chỉ khai C01, các cột còn lại ra 0.",
+  "ky": {
+   "tu": "2026-03-01",
+   "den": "2026-03-31"
+  },
+  "mau": {
+   "ma": "test:07",
+   "ten": "Ba khoảng phát sinh",
+   "loai": "tuTao",
+   "phienBanGoc": 1,
+   "cot": [
+    {
+     "id": "C01",
+     "ma": "C01",
+     "ten": "Trong kỳ",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    },
+    {
+     "id": "C02",
+     "ma": "C02",
+     "ten": "Kỳ trước",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    },
+    {
+     "id": "C03",
+     "ma": "C03",
+     "ten": "Luỹ kế từ đầu năm",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    }
+   ],
+   "dong": [
+    {
+     "id": "511",
+     "ma": "511",
+     "ten": "Phát sinh Có 511",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp21",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "co",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "511"
+       ]
+      },
+      {
+       "id": "tp22",
+       "cot": "C02",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "co",
+        "khoang": "kyTruoc"
+       },
+       "tk": [
+        "511"
+       ]
+      },
+      {
+       "id": "tp23",
+       "cot": "C03",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "co",
+        "khoang": "luyKe"
+       },
+       "tk": [
+        "511"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "632",
+     "ma": "632",
+     "ten": "Giá vốn",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp24",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "632"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "ketQua": {
+   "511": {
+    "C01": 120000000,
+    "C02": 150000000,
+    "C03": 370000000
+   },
+   "632": {
+    "C01": 70000000,
+    "C02": 0,
+    "C03": 0
+   }
+  }
+ },
+ {
+  "id": "08",
+  "ten": "Lọc theo cột, có phủ định",
+  "yNghia": "Bút toán số 17 không có mục chi phí: không lọt vào \"chỉ lấy\", vẫn được tính ở \"loại trừ\". Dòng C lọc hai cột, phải khớp cả hai.",
+  "ky": {
+   "tu": "2026-02-01",
+   "den": "2026-02-28"
+  },
+  "mau": {
+   "ma": "test:08",
+   "ten": "Lọc theo cột, có phủ định",
+   "loai": "tuTao",
+   "phienBanGoc": 1,
+   "cot": [
+    {
+     "id": "C01",
+     "ma": "C01",
+     "ten": "Kỳ này",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    }
+   ],
+   "dong": [
+    {
+     "id": "A",
+     "ma": "A",
+     "ten": "Chỉ lương",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp25",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "64"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       },
+       "loc": {
+        "mcp": {
+         "ma": [
+          "CP-LUONG"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "ma": "B",
+     "ten": "Trừ lương",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp26",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "64"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       },
+       "loc": {
+        "mcp": {
+         "ma": [
+          "CP-LUONG"
+         ],
+         "pd": true
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "ma": "C",
+     "ten": "Lương hoặc quảng cáo, ở CH2",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp27",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "64"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       },
+       "loc": {
+        "mcp": {
+         "ma": [
+          "CP-LUONG",
+          "CP-QC"
+         ]
+        },
+        "dv": {
+         "ma": [
+          "CH2"
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "ketQua": {
+   "A": {
+    "C01": 15000000
+   },
+   "B": {
+    "C01": 31000000
+   },
+   "C": {
+    "C01": 20000000
+   }
+  }
+ },
+ {
+  "id": "09",
+  "ten": "Công thức dòng nhiều tầng",
+  "yNghia": "Dòng tổng đứng trước dòng nó cần. Phải xếp thứ tự phụ thuộc, không tính từ trên xuống.",
+  "ky": {
+   "tu": "2026-02-01",
+   "den": "2026-02-28"
+  },
+  "mau": {
+   "ma": "test:09",
+   "ten": "Công thức dòng nhiều tầng",
+   "loai": "tuTao",
+   "phienBanGoc": 1,
+   "cot": [
+    {
+     "id": "C01",
+     "ma": "C01",
+     "ten": "Kỳ này",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    }
+   ],
+   "dong": [
+    {
+     "id": "30",
+     "ma": "30",
+     "ten": "Lợi nhuận thuần",
+     "cap": 0,
+     "kieu": "tong",
+     "bieuThuc": "[20]-([22]+[23])"
+    },
+    {
+     "id": "20",
+     "ma": "20",
+     "ten": "Lợi nhuận gộp",
+     "cap": 0,
+     "kieu": "tong",
+     "bieuThuc": "[10]-[11]"
+    },
+    {
+     "id": "10",
+     "ma": "10",
+     "ten": "Doanh thu thuần",
+     "cap": 0,
+     "kieu": "tong",
+     "bieuThuc": "[01]-[02]"
+    },
+    {
+     "id": "01",
+     "ma": "01",
+     "ten": "Doanh thu",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp28",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "co",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "511"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911",
+         "521"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "02",
+     "ma": "02",
+     "ten": "Giảm trừ",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp29",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "521"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "511"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "11",
+     "ma": "11",
+     "ten": "Giá vốn",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp30",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "632"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "22",
+     "ma": "22",
+     "ten": "Chi phí bán hàng",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp31",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "641"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "23",
+     "ma": "23",
+     "ten": "Chi phí quản lý",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp32",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "642"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "ketQua": {
+   "30": {
+    "C01": 14000000
+   },
+   "20": {
+    "C01": 60000000
+   },
+   "10": {
+    "C01": 140000000
+   },
+   "01": {
+    "C01": 150000000
+   },
+   "02": {
+    "C01": 10000000
+   },
+   "11": {
+    "C01": 80000000
+   },
+   "22": {
+    "C01": 23000000
+   },
+   "23": {
+    "C01": 23000000
+   }
+  }
+ },
+ {
+  "id": "10",
+  "ten": "Công thức cột, tỷ lệ %, chia cho 0",
+  "yNghia": "C04, C05 dạng phần trăm: máy chủ trả số đã nhân 100. Dòng 32 có mẫu số 0 thì ra 0.",
+  "ky": {
+   "tu": "2026-03-01",
+   "den": "2026-03-31"
+  },
+  "mau": {
+   "ma": "test:10",
+   "ten": "Công thức cột, tỷ lệ %, chia cho 0",
+   "loai": "tuTao",
+   "phienBanGoc": 1,
+   "cot": [
+    {
+     "id": "C01",
+     "ma": "C01",
+     "ten": "Kỳ này",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    },
+    {
+     "id": "C02",
+     "ma": "C02",
+     "ten": "Kỳ trước",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    },
+    {
+     "id": "C03",
+     "ma": "C03",
+     "ten": "Chênh lệch",
+     "kieu": "phepTinh",
+     "bieuThuc": "C01 - C02",
+     "dinhDang": "so",
+     "hien": true
+    },
+    {
+     "id": "C04",
+     "ma": "C04",
+     "ten": "% chênh lệch",
+     "kieu": "phepTinh",
+     "bieuThuc": "IF(C02 <> 0; C03 / C02; 0)",
+     "dinhDang": "phanTram",
+     "hien": true
+    },
+    {
+     "id": "C05",
+     "ma": "C05",
+     "ten": "Tỷ trọng trên doanh thu",
+     "kieu": "phepTinh",
+     "bieuThuc": "C01 / [C01:01]",
+     "dinhDang": "phanTram",
+     "hien": true
+    }
+   ],
+   "dong": [
+    {
+     "id": "01",
+     "ma": "01",
+     "ten": "Doanh thu",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp33",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "co",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "511"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       }
+      },
+      {
+       "id": "tp34",
+       "cot": "C02",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "co",
+        "khoang": "kyTruoc"
+       },
+       "tk": [
+        "511"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "11",
+     "ma": "11",
+     "ten": "Giá vốn",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp35",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "632"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       }
+      },
+      {
+       "id": "tp36",
+       "cot": "C02",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "kyTruoc"
+       },
+       "tk": [
+        "632"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "22",
+     "ma": "22",
+     "ten": "Chi phí bán hàng",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp37",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "641"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       }
+      },
+      {
+       "id": "tp38",
+       "cot": "C02",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "kyTruoc"
+       },
+       "tk": [
+        "641"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "23",
+     "ma": "23",
+     "ten": "Chi phí quản lý",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp39",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "642"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       }
+      },
+      {
+       "id": "tp40",
+       "cot": "C02",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "kyTruoc"
+       },
+       "tk": [
+        "642"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "32",
+     "ma": "32",
+     "ten": "Chi phí khác",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp41",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "811"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       }
+      },
+      {
+       "id": "tp42",
+       "cot": "C02",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "kyTruoc"
+       },
+       "tk": [
+        "811"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "ketQua": {
+   "01": {
+    "C01": 120000000,
+    "C02": 150000000,
+    "C03": -30000000,
+    "C04": -20.0,
+    "C05": 100.0
+   },
+   "11": {
+    "C01": 70000000,
+    "C02": 80000000,
+    "C03": -10000000,
+    "C04": -12.5,
+    "C05": 58.3333
+   },
+   "22": {
+    "C01": 14000000,
+    "C02": 23000000,
+    "C03": -9000000,
+    "C04": -39.1304,
+    "C05": 11.6667
+   },
+   "23": {
+    "C01": 0,
+    "C02": 23000000,
+    "C03": -23000000,
+    "C04": -100.0,
+    "C05": 0.0
+   },
+   "32": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0.0
+   }
+  }
+ },
+ {
+  "id": "11",
+  "ten": "Cột cộng dồn và không cộng dồn",
+  "yNghia": "C03 bật cộng dồn: dòng tổng cộng số của cột ở dòng con (3). C04 tắt: tính lại công thức trên số tổng (0).",
+  "ky": {
+   "tu": "2026-03-01",
+   "den": "2026-03-31"
+  },
+  "mau": {
+   "ma": "test:11",
+   "ten": "Cột cộng dồn và không cộng dồn",
+   "loai": "tuTao",
+   "phienBanGoc": 1,
+   "cot": [
+    {
+     "id": "C01",
+     "ma": "C01",
+     "ten": "Kỳ này",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    },
+    {
+     "id": "C02",
+     "ma": "C02",
+     "ten": "Kỳ trước",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    },
+    {
+     "id": "C03",
+     "ma": "C03",
+     "ten": "Phần tăng, cộng dồn",
+     "kieu": "phepTinh",
+     "bieuThuc": "IF(C01 > C02; C01 - C02; 0)",
+     "dinhDang": "so",
+     "hien": true,
+     "congDon": true
+    },
+    {
+     "id": "C04",
+     "ma": "C04",
+     "ten": "Phần tăng, không cộng dồn",
+     "kieu": "phepTinh",
+     "bieuThuc": "IF(C01 > C02; C01 - C02; 0)",
+     "dinhDang": "so",
+     "hien": true
+    }
+   ],
+   "dong": [
+    {
+     "id": "A",
+     "ma": "A",
+     "ten": "Chi tiền mặt",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp43",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "co",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "111"
+       ]
+      },
+      {
+       "id": "tp44",
+       "cot": "C02",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "co",
+        "khoang": "kyTruoc"
+       },
+       "tk": [
+        "111"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "ma": "B",
+     "ten": "Chi tiền gửi",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp45",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "co",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "112"
+       ]
+      },
+      {
+       "id": "tp46",
+       "cot": "C02",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "co",
+        "khoang": "kyTruoc"
+       },
+       "tk": [
+        "112"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "T",
+     "ma": "T",
+     "ten": "Tổng chi",
+     "cap": 0,
+     "kieu": "tong",
+     "bieuThuc": "[A]+[B]"
+    }
+   ]
+  },
+  "ketQua": {
+   "A": {
+    "C01": 14000000,
+    "C02": 11000000,
+    "C03": 3000000,
+    "C04": 3000000
+   },
+   "B": {
+    "C01": 0,
+    "C02": 105000000,
+    "C03": 0,
+    "C04": 0
+   },
+   "T": {
+    "C01": 14000000,
+    "C02": 116000000,
+    "C03": 3000000,
+    "C04": 0
+   }
+  }
+ },
+ {
+  "id": "12",
+  "ten": "Lấy số >= 0",
+  "yNghia": "Dòng A âm 11 triệu nên về 0 trước, dòng tổng cộng số đã về 0: -105, không phải -116.",
+  "ky": {
+   "tu": "2026-02-01",
+   "den": "2026-02-28"
+  },
+  "mau": {
+   "ma": "test:12",
+   "ten": "Lấy số >= 0",
+   "loai": "tuTao",
+   "phienBanGoc": 1,
+   "cot": [
+    {
+     "id": "C01",
+     "ma": "C01",
+     "ten": "Kỳ này",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    }
+   ],
+   "dong": [
+    {
+     "id": "A",
+     "ma": "A",
+     "ten": "Tiền mặt tăng giảm",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp47",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "111"
+       ]
+      },
+      {
+       "id": "tp48",
+       "cot": "C01",
+       "dau": -1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "co",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "111"
+       ]
+      }
+     ],
+     "amVe0": true
+    },
+    {
+     "id": "B",
+     "ma": "B",
+     "ten": "Tiền gửi tăng giảm",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp49",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "112"
+       ]
+      },
+      {
+       "id": "tp50",
+       "cot": "C01",
+       "dau": -1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "co",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "112"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "T",
+     "ma": "T",
+     "ten": "Cộng",
+     "cap": 0,
+     "kieu": "tong",
+     "bieuThuc": "[A]+[B]"
+    }
+   ]
+  },
+  "ketQua": {
+   "A": {
+    "C01": 0
+   },
+   "B": {
+    "C01": -105000000
+   },
+   "T": {
+    "C01": -105000000
+   }
+  }
+ },
+ {
+  "id": "13",
+  "ten": "Nhập tay và giá trị gõ vào",
+  "yNghia": "Nhập tay lưu theo cột và tháng cuối kỳ. Chưa nhập thì ô trống (null), dòng tổng coi ô trống là 0.",
+  "ky": {
+   "tu": "2026-02-01",
+   "den": "2026-02-28"
+  },
+  "mau": {
+   "ma": "test:13",
+   "ten": "Nhập tay và giá trị gõ vào",
+   "loai": "tuTao",
+   "phienBanGoc": 1,
+   "cot": [
+    {
+     "id": "C01",
+     "ma": "C01",
+     "ten": "Kỳ này",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    }
+   ],
+   "dong": [
+    {
+     "id": "K1",
+     "ma": "K1",
+     "ten": "Kế hoạch doanh thu",
+     "cap": 0,
+     "kieu": "nhapTay",
+     "nhapTay": {
+      "C01": {
+       "2026-02": 25000000,
+       "2026-03": 30000000
+      }
+     }
+    },
+    {
+     "id": "K2",
+     "ma": "K2",
+     "ten": "Chưa nhập tháng 2",
+     "cap": 0,
+     "kieu": "nhapTay",
+     "nhapTay": {
+      "C01": {
+       "2026-03": 9000000
+      }
+     }
+    },
+    {
+     "id": "G",
+     "ma": "G",
+     "ten": "Giá trị gõ vào",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp51",
+       "cot": "C01",
+       "dau": -1,
+       "nguon": {
+        "loai": "giaTri"
+       },
+       "tk": [],
+       "giaTri": 5000000
+      }
+     ]
+    },
+    {
+     "id": "T",
+     "ma": "T",
+     "ten": "Cộng",
+     "cap": 0,
+     "kieu": "tong",
+     "bieuThuc": "[K1]+[K2]+[G]"
+    }
+   ]
+  },
+  "ketQua": {
+   "K1": {
+    "C01": 25000000
+   },
+   "K2": {
+    "C01": null
+   },
+   "G": {
+    "C01": -5000000
+   },
+   "T": {
+    "C01": 20000000
+   }
+  }
+ },
+ {
+  "id": "14",
+  "ten": "Field nhóm: tách theo mục chi phí",
+  "yNghia": "Một dòng thành bốn dòng, xếp theo thứ tự danh mục, phần không có mã nằm cuối và mang tên chỉ tiêu. Tổng vẫn 46.",
+  "ky": {
+   "tu": "2026-02-01",
+   "den": "2026-02-28"
+  },
+  "mau": {
+   "ma": "test:14",
+   "ten": "Field nhóm: tách theo mục chi phí",
+   "loai": "tuTao",
+   "phienBanGoc": 1,
+   "cot": [
+    {
+     "id": "C01",
+     "ma": "C01",
+     "ten": "Kỳ này",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    }
+   ],
+   "dong": [
+    {
+     "id": "CP",
+     "ma": "CP",
+     "ten": "Chi phí",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp52",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "64"
+       ],
+       "doiUng": {
+        "kieu": "tru",
+        "tk": [
+         "911"
+        ]
+       }
+      }
+     ],
+     "nhom": "mcp"
+    },
+    {
+     "id": "T",
+     "ma": "T",
+     "ten": "Cộng",
+     "cap": 0,
+     "kieu": "tong",
+     "bieuThuc": "[CP]"
+    }
+   ]
+  },
+  "ketQua": {
+   "CP": {
+    "C01": 46000000
+   },
+   "T": {
+    "C01": 46000000
+   }
+  },
+  "tach": {
+   "CP": [
+    {
+     "ma": "CP-QC",
+     "ten": "Quảng cáo",
+     "giaTri": {
+      "C01": 20000000
+     }
+    },
+    {
+     "ma": "CP-DN",
+     "ten": "Điện nước",
+     "giaTri": {
+      "C01": 8000000
+     }
+    },
+    {
+     "ma": "CP-LUONG",
+     "ten": "Lương nhân viên",
+     "giaTri": {
+      "C01": 15000000
+     }
+    },
+    {
+     "ma": "",
+     "ten": "Chi phí",
+     "giaTri": {
+      "C01": 3000000
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "15",
+  "ten": "Công thức vòng",
+  "yNghia": "Trả lỗi nặng, không tính, không treo.",
+  "ky": {
+   "tu": "2026-02-01",
+   "den": "2026-02-28"
+  },
+  "mau": {
+   "ma": "test:15",
+   "ten": "Công thức vòng",
+   "loai": "tuTao",
+   "phienBanGoc": 1,
+   "cot": [
+    {
+     "id": "C01",
+     "ma": "C01",
+     "ten": "Kỳ này",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    }
+   ],
+   "dong": [
+    {
+     "id": "110",
+     "ma": "110",
+     "ten": "A",
+     "cap": 0,
+     "kieu": "tong",
+     "bieuThuc": "[120]"
+    },
+    {
+     "id": "120",
+     "ma": "120",
+     "ten": "B",
+     "cap": 0,
+     "kieu": "tong",
+     "bieuThuc": "[110]"
+    }
+   ]
+  },
+  "loi": [
+   "Vòng tính: 110 → 120 → 110."
+  ]
+ },
+ {
+  "id": "16",
+  "ten": "Nhắc mã không có, trùng mã",
+  "yNghia": "Máy chủ kiểm khi lưu, chặn lưu.",
+  "ky": {
+   "tu": "2026-02-01",
+   "den": "2026-02-28"
+  },
+  "mau": {
+   "ma": "test:16",
+   "ten": "Nhắc mã không có, trùng mã",
+   "loai": "tuTao",
+   "phienBanGoc": 1,
+   "cot": [
+    {
+     "id": "C01",
+     "ma": "C01",
+     "ten": "Kỳ này",
+     "kieu": "dong",
+     "dinhDang": "so",
+     "hien": true
+    }
+   ],
+   "dong": [
+    {
+     "id": "270",
+     "ma": "270",
+     "ten": "Tổng",
+     "cap": 0,
+     "kieu": "tong",
+     "bieuThuc": "[100]+[105]"
+    },
+    {
+     "id": "100",
+     "ma": "100",
+     "ten": "A",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp53",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "111"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "100b",
+     "ma": "100",
+     "ten": "B",
+     "cap": 0,
+     "kieu": "chiTiet",
+     "thanhPhan": [
+      {
+       "id": "tp54",
+       "cot": "C01",
+       "dau": 1,
+       "nguon": {
+        "loai": "phatSinh",
+        "ben": "no",
+        "khoang": "trongKy"
+       },
+       "tk": [
+        "112"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "loi": [
+   "Mã chỉ tiêu 100 bị trùng.",
+   "Dòng 270 nhắc mã 105, báo cáo không có mã này."
+  ],
+  "doiChieuBanMau": false
+ },
+ {
+  "id": "17",
+  "ten": "Mẫu gốc B01 cân hai vế",
+  "yNghia": "Tháng 1: tổng tài sản bằng tổng nguồn vốn, 406 triệu. Bù trừ công nợ sai thì ra 391.",
+  "ky": {
+   "tu": "2026-01-01",
+   "den": "2026-01-31"
+  },
+  "mauFile": "../mau-goc/TT99-B01.json",
+  "ketQua": {
+   "280": {
+    "C01": 406000000
+   },
+   "440": {
+    "C01": 406000000
+   }
+  },
+  "doiChieuBanMau": false
+ },
+ {
+  "id": "18",
+  "ten": "Mẫu gốc B02 khớp kết chuyển",
+  "yNghia": "Tháng 2: lợi nhuận bằng số kết chuyển sang 421 (bút toán số 26), 14 triệu.",
+  "ky": {
+   "tu": "2026-02-01",
+   "den": "2026-02-28"
+  },
+  "mauFile": "../mau-goc/TT99-B02.json",
+  "ketQua": {
+   "01": {
+    "C01": 150000000
+   },
+   "02": {
+    "C01": 10000000
+   },
+   "60": {
+    "C01": 14000000
+   }
+  },
+  "doiChieuBanMau": false
+ }
+]

@@ -1520,6 +1520,15 @@ Trum chốt 23/12/2026 (T1114). Thay phần bố cục bảng Chỉ tiêu, lư�
 - Hộp Tạo báo cáo có hai lựa chọn: Báo cáo trống (chưa có chỉ tiêu, chưa có cột) và Báo cáo mẫu. Báo cáo mẫu chép từ báo cáo tài chính công ty đang dùng hoặc báo cáo tự tạo. Bỏ hai mẫu gợi ý (T1118).
 - Bỏ nút "Kiểm tra". Bấm Lưu vẫn kiểm: có lỗi nặng thì mở hộp lỗi, không lưu.
 
+## QD144. Mục Công thức báo cáo chỉ dành cho kỹ thuật IACC (24/12/2026)
+
+Trum chốt 24/12/2026 (T1124). Thay ý "người dùng gói Pro tự cấu hình" của QD134.
+
+- Khách không được vào mục Công thức báo cáo, kể cả quản trị của khách. Kỹ thuật IACC khai công thức cho từng công ty, khách chỉ xem báo cáo đã khai.
+- Trên accdev, máy chủ phải chặn các API sửa công thức, không chỉ ẩn menu. Màn phân quyền của khách không liệt kê quyền này.
+- Bản mẫu iaccdemo chưa chặn: mở gói Pro là vào được, để dev và kỹ thuật bấm thử.
+- Tài liệu cho dev ở `docs/thiet-ke/cong-thuc-bao-cao/cho-dev/CHO-DEV.md`. `THIET-KE.md` là bản thiết kế đầu, nhiều chỗ đã cũ.
+
 ## QD145. Phân hệ Tài sản cố định làm lại
 
 Trum chốt 25/12/2026, việc T1126 đến T1132. Số QD144 để cho T1124.

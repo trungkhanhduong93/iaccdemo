@@ -1,0 +1,4381 @@
+{
+ "ma": "TT133:F01",
+ "ten": "Bảng cân đối tài khoản",
+ "kyHieu": "F01-DNN",
+ "loai": "bctc",
+ "phienBanGoc": 1,
+ "cot": [
+  {
+   "id": "C01",
+   "ma": "C01",
+   "ten": "Số dư đầu kỳ Nợ",
+   "kieu": "dong",
+   "dinhDang": "so",
+   "hien": true
+  },
+  {
+   "id": "C02",
+   "ma": "C02",
+   "ten": "Số dư đầu kỳ Có",
+   "kieu": "dong",
+   "dinhDang": "so",
+   "hien": true
+  },
+  {
+   "id": "C03",
+   "ma": "C03",
+   "ten": "Phát sinh trong kỳ Nợ",
+   "kieu": "dong",
+   "dinhDang": "so",
+   "hien": true
+  },
+  {
+   "id": "C04",
+   "ma": "C04",
+   "ten": "Phát sinh trong kỳ Có",
+   "kieu": "dong",
+   "dinhDang": "so",
+   "hien": true
+  },
+  {
+   "id": "C05",
+   "ma": "C05",
+   "ten": "Số dư cuối kỳ Nợ",
+   "kieu": "dong",
+   "dinhDang": "so",
+   "hien": true
+  },
+  {
+   "id": "C06",
+   "ma": "C06",
+   "ten": "Số dư cuối kỳ Có",
+   "kieu": "dong",
+   "dinhDang": "so",
+   "hien": true
+  }
+ ],
+ "dong": [
+  {
+   "id": "111",
+   "ma": "111",
+   "ten": "Tiền mặt",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "111-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "111"
+     ]
+    },
+    {
+     "id": "111-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "111"
+     ]
+    },
+    {
+     "id": "111-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "111"
+     ]
+    },
+    {
+     "id": "111-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "111"
+     ]
+    },
+    {
+     "id": "111-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "111"
+     ]
+    },
+    {
+     "id": "111-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "111"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "112",
+   "ma": "112",
+   "ten": "Tiền gửi ngân hàng",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "112-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "112"
+     ]
+    },
+    {
+     "id": "112-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "112"
+     ]
+    },
+    {
+     "id": "112-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "112"
+     ]
+    },
+    {
+     "id": "112-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "112"
+     ]
+    },
+    {
+     "id": "112-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "112"
+     ]
+    },
+    {
+     "id": "112-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "112"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "121",
+   "ma": "121",
+   "ten": "Chứng khoán kinh doanh",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "121-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "121"
+     ]
+    },
+    {
+     "id": "121-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "121"
+     ]
+    },
+    {
+     "id": "121-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "121"
+     ]
+    },
+    {
+     "id": "121-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "121"
+     ]
+    },
+    {
+     "id": "121-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "121"
+     ]
+    },
+    {
+     "id": "121-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "121"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "128",
+   "ma": "128",
+   "ten": "Đầu tư nắm giữ đến ngày đáo hạn",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "128-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "128"
+     ]
+    },
+    {
+     "id": "128-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "128"
+     ]
+    },
+    {
+     "id": "128-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "128"
+     ]
+    },
+    {
+     "id": "128-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "128"
+     ]
+    },
+    {
+     "id": "128-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "128"
+     ]
+    },
+    {
+     "id": "128-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "128"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "131",
+   "ma": "131",
+   "ten": "Phải thu của khách hàng",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "131-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "131"
+     ]
+    },
+    {
+     "id": "131-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "131"
+     ]
+    },
+    {
+     "id": "131-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "131"
+     ]
+    },
+    {
+     "id": "131-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "131"
+     ]
+    },
+    {
+     "id": "131-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "131"
+     ]
+    },
+    {
+     "id": "131-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "131"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "133",
+   "ma": "133",
+   "ten": "Thuế GTGT được khấu trừ",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "133-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "133"
+     ]
+    },
+    {
+     "id": "133-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "133"
+     ]
+    },
+    {
+     "id": "133-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "133"
+     ]
+    },
+    {
+     "id": "133-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "133"
+     ]
+    },
+    {
+     "id": "133-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "133"
+     ]
+    },
+    {
+     "id": "133-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "133"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "136",
+   "ma": "136",
+   "ten": "Phải thu nội bộ",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "136-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "136"
+     ]
+    },
+    {
+     "id": "136-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "136"
+     ]
+    },
+    {
+     "id": "136-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "136"
+     ]
+    },
+    {
+     "id": "136-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "136"
+     ]
+    },
+    {
+     "id": "136-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "136"
+     ]
+    },
+    {
+     "id": "136-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "136"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "138",
+   "ma": "138",
+   "ten": "Phải thu khác",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "138-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "138"
+     ]
+    },
+    {
+     "id": "138-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "138"
+     ]
+    },
+    {
+     "id": "138-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "138"
+     ]
+    },
+    {
+     "id": "138-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "138"
+     ]
+    },
+    {
+     "id": "138-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "138"
+     ]
+    },
+    {
+     "id": "138-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "138"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "141",
+   "ma": "141",
+   "ten": "Tạm ứng",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "141-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "141"
+     ]
+    },
+    {
+     "id": "141-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "141"
+     ]
+    },
+    {
+     "id": "141-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "141"
+     ]
+    },
+    {
+     "id": "141-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "141"
+     ]
+    },
+    {
+     "id": "141-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "141"
+     ]
+    },
+    {
+     "id": "141-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "141"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "151",
+   "ma": "151",
+   "ten": "Hàng mua đang đi đường",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "151-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "151"
+     ]
+    },
+    {
+     "id": "151-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "151"
+     ]
+    },
+    {
+     "id": "151-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "151"
+     ]
+    },
+    {
+     "id": "151-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "151"
+     ]
+    },
+    {
+     "id": "151-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "151"
+     ]
+    },
+    {
+     "id": "151-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "151"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "152",
+   "ma": "152",
+   "ten": "Nguyên liệu, vật liệu",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "152-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "152"
+     ]
+    },
+    {
+     "id": "152-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "152"
+     ]
+    },
+    {
+     "id": "152-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "152"
+     ]
+    },
+    {
+     "id": "152-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "152"
+     ]
+    },
+    {
+     "id": "152-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "152"
+     ]
+    },
+    {
+     "id": "152-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "152"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "153",
+   "ma": "153",
+   "ten": "Công cụ, dụng cụ",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "153-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "153"
+     ]
+    },
+    {
+     "id": "153-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "153"
+     ]
+    },
+    {
+     "id": "153-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "153"
+     ]
+    },
+    {
+     "id": "153-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "153"
+     ]
+    },
+    {
+     "id": "153-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "153"
+     ]
+    },
+    {
+     "id": "153-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "153"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "154",
+   "ma": "154",
+   "ten": "Chi phí sản xuất, kinh doanh dở dang",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "154-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "154"
+     ]
+    },
+    {
+     "id": "154-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "154"
+     ]
+    },
+    {
+     "id": "154-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "154"
+     ]
+    },
+    {
+     "id": "154-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "154"
+     ]
+    },
+    {
+     "id": "154-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "154"
+     ]
+    },
+    {
+     "id": "154-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "154"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "155",
+   "ma": "155",
+   "ten": "Thành phẩm",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "155-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "155"
+     ]
+    },
+    {
+     "id": "155-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "155"
+     ]
+    },
+    {
+     "id": "155-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "155"
+     ]
+    },
+    {
+     "id": "155-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "155"
+     ]
+    },
+    {
+     "id": "155-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "155"
+     ]
+    },
+    {
+     "id": "155-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "155"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "156",
+   "ma": "156",
+   "ten": "Hàng hoá",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "156-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "156"
+     ]
+    },
+    {
+     "id": "156-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "156"
+     ]
+    },
+    {
+     "id": "156-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "156"
+     ]
+    },
+    {
+     "id": "156-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "156"
+     ]
+    },
+    {
+     "id": "156-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "156"
+     ]
+    },
+    {
+     "id": "156-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "156"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "157",
+   "ma": "157",
+   "ten": "Hàng gửi đi bán",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "157-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "157"
+     ]
+    },
+    {
+     "id": "157-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "157"
+     ]
+    },
+    {
+     "id": "157-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "157"
+     ]
+    },
+    {
+     "id": "157-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "157"
+     ]
+    },
+    {
+     "id": "157-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "157"
+     ]
+    },
+    {
+     "id": "157-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "157"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "211",
+   "ma": "211",
+   "ten": "Tài sản cố định",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "211-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "211"
+     ]
+    },
+    {
+     "id": "211-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "211"
+     ]
+    },
+    {
+     "id": "211-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "211"
+     ]
+    },
+    {
+     "id": "211-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "211"
+     ]
+    },
+    {
+     "id": "211-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "211"
+     ]
+    },
+    {
+     "id": "211-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "211"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "214",
+   "ma": "214",
+   "ten": "Hao mòn tài sản cố định",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "214-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "214"
+     ]
+    },
+    {
+     "id": "214-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "214"
+     ]
+    },
+    {
+     "id": "214-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "214"
+     ]
+    },
+    {
+     "id": "214-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "214"
+     ]
+    },
+    {
+     "id": "214-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "214"
+     ]
+    },
+    {
+     "id": "214-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "214"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "217",
+   "ma": "217",
+   "ten": "Bất động sản đầu tư",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "217-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "217"
+     ]
+    },
+    {
+     "id": "217-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "217"
+     ]
+    },
+    {
+     "id": "217-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "217"
+     ]
+    },
+    {
+     "id": "217-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "217"
+     ]
+    },
+    {
+     "id": "217-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "217"
+     ]
+    },
+    {
+     "id": "217-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "217"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "228",
+   "ma": "228",
+   "ten": "Đầu tư góp vốn vào đơn vị khác",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "228-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "228"
+     ]
+    },
+    {
+     "id": "228-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "228"
+     ]
+    },
+    {
+     "id": "228-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "228"
+     ]
+    },
+    {
+     "id": "228-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "228"
+     ]
+    },
+    {
+     "id": "228-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "228"
+     ]
+    },
+    {
+     "id": "228-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "228"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "229",
+   "ma": "229",
+   "ten": "Dự phòng tổn thất tài sản",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "229-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "229"
+     ]
+    },
+    {
+     "id": "229-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "229"
+     ]
+    },
+    {
+     "id": "229-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "229"
+     ]
+    },
+    {
+     "id": "229-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "229"
+     ]
+    },
+    {
+     "id": "229-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "229"
+     ]
+    },
+    {
+     "id": "229-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "229"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "241",
+   "ma": "241",
+   "ten": "Xây dựng cơ bản dở dang",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "241-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "241"
+     ]
+    },
+    {
+     "id": "241-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "241"
+     ]
+    },
+    {
+     "id": "241-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "241"
+     ]
+    },
+    {
+     "id": "241-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "241"
+     ]
+    },
+    {
+     "id": "241-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "241"
+     ]
+    },
+    {
+     "id": "241-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "241"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "242",
+   "ma": "242",
+   "ten": "Chi phí trả trước",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "242-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "242"
+     ]
+    },
+    {
+     "id": "242-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "242"
+     ]
+    },
+    {
+     "id": "242-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "242"
+     ]
+    },
+    {
+     "id": "242-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "242"
+     ]
+    },
+    {
+     "id": "242-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "242"
+     ]
+    },
+    {
+     "id": "242-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "242"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "331",
+   "ma": "331",
+   "ten": "Phải trả cho người bán",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "331-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "331"
+     ]
+    },
+    {
+     "id": "331-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "331"
+     ]
+    },
+    {
+     "id": "331-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "331"
+     ]
+    },
+    {
+     "id": "331-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "331"
+     ]
+    },
+    {
+     "id": "331-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "331"
+     ]
+    },
+    {
+     "id": "331-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "331"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "333",
+   "ma": "333",
+   "ten": "Thuế và các khoản phải nộp Nhà nước",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "333-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "333"
+     ]
+    },
+    {
+     "id": "333-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "333"
+     ]
+    },
+    {
+     "id": "333-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "333"
+     ]
+    },
+    {
+     "id": "333-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "333"
+     ]
+    },
+    {
+     "id": "333-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "333"
+     ]
+    },
+    {
+     "id": "333-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "333"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "334",
+   "ma": "334",
+   "ten": "Phải trả người lao động",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "334-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "334"
+     ]
+    },
+    {
+     "id": "334-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "334"
+     ]
+    },
+    {
+     "id": "334-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "334"
+     ]
+    },
+    {
+     "id": "334-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "334"
+     ]
+    },
+    {
+     "id": "334-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "334"
+     ]
+    },
+    {
+     "id": "334-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "334"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "335",
+   "ma": "335",
+   "ten": "Chi phí phải trả",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "335-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "335"
+     ]
+    },
+    {
+     "id": "335-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "335"
+     ]
+    },
+    {
+     "id": "335-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "335"
+     ]
+    },
+    {
+     "id": "335-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "335"
+     ]
+    },
+    {
+     "id": "335-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "335"
+     ]
+    },
+    {
+     "id": "335-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "335"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "336",
+   "ma": "336",
+   "ten": "Phải trả nội bộ",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "336-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "336"
+     ]
+    },
+    {
+     "id": "336-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "336"
+     ]
+    },
+    {
+     "id": "336-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "336"
+     ]
+    },
+    {
+     "id": "336-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "336"
+     ]
+    },
+    {
+     "id": "336-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "336"
+     ]
+    },
+    {
+     "id": "336-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "336"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "338",
+   "ma": "338",
+   "ten": "Phải trả, phải nộp khác",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "338-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "338"
+     ]
+    },
+    {
+     "id": "338-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "338"
+     ]
+    },
+    {
+     "id": "338-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "338"
+     ]
+    },
+    {
+     "id": "338-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "338"
+     ]
+    },
+    {
+     "id": "338-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "338"
+     ]
+    },
+    {
+     "id": "338-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDuDoiTuong",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "338"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "341",
+   "ma": "341",
+   "ten": "Vay và nợ thuê tài chính",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "341-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "341"
+     ]
+    },
+    {
+     "id": "341-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "341"
+     ]
+    },
+    {
+     "id": "341-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "341"
+     ]
+    },
+    {
+     "id": "341-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "341"
+     ]
+    },
+    {
+     "id": "341-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "341"
+     ]
+    },
+    {
+     "id": "341-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "341"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "352",
+   "ma": "352",
+   "ten": "Dự phòng phải trả",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "352-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "352"
+     ]
+    },
+    {
+     "id": "352-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "352"
+     ]
+    },
+    {
+     "id": "352-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "352"
+     ]
+    },
+    {
+     "id": "352-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "352"
+     ]
+    },
+    {
+     "id": "352-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "352"
+     ]
+    },
+    {
+     "id": "352-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "352"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "353",
+   "ma": "353",
+   "ten": "Quỹ khen thưởng phúc lợi",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "353-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "353"
+     ]
+    },
+    {
+     "id": "353-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "353"
+     ]
+    },
+    {
+     "id": "353-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "353"
+     ]
+    },
+    {
+     "id": "353-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "353"
+     ]
+    },
+    {
+     "id": "353-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "353"
+     ]
+    },
+    {
+     "id": "353-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "353"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "356",
+   "ma": "356",
+   "ten": "Quỹ phát triển khoa học và công nghệ",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "356-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "356"
+     ]
+    },
+    {
+     "id": "356-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "356"
+     ]
+    },
+    {
+     "id": "356-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "356"
+     ]
+    },
+    {
+     "id": "356-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "356"
+     ]
+    },
+    {
+     "id": "356-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "356"
+     ]
+    },
+    {
+     "id": "356-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "356"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "411",
+   "ma": "411",
+   "ten": "Vốn đầu tư của chủ sở hữu",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "411-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "411"
+     ]
+    },
+    {
+     "id": "411-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "411"
+     ]
+    },
+    {
+     "id": "411-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "411"
+     ]
+    },
+    {
+     "id": "411-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "411"
+     ]
+    },
+    {
+     "id": "411-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "411"
+     ]
+    },
+    {
+     "id": "411-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "411"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "413",
+   "ma": "413",
+   "ten": "Chênh lệch tỷ giá hối đoái",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "413-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "413"
+     ]
+    },
+    {
+     "id": "413-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "413"
+     ]
+    },
+    {
+     "id": "413-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "413"
+     ]
+    },
+    {
+     "id": "413-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "413"
+     ]
+    },
+    {
+     "id": "413-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "413"
+     ]
+    },
+    {
+     "id": "413-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "413"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "418",
+   "ma": "418",
+   "ten": "Các quỹ thuộc vốn chủ sở hữu",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "418-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "418"
+     ]
+    },
+    {
+     "id": "418-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "418"
+     ]
+    },
+    {
+     "id": "418-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "418"
+     ]
+    },
+    {
+     "id": "418-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "418"
+     ]
+    },
+    {
+     "id": "418-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "418"
+     ]
+    },
+    {
+     "id": "418-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "418"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "419",
+   "ma": "419",
+   "ten": "Cổ phiếu quỹ",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "419-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "419"
+     ]
+    },
+    {
+     "id": "419-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "419"
+     ]
+    },
+    {
+     "id": "419-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "419"
+     ]
+    },
+    {
+     "id": "419-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "419"
+     ]
+    },
+    {
+     "id": "419-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "419"
+     ]
+    },
+    {
+     "id": "419-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "419"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "421",
+   "ma": "421",
+   "ten": "Lợi nhuận sau thuế chưa phân phối",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "421-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "421"
+     ]
+    },
+    {
+     "id": "421-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "421"
+     ]
+    },
+    {
+     "id": "421-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "421"
+     ]
+    },
+    {
+     "id": "421-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "421"
+     ]
+    },
+    {
+     "id": "421-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "421"
+     ]
+    },
+    {
+     "id": "421-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "421"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "511",
+   "ma": "511",
+   "ten": "Doanh thu bán hàng và cung cấp dịch vụ",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "511-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "511"
+     ]
+    },
+    {
+     "id": "511-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "511"
+     ]
+    },
+    {
+     "id": "511-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "511"
+     ]
+    },
+    {
+     "id": "511-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "511"
+     ]
+    },
+    {
+     "id": "511-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "511"
+     ]
+    },
+    {
+     "id": "511-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "511"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "515",
+   "ma": "515",
+   "ten": "Doanh thu hoạt động tài chính",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "515-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "515"
+     ]
+    },
+    {
+     "id": "515-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "515"
+     ]
+    },
+    {
+     "id": "515-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "515"
+     ]
+    },
+    {
+     "id": "515-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "515"
+     ]
+    },
+    {
+     "id": "515-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "515"
+     ]
+    },
+    {
+     "id": "515-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "515"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "611",
+   "ma": "611",
+   "ten": "Mua hàng",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "611-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "611"
+     ]
+    },
+    {
+     "id": "611-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "611"
+     ]
+    },
+    {
+     "id": "611-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "611"
+     ]
+    },
+    {
+     "id": "611-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "611"
+     ]
+    },
+    {
+     "id": "611-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "611"
+     ]
+    },
+    {
+     "id": "611-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "611"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "631",
+   "ma": "631",
+   "ten": "Giá thành sản xuất",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "631-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "631"
+     ]
+    },
+    {
+     "id": "631-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "631"
+     ]
+    },
+    {
+     "id": "631-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "631"
+     ]
+    },
+    {
+     "id": "631-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "631"
+     ]
+    },
+    {
+     "id": "631-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "631"
+     ]
+    },
+    {
+     "id": "631-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "631"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "632",
+   "ma": "632",
+   "ten": "Giá vốn hàng bán",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "632-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "632"
+     ]
+    },
+    {
+     "id": "632-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "632"
+     ]
+    },
+    {
+     "id": "632-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "632"
+     ]
+    },
+    {
+     "id": "632-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "632"
+     ]
+    },
+    {
+     "id": "632-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "632"
+     ]
+    },
+    {
+     "id": "632-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "632"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "635",
+   "ma": "635",
+   "ten": "Chi phí tài chính",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "635-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "635"
+     ]
+    },
+    {
+     "id": "635-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "635"
+     ]
+    },
+    {
+     "id": "635-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "635"
+     ]
+    },
+    {
+     "id": "635-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "635"
+     ]
+    },
+    {
+     "id": "635-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "635"
+     ]
+    },
+    {
+     "id": "635-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "635"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "642",
+   "ma": "642",
+   "ten": "Chi phí quản lý kinh doanh",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "642-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "642"
+     ]
+    },
+    {
+     "id": "642-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "642"
+     ]
+    },
+    {
+     "id": "642-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "642"
+     ]
+    },
+    {
+     "id": "642-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "642"
+     ]
+    },
+    {
+     "id": "642-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "642"
+     ]
+    },
+    {
+     "id": "642-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "642"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "711",
+   "ma": "711",
+   "ten": "Thu nhập khác",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "711-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "711"
+     ]
+    },
+    {
+     "id": "711-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "711"
+     ]
+    },
+    {
+     "id": "711-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "711"
+     ]
+    },
+    {
+     "id": "711-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "711"
+     ]
+    },
+    {
+     "id": "711-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "711"
+     ]
+    },
+    {
+     "id": "711-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "711"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "811",
+   "ma": "811",
+   "ten": "Chi phí khác",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "811-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "811"
+     ]
+    },
+    {
+     "id": "811-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "811"
+     ]
+    },
+    {
+     "id": "811-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "811"
+     ]
+    },
+    {
+     "id": "811-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "811"
+     ]
+    },
+    {
+     "id": "811-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "811"
+     ]
+    },
+    {
+     "id": "811-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "811"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "821",
+   "ma": "821",
+   "ten": "Chi phí thuế thu nhập doanh nghiệp",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "821-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "821"
+     ]
+    },
+    {
+     "id": "821-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "821"
+     ]
+    },
+    {
+     "id": "821-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "821"
+     ]
+    },
+    {
+     "id": "821-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "821"
+     ]
+    },
+    {
+     "id": "821-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "821"
+     ]
+    },
+    {
+     "id": "821-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "821"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "911",
+   "ma": "911",
+   "ten": "Xác định kết quả kinh doanh",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "911-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "911"
+     ]
+    },
+    {
+     "id": "911-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "911"
+     ]
+    },
+    {
+     "id": "911-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "911"
+     ]
+    },
+    {
+     "id": "911-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "911"
+     ]
+    },
+    {
+     "id": "911-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "911"
+     ]
+    },
+    {
+     "id": "911-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "911"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "TONG",
+   "ma": "TONG",
+   "ten": "Tổng cộng",
+   "cap": 0,
+   "kieu": "tong",
+   "bieuThuc": "[111]+[112]+[121]+[128]+[131]+[133]+[136]+[138]+[141]+[151]+[152]+[153]+[154]+[155]+[156]+[157]+[211]+[214]+[217]+[228]+[229]+[241]+[242]+[331]+[333]+[334]+[335]+[336]+[338]+[341]+[352]+[353]+[356]+[411]+[413]+[418]+[419]+[421]+[511]+[515]+[611]+[631]+[632]+[635]+[642]+[711]+[811]+[821]+[911]",
+   "dam": true,
+   "phapDinh": true
+  }
+ ]
+}
