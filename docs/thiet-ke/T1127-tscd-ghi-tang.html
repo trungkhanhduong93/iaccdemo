@@ -384,6 +384,12 @@ html{zoom:.9}
       width: 100%;
       table-layout: fixed;
     }
+    /* Kéo giãn cột: tay kéo ở mép phải tiêu đề, rộng hơn khung thì cuộn ngang */
+    .fsf .tscd-tbl td, .fsf .tscd-tbl th { overflow: hidden; text-overflow: ellipsis; }
+    .ct-than .tbl-wrap.tscd-cuon { overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: thin; }
+    .ds-keo-rong { position: absolute; top: 0; right: 0; width: 8px; height: 100%; z-index: 2; cursor: col-resize; touch-action: none; }
+    .ds-keo-rong:hover, .ds-keo-rong.dang-keo { background: linear-gradient(to left, var(--blue) 2px, transparent 2px); }
+    body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-select: none !important; }
     .fsf .tscd-tbl thead tr:first-child th {
       padding: 3px 6px;
       font-size: 12px;
@@ -974,7 +980,7 @@ html{zoom:.9}
             <h2>Quá trình sử dụng và khấu hao</h2>
           </div>
           <div class="ct-than">
-            <div class="tbl-wrap">
+            <div class="tbl-wrap tscd-cuon">
               <table class="tbl bang-sua tscd-tbl">
                 <colgroup>
                   <col style="width: 3%;" />
@@ -1483,12 +1489,12 @@ html{zoom:.9}
         </div>
         <div class="note">
           <svg class="ic sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 10v6M12 7h.01" /></svg>
-          <span id="xoa-note">Xoá khấu hao từ tháng mới nhất về trước ở màn Tính khấu hao. Mỗi lần xoá là xoá cả tháng, gồm mọi tài sản.</span>
+          <span id="xoa-note">Mở hộp Tính khấu hao, chọn cửa hàng rồi xoá từ tháng mới nhất về trước. Mỗi lần xoá là xoá chứng từ tháng đó của cửa hàng, gồm mọi tài sản ở cửa hàng.</span>
         </div>
       </div>
       <div class="ct-modal-f">
         <button type="button" class="xp-btn-outline" data-close-modal>Đóng</button>
-        <a class="xp-btn-sua" id="btn-mo-tinh-kh" href="T1127-tscd-tinh-khau-hao.html" style="text-decoration: none;">Mở Tính khấu hao</a>
+        <a class="xp-btn-sua" id="btn-mo-tinh-kh" href="T1127-tscd-danh-sach.html#tinh" style="text-decoration: none;">Mở Tính khấu hao</a>
       </div>
     </div>
   </div>
@@ -2500,7 +2506,7 @@ html{zoom:.9}
         var conKh = st.doneMonths > 0;
         document.getElementById('btn-mo-tinh-kh').hidden = !conKh;
         document.getElementById('xoa-note').textContent = conKh
-          ? 'Xoá khấu hao từ tháng mới nhất về trước ở màn Tính khấu hao. Mỗi lần xoá là xoá cả tháng, gồm mọi tài sản.'
+          ? 'Mở hộp Tính khấu hao, chọn cửa hàng rồi xoá từ tháng mới nhất về trước. Mỗi lần xoá là xoá chứng từ tháng đó của cửa hàng, gồm mọi tài sản ở cửa hàng.'
           : 'Bấm Huỷ biến động gần nhất ở đáy thẻ tới khi hết phiếu, rồi xoá thẻ.';
       }
 
@@ -2989,6 +2995,50 @@ html{zoom:.9}
       });
       document.getElementById('btn-dong-top').addEventListener('click', function () {
         showToast('Đã đóng thẻ tài sản.');
+      });
+
+      // Kéo giãn cột cho hai bảng của thẻ. Bấm đúp vào tay kéo thì cả bảng về bề rộng mặc định.
+      document.querySelectorAll('.tscd-tbl').forEach(function (bang) {
+        var khung = bang.parentElement;
+        var cot = Array.prototype.slice.call(bang.querySelectorAll('colgroup col'));
+        var ths = Array.prototype.slice.call(bang.querySelectorAll('thead tr:first-child th'));
+        var macDinh = cot.map(function (c) { return c.style.width; });
+        ths.forEach(function (th, i) {
+          var tay = document.createElement('span');
+          tay.className = 'ds-keo-rong';
+          tay.title = 'Kéo để giãn cột, bấm đúp để về mặc định';
+          th.appendChild(tay);
+          tay.addEventListener('pointerdown', function (e) {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            var tiLe = bang.getBoundingClientRect().width / bang.offsetWidth || 1;
+            var rong = ths.map(function (t) { return t.getBoundingClientRect().width / tiLe; });
+            var x0 = e.clientX, cuoi = rong.length - 1;
+            tay.setPointerCapture(e.pointerId);
+            tay.classList.add('dang-keo');
+            document.body.classList.add('dang-keo-cot');
+            function keo(ev) {
+              var moi = rong.slice();
+              moi[i] = Math.max(44, rong[i] + (ev.clientX - x0) / tiLe);
+              var tong = moi.reduce(function (a, b) { return a + b; }, 0);
+              // Hẹp hơn khung thì cột cuối nhận phần dư, bảng luôn kín khung.
+              if (tong < khung.clientWidth) { moi[cuoi] += khung.clientWidth - tong; tong = khung.clientWidth; }
+              cot.forEach(function (c, k) { c.style.width = moi[k] + 'px'; });
+              bang.style.width = tong + 'px';
+            }
+            function tha() {
+              tay.removeEventListener('pointermove', keo);
+              tay.classList.remove('dang-keo');
+              document.body.classList.remove('dang-keo-cot');
+            }
+            tay.addEventListener('pointermove', keo);
+            tay.addEventListener('lostpointercapture', tha, { once: true });
+          });
+          tay.addEventListener('dblclick', function () {
+            cot.forEach(function (c, k) { c.style.width = macDinh[k]; });
+            bang.style.width = '';
+          });
+        });
       });
 
       window.addEventListener('hashchange', function () {
