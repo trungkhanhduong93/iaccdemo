@@ -13,7 +13,7 @@
 
 - Sửa theo góp ý: mục lục thoáng hơn; gộp Lưu và Chốt thành một nút Lưu (đã lưu thì thành Sửa); cảnh báo đầu tờ khi sổ đổi sau khi lưu (nút Lấy lại số liệu) hoặc khi lệch báo cáo tài chính; ghim thanh nút khi cuộn.
 
-- Đang soạn: nút Lấy lại số liệu cho cả tờ (hỏi trước khi bỏ số sửa tay) và nút ↻ từng chỉ tiêu; dòng nhập tay giữ nguyên.
+- Đang soạn: nút Lấy lại số liệu cho cả tờ (hỏi trước khi bỏ số sửa tay) và nút ở đầu mỗi bảng con; dòng nhập tay giữ nguyên.
 
 ## Đã kiểm
 

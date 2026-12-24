@@ -72,7 +72,7 @@ function Soan() {
 
   // Đang soạn: số lấy theo sổ, riêng ô đã sửa tay thì giữ. Lấy lại số liệu là bỏ số sửa tay của dòng có nguồn từ sổ;
   // dòng không có nguồn (đơn vị nhập tay) giữ nguyên.
-  const [hoiLayLai, setHoiLayLai] = useState(false)
+  const [hoi, setHoi] = useState<{ khoa: string[]; ten: string } | null>(null)
   // Trạng thái đứng cạnh tên báo cáo, nút đứng trước Hướng dẫn: chỗ chừa sẵn ở phần đầu (ThanhChonBaoCao)
   const [dau, setDau] = useState<{ ten?: Element | null; nut?: Element | null }>({})
   useLayoutEffect(() => {
@@ -83,6 +83,19 @@ function Soan() {
   const boSuaTay = (khoaBo: string[], thongBao: string) => {
     doi({ ...nd, so: Object.fromEntries(Object.entries(nd.so).filter(([k]) => !khoaBo.includes(k))) })
     toast(thongBao)
+  }
+
+  // 'VI' gom các dòng VI03 đến VI10, là dòng đơn không có dấu chấm
+  const dongBang = (tienTo: string) => sl.dong.filter(d => tienTo === 'VI' ? /^VI(0[3-9]|10)$/.test(d.id) : d.id === tienTo || d.id.startsWith(tienTo + '.') || (tienTo === 'V10' && /^V10(P|TH|T\.)/.test(d.id)))
+  // Dòng sổ mà một bảng con lấy số: bảng chi tiết, tăng giảm lấy lại theo dòng gốc của nó; bảng tự nhập thì không có
+  const nguonBang = (k: Khoi) => k.loai === 'soDu' || k.loai === 'phatSinh' ? dongBang(k.tienTo).map(d => d.id)
+    : k.loai === 'chiTiet' ? [k.dong]
+      : k.loai === 'tangGiam' ? [...k.cot, ...(k.haoMon ?? [])].map(c => c.dong) : []
+  const layLaiBang = (k: Khoi) => {
+    const ds = nguonBang(k)
+    const khoaSua = soSuaTay.filter(x => ds.includes(x.slice(0, x.lastIndexOf('.'))))
+    if (khoaSua.length) setHoi({ khoa: khoaSua, ten: k.ten })
+    else boSuaTay([], `Đã lấy số mới nhất từ sổ: ${k.ten}`)
   }
 
   const oSo = (id: string, cot: string, ten: string, k: Khoi, nhapDuoc: boolean) => {
@@ -99,26 +112,17 @@ function Soan() {
   }
 
   const bangSo = (k: Extract<Khoi, { loai: 'soDu' | 'phatSinh' }>) => {
-    // 'VI' gom các dòng VI03 đến VI10, là dòng đơn không có dấu chấm
-    const ds = sl.dong.filter(d => k.tienTo === 'VI' ? /^VI(0[3-9]|10)$/.test(d.id) : d.id === k.tienTo || d.id.startsWith(k.tienTo + '.') || (k.tienTo === 'V10' && /^V10(P|TH|T\.)/.test(d.id)))
+    const ds = dongBang(k.tienTo)
     return (
       <table className="tm-bang">
-        <thead><tr><th>Chỉ tiêu</th><th className="num">{k.loai === 'soDu' ? 'Cuối năm' : 'Năm nay'}</th><th className="num">{k.loai === 'soDu' ? 'Đầu năm' : 'Năm trước'}</th>{!khoa && <th className="tm-lay" />}</tr></thead>
+        <thead><tr><th>Chỉ tiêu</th><th className="num">{k.loai === 'soDu' ? 'Cuối năm' : 'Năm nay'}</th><th className="num">{k.loai === 'soDu' ? 'Đầu năm' : 'Năm trước'}</th></tr></thead>
         <tbody>
           {ds.filter(d => !(d.kieu === 'tieuDe' && d.id === k.tienTo)).map(d => d.kieu === 'tieuDe'
-            ? <tr key={d.id} className="dam"><td colSpan={khoa ? 3 : 4}>{d.ten}</td></tr>
+            ? <tr key={d.id} className="dam"><td colSpan={3}>{d.ten}</td></tr>
             : (
               <tr key={d.id} className={d.kieu === 'tong' || d.dam ? 'dam' : ''}>
                 <td>{d.ten}</td>
                 {COT.map(c => <Fragment key={c}>{oSo(d.id, c, d.ten, k, d.kieu !== 'tong')}</Fragment>)}
-                {!khoa && (
-                  <td className="tm-lay">
-                    {d.kieu === 'chiTiet' && (
-                      <button title="Lấy lại số liệu chỉ tiêu này" aria-label={`Lấy lại số liệu: ${d.ten}`}
-                        onClick={() => boSuaTay(COT.map(c => `${d.id}.${c}`), `Đã lấy lại số liệu: ${d.ten}`)}>↻</button>
-                    )}
-                  </td>
-                )}
               </tr>
             ))}
         </tbody>
@@ -259,14 +263,14 @@ function Soan() {
         <button className="btn" onClick={() => setXemIn(!xemIn)}>{xemIn ? 'Quay lại soạn' : 'Xem bản in'}</button>
         {xemIn && <button className="btn" onClick={() => window.print()}>In</button>}
         {!nd.chot && !xemIn && (
-          <button className="btn" onClick={() => soSuaTay.length ? setHoiLayLai(true) : boSuaTay([], 'Đã lấy số mới nhất từ sổ')}>Lấy lại số liệu</button>
+          <button className="btn" onClick={() => soSuaTay.length ? setHoi({ khoa: soSuaTay, ten: 'toàn bộ thuyết minh' }) : boSuaTay([], 'Đã lấy số mới nhất từ sổ')}>Lấy lại số liệu</button>
         )}
         {nd.chot ? <button className="btn" onClick={sua}>Sửa</button> : <button className="btn pri" onClick={luu}>Lưu</button>}
       </>, dau.nut)}
-      {hoiLayLai && (
-        <ThongBao loai="hoi" tieuDe="Lấy lại toàn bộ số liệu?" onDong={() => setHoiLayLai(false)}
-          moTa={`${soSuaTay.length} ô bạn đã sửa tay sẽ trở về số theo sổ. Chữ đã điền, bảng tự thêm và dòng nhập tay giữ nguyên.`}
-          nut={{ ten: 'Lấy lại', onClick: () => { boSuaTay(soSuaTay, 'Đã lấy lại toàn bộ số liệu'); setHoiLayLai(false) } }} />
+      {hoi && (
+        <ThongBao loai="hoi" tieuDe={`Lấy lại số liệu ${hoi.ten}?`} onDong={() => setHoi(null)}
+          moTa={`${hoi.khoa.length} ô bạn đã sửa tay sẽ trở về số theo sổ. Chữ đã điền, bảng tự thêm và dòng nhập tay giữ nguyên.`}
+          nut={{ ten: 'Lấy lại', onClick: () => { boSuaTay(hoi.khoa, `Đã lấy lại số liệu ${hoi.ten}`); setHoi(null) } }} />
       )}
       <div className={`tm-khung${xemIn ? ' xem-in' : ''}`}>
         {!xemIn && (
@@ -323,7 +327,10 @@ function Soan() {
               <h3>{m.id}. {m.ten}</h3>
               {m.khoi.map(k => (
                 <div key={k.id} id={'tm-' + k.id} className="tm-khoi">
-                  <h4>{k.ten}{!xemIn && <small>{k.nguon}</small>}</h4>
+                  <h4>
+                    {k.ten}{!xemIn && <small>{k.nguon}</small>}
+                    {!khoa && nguonBang(k).length > 0 && <button className="btn sm tm-lay" onClick={() => layLaiBang(k)}>Lấy lại số liệu</button>}
+                  </h4>
                   {veKhoi(k)}
                   {!xemIn && chenhLech(k, sl).map(d => (
                     <div key={d.dong} className="tm-lech">Lệch {money(d.tm - d.b!)} so với chỉ tiêu {d.ma} trên {d.mau === 'B01' ? 'Báo cáo tình hình tài chính' : 'Báo cáo kết quả kinh doanh'} ({money(d.b!)}).</div>
