@@ -4,7 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
-| T1125 | Bảng cân đối số phát sinh (10.2.1, TT99, TT133) xem dạng lưới, thêm dòng tài khoản chi tiết, tiêu đề 2 cấp, lọc tài khoản và cửa hàng, đường dẫn đúng nhóm sổ sách | dinhlanphuongipacc | Xong | Kiểm typecheck, build, kiem_tra --nhanh, xem tay gói Pro TT99; chưa xem TT133, điện thoại. Còn 10.2.2 đến 10.2.6 và báo cáo tự tạo chưa đổi |
+| T1125 | Bảng cân đối số phát sinh (10.2.1, TT99, TT133) xem dạng lưới, thêm dòng tài khoản chi tiết, tiêu đề 2 cấp, lọc tài khoản và cửa hàng, đường dẫn đúng nhóm sổ sách | dinhlanphuongipacc | Xong | Kiểm typecheck, build, kiem_tra --nhanh, xem tay gói Pro TT99; chưa xem TT133, điện thoại. Đã đổi tiếp 10.2.2 đến 10.2.6 và sửa chữ tiêu đề bị cắt khi cột kéo giãn. Còn báo cáo tự tạo chưa đổi |
 | T1123 | Trình sửa công thức báo cáo: bỏ dòng nhóm tiêu đề ở lưới dưới, nút Khai báo bỏ khung, ô Field nhóm và Bảng nhóm để trống khi chưa chọn (QD143) | Trum | 24/12/2026 | [nhật ký](../nhat-ky/2026-12-24-trum-gon-luoi-cong-thuc.md) |
 | T1122 | Báo cáo 3.2.10 chỉ so tổng Bán hàng POS với tổng Phiếu thu tiền, bỏ so từng quỹ (QD142) | Trum | 23/12/2026 | [nhật ký](../nhat-ky/2026-12-23-trum-3-2-10-chi-so-tong.md) |
 | T1121 | Báo cáo 3.2.10 trên điện thoại dựng theo mẫu D như 3.2.7, 3.2.8 (QD142) | Trum | 23/12/2026 | [nhật ký](../nhat-ky/2026-12-23-trum-3-2-10-dien-thoai-mau-d.md) |
