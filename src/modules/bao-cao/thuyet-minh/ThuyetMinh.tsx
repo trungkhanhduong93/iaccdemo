@@ -1,5 +1,5 @@
 // Bản mẫu màn soạn Thuyết minh BCTC (10.2.5) TT99, TT133: mục lục, tờ thuyết minh sửa tại chỗ, ô nổi nguồn số (T1133).
-import { Fragment, useLayoutEffect, useMemo, useState } from 'react'
+import { Fragment, useLayoutEffect, useMemo, useState, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import type { ModuleDef, ScreenDef } from '../../types'
 import { donViHienTai, useSession } from '../../../app/session'
@@ -97,6 +97,40 @@ function Soan() {
     else boSuaTay([], `Đã lấy số mới nhất từ sổ: ${k.ten}`)
   }
 
+  // Độ rộng cột (%) người dùng tự kéo, nhớ theo từng bảng trong trình duyệt. Tờ in không dùng.
+  const [rong, setRong] = useState<Record<string, number[]>>(docRong)
+  const ghiRong = (r: Record<string, number[]>) => {
+    setRong(r)
+    try { localStorage.setItem(KHOA_RONG, JSON.stringify(r)) } catch { /* trình duyệt chặn lưu thì chỉ giữ tới khi rời màn */ }
+  }
+  const nhomCot = (id: string, n: number, inAn: boolean) => {
+    if (inAn) return null
+    const dau = n > 3 ? 24 : 40
+    const w = rong[id]?.length === n ? rong[id] : [dau, ...Array<number>(n - 1).fill((100 - dau) / (n - 1))]
+    return <colgroup>{w.map((x, i) => <col key={i} style={{ width: `${x}%` }} />)}</colgroup>
+  }
+  // Kéo mép phải tiêu đề: cột này rộng ra thì cột bên cạnh hẹp lại, bảng giữ nguyên bề ngang
+  const keoCot = (e: PointerEvent<HTMLElement>, id: string, i: number) => {
+    e.preventDefault()
+    const o = [...e.currentTarget.closest('tr')!.children].filter(x => !x.classList.contains('tm-xoa'))
+    const px = o.map(x => x.getBoundingClientRect().width)
+    const tong = px.reduce((a, x) => a + x, 0)
+    const w = px.map(x => x / tong * 100)
+    const tu = e.clientX, cap = w[i] + w[i + 1]
+    const keo = (ev: globalThis.PointerEvent) => {
+      const moi = [...w]
+      moi[i] = Math.min(cap - 8, Math.max(8, w[i] + (ev.clientX - tu) / tong * 100))
+      moi[i + 1] = cap - moi[i]
+      ghiRong({ ...rong, [id]: moi })
+    }
+    const tha = () => { window.removeEventListener('pointermove', keo); window.removeEventListener('pointerup', tha) }
+    window.addEventListener('pointermove', keo)
+    window.addEventListener('pointerup', tha)
+  }
+  const mepKeo = (id: string, i: number, n: number, inAn: boolean) => inAn || i >= n - 1 ? null
+    : <i className="tm-keo" title="Kéo để đổi độ rộng, bấm đúp để về mặc định" onPointerDown={e => keoCot(e, id, i)}
+        onDoubleClick={() => ghiRong(Object.fromEntries(Object.entries(rong).filter(([k]) => k !== id)))} />
+
   const oSo = (id: string, cot: string, ten: string, k: Khoi, nhapDuoc: boolean, khoa: boolean) => {
     const khoaO = `${id}.${cot}`
     const v = sl.so(id, cot)
@@ -116,9 +150,11 @@ function Soan() {
 
   const bangSo = (k: Extract<Khoi, { loai: 'soDu' | 'phatSinh' }>, khoa: boolean, lopBang: string) => {
     const ds = dongBang(k.tienTo)
+    const inAn = lopBang !== 'tm-bang'
     return (
       <table className={lopBang}>
-        <thead><tr><th>Chỉ tiêu</th><th className="num">{k.loai === 'soDu' ? 'Cuối năm' : 'Năm nay'}</th><th className="num">{k.loai === 'soDu' ? 'Đầu năm' : 'Năm trước'}</th></tr></thead>
+        {nhomCot(k.id, 3, inAn)}
+        <thead><tr><th>Chỉ tiêu{mepKeo(k.id, 0, 3, inAn)}</th><th className="num">{k.loai === 'soDu' ? 'Cuối năm' : 'Năm nay'}{mepKeo(k.id, 1, 3, inAn)}</th><th className="num">{k.loai === 'soDu' ? 'Đầu năm' : 'Năm trước'}</th></tr></thead>
         <tbody>
           {ds.filter(d => !(d.kieu === 'tieuDe' && d.id === k.tienTo)).map(d => d.kieu === 'tieuDe'
             ? <tr key={d.id} className="dam"><td colSpan={3}>{d.ten}</td></tr>
@@ -136,9 +172,11 @@ function Soan() {
   const bangChiTiet = (k: Extract<Khoi, { loai: 'chiTiet' }>, lopBang: string) => {
     const tiLe = k.ds.map(x => x[1])
     const [cuoi, dau] = COT.map(c => chiaTiLe(sl.so(k.dong, c), tiLe))
+    const inAn = lopBang !== 'tm-bang'
     return (
       <table className={lopBang}>
-        <thead><tr><th>{k.cotTen}</th><th className="num">Cuối năm</th><th className="num">Đầu năm</th></tr></thead>
+        {nhomCot(k.id, 3, inAn)}
+        <thead><tr><th>{k.cotTen}{mepKeo(k.id, 0, 3, inAn)}</th><th className="num">Cuối năm{mepKeo(k.id, 1, 3, inAn)}</th><th className="num">Đầu năm</th></tr></thead>
         <tbody>
           {k.ds.map(([ten], i) => <tr key={ten}><td>{ten}</td><td className="num">{money(cuoi[i])}</td><td className="num">{money(dau[i])}</td></tr>)}
           <tr className="dam"><td>Cộng</td><td className="num">{money(sl.so(k.dong, 'C01'))}</td><td className="num">{money(sl.so(k.dong, 'C02'))}</td></tr>
@@ -171,9 +209,12 @@ function Soan() {
         </Fragment>
       )
     }
+    const inAn = lopBang !== 'tm-bang'
+    const n = k.cot.length + 2
     return (
       <table className={lopBang}>
-        <thead><tr><th>Chỉ tiêu</th>{k.cot.map(c => <th key={c.t} className="num">{c.t}</th>)}<th className="num">Cộng</th></tr></thead>
+        {nhomCot(k.id, n, inAn)}
+        <thead><tr><th>Chỉ tiêu{mepKeo(k.id, 0, n, inAn)}</th>{k.cot.map((c, i) => <th key={c.t} className="num">{c.t}{mepKeo(k.id, i + 1, n, inAn)}</th>)}<th className="num">Cộng</th></tr></thead>
         <tbody>
           {nhom(k.haoMon ? 'Nguyên giá' : '', k.cot)}
           {k.haoMon && nhom('Hao mòn luỹ kế', k.haoMon)}
@@ -189,7 +230,8 @@ function Soan() {
     return (
       <>
         <table className={lopBang}>
-          <thead><tr>{k.cot.map(c => <th key={c.t} className={c.so ? 'num' : ''}>{c.t}</th>)}{!khoa && <th className="tm-xoa" />}</tr></thead>
+          {nhomCot(k.id, k.cot.length, lopBang !== 'tm-bang')}
+          <thead><tr>{k.cot.map((c, i) => <th key={c.t} className={c.so ? 'num' : ''}>{c.t}{mepKeo(k.id, i, k.cot.length, lopBang !== 'tm-bang')}</th>)}{!khoa && <th className="tm-xoa" />}</tr></thead>
           <tbody>
             {dong.length === 0 && <tr><td colSpan={k.cot.length + (khoa ? 0 : 1)} className="tm-trong">Không phát sinh</td></tr>}
             {dong.map((d, i) => (
@@ -369,4 +411,8 @@ function Soan() {
   )
 }
 
+const KHOA_RONG = 'iacc-thuyet-minh:rong-cot'
+function docRong(): Record<string, number[]> {
+  try { return JSON.parse(localStorage.getItem(KHOA_RONG) ?? '{}') } catch { return {} }
+}
 const NHAP_TAY = 'Đơn vị nhập tay, hệ thống chưa tách được từ sổ'
