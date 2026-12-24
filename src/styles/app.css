@@ -57259,6 +57259,9 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 .tm-o.sua { background: var(--amber-t); }
 .tm-o.chon { outline: 2px solid var(--blue); outline-offset: -2px; }
 .tm-bang .tm-xoa { width: 60px; text-align: center; }
+.tm-bang .tm-lay { width: 36px; padding: 0; text-align: center; }
+.tm-lay button { width: 100%; padding: 4px 0; color: var(--blue); font-size: 15px; }
+.tm-lay button:hover { background: var(--tint); }
 .tm-trong { color: var(--muted); }
 .tm-chu label { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 10px; margin-bottom: 8px; align-items: start; }
 .tm-chu label > span { padding-top: 7px; color: var(--muted); font-size: 13px; }

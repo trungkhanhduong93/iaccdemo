@@ -6,6 +6,7 @@ import { money } from '../../../ui/format'
 import { OSoGo } from '../../../ui/OSoGo'
 import { Select } from '../../../ui/Dropdown'
 import { PageHead } from '../../../ui/Page'
+import { ThongBao } from '../../../ui/ThongBao'
 import { mucThuyetMinh, type Khoi } from './khoi'
 import { COT, NAM, chiaTiLe, docNoiDung, luuNoiDung, tinhSoLieu, type NoiDung, type SoLieu } from './so-lieu'
 
@@ -69,6 +70,16 @@ function Soan() {
   const layLai = () => { if (moiNhat) ghiSo(moiNhat, nd.suaTruocChot ?? {}, 'Đã lấy lại số liệu và lưu') }
   const sua = () => doi({ ...nd, chot: undefined, suaTruocChot: undefined, so: nd.suaTruocChot ?? {} })
 
+  // Đang soạn: số lấy theo sổ, riêng ô đã sửa tay thì giữ. Lấy lại số liệu là bỏ số sửa tay của dòng có nguồn từ sổ;
+  // dòng không có nguồn (đơn vị nhập tay) giữ nguyên.
+  const [hoiLayLai, setHoiLayLai] = useState(false)
+  const coNguon = (id: string) => sl.dong.some(d => d.id === id && d.kieu === 'chiTiet')
+  const soSuaTay = Object.keys(nd.so).filter(k => coNguon(k.slice(0, k.lastIndexOf('.'))))
+  const boSuaTay = (khoaBo: string[], thongBao: string) => {
+    doi({ ...nd, so: Object.fromEntries(Object.entries(nd.so).filter(([k]) => !khoaBo.includes(k))) })
+    toast(thongBao)
+  }
+
   const oSo = (id: string, cot: string, ten: string, k: Khoi, nhapDuoc: boolean) => {
     const khoaO = `${id}.${cot}`
     const v = sl.so(id, cot)
@@ -87,14 +98,22 @@ function Soan() {
     const ds = sl.dong.filter(d => k.tienTo === 'VI' ? /^VI(0[3-9]|10)$/.test(d.id) : d.id === k.tienTo || d.id.startsWith(k.tienTo + '.') || (k.tienTo === 'V10' && /^V10(P|TH|T\.)/.test(d.id)))
     return (
       <table className="tm-bang">
-        <thead><tr><th>Chỉ tiêu</th><th className="num">{k.loai === 'soDu' ? 'Cuối năm' : 'Năm nay'}</th><th className="num">{k.loai === 'soDu' ? 'Đầu năm' : 'Năm trước'}</th></tr></thead>
+        <thead><tr><th>Chỉ tiêu</th><th className="num">{k.loai === 'soDu' ? 'Cuối năm' : 'Năm nay'}</th><th className="num">{k.loai === 'soDu' ? 'Đầu năm' : 'Năm trước'}</th>{!khoa && <th className="tm-lay" />}</tr></thead>
         <tbody>
           {ds.filter(d => !(d.kieu === 'tieuDe' && d.id === k.tienTo)).map(d => d.kieu === 'tieuDe'
-            ? <tr key={d.id} className="dam"><td colSpan={3}>{d.ten}</td></tr>
+            ? <tr key={d.id} className="dam"><td colSpan={khoa ? 3 : 4}>{d.ten}</td></tr>
             : (
               <tr key={d.id} className={d.kieu === 'tong' || d.dam ? 'dam' : ''}>
                 <td>{d.ten}</td>
                 {COT.map(c => <Fragment key={c}>{oSo(d.id, c, d.ten, k, d.kieu !== 'tong')}</Fragment>)}
+                {!khoa && (
+                  <td className="tm-lay">
+                    {d.kieu === 'chiTiet' && (
+                      <button title="Lấy lại số liệu chỉ tiêu này" aria-label={`Lấy lại số liệu: ${d.ten}`}
+                        onClick={() => boSuaTay(COT.map(c => `${d.id}.${c}`), `Đã lấy lại số liệu: ${d.ten}`)}>↻</button>
+                    )}
+                  </td>
+                )}
               </tr>
             ))}
         </tbody>
@@ -233,8 +252,16 @@ function Soan() {
       <PageHead title="" meta={`${s.cheDo === 'TT99' ? 'B09-DN' : 'B09-DNN'} · Năm ${NAM} · ${nd.chot ? `Đã lưu lúc ${nd.chot}` : 'Bản nháp'}`}>
         <button className="btn" onClick={() => setXemIn(!xemIn)}>{xemIn ? 'Quay lại soạn' : 'Xem bản in'}</button>
         {xemIn && <button className="btn" onClick={() => window.print()}>In</button>}
+        {!nd.chot && !xemIn && (
+          <button className="btn" onClick={() => soSuaTay.length ? setHoiLayLai(true) : boSuaTay([], 'Đã lấy số mới nhất từ sổ')}>Lấy lại số liệu</button>
+        )}
         {nd.chot ? <button className="btn" onClick={sua}>Sửa</button> : <button className="btn pri" onClick={luu}>Lưu</button>}
       </PageHead>
+      {hoiLayLai && (
+        <ThongBao loai="hoi" tieuDe="Lấy lại toàn bộ số liệu?" onDong={() => setHoiLayLai(false)}
+          moTa={`${soSuaTay.length} ô bạn đã sửa tay sẽ trở về số theo sổ. Chữ đã điền, bảng tự thêm và dòng nhập tay giữ nguyên.`}
+          nut={{ ten: 'Lấy lại', onClick: () => { boSuaTay(soSuaTay, 'Đã lấy lại toàn bộ số liệu'); setHoiLayLai(false) } }} />
+      )}
       <div className={`tm-khung${xemIn ? ' xem-in' : ''}`}>
         {!xemIn && (
           <nav className="card tm-muc">
