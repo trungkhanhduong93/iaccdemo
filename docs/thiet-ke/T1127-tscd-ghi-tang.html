@@ -143,20 +143,20 @@ textarea.inp{resize:vertical;height:auto;padding:8px 11px}
 .pop.pop-sel .mi.on{background:var(--tint)}
 .pop.pop-sel .mi.on b{color:var(--blue)}
 .pop.pop-sel .mi b{font-weight:500}
-.pos-day{box-sizing:border-box;align-items:stretch;gap:0;width:100%;padding:6px 20px;display:flex;overflow-x:auto}
-.pos-day-o{border-right:1px solid var(--line-2);white-space:nowrap;flex-direction:column;justify-content:center;gap:2px;margin-right:14px;padding:0 14px 0 0;display:flex}
+.pos-day{box-sizing:border-box;align-items:stretch;justify-content:flex-end;gap:0;width:100%;height:100%;padding:6px 22px;display:flex;overflow-x:auto}
+.pos-day-o{border-right:1px solid var(--line-2);white-space:nowrap;flex-direction:column;justify-content:center;align-items:flex-end;text-align:right;gap:2px;margin-right:0;padding:0 16px;display:flex}
 .pos-day-o small{color:var(--muted);font-size:11.5px}
 .pos-day-o b{font-variant-numeric:tabular-nums;color:var(--ink);font-size:13.5px}
 .pos-day-o.khong{opacity:.45}
 .pos-day-o.am b{color:var(--red)}
-.pos-day-tong{white-space:nowrap;flex-direction:column;justify-content:center;align-items:flex-end;gap:2px;margin-left:auto;padding-left:18px;display:flex}
+.pos-day-tong{white-space:nowrap;flex-direction:column;justify-content:center;align-items:flex-end;text-align:right;gap:2px;margin-left:0;padding-left:16px;display:flex}
 .pos-day-tong small{color:var(--muted);font-size:11.5px}
 .pos-day-tong b{color:var(--blue);font-variant-numeric:tabular-nums;font-size:18px}
 .fsf-b:has(>.ct-co-dinh){flex-direction:column;padding-bottom:14px;display:flex;overflow:hidden}
 .ct-co-dinh{flex-direction:column;flex:1;min-height:0;display:flex}
 .ct-co-dinh>*{flex:none}
-.ct-co-dinh>.ct-than-card{flex-direction:column;flex:auto;min-height:180px;display:flex;overflow:hidden}
-.ct-than{flex:1;min-height:0;overflow:auto}
+.ct-co-dinh>.ct-than-card{flex-direction:column;flex:1;min-height:0;display:flex;overflow:hidden}
+.ct-than{flex:0 0 auto;min-height:0;overflow:auto}
 .ct-than .tbl-wrap{border:0;overflow:visible!important}
 :root{--m-thanh-tren:48px;--m-thanh-tren-chu:17px;--m-thanh-duoi:85px;--m-thanh-duoi-ic:24px;--m-thanh-duoi-chu:10.5px;--m-chu-than:14px;--m-chu-phu:12px;--m-chu-tien:14px;--m-le-man:13.3px;--m-the-pad:10.6px 13.3px;--m-the-r:16px;--m-the-gap:12px;--m-chip-h:22px;--m-chip-r:5.3px;--m-chip-chu:10.5px;--m-nut-h:46px;--m-nut-r:13.3px;--m-inp-h:40px;--m-tam-r:16px;--m-nut-them:45px}
 :root{--bd-dt:#2f80ed;--bd-cp:#f5a03a;--bd-thu:#14a38b;--bd-chi:#ef6b5b;--bd-ton:#5b5bd6}
@@ -186,7 +186,7 @@ textarea.inp{resize:vertical;height:auto;padding:8px 11px}
 .xp-btn-in:hover{filter:brightness(.95)}
 .xp-btn-sua{background:var(--blue);color:#fff;cursor:pointer;border:0;border-radius:8px;align-items:center;gap:6px;height:36px;padding:0 16px 0 14px;font-size:13px;font-weight:600;transition:all .15s;display:inline-flex}
 .xp-btn-sua:hover{filter:brightness(.95)}
-.ct-than-card>.ct-than{border:1px solid var(--line);border-radius:10px;flex:0 auto;margin:12px}
+.ct-than-card>.ct-than{border:1px solid var(--line);border-radius:10px;flex:0 0 auto;max-height:200px;margin:8px 12px 0;overflow:auto}
 .fsf-f.fsf-f-xem .btn{border-color:var(--line)}
 .fsf .tbl-wrap:not(.ct-than .tbl-wrap){border-color:var(--line);border-radius:10px}
 .fsf .tbl thead tr:first-child th{background:var(--hdb-chan);color:var(--giay-phu);border-bottom:1px solid #d6dce6;border-right:1px solid #e6eaf0;font-weight:600}
@@ -409,11 +409,234 @@ html{zoom:.9}
       width: 100%;
     }
     .tscd-hint {
-      padding: 9px 12px 10px;
+      padding: 8px 12px 9px;
       font-size: 12px;
       color: var(--muted);
       border-top: 1px solid var(--line-2);
       background: var(--white);
+    }
+
+    /* Bảng lịch khấu hao từng tháng */
+    .lich-kh {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .lich-kh-meta {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--blue-d);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .lich-kh-wrap {
+      flex: 1;
+      min-height: 0;
+      margin: 8px 12px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: auto;
+      background: var(--white);
+    }
+    .fsf .lich-kh-tbl thead tr:first-child th {
+      height: 32px;
+      padding: 0 8px;
+      font-size: 12px;
+    }
+    .fsf .lich-kh-tbl tbody tr:not(.tbl-spacer):not(.ds-grp-row) {
+      height: 30px;
+    }
+    .fsf .lich-kh-tbl tbody tr:not(.tbl-spacer):not(.ds-grp-row) td {
+      height: 30px;
+      padding: 0 8px;
+      font-size: 12.5px;
+    }
+    .fsf .lich-kh-tbl tbody tr.ds-grp-row {
+      height: 32px;
+      cursor: pointer;
+    }
+    .fsf .lich-kh-tbl tbody tr.ds-grp-row td {
+      height: 32px;
+      padding: 0 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--hdb-chan);
+      border-bottom: 1px solid #d6dce6;
+      border-right: 1px solid #e6eaf0;
+      white-space: nowrap;
+    }
+    .fsf .lich-kh-tbl tbody tr.ds-grp-row:hover td {
+      background: var(--tint);
+    }
+    .lich-grp-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .lich-grp-arrow {
+      display: inline-block;
+      width: 14px;
+      text-align: center;
+      font-size: 10px;
+      color: var(--muted);
+      transition: transform .12s;
+    }
+    .fsf .lich-kh-tbl tbody tr.lich-du-kien td {
+      color: var(--muted);
+    }
+    .fsf .lich-kh-tbl tbody tr.lich-du-kien td.code {
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .fsf .lich-kh-tbl tbody tr.lich-empty td {
+      height: 44px;
+      color: var(--muted);
+    }
+    .f-moi-note {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      margin-left: 4px;
+    }
+
+    /* Xem trước tờ A4 (#in) */
+    .a4-wrap {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .a4-sheet {
+      background: var(--white);
+      color: var(--giay-den);
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 26px 32px 28px;
+      box-shadow: var(--sh-giay);
+      border-radius: 2px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .a4-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .a4-unit b {
+      display: block;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .a4-unit small {
+      color: var(--giay-phu);
+      font-size: 11.5px;
+    }
+    .a4-form-no {
+      text-align: right;
+      font-size: 11.5px;
+      color: var(--giay-phu);
+    }
+    .a4-form-no b {
+      display: block;
+      color: var(--ink);
+    }
+    .a4-title {
+      text-align: center;
+      margin: 6px 0 14px;
+    }
+    .a4-title h2 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: .2px;
+    }
+    .a4-title small {
+      display: block;
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--giay-phu);
+    }
+    .a4-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px 20px;
+      padding: 10px 12px;
+      border: 1px solid var(--giay-chan);
+      border-radius: 6px;
+      background: var(--giay-tong);
+      margin-bottom: 14px;
+    }
+    .a4-meta-item {
+      display: flex;
+      gap: 6px;
+      min-width: 0;
+    }
+    .a4-meta-item span {
+      color: var(--giay-phu);
+      white-space: nowrap;
+    }
+    .a4-meta-item b {
+      color: var(--ink);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    .a4-meta-item b.num {
+      font-variant-numeric: tabular-nums;
+    }
+    .a4-sub {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .a4-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-bottom: 18px;
+    }
+    .a4-tbl th, .a4-tbl td {
+      border: 1px solid var(--giay-nhat);
+      padding: 6px 9px;
+    }
+    .a4-tbl th {
+      background: var(--giay-th);
+      color: var(--ink);
+      font-weight: 700;
+      text-align: left;
+    }
+    .a4-tbl th.num, .a4-tbl td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .a4-tbl th.c, .a4-tbl td.c {
+      text-align: center;
+    }
+    .a4-sign {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      text-align: center;
+      margin-top: 12px;
+      padding-bottom: 28px;
+    }
+    .a4-sign b {
+      display: block;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .a4-sign small {
+      display: block;
+      font-size: 11px;
+      color: var(--giay-xam);
     }
 
     /* Đáy: vạch ngăn và gom tiện ích dưới 1280px */
@@ -567,7 +790,8 @@ html{zoom:.9}
       <a class="preview-tab" href="#ngung" data-state="ngung">Ngừng khấu hao (#ngung)</a>
       <a class="preview-tab" href="#tl" data-state="tl">Thanh lý (#tl)</a>
       <a class="preview-tab" href="#datl" data-state="datl">Đã thanh lý (#datl)</a>
-      <a class="preview-tab" href="#so" data-state="so">Sổ khấu hao (#so)</a>
+      <a class="preview-tab" href="#huy" data-state="huy">Huỷ biến động (#huy)</a>
+      <a class="preview-tab" href="#in" data-state="in">Xem trước in (#in)</a>
     </div>
   </nav>
 
@@ -768,6 +992,32 @@ html{zoom:.9}
               Tài sản đã dùng từ trước thì nhập Hao mòn đầu và số tháng còn lại.
             </div>
           </div>
+
+          <div id="lich-kh" class="lich-kh">
+            <div class="ct-than-card-h lich-kh-h">
+              <h2>Lịch khấu hao từng tháng</h2>
+              <span class="lich-kh-meta" id="lich-kh-meta"></span>
+            </div>
+            <div class="lich-kh-wrap" id="lich-kh-wrap">
+              <table class="tbl tscd-tbl lich-kh-tbl">
+                <thead>
+                  <tr>
+                    <th style="width: 82px;">Tháng</th>
+                    <th>Cửa hàng</th>
+                    <th class="num">Còn lại đầu tháng</th>
+                    <th class="num">Khấu hao</th>
+                    <th class="num">Hao mòn luỹ kế</th>
+                    <th class="num">Còn lại cuối tháng</th>
+                    <th class="c" style="width: 72px;">TK Nợ</th>
+                    <th class="c" style="width: 72px;">TK Có</th>
+                    <th style="width: 126px;">Số chứng từ</th>
+                    <th class="c" style="width: 96px;">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="lich-kh-body"></tbody>
+              </table>
+            </div>
+          </div>
         </section>
       </div>
     </div>
@@ -818,10 +1068,6 @@ html{zoom:.9}
             <svg class="ic sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" /></svg>
             Huỷ biến động gần nhất
           </button>
-          <button type="button" class="xp-btn-outline f-ti-btn" data-act="so">
-            <svg class="ic sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
-            Sổ khấu hao
-          </button>
         </div>
 
         <div class="f-tien-ich-menu">
@@ -831,6 +1077,7 @@ html{zoom:.9}
             <svg class="ic sm" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6" /></svg>
           </button>
         </div>
+        <span class="f-moi-note" id="moi-footer-note" hidden>Lưu thẻ xong mới dùng được</span>
       </div>
 
       <div class="xp-footer-phai" id="footer-phai-moi">
@@ -858,7 +1105,6 @@ html{zoom:.9}
     <button type="button" class="mi" data-act="ngung"><span class="mi-t"><b>Ngừng khấu hao</b></span></button>
     <button type="button" class="mi" data-act="tl"><span class="mi-t"><b>Thanh lý</b></span></button>
     <button type="button" class="mi" data-act="huybd"><span class="mi-t"><b>Huỷ biến động gần nhất</b></span></button>
-    <button type="button" class="mi" data-act="so"><span class="mi-t"><b>Sổ khấu hao</b></span></button>
   </div>
 
   <!-- Hộp Đánh giá lại (#dg) -->
@@ -1119,90 +1365,45 @@ html{zoom:.9}
     </div>
   </div>
 
-  <!-- Hộp rộng Sổ khấu hao (#so) -->
-  <div class="overlay ct-modal-bg" id="modal-so" role="dialog" aria-modal="true" aria-labelledby="ttl-so" hidden>
-    <div class="ct-modal ct-modal-rong">
+  <!-- Hộp xác nhận Huỷ biến động gần nhất (#huy) -->
+  <div class="overlay ct-modal-bg" id="modal-huybd" role="dialog" aria-modal="true" aria-labelledby="ttl-huybd" hidden>
+    <div class="ct-modal" style="width: 560px;">
       <div class="ct-modal-h">
-        <h3 id="ttl-so">Sổ khấu hao TS001</h3>
+        <h3 id="ttl-huybd">Huỷ biến động gần nhất TS001</h3>
         <button type="button" class="icon-btn sm" data-close-modal title="Đóng (Esc)" aria-label="Đóng">
           <svg class="ic sm" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
       <div class="ct-modal-b">
+        <div class="note warn" id="huy-desc-note">
+          <svg class="ic sm" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></svg>
+          <span id="huy-desc-text">Sẽ huỷ phiếu DCTS2612-0001, Điều chuyển ngày 10/12/2026, Lê Lợi sang Nguyễn Trãi.</span>
+        </div>
+
         <div class="tbl-wrap" style="border-radius: 10px;">
           <table class="tbl">
             <thead>
               <tr>
-                <th style="width: 84px;">Tháng</th>
-                <th style="width: 132px;">Số chứng từ</th>
-                <th>Cửa hàng</th>
-                <th style="width: 80px;">TK Nợ</th>
-                <th style="width: 80px;">TK Có</th>
-                <th class="num" style="width: 120px;">Số khấu hao</th>
-                <th class="num" style="width: 126px;">Luỹ kế</th>
-                <th class="num" style="width: 126px;">Còn lại</th>
+                <th>Chỉ tiêu</th>
+                <th class="num" style="width: 170px;">Trước khi huỷ</th>
+                <th class="num" style="width: 170px;">Sau khi huỷ</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="huy-tbl-body">
               <tr>
-                <td>06/2026</td>
-                <td class="code">KH2606-0001</td>
-                <td>Lê Lợi</td>
-                <td class="code">6422</td>
-                <td class="code">2141</td>
-                <td class="num">10.125.000</td>
-                <td class="num">131.625.000</td>
-                <td class="num">354.375.000</td>
+                <td>Cửa hàng</td>
+                <td class="num">Nguyễn Trãi</td>
+                <td class="num">Lê Lợi</td>
               </tr>
               <tr>
-                <td>07/2026</td>
-                <td class="code">KH2607-0001</td>
-                <td>Lê Lợi</td>
-                <td class="code">6422</td>
-                <td class="code">2141</td>
-                <td class="num">10.125.000</td>
-                <td class="num">141.750.000</td>
-                <td class="num">344.250.000</td>
-              </tr>
-              <tr>
-                <td>08/2026</td>
-                <td class="code">KH2608-0001</td>
-                <td>Lê Lợi</td>
-                <td class="code">6422</td>
-                <td class="code">2141</td>
-                <td class="num">10.125.000</td>
-                <td class="num">151.875.000</td>
-                <td class="num">334.125.000</td>
-              </tr>
-              <tr>
-                <td>09/2026</td>
-                <td class="code">KH2609-0001</td>
-                <td>Lê Lợi</td>
-                <td class="code">6422</td>
-                <td class="code">2141</td>
-                <td class="num">10.125.000</td>
-                <td class="num">162.000.000</td>
-                <td class="num">324.000.000</td>
-              </tr>
-              <tr>
-                <td>10/2026</td>
-                <td class="code">KH2610-0001</td>
-                <td>Lê Lợi</td>
-                <td class="code">6422</td>
-                <td class="code">2141</td>
-                <td class="num">10.125.000</td>
-                <td class="num">172.125.000</td>
-                <td class="num">313.875.000</td>
-              </tr>
-              <tr>
-                <td>11/2026</td>
-                <td class="code">KH2611-0001</td>
-                <td>Lê Lợi</td>
-                <td class="code">6422</td>
-                <td class="code">2141</td>
-                <td class="num">11.000.000</td>
-                <td class="num">183.125.000</td>
+                <td>Giá trị còn lại</td>
                 <td class="num">330.000.000</td>
+                <td class="num">330.000.000</td>
+              </tr>
+              <tr>
+                <td>Mức tháng</td>
+                <td class="num">11.000.000</td>
+                <td class="num">11.000.000</td>
               </tr>
             </tbody>
           </table>
@@ -1210,25 +1411,75 @@ html{zoom:.9}
       </div>
       <div class="ct-modal-f">
         <button type="button" class="xp-btn-outline" data-close-modal>Đóng</button>
+        <button type="button" class="xp-btn-sua" style="background: var(--red);" id="btn-confirm-huybd">Huỷ biến động</button>
       </div>
     </div>
   </div>
 
-  <!-- Hộp xác nhận Huỷ biến động gần nhất -->
-  <div class="overlay ct-modal-bg" id="modal-huybd" role="dialog" aria-modal="true" aria-labelledby="ttl-huybd" hidden>
-    <div class="ct-modal" style="width: 440px;">
+  <!-- Hộp xem trước in A4 dọc (#in) -->
+  <div class="overlay ct-modal-bg" id="modal-in" role="dialog" aria-modal="true" aria-labelledby="ttl-in" hidden style="padding-top: 4vh;">
+    <div class="ct-modal ct-modal-rong" style="width: min(820px, calc(100vw - 32px)); max-height: 92vh;">
       <div class="ct-modal-h">
-        <h3 id="ttl-huybd">Huỷ biến động gần nhất?</h3>
+        <h3 id="ttl-in">Xem trước in Thẻ tài sản cố định</h3>
         <button type="button" class="icon-btn sm" data-close-modal title="Đóng (Esc)" aria-label="Đóng">
           <svg class="ic sm" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
-      <div class="ct-modal-b">
-        <p style="font-size: 13.5px; color: var(--body);">Phiếu biến động cuối cùng của thẻ TS001 sẽ bị gỡ khỏi quá trình sử dụng. Không hoàn tác được.</p>
+      <div class="ct-modal-b a4-wrap">
+        <div class="a4-sheet">
+          <div class="a4-head">
+            <div class="a4-unit">
+              <b id="in-donvi">Công ty TNHH Phố Mây</b>
+              <small id="in-chinhanh">Chi nhánh: Phố Mây Nguyễn Trãi</small>
+            </div>
+            <div class="a4-form-no">
+              <b>Mẫu số S23-DN</b>
+              <span>Thông tư 99/2025/TT-BTC</span>
+            </div>
+          </div>
+
+          <div class="a4-title">
+            <h2>THẺ TÀI SẢN CỐ ĐỊNH</h2>
+            <small id="in-so-the">Số thẻ: TS001</small>
+          </div>
+
+          <div class="a4-meta-grid">
+            <div class="a4-meta-item"><span>Mã tài sản:</span><b id="in-ma">TS001</b></div>
+            <div class="a4-meta-item"><span>Tên tài sản:</span><b id="in-ten">Hệ thống bếp công nghiệp Lê Lợi</b></div>
+            <div class="a4-meta-item"><span>Loại TSCĐ:</span><b id="in-loai">MMTB - Máy móc thiết bị</b></div>
+            <div class="a4-meta-item"><span>Số hiệu:</span><b id="in-so-hieu">BPL-2501</b></div>
+            <div class="a4-meta-item"><span>Nước SX:</span><b id="in-nuoc">Nhật Bản</b></div>
+            <div class="a4-meta-item"><span>Năm SX:</span><b id="in-nam">2025</b></div>
+            <div class="a4-meta-item"><span>Ngày dùng:</span><b id="in-ngay-dung">01/06/2025</b></div>
+            <div class="a4-meta-item"><span>Nguyên giá:</span><b class="num" id="in-nguyen-gia">513.125.000</b></div>
+          </div>
+
+          <div class="a4-sub">Giá trị hao mòn và khấu hao theo năm</div>
+          <table class="a4-tbl">
+            <thead>
+              <tr>
+                <th class="c" style="width: 90px;">Năm</th>
+                <th class="num">Khấu hao trong năm</th>
+                <th class="num">Hao mòn luỹ kế</th>
+                <th class="num">Còn lại</th>
+              </tr>
+            </thead>
+            <tbody id="in-kh-body"></tbody>
+          </table>
+
+          <div class="a4-sign">
+            <div><b>Người lập</b><small>(Ký, họ tên)</small></div>
+            <div><b>Kế toán trưởng</b><small>(Ký, họ tên)</small></div>
+            <div><b>Giám đốc</b><small>(Ký, họ tên)</small></div>
+          </div>
+        </div>
       </div>
       <div class="ct-modal-f">
         <button type="button" class="xp-btn-outline" data-close-modal>Đóng</button>
-        <button type="button" class="xp-btn-sua" style="background: var(--red);" id="btn-confirm-huybd">Huỷ biến động</button>
+        <button type="button" class="xp-btn-in" id="btn-print-confirm">
+          <svg class="ic sm" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z" /></svg>
+          In
+        </button>
       </div>
     </div>
   </div>
@@ -1311,60 +1562,79 @@ html{zoom:.9}
         boPhan: 'Bếp trung tâm', nguoiDung: 'Trần Văn Hùng', dvt: 'Chiếc', sl: '1', nuoc: 'Đức', nam: '2026'
       };
 
+      function cloneRows(list) {
+        return list.map(function (r) { return Object.assign({}, r); });
+      }
+
       var STATES = {
         moi: {
           mode: 'moi', pillText: 'Thêm mới', pillClass: 'moi', chip: 'Phố Mây Lê Lợi',
-          rows: [], highlightLast: false,
+          rows: [], highlightLast: false, denKy: '',
           strip: ['120.000.000', '0', '0', '120.000.000'],
-          modal: null, disabledActs: ['dg', 'dc', 'ngung', 'tl', 'huybd', 'so'],
+          modal: null, disabledActs: ['dg', 'dc', 'ngung', 'tl', 'huybd'],
           disabledTitle: 'Lưu thẻ trước'
         },
         the: {
           mode: 'xem', pillText: 'Đang dùng', pillClass: 'ok', chip: 'Phố Mây Nguyễn Trãi',
-          rows: [D1, D2, D3], highlightLast: true,
+          rows: [D1, D2, D3], highlightLast: true, denKy: '11/2026',
           strip: ['513.125.000', '183.125.000', '112.250.000', '330.000.000'],
           modal: null, disabledActs: []
         },
         dg: {
           mode: 'xem', pillText: 'Đang dùng', pillClass: 'ok', chip: 'Phố Mây Lê Lợi',
-          rows: [D1_MO], highlightLast: false,
+          rows: [D1_MO], highlightLast: false, denKy: '10/2026',
           strip: ['486.000.000', '172.125.000', '101.250.000', '313.875.000'],
-          modal: 'modal-dg', disabledActs: []
+          modal: 'modal-dg', disabledActs: ['huybd']
         },
         dc: {
           mode: 'xem', pillText: 'Đang dùng', pillClass: 'ok', chip: 'Phố Mây Lê Lợi',
-          rows: [D1, D2_MO], highlightLast: false,
+          rows: [D1, D2_MO], highlightLast: false, denKy: '11/2026',
           strip: ['513.125.000', '183.125.000', '112.250.000', '330.000.000'],
           modal: 'modal-dc', disabledActs: []
         },
         ngung: {
           mode: 'xem', pillText: 'Đang dùng', pillClass: 'ok', chip: 'Phố Mây Lê Lợi',
-          rows: [D1, D2_MO], highlightLast: false,
+          rows: [D1, D2_MO], highlightLast: false, denKy: '11/2026',
           strip: ['513.125.000', '183.125.000', '112.250.000', '330.000.000'],
           modal: 'modal-ngung', disabledActs: []
         },
         tl: {
           mode: 'xem', pillText: 'Đang dùng', pillClass: 'ok', chip: 'Phố Mây Lê Lợi',
-          rows: [D1, D2_MO], highlightLast: false,
+          rows: [D1, D2_MO], highlightLast: false, denKy: '11/2026',
           strip: ['513.125.000', '183.125.000', '112.250.000', '330.000.000'],
           modal: 'modal-tl', disabledActs: []
         },
         datl: {
           mode: 'xem', pillText: 'Đã thanh lý', pillClass: 'datl', chip: 'Phố Mây Lê Lợi',
-          rows: [D1, D2_TL, D3_TL], highlightLast: false,
+          rows: [D1, D2_TL, D3_TL], highlightLast: false, denKy: '12/2026',
           strip: ['0', '0', '117.572.581', '0'],
           modal: null, disabledActs: ['dg', 'dc', 'ngung', 'tl'],
           disabledTitle: 'Tài sản đã thanh lý'
         },
-        so: {
-          mode: 'xem', pillText: 'Đang dùng', pillClass: 'ok', chip: 'Phố Mây Lê Lợi',
-          rows: [D1, D2_MO], highlightLast: false,
+        huy: {
+          mode: 'xem', pillText: 'Đang dùng', pillClass: 'ok', chip: 'Phố Mây Nguyễn Trãi',
+          rows: [D1, D2, D3], highlightLast: true, denKy: '11/2026',
           strip: ['513.125.000', '183.125.000', '112.250.000', '330.000.000'],
-          modal: 'modal-so', disabledActs: []
+          modal: 'modal-huybd', disabledActs: []
+        },
+        in: {
+          mode: 'xem', pillText: 'Đang dùng', pillClass: 'ok', chip: 'Phố Mây Nguyễn Trãi',
+          rows: [D1, D2, D3], highlightLast: true, denKy: '11/2026',
+          strip: ['513.125.000', '183.125.000', '112.250.000', '330.000.000'],
+          modal: 'modal-in', disabledActs: []
         }
       };
 
-      var currentState = 'moi';
+      var currentState = 'the';
+      var activeForm = Object.assign({}, TS001_FORM);
+      var activeRows = [];
+      var activeDenKy = '11/2026';
+      var activeMode = 'xem';
+      var activeChip = 'Phố Mây Nguyễn Trãi';
+      var activePillText = 'Đang dùng';
+      var activePillClass = 'ok';
+      var collapsedYears = {};
+      var dgContext = { clCu: 313875000, ngCu: 486000000, hmlkCu: 172125000 };
       var moiValues = { ng: 120000000, hmd: 0, thang: 36 };
       var toastTimer = null;
 
@@ -1379,12 +1649,297 @@ html{zoom:.9}
         return sign + Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
       }
 
+      function daysInMonth(y, m) {
+        return new Date(y, m, 0).getDate();
+      }
+
+      function parseDate(str) {
+        var m = String(str || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (!m) return null;
+        var d = parseInt(m[1], 10);
+        var mo = parseInt(m[2], 10);
+        var y = parseInt(m[3], 10);
+        if (y < 1900 || y > 2100 || mo < 1 || mo > 12) return null;
+        if (d < 1 || d > daysInMonth(y, mo)) return null;
+        return { d: d, m: mo, y: y };
+      }
+
+      function fmtDate(dt) {
+        return String(dt.d).padStart(2, '0') + '/' + String(dt.m).padStart(2, '0') + '/' + dt.y;
+      }
+
+      function addDays(str, delta) {
+        var dt = parseDate(str);
+        if (!dt) return '';
+        var js = new Date(dt.y, dt.m - 1, dt.d + delta);
+        return fmtDate({ d: js.getDate(), m: js.getMonth() + 1, y: js.getFullYear() });
+      }
+
+      function parseYm(str) {
+        var m = String(str || '').trim().match(/^(\d{1,2})\/(\d{4})$/);
+        if (!m) return null;
+        var mo = parseInt(m[1], 10);
+        var y = parseInt(m[2], 10);
+        if (mo < 1 || mo > 12 || y < 1900 || y > 2100) return null;
+        return { m: mo, y: y };
+      }
+
+      function ymNum(y, m) {
+        return y * 12 + m;
+      }
+
+      function shortStore(fullName) {
+        return String(fullName || '').replace(/^Phố Mây\s+/i, '').trim() || 'Lê Lợi';
+      }
+
+      function fullStore(shortName) {
+        var s = String(shortName || '').trim();
+        if (!s) return 'Phố Mây Lê Lợi';
+        return /^Phố Mây\s+/i.test(s) ? s : ('Phố Mây ' + s);
+      }
+
       function showToast(msg) {
         var el = document.getElementById('toast');
         el.textContent = msg;
         el.hidden = false;
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { el.hidden = true; }, 2600);
+      }
+
+      function tinhLich(cacDoan, denKy) {
+        var tkNo = (document.getElementById('f-tk-cp') && document.getElementById('f-tk-cp').value) || '6422';
+        var tkCo = (document.getElementById('f-tk-hm') && document.getElementById('f-tk-hm').value) || '2141';
+        var denKyObj = parseYm(denKy);
+        var denKyVal = denKyObj ? ymNum(denKyObj.y, denKyObj.m) : 0;
+
+        var rows = [];
+        var conLai = 0;
+        var hmlk = 0;
+        var hasStarted = false;
+
+        for (var idx = 0; idx < cacDoan.length; idx++) {
+          var s = cacDoan[idx];
+          if (s.nv === 'Thanh lý') {
+            break;
+          }
+          if (s.nv === 'Ngừng khấu hao') {
+            if (!s.den) break;
+            continue;
+          }
+
+          var tu = parseDate(s.tu);
+          var den = s.den ? parseDate(s.den) : null;
+          if (!tu || (s.den && !den)) {
+            return { rows: [], years: [], totalMonths: 0, doneMonths: 0, valid: false };
+          }
+
+          var thang = typeof s.thang === 'number' ? s.thang : parseNum(s.thang);
+          var cld = typeof s.cld === 'number' ? s.cld : parseNum(s.cld);
+          var hmd = typeof s.hmd === 'number' ? s.hmd : parseNum(s.hmd);
+          var muc = typeof s.muc === 'number' ? s.muc : parseNum(s.muc);
+          if (muc <= 0 && thang > 0 && cld > 0) {
+            muc = Math.round(cld / thang);
+          }
+          if (thang <= 0 || cld <= 0 || muc <= 0) {
+            if (idx === 0) {
+              return { rows: [], years: [], totalMonths: 0, doneMonths: 0, valid: false };
+            }
+            continue;
+          }
+
+          var startYm = ymNum(tu.y, tu.m);
+          var isTransfer = s.nv === 'Điều chuyển' && hasStarted;
+          if (!isTransfer) {
+            conLai = cld;
+            hmlk = hmd;
+            hasStarted = true;
+          }
+
+          var sameMonthPrev = rows.length > 0 && rows[rows.length - 1].year === tu.y && rows[rows.length - 1].month === tu.m;
+          var endYm = (tu.d === 1 || (isTransfer && sameMonthPrev))
+            ? (startYm + thang - 1)
+            : (startYm + thang);
+
+          var y = tu.y;
+          var m = tu.m;
+          var guard = 0;
+
+          while (guard < 1200) {
+            guard++;
+            var curYm = ymNum(y, m);
+            if (den && curYm > ymNum(den.y, den.m)) break;
+            if (!den && conLai <= 0) break;
+
+            var dim = daysInMonth(y, m);
+            var fromDay = (y === tu.y && m === tu.m) ? tu.d : 1;
+            var toDay = (den && y === den.y && m === den.m) ? den.d : dim;
+            var soNgay = toDay - fromDay + 1;
+
+            if (soNgay > 0 && conLai > 0) {
+              var prevKhSum = 0;
+              var prevDaysSum = 0;
+              for (var p = rows.length - 1; p >= 0; p--) {
+                if (rows[p].year === y && rows[p].month === m) {
+                  prevKhSum += rows[p].kh;
+                  prevDaysSum += rows[p].soNgay;
+                } else {
+                  break;
+                }
+              }
+
+              var kh = 0;
+              var isFullMonthWithPrev = prevDaysSum > 0 && (prevDaysSum + soNgay === dim) && (!den || ymNum(den.y, den.m) > curYm);
+              if (isFullMonthWithPrev && curYm < endYm && conLai > (muc - prevKhSum)) {
+                kh = Math.max(0, muc - prevKhSum);
+              } else if (!den && (curYm >= endYm || (fromDay === 1 && toDay === dim && conLai <= muc))) {
+                kh = conLai;
+              } else if (fromDay === 1 && toDay === dim) {
+                kh = Math.min(conLai, muc);
+              } else {
+                kh = Math.min(conLai, Math.round(muc * soNgay / dim));
+              }
+
+              var dau = conLai;
+              conLai = conLai - kh;
+              hmlk = hmlk + kh;
+              var daTinh = denKyVal > 0 && curYm <= denKyVal;
+              var kyStr = String(m).padStart(2, '0') + '/' + y;
+              var chungTu = daTinh ? ('KH' + String(y).slice(-2) + String(m).padStart(2, '0') + '-0001') : '';
+
+              rows.push({
+                segIdx: idx,
+                year: y,
+                month: m,
+                ym: curYm,
+                ky: kyStr,
+                ch: s.ch || 'Lê Lợi',
+                dau: dau,
+                kh: kh,
+                hmlk: hmlk,
+                cuoi: conLai,
+                tkNo: tkNo,
+                tkCo: tkCo,
+                chungTu: chungTu,
+                daTinh: daTinh,
+                soNgay: soNgay
+              });
+            }
+
+            if (den && curYm >= ymNum(den.y, den.m)) break;
+            if (!den && conLai <= 0) break;
+
+            m++;
+            if (m > 12) {
+              m = 1;
+              y++;
+            }
+          }
+        }
+
+        var years = [];
+        var yearMap = {};
+        var monthSeen = {};
+        var totalMonths = 0;
+        var doneMonths = 0;
+
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          var mKey = r.year + '-' + r.month;
+          if (!monthSeen[mKey]) {
+            monthSeen[mKey] = true;
+            totalMonths++;
+            if (r.daTinh) doneMonths++;
+          }
+          if (!yearMap[r.year]) {
+            yearMap[r.year] = { year: r.year, totalKh: 0, endConLai: r.cuoi, endHmlk: r.hmlk, rows: [] };
+            years.push(yearMap[r.year]);
+          }
+          yearMap[r.year].totalKh += r.kh;
+          yearMap[r.year].endConLai = r.cuoi;
+          yearMap[r.year].endHmlk = r.hmlk;
+          yearMap[r.year].rows.push(r);
+        }
+
+        return {
+          rows: rows,
+          years: years,
+          totalMonths: totalMonths,
+          doneMonths: doneMonths,
+          valid: rows.length > 0
+        };
+      }
+
+      function renderLich(lich) {
+        var tbody = document.getElementById('lich-kh-body');
+        var meta = document.getElementById('lich-kh-meta');
+
+        if (!lich.valid || lich.rows.length === 0) {
+          meta.textContent = 'Đã tính 0/0 tháng';
+          tbody.innerHTML =
+            '<tr class="lich-empty">' +
+              '<td colspan="10" class="c dim">Nhập nguyên giá và số tháng để xem lịch khấu hao.</td>' +
+            '</tr>';
+          return;
+        }
+
+        meta.textContent = 'Đã tính ' + lich.doneMonths + '/' + lich.totalMonths + ' tháng';
+        var html = '';
+
+        for (var i = 0; i < lich.years.length; i++) {
+          var grp = lich.years[i];
+          var isCollapsed = collapsedYears.hasOwnProperty(grp.year) ? collapsedYears[grp.year] : (grp.year < 2026);
+          var arrow = isCollapsed ? '▸' : '▾';
+
+          html +=
+            '<tr class="ds-grp-row" data-year-grp="' + grp.year + '" aria-expanded="' + (!isCollapsed) + '">' +
+              '<td colspan="2"><span class="lich-grp-btn"><span class="lich-grp-arrow">' + arrow + '</span>Năm ' + grp.year + '</span></td>' +
+              '<td></td>' +
+              '<td class="num">' + fmtNum(grp.totalKh) + '</td>' +
+              '<td></td>' +
+              '<td class="num">' + fmtNum(grp.endConLai) + '</td>' +
+              '<td colspan="4"></td>' +
+            '</tr>';
+
+          for (var j = 0; j < grp.rows.length; j++) {
+            var r = grp.rows[j];
+            var cls = r.daTinh ? '' : ' class="lich-du-kien"';
+            var chip = r.daTinh
+              ? '<span class="chip ok">Đã tính</span>'
+              : '<span class="chip">Dự kiến</span>';
+            html +=
+              '<tr' + cls + ' data-year-row="' + grp.year + '"' + (isCollapsed ? ' hidden' : '') + '>' +
+                '<td>' + r.ky + '</td>' +
+                '<td>' + r.ch + '</td>' +
+                '<td class="num">' + fmtNum(r.dau) + '</td>' +
+                '<td class="num">' + fmtNum(r.kh) + '</td>' +
+                '<td class="num">' + fmtNum(r.hmlk) + '</td>' +
+                '<td class="num">' + fmtNum(r.cuoi) + '</td>' +
+                '<td class="code c">' + r.tkNo + '</td>' +
+                '<td class="code c">' + r.tkCo + '</td>' +
+                '<td class="code">' + r.chungTu + '</td>' +
+                '<td class="c">' + chip + '</td>' +
+              '</tr>';
+          }
+        }
+
+        tbody.innerHTML = html;
+
+        var grpRows = tbody.querySelectorAll('[data-year-grp]');
+        for (var g = 0; g < grpRows.length; g++) {
+          grpRows[g].addEventListener('click', function () {
+            var yr = parseInt(this.getAttribute('data-year-grp'), 10);
+            var curCollapsed = collapsedYears.hasOwnProperty(yr) ? collapsedYears[yr] : (yr < 2026);
+            var nextCollapsed = !curCollapsed;
+            collapsedYears[yr] = nextCollapsed;
+            this.setAttribute('aria-expanded', String(!nextCollapsed));
+            var arrowEl = this.querySelector('.lich-grp-arrow');
+            if (arrowEl) arrowEl.textContent = nextCollapsed ? '▸' : '▾';
+            var childRows = tbody.querySelectorAll('[data-year-row="' + yr + '"]');
+            for (var c = 0; c < childRows.length; c++) {
+              childRows[c].hidden = nextCollapsed;
+            }
+          });
+        }
       }
 
       function fillTopForm(data, readonly) {
@@ -1409,6 +1964,28 @@ html{zoom:.9}
         });
       }
 
+      function readTopForm() {
+        return {
+          ma: document.getElementById('f-ma').value.trim() || 'TS006',
+          ten: document.getElementById('f-ten').value.trim(),
+          loai: document.getElementById('f-loai').value,
+          soHieu: document.getElementById('f-so-hieu').value.trim(),
+          ngayMua: document.getElementById('f-ngay-mua').value.trim(),
+          ngayKh: document.getElementById('f-ngay-kh').value.trim(),
+          hoaDon: document.getElementById('f-hoa-don').value.trim(),
+          tkNg: document.getElementById('f-tk-ng').value,
+          tkHm: document.getElementById('f-tk-hm').value,
+          tkCp: document.getElementById('f-tk-cp').value,
+          dienGiai: document.getElementById('f-dien-giai').value.trim(),
+          boPhan: document.getElementById('f-bo-phan').value.trim(),
+          nguoiDung: document.getElementById('f-nguoi-dung').value.trim(),
+          dvt: document.getElementById('f-dvt').value.trim(),
+          sl: document.getElementById('f-sl').value.trim(),
+          nuoc: document.getElementById('f-nuoc').value.trim(),
+          nam: document.getElementById('f-nam').value.trim()
+        };
+      }
+
       function setStrip(arr) {
         document.getElementById('ds-ng').textContent = arr[0];
         document.getElementById('ds-hm').textContent = arr[1];
@@ -1416,23 +1993,94 @@ html{zoom:.9}
         document.getElementById('ds-cl').textContent = arr[3];
       }
 
+      function updateSavedSummary(rows, denKy) {
+        var lich = tinhLich(rows, denKy);
+        var denObj = parseYm(denKy);
+        var refYear = denObj ? denObj.y : 2026;
+        var khNamTotal = 0;
+        var hmlkLatest = 0;
+        var clLatest = 0;
+
+        if (rows.length > 0) {
+          hmlkLatest = parseNum(rows[0].hmd);
+          clLatest = parseNum(rows[0].cld);
+        }
+
+        for (var i = 0; i < lich.rows.length; i++) {
+          var lr = lich.rows[i];
+          if (lr.daTinh) {
+            if (lr.year === refYear) khNamTotal += lr.kh;
+            hmlkLatest = lr.hmlk;
+            clLatest = lr.cuoi;
+          }
+        }
+
+        var last = rows[rows.length - 1];
+        if (last && last.nv === 'Thanh lý') {
+          setStrip(['0', '0', fmtNum(khNamTotal), '0']);
+        } else {
+          var tuLast = last ? parseDate(last.tu) : null;
+          var chuaTinh = tuLast && denObj && (tuLast.y * 12 + tuLast.m > denObj.y * 12 + denObj.m);
+          if (last && (!denObj || lich.doneMonths === 0 || chuaTinh)) {
+            hmlkLatest = parseNum(last.hmd);
+            clLatest = parseNum(last.cld);
+          }
+          setStrip([last ? last.ng : '0', fmtNum(hmlkLatest), fmtNum(khNamTotal), fmtNum(clLatest)]);
+        }
+        return lich;
+      }
+
+      function getMoiSegment() {
+        var ng = moiValues.ng;
+        var hmd = Math.min(moiValues.hmd, ng);
+        var cld = Math.max(0, ng - hmd);
+        var th = moiValues.thang;
+        var muc = (th > 0 && cld > 0) ? Math.round(cld / th) : 0;
+        var ngayKh = document.getElementById('f-ngay-kh').value.trim();
+        return {
+          stt: 1,
+          phieu: 'TS2610-0001',
+          nv: 'Ghi tăng',
+          tu: ngayKh,
+          den: '',
+          ch: 'Lê Lợi',
+          ng: fmtNum(ng),
+          hmd: fmtNum(hmd),
+          cld: fmtNum(cld),
+          thang: th > 0 ? String(th) : '0',
+          muc: fmtNum(muc),
+          khnam: '0',
+          hmlk: fmtNum(hmd),
+          cl: fmtNum(cld)
+        };
+      }
+
       function recalcMoi() {
         var ng = moiValues.ng;
         var hmd = Math.min(moiValues.hmd, ng);
         var cld = Math.max(0, ng - hmd);
         var th = moiValues.thang;
-        var muc = th > 0 ? Math.round(cld / th) : 0;
+        var muc = (th > 0 && cld > 0) ? Math.round(cld / th) : 0;
+        var ngayKh = document.getElementById('f-ngay-kh').value.trim();
 
+        var tuEl = document.getElementById('moi-tu-ngay');
         var cldEl = document.getElementById('moi-cld');
         var mucEl = document.getElementById('moi-muc');
         var hmlkEl = document.getElementById('moi-hmlk');
         var clEl = document.getElementById('moi-cl');
+        if (tuEl) tuEl.textContent = ngayKh;
         if (cldEl) cldEl.textContent = fmtNum(cld);
         if (mucEl) mucEl.textContent = fmtNum(muc);
         if (hmlkEl) hmlkEl.textContent = fmtNum(hmd);
         if (clEl) clEl.textContent = fmtNum(cld);
 
         setStrip([fmtNum(ng), fmtNum(hmd), '0', fmtNum(cld)]);
+
+        if (ng <= 0 || th <= 0 || cld <= 0 || !parseDate(ngayKh)) {
+          renderLich({ rows: [], years: [], totalMonths: 0, doneMonths: 0, valid: false });
+        } else {
+          renderLich(tinhLich([getMoiSegment()], ''));
+        }
       }
 
       function renderMoiRow() {
@@ -1509,9 +2157,63 @@ html{zoom:.9}
         }).join('');
       }
 
+      function applyUtilityButtons(disabledActs, disabledTitle) {
+        var tiBtns = document.querySelectorAll('[data-act]');
+        for (var j = 0; j < tiBtns.length; j++) {
+          var act = tiBtns[j].getAttribute('data-act');
+          var dis = disabledActs.indexOf(act) !== -1;
+          tiBtns[j].disabled = dis;
+          tiBtns[j].title = dis ? (disabledTitle || '') : '';
+        }
+      }
+
+      function syncHeaderAndFooter() {
+        var isSaved = activeMode === 'xem';
+        document.getElementById('chip-ch-text').textContent = activeChip;
+        var chipMa = document.getElementById('chip-ma');
+        chipMa.textContent = activeForm.ma || 'TS001';
+        chipMa.hidden = !isSaved;
+        document.getElementById('btn-prev').hidden = !isSaved;
+        document.getElementById('btn-next').hidden = !isSaved;
+
+        var pill = document.getElementById('pill-tt');
+        pill.textContent = activePillText;
+        pill.className = 'fsf-tt ' + activePillClass;
+
+        document.getElementById('btn-huy').textContent = isSaved ? 'Đóng' : 'Huỷ';
+        document.getElementById('footer-phai-moi').hidden = isSaved;
+        document.getElementById('footer-phai-xem').hidden = !isSaved;
+        document.getElementById('btn-sua').hidden = activePillClass === 'datl';
+        document.getElementById('moi-hint').hidden = isSaved;
+        document.getElementById('moi-footer-note').hidden = isSaved;
+      }
+
+      function getSnapshotAtEndOfCalc() {
+        var lich = tinhLich(activeRows, activeDenKy);
+        var lastCalc = null;
+        for (var i = lich.rows.length - 1; i >= 0; i--) {
+          if (lich.rows[i].daTinh) {
+            lastCalc = lich.rows[i];
+            break;
+          }
+        }
+        var lastRow = activeRows[activeRows.length - 1];
+        var ngCu = lastRow ? parseNum(lastRow.ng) : 0;
+        var hmlkCu = lastCalc ? lastCalc.hmlk : (lastRow ? parseNum(lastRow.hmd) : 0);
+        var clCu = lastCalc ? lastCalc.cuoi : (lastRow ? parseNum(lastRow.cld) : 0);
+        var thCu = 0;
+        for (var j = 0; j < lich.rows.length; j++) {
+          if (!lich.rows[j].daTinh) thCu++;
+        }
+        var mucCu = lastRow ? parseNum(lastRow.muc) : 0;
+        return {
+          ngCu: ngCu, hmlkCu: hmlkCu, clCu: clCu, thCu: thCu || (lastRow ? parseNum(lastRow.thang) : 0), mucCu: mucCu, lich: lich
+        };
+      }
+
       function recalcDgModal() {
-        var clCu = 313875000;
-        var ngCu = 486000000;
+        var clCu = dgContext.clCu;
+        var ngCu = dgContext.ngCu;
         var clSau = parseNum(document.getElementById('dg-cl-sau').value);
         var thSau = parseNum(document.getElementById('dg-th-sau').value);
         var chenh = clSau - clCu;
@@ -1527,6 +2229,143 @@ html{zoom:.9}
         chEl.classList.toggle('dg-chenh-neg', chenh < 0);
       }
 
+      function prepareDgModal() {
+        var ma = activeForm.ma || 'TS001';
+        document.getElementById('ttl-dg').textContent = 'Đánh giá lại ' + ma;
+        var snap = getSnapshotAtEndOfCalc();
+        dgContext = { clCu: snap.clCu, ngCu: snap.ngCu, hmlkCu: snap.hmlkCu };
+
+        var rows = document.querySelectorAll('#modal-dg tbody tr');
+        if (rows.length >= 6) {
+          rows[0].children[1].textContent = fmtNum(snap.ngCu);
+          rows[1].children[1].textContent = fmtNum(snap.hmlkCu);
+          rows[1].children[2].textContent = fmtNum(snap.hmlkCu);
+          rows[2].children[1].textContent = fmtNum(snap.clCu);
+          rows[3].children[1].textContent = String(snap.thCu);
+          rows[4].children[1].textContent = fmtNum(snap.mucCu);
+        }
+        if (ma === 'TS001' && activeRows.length === 1) {
+          document.getElementById('dg-cl-sau').value = '341.000.000';
+          document.getElementById('dg-th-sau').value = '31';
+        } else {
+          document.getElementById('dg-cl-sau').value = fmtNum(snap.clCu);
+          document.getElementById('dg-th-sau').value = String(snap.thCu || 1);
+        }
+        recalcDgModal();
+      }
+
+      function prepareDcModal() {
+        var ma = activeForm.ma || 'TS001';
+        document.getElementById('ttl-dc').textContent = 'Điều chuyển ' + ma;
+        document.getElementById('dc-tu').value = activeChip;
+        var selDen = document.getElementById('dc-den');
+        if (selDen.value === activeChip) {
+          for (var i = 0; i < selDen.options.length; i++) {
+            if (selDen.options[i].value !== activeChip) {
+              selDen.value = selDen.options[i].value;
+              break;
+            }
+          }
+        }
+      }
+
+      function prepareNgungModal() {
+        var ma = activeForm.ma || 'TS001';
+        document.getElementById('ttl-ngung').textContent = 'Ngừng khấu hao ' + ma;
+      }
+
+      function prepareTlModal() {
+        var ma = activeForm.ma || 'TS001';
+        document.getElementById('ttl-tl').textContent = 'Thanh lý ' + ma;
+        var tlNgay = document.getElementById('tl-ngay').value.trim() || '15/12/2026';
+        var dt = parseDate(tlNgay);
+        var tempRows = cloneRows(activeRows);
+        var last = tempRows[tempRows.length - 1];
+        if (last) last.den = tlNgay;
+        var denKyTl = dt ? (String(dt.m).padStart(2, '0') + '/' + dt.y) : activeDenKy;
+        var lich = tinhLich(tempRows, denKyTl);
+        var lastLich = lich.rows.length ? lich.rows[lich.rows.length - 1] : null;
+        var ngVal = last ? parseNum(last.ng) : 0;
+        var hmVal = lastLich ? lastLich.hmlk : (last ? parseNum(last.hmd) : 0);
+        var clVal = lastLich ? lastLich.cuoi : (last ? parseNum(last.cld) : 0);
+
+        var stats = document.querySelectorAll('#modal-tl .tl-stat b');
+        if (stats.length === 3) {
+          stats[0].textContent = fmtNum(ngVal);
+          stats[1].textContent = fmtNum(hmVal);
+          stats[2].textContent = fmtNum(clVal);
+        }
+        var tblRows = document.querySelectorAll('#modal-tl tbody tr');
+        if (tblRows.length === 3) {
+          tblRows[0].children[3].textContent = fmtNum(hmVal);
+          tblRows[1].children[3].textContent = fmtNum(clVal);
+          tblRows[2].children[3].textContent = fmtNum(ngVal);
+        }
+      }
+
+      function prepareHuyModal() {
+        var ma = activeForm.ma || 'TS001';
+        document.getElementById('ttl-huybd').textContent = 'Huỷ biến động gần nhất ' + ma;
+        if (activeRows.length < 2) return;
+        var last = activeRows[activeRows.length - 1];
+        var prev = activeRows[activeRows.length - 2];
+
+        var desc = 'Sẽ huỷ phiếu ' + last.phieu + ', ' + last.nv + ' ngày ' + last.tu;
+        if (last.nv === 'Điều chuyển' && prev.ch && last.ch) {
+          desc += ', ' + prev.ch + ' sang ' + last.ch + '.';
+        } else {
+          desc += '.';
+        }
+        document.getElementById('huy-desc-text').textContent = desc;
+
+        var chTruoc = last.ch || prev.ch || 'Lê Lợi';
+        var chSau = prev.ch || 'Lê Lợi';
+        var clTruoc = last.cl || prev.cl || '0';
+        var clSau = prev.cl || prev.cld || '0';
+        var mucTruoc = last.muc || '0';
+        var mucSau = prev.muc || '0';
+
+        document.getElementById('huy-tbl-body').innerHTML =
+          '<tr><td>Cửa hàng</td><td class="num">' + chTruoc + '</td><td class="num">' + chSau + '</td></tr>' +
+          '<tr><td>Giá trị còn lại</td><td class="num">' + clTruoc + '</td><td class="num">' + clSau + '</td></tr>' +
+          '<tr><td>Mức tháng</td><td class="num">' + mucTruoc + '</td><td class="num">' + mucSau + '</td></tr>';
+      }
+
+      function prepareInModal() {
+        var f = readTopForm();
+        var loaiSel = document.getElementById('f-loai');
+        var loaiText = loaiSel && loaiSel.selectedIndex >= 0 ? loaiSel.options[loaiSel.selectedIndex].text : f.loai;
+
+        document.getElementById('in-chinhanh').textContent = 'Chi nhánh: ' + activeChip;
+        document.getElementById('in-so-the').textContent = 'Số thẻ: ' + f.ma;
+        document.getElementById('in-ma').textContent = f.ma;
+        document.getElementById('in-ten').textContent = f.ten;
+        document.getElementById('in-loai').textContent = loaiText;
+        document.getElementById('in-so-hieu').textContent = f.soHieu;
+        document.getElementById('in-nuoc').textContent = f.nuoc;
+        document.getElementById('in-nam').textContent = f.nam;
+        document.getElementById('in-ngay-dung').textContent = f.ngayKh;
+
+        var rows = activeMode === 'moi' ? [getMoiSegment()] : activeRows;
+        var lastRow = rows[rows.length - 1];
+        document.getElementById('in-nguyen-gia').textContent = (lastRow ? lastRow.ng : '0') + ' đ';
+
+        var lich = tinhLich(rows, activeMode === 'moi' ? '' : activeDenKy);
+        var body = document.getElementById('in-kh-body');
+        if (!lich.valid || lich.years.length === 0) {
+          body.innerHTML = '<tr><td colspan="4" class="c dim">Chưa có dữ liệu khấu hao.</td></tr>';
+          return;
+        }
+        body.innerHTML = lich.years.map(function (grp) {
+          return '<tr>' +
+            '<td class="c">' + grp.year + '</td>' +
+            '<td class="num">' + fmtNum(grp.totalKh) + '</td>' +
+            '<td class="num">' + fmtNum(grp.endHmlk) + '</td>' +
+            '<td class="num">' + fmtNum(grp.endConLai) + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
       function closeAllModals() {
         var modals = document.querySelectorAll('.ct-modal-bg');
         for (var i = 0; i < modals.length; i++) {
@@ -1537,62 +2376,52 @@ html{zoom:.9}
       }
 
       function openModal(id) {
+        if (id === 'modal-dg') prepareDgModal();
+        if (id === 'modal-dc') prepareDcModal();
+        if (id === 'modal-ngung') prepareNgungModal();
+        if (id === 'modal-tl') prepareTlModal();
+        if (id === 'modal-huybd') prepareHuyModal();
+        if (id === 'modal-in') prepareInModal();
+
         closeAllModals();
         var el = document.getElementById(id);
         if (el) el.hidden = false;
       }
 
       function setState(key, updateHash) {
-        if (!STATES[key]) key = 'moi';
+        if (!STATES[key]) key = 'the';
         currentState = key;
         var cfg = STATES[key];
+        collapsedYears = {};
 
-        // Preview bar
         var tabs = document.querySelectorAll('.preview-tab');
         for (var i = 0; i < tabs.length; i++) {
           tabs[i].classList.toggle('on', tabs[i].getAttribute('data-state') === key);
         }
 
-        // Header
-        document.getElementById('chip-ch-text').textContent = cfg.chip;
-        var chipMa = document.getElementById('chip-ma');
-        var btnPrev = document.getElementById('btn-prev');
-        var btnNext = document.getElementById('btn-next');
-        var isSaved = cfg.mode === 'xem';
-        chipMa.hidden = !isSaved;
-        btnPrev.hidden = !isSaved;
-        btnNext.hidden = !isSaved;
+        activeMode = cfg.mode;
+        activeChip = cfg.chip;
+        activePillText = cfg.pillText;
+        activePillClass = cfg.pillClass;
+        activeDenKy = cfg.denKy;
 
-        var pill = document.getElementById('pill-tt');
-        pill.textContent = cfg.pillText;
-        pill.className = 'fsf-tt ' + cfg.pillClass;
-
-        // Top form & table
         if (key === 'moi') {
-          fillTopForm(TS006_FORM, false);
+          activeForm = Object.assign({}, TS006_FORM);
+          activeRows = [];
+          fillTopForm(activeForm, false);
+          syncHeaderAndFooter();
           renderMoiRow();
-          document.getElementById('moi-hint').hidden = false;
         } else {
-          fillTopForm(TS001_FORM, true);
-          renderSavedRows(cfg.rows, cfg.highlightLast);
+          activeForm = Object.assign({}, TS001_FORM);
+          activeRows = cloneRows(cfg.rows);
+          fillTopForm(activeForm, true);
+          syncHeaderAndFooter();
+          renderSavedRows(activeRows, cfg.highlightLast);
           setStrip(cfg.strip);
-          document.getElementById('moi-hint').hidden = true;
+          renderLich(tinhLich(activeRows, activeDenKy));
         }
 
-        // Footer buttons
-        document.getElementById('btn-huy').textContent = isSaved ? 'Đóng' : 'Huỷ';
-        document.getElementById('footer-phai-moi').hidden = isSaved;
-        document.getElementById('footer-phai-xem').hidden = !isSaved;
-        document.getElementById('btn-sua').hidden = cfg.pillClass === 'datl';
-
-        var tiBtns = document.querySelectorAll('[data-act]');
-        for (var j = 0; j < tiBtns.length; j++) {
-          var act = tiBtns[j].getAttribute('data-act');
-          var dis = cfg.disabledActs.indexOf(act) !== -1;
-          tiBtns[j].disabled = dis;
-          tiBtns[j].title = dis ? (cfg.disabledTitle || '') : '';
-        }
-
+        applyUtilityButtons(cfg.disabledActs, cfg.disabledTitle);
         closeAllModals();
         if (cfg.modal) {
           openModal(cfg.modal);
@@ -1603,10 +2432,17 @@ html{zoom:.9}
         }
       }
 
-      // Sync Ngày bắt đầu khấu hao -> Từ ngày in #moi
+      // Sync Ngày bắt đầu khấu hao -> Từ ngày & Lịch in #moi
       document.getElementById('f-ngay-kh').addEventListener('input', function () {
-        var el = document.getElementById('moi-tu-ngay');
-        if (el) el.textContent = this.value;
+        if (activeMode === 'moi') recalcMoi();
+      });
+      document.getElementById('f-tk-cp').addEventListener('change', function () {
+        if (activeMode === 'moi') recalcMoi();
+        else renderLich(tinhLich(activeRows, activeDenKy));
+      });
+      document.getElementById('f-tk-hm').addEventListener('change', function () {
+        if (activeMode === 'moi') recalcMoi();
+        else renderLich(tinhLich(activeRows, activeDenKy));
       });
 
       // Preview tabs
@@ -1624,8 +2460,7 @@ html{zoom:.9}
         dc: 'modal-dc',
         ngung: 'modal-ngung',
         tl: 'modal-tl',
-        huybd: 'modal-huybd',
-        so: 'modal-so'
+        huybd: 'modal-huybd'
       };
       var actEls = document.querySelectorAll('[data-act]');
       for (var k = 0; k < actEls.length; k++) {
@@ -1688,43 +2523,245 @@ html{zoom:.9}
       });
       dgThSau.addEventListener('input', recalcDgModal);
 
-      // Demo actions for save/edit/print/close
+      // Save in #moi -> switch to view mode with TS006
       document.getElementById('btn-luu').addEventListener('click', function () {
-        showToast('Đã lưu thẻ tài sản.');
+        activeForm = readTopForm();
+        var seg = getMoiSegment();
+        activeRows = [seg];
+        activeMode = 'xem';
+        activeDenKy = '';
+        activePillText = 'Đang dùng';
+        activePillClass = 'ok';
+        activeChip = 'Phố Mây Lê Lợi';
+        fillTopForm(activeForm, true);
+        syncHeaderAndFooter();
+        renderSavedRows(activeRows, true);
+        var lich = updateSavedSummary(activeRows, activeDenKy);
+        renderLich(lich);
+        applyUtilityButtons(['huybd'], 'Chưa có biến động để huỷ');
+        showToast('Đã lưu thẻ ' + activeForm.ma + '.');
       });
+
       document.getElementById('btn-luu-them').addEventListener('click', function () {
         showToast('Đã lưu thẻ và mở form mới.');
       });
+
       document.getElementById('btn-in').addEventListener('click', function () {
-        showToast('Đang mở bản in thẻ TS001.');
+        openModal('modal-in');
       });
+
+      document.getElementById('btn-print-confirm').addEventListener('click', function () {
+        closeAllModals();
+        showToast('Đã gửi lệnh in thẻ ' + (activeForm.ma || 'TS001') + '.');
+      });
+
       document.getElementById('btn-sua').addEventListener('click', function () {
         var fsf = document.getElementById('fsf-root');
         var isReadonly = fsf.classList.contains('fsf-xem');
-        fillTopForm(TS001_FORM, !isReadonly);
-        document.getElementById('f-pp').readOnly = true;
-        showToast(isReadonly ? 'Đã bật chế độ sửa thông tin thẻ.' : 'Đã chuyển về chế độ xem.');
+        if (isReadonly) {
+          fillTopForm(activeForm, false);
+          document.getElementById('f-pp').readOnly = true;
+          showToast('Đã bật chế độ sửa thông tin thẻ.');
+        } else {
+          activeForm = readTopForm();
+          fillTopForm(activeForm, true);
+          showToast('Đã chuyển về chế độ xem.');
+        }
       });
+
       document.getElementById('btn-save-dg').addEventListener('click', function () {
+        var dgSo = document.getElementById('dg-so').value.trim() || 'DGL2611-0001';
+        var dgNgay = document.getElementById('dg-ngay').value.trim() || '01/11/2026';
+        var clSau = parseNum(document.getElementById('dg-cl-sau').value);
+        var thSau = parseNum(document.getElementById('dg-th-sau').value);
+        var chenh = clSau - dgContext.clCu;
+        var ngSau = dgContext.ngCu + chenh;
+        var mucSau = thSau > 0 ? Math.round(clSau / thSau) : 0;
+
+        var last = activeRows[activeRows.length - 1];
+        if (last) {
+          last.den = addDays(dgNgay, -1);
+        }
+        var newRow = {
+          stt: activeRows.length + 1,
+          phieu: dgSo,
+          nv: 'Đánh giá lại',
+          tu: dgNgay,
+          den: '',
+          ch: last ? last.ch : shortStore(activeChip),
+          ng: fmtNum(ngSau),
+          hmd: fmtNum(dgContext.hmlkCu),
+          cld: fmtNum(clSau),
+          thang: String(thSau),
+          muc: fmtNum(mucSau),
+          khnam: '0',
+          hmlk: fmtNum(dgContext.hmlkCu),
+          cl: fmtNum(clSau)
+        };
+        activeRows.push(newRow);
+        if (!activeDenKy) {
+          var dt = parseDate(dgNgay);
+          if (dt) {
+            var prevM = dt.m === 1 ? 12 : dt.m - 1;
+            var prevY = dt.m === 1 ? dt.y - 1 : dt.y;
+            activeDenKy = String(prevM).padStart(2, '0') + '/' + prevY;
+          }
+        }
         closeAllModals();
-        showToast('Đã lưu phiếu đánh giá lại DGL2611-0001.');
+        renderSavedRows(activeRows, true);
+        var lich = updateSavedSummary(activeRows, activeDenKy);
+        renderLich(lich);
+        applyUtilityButtons([], '');
+        showToast('Đã lưu phiếu đánh giá lại ' + dgSo + '.');
       });
+
       document.getElementById('btn-save-dc').addEventListener('click', function () {
+        var dcSo = document.getElementById('dc-so').value.trim() || 'DCTS2612-0001';
+        var dcNgay = document.getElementById('dc-ngay').value.trim() || '10/12/2026';
+        var dcDen = document.getElementById('dc-den').value || 'Phố Mây Nguyễn Trãi';
+        var snap = getSnapshotAtEndOfCalc();
+        var last = activeRows[activeRows.length - 1];
+        if (last) {
+          last.den = addDays(dcNgay, -1);
+        }
+        var newRow = {
+          stt: activeRows.length + 1,
+          phieu: dcSo,
+          nv: 'Điều chuyển',
+          tu: dcNgay,
+          den: '',
+          ch: shortStore(dcDen),
+          ng: last ? last.ng : fmtNum(snap.ngCu),
+          hmd: fmtNum(snap.hmlkCu),
+          cld: fmtNum(snap.clCu),
+          thang: String(snap.thCu || 30),
+          muc: last ? last.muc : fmtNum(snap.mucCu),
+          khnam: '0',
+          hmlk: fmtNum(snap.hmlkCu),
+          cl: fmtNum(snap.clCu)
+        };
+        activeRows.push(newRow);
+        activeChip = fullStore(dcDen);
+        syncHeaderAndFooter();
         closeAllModals();
-        showToast('Đã lưu phiếu điều chuyển DCTS2612-0001.');
+        renderSavedRows(activeRows, true);
+        var lich = updateSavedSummary(activeRows, activeDenKy);
+        renderLich(lich);
+        applyUtilityButtons([], '');
+        showToast('Đã lưu phiếu điều chuyển ' + dcSo + '.');
       });
+
       document.getElementById('btn-save-ngung').addEventListener('click', function () {
+        var ngungSo = document.getElementById('ngung-so').value.trim() || 'NKH2612-0001';
+        var ngungTu = document.getElementById('ngung-tu').value.trim() || '15/12/2026';
+        var snap = getSnapshotAtEndOfCalc();
+        var last = activeRows[activeRows.length - 1];
+        if (last) {
+          last.den = addDays(ngungTu, -1);
+        }
+        var newRow = {
+          stt: activeRows.length + 1,
+          phieu: ngungSo,
+          nv: 'Ngừng khấu hao',
+          tu: ngungTu,
+          den: '',
+          ch: last ? last.ch : shortStore(activeChip),
+          ng: last ? last.ng : fmtNum(snap.ngCu),
+          hmd: fmtNum(snap.hmlkCu),
+          cld: fmtNum(snap.clCu),
+          thang: '',
+          muc: '',
+          khnam: '',
+          hmlk: '',
+          cl: fmtNum(snap.clCu)
+        };
+        activeRows.push(newRow);
+        activePillText = 'Ngừng khấu hao';
+        activePillClass = 'sua';
+        syncHeaderAndFooter();
         closeAllModals();
-        showToast('Đã lưu phiếu ngừng khấu hao NKH2612-0001.');
+        renderSavedRows(activeRows, true);
+        var lich = updateSavedSummary(activeRows, activeDenKy);
+        renderLich(lich);
+        applyUtilityButtons([], '');
+        showToast('Đã lưu phiếu ngừng khấu hao ' + ngungSo + '.');
       });
+
       document.getElementById('btn-save-tl').addEventListener('click', function () {
+        var tlSo = document.getElementById('tl-so').value.trim() || 'TLTS2612-0001';
+        var tlNgay = document.getElementById('tl-ngay').value.trim() || '15/12/2026';
+        var dt = parseDate(tlNgay);
+        if (dt) {
+          activeDenKy = String(dt.m).padStart(2, '0') + '/' + dt.y;
+        }
+        var last = activeRows[activeRows.length - 1];
+        if (last) {
+          last.den = tlNgay;
+        }
+        var lichTruocTl = tinhLich(activeRows, activeDenKy);
+        var lastLich = lichTruocTl.rows.length ? lichTruocTl.rows[lichTruocTl.rows.length - 1] : null;
+        var hmVal = lastLich ? lastLich.hmlk : (last ? parseNum(last.hmd) : 0);
+        var clVal = lastLich ? lastLich.cuoi : (last ? parseNum(last.cld) : 0);
+        if (last && last.muc) {
+          last.khnam = fmtNum(parseNum(last.khnam) + hmVal - parseNum(last.hmlk));
+          last.hmlk = fmtNum(hmVal);
+          last.cl = fmtNum(clVal);
+        }
+
+        activeRows.push({
+          stt: activeRows.length + 1,
+          phieu: tlSo,
+          nv: 'Thanh lý',
+          tu: tlNgay,
+          den: '',
+          ch: '',
+          ng: last ? last.ng : '0',
+          hmd: fmtNum(hmVal),
+          cld: fmtNum(clVal),
+          thang: '',
+          muc: '',
+          khnam: '',
+          hmlk: '',
+          cl: '0'
+        });
+        activePillText = 'Đã thanh lý';
+        activePillClass = 'datl';
+        syncHeaderAndFooter();
         closeAllModals();
-        setState('datl', true);
+        renderSavedRows(activeRows, true);
+        var lich = updateSavedSummary(activeRows, activeDenKy);
+        renderLich(lich);
+        applyUtilityButtons(['dg', 'dc', 'ngung', 'tl'], 'Tài sản đã thanh lý');
+        showToast('Đã xác nhận thanh lý ' + tlSo + '.');
       });
+
       document.getElementById('btn-confirm-huybd').addEventListener('click', function () {
+        if (activeRows.length <= 1) {
+          closeAllModals();
+          return;
+        }
+        activeRows.pop();
+        var prev = activeRows[activeRows.length - 1];
+        if (prev) {
+          prev.den = '';
+          activeChip = fullStore(prev.ch);
+        }
+        if (activeRows.length === 1 && activeDenKy === '11/2026') {
+          activeDenKy = '10/2026';
+        } else if (activePillClass === 'datl') {
+          activeDenKy = '11/2026';
+        }
+        activePillText = 'Đang dùng';
+        activePillClass = 'ok';
+        syncHeaderAndFooter();
         closeAllModals();
+        renderSavedRows(activeRows, false);
+        var lich = updateSavedSummary(activeRows, activeDenKy);
+        renderLich(lich);
+        applyUtilityButtons(activeRows.length <= 1 ? ['huybd'] : [], activeRows.length <= 1 ? 'Chưa có biến động để huỷ' : '');
         showToast('Đã huỷ biến động gần nhất.');
       });
+
       document.getElementById('btn-prev').addEventListener('click', function () {
         showToast('Đang xem thẻ đầu tiên.');
       });
@@ -1732,7 +2769,7 @@ html{zoom:.9}
         showToast('Đang xem thẻ cuối cùng.');
       });
       document.getElementById('btn-huy').addEventListener('click', function () {
-        showToast(currentState === 'moi' ? 'Đã huỷ nhập thẻ mới.' : 'Đã đóng thẻ tài sản.');
+        showToast(activeMode === 'moi' ? 'Đã huỷ nhập thẻ mới.' : 'Đã đóng thẻ tài sản.');
       });
       document.getElementById('btn-dong-top').addEventListener('click', function () {
         showToast('Đã đóng thẻ tài sản.');
@@ -1744,7 +2781,7 @@ html{zoom:.9}
       });
 
       var initHash = (location.hash || '').replace('#', '');
-      setState(STATES[initHash] ? initHash : 'moi', false);
+      setState(STATES[initHash] ? initHash : 'the', false);
     })();
   </script>
 </body>
