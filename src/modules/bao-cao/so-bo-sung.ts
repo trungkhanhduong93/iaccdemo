@@ -8,7 +8,7 @@ import { phanBoTrongThang, bangKePhanBoThang } from '../ccdc'
 import { datLocDaXem } from '../../ui/bao-cao/tuyChinhBC'
 import { chonCuaHang, tenQuyTm, tenTkNh } from './danh-sach'
 import { between, pad, rng } from '../../ui/format'
-import { DS_TSCD } from '../tscd/data'
+import { TAI_SAN_MAU } from '../../data/tai-san'
 import { hoaDonMuaChiPhiThang } from '../mua-hang/hoa-don-mua'
 
 // ── 2.2.6 Sổ chi tiết tiền vay (TK 341) ──
@@ -352,8 +352,8 @@ const cols723: Col[] = [
 ]
 
 function rows723(thang: number): Row[] {
-  const ts = DS_TSCD[0]
-  const [ma, ten, loai, ngaySd, nguyenGia, soThang] = ts
+  const ts = TAI_SAN_MAU[0]
+  const { ma, ten, loai, ngayTang: ngaySd, nguyenGia, soThang } = ts
   const khThang = Math.round(nguyenGia / soThang)
   const hm2024 = 10 * khThang
   const cd2024 = hm2024
@@ -405,9 +405,9 @@ function rows724(): Row[] {
     rows.push({ ten: `Cửa hàng sử dụng: ${cn.ten}`, _b: 1 })
     const pb = PHAN_BO_TS[cn.id] ?? { tscd: [], ccdc: [] }
     for (const ma of pb.tscd) {
-      const ts = DS_TSCD.find(t => t[0] === ma)
+      const ts = TAI_SAN_MAU.find(t => t.ma === ma)
       if (ts) {
-        const [maTs, tenTs, , ngay, ng] = ts
+        const { ma: maTs, ten: tenTs, ngayTang: ngay, nguyenGia: ng } = ts
         tongCong += ng
         rows.push({
           ngay,

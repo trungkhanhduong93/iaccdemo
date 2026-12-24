@@ -3,6 +3,9 @@
 import type { Goi } from '../app/plan'
 import type { Session } from '../app/session'
 import { k, rng, between, pad } from '../ui/format'
+import { TAI_SAN_MAU, khauHaoThang } from './tai-san'
+
+const KHAU_HAO_MAU = TAI_SAN_MAU.reduce((s, ts) => s + khauHaoThang(ts, [], { thang: 9, nam: 2026 }).tien, 0)
 
 export const HOM_NAY = new Date(2026, 9, 7)          // 07/10/2026
 export const KY_MO = { thang: 10, nam: 2026 }        // kỳ đang mở
@@ -444,7 +447,7 @@ export function chiPhiThang(thang: number, nam: number) {
   const f = Math.min(1, daysOf(thang, nam).length / 3 / dim)
   return {
     luong: k(742_000_000 * f), matBang: k(368_000_000 * f), dienNuoc: k(108_400_000 * f),
-    khauHao: k(31_250_000 * f), ccdc: k(18_600_000 * f), khac: k(96_300_000 * f),
+    khauHao: k(KHAU_HAO_MAU * f), ccdc: k(18_600_000 * f), khac: k(96_300_000 * f),
   }
 }
 

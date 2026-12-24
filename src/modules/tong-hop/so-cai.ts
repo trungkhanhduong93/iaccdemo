@@ -3,15 +3,18 @@
 import { CUA_HANG, kqkd, tongKy } from '../../data/mock'
 import { k } from '../../ui/format'
 import { tonBanDauMau } from '../kho/data'
+import { TAI_SAN_MAU, tinhTrang } from '../../data/tai-san'
 import type { CheDo } from '../../app/che-do'
 import type { KhoaLoc } from './cong-thuc/kieu'
 
 export type BT = [no: string, co: string, tien: number, nhom: string, loc?: Partial<Record<KhoaLoc, string>>]
 
+const ttTsDauKy = TAI_SAN_MAU.map(ts => tinhTrang(ts, [], '31/07/2026'))
+
 /** Số dư 01/08/2026: dương là dư Nợ, âm là dư Có. Tài khoản 421 là phần còn lại để cân. */
 const MO_DAU: Record<string, number> = {
   '1111': 286_400_000, '1121': 404_650_000, '131': 168_200_000, '1331': 18_640_000, '152': 398_700_000,
-  '211': 1_606_300_000, '214': -427_000_000, '242': 1_250_000_000,
+  '211': ttTsDauKy.reduce((a, x) => a + x.nguyenGia, 0), '214': -ttTsDauKy.reduce((a, x) => a + x.haoMon, 0), '242': 1_250_000_000,
   '331': -352_800_000, '33311': 0, '3334': -96_300_000, '334': -642_000_000, '341': -650_000_000, '411': -1_500_000_000,
 }
 // Tài khoản 152 bằng tổng Tồn kho ban đầu (menu Kho), để số dư tài khoản khớp danh sách tồn kho

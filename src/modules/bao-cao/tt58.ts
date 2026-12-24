@@ -3,7 +3,7 @@ import type { Col, Row } from '../types'
 import type { PpGtgt, PpTndn } from '../../app/session'
 import { du, soCai } from '../tong-hop/so-cai'
 import { CUA_HANG, NVL, kqkd } from '../../data/mock'
-import { DS_TSCD } from '../tscd/data'
+import { TAI_SAN_MAU, khauHaoThang, tinhTrang } from '../../data/tai-san'
 import { pad, dauThap } from '../../ui/format'
 import { DN_AN_UONG, DN_BAN_LE, timNganhNgheDn } from '../danh-muc/nganh-nghe-dn'
 
@@ -671,19 +671,28 @@ export function chiTietS4b(thang: number) {
 
 export function rowsS4b(thang: number): Row[] {
   const c = chiTietS4b(thang)
-  const ds = DS_TSCD.slice(0, 5)
-  const tongNg = ds.reduce((a, x) => a + x[4], 0)
-  const rows: Row[] = ds.map((x, i) => {
-    const tiLeNg = x[4] / tongNg
-    const ng = Math.round(c.nguyenGia * tiLeNg)
-    const kh = Math.round(c.luyKeKh * tiLeNg)
-    const muc = Math.round(c.mucKhThang * tiLeNg)
-    const tyLe = ((muc / ng) * 100).toFixed(1).replace('.', dauThap()) + '%'
+  const ky = { thang, nam: 2026 }
+  const thangTruoc = thang === 1 ? { thang: 12, nam: 2025 } : { thang: thang - 1, nam: 2026 }
+  const ngayCuoiTruoc = `${pad(new Date(thangTruoc.nam, thangTruoc.thang, 0).getDate())}/${pad(thangTruoc.thang)}/${thangTruoc.nam}`
+  const items = TAI_SAN_MAU.map(ts => ({
+    ts,
+    ng: ts.nguyenGia,
+    hmTruoc: tinhTrang(ts, [], ngayCuoiTruoc).haoMon,
+    mucGoc: khauHaoThang(ts, [], ky).tien,
+  }))
+  const tongMucGoc = items.reduce((a, x) => a + x.mucGoc, 0)
+  const chiaTamTinh = thang === 10
+  const rows: Row[] = items.map(({ ts, ng, hmTruoc, mucGoc }, i) => {
+    const muc = chiaTamTinh
+      ? (tongMucGoc === 0 ? 0 : Math.round(c.mucKhThang * (mucGoc / tongMucGoc)))
+      : mucGoc
+    const kh = hmTruoc + muc
+    const tyLe = (ng > 0 ? (muc / ng) * 100 : 0).toFixed(1).replace('.', dauThap()) + '%'
     return {
       soTang: `TANG-0${i + 1}`,
-      ngayTang: x[3],
-      tenTs: x[1],
-      thangSd: x[3].slice(3),
+      ngayTang: ts.ngayTang,
+      tenTs: ts.ten,
+      thangSd: ts.ngayTang.slice(3),
       nguyenGia: ng,
       tyLeKh: tyLe,
       mucKh: muc,
@@ -693,14 +702,15 @@ export function rowsS4b(thang: number): Row[] {
       lyDoGiam: '',
     }
   })
-  // Điều chỉnh dòng cuối cho khớp tròn
-  const sumNg = rows.reduce((a, r) => a + r.nguyenGia, 0)
-  const sumKh = rows.reduce((a, r) => a + r.luyKeKh, 0)
-  const sumMuc = rows.reduce((a, r) => a + r.mucKh, 0)
-  if (rows.length > 0) {
-    rows[rows.length - 1].nguyenGia += c.nguyenGia - sumNg
-    rows[rows.length - 1].luyKeKh += c.luyKeKh - sumKh
-    rows[rows.length - 1].mucKh += c.mucKhThang - sumMuc
+  // Tháng 10 tạm tính: dòng cuối nhận phần lẻ để khớp chiTietS4b; tháng 8, 9 giữ nguyên số từng tài sản
+  if (chiaTamTinh && rows.length > 0) {
+    const sumNg = rows.reduce((a, r) => a + r.nguyenGia, 0)
+    const sumMuc = rows.reduce((a, r) => a + r.mucKh, 0)
+    const leMuc = c.mucKhThang - sumMuc
+    const cuoi = rows[rows.length - 1]
+    cuoi.nguyenGia += c.nguyenGia - sumNg
+    cuoi.mucKh += leMuc
+    cuoi.luyKeKh += leMuc
   }
   rows.push({
     tenTs: 'Cộng',

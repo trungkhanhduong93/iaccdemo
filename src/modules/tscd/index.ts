@@ -3,9 +3,18 @@ import type { ModuleDef, ScreenDef } from '../types'
 import { tuExcel } from '../types'
 import { quyTrinh } from './quy-trinh'
 import { SO_BO_SUNG } from '../bao-cao/so-bo-sung'
-import { DS, DS_TSCD } from './data'
+import { tinhTrang } from '../../data/tai-san'
+import { dsBienDong, dsTaiSan, thangDaTinh } from './kho-ts'
 
-export { DS, DS_TSCD }
+const TEN_LOAI: Record<string, string> = {
+  MMTB: 'Máy móc thiết bị',
+  PTVT: 'Phương tiện vận tải',
+}
+
+function ngayCuoiThang(thang: number, nam: number): string {
+  const d = new Date(nam, thang, 0).getDate()
+  return `${String(d).padStart(2, '0')}/${String(thang).padStart(2, '0')}/${nam}`
+}
 
 /** Nhãn ngắn trên thanh tab */
 const NGAN: Record<string, string> = { '7.1.1': 'Danh sách TSCĐ', '7.1.2': 'Tăng, giảm TSCĐ', '7.1.3': 'Tính khấu hao' }
@@ -29,13 +38,14 @@ const dmTaiSan: ScreenDef = {
       { k: 'ng', t: 'Nguyên giá', num: true },
       { k: 'kh', t: 'Số tháng khấu hao', num: true },
     ],
-    rows: () => [
-      ['TS001', 'Hệ thống bếp công nghiệp Lê Lợi', 'Máy móc thiết bị', '01/03/2024', 486_000_000, 60],
-      ['TS002', 'Tủ đông 1.500 lít', 'Máy móc thiết bị', '15/05/2024', 92_500_000, 60],
-      ['TS003', 'Máy pha cà phê La Marzocco', 'Máy móc thiết bị', '01/07/2025', 268_000_000, 60],
-      ['TS004', 'Hệ thống điều hoà Thảo Điền', 'Máy móc thiết bị', '20/06/2026', 214_800_000, 72],
-      ['TS005', 'Xe tải giao hàng 1,5 tấn', 'Phương tiện vận tải', '10/01/2025', 545_000_000, 96],
-    ].map(([ma, ten, loai, ngay, ng, kh]) => ({ ma, ten, loai, ngay, ng, kh })),
+    rows: () => dsTaiSan().map(ts => ({
+      ma: ts.ma,
+      ten: ts.ten,
+      loai: TEN_LOAI[ts.loai] ?? ts.loai,
+      ngay: ts.ngayTang,
+      ng: ts.nguyenGia,
+      kh: ts.soThang,
+    })),
   },
 }
 
@@ -46,7 +56,23 @@ const tscd: ModuleDef = {
   screens: tuExcel(6, {
     '7.1.1': { kind: 'catalog', catalog: { them: 'Thêm tài sản', nhomLoc: 'loai', cols: [{ k: 'ma', t: 'Mã TS', cls: 'code' }, { k: 'ten', t: 'Tên tài sản' }, { k: 'loai', t: 'Loại' }, { k: 'ngay', t: 'Ngày ghi tăng' },
       { k: 'ng', t: 'Nguyên giá', num: true }, { k: 'hm', t: 'Hao mòn luỹ kế', num: true }, { k: 'cl', t: 'Giá trị còn lại', num: true }],
-      rows: () => DS.map(([ma, ten, loai, ngay, ng, , hm]) => ({ ma, ten, loai, ngay, ng, hm, cl: ng - hm })) } },
+      rows: () => {
+        const ky = thangDaTinh()
+        const ngay = ngayCuoiThang(ky.thang, ky.nam)
+        const bd = dsBienDong()
+        return dsTaiSan().map(ts => {
+          const tt = tinhTrang(ts, bd, ngay)
+          return {
+            ma: ts.ma,
+            ten: ts.ten,
+            loai: TEN_LOAI[ts.loai] ?? ts.loai,
+            ngay: ts.ngayTang,
+            ng: tt.nguyenGia,
+            hm: tt.haoMon,
+            cl: tt.conLai,
+          }
+        })
+      } } },
     '7.1.2': { voucher: { prefix: 'TS', doiTuong: 'ncc', nhan: 'Nhà cung cấp', them: 'Thêm chứng từ tài sản', dong: 'ts', tien: [60_000_000, 480_000_000], thue: 10,
       dienGiai: ['Ghi tăng hệ thống hút khói bếp', 'Thanh lý tủ mát cũ', 'Ngừng khấu hao xe tải chờ sửa chữa'], noCo: [['211', '331', 'Ghi tăng tài sản cố định'], ['1332', '331', 'Thuế GTGT của TSCĐ']],
       loai: [
