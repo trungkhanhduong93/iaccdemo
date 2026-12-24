@@ -253,36 +253,36 @@ html{zoom:.9}
     .preview-bar {
       flex: none;
       height: 36px;
-      padding: 0 16px;
+      padding: 0 12px;
       background: var(--navy-d);
       color: var(--white);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       border-bottom: 1px solid rgba(255, 255, 255, .1);
-      font-size: 12px;
+      font-size: 11.5px;
       overflow-x: auto;
     }
     .preview-bar-label {
       color: var(--giay-nhat);
       font-weight: 600;
-      margin-right: 4px;
+      margin-right: 2px;
       white-space: nowrap;
       flex: none;
     }
     .preview-tabs {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 3px;
       flex: none;
     }
     .preview-tab {
       height: 24px;
-      padding: 0 10px;
+      padding: 0 6px;
       border-radius: 6px;
       color: var(--giay-chan);
       background: rgba(255, 255, 255, .08);
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 600;
       white-space: nowrap;
       display: inline-flex;
@@ -382,28 +382,26 @@ html{zoom:.9}
     }
     .tscd-tbl {
       width: 100%;
+      table-layout: fixed;
     }
     .fsf .tscd-tbl thead tr:first-child th {
-      padding: 0 7px;
-      font-size: 12.5px;
-      height: 36px;
+      padding: 3px 6px;
+      font-size: 12px;
+      height: 38px;
+      white-space: normal;
+      line-height: 1.2;
+    }
+    .fsf .tscd-tbl tbody tr:not(.tbl-spacer):not(.ds-grp-row) {
+      height: 30px;
     }
     .fsf .tscd-tbl tbody tr:not(.tbl-spacer):not(.ds-grp-row) td {
-      padding: 0 7px;
+      padding: 0 5px;
       font-size: 12.5px;
-      height: 40px;
+      height: 30px;
     }
-    .tscd-tbl th.col-stt, .tscd-tbl td.col-stt { width: 34px; }
-    .tscd-tbl th.col-phieu, .tscd-tbl td.col-phieu { min-width: 112px; }
-    .tscd-tbl th.col-nv, .tscd-tbl td.col-nv { min-width: 90px; }
-    .tscd-tbl th.col-ngay, .tscd-tbl td.col-ngay { min-width: 84px; }
-    .tscd-tbl th.col-ch, .tscd-tbl td.col-ch { min-width: 94px; }
-    .tscd-tbl th.col-tien, .tscd-tbl td.col-tien { min-width: 108px; }
-    .tscd-tbl th.col-tien-inp, .tscd-tbl td.col-tien-inp { min-width: 122px; }
-    .tscd-tbl th.col-thang, .tscd-tbl td.col-thang { min-width: 74px; }
-    .tscd-tbl th.col-khnam, .tscd-tbl td.col-khnam { min-width: 124px; }
     .tscd-tbl .inp.sm.num {
-      padding: 2px 6px;
+      padding: 1px 4px;
+      height: 24px;
       text-align: right;
       font-variant-numeric: tabular-nums;
       width: 100%;
@@ -437,19 +435,23 @@ html{zoom:.9}
       border: 1px solid var(--line);
       border-radius: 10px;
       overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #d5dce7 transparent;
       background: var(--white);
     }
     .fsf .lich-kh-tbl thead tr:first-child th {
-      height: 32px;
-      padding: 0 8px;
+      height: 38px;
+      padding: 3px 6px;
       font-size: 12px;
+      white-space: normal;
+      line-height: 1.2;
     }
     .fsf .lich-kh-tbl tbody tr:not(.tbl-spacer):not(.ds-grp-row) {
       height: 30px;
     }
     .fsf .lich-kh-tbl tbody tr:not(.tbl-spacer):not(.ds-grp-row) td {
       height: 30px;
-      padding: 0 8px;
+      padding: 0 5px;
       font-size: 12.5px;
     }
     .fsf .lich-kh-tbl tbody tr.ds-grp-row {
@@ -667,9 +669,12 @@ html{zoom:.9}
       cursor: not-allowed;
       background: var(--white);
       color: var(--muted);
+      border-color: var(--line);
     }
     .f-ti-btn:disabled:hover {
       background: var(--white);
+      border-color: var(--line);
+      color: var(--muted);
     }
     .f-tien-ich-menu {
       display: none;
@@ -760,6 +765,8 @@ html{zoom:.9}
     .toast-bar[hidden] {
       display: none;
     }
+    .fsf .tscd-tbl thead tr:first-child th, .fsf .tscd-tbl tbody tr:not(.tbl-spacer):not(.ds-grp-row):not(.lich-empty) td { padding-left: 6px; padding-right: 6px; }
+    #btn-mo-tinh-kh[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -784,14 +791,16 @@ html{zoom:.9}
     <span class="preview-bar-label">Bản vẽ, không phải giao diện</span>
     <div class="preview-tabs">
       <a class="preview-tab" href="#moi" data-state="moi">Thêm mới (#moi)</a>
-      <a class="preview-tab" href="#the" data-state="the">Thẻ đã lưu (#the)</a>
-      <a class="preview-tab" href="#dg" data-state="dg">Đánh giá lại (#dg)</a>
+      <a class="preview-tab" href="#the" data-state="the">Đã lưu (#the)</a>
+      <a class="preview-tab" href="#dg" data-state="dg">Đánh giá (#dg)</a>
       <a class="preview-tab" href="#dc" data-state="dc">Điều chuyển (#dc)</a>
-      <a class="preview-tab" href="#ngung" data-state="ngung">Ngừng khấu hao (#ngung)</a>
+      <a class="preview-tab" href="#ngung" data-state="ngung">Ngừng KH (#ngung)</a>
       <a class="preview-tab" href="#tl" data-state="tl">Thanh lý (#tl)</a>
-      <a class="preview-tab" href="#datl" data-state="datl">Đã thanh lý (#datl)</a>
-      <a class="preview-tab" href="#huy" data-state="huy">Huỷ biến động (#huy)</a>
-      <a class="preview-tab" href="#in" data-state="in">Xem trước in (#in)</a>
+      <a class="preview-tab" href="#datl" data-state="datl">Đã TL (#datl)</a>
+      <a class="preview-tab" href="#huy" data-state="huy">Huỷ BĐ (#huy)</a>
+      <a class="preview-tab" href="#xoa" data-state="xoa">Chưa xoá (#xoa)</a>
+      <a class="preview-tab" href="#xoa-duoc" data-state="xoa-duoc">Xoá được (#xoa-duoc)</a>
+      <a class="preview-tab" href="#in" data-state="in">Xem in (#in)</a>
     </div>
   </nav>
 
@@ -967,22 +976,38 @@ html{zoom:.9}
           <div class="ct-than">
             <div class="tbl-wrap">
               <table class="tbl bang-sua tscd-tbl">
+                <colgroup>
+                  <col style="width: 3%;" />
+                  <col style="width: 9%;" />
+                  <col style="width: 8%;" />
+                  <col style="width: 6.5%;" />
+                  <col style="width: 6.5%;" />
+                  <col style="width: 8%;" />
+                  <col style="width: 7.714%;" />
+                  <col style="width: 7.714%;" />
+                  <col style="width: 7.714%;" />
+                  <col style="width: 5%;" />
+                  <col style="width: 7.714%;" />
+                  <col style="width: 7.714%;" />
+                  <col style="width: 7.714%;" />
+                  <col style="width: 7.716%;" />
+                </colgroup>
                 <thead>
                   <tr>
-                    <th class="c col-stt">#</th>
-                    <th class="col-phieu">Số phiếu</th>
-                    <th class="col-nv">Nghiệp vụ</th>
-                    <th class="col-ngay">Từ ngày</th>
-                    <th class="col-ngay">Đến ngày</th>
-                    <th class="col-ch">Cửa hàng</th>
-                    <th class="num col-tien-inp">Nguyên giá</th>
-                    <th class="num col-tien-inp">Hao mòn đầu</th>
-                    <th class="num col-tien">Còn lại đầu</th>
-                    <th class="num col-thang">Số tháng</th>
-                    <th class="num col-tien">Mức tháng</th>
-                    <th class="num col-khnam">Khấu hao năm nay</th>
-                    <th class="num col-tien">Hao mòn luỹ kế</th>
-                    <th class="num col-tien">Còn lại</th>
+                    <th class="c">#</th>
+                    <th>Số phiếu</th>
+                    <th>Nghiệp vụ</th>
+                    <th>Từ ngày</th>
+                    <th>Đến ngày</th>
+                    <th>Cửa hàng</th>
+                    <th class="num">Nguyên giá</th>
+                    <th class="num">Hao mòn đầu</th>
+                    <th class="num">Còn lại đầu</th>
+                    <th class="num">Số tháng</th>
+                    <th class="num">Mức tháng</th>
+                    <th class="num">Khấu hao<br />năm nay</th>
+                    <th class="num">Hao mòn luỹ kế</th>
+                    <th class="num">Còn lại</th>
                   </tr>
                 </thead>
                 <tbody id="lich-su-body"></tbody>
@@ -1000,18 +1025,30 @@ html{zoom:.9}
             </div>
             <div class="lich-kh-wrap" id="lich-kh-wrap">
               <table class="tbl tscd-tbl lich-kh-tbl">
+                <colgroup>
+                  <col style="width: 8%;" />
+                  <col style="width: 13%;" />
+                  <col style="width: 12%;" />
+                  <col style="width: 12%;" />
+                  <col style="width: 12%;" />
+                  <col style="width: 12%;" />
+                  <col style="width: 6%;" />
+                  <col style="width: 6%;" />
+                  <col style="width: 11%;" />
+                  <col style="width: 8%;" />
+                </colgroup>
                 <thead>
                   <tr>
-                    <th style="width: 82px;">Tháng</th>
+                    <th>Tháng</th>
                     <th>Cửa hàng</th>
                     <th class="num">Còn lại đầu tháng</th>
                     <th class="num">Khấu hao</th>
                     <th class="num">Hao mòn luỹ kế</th>
                     <th class="num">Còn lại cuối tháng</th>
-                    <th class="c" style="width: 72px;">TK Nợ</th>
-                    <th class="c" style="width: 72px;">TK Có</th>
-                    <th style="width: 126px;">Số chứng từ</th>
-                    <th class="c" style="width: 96px;">Trạng thái</th>
+                    <th class="c">TK Nợ</th>
+                    <th class="c">TK Có</th>
+                    <th>Số chứng từ</th>
+                    <th class="c">Trạng thái</th>
                   </tr>
                 </thead>
                 <tbody id="lich-kh-body"></tbody>
@@ -1061,12 +1098,17 @@ html{zoom:.9}
             Ngừng khấu hao
           </button>
           <button type="button" class="xp-btn-outline f-ti-btn" data-act="tl">
-            <svg class="ic sm" viewBox="0 0 24 24"><path d="M3 7h18M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg>
+            <svg class="ic sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
             Thanh lý
           </button>
           <button type="button" class="xp-btn-outline f-ti-btn" data-act="huybd">
             <svg class="ic sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" /></svg>
             Huỷ biến động gần nhất
+          </button>
+          <span class="f-sep" aria-hidden="true"></span>
+          <button type="button" class="xp-btn-outline xp-btn-xoa f-ti-btn" data-act="xoa">
+            <svg class="ic sm" viewBox="0 0 24 24"><path d="M3 7h18M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg>
+            Xoá thẻ
           </button>
         </div>
 
@@ -1105,6 +1147,7 @@ html{zoom:.9}
     <button type="button" class="mi" data-act="ngung"><span class="mi-t"><b>Ngừng khấu hao</b></span></button>
     <button type="button" class="mi" data-act="tl"><span class="mi-t"><b>Thanh lý</b></span></button>
     <button type="button" class="mi" data-act="huybd"><span class="mi-t"><b>Huỷ biến động gần nhất</b></span></button>
+    <button type="button" class="mi" data-act="xoa"><span class="mi-t"><b style="color: var(--red);">Xoá thẻ</b></span></button>
   </div>
 
   <!-- Hộp Đánh giá lại (#dg) -->
@@ -1416,6 +1459,67 @@ html{zoom:.9}
     </div>
   </div>
 
+  <!-- Hộp Chưa xoá được thẻ (#xoa) -->
+  <div class="overlay ct-modal-bg" id="modal-xoa" role="dialog" aria-modal="true" aria-labelledby="ttl-xoa" hidden>
+    <div class="ct-modal" style="width: 600px;">
+      <div class="ct-modal-h">
+        <h3 id="ttl-xoa">Chưa xoá được thẻ TS001</h3>
+        <button type="button" class="icon-btn sm" data-close-modal title="Đóng (Esc)" aria-label="Đóng">
+          <svg class="ic sm" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div class="ct-modal-b">
+        <div class="tbl-wrap" style="border-radius: 10px;">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th style="width: 150px;">Việc cần làm trước</th>
+                <th>Hiện có</th>
+                <th class="c" style="width: 96px;">Tình trạng</th>
+              </tr>
+            </thead>
+            <tbody id="xoa-tbl-body"></tbody>
+          </table>
+        </div>
+        <div class="note">
+          <svg class="ic sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 10v6M12 7h.01" /></svg>
+          <span id="xoa-note">Xoá khấu hao từ tháng mới nhất về trước ở màn Tính khấu hao. Mỗi lần xoá là xoá cả tháng, gồm mọi tài sản.</span>
+        </div>
+      </div>
+      <div class="ct-modal-f">
+        <button type="button" class="xp-btn-outline" data-close-modal>Đóng</button>
+        <a class="xp-btn-sua" id="btn-mo-tinh-kh" href="T1127-tscd-tinh-khau-hao.html" style="text-decoration: none;">Mở Tính khấu hao</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hộp xác nhận Xoá thẻ (#xoa-duoc) -->
+  <div class="overlay ct-modal-bg" id="modal-xoa-duoc" role="dialog" aria-modal="true" aria-labelledby="ttl-xoa-duoc" hidden>
+    <div class="ct-modal" style="width: 560px;">
+      <div class="ct-modal-h">
+        <h3 id="ttl-xoa-duoc">Xoá thẻ TS006?</h3>
+        <button type="button" class="icon-btn sm" data-close-modal title="Đóng (Esc)" aria-label="Đóng">
+          <svg class="ic sm" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div class="ct-modal-b">
+        <div class="tbl-wrap" style="border-radius: 10px;">
+          <table class="tbl">
+            <tbody id="xoa-duoc-tbl-body"></tbody>
+          </table>
+        </div>
+        <div class="note warn">
+          <svg class="ic sm" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></svg>
+          <span id="xoa-duoc-note">Xoá thẻ thì phiếu ghi tăng mất theo. Hoá đơn mua HĐ000482 giữ nguyên.</span>
+        </div>
+      </div>
+      <div class="ct-modal-f">
+        <button type="button" class="xp-btn-outline" data-close-modal>Đóng</button>
+        <button type="button" class="xp-btn-sua" style="background: var(--red);" id="btn-confirm-xoa">Xoá thẻ</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Hộp xem trước in A4 dọc (#in) -->
   <div class="overlay ct-modal-bg" id="modal-in" role="dialog" aria-modal="true" aria-labelledby="ttl-in" hidden style="padding-top: 4vh;">
     <div class="ct-modal ct-modal-rong" style="width: min(820px, calc(100vw - 32px)); max-height: 92vh;">
@@ -1548,6 +1652,19 @@ html{zoom:.9}
         thang: '', muc: '', khnam: '', hmlk: '', cl: '0'
       };
 
+      var D_TS006 = {
+        stt: 1, phieu: 'TS2610-0001', nv: 'Ghi tăng', tu: '16/10/2026', den: '',
+        ch: 'Lê Lợi', ng: '120.000.000', hmd: '0', cld: '120.000.000',
+        thang: '36', muc: '3.333.333', khnam: '0', hmlk: '0', cl: '120.000.000'
+      };
+
+      var EMPTY_FORM = {
+        ma: '', ten: '', loai: 'MMTB', soHieu: '',
+        ngayMua: '', ngayKh: '', hoaDon: '',
+        tkNg: '2111', tkHm: '2141', tkCp: '6422', dienGiai: '',
+        boPhan: '', nguoiDung: '', dvt: '', sl: '', nuoc: '', nam: ''
+      };
+
       var TS001_FORM = {
         ma: 'TS001', ten: 'Hệ thống bếp công nghiệp Lê Lợi', loai: 'MMTB', soHieu: 'BPL-2501',
         ngayMua: '01/06/2025', ngayKh: '01/06/2025', hoaDon: 'HĐ000105 · 01/06/2025',
@@ -1571,7 +1688,7 @@ html{zoom:.9}
           mode: 'moi', pillText: 'Thêm mới', pillClass: 'moi', chip: 'Phố Mây Lê Lợi',
           rows: [], highlightLast: false, denKy: '',
           strip: ['120.000.000', '0', '0', '120.000.000'],
-          modal: null, disabledActs: ['dg', 'dc', 'ngung', 'tl', 'huybd'],
+          modal: null, disabledActs: ['dg', 'dc', 'ngung', 'tl', 'huybd', 'xoa'],
           disabledTitle: 'Lưu thẻ trước'
         },
         the: {
@@ -1616,6 +1733,19 @@ html{zoom:.9}
           rows: [D1, D2, D3], highlightLast: true, denKy: '11/2026',
           strip: ['513.125.000', '183.125.000', '112.250.000', '330.000.000'],
           modal: 'modal-huybd', disabledActs: []
+        },
+        xoa: {
+          mode: 'xem', pillText: 'Đang dùng', pillClass: 'ok', chip: 'Phố Mây Nguyễn Trãi',
+          rows: [D1, D2, D3], highlightLast: true, denKy: '11/2026',
+          strip: ['513.125.000', '183.125.000', '112.250.000', '330.000.000'],
+          modal: 'modal-xoa', disabledActs: []
+        },
+        'xoa-duoc': {
+          mode: 'xem', form: TS006_FORM, pillText: 'Đang dùng', pillClass: 'ok', chip: 'Phố Mây Lê Lợi',
+          rows: [D_TS006], highlightLast: true, denKy: '',
+          strip: ['120.000.000', '0', '0', '120.000.000'],
+          modal: 'modal-xoa-duoc', disabledActs: ['huybd'],
+          disabledTitle: 'Chưa có biến động để huỷ'
         },
         in: {
           mode: 'xem', pillText: 'Đang dùng', pillClass: 'ok', chip: 'Phố Mây Nguyễn Trãi',
@@ -2083,9 +2213,12 @@ html{zoom:.9}
         }
       }
 
-      function renderMoiRow() {
+      function renderMoiRow(emptyMode) {
         var tbody = document.getElementById('lich-su-body');
-        var ngayKh = document.getElementById('f-ngay-kh').value || '16/10/2026';
+        var ngayKh = emptyMode ? '' : (document.getElementById('f-ngay-kh').value || '16/10/2026');
+        var ngVal = emptyMode ? '' : fmtNum(moiValues.ng);
+        var hmdVal = emptyMode ? '' : fmtNum(moiValues.hmd);
+        var thVal = emptyMode ? '' : String(moiValues.thang);
         tbody.innerHTML =
           '<tr>' +
             '<td class="c dim">1</td>' +
@@ -2094,10 +2227,10 @@ html{zoom:.9}
             '<td id="moi-tu-ngay">' + ngayKh + '</td>' +
             '<td class="dim"></td>' +
             '<td>Lê Lợi</td>' +
-            '<td><input id="moi-ng" class="inp sm num" type="text" value="' + fmtNum(moiValues.ng) + '" aria-label="Nguyên giá" /></td>' +
-            '<td><input id="moi-hmd" class="inp sm num" type="text" value="' + fmtNum(moiValues.hmd) + '" aria-label="Hao mòn đầu" /></td>' +
+            '<td><input id="moi-ng" class="inp sm num" type="text" value="' + ngVal + '" aria-label="Nguyên giá" /></td>' +
+            '<td><input id="moi-hmd" class="inp sm num" type="text" value="' + hmdVal + '" aria-label="Hao mòn đầu" /></td>' +
             '<td class="num" id="moi-cld"></td>' +
-            '<td><input id="moi-thang" class="inp sm num" type="text" value="' + moiValues.thang + '" aria-label="Số tháng" /></td>' +
+            '<td><input id="moi-thang" class="inp sm num" type="text" value="' + thVal + '" aria-label="Số tháng" /></td>' +
             '<td class="num" id="moi-muc"></td>' +
             '<td class="num">0</td>' +
             '<td class="num" id="moi-hmlk"></td>' +
@@ -2113,7 +2246,7 @@ html{zoom:.9}
           recalcMoi();
         });
         ngInp.addEventListener('blur', function () {
-          this.value = fmtNum(moiValues.ng);
+          if (this.value.trim() !== '') this.value = fmtNum(moiValues.ng);
           recalcMoi();
         });
 
@@ -2122,7 +2255,7 @@ html{zoom:.9}
           recalcMoi();
         });
         hmdInp.addEventListener('blur', function () {
-          this.value = fmtNum(moiValues.hmd);
+          if (this.value.trim() !== '') this.value = fmtNum(moiValues.hmd);
           recalcMoi();
         });
 
@@ -2331,6 +2464,63 @@ html{zoom:.9}
           '<tr><td>Mức tháng</td><td class="num">' + mucTruoc + '</td><td class="num">' + mucSau + '</td></tr>';
       }
 
+      function getDeleteStatus() {
+        var lich = tinhLich(activeRows, activeDenKy);
+        var doneRows = lich.rows.filter(function (r) { return r.daTinh; });
+        var bienDongRows = activeRows.slice(1);
+        var phieuList = bienDongRows.map(function (r) { return r.phieu; }).filter(Boolean);
+        return {
+          doneMonths: lich.doneMonths,
+          firstKy: doneRows.length ? doneRows[0].ky : '',
+          lastKy: doneRows.length ? doneRows[doneRows.length - 1].ky : '',
+          bienDongCount: bienDongRows.length,
+          phieuList: phieuList
+        };
+      }
+
+      function prepareXoaModal() {
+        var ma = activeForm.ma || 'TS001';
+        document.getElementById('ttl-xoa').textContent = 'Chưa xoá được thẻ ' + ma;
+        var st = getDeleteStatus();
+        var khText = st.doneMonths > 0
+          ? (st.doneMonths + ' tháng, từ ' + st.firstKy + ' đến ' + st.lastKy)
+          : '0 tháng';
+        var khChip = st.doneMonths > 0
+          ? '<span class="chip warn">Còn</span>'
+          : '<span class="chip ok">Xong</span>';
+        var bdText = st.bienDongCount > 0
+          ? (st.bienDongCount + ' phiếu: ' + st.phieuList.join(', '))
+          : '0 phiếu';
+        var bdChip = st.bienDongCount > 0
+          ? '<span class="chip warn">Còn</span>'
+          : '<span class="chip ok">Xong</span>';
+        document.getElementById('xoa-tbl-body').innerHTML =
+          '<tr><td>Xoá khấu hao</td><td>' + khText + '</td><td class="c">' + khChip + '</td></tr>' +
+          '<tr><td>Huỷ biến động</td><td>' + bdText + '</td><td class="c">' + bdChip + '</td></tr>';
+        var conKh = st.doneMonths > 0;
+        document.getElementById('btn-mo-tinh-kh').hidden = !conKh;
+        document.getElementById('xoa-note').textContent = conKh
+          ? 'Xoá khấu hao từ tháng mới nhất về trước ở màn Tính khấu hao. Mỗi lần xoá là xoá cả tháng, gồm mọi tài sản.'
+          : 'Bấm Huỷ biến động gần nhất ở đáy thẻ tới khi hết phiếu, rồi xoá thẻ.';
+      }
+
+      function prepareXoaDuocModal() {
+        var ma = activeForm.ma || 'TS006';
+        document.getElementById('ttl-xoa-duoc').textContent = 'Xoá thẻ ' + ma + '?';
+        var firstRow = activeRows[0] || {};
+        var ten = activeForm.ten || '—';
+        var soPhieu = firstRow.phieu || 'TS2610-0001';
+        var ng = firstRow.ng || '0';
+        document.getElementById('xoa-duoc-tbl-body').innerHTML =
+          '<tr><td style="width: 140px;">Tên tài sản</td><td><b>' + ten + '</b></td></tr>' +
+          '<tr><td>Số phiếu</td><td class="code">' + soPhieu + '</td></tr>' +
+          '<tr><td>Nguyên giá</td><td><b>' + ng + '</b></td></tr>';
+        var hdCode = (activeForm.hoaDon || '').split('·')[0].trim();
+        document.getElementById('xoa-duoc-note').textContent = hdCode
+          ? ('Xoá thẻ thì phiếu ghi tăng mất theo. Hoá đơn mua ' + hdCode + ' giữ nguyên.')
+          : 'Xoá thẻ thì phiếu ghi tăng mất theo.';
+      }
+
       function prepareInModal() {
         var f = readTopForm();
         var loaiSel = document.getElementById('f-loai');
@@ -2381,6 +2571,8 @@ html{zoom:.9}
         if (id === 'modal-ngung') prepareNgungModal();
         if (id === 'modal-tl') prepareTlModal();
         if (id === 'modal-huybd') prepareHuyModal();
+        if (id === 'modal-xoa') prepareXoaModal();
+        if (id === 'modal-xoa-duoc') prepareXoaDuocModal();
         if (id === 'modal-in') prepareInModal();
 
         closeAllModals();
@@ -2408,11 +2600,12 @@ html{zoom:.9}
         if (key === 'moi') {
           activeForm = Object.assign({}, TS006_FORM);
           activeRows = [];
+          moiValues = { ng: 120000000, hmd: 0, thang: 36 };
           fillTopForm(activeForm, false);
           syncHeaderAndFooter();
-          renderMoiRow();
+          renderMoiRow(false);
         } else {
-          activeForm = Object.assign({}, TS001_FORM);
+          activeForm = Object.assign({}, cfg.form || TS001_FORM);
           activeRows = cloneRows(cfg.rows);
           fillTopForm(activeForm, true);
           syncHeaderAndFooter();
@@ -2467,7 +2660,12 @@ html{zoom:.9}
         actEls[k].addEventListener('click', function () {
           if (this.disabled) return;
           var act = this.getAttribute('data-act');
-          if (actMap[act]) openModal(actMap[act]);
+          if (act === 'xoa') {
+            var st = getDeleteStatus();
+            openModal((st.doneMonths > 0 || st.bienDongCount > 0) ? 'modal-xoa' : 'modal-xoa-duoc');
+          } else if (actMap[act]) {
+            openModal(actMap[act]);
+          }
         });
       }
 
@@ -2599,14 +2797,6 @@ html{zoom:.9}
           cl: fmtNum(clSau)
         };
         activeRows.push(newRow);
-        if (!activeDenKy) {
-          var dt = parseDate(dgNgay);
-          if (dt) {
-            var prevM = dt.m === 1 ? 12 : dt.m - 1;
-            var prevY = dt.m === 1 ? dt.y - 1 : dt.y;
-            activeDenKy = String(prevM).padStart(2, '0') + '/' + prevY;
-          }
-        }
         closeAllModals();
         renderSavedRows(activeRows, true);
         var lich = updateSavedSummary(activeRows, activeDenKy);
@@ -2760,6 +2950,32 @@ html{zoom:.9}
         renderLich(lich);
         applyUtilityButtons(activeRows.length <= 1 ? ['huybd'] : [], activeRows.length <= 1 ? 'Chưa có biến động để huỷ' : '');
         showToast('Đã huỷ biến động gần nhất.');
+      });
+
+      document.getElementById('btn-confirm-xoa').addEventListener('click', function () {
+        var deletedMa = activeForm.ma || 'TS006';
+        currentState = 'moi';
+        var cfg = STATES.moi;
+        collapsedYears = {};
+        var tabs = document.querySelectorAll('.preview-tab');
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].classList.toggle('on', tabs[i].getAttribute('data-state') === 'moi');
+        }
+        activeMode = 'moi';
+        activeChip = cfg.chip;
+        activePillText = cfg.pillText;
+        activePillClass = cfg.pillClass;
+        activeDenKy = '';
+        activeForm = Object.assign({}, EMPTY_FORM);
+        activeRows = [];
+        moiValues = { ng: 0, hmd: 0, thang: 0 };
+        fillTopForm(activeForm, false);
+        syncHeaderAndFooter();
+        renderMoiRow(true);
+        applyUtilityButtons(cfg.disabledActs, cfg.disabledTitle);
+        closeAllModals();
+        history.replaceState(null, '', '#moi');
+        showToast('Đã xoá thẻ ' + deletedMa + '.');
       });
 
       document.getElementById('btn-prev').addEventListener('click', function () {
