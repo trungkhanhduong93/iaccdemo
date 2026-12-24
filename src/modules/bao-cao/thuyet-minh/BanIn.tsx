@@ -59,7 +59,8 @@ function docWord(goc: HTMLElement, tt: ThongTin): PhanWord[] {
   return [
     { loai: 'bang', rong: [2, 1], hang: [[{ chu: `${tt.dv.ten}\n${tt.dv.diaChi}\nMST: ${tt.dv.mst}` }, { chu: `Mẫu số ${tt.kyHieu}`, dam: true, can: 'right' }]] },
     { loai: 'doan', chu: tt.tieuDe.toUpperCase(), dam: true, can: 'center', co: 14 },
-    { loai: 'doan', chu: `${tt.phu}. Đơn vị tính: đồng`, nghieng: true, can: 'center' },
+    { loai: 'doan', chu: tt.phu, nghieng: true, can: 'center' },
+    { loai: 'doan', chu: 'Đơn vị tính: đồng', nghieng: true, can: 'right' },
     ...khoi,
     { loai: 'bang', rong: tt.ky.map(() => 1), hang: [tt.ky.map(k => ({ chu: `${k.chucDanh}\n(Ký, họ tên)`, dam: true, can: 'center' as const }))] },
   ]

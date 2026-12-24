@@ -312,7 +312,8 @@ function Soan() {
         <div className="tm-in">
           <div className="paper-h"><div><b>{donVi.ten}</b><br />{donVi.diaChi}<br />MST: {donVi.mst}</div><div className="bc-mau"><b>Mẫu số {mauSo}</b></div></div>
           <h2>BẢN THUYẾT MINH BÁO CÁO TÀI CHÍNH</h2>
-          <p className="tm-ky">Năm {NAM}. Đơn vị tính: đồng</p>
+          <p className="tm-ky">Năm {NAM}</p>
+          <p className="tm-dvt">Đơn vị tính: đồng</p>
         </div>
       }
       than={muc.flatMap(m => m.khoi.map((k, i) => (
@@ -362,7 +363,8 @@ function Soan() {
           </nav>
         <article className="card tm-giay">
           <h2>BẢN THUYẾT MINH BÁO CÁO TÀI CHÍNH</h2>
-          <p className="tm-ky">Năm {NAM}. Đơn vị tính: đồng</p>
+          <p className="tm-ky">Năm {NAM}</p>
+          <p className="tm-dvt">Đơn vị tính: đồng</p>
           <p className="tm-ky">Bản mẫu: số lấy từ sổ tháng 8 đến 10/{NAM}, chưa có số năm trước. Bấm vào một ô số để xem số đó lấy từ đâu.</p>
           {(doiSo.length > 0 || lechBc.length > 0) && (
             <div className="tm-bao" role="alert">
