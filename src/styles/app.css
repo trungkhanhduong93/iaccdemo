@@ -57223,7 +57223,6 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 
 /* ── Màn soạn Thuyết minh BCTC (T1133) ── */
 .tm-khung { display: grid; grid-template-columns: 280px minmax(0, 1fr) 230px; gap: 12px; align-items: start; }
-.tm-khung.xem-in { grid-template-columns: minmax(0, 900px); justify-content: center; }
 .tm-tt { margin-left: 8px; color: var(--muted); font-size: 13px; white-space: nowrap; }
 .tm-muc, .tm-nguon { position: sticky; top: 8px; max-height: calc(100vh - 140px); overflow: auto; padding: 10px; font-size: 13px; }
 .tm-muc button { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; padding: 7px 8px; border-radius: 6px; line-height: 1.45; }
@@ -57275,12 +57274,6 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 .tm-nguon dd { margin: 0; }
 .tm-mo { color: var(--muted); }
 @media (max-width: 1200px) { .tm-khung { grid-template-columns: 240px minmax(0, 1fr); } .tm-nguon { grid-column: 2; position: static; } }
-@media print {
-  body:has(.tm-khung.xem-in) * { visibility: hidden; }
-  body:has(.tm-khung.xem-in) .tm-giay, body:has(.tm-khung.xem-in) .tm-giay * { visibility: visible; }
-  body:has(.tm-khung.xem-in) .tm-giay { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
-}
-
 /* ── Đồng bộ mua hàng, kiểm kê từ IVT (T1134) ── */
 .dbi-bang { width: 100%; border-collapse: collapse; font-size: 13px; }
 .dbi-bang td { padding: 7px 10px; border-bottom: 1px solid var(--line-2); text-align: left; vertical-align: top; }
@@ -57290,3 +57283,14 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 @media (min-width: 768px) { .tb-than:has(> .dbi-cuon) { padding-left: 32px; } }
 .dbi-cuon { max-height: 164px; overflow-y: auto; border: 1px solid var(--line-2); border-radius: 8px; }
 .dbi-bang tr:last-child td { border-bottom: 0; }
+
+/* Tờ in: nằm ẩn ngoài màn, chỉ lộ ra trong "Xem trước khi in" và khi in */
+.tm-an { position: fixed; left: -100000px; top: 0; width: 1000px; }
+.tm-in h2 { text-align: center; }
+.tm-in .tm-chu label.thieu > span { color: var(--muted); font-weight: 400; }
+.tm-in h3 { font-size: 13px; margin: 12px 0 4px; }
+.tm-in h4 { font-size: 12.5px; margin: 8px 0 4px; }
+.tm-in .tm-bang { font-size: 11.5px; }
+.tm-in .tm-chu label { grid-template-columns: 180px minmax(0, 1fr); margin-bottom: 4px; }
+.tm-in .tm-chu label > span, .tm-in .tm-chu p { padding-top: 0; font-size: 12px; }
+.tm-in-ky { grid-template-columns: repeat(3, 1fr); margin-top: 24px; }

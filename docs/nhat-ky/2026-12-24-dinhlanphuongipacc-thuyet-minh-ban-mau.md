@@ -30,3 +30,5 @@
 ## Bẫy, quyết định mới
 
 - Bẫy: `tinhBaoCao` chỉ tính được kỳ nằm trong tháng 8 đến 10/2026. Truyền kỳ cả năm (từ tháng 1) thì mọi số ra 0.
+
+Bổ sung: nút Lưu, Xuất, In nằm ở đầu màn trước Hướng dẫn. In mở khung Xem trước khi in như báo cáo khác, đóng thì về màn soạn. Xuất có Excel, CSV, PDF, HTML, XML.

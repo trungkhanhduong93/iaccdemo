@@ -8,6 +8,7 @@ import { OSoGo } from '../../../ui/OSoGo'
 import { Select } from '../../../ui/Dropdown'
 import { ThongBao } from '../../../ui/ThongBao'
 import { mucThuyetMinh, type Khoi } from './khoi'
+import { BanIn } from './BanIn'
 import { COT, NAM, chiaTiLe, docNoiDung, luuNoiDung, tinhSoLieu, type NoiDung, type SoLieu } from './so-lieu'
 
 interface OChon { id: string; cot: string; ten: string; khoi: Khoi }
@@ -40,9 +41,7 @@ function Soan() {
   )
   const [nd, setNd] = useState(() => docNoiDung(s.donVi, s.cheDo))
   const [chon, setChon] = useState<OChon | null>(null)
-  const [xemIn, setXemIn] = useState(false)
   const sl = useMemo(() => tinhSoLieu(s.donVi, s.cheDo, nd.so), [s.donVi, s.cheDo, nd.so])
-  const khoa = xemIn || !!nd.chot
 
   const doi = (moi: NoiDung) => { setNd(moi); luuNoiDung(s.donVi, s.cheDo, moi) }
   const suaSo = (k: string, v: number) => doi({ ...nd, so: { ...nd.so, [k]: v } })
@@ -98,11 +97,11 @@ function Soan() {
     else boSuaTay([], `Đã lấy số mới nhất từ sổ: ${k.ten}`)
   }
 
-  const oSo = (id: string, cot: string, ten: string, k: Khoi, nhapDuoc: boolean) => {
+  const oSo = (id: string, cot: string, ten: string, k: Khoi, nhapDuoc: boolean, khoa: boolean) => {
     const khoaO = `${id}.${cot}`
     const v = sl.so(id, cot)
     const dangChon = !khoa && chon?.id === id && chon.cot === cot
-    const lop = `tm-o${!nd.chot && khoaO in nd.so ? ' sua' : ''}${dangChon ? ' chon' : ''}`
+    const lop = `tm-o${!khoa && khoaO in nd.so ? ' sua' : ''}${dangChon ? ' chon' : ''}`
     if (khoa || !nhapDuoc) return <td className={`num ${lop}`}>{money(v)}</td>
     return (
       <td className={`num ${lop}`} onFocus={() => setChon({ id, cot, ten, khoi: k })}>
@@ -111,10 +110,10 @@ function Soan() {
     )
   }
 
-  const bangSo = (k: Extract<Khoi, { loai: 'soDu' | 'phatSinh' }>) => {
+  const bangSo = (k: Extract<Khoi, { loai: 'soDu' | 'phatSinh' }>, khoa: boolean, lopBang: string) => {
     const ds = dongBang(k.tienTo)
     return (
-      <table className="tm-bang">
+      <table className={lopBang}>
         <thead><tr><th>Chỉ tiêu</th><th className="num">{k.loai === 'soDu' ? 'Cuối năm' : 'Năm nay'}</th><th className="num">{k.loai === 'soDu' ? 'Đầu năm' : 'Năm trước'}</th></tr></thead>
         <tbody>
           {ds.filter(d => !(d.kieu === 'tieuDe' && d.id === k.tienTo)).map(d => d.kieu === 'tieuDe'
@@ -122,7 +121,7 @@ function Soan() {
             : (
               <tr key={d.id} className={d.kieu === 'tong' || d.dam ? 'dam' : ''}>
                 <td>{d.ten}</td>
-                {COT.map(c => <Fragment key={c}>{oSo(d.id, c, d.ten, k, d.kieu !== 'tong')}</Fragment>)}
+                {COT.map(c => <Fragment key={c}>{oSo(d.id, c, d.ten, k, d.kieu !== 'tong', khoa)}</Fragment>)}
               </tr>
             ))}
         </tbody>
@@ -130,11 +129,11 @@ function Soan() {
     )
   }
 
-  const bangChiTiet = (k: Extract<Khoi, { loai: 'chiTiet' }>) => {
+  const bangChiTiet = (k: Extract<Khoi, { loai: 'chiTiet' }>, lopBang: string) => {
     const tiLe = k.ds.map(x => x[1])
     const [cuoi, dau] = COT.map(c => chiaTiLe(sl.so(k.dong, c), tiLe))
     return (
-      <table className="tm-bang">
+      <table className={lopBang}>
         <thead><tr><th>{k.cotTen}</th><th className="num">Cuối năm</th><th className="num">Đầu năm</th></tr></thead>
         <tbody>
           {k.ds.map(([ten], i) => <tr key={ten}><td>{ten}</td><td className="num">{money(cuoi[i])}</td><td className="num">{money(dau[i])}</td></tr>)}
@@ -144,7 +143,7 @@ function Soan() {
     )
   }
 
-  const bangTangGiam = (k: Extract<Khoi, { loai: 'tangGiam' }>) => {
+  const bangTangGiam = (k: Extract<Khoi, { loai: 'tangGiam' }>, lopBang: string) => {
     const phan = (cot: { dong: string; tiLe: number }, c: string) => Math.round(sl.so(cot.dong, c) * cot.tiLe)
     const nhom = (ten: string, cot: typeof k.cot) => {
       const dau = cot.map(x => phan(x, 'C02'))
@@ -169,7 +168,7 @@ function Soan() {
       )
     }
     return (
-      <table className="tm-bang">
+      <table className={lopBang}>
         <thead><tr><th>Chỉ tiêu</th>{k.cot.map(c => <th key={c.t} className="num">{c.t}</th>)}<th className="num">Cộng</th></tr></thead>
         <tbody>
           {nhom(k.haoMon ? 'Nguyên giá' : '', k.cot)}
@@ -179,16 +178,16 @@ function Soan() {
     )
   }
 
-  const bangTuNhap = (k: Extract<Khoi, { loai: 'tuNhap' }>) => {
+  const bangTuNhap = (k: Extract<Khoi, { loai: 'tuNhap' }>, khoa: boolean, lopBang: string) => {
     const dong = nd.dong[k.id] ?? []
     const ghi = (moi: string[][]) => doi({ ...nd, dong: { ...nd.dong, [k.id]: moi } })
     const suaO = (i: number, j: number, v: string) => ghi(dong.map((d, x) => x === i ? d.map((o, y) => y === j ? v : o) : d))
     return (
       <>
-        <table className="tm-bang">
+        <table className={lopBang}>
           <thead><tr>{k.cot.map(c => <th key={c.t} className={c.so ? 'num' : ''}>{c.t}</th>)}{!khoa && <th className="tm-xoa" />}</tr></thead>
           <tbody>
-            {dong.length === 0 && <tr><td colSpan={k.cot.length + 1} className="tm-trong">Không phát sinh</td></tr>}
+            {dong.length === 0 && <tr><td colSpan={k.cot.length + (khoa ? 0 : 1)} className="tm-trong">Không phát sinh</td></tr>}
             {dong.map((d, i) => (
               <tr key={i}>
                 {k.cot.map((c, j) => (
@@ -208,7 +207,7 @@ function Soan() {
     )
   }
 
-  const oChu = (k: Extract<Khoi, { loai: 'chu' }>) => (
+  const oChu = (k: Extract<Khoi, { loai: 'chu' }>, khoa: boolean) => (
     <div className="tm-chu">
       {k.o.map(o => {
         const v = giaTriChu(nd, k.id, o.k, o.mau)
@@ -230,11 +229,11 @@ function Soan() {
     </div>
   )
 
-  const veKhoi = (k: Khoi) => k.loai === 'chu' ? oChu(k)
-    : k.loai === 'chiTiet' ? bangChiTiet(k)
-      : k.loai === 'tangGiam' ? bangTangGiam(k)
-        : k.loai === 'tuNhap' ? bangTuNhap(k)
-          : bangSo(k)
+  const veKhoi = (k: Khoi, khoa: boolean, lopBang = 'tm-bang') => k.loai === 'chu' ? oChu(k, khoa)
+    : k.loai === 'chiTiet' ? bangChiTiet(k, lopBang)
+      : k.loai === 'tangGiam' ? bangTangGiam(k, lopBang)
+        : k.loai === 'tuNhap' ? bangTuNhap(k, khoa, lopBang)
+          : bangSo(k, khoa, lopBang)
 
   const tatCa = muc.flatMap(m => m.khoi)
   const lechBc = tatCa.flatMap(k => chenhLech(k, sl).map(d => ({ ...d, khoi: k })))
@@ -256,24 +255,46 @@ function Soan() {
     )
   }
 
+  // Tờ in: tiêu đề mục đi liền khối đầu tiên của mục để không rớt một mình cuối trang
+  const mauSo = s.cheDo === 'TT99' ? 'B09-DN' : 'B09-DNN'
+  const donVi = { ten: tt?.ten ?? dv.ten, mst: tt?.mst ?? dv.mst, diaChi: tt?.diaChi ?? dv.diaChi }
+  const chuKy = ['Người lập biểu', 'Kế toán trưởng', 'Người đại diện theo pháp luật']
+  const banIn = (
+    <BanIn
+      tt={{ ma: '10.2.5', tieuDe: 'Bản thuyết minh báo cáo tài chính', phu: `Năm ${NAM}`, kyHieu: mauSo, cheDo: s.cheDo, dv: donVi, ngayLap: '', ky: chuKy.map(c => ({ chucDanh: c, goiY: '', hoTen: '' })) }}
+      dau={
+        <div className="tm-in">
+          <div className="paper-h"><div><b>{donVi.ten}</b><br />{donVi.diaChi}<br />MST: {donVi.mst}</div><div className="bc-mau"><b>Mẫu số {mauSo}</b></div></div>
+          <h2>BẢN THUYẾT MINH BÁO CÁO TÀI CHÍNH</h2>
+          <p className="tm-ky">Năm {NAM}. Đơn vị tính: đồng</p>
+        </div>
+      }
+      than={muc.flatMap(m => m.khoi.map((k, i) => (
+        <div key={k.id} className="tm-in">
+          {i === 0 && <h3>{m.id}. {m.ten}</h3>}
+          <div className="tm-in-khoi"><h4>{k.ten}</h4>{veKhoi(k, true, 'rpt tm-bang')}</div>
+        </div>
+      )))}
+      cuoi={<div className="sign tm-in-ky">{chuKy.map(c => <div key={c}><b>{c}</b><i>(Ký, họ tên)</i></div>)}</div>}
+    />
+  )
+
   return (
     <div className="page tm">
       {dau.ten && createPortal(<span className="tm-tt">Năm {NAM} · {nd.chot ? `Đã lưu lúc ${nd.chot}` : 'Bản nháp'}</span>, dau.ten)}
       {dau.nut && createPortal(<>
-        <button className="btn" onClick={() => setXemIn(!xemIn)}>{xemIn ? 'Quay lại soạn' : 'Xem bản in'}</button>
-        {xemIn && <button className="btn" onClick={() => window.print()}>In</button>}
-        {!nd.chot && !xemIn && (
-          <button className="btn" onClick={() => soSuaTay.length ? setHoi({ khoa: soSuaTay, ten: 'toàn bộ thuyết minh' }) : boSuaTay([], 'Đã lấy số mới nhất từ sổ')}>Lấy lại số liệu</button>
+        {!nd.chot && (
+          <button className="btn sm" onClick={() => soSuaTay.length ? setHoi({ khoa: soSuaTay, ten: 'toàn bộ thuyết minh' }) : boSuaTay([], 'Đã lấy số mới nhất từ sổ')}>Lấy lại số liệu</button>
         )}
-        {nd.chot ? <button className="btn" onClick={sua}>Sửa</button> : <button className="btn pri" onClick={luu}>Lưu</button>}
+        {nd.chot ? <button className="btn sm" onClick={sua}>Sửa</button> : <button className="btn sm pri" onClick={luu}>Lưu</button>}
+        {banIn}
       </>, dau.nut)}
       {hoi && (
         <ThongBao loai="hoi" tieuDe={`Lấy lại số liệu ${hoi.ten}?`} onDong={() => setHoi(null)}
           moTa={`${hoi.khoa.length} ô bạn đã sửa tay sẽ trở về số theo sổ. Chữ đã điền, bảng tự thêm và dòng nhập tay giữ nguyên.`}
           nut={{ ten: 'Lấy lại', onClick: () => { boSuaTay(hoi.khoa, `Đã lấy lại số liệu ${hoi.ten}`); setHoi(null) } }} />
       )}
-      <div className={`tm-khung${xemIn ? ' xem-in' : ''}`}>
-        {!xemIn && (
+      <div className="tm-khung">
           <nav className="card tm-muc">
             <div className="tm-dem">
               {dem('thieu') + dem('lech') === 0 && <span className="du">Đã điền đủ, số khớp báo cáo</span>}
@@ -293,12 +314,11 @@ function Soan() {
               </div>
             ))}
           </nav>
-        )}
         <article className="card tm-giay">
           <h2>BẢN THUYẾT MINH BÁO CÁO TÀI CHÍNH</h2>
           <p className="tm-ky">Năm {NAM}. Đơn vị tính: đồng</p>
-          {!xemIn && <p className="tm-ky">Bản mẫu: số lấy từ sổ tháng 8 đến 10/{NAM}, chưa có số năm trước.</p>}
-          {!xemIn && (doiSo.length > 0 || lechBc.length > 0) && (
+          <p className="tm-ky">Bản mẫu: số lấy từ sổ tháng 8 đến 10/{NAM}, chưa có số năm trước.</p>
+          {(doiSo.length > 0 || lechBc.length > 0) && (
             <div className="tm-bao" role="alert">
               {doiSo.length > 0 && (
                 <div>
@@ -328,11 +348,11 @@ function Soan() {
               {m.khoi.map(k => (
                 <div key={k.id} id={'tm-' + k.id} className="tm-khoi">
                   <h4>
-                    {k.ten}{!xemIn && <small>{k.nguon}</small>}
-                    {!khoa && nguonBang(k).length > 0 && <button className="btn sm tm-lay" onClick={() => layLaiBang(k)}>Lấy lại số liệu</button>}
+                    {k.ten}<small>{k.nguon}</small>
+                    {!nd.chot && nguonBang(k).length > 0 && <button className="btn sm tm-lay" onClick={() => layLaiBang(k)}>Lấy lại số liệu</button>}
                   </h4>
-                  {veKhoi(k)}
-                  {!xemIn && chenhLech(k, sl).map(d => (
+                  {veKhoi(k, !!nd.chot)}
+                  {chenhLech(k, sl).map(d => (
                     <div key={d.dong} className="tm-lech">Lệch {money(d.tm - d.b!)} so với chỉ tiêu {d.ma} trên {d.mau === 'B01' ? 'Báo cáo tình hình tài chính' : 'Báo cáo kết quả kinh doanh'} ({money(d.b!)}).</div>
                   ))}
                 </div>
@@ -340,7 +360,7 @@ function Soan() {
             </section>
           ))}
         </article>
-        {!xemIn && <aside className="card tm-nguon"><h4>Nguồn số</h4>{khungNguon()}</aside>}
+        <aside className="card tm-nguon"><h4>Nguồn số</h4>{khungNguon()}</aside>
       </div>
     </div>
   )
