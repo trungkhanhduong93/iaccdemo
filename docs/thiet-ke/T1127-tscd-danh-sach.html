@@ -544,16 +544,10 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
 
 .hdb-overlay { z-index: 1050; }
 .hdb-ds-cuon { max-height: 280px; }
-.tkh-thang-bar { display: flex; align-items: center; justify-content: space-between; height: 38px; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); }
-.tkh-thang-btn { width: 28px; height: 28px; border-radius: 6px; display: inline-grid; place-items: center; color: var(--body); }
-.tkh-thang-btn:hover { background: var(--soft); color: var(--blue); }
-.tkh-thang-txt { font-size: 14px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .hdb-the.mo { opacity: .62; cursor: not-allowed; background: var(--soft); }
 .hdb-the.mo:hover { border-color: var(--line); }
 .hdb-the-tt { flex: 1; min-width: 0; }
 .hdb-the-phai { flex: none; margin-left: auto; }
-.tkh-nut-xoa { color: var(--red); font-size: 12.5px; font-weight: 600; padding: 4px 8px; border-radius: 6px; }
-.tkh-nut-xoa:hover { background: var(--red-t); text-decoration: underline; }
 
 .tb.tb-kq { width: 720px; max-width: calc(100vw - 32px); }
 .tb-kq .tb-than { padding: 16px 32px 0 32px; gap: 14px; }
@@ -584,6 +578,28 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
 .toast-bar { position: fixed; right: 22px; bottom: 78px; z-index: 2000; background: var(--navy-d); color: var(--white); padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; box-shadow: var(--sh-lg); }
 .hdb-chan-phai { margin-left: auto; }
 .ds-chip[hidden] { display: none; }
+/* Màn Tính khấu hao, bố cục theo màn Khoá sổ */
+.page[hidden] { display: none !important; }
+.page-kh { height: 100%; overflow: auto; box-sizing: border-box; }
+.page-kh h1 { margin: 0 0 14px; font-size: 20px; font-weight: 700; color: var(--ink); line-height: 34px; }
+.kh-note { display: flex; gap: 10px; align-items: flex-start; padding: 11px 13px; border-radius: 9px; background: var(--green-t); color: #0d6b3e; font-size: 12.5px; line-height: 1.45; margin-bottom: 14px; }
+.kh-note svg { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+.kh-loc { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.kh-loc .ds-chips { margin: 0; }
+.kh-loc .sel { justify-content: space-between; }
+.page-kh .kh-bang { width: 100%; }
+.kh-bang th, .kh-bang td { vertical-align: middle; }
+.kh-bang .kh-stt { width: 48px; text-align: center; }
+.kh-bang .kh-hd { width: 236px; text-align: center; white-space: nowrap; }
+.kh-bang .kh-hd .btn + .btn { margin-left: 6px; }
+.kh-bang tr.kh-dang td { background: var(--tint); }
+.kh-bang .kh-con { color: var(--amber); }
+.btn.acc { background: var(--orange); border-color: var(--orange); color: #fff; }
+.btn.acc:hover { background: #df7318; }
+.btn.kh-xoa { color: var(--red); }
+.btn.kh-xoa:hover { background: var(--red-t); }
+.kh-the-loi { background: none; border: 0; padding: 0; margin-left: 8px; color: var(--red); font-size: 12px; font-weight: 600; }
+.kh-the-loi:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -606,16 +622,16 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
     <nav class="preview-bar" aria-label="Chuyển trạng thái bản vẽ">
       <span class="preview-bar-label">Bản vẽ, không phải giao diện</span>
       <div class="preview-tabs">
-        <a class="preview-tab" href="#ds" data-state="ds">Danh sách (#ds)</a>
-        <a class="preview-tab" href="#tinh" data-state="tinh">Tính khấu hao (#tinh)</a>
-        <a class="preview-tab" href="#ket-qua-loi" data-state="ket-qua-loi">Kết quả lỗi (#ket-qua-loi)</a>
-        <a class="preview-tab" href="#sua-the" data-state="sua-the">Sửa thẻ (#sua-the)</a>
-        <a class="preview-tab" href="#ket-qua-du" data-state="ket-qua-du">Kết quả đủ (#ket-qua-du)</a>
-        <a class="preview-tab" href="#da-tinh" data-state="da-tinh">Đã tính (#da-tinh)</a>
-        <a class="preview-tab" href="#xoa" data-state="xoa">Xoá KH (#xoa)</a>
-        <a class="preview-tab" href="#thang-cu" data-state="thang-cu">Tháng khoá (#thang-cu)</a>
-        <a class="preview-tab" href="#thang-sau" data-state="thang-sau">Tháng sau (#thang-sau)</a>
-        <a class="preview-tab" href="#rong" data-state="rong">Trống (#rong)</a>
+        <a class="preview-tab" href="#ds" data-state="ds">Danh sách</a>
+        <a class="preview-tab" href="#kh" data-state="kh">Tính khấu hao</a>
+        <a class="preview-tab" href="#tinh" data-state="tinh">Hộp tính</a>
+        <a class="preview-tab" href="#ket-qua-loi" data-state="ket-qua-loi">Kết quả có thẻ lỗi</a>
+        <a class="preview-tab" href="#sua-the" data-state="sua-the">Sửa thẻ lỗi</a>
+        <a class="preview-tab" href="#ket-qua-du" data-state="ket-qua-du">Kết quả đủ</a>
+        <a class="preview-tab" href="#mot-phan" data-state="mot-phan">Còn cửa hàng chưa tính</a>
+        <a class="preview-tab" href="#da-tinh" data-state="da-tinh">Đã tính tháng 10</a>
+        <a class="preview-tab" href="#xoa" data-state="xoa">Hộp xoá</a>
+        <a class="preview-tab" href="#rong" data-state="rong">Chưa có thẻ</a>
       </div>
     </nav>
     <div id="root"><div class="shell"><nav class="sidebar" aria-label="Phân hệ"><div class="sb-toggle-strip"><button type="button" class="sb-toggle-btn" title="Thu gọn sidebar" aria-label="Thu gọn sidebar"><svg class="sb-chev-ic" width="12" height="12" viewBox="0 0 10.3 8.8" fill="none" aria-hidden="true"><g id="Group">
@@ -698,7 +714,7 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
 <path id="Vector" d="M0.650171 4.81667L1.90017 0.65H14.4002L15.6502 4.81667" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke="#0560A6"></path>
 <path id="Vector_2" d="M0.650171 4.81667H15.6502V5.65C15.6502 6.31304 15.3868 6.94893 14.9179 7.41777C14.4491 7.88661 13.8132 8.15 13.1502 8.15C12.4871 8.15 11.8512 7.88661 11.3824 7.41777C10.9136 6.94893 10.6502 6.31304 10.6502 5.65C10.6502 6.31304 10.3868 6.94893 9.91794 7.41777C9.4491 7.88661 8.81321 8.15 8.15017 8.15C7.48713 8.15 6.85124 7.88661 6.3824 7.41777C5.91356 6.94893 5.65017 6.31304 5.65017 5.65C5.65017 6.31304 5.38678 6.94893 4.91794 7.41777C4.4491 7.88661 3.81321 8.15 3.15017 8.15C2.48713 8.15 1.85125 7.88661 1.3824 7.41777C0.913563 6.94893 0.650171 6.31304 0.650171 5.65V4.81667Z" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke="#0560A6"></path>
 <path id="Vector_3" d="M2.31684 8.15V14.8167H13.9835V8.15" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke="#0560A6"></path>
-</g></svg><span class="cn-t"><small>Cửa hàng</small><b>Tất cả cửa hàng</b></span><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M19 9L12 15L5 9"></path></svg></button><span class="grow"></span><button type="button" class="demo" title="Bấm để trải nghiệm giao diện các gói khác" aria-haspopup="menu" aria-expanded="false"><svg class="ic sm ic-2m" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="M7.45284 2.71266C7.8276 1.76244 9.1724 1.76245 9.54716 2.71267L10.7085 5.65732C10.8229 5.94743 11.0526 6.17707 11.3427 6.29148L14.2873 7.45284C15.2376 7.8276 15.2376 9.1724 14.2873 9.54716L11.3427 10.7085C11.0526 10.8229 10.8229 11.0526 10.7085 11.3427L9.54716 14.2873C9.1724 15.2376 7.8276 15.2376 7.45284 14.2873L6.29148 11.3427C6.17707 11.0526 5.94743 10.8229 5.65732 10.7085L2.71266 9.54716C1.76244 9.1724 1.76245 7.8276 2.71267 7.45284L5.65732 6.29148C5.94743 6.17707 6.17707 5.94743 6.29148 5.65732L7.45284 2.71266Z"></path><path d="M16.9245 13.3916C17.1305 12.8695 17.8695 12.8695 18.0755 13.3916L18.9761 15.6753C19.039 15.8348 19.1652 15.961 19.3247 16.0239L21.6084 16.9245C22.1305 17.1305 22.1305 17.8695 21.6084 18.0755L19.3247 18.9761C19.1652 19.039 19.039 19.1652 18.9761 19.3247L18.0755 21.6084C17.8695 22.1305 17.1305 22.1305 16.9245 21.6084L16.0239 19.3247C15.961 19.1652 15.8348 19.039 15.6753 18.9761L13.3916 18.0755C12.8695 17.8695 12.8695 17.1305 13.3916 16.9245L15.6753 16.0239C15.8348 15.961 15.961 15.8348 16.0239 15.6753L16.9245 13.3916Z" class="l3"></path></g></svg><span>Trải nghiệm gói</span><span class="pk ad">Pro</span><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M19 9L12 15L5 9"></path></svg></button><button type="button" class="tb-nut-ht" aria-haspopup="menu" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"></path></svg><span>Hỗ trợ</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="tb-sep"></div><button type="button" class="tb-nut" title="Tải ứng dụng" aria-label="Tải ứng dụng" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2"></path></svg></button><button type="button" class="tb-nut rong" title="Ngôn ngữ" aria-label="Đổi ngôn ngữ" aria-haspopup="menu" aria-expanded="false"><svg class="tb-co" width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#da251d"></circle><path d="M13 6.5l1.53 4.7h4.94l-4 2.9 1.53 4.7-4-2.9-4 2.9 1.53-4.7-4-2.9h4.94z" fill="#ffcd00"></path></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><button type="button" class="tb-nut" title="Thông báo" aria-expanded="false" aria-label="Thông báo, 5 chưa đọc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"></path></svg><span class="tb-so">5</span></button><button type="button" class="avatar" title="Trần Thu Hà" aria-haspopup="menu" aria-expanded="false">TH</button></header><div class="mtabs co-hdn" aria-label="Màn hình Tài sản cố định"><div class="mtabs-in"><a class=" " href="#/app/tscd/quy-trinh" data-discover="true"><svg class="ic sm ic-2m" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><g fill-rule="evenodd" clip-rule="evenodd"><path d="M18.5 14C16.567 14 15 15.4584 15 17.2573C15 19.0422 16.1171 21.125 17.86 21.8698C18.2663 22.0434 18.7337 22.0434 19.14 21.8698C20.8829 21.125 22 19.0422 22 17.2573C22 15.4584 20.433 14 18.5 14Z"></path><path d="M5.5 2C3.567 2 2 3.45835 2 5.25732C2 7.04219 3.11708 9.12497 4.85997 9.86978C5.26626 10.0434 5.73374 10.0434 6.14003 9.86978C7.88292 9.12497 9 7.04219 9 5.25732C9 3.45835 7.433 2 5.5 2Z"></path></g><path d="M16.1318 4.25C18.8831 4.25 19.9295 7.84324 17.6084 9.32031L7.19727 15.9453C6.14222 16.6167 6.61765 18.25 7.86816 18.25H10.1895L9.96973 18.0303C9.6769 17.7374 9.6769 17.2626 9.96973 16.9697C10.2626 16.6768 10.7374 16.6769 11.0303 16.9697L12.5303 18.4697C12.8232 18.7626 12.8232 19.2374 12.5303 19.5303L11.0303 21.0303C10.7374 21.3231 10.2626 21.3231 9.96973 21.0303C9.6769 20.7374 9.6769 20.2626 9.96973 19.9697L10.1895 19.75H7.86816C5.11698 19.75 4.07057 16.1568 6.3916 14.6797L16.8027 8.05469C17.8578 7.38329 17.3824 5.75 16.1318 5.75H12C11.5858 5.74995 11.25 5.41418 11.25 5C11.25 4.58582 11.5858 4.25005 12 4.25H16.1318Z" class="l3"></path><path d="M18.5 16.5C19.0523 16.5 19.5 16.9477 19.5 17.5C19.5 18.0523 19.0523 18.5 18.5 18.5C17.9477 18.5 17.5 18.0523 17.5 17.5C17.5 16.9477 17.9477 16.5 18.5 16.5Z" class="l3"></path><path d="M5.5 4.5C6.05228 4.5 6.5 4.94772 6.5 5.5C6.5 6.05228 6.05228 6.5 5.5 6.5C4.94772 6.5 4.5 6.05228 4.5 5.5C4.5 4.94772 4.94772 4.5 5.5 4.5Z" class="l3"></path></g></svg>Quy trình</a><a class="on " href="#/app/tscd/7-1-1" data-discover="true">Danh sách TSCĐ</a><a class=" " href="#/app/tscd/7-1-2" data-discover="true">Tăng, giảm TSCĐ</a><a class=" " href="#/app/tscd/1-13" data-discover="true">Danh mục TSCĐ</a><a class=" " href="#/app/tscd/bao-cao" data-discover="true">Báo cáo</a></div>   <button type="button" class="mtabs-hdn nhay" title="Hướng dẫn nhanh" aria-label="Hướng dẫn nhanh" aria-haspopup="dialog"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"></path><path d="M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.2 1.4 1.2 2.3h5c0-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3z"></path></svg><span>Hướng dẫn</span></button>   <div class="mtabs-phai" id="mtabs-phai"></div><div class="mtabs-meas" aria-hidden="true"><span><svg class="ic sm ic-2m" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><g fill-rule="evenodd" clip-rule="evenodd"><path d="M18.5 14C16.567 14 15 15.4584 15 17.2573C15 19.0422 16.1171 21.125 17.86 21.8698C18.2663 22.0434 18.7337 22.0434 19.14 21.8698C20.8829 21.125 22 19.0422 22 17.2573C22 15.4584 20.433 14 18.5 14Z"></path><path d="M5.5 2C3.567 2 2 3.45835 2 5.25732C2 7.04219 3.11708 9.12497 4.85997 9.86978C5.26626 10.0434 5.73374 10.0434 6.14003 9.86978C7.88292 9.12497 9 7.04219 9 5.25732C9 3.45835 7.433 2 5.5 2Z"></path></g><path d="M16.1318 4.25C18.8831 4.25 19.9295 7.84324 17.6084 9.32031L7.19727 15.9453C6.14222 16.6167 6.61765 18.25 7.86816 18.25H10.1895L9.96973 18.0303C9.6769 17.7374 9.6769 17.2626 9.96973 16.9697C10.2626 16.6768 10.7374 16.6769 11.0303 16.9697L12.5303 18.4697C12.8232 18.7626 12.8232 19.2374 12.5303 19.5303L11.0303 21.0303C10.7374 21.3231 10.2626 21.3231 9.96973 21.0303C9.6769 20.7374 9.6769 20.2626 9.96973 19.9697L10.1895 19.75H7.86816C5.11698 19.75 4.07057 16.1568 6.3916 14.6797L16.8027 8.05469C17.8578 7.38329 17.3824 5.75 16.1318 5.75H12C11.5858 5.74995 11.25 5.41418 11.25 5C11.25 4.58582 11.5858 4.25005 12 4.25H16.1318Z" class="l3"></path><path d="M18.5 16.5C19.0523 16.5 19.5 16.9477 19.5 17.5C19.5 18.0523 19.0523 18.5 18.5 18.5C17.9477 18.5 17.5 18.0523 17.5 17.5C17.5 16.9477 17.9477 16.5 18.5 16.5Z" class="l3"></path><path d="M5.5 4.5C6.05228 4.5 6.5 4.94772 6.5 5.5C6.5 6.05228 6.05228 6.5 5.5 6.5C4.94772 6.5 4.5 6.05228 4.5 5.5C4.5 4.94772 4.94772 4.5 5.5 4.5Z" class="l3"></path></g></svg>Quy trình</span><span>Danh sách TSCĐ</span><span>Tăng, giảm TSCĐ</span><span>Danh mục TSCĐ</span><span>Báo cáo</span></div></div><main class="main"><div class="page page-voucher page-dm"><h1 class="sr-only" style="position: absolute; width: 1px; height: 1px; padding: 0px; margin: -1px; overflow: hidden; clip: rect(0px, 0px, 0px, 0px); white-space: nowrap; border: 0px;">Quản lý TSCĐ</h1><div class="dm-khung"><section class="card dm-bang">
+</g></svg><span class="cn-t"><small>Cửa hàng</small><b>Tất cả cửa hàng</b></span><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M19 9L12 15L5 9"></path></svg></button><span class="grow"></span><button type="button" class="demo" title="Bấm để trải nghiệm giao diện các gói khác" aria-haspopup="menu" aria-expanded="false"><svg class="ic sm ic-2m" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="M7.45284 2.71266C7.8276 1.76244 9.1724 1.76245 9.54716 2.71267L10.7085 5.65732C10.8229 5.94743 11.0526 6.17707 11.3427 6.29148L14.2873 7.45284C15.2376 7.8276 15.2376 9.1724 14.2873 9.54716L11.3427 10.7085C11.0526 10.8229 10.8229 11.0526 10.7085 11.3427L9.54716 14.2873C9.1724 15.2376 7.8276 15.2376 7.45284 14.2873L6.29148 11.3427C6.17707 11.0526 5.94743 10.8229 5.65732 10.7085L2.71266 9.54716C1.76244 9.1724 1.76245 7.8276 2.71267 7.45284L5.65732 6.29148C5.94743 6.17707 6.17707 5.94743 6.29148 5.65732L7.45284 2.71266Z"></path><path d="M16.9245 13.3916C17.1305 12.8695 17.8695 12.8695 18.0755 13.3916L18.9761 15.6753C19.039 15.8348 19.1652 15.961 19.3247 16.0239L21.6084 16.9245C22.1305 17.1305 22.1305 17.8695 21.6084 18.0755L19.3247 18.9761C19.1652 19.039 19.039 19.1652 18.9761 19.3247L18.0755 21.6084C17.8695 22.1305 17.1305 22.1305 16.9245 21.6084L16.0239 19.3247C15.961 19.1652 15.8348 19.039 15.6753 18.9761L13.3916 18.0755C12.8695 17.8695 12.8695 17.1305 13.3916 16.9245L15.6753 16.0239C15.8348 15.961 15.961 15.8348 16.0239 15.6753L16.9245 13.3916Z" class="l3"></path></g></svg><span>Trải nghiệm gói</span><span class="pk ad">Pro</span><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M19 9L12 15L5 9"></path></svg></button><button type="button" class="tb-nut-ht" aria-haspopup="menu" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"></path></svg><span>Hỗ trợ</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="tb-sep"></div><button type="button" class="tb-nut" title="Tải ứng dụng" aria-label="Tải ứng dụng" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2"></path></svg></button><button type="button" class="tb-nut rong" title="Ngôn ngữ" aria-label="Đổi ngôn ngữ" aria-haspopup="menu" aria-expanded="false"><svg class="tb-co" width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#da251d"></circle><path d="M13 6.5l1.53 4.7h4.94l-4 2.9 1.53 4.7-4-2.9-4 2.9 1.53-4.7-4-2.9h4.94z" fill="#ffcd00"></path></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><button type="button" class="tb-nut" title="Thông báo" aria-expanded="false" aria-label="Thông báo, 5 chưa đọc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"></path></svg><span class="tb-so">5</span></button><button type="button" class="avatar" title="Trần Thu Hà" aria-haspopup="menu" aria-expanded="false">TH</button></header><div class="mtabs co-hdn" aria-label="Màn hình Tài sản cố định"><div class="mtabs-in"><a class=" " href="#/app/tscd/quy-trinh" data-discover="true"><svg class="ic sm ic-2m" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><g fill-rule="evenodd" clip-rule="evenodd"><path d="M18.5 14C16.567 14 15 15.4584 15 17.2573C15 19.0422 16.1171 21.125 17.86 21.8698C18.2663 22.0434 18.7337 22.0434 19.14 21.8698C20.8829 21.125 22 19.0422 22 17.2573C22 15.4584 20.433 14 18.5 14Z"></path><path d="M5.5 2C3.567 2 2 3.45835 2 5.25732C2 7.04219 3.11708 9.12497 4.85997 9.86978C5.26626 10.0434 5.73374 10.0434 6.14003 9.86978C7.88292 9.12497 9 7.04219 9 5.25732C9 3.45835 7.433 2 5.5 2Z"></path></g><path d="M16.1318 4.25C18.8831 4.25 19.9295 7.84324 17.6084 9.32031L7.19727 15.9453C6.14222 16.6167 6.61765 18.25 7.86816 18.25H10.1895L9.96973 18.0303C9.6769 17.7374 9.6769 17.2626 9.96973 16.9697C10.2626 16.6768 10.7374 16.6769 11.0303 16.9697L12.5303 18.4697C12.8232 18.7626 12.8232 19.2374 12.5303 19.5303L11.0303 21.0303C10.7374 21.3231 10.2626 21.3231 9.96973 21.0303C9.6769 20.7374 9.6769 20.2626 9.96973 19.9697L10.1895 19.75H7.86816C5.11698 19.75 4.07057 16.1568 6.3916 14.6797L16.8027 8.05469C17.8578 7.38329 17.3824 5.75 16.1318 5.75H12C11.5858 5.74995 11.25 5.41418 11.25 5C11.25 4.58582 11.5858 4.25005 12 4.25H16.1318Z" class="l3"></path><path d="M18.5 16.5C19.0523 16.5 19.5 16.9477 19.5 17.5C19.5 18.0523 19.0523 18.5 18.5 18.5C17.9477 18.5 17.5 18.0523 17.5 17.5C17.5 16.9477 17.9477 16.5 18.5 16.5Z" class="l3"></path><path d="M5.5 4.5C6.05228 4.5 6.5 4.94772 6.5 5.5C6.5 6.05228 6.05228 6.5 5.5 6.5C4.94772 6.5 4.5 6.05228 4.5 5.5C4.5 4.94772 4.94772 4.5 5.5 4.5Z" class="l3"></path></g></svg>Quy trình</a><a class="on " href="#/app/tscd/7-1-1" data-view="ds">Danh sách TSCĐ</a><a class=" " href="#/app/tscd/7-1-2" data-discover="true">Tăng, giảm TSCĐ</a><a class=" " href="#kh" data-view="kh">Tính khấu hao</a><a class=" " href="#/app/tscd/1-13" data-discover="true">Danh mục TSCĐ</a><a class=" " href="#/app/tscd/bao-cao" data-discover="true">Báo cáo</a></div>   <button type="button" class="mtabs-hdn nhay" title="Hướng dẫn nhanh" aria-label="Hướng dẫn nhanh" aria-haspopup="dialog"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"></path><path d="M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.2 1.4 1.2 2.3h5c0-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3z"></path></svg><span>Hướng dẫn</span></button>   <div class="mtabs-phai" id="mtabs-phai"></div><div class="mtabs-meas" aria-hidden="true"><span><svg class="ic sm ic-2m" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><g fill-rule="evenodd" clip-rule="evenodd"><path d="M18.5 14C16.567 14 15 15.4584 15 17.2573C15 19.0422 16.1171 21.125 17.86 21.8698C18.2663 22.0434 18.7337 22.0434 19.14 21.8698C20.8829 21.125 22 19.0422 22 17.2573C22 15.4584 20.433 14 18.5 14Z"></path><path d="M5.5 2C3.567 2 2 3.45835 2 5.25732C2 7.04219 3.11708 9.12497 4.85997 9.86978C5.26626 10.0434 5.73374 10.0434 6.14003 9.86978C7.88292 9.12497 9 7.04219 9 5.25732C9 3.45835 7.433 2 5.5 2Z"></path></g><path d="M16.1318 4.25C18.8831 4.25 19.9295 7.84324 17.6084 9.32031L7.19727 15.9453C6.14222 16.6167 6.61765 18.25 7.86816 18.25H10.1895L9.96973 18.0303C9.6769 17.7374 9.6769 17.2626 9.96973 16.9697C10.2626 16.6768 10.7374 16.6769 11.0303 16.9697L12.5303 18.4697C12.8232 18.7626 12.8232 19.2374 12.5303 19.5303L11.0303 21.0303C10.7374 21.3231 10.2626 21.3231 9.96973 21.0303C9.6769 20.7374 9.6769 20.2626 9.96973 19.9697L10.1895 19.75H7.86816C5.11698 19.75 4.07057 16.1568 6.3916 14.6797L16.8027 8.05469C17.8578 7.38329 17.3824 5.75 16.1318 5.75H12C11.5858 5.74995 11.25 5.41418 11.25 5C11.25 4.58582 11.5858 4.25005 12 4.25H16.1318Z" class="l3"></path><path d="M18.5 16.5C19.0523 16.5 19.5 16.9477 19.5 17.5C19.5 18.0523 19.0523 18.5 18.5 18.5C17.9477 18.5 17.5 18.0523 17.5 17.5C17.5 16.9477 17.9477 16.5 18.5 16.5Z" class="l3"></path><path d="M5.5 4.5C6.05228 4.5 6.5 4.94772 6.5 5.5C6.5 6.05228 6.05228 6.5 5.5 6.5C4.94772 6.5 4.5 6.05228 4.5 5.5C4.5 4.94772 4.94772 4.5 5.5 4.5Z" class="l3"></path></g></svg>Quy trình</span><span>Danh sách TSCĐ</span><span>Tăng, giảm TSCĐ</span><span>Danh mục TSCĐ</span><span>Báo cáo</span></div></div><main class="main"><div class="page page-voucher page-dm"><h1 class="sr-only" style="position: absolute; width: 1px; height: 1px; padding: 0px; margin: -1px; overflow: hidden; clip: rect(0px, 0px, 0px, 0px); white-space: nowrap; border: 0px;">Quản lý TSCĐ</h1><div class="dm-khung"><section class="card dm-bang">
   <div class="voucher-top" style="flex: 0 0 auto; border: 0px; border-radius: 0px; box-shadow: none;">
     <div class="ds-toolbar-figma">
       <button type="button" class="ds-btn-pheu-figma on" id="btn-toggle-loc" title="Bộ lọc cột" aria-label="Bộ lọc cột" aria-pressed="true">
@@ -786,7 +802,22 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
     </div>
   </div>
   <div class="ct-panel" aria-hidden="true" style="display: none;"></div>
-</section></div></div></main></div><button type="button" class="tl-float-btn" title="Trợ lý IACC. Nhấn giữ rồi kéo để đổi chỗ" aria-label="Trợ lý IACC"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"></path></svg></button></div>
+</section></div></div><div class="page page-kh" id="page-kh" hidden>
+  <h1>Tính khấu hao</h1>
+  <div class="kh-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg><span>Tính lần lượt từng tháng, mỗi cửa hàng một chứng từ. Muốn xoá thì xoá từ tháng mới nhất về trước. Tháng đã khoá sổ không tính, không xoá được.</span></div>
+  <section class="card">
+    <div class="kh-loc">
+      <div class="ds-chips" id="kh-chips"><button type="button" class="ds-chip" data-kh-chip="all" aria-pressed="false"><i class="ds-chip-cham" style="background: var(--blue);"></i><span>Tất cả</span><b class="ds-chip-so" id="kh-so-all">0</b></button><button type="button" class="ds-chip" data-kh-chip="chua" aria-pressed="false"><i class="ds-chip-cham" style="background: var(--amber);"></i><span>Chưa tính khấu hao</span><b class="ds-chip-so" id="kh-so-chua">0</b></button><button type="button" class="ds-chip" data-kh-chip="da" aria-pressed="false"><i class="ds-chip-cham" style="background: var(--green);"></i><span>Đã tính khấu hao</span><b class="ds-chip-so" id="kh-so-da">0</b></button></div>
+      <span style="flex: 1 1 auto;"></span>
+      <button type="button" class="sel" id="kh-nam" style="width: 120px;" aria-label="Năm" aria-haspopup="listbox" aria-expanded="false"><span class="sel-v" id="kh-nam-val">Năm 2026</span><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+      <button type="button" class="sel" id="kh-ch" style="width: 200px;" aria-label="Cửa hàng" aria-haspopup="listbox" aria-expanded="false"><span class="sel-v" id="kh-ch-val">Tất cả cửa hàng</span><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+    </div>
+    <table class="tbl ke-doc kh-bang">
+      <thead><tr><th class="kh-stt">#</th><th>Tháng</th><th>Trạng thái</th><th>Cửa hàng đã tính</th><th>Số thẻ</th><th class="num">Tiền khấu hao</th><th>Người tính</th><th>Lúc tính</th><th class="kh-hd">Hành động</th></tr></thead>
+      <tbody id="kh-tbody"></tbody>
+    </table>
+  </section>
+</div></main></div><button type="button" class="tl-float-btn" title="Trợ lý IACC. Nhấn giữ rồi kéo để đổi chỗ" aria-label="Trợ lý IACC"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"></path></svg></button></div>
     
   
 
@@ -803,8 +834,8 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
         </svg>
       </div>
       <div class="hdb-dau-chu">
-        <div class="hdb-tieu-de">Tính khấu hao TSCĐ</div>
-        <div class="hdb-phu">Chọn tháng và cửa hàng cần tính. Tính xong lưu chứng từ luôn.</div>
+        <div class="hdb-tieu-de" id="tkh-tieu">Tính khấu hao</div>
+        <div class="hdb-phu" id="tkh-phu"></div>
       </div>
       <button type="button" class="icon-btn hdb-dong" id="tkh-dong-x" title="Đóng (Esc)" aria-label="Đóng">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg>
@@ -812,21 +843,9 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
     </header>
     <div class="hdb-than">
       <div class="hdb-muc">
-        <div class="hdb-nhan">Tháng</div>
-        <div class="tkh-thang-bar">
-          <button type="button" class="tkh-thang-btn" id="tkh-thang-truoc" title="Tháng trước" aria-label="Tháng trước">
-            <svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
-          </button>
-          <span class="tkh-thang-txt" id="tkh-thang-txt">10/2026</span>
-          <button type="button" class="tkh-thang-btn" id="tkh-thang-sau" title="Tháng sau" aria-label="Tháng sau">
-            <svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
-          </button>
-        </div>
-      </div>
-      <div class="hdb-muc">
         <div class="hdb-ds-khoi">
           <div class="hdb-ds-dau">
-            <div class="hdb-nhan">Cửa hàng tính khấu hao</div>
+            <div class="hdb-nhan" id="tkh-nhan-ch">Cửa hàng</div>
             <button type="button" class="hdb-nut-chu" id="tkh-bo-chon">Xoá lựa chọn</button>
           </div>
           <div class="hdb-tim-o">
@@ -920,37 +939,6 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
 </div>
 
 <!-- HỘP XÁC NHẬN XOÁ KHẤU HAO -->
-<div class="overlay tb-nen" id="modal-xoa-kh" role="alertdialog" aria-modal="true" aria-label="Xoá khấu hao" hidden style="z-index: 1150;">
-  <div class="tb tb-xoa">
-    <div class="tb-keo" aria-hidden="true"></div>
-    <div class="tb-dau">
-      <span class="tb-ic" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path></svg>
-      </span>
-      <div class="tb-chu">
-        <div class="tb-nhan">XOÁ KHẤU HAO</div>
-        <h2 class="tb-tieu" id="xoa-tieu">Xoá khấu hao tháng 10/2026 của Phố Mây Lê Lợi?</h2>
-      </div>
-      <button type="button" class="tb-x" id="xoa-dong-x" aria-label="Đóng">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
-      </button>
-    </div>
-    <div class="tb-than">
-      <dl class="tb-dk">
-        <div class="tb-dk-dong"><dt>Chứng từ</dt><dd id="xoa-so-ct">KH2610-0001</dd></div>
-        <div class="tb-dk-dong"><dt>Số thẻ</dt><dd id="xoa-so-the">2</dd></div>
-        <div class="tb-dk-dong"><dt>Số tiền</dt><dd id="xoa-so-tien">12.638.889</dd></div>
-      </dl>
-      <div class="tb-mota" id="xoa-mota">Chứng từ mất khỏi sổ, hao mòn luỹ kế của 2 thẻ lùi về tháng 09/2026. Tính lại được bất cứ lúc nào.</div>
-    </div>
-    <div class="tb-chan">
-      <span class="grow"></span>
-      <button type="button" class="btn tb-nut-phu" id="xoa-huy">Huỷ bỏ</button>
-      <button type="button" class="btn danger" id="xoa-xac-nhan">Xoá khấu hao</button>
-    </div>
-  </div>
-</div>
-
 <div class="toast-bar" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
@@ -1009,7 +997,8 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
   var storeSearch = '';
   var lastResult = null;
   var editingAssetId = null;
-  var deleteTarget = null;
+  var cheDo = 'tinh';
+  var khLoc = { chip: 'all', nam: 2026, ch: '' };
   var toastTimer = null;
   var activePopoverClose = null;
 
@@ -1122,7 +1111,7 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
     return { ok: true, amount: mucThang };
   }
 
-  function runDeprCalculation(ym, storeIds) {
+  function runDeprCalculation(ym, storeIds, luc) {
     var vouchers = [];
     var errors = [];
     var okCardCount = 0;
@@ -1159,6 +1148,8 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
           soCt: soCt,
           soThe: cntOk,
           soTien: sumTien,
+          ai: 'Trần Thu Hà',
+          luc: luc || '28/10/2026 10:15:30',
           ngayCt: lastDayOfYm(ym),
           chiTiet: chiTiet
         };
@@ -1259,8 +1250,9 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
     deprLedger = {};
     STORES.forEach(function (s) { deprLedger[s.id] = {}; });
     if (!options.empty) {
-      runDeprCalculation('2026-08', STORES.map(function (s) { return s.id; }));
-      runDeprCalculation('2026-09', STORES.map(function (s) { return s.id; }));
+      for (var ymCu = '2025-01'; ymNum(ymCu) <= ymNum('2026-09'); ymCu = shiftYm(ymCu, 1)) {
+        runDeprCalculation(ymCu, STORES.map(function (s) { return s.id; }), '02/' + fmtYm(shiftYm(ymCu, 1)) + ' 09:20:15');
+      }
     }
     filters = { search: '', store: '', loai: '', tinhTrang: '', chip: 'tat-ca', colFilters: {} };
     document.getElementById('f-tim').value = '';
@@ -1271,7 +1263,7 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
     locInputs.forEach(function (inp) { inp.value = ''; });
     lastResult = null;
     editingAssetId = null;
-    deleteTarget = null;
+    khLoc = { chip: 'all', nam: 2026, ch: '' };
   }
 
   function updateStickyOffsets() {
@@ -1438,6 +1430,7 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
   }
 
   function renderTable() {
+    renderKh();
     var allRows = assets.map(computeRow);
     renderChips(allRows);
     var rows = matchRows(allRows);
@@ -1624,16 +1617,38 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
     };
   }
 
+  function chonDuoc(st) {
+    return cheDo === 'xoa' ? st.canDelete : st.eligible;
+  }
+
   function autoSelectEligibleStores(ym) {
     selectedStores = {};
     STORES.forEach(function (s) {
-      var st = getStoreStatusInMonth(s, ym);
-      if (st.eligible) selectedStores[s.id] = true;
+      if (chonDuoc(getStoreStatusInMonth(s, ym))) selectedStores[s.id] = true;
     });
   }
 
+  function chonSan(ym) {
+    selectedStores = {};
+    if (cheDo === 'xoa') {
+      if (khLoc.ch && getStoreStatusInMonth(STORE_MAP[khLoc.ch], ym).canDelete) selectedStores[khLoc.ch] = true;
+      return;
+    }
+    var ds = STORES.filter(function (s) {
+      return (!khLoc.ch || s.id === khLoc.ch) && getStoreStatusInMonth(s, ym).eligible;
+    });
+    var chua = ds.filter(function (s) { return !getStoreStatusInMonth(s, ym).rec; });
+    (chua.length ? chua : ds).forEach(function (s) { selectedStores[s.id] = true; });
+  }
+
   function renderTinhKhModal() {
-    document.getElementById('tkh-thang-txt').textContent = fmtYm(modalYm);
+    var laXoa = cheDo === 'xoa';
+    document.getElementById('modal-tinh-kh').setAttribute('aria-label', laXoa ? 'Xoá khấu hao' : 'Tính khấu hao');
+    document.getElementById('tkh-tieu').textContent = (laXoa ? 'Xoá khấu hao tháng ' : 'Tính khấu hao tháng ') + fmtYm(modalYm);
+    document.getElementById('tkh-phu').textContent = laXoa ? 'Chọn cửa hàng cần xoá khấu hao của tháng này.' : 'Chọn cửa hàng cần tính. Tính xong lưu chứng từ luôn.';
+    document.getElementById('tkh-nhan-ch').textContent = laXoa ? 'Cửa hàng xoá khấu hao' : 'Cửa hàng tính khấu hao';
+    var xoaThe = 0;
+    var xoaTien = 0;
     var q = storeSearch.trim().toLowerCase();
     var listEl = document.getElementById('tkh-ds-ch');
     var html = '';
@@ -1642,7 +1657,9 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
 
     STORES.forEach(function (s) {
       var st = getStoreStatusInMonth(s, modalYm);
-      var checked = !!(st.eligible && selectedStores[s.id]);
+      var duoc = chonDuoc(st);
+      var checked = !!(duoc && selectedStores[s.id]);
+      if (checked && laXoa) { xoaThe += st.rec.soThe; xoaTien += st.rec.soTien; }
       if (checked) {
         chosenCount += 1;
         if (st.isRecalc) hasRecalcSelected = true;
@@ -1652,7 +1669,6 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
       }
 
       var subHtml = '';
-      var rightHtml = '';
       if (st.kind === 'locked') {
         subHtml = st.rec
           ? ('Đã tính ' + fmtNum(st.rec.soTien) + ' · ' + escHtml(st.rec.soCt) + ' · Kỳ đã khoá sổ')
@@ -1660,22 +1676,20 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
       } else if (st.kind === 'has_next') {
         subHtml = 'Đã tính ' + fmtNum(st.rec.soTien) + ' · ' + escHtml(st.rec.soCt) + ' · Xoá tháng ' + fmtYm(st.maxYm) + ' trước';
       } else if (st.kind === 'done_latest') {
-        subHtml = 'Đã tính ' + fmtNum(st.rec.soTien) + ' · <button type="button" class="ds-link-so tkh-link-ct" data-ct="' + escHtml(st.rec.soCt) + '">' + escHtml(st.rec.soCt) + '</button>';
-        rightHtml = '<div class="hdb-the-phai"><button type="button" class="tkh-nut-xoa" data-del-store="' + s.id + '">Xoá khấu hao</button></div>';
+        subHtml = 'Đã tính ' + fmtNum(st.rec.soTien) + ' · ' + escHtml(st.rec.soCt);
       } else if (st.kind === 'need_prev') {
         subHtml = 'Tính tháng ' + fmtYm(st.prevYm) + ' trước';
       } else {
         subHtml = st.assetCnt + ' thẻ · Chưa tính';
       }
 
-      var cardCls = 'hdb-the' + (checked ? ' on' : '') + (!st.eligible ? ' mo' : '');
+      var cardCls = 'hdb-the' + (checked ? ' on' : '') + (!duoc ? ' mo' : '');
       html += '<label class="' + cardCls + '" data-store="' + s.id + '">' +
-        '<input type="checkbox" class="tkh-chk" data-store="' + s.id + '"' + (checked ? ' checked' : '') + (!st.eligible ? ' disabled' : '') + '>' +
+        '<input type="checkbox" class="tkh-chk" data-store="' + s.id + '"' + (checked ? ' checked' : '') + (!duoc ? ' disabled' : '') + '>' +
         '<div class="hdb-the-tt">' +
           '<div class="hdb-the-ten">' + escHtml(s.name) + '</div>' +
           '<div class="hdb-the-ma">' + subHtml + '</div>' +
         '</div>' +
-        rightHtml +
       '</label>';
     });
 
@@ -1684,15 +1698,17 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
 
     var btnChay = document.getElementById('tkh-chay');
     btnChay.disabled = chosenCount === 0;
-    btnChay.textContent = hasRecalcSelected ? 'Tính lại' : 'Tính khấu hao';
+    btnChay.textContent = laXoa ? 'Xoá khấu hao' : (hasRecalcSelected ? 'Tính lại' : 'Tính khấu hao');
+    btnChay.classList.toggle('pri', !laXoa);
+    btnChay.classList.toggle('danger', laXoa);
 
     var luuY = document.getElementById('tkh-luu-y');
-    if (ymNum(modalYm) <= ymNum(LOCKED_MAX_YM)) {
-      luuY.textContent = 'Kỳ ' + fmtYm(modalYm) + ' đã khoá sổ, không tính hoặc xoá khấu hao được.';
-    } else if (chosenCount === 0) {
-      luuY.textContent = 'Chọn ít nhất một cửa hàng để tính khấu hao tháng ' + fmtYm(modalYm) + '.';
+    if (chosenCount === 0) {
+      luuY.textContent = 'Chọn ít nhất một cửa hàng.';
+    } else if (laXoa) {
+      luuY.textContent = 'Xoá ' + chosenCount + ' chứng từ, ' + fmtNum(xoaTien) + ' của ' + xoaThe + ' thẻ. Hao mòn luỹ kế lùi về tháng ' + fmtYm(shiftYm(modalYm, -1)) + '. Muốn có lại thì bấm Tính khấu hao.';
     } else {
-      var msg = 'Tính khấu hao tháng ' + fmtYm(modalYm) + ' cho ' + chosenCount + ' cửa hàng, mỗi cửa hàng một chứng từ ngày ' + lastDayOfYm(modalYm) + '.';
+      var msg = 'Mỗi cửa hàng một chứng từ ngày ' + lastDayOfYm(modalYm) + '.';
       if (hasRecalcSelected) msg += ' Cửa hàng đã tính sẽ được cập nhật chứng từ cũ, không tạo thêm.';
       luuY.textContent = msg;
     }
@@ -1704,34 +1720,17 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
         renderTinhKhModal();
       });
     });
-
-    listEl.querySelectorAll('.tkh-link-ct').forEach(function (lnk) {
-      lnk.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var ct = lnk.getAttribute('data-ct');
-        showToast('Mở chứng từ ' + ct + ' ở Chứng từ khác.');
-      });
-    });
-
-    listEl.querySelectorAll('.tkh-nut-xoa').forEach(function (btn) {
-      btn.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var sid = btn.getAttribute('data-del-store');
-        openDeleteModal(sid, modalYm);
-      });
-    });
   }
 
-  function openTinhKhModal(ym, customSelected) {
+  function openTinhKhModal(ym, customSelected, xoa) {
+    cheDo = xoa ? 'xoa' : 'tinh';
     modalYm = ym || '2026-10';
     storeSearch = '';
     document.getElementById('tkh-tim-ch').value = '';
     if (customSelected) {
       selectedStores = customSelected;
     } else {
-      autoSelectEligibleStores(modalYm);
+      chonSan(modalYm);
     }
     renderTinhKhModal();
     document.getElementById('modal-tinh-kh').hidden = false;
@@ -1741,7 +1740,6 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
     document.getElementById('modal-tinh-kh').hidden = true;
     document.getElementById('modal-ket-qua').hidden = true;
     document.getElementById('modal-sua-the').hidden = true;
-    document.getElementById('modal-xoa-kh').hidden = true;
   }
 
   function renderKetQuaModal(res) {
@@ -1832,18 +1830,100 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
     document.getElementById('modal-sua-the').hidden = false;
   }
 
-  function openDeleteModal(storeId, ym) {
-    var st = STORE_MAP[storeId];
-    var rec = deprLedger[storeId] && deprLedger[storeId][ym];
-    if (!st || !rec) return;
-    deleteTarget = { storeId: storeId, ym: ym, rec: rec, storeName: st.name };
-    document.getElementById('xoa-tieu').textContent = 'Xoá khấu hao tháng ' + fmtYm(ym) + ' của ' + st.name + '?';
-    document.getElementById('xoa-so-ct').textContent = rec.soCt;
-    document.getElementById('xoa-so-the').textContent = String(rec.soThe);
-    document.getElementById('xoa-so-tien').textContent = fmtNum(rec.soTien);
-    document.getElementById('xoa-mota').textContent = 'Chứng từ mất khỏi sổ, hao mòn luỹ kế của ' + rec.soThe + ' thẻ lùi về tháng ' + fmtYm(shiftYm(ym, -1)) + '. Tính lại được bất cứ lúc nào.';
-    document.getElementById('modal-tinh-kh').hidden = true;
-    document.getElementById('modal-xoa-kh').hidden = false;
+  function theCuaThang(storeId, ym) {
+    return assets.filter(function (a) {
+      if (a.storeId !== storeId || ymNum(ymFromDate(a.ngayBd)) > ymNum(ym)) return false;
+      var kq = calcAssetForMonth(a, ym);
+      return !kq.ok || kq.amount > 0;
+    });
+  }
+
+  function tomTatThang(ym) {
+    var t = { ym: ym, coThe: [], xong: [], chua: [], soThe: 0, soTien: 0, loi: [], tt: [], ai: '', luc: '' };
+    STORES.forEach(function (s) {
+      if (khLoc.ch && s.id !== khLoc.ch) return;
+      var ds = theCuaThang(s.id, ym);
+      if (!ds.length) return;
+      var st = getStoreStatusInMonth(s, ym);
+      t.coThe.push(s);
+      t.tt.push(st);
+      if (!st.rec) { t.chua.push(s); return; }
+      t.xong.push(s);
+      t.soThe += st.rec.soThe;
+      t.soTien += st.rec.soTien;
+      t.ai = st.rec.ai;
+      t.luc = st.rec.luc;
+      ds.forEach(function (a) {
+        var kq = calcAssetForMonth(a, ym);
+        if (!kq.ok) t.loi.push({ assetId: a.id, ten: a.ten, storeId: s.id, storeName: s.name, missingText: kq.missing.join(', ') });
+      });
+    });
+    t.da = !t.chua.length;
+    return t;
+  }
+
+  function moKetQuaThang(ym) {
+    var t = tomTatThang(ym);
+    renderKetQuaModal({
+      ym: ym, okCount: t.soThe, errors: t.loi,
+      vouchers: t.xong.map(function (s) {
+        var rec = deprLedger[s.id][ym];
+        return { storeId: s.id, storeName: s.name, soThe: rec.soThe, soTien: rec.soTien, soCt: rec.soCt };
+      })
+    });
+  }
+
+  function nutThang(t) {
+    var co = function (f) { return t.tt.some(f); };
+    var chuaTinh = co(function (x) { return x.kind === 'pending'; });
+    var moiNhat = co(function (x) { return x.canDelete; });
+    var h = '';
+    if (chuaTinh) h += '<button type="button" class="btn sm acc" data-kh-tinh="' + t.ym + '">Tính khấu hao</button>';
+    else if (moiNhat) h += '<button type="button" class="btn sm" data-kh-tinh="' + t.ym + '">Tính lại</button>';
+    if (moiNhat) h += '<button type="button" class="btn sm kh-xoa" data-kh-xoa="' + t.ym + '">Xoá khấu hao</button>';
+    if (h) return h;
+    var vi = co(function (x) { return x.kind === 'locked'; }) ? 'Đã khoá sổ' : '';
+    if (!vi) t.tt.forEach(function (x) {
+      vi = x.kind === 'has_next' ? 'Xoá tháng ' + fmtYm(x.maxYm) + ' trước' : 'Tính tháng ' + fmtYm(x.prevYm) + ' trước';
+    });
+    return '<small class="muted">' + vi + '</small>';
+  }
+
+  function renderKh() {
+    var ds = [];
+    for (var m = khLoc.nam === 2026 ? 10 : 12; m >= 1; m--) ds.push(tomTatThang(khLoc.nam + '-' + (m < 10 ? '0' : '') + m));
+    ds = ds.filter(function (t) { return t.coThe.length; });
+    var soDa = ds.filter(function (t) { return t.da; }).length;
+    document.getElementById('kh-so-all').textContent = ds.length;
+    document.getElementById('kh-so-da').textContent = soDa;
+    document.getElementById('kh-so-chua').textContent = ds.length - soDa;
+    document.getElementById('kh-nam-val').textContent = 'Năm ' + khLoc.nam;
+    document.getElementById('kh-ch-val').textContent = khLoc.ch ? STORE_MAP[khLoc.ch].name : 'Tất cả cửa hàng';
+    document.querySelectorAll('#kh-chips .ds-chip').forEach(function (b) {
+      var on = b.getAttribute('data-kh-chip') === khLoc.chip;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var hien = ds.filter(function (t) { return khLoc.chip === 'all' || (khLoc.chip === 'da') === t.da; });
+    document.getElementById('kh-tbody').innerHTML = hien.map(function (t, i) {
+      var con = t.xong.length && t.chua.length ? ' <span class="kh-con">còn ' + t.chua.map(function (s) { return s.shortName; }).join(', ') + '</span>' : '';
+      return '<tr data-ym="' + t.ym + '"' + (t.ym === '2026-10' ? ' class="kh-dang"' : '') + '>' +
+        '<td class="kh-stt dim">' + (i + 1) + '</td>' +
+        '<td><b>Tháng ' + parseYm(t.ym).m + '</b></td>' +
+        '<td><span class="chip ' + (t.da ? 'ok' : 'warn') + '">' + (t.da ? 'Đã tính khấu hao' : 'Chưa tính khấu hao') + '</span></td>' +
+        '<td>' + t.xong.length + '/' + t.coThe.length + con + '</td>' +
+        '<td>' + (t.xong.length ? t.soThe : '') + (t.loi.length ? '<button type="button" class="kh-the-loi" data-kh-kq="' + t.ym + '">' + t.loi.length + ' thẻ thiếu thông tin</button>' : '') + '</td>' +
+        '<td class="num">' + (t.xong.length ? '<button type="button" class="ds-link-so" data-kh-kq="' + t.ym + '">' + fmtNum(t.soTien) + '</button>' : '') + '</td>' +
+        '<td>' + t.ai + '</td><td class="dim">' + t.luc + '</td>' +
+        '<td class="kh-hd">' + nutThang(t) + '</td></tr>';
+    }).join('') || '<tr><td colspan="9" class="dim" style="text-align: center; padding: 20px;">Không có tháng nào</td></tr>';
+  }
+
+  function xemMan(v) {
+    document.querySelector('.page-voucher').hidden = v === 'kh';
+    document.getElementById('page-kh').hidden = v !== 'kh';
+    document.querySelectorAll('.mtabs-in a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-view') === v); });
+    if (v === 'ds') updateStickyOffsets();
   }
 
   function openSelectMenu(btn, options, currentVal, onSelect) {
@@ -1919,33 +1999,26 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
       renderTable();
       renderKetQuaModal(res);
     },
+    'mot-phan': function () {
+      resetData({ fixTS006: true });
+      closeAllModals();
+      runDeprCalculation('2026-10', ['le-loi', 'thao-dien']);
+      renderTable();
+    },
     'da-tinh': function () {
       resetData({ fixTS006: true });
       closeAllModals();
       runDeprCalculation('2026-10', STORES.map(function (s) { return s.id; }));
       renderTable();
-      openTinhKhModal('2026-10');
     },
     'xoa': function () {
-      resetData({ fixTS006: true });
-      closeAllModals();
-      runDeprCalculation('2026-10', STORES.map(function (s) { return s.id; }));
-      renderTable();
-      modalYm = '2026-10';
-      autoSelectEligibleStores('2026-10');
-      openDeleteModal('le-loi', '2026-10');
+      STATES['da-tinh']();
+      openTinhKhModal('2026-10', { 'le-loi': true }, true);
     },
-    'thang-cu': function () {
+    'kh': function () {
       resetData();
       closeAllModals();
       renderTable();
-      openTinhKhModal('2026-08');
-    },
-    'thang-sau': function () {
-      resetData();
-      closeAllModals();
-      renderTable();
-      openTinhKhModal('2026-11');
     },
     'rong': function () {
       resetData({ empty: true });
@@ -1963,6 +2036,7 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
       tab.classList.toggle('on', tab.getAttribute('data-state') === key);
     });
     STATES[key]();
+    xemMan(key === 'ds' || key === 'rong' ? 'ds' : 'kh');
   }
 
   initTableStructure();
@@ -2048,8 +2122,24 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
     showToast('Mở bảng chọn cột hiển thị.');
   });
 
-  document.getElementById('btn-mo-tinh-kh').addEventListener('click', function () {
-    openTinhKhModal('2026-10');
+  document.getElementById('btn-mo-tinh-kh').addEventListener('click', function () { xemMan('kh'); });
+  document.getElementById('kh-tbody').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.khTinh) openTinhKhModal(b.dataset.khTinh);
+    if (b.dataset.khXoa) openTinhKhModal(b.dataset.khXoa, null, true);
+    if (b.dataset.khKq) moKetQuaThang(b.dataset.khKq);
+  });
+  document.getElementById('kh-chips').addEventListener('click', function (e) {
+    var b = e.target.closest('.ds-chip');
+    if (b) { khLoc.chip = b.dataset.khChip; renderKh(); }
+  });
+  document.getElementById('kh-nam').addEventListener('click', function () {
+    openSelectMenu(this, [{ value: 2026, label: 'Năm 2026' }, { value: 2025, label: 'Năm 2025' }], khLoc.nam, function (v) { khLoc.nam = Number(v); renderKh(); });
+  });
+  document.getElementById('kh-ch').addEventListener('click', function () {
+    var opts = [{ value: '', label: 'Tất cả cửa hàng' }].concat(STORES.map(function (s) { return { value: s.id, label: s.name }; }));
+    openSelectMenu(this, opts, khLoc.ch, function (v) { khLoc.ch = v; renderKh(); });
   });
 
   document.getElementById('tkh-dong-x').addEventListener('click', function () {
@@ -2057,16 +2147,6 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
   });
   document.getElementById('tkh-huy').addEventListener('click', function () {
     document.getElementById('modal-tinh-kh').hidden = true;
-  });
-  document.getElementById('tkh-thang-truoc').addEventListener('click', function () {
-    modalYm = shiftYm(modalYm, -1);
-    autoSelectEligibleStores(modalYm);
-    renderTinhKhModal();
-  });
-  document.getElementById('tkh-thang-sau').addEventListener('click', function () {
-    modalYm = shiftYm(modalYm, 1);
-    autoSelectEligibleStores(modalYm);
-    renderTinhKhModal();
   });
   document.getElementById('tkh-tim-ch').addEventListener('input', function () {
     storeSearch = this.value;
@@ -2082,9 +2162,16 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
   });
   document.getElementById('tkh-chay').addEventListener('click', function () {
     var ids = STORES.filter(function (s) {
-      return selectedStores[s.id] && getStoreStatusInMonth(s, modalYm).eligible;
+      return selectedStores[s.id] && chonDuoc(getStoreStatusInMonth(s, modalYm));
     }).map(function (s) { return s.id; });
     if (!ids.length) return;
+    if (cheDo === 'xoa') {
+      ids.forEach(function (id) { delete deprLedger[id][modalYm]; });
+      renderTable();
+      document.getElementById('modal-tinh-kh').hidden = true;
+      showToast('Đã xoá khấu hao tháng ' + fmtYm(modalYm) + ' của ' + ids.length + ' cửa hàng.');
+      return;
+    }
     var res = runDeprCalculation(modalYm, ids);
     renderTable();
     renderKetQuaModal(res);
@@ -2145,26 +2232,6 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
     showToast('Đã lưu thẻ ' + asset.id + '.');
   });
 
-  document.getElementById('xoa-dong-x').addEventListener('click', function () {
-    document.getElementById('modal-xoa-kh').hidden = true;
-    openTinhKhModal(modalYm, selectedStores);
-  });
-  document.getElementById('xoa-huy').addEventListener('click', function () {
-    document.getElementById('modal-xoa-kh').hidden = true;
-    openTinhKhModal(modalYm, selectedStores);
-  });
-  document.getElementById('xoa-xac-nhan').addEventListener('click', function () {
-    if (!deleteTarget) return;
-    var soCt = deleteTarget.rec.soCt;
-    delete deprLedger[deleteTarget.storeId][deleteTarget.ym];
-    var ym = deleteTarget.ym;
-    deleteTarget = null;
-    renderTable();
-    document.getElementById('modal-xoa-kh').hidden = true;
-    openTinhKhModal(ym);
-    showToast('Đã xoá ' + soCt + '.');
-  });
-
   document.querySelectorAll('.preview-tab').forEach(function (tab) {
     tab.addEventListener('click', function (e) {
       e.preventDefault();
@@ -2172,10 +2239,11 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
     });
   });
 
-  document.querySelectorAll('.mtabs-in a:not(.on)').forEach(function (a) {
+  document.querySelectorAll('.mtabs-in a').forEach(function (a) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
-      showToast('Đang xem bản vẽ Danh sách TSCĐ.');
+      if (a.dataset.view) xemMan(a.dataset.view);
+      else showToast('Bản vẽ này có hai màn: Danh sách TSCĐ và Tính khấu hao.');
     });
   });
 
