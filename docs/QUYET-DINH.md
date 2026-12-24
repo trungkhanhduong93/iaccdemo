@@ -1523,3 +1523,5 @@ Trum chốt 23/12/2026 (T1114). Thay phần bố cục bảng Chỉ tiêu, lư�
 ## QD145. Phân hệ Tài sản cố định làm lại (đang soạn)
 
 - Việc T1126 đến T1132. Số QD144 để cho T1124.
+
+## QD146. Gói Standard đồng bộ mua hàng, kiểm kê từ IVT (đang soạn)
