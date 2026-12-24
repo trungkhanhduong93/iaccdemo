@@ -9,6 +9,8 @@ import { Select } from '../../../ui/Dropdown'
 import { ThongBao } from '../../../ui/ThongBao'
 import { mucThuyetMinh, type Khoi } from './khoi'
 import { BanIn } from './BanIn'
+import { dsOKy } from '../../../ui/generic/ReportScreen'
+import { layNguoiKy } from '../../../ui/bao-cao/khoMauIn'
 import { COT, NAM, chiaTiLe, docNoiDung, luuNoiDung, tinhSoLieu, type NoiDung, type SoLieu } from './so-lieu'
 
 interface OChon { id: string; cot: string; ten: string; khoi: Khoi }
@@ -304,10 +306,12 @@ function Soan() {
   // Tờ in: tiêu đề mục đi liền khối đầu tiên của mục để không rớt một mình cuối trang
   const mauSo = s.cheDo === 'TT99' ? 'B09-DN' : 'B09-DNN'
   const donVi = { ten: tt?.ten ?? dv.ten, mst: tt?.mst ?? dv.mst, diaChi: tt?.diaChi ?? dv.diaChi }
-  const chuKy = ['Người lập biểu', 'Kế toán trưởng', 'Người đại diện theo pháp luật']
+  // Người ký như các báo cáo tài chính khác: họ tên theo "người ký chung" của đơn vị, riêng Người lập biểu là người đang xuất
+  const nguoiKy = layNguoiKy(s.donVi)
+  const chuKy = dsOKy('bctc', s.cheDo, dv.nguoiDaiDien).map(o => ({ ...o, hoTen: o.chucDanh === 'Người lập biểu' ? s.ten : nguoiKy[o.chucDanh] || o.hoTen }))
   const banIn = (
     <BanIn
-      tt={{ ma: '10.2.5', tieuDe: 'Bản thuyết minh báo cáo tài chính', phu: `Năm ${NAM}`, kyHieu: mauSo, cheDo: s.cheDo, dv: donVi, ngayLap: '', ky: chuKy.map(c => ({ chucDanh: c, goiY: '', hoTen: '' })) }}
+      tt={{ ma: '10.2.5', tieuDe: 'Bản thuyết minh báo cáo tài chính', phu: `Năm ${NAM}`, kyHieu: mauSo, cheDo: s.cheDo, dv: donVi, ngayLap: '', ky: chuKy }}
       dau={
         <div className="tm-in">
           <div className="paper-h"><div><b>{donVi.ten}</b><br />{donVi.diaChi}<br />MST: {donVi.mst}</div><div className="bc-mau"><b>Mẫu số {mauSo}</b></div></div>
@@ -322,7 +326,7 @@ function Soan() {
           <div className="tm-in-khoi"><h4>{k.ten}</h4>{veKhoi(k, true, 'rpt tm-bang')}</div>
         </div>
       )))}
-      cuoi={<div className="bc-cuoi tm-in-ky"><div className="sign" style={{ gridTemplateColumns: `repeat(${chuKy.length}, 1fr)` }}>{chuKy.map(c => <div key={c} className="sign-col"><b className="sign-chuc-danh">{c}</b><i className="sign-goi-y">(Ký, họ tên)</i></div>)}</div></div>}
+      cuoi={<div className="bc-cuoi tm-in-ky"><div className="sign" style={{ gridTemplateColumns: `repeat(${chuKy.length}, 1fr)` }}>{chuKy.map(o => <div key={o.chucDanh} className="sign-col"><b className="sign-chuc-danh">{o.chucDanh}</b><i className="sign-goi-y">{o.goiY}</i><div className="sign-ten">{o.hoTen}</div></div>)}</div></div>}
     />
   )
 

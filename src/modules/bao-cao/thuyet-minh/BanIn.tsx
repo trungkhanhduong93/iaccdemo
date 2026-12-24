@@ -62,7 +62,7 @@ function docWord(goc: HTMLElement, tt: ThongTin): PhanWord[] {
     { loai: 'doan', chu: tt.phu, nghieng: true, can: 'center' },
     { loai: 'doan', chu: 'Đơn vị tính: đồng', nghieng: true, can: 'right' },
     ...khoi,
-    { loai: 'bang', rong: tt.ky.map(() => 1), hang: [tt.ky.map(k => ({ chu: `${k.chucDanh}\n(Ký, họ tên)`, dam: true, can: 'center' as const }))] },
+    { loai: 'bang', rong: tt.ky.map(() => 1), hang: [tt.ky.map(k => ({ chu: `${k.chucDanh}\n${k.goiY}\n\n\n\n${k.hoTen}`, dam: true, can: 'center' as const }))] },
   ]
 }
 export function BanIn({ tt, dau, than, cuoi }: { tt: ThongTin; dau: ReactNode; than: ReactNode; cuoi: ReactNode }) {
