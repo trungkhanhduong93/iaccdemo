@@ -811,7 +811,7 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
       <button type="button" class="sel" id="kh-ch" style="width: 200px;" aria-label="Cửa hàng" aria-haspopup="listbox" aria-expanded="false"><span class="sel-v" id="kh-ch-val">Tất cả cửa hàng</span><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
     </div>
     <table class="tbl ke-doc kh-bang">
-      <thead><tr><th class="kh-stt">#</th><th>Tháng</th><th>Trạng thái</th><th>Cửa hàng đã tính</th><th>Số thẻ</th><th class="num">Tiền khấu hao</th><th>Người tính</th><th>Lúc tính</th><th class="kh-hd">Hành động</th></tr></thead>
+      <thead><tr><th class="kh-stt">#</th><th>Tháng</th><th>Trạng thái</th><th>Cửa hàng đã tính</th><th>Số thẻ TSCĐ</th><th>Người tính</th><th>Thời gian tính KH</th><th class="kh-hd">Hành động</th></tr></thead>
       <tbody id="kh-tbody"></tbody>
     </table>
   </section>
@@ -1910,11 +1910,10 @@ body.dang-keo-cot, body.dang-keo-cot * { cursor: col-resize !important; user-sel
         '<td><b>Tháng ' + parseYm(t.ym).m + '</b></td>' +
         '<td><span class="chip ' + (t.da ? 'ok' : 'warn') + '">' + (t.da ? 'Đã tính khấu hao' : 'Chưa tính khấu hao') + '</span></td>' +
         '<td>' + t.xong.length + '/' + t.coThe.length + con + '</td>' +
-        '<td>' + (t.xong.length ? t.soThe : '') + (t.loi.length ? '<button type="button" class="kh-the-loi" data-kh-kq="' + t.ym + '">' + t.loi.length + ' thẻ thiếu thông tin</button>' : '') + '</td>' +
-        '<td class="num">' + (t.xong.length ? '<button type="button" class="ds-link-so" data-kh-kq="' + t.ym + '">' + fmtNum(t.soTien) + '</button>' : '') + '</td>' +
+        '<td>' + (t.xong.length ? '<button type="button" class="ds-link-so" data-kh-kq="' + t.ym + '" title="Xem số tiền, chứng từ từng cửa hàng">' + t.soThe + '</button>' : '') + (t.loi.length ? '<button type="button" class="kh-the-loi" data-kh-kq="' + t.ym + '">' + t.loi.length + ' thẻ thiếu thông tin</button>' : '') + '</td>' +
         '<td>' + t.ai + '</td><td class="dim">' + t.luc + '</td>' +
         '<td class="kh-hd">' + nutThang(t) + '</td></tr>';
-    }).join('') || '<tr><td colspan="9" class="dim" style="text-align: center; padding: 20px;">Không có tháng nào</td></tr>';
+    }).join('') || '<tr><td colspan="8" class="dim" style="text-align: center; padding: 20px;">Không có tháng nào</td></tr>';
   }
 
   function xemMan(v) {
