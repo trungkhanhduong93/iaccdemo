@@ -35,6 +35,7 @@ import { MThanhToanNgay, lapPhieuChiTraNcc, type ThongTinTt } from './MThanhToan
 
 export interface MXemPhieuProps extends ScreenProps {
   id?: string
+  chiXem?: boolean
 }
 
 // Dòng thu chi lưu mã khoản mục, bản máy tính hiện tên
@@ -60,7 +61,7 @@ function tinhSoNgayCon(hanTtStr?: string): string {
   }
 }
 
-export const MXemPhieu: FC<MXemPhieuProps> = ({ sc, mod, id }) => {
+export const MXemPhieu: FC<MXemPhieuProps> = ({ sc, mod, id, chiXem = false }) => {
   const nav = useNavigate()
   const path = duongDan(mod, sc)
 
@@ -90,12 +91,12 @@ export const MXemPhieu: FC<MXemPhieuProps> = ({ sc, mod, id }) => {
     )
   }
   // Tách lớp trong để phiếu bị xoá giữa chừng không làm đổi số hook
-  return <ThanPhieu key={String(row.id)} sc={sc} mod={mod} row={row} />
+  return <ThanPhieu key={String(row.id)} sc={sc} mod={mod} row={row} chiXem={chiXem} />
 }
 
 type TabKey = 'chitiet' | 'hanghoa' | 'buttoan' | 'thanhtoan' | 'lichsu'
 
-const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
+const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, row, chiXem = false }) => {
   const { s, set, toast } = useSession()
   const nav = useNavigate()
   const path = duongDan(mod, sc)
@@ -385,11 +386,11 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
   const coNutGhiSo = kieu !== 'khong' && !laDc   // gói Standard, Plus hộ kinh doanh không ghi sổ (QD81)
   // Phiếu kiểm kê đã sinh phiếu Xuất, Nhập điều chỉnh thì không sửa nữa (T657)
   const khoaKk = (laKk && dsDc.length > 0) || laPhieuDongBo(mod.key, row, s.goi)   // phiếu đồng bộ từ FABi, IVT không sửa (QD146)
-  const coTheSua = !laDc && !khoaKk && (!coNutGhiSo || row.tt !== 'ghi')
+  const coTheSua = !laDc && !khoaKk && !chiXem && (!coNutGhiSo || row.tt !== 'ghi')
   let nutPhu: { nhan: string; action: () => void } | null = null
   let nutChinh: { nhan: string; laThanhToan?: boolean; action: () => void } | null = null
 
-  if (nhomMb === 'mua') {
+  if (!chiXem && nhomMb === 'mua') {
     if (coTheSua) {
       nutPhu = {
         nhan: 'Sửa phiếu',
@@ -409,12 +410,12 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
       }
       nutPhu = null
     }
-  } else if (s.goi === 'S') {
+  } else if (!chiXem && s.goi === 'S') {
     if (!laKk && !laDc) nutChinh = {   // phiếu điều chỉnh không sửa (T660)
       nhan: 'Sửa phiếu',
       action: moSua,
     }
-  } else if (coNutGhiSo) {
+  } else if (!chiXem && coNutGhiSo) {
     if (row.tt === 'ghi') {
       nutPhu = {
         nhan: 'Bỏ ghi sổ',
@@ -426,7 +427,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
         action: () => toast('Đã ghi sổ'),
       }
     }
-  } else if (!laDc && !laKk) {
+  } else if (!chiXem && !laDc && !laKk) {
     nutChinh = {
       nhan: 'Sửa phiếu',
       action: moSua,
@@ -450,7 +451,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
 
   // Menu ba chấm
   // Điện thoại bỏ Xuất Excel; phiếu điều chỉnh không còn thao tác nào (T603, T660)
-  const dsMenu = laDc
+  const dsMenu = laDc || chiXem
     ? []
     : [
         // Phiếu kiểm kê: Xoá, Sao chép, Sửa nằm ở thanh dưới, không mở menu này (T660)
@@ -1623,7 +1624,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row }> = ({ sc, mod, row }) => {
       </div>
 
       {/* ── CHÂN GHIM ĐÁY (A7); phiếu điều chỉnh không có thao tác nên không có chân (T660) ── */}
-      {!laDc && !laXdl && (
+      {!laDc && !laXdl && !chiXem && (
       <div className="m-pb-day">
         <div className="m-pb-day-nut">
           {!laKk && !khoChuanXem && !laCtth && dsMenu.length > 0 && (

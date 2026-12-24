@@ -33,7 +33,7 @@ import { theoLoai } from './nhom'
 import { gopLoai } from './VoucherScreen'
 import { butToanMua, soChungTuTt, tkPhieuMua, tkPhieuSua, tkThanhToan } from './tk-mua'
 import { getAllCatalogRows } from './danhMucStore'
-import { theMauTatCa } from '../../modules/ccdc'
+import { theMauTatCa, tinhThe } from '../../modules/ccdc'
 import { daPhanBoKy, lichDong, tkCpCua, tkTtCua } from '../../modules/ccdc/the-phan-bo'
 import { chiTietTheoTk } from '../../modules/danh-muc/he-thong-tk'
 import { tkTheoCheDo } from '../../modules/tong-hop/so-cai'
@@ -137,7 +137,7 @@ function tkCnMuaMd(s: { donVi: string }, r: Row, code: string | undefined, prefi
 function butToanPhanBoThe(): DongButToan[] {
   const out: DongButToan[] = []
   const the = new Map<string, Row & { dong?: Row[] }>()
-  for (const t of [...theMauTatCa(), ...getAllCatalogRows('8.1.1')]) if (Array.isArray((t as Row).dong) && t.soThe) the.set(String(t.soThe), t as Row)
+  for (const t of [...theMauTatCa(), ...getAllCatalogRows('8.1.1')]) if (Array.isArray((t as Row).dong) && t.soThe && tinhThe(t.loai, 'PR')) the.set(String(t.soThe), t as Row)
   for (const t of the.values()) for (const [i, d] of ((t.dong ?? []) as Row[]).entries()) {
     const tk = { tt: tkTtCua(d), cp: tkCpCua(d) }
     const ctNo = chiTietTheoTk(tk.cp), ctCo = chiTietTheoTk(tk.tt)

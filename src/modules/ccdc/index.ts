@@ -1,5 +1,6 @@
 // Phân hệ Công cụ dụng cụ, chi phí trả trước
 import type { ModuleDef, Row } from '../types'
+import type { Goi } from '../../app/plan'
 import { tuExcel } from '../types'
 import { quyTrinh } from './quy-trinh'
 import { BoSungThongTinThe, GhiTangHangLoat, useCanhBaoCho } from './GhiTangHangLoat'
@@ -68,12 +69,15 @@ export function luuTheMau(val: Row) {
 /** Thẻ mẫu theo số thẻ (T439) */
 export const theMauTheoSo = (so: string) => THE_MAU.find(t => t.soThe === so)
 
+/** Gói Pro quản lý tài sản cố định ở phân hệ riêng, không tính thẻ loại này lần nữa; gói khác tính đủ mọi thẻ (T1132) */
+export const tinhThe = (loai: unknown, goi?: Goi) => goi !== 'PR' || loaiTheTheoGoi(goi).includes(String(loai ?? ''))
+
 /** Số phân bổ trong tháng (2026) của từng dòng thẻ mẫu, cho Sổ chi phí: mỗi dòng thẻ có phân bổ một hàng (T700) */
-export const phanBoTrongThang = (thang: number) => THE_MAU.filter(t => thangCua(t.ngay) <= 202600 + thang)
+export const phanBoTrongThang = (thang: number, goi?: Goi) => THE_MAU.filter(t => thangCua(t.ngay) <= 202600 + thang && tinhThe(t.loai, goi))
   .flatMap(t => bangPhanBo(t, 202600 + thang)).filter(r => Number(r.kyNay) > 0)
 
 /** Bảng kê chi phí phân bổ nhiều kỳ tháng thang (2026): thẻ ghi tăng tới hết tháng đó, mỗi dòng chi tiết một hàng (10.4.4) */
-export const bangKePhanBoThang = (thang: number) => THE_MAU.filter(t => thangCua(t.ngay) <= 202600 + thang)
+export const bangKePhanBoThang = (thang: number, goi?: Goi) => THE_MAU.filter(t => thangCua(t.ngay) <= 202600 + thang && tinhThe(t.loai, goi))
   .flatMap(t => bangKePhanBo(t, 202600 + thang))
 
 /** Tên kỳ yyyymm: tháng 10/2026 */
@@ -202,7 +206,7 @@ const ccdc: ModuleDef = {
         { k: 'soThe', t: 'Số thẻ', cls: 'code', w: 120 }, { k: 'loai', t: 'Loại thẻ', w: 140 }, { k: 'ma', t: 'Mã', cls: 'code', w: 90 }, { k: 'ten', t: 'Tên mục chi phí, CCDC, TSCĐ' },
         { k: 'ngayPb', t: 'Ngày bắt đầu phân bổ', w: 120 }, { k: 'gt', t: 'Số tiền', num: true }, { k: 'soKy', t: 'Số kỳ', num: true, w: 70 },
         { k: 'kyNay', t: 'Phân bổ trong kỳ', num: true }, { k: 'luyKe', t: 'Luỹ kế đã phân bổ', num: true }, { k: 'con', t: 'Còn lại', num: true },
-      ], rows: thang => THE_MAU.filter(t => thangCua(t.ngay) <= 202600 + thang).flatMap(t => bangPhanBo(t, 202600 + thang)) } },
+      ], rows: (thang, _cn, _loc, _tyLe, goi) => THE_MAU.filter(t => thangCua(t.ngay) <= 202600 + thang && tinhThe(t.loai, goi)).flatMap(t => bangPhanBo(t, 202600 + thang)) } },
   ],
 }
 export default ccdc

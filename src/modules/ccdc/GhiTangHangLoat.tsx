@@ -106,7 +106,7 @@ export function useTheThieu(): { soThe: string; loai: string; ngay: string; lyDo
   return useMemo(() => {
     if (s.goi !== 'PR') return []
     const the = new Map<string, Row>()
-    for (const t of [...theMauTatCa(), ...getAllCatalogRows('8.1.1')]) if (t.soThe) the.set(String(t.soThe), t as Row)
+    for (const t of [...theMauTatCa(), ...getAllCatalogRows('8.1.1')]) if (t.soThe && loaiTheTheoGoi(s.goi).includes(String(t.loai ?? ''))) the.set(String(t.soThe), t as Row)
     return [...the.values()].flatMap(t => {
       const lyDo = thieuThongTin(t)
       if (!lyDo) return []

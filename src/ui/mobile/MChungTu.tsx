@@ -26,6 +26,7 @@ import { MDtThuChiDs } from './MDtThuChiDs'
 import { MDtThuChiLap } from './MDtThuChiLap'
 import { coLocKhacMacDinh, MAC_DINH_LOC_MOBILE, MLoc, tinhKhoangNgay, type GtLocMobile } from './MLoc'
 import { MXemPhieu } from './MXemPhieu'
+import { MChiMayTinh } from './MChiMayTinh'
 import { MBaoCaoTheoDoi } from './MBaoCaoTheoDoi'
 import { MAN_DC, MAN_KK } from '../../modules/kho/dieu-chinh'
 import { CUA_HANG } from '../../data/mock'
@@ -35,12 +36,18 @@ import { ChonCuaHangTruoc, layChiNhanhNho, luuChiNhanhNho } from '../ChonCuaHang
 export const MChungTu: FC<ScreenProps> = ({ sc, mod }) => {
   const { id } = useParams()
   const [sp] = useSearchParams()
+  const loc = useLocation()
   const sua = sp.get('sua') === '1'
   const { cfg } = useDongChungTu(sc, mod)
+  const chiXemTscd = mod.key === 'tscd' && sc.slug === '7-1-2'
+  const saoChep = sp.has('copy') || sp.has('saoChep') || Boolean((loc.state as { saoChep?: unknown } | null)?.saoChep)
 
   // T353 điểm 13b: Điều chỉnh kho trên điện thoại chỉ xem, chặn lối lập phiếu mới
   if (cfg.dieuChinh && id === 'moi') {
     return <Navigate to={duongDan(mod, sc)} replace />
+  }
+  if (chiXemTscd && (id === 'moi' || sua || saoChep)) {
+    return <MChiMayTinh />
   }
 
   if (id === 'moi' || sua) {
@@ -53,7 +60,7 @@ export const MChungTu: FC<ScreenProps> = ({ sc, mod }) => {
     return <MLapPhieu sc={sc} mod={mod} id={id} />
   }
   if (id !== undefined) {
-    return <MXemPhieu sc={sc} mod={mod} id={id} />
+    return <MXemPhieu sc={sc} mod={mod} id={id} chiXem={chiXemTscd} />
   }
   if (mod.key === 'tien') {
     return <MDtThuChiDs sc={sc} mod={mod} />
@@ -89,6 +96,7 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
   const laXdl = sc.code === '5.1.2'
   // Gói Standard: phiếu sinh từ Bán hàng POS, không thêm tay, không hiện tiền vốn; bên phải dòng ghi chứng từ bán hàng tham chiếu (T1003, T1011)
   const xdlStd = laXdl && s.goi === 'S'
+  const chiXemTscd = mod.key === 'tscd' && sc.slug === '7-1-2'
   const phieuXdl = useDsPhieuXdl()
   const rowsXdl = useMemo<Row[]>(() => laXdl ? phieuXdl.filter(p => p.so).map(rowTuPhieuXdl) : [], [laXdl, phieuXdl])
   const rowsGocChung = laXdl ? rowsXdl : cfg.dieuChuyen ? rowsDcn : cfg.sanXuat ? rowsSx : rowsGoc
@@ -842,7 +850,7 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
               />
             )
           }}
-          onThem={xdlStd ? undefined : handleThem}
+          onThem={xdlStd || chiXemTscd ? undefined : handleThem}
           nhanThem={cfg.them ?? 'Thêm mới'}
         />
       ) : (
@@ -859,7 +867,7 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
         onMoLoc={() => setLocMo(true)}
         coLoc={coLocKhacMacDinh(locVal)}
         khoangNgayHienThi={khoangNgayHienThi}
-        onThem={handleThem}
+        onThem={chiXemTscd ? undefined : handleThem}
         nhanThem={cfg.them ?? '+ Thêm mới'}
         hangTabs={hangTabs}
         tomTat={

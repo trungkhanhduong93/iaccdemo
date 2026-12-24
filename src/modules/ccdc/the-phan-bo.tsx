@@ -24,8 +24,11 @@ export const LOAI_THE: Record<string, { tienTo: string; muc: string }> = {
   'Tài sản cố định': { tienTo: 'TSCD', muc: 'TSCĐ' },
 }
 
-/** Gói Free chỉ có thẻ Chi phí trả trước, ẩn Công cụ dụng cụ, Tài sản cố định (T605) */
-export const loaiTheTheoGoi = (goi?: Goi) => goi === 'S' ? ['Chi phí trả trước'] : Object.keys(LOAI_THE)
+/** Gói Free chỉ có thẻ Chi phí trả trước; gói Pro quản lý Tài sản cố định ở phân hệ riêng nên ẩn loại này (T605, T1132) */
+export const loaiTheTheoGoi = (goi?: Goi) =>
+  goi === 'S' ? ['Chi phí trả trước']
+    : goi === 'PR' ? Object.keys(LOAI_THE).filter(k => k !== 'Tài sản cố định')
+    : Object.keys(LOAI_THE)
 
 type V = Record<string, any>
 /** Một dòng chi tiết phân bổ của thẻ */
@@ -432,7 +435,7 @@ export const THE_PHAN_BO: CauHinhDM = {
     truong: [
       // Loại thẻ, Ngày ghi tăng; thẻ thường ghi tăng từ ngày đầu năm, thẻ dư đầu kỳ trước ngày đầu năm.
       // Ngày bắt đầu phân bổ, ngừng phân bổ nhập theo từng dòng ở tab Chi tiết phân bổ (T159)
-      { k: 'loai', nhan: 'Loại thẻ', kieu: 'chon', batBuoc: true, ds: Object.keys(LOAI_THE), dsGoi: { S: loaiTheTheoGoi('S') } },
+      { k: 'loai', nhan: 'Loại thẻ', kieu: 'chon', batBuoc: true, ds: Object.keys(LOAI_THE), dsGoi: { S: loaiTheTheoGoi('S'), PR: loaiTheTheoGoi('PR') } },
       // Sửa thẻ ghi tăng có sẵn: ngày ghi tăng chỉ đọc (theo chứng từ gốc) (T165)
       { k: 'ngay', nhan: 'Ngày ghi tăng', kieu: 'ngay', batBuoc: true, dauNam: v => laDau(v) ? 'truoc' : 'tu', chiDoc: v => !laDau(v) && Boolean(v._sua) },
       // Số thẻ tự sinh, chỉ hiện ở tiêu đề giữa form, không lặp ô riêng (T647)
