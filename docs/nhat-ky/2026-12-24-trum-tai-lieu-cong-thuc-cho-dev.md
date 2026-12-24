@@ -6,7 +6,7 @@
 
 ## Đã làm
 
-- `docs/thiet-ke/cong-thuc-bao-cao/cho-dev/CHO-DEV.md`: tài liệu 15 mục cho dev.
+- `docs/thiet-ke/cong-thuc-bao-cao/cho-dev/CHO-DEV.md`: tài liệu 16 mục cho dev. Mục 16 ghi hiện trạng accdev, xem bằng tài khoản thử, chỉ gọi API đọc.
 - `cho-dev/vi-du/`: sổ cái mẫu 36 bút toán, 18 ca có số, bộ tính tham chiếu Python.
 - `cho-dev/mau-goc/`: 12 mẫu gốc TT99, TT133 xuất ra JSON.
 - `cho-dev/man-hinh/`: 5 ảnh chụp từ bản mẫu.
@@ -22,6 +22,7 @@
 
 ## Dở dang, việc tiếp theo
 
+- Chưa đối chiếu số với accdev: chưa thấy API sổ cái, tài khoản thử không có đơn vị gói Accounting Pro.
 - Mục 14 của tài liệu còn 5 câu hỏi cần kế toán trưởng, Trum và dev trả lời.
 
 ## Bẫy, quyết định mới

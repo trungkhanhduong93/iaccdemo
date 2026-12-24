@@ -8,8 +8,9 @@ Bản mẫu bấm thử: https://iaccdemo.pages.dev, chọn gói Pro, vào Hệ 
 
 1. Đọc mục 1 (quyền) và mục 3 (dữ liệu cần có ở sổ cái).
 2. Chạy `python tinh_mau.py` trong `vi-du/`. Máy cần Python 3.9 trở lên, không cần cài thêm gì.
-3. Đối chiếu sổ cái accdev với bảng ở mục 3. Thiếu cột nào thì báo Trum trước khi viết bộ tính.
-4. Viết bộ tính ở máy chủ, chạy đủ 18 ca. Xong mới làm giao diện.
+3. Đọc mục 16: những gì accdev đã có, còn thiếu, xem ngày 24/12/2026.
+4. Làm đợt 0 ở mục 13: sinh bút toán và sổ cái ở máy chủ, đủ cột ở mục 3.
+5. Viết bộ tính ở máy chủ, chạy đủ 18 ca. Xong mới nối giao diện.
 
 | Trong gói | Nội dung |
 |---|---|
@@ -472,6 +473,7 @@ Kỳ và số vào nằm trong `ca-test.json`. Mỗi ca có `ky`, `mau` (công t
 
 | Đợt | Làm | Đạt khi |
 |---|---|---|
+| 0 | Lưu tài khoản Nợ, Có và đối tượng khi ghi chứng từ. Sinh bút toán vào sổ cái, nhập số dư đầu năm, API bảng cân đối phát sinh | Một công ty thật, một tháng: tổng Nợ bằng tổng Có, số dư 111, 112 khớp sổ quỹ, 131, 331 khớp báo cáo công nợ |
 | 1 | Bộ tính ở máy chủ, 12 mẫu gốc, khách xem được báo cáo. Chưa có màn sửa | Đúng 18 ca. Một công ty thật: B01 cân, B02, B03 khớp bản kế toán đã nộp |
 | 2 | Màn khai công thức cho kỹ thuật IACC, mã lọc trên sổ cái, kiểm khi lưu, lịch sử | Kỹ thuật tự khai một báo cáo quản trị thật mà không nhờ dev |
 | 3 | Chép giữa các công ty, xuất nhập file, chụp số khi khoá sổ, chuyển công thức từ iPOS cũ | Chép một bộ công thức sang công ty thứ hai, số ra đúng |
@@ -489,8 +491,8 @@ Kiểm thêm ở mọi đợt:
 | Công nợ bù trừ theo từng cặp (tài khoản, đối tượng), hay gộp mọi tài khoản cùng dòng của một đối tượng như iPOS cũ, vd 1385 với 3388? | Kế toán trưởng | Từng cặp |
 | Cột "Năm trước" của B02, B03 khi in theo tháng: kỳ liền trước hay cùng kỳ năm trước? Mẫu gốc đang theo iPOS cũ, là kỳ liền trước | Kế toán trưởng | Kỳ liền trước |
 | Khách ở gói nào được xem báo cáo tự tạo? | Trum | Gói Pro |
-| Sổ cái accdev đã có tài khoản đối ứng và đối tượng ở từng dòng chưa? | Dev | Chưa biết |
-| accdev có loại tài khoản nội bộ IACC tách khỏi tài khoản khách chưa? | Dev | Chưa biết |
+| Máy chủ accdev đã có bảng bút toán, sổ cái chưa? Nhìn từ giao diện thì chưa thấy API nào (mục 16) | Dev | Chưa có, phải làm đợt 0 |
+| accdev có loại tài khoản nội bộ IACC tách khỏi tài khoản khách chưa? Tab hiện tại chưa phân biệt (mục 16) | Dev | Chưa biết |
 
 ## 15. Bản mẫu khác bản thật ở đâu
 
@@ -503,3 +505,26 @@ Kiểm thêm ở mọi đợt:
 | Cảnh báo B01 lệch, trùng tài khoản chạy trên số giả | Chạy trên sổ cái thật của công ty |
 
 Ca 16 không so bằng bộ tính của bản mẫu vì bản mẫu kiểm mã thiếu, mã trùng ở file riêng `kiem.ts`. Ca 17, 18 dùng nguyên file mẫu gốc nên chỉ chạy bằng `tinh_mau.py`.
+
+## 16. Hiện trạng accdev ngày 24/12/2026
+
+Cách xem: đăng nhập https://acc.iposdev.com bằng tài khoản thử, đọc mã giao diện và gọi các API chỉ đọc. Không xem được mã máy chủ và cơ sở dữ liệu. Tài khoản thử có 11 đơn vị, tất cả gói `IACC_STD`, nên chưa mở được màn nào của gói Accounting Pro trên dữ liệu thật.
+
+| Phần | Trạng thái | Căn cứ |
+|---|---|---|
+| Phiếu thu chi, nhập kho, xuất kho, quỹ, công nợ | Có API, có dữ liệu | `/api/v2/service/payment/*`, `/api/v2/service/stock-in/*`, `/api/v1/service/stock-out/*` |
+| Danh mục tài khoản | Có API, chỉ mở cho gói Accounting Pro | `/api/v2/catalog/account/get-list` trả lỗi 400 với gói Standard |
+| Màn Công thức báo cáo | Có giao diện và bộ tính chép từ bản mẫu. Tính trong trình duyệt trên sổ cái giả, lưu ở `localStorage` | `index-BtDo1TDv.js`, `engine-D7wz2aiE.js`, không gọi API |
+| Bảng cân đối, cân đối phát sinh, nhật ký chung, sổ cái tài khoản, thuyết minh | Số viết cứng trong mã | `financial-report-i8-P81I0.js` |
+| Chứng từ tổng hợp, kết chuyển, khoá kỳ kế toán | Số viết cứng trong mã | `general-voucher-XScCZ5KP.js`, `period-end-Kwt28teO.js` |
+| Sổ cái, nhật ký chung, lưu công thức | Không thấy API | Không có trong 347 đường API mà giao diện khai báo |
+
+Ba việc phải sửa trước khi nối bộ tính:
+
+1. **Tài khoản Nợ, Có nhập ở phiếu thu chi bị mất khi lưu.** Gói Pro có lưới hạch toán với `debit_account`, `credit_account` và mã đối tượng, công việc, sản phẩm, khoản mục cho từng vế. Theo mã giao diện, lưới này nằm ở biến riêng, còn hàm lưu chỉ gửi nội dung phiếu tới `/api/v2/service/payment/create`. Phiếu thu chi, nhập, xuất đọc từ tài khoản thử cũng không có trường `debit_account`. Dev mở một đơn vị Pro, lưu thử một phiếu rồi xem gói tin gửi đi để xác nhận.
+2. **Phiếu nhập kho mới có `debt_account` và `vat_account`.** Phiếu chưa có tài khoản hàng tồn kho ở từng dòng hàng. Phiếu xuất kho chưa có tài khoản nào.
+3. **Tab Công thức báo cáo đang mở cho mọi đơn vị gói Pro.** Giao diện chỉ kiểm gói, quyền sửa đi theo quyền cấu hình hệ thống của khách. Phải đổi theo mục 1: khách không thấy tab, máy chủ trả 403.
+
+Bộ tính trong trình duyệt nên bỏ khi làm đợt 1. Nó mang theo chỗ chưa bù trừ công nợ theo từng đối tượng ghi ở mục 15.
+
+Chưa đối chiếu được số nào của tài liệu này với sổ cái thật trên accdev. Cần một đơn vị doanh nghiệp gói Accounting Pro và sổ cái của đợt 0.
