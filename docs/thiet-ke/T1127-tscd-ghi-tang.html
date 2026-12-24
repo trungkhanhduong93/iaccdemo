@@ -237,6 +237,8 @@ html{zoom:.9}
 
     /* Phần bổ sung riêng cho bản vẽ Thẻ TSCĐ */
     .tbl thead th.num { text-align: right !important; }
+    .f .f-inline-pair { display: grid; grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr); gap: 8px; align-items: center; }
+    .f .f-inline-pair .f-inline-lbl { width: auto; white-space: nowrap; }
     [hidden] {
       display: none !important;
     }
@@ -717,17 +719,17 @@ html{zoom:.9}
               <div class="f">
                 <label for="f-dvt">Đơn vị tính</label>
                 <div class="f-inline-pair">
-                  <input id="f-dvt" class="inp" type="text" value="Chiếc" placeholder="vd: Chiếc" style="flex:1;" />
-                  <label class="f-inline-lbl" for="f-sl" style="margin:0;">SL</label>
-                  <input id="f-sl" class="inp num" type="text" value="1" style="width:62px;flex:none;" />
+                  <input id="f-dvt" class="inp" type="text" value="Chiếc" placeholder="vd: Chiếc" />
+                  <label class="f-inline-lbl" for="f-sl" style="margin:0;">Số lượng</label>
+                  <input id="f-sl" class="inp num" type="text" value="1" />
                 </div>
               </div>
               <div class="f">
                 <label for="f-nuoc">Nước SX</label>
                 <div class="f-inline-pair">
-                  <input id="f-nuoc" class="inp" type="text" value="Đức" placeholder="vd: Đức" style="flex:1;" />
-                  <label class="f-inline-lbl" for="f-nam" style="margin:0;">Năm</label>
-                  <input id="f-nam" class="inp num" type="text" value="2026" style="width:68px;flex:none;" />
+                  <input id="f-nuoc" class="inp" type="text" value="Đức" placeholder="vd: Đức" />
+                  <label class="f-inline-lbl" for="f-nam" style="margin:0;">Năm SX</label>
+                  <input id="f-nam" class="inp num" type="text" value="2026" />
                 </div>
               </div>
             </div>
