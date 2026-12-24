@@ -322,7 +322,7 @@ function Soan() {
           <div className="tm-in-khoi"><h4>{k.ten}</h4>{veKhoi(k, true, 'rpt tm-bang')}</div>
         </div>
       )))}
-      cuoi={<div className="sign tm-in-ky">{chuKy.map(c => <div key={c}><b>{c}</b><i>(Ký, họ tên)</i></div>)}</div>}
+      cuoi={<div className="bc-cuoi tm-in-ky"><div className="sign" style={{ gridTemplateColumns: `repeat(${chuKy.length}, 1fr)` }}>{chuKy.map(c => <div key={c} className="sign-col"><b className="sign-chuc-danh">{c}</b><i className="sign-goi-y">(Ký, họ tên)</i></div>)}</div></div>}
     />
   )
 

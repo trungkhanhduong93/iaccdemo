@@ -57300,4 +57300,4 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 .tm-in .tm-bang { font-size: 11.5px; }
 .tm-in .tm-chu label { grid-template-columns: 180px minmax(0, 1fr); margin-bottom: 4px; }
 .tm-in .tm-chu label > span, .tm-in .tm-chu p { padding-top: 0; font-size: 12px; }
-.tm-in-ky { grid-template-columns: repeat(3, 1fr); margin-top: 24px; }
+.tm-in-ky { margin-top: 24px; padding-bottom: 60px; }
