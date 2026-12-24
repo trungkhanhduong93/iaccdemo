@@ -57221,10 +57221,21 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 /* ── Báo cáo tài chính xem lưới: tiêu đề cột số canh phải, thẳng với số bên dưới (T1125) ── */
 .bc-tc .tbl thead tr:first-child th.num { text-align: right; }
 
+/* ── Đồng bộ mua hàng, kiểm kê từ IVT (T1134) ── */
+.dbi-bang { width: 100%; border-collapse: collapse; font-size: 13px; }
+.dbi-bang td { padding: 7px 10px; border-bottom: 1px solid var(--line-2); text-align: left; vertical-align: top; }
+.dbi-bang td:last-child { text-align: right; white-space: nowrap; }
+.dbi-bang small { display: block; color: var(--muted); font-size: 12px; }
+/* Hộp gọn: hiện 3 phiếu rưỡi để thấy còn cuộn được */
+@media (min-width: 768px) { .tb-than:has(> .dbi-cuon) { padding-left: 32px; } }
+.dbi-cuon { max-height: 164px; overflow-y: auto; border: 1px solid var(--line-2); border-radius: 8px; }
+.dbi-bang tr:last-child td { border-bottom: 0; }
+
 /* ── Màn soạn Thuyết minh BCTC (T1133) ── */
-.tm-khung { display: grid; grid-template-columns: 280px minmax(0, 1fr) 230px; gap: 12px; align-items: start; }
+.tm-khung { flex: 1; min-height: 0; display: grid; grid-template-columns: 280px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 12px; }
 .tm-tt { margin-left: 8px; color: var(--muted); font-size: 13px; white-space: nowrap; }
-.tm-muc, .tm-nguon { position: sticky; top: 8px; max-height: calc(100vh - 140px); overflow: auto; padding: 10px; font-size: 13px; }
+.tm-khung > .card { margin: 0; min-height: 0; overflow: auto; }
+.tm-muc { padding: 10px; font-size: 13px; }
 .tm-muc button { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; padding: 7px 8px; border-radius: 6px; line-height: 1.45; }
 .tm-muc button:hover { background: var(--tint); }
 .tm-nhom { border-top: 1px solid var(--line); padding: 10px 0; }
@@ -57240,7 +57251,7 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 .tm-cham { flex: none; width: 8px; height: 8px; border-radius: 50%; }
 .tm-cham.thieu { background: var(--amber); }
 .tm-cham.lech { background: var(--red); }
-.tm-giay { padding: 24px 28px; overflow-x: auto; }
+.tm-giay { padding: 24px 28px; }
 .tm-giay h2 { font-size: 17px; text-align: center; }
 .tm-ky { text-align: center; color: var(--muted); margin-bottom: 12px; }
 .tm-giay h3 { font-size: 15px; margin: 18px 0 8px; }
@@ -57269,21 +57280,12 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 .tm-bao ul { margin: 6px 0; padding-left: 18px; }
 .tm-bao li button { color: var(--blue); font-weight: 600; }
 .tm-lech { margin-top: 4px; color: var(--red); font-size: 13px; }
-.tm-nguon h4 { margin-bottom: 8px; }
-.tm-nguon dt { color: var(--muted); margin-top: 8px; }
-.tm-nguon dd { margin: 0; }
-.tm-mo { color: var(--muted); }
-@media (max-width: 1200px) { .tm-khung { grid-template-columns: 240px minmax(0, 1fr); } .tm-nguon { grid-column: 2; position: static; } }
-/* ── Đồng bộ mua hàng, kiểm kê từ IVT (T1134) ── */
-.dbi-bang { width: 100%; border-collapse: collapse; font-size: 13px; }
-.dbi-bang td { padding: 7px 10px; border-bottom: 1px solid var(--line-2); text-align: left; vertical-align: top; }
-.dbi-bang td:last-child { text-align: right; white-space: nowrap; }
-.dbi-bang small { display: block; color: var(--muted); font-size: 12px; }
-/* Hộp gọn: hiện 3 phiếu rưỡi để thấy còn cuộn được */
-@media (min-width: 768px) { .tb-than:has(> .dbi-cuon) { padding-left: 32px; } }
-.dbi-cuon { max-height: 164px; overflow-y: auto; border: 1px solid var(--line-2); border-radius: 8px; }
-.dbi-bang tr:last-child td { border-bottom: 0; }
-
+.tm-o.chon { position: relative; }
+.tm-noi { position: absolute; top: calc(100% + 4px); right: 0; z-index: 5; width: 280px; padding: 10px 12px; text-align: left; white-space: normal; font-weight: 400; font-size: 13px; background: var(--card, #fff); border: 1px solid var(--line); border-radius: var(--r-sm); box-shadow: 0 8px 24px rgba(15, 23, 42, .16); }
+.tm-noi dt { color: var(--muted); margin-top: 6px; }
+.tm-noi dt:first-child { margin-top: 0; }
+.tm-noi dd { margin: 0; }
+@media (max-width: 1200px) { .tm-khung { grid-template-columns: 240px minmax(0, 1fr); } }
 /* Tờ in: nằm ẩn ngoài màn, chỉ lộ ra trong "Xem trước khi in" và khi in */
 .tm-an { position: fixed; left: -100000px; top: 0; width: 1000px; }
 .tm-in h2 { text-align: center; }

@@ -1,4 +1,4 @@
-// Bản mẫu màn soạn Thuyết minh BCTC (10.2.5) TT99, TT133: mục lục, tờ thuyết minh sửa tại chỗ, khung nguồn số (T1133).
+// Bản mẫu màn soạn Thuyết minh BCTC (10.2.5) TT99, TT133: mục lục, tờ thuyết minh sửa tại chỗ, ô nổi nguồn số (T1133).
 import { Fragment, useLayoutEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { ModuleDef, ScreenDef } from '../../types'
@@ -104,8 +104,12 @@ function Soan() {
     const lop = `tm-o${!khoa && khoaO in nd.so ? ' sua' : ''}${dangChon ? ' chon' : ''}`
     if (khoa || !nhapDuoc) return <td className={`num ${lop}`}>{money(v)}</td>
     return (
-      <td className={`num ${lop}`} onFocus={() => setChon({ id, cot, ten, khoi: k })}>
+      // Ô nổi nguồn số nằm trong ô đang bấm: tự đi theo khi cuộn, con trỏ ra khỏi ô thì đóng
+      <td className={`num ${lop}`} onFocus={() => setChon({ id, cot, ten, khoi: k })}
+        onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setChon(null) }}
+        onKeyDown={e => { if (e.key === 'Escape') setChon(null) }}>
         <OSoGo className="tm-nhap num" val={v} hien={money} thapPhan={false} am onChange={x => suaSo(khoaO, x)} />
+        {dangChon && <div className="tm-noi" tabIndex={-1}>{khungNguon()}</div>}
       </td>
     )
   }
@@ -241,7 +245,7 @@ function Soan() {
   const toi = (id: string) => document.getElementById('tm-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
   const khungNguon = () => {
-    if (!chon) return <p className="tm-mo">Bấm vào một ô số để xem số đó lấy từ đâu.</p>
+    if (!chon) return null
     const d = sl.dong.find(x => x.id === chon.id)
     const khoaO = `${chon.id}.${chon.cot}`
     const tk = [...new Set((d?.thanhPhan ?? []).filter(t => t.cot === chon.cot).flatMap(t => t.tk))]
@@ -317,7 +321,7 @@ function Soan() {
         <article className="card tm-giay">
           <h2>BẢN THUYẾT MINH BÁO CÁO TÀI CHÍNH</h2>
           <p className="tm-ky">Năm {NAM}. Đơn vị tính: đồng</p>
-          <p className="tm-ky">Bản mẫu: số lấy từ sổ tháng 8 đến 10/{NAM}, chưa có số năm trước.</p>
+          <p className="tm-ky">Bản mẫu: số lấy từ sổ tháng 8 đến 10/{NAM}, chưa có số năm trước. Bấm vào một ô số để xem số đó lấy từ đâu.</p>
           {(doiSo.length > 0 || lechBc.length > 0) && (
             <div className="tm-bao" role="alert">
               {doiSo.length > 0 && (
@@ -360,7 +364,6 @@ function Soan() {
             </section>
           ))}
         </article>
-        <aside className="card tm-nguon"><h4>Nguồn số</h4>{khungNguon()}</aside>
       </div>
     </div>
   )
