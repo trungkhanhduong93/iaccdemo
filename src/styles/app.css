@@ -57236,6 +57236,8 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 .tm-tt { margin-left: 8px; color: var(--muted); font-size: 13px; white-space: nowrap; }
 .tm-khung > .card { margin: 0; min-height: 0; overflow: auto; }
 .tm-muc { padding: 10px; font-size: 13px; }
+.tm-chon-ky { display: grid; grid-template-columns: minmax(0, 1fr) 88px; gap: 6px; padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.tm-chon-ky > span { grid-column: 1 / -1; color: var(--muted); }
 .tm-muc button { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; padding: 7px 8px; border-radius: 6px; line-height: 1.45; }
 .tm-muc button:hover { background: var(--tint); }
 .tm-nhom { border-top: 1px solid var(--line); padding: 10px 0; }

@@ -1,15 +1,41 @@
 // Số liệu và nội dung đơn vị nhập của bản mẫu Thuyết minh BCTC (T1133).
-// Nội dung nhập lưu theo đơn vị, chế độ, năm; tách khỏi công thức báo cáo.
+// Nội dung nhập lưu theo đơn vị, chế độ, kỳ; tách khỏi công thức báo cáo.
 import type { CheDo } from '../../../app/che-do'
 import type { ChiTieu, KetQua, KyTinh, MauBaoCao } from '../../tong-hop/cong-thuc/kieu'
 import { docBanGhiDe, gopMau } from '../../tong-hop/cong-thuc/luu'
 import { MAU_GOC } from '../../tong-hop/cong-thuc/mau-goc'
 import { tinhBaoCao } from '../../tong-hop/cong-thuc/tinh'
 
-export const NAM = 2026
-// Sổ cái giả chỉ có tháng 8 đến 10: đầu năm là số dư đầu tháng 8, luỹ kế năm cộng 3 tháng, chưa có năm trước
-const KY: KyTinh = { tu: new Date(NAM, 7, 1), den: new Date(NAM, 9, 31) }
-const KHOA_KY = `${NAM}-10`
+export const DS_NAM = [2026, 2025]
+export const DS_LOAI_KY = [
+  { k: 'nam', ten: 'Cả năm', tu: 1, den: 12 },
+  { k: 'bn', ten: '6 tháng đầu năm', tu: 1, den: 6 },
+  { k: 'q1', ten: 'Quý 1', tu: 1, den: 3 },
+  { k: 'q2', ten: 'Quý 2', tu: 4, den: 6 },
+  { k: 'q3', ten: 'Quý 3', tu: 7, den: 9 },
+  { k: 'q4', ten: 'Quý 4', tu: 10, den: 12 },
+] as const
+export interface KyTm { nam: number; loai: (typeof DS_LOAI_KY)[number]['k'] }
+
+const loaiKy = (ky: KyTm) => DS_LOAI_KY.find(x => x.k === ky.loai) ?? DS_LOAI_KY[0]
+export const tenKy = (ky: KyTm) => ky.loai === 'nam' ? `Năm ${ky.nam}` : ky.loai === 'bn' ? `6 tháng đầu năm ${ky.nam}` : `${loaiKy(ky).ten}/${ky.nam}`
+
+// Sổ cái giả chỉ có tháng 8 đến 10/2026: kỳ nào giao với ba tháng này thì tính phần giao, kỳ khác chưa có số
+function khoangSo(ky: KyTm): KyTinh | null {
+  const tu = Math.max(loaiKy(ky).tu, 8), den = Math.min(loaiKy(ky).den, 10)
+  return ky.nam === 2026 && tu <= den ? { tu: new Date(2026, tu - 1, 1), den: new Date(2026, den, 0) } : null
+}
+export const coSoLieu = (ky: KyTm) => khoangSo(ky) !== null
+
+const KHOA_KY_DANG_XEM = 'iacc-thuyet-minh:ky'
+export function docKy(): KyTm {
+  try {
+    const v = JSON.parse(localStorage.getItem(KHOA_KY_DANG_XEM) ?? 'null') as KyTm | null
+    if (v && DS_NAM.includes(v.nam) && DS_LOAI_KY.some(x => x.k === v.loai)) return v
+  } catch { /* hỏng thì về cả năm */ }
+  return { nam: 2026, loai: 'nam' }
+}
+export const luuKy = (ky: KyTm) => localStorage.setItem(KHOA_KY_DANG_XEM, JSON.stringify(ky))
 export const COT = ['C01', 'C02'] as const
 
 export interface NoiDung {
@@ -22,19 +48,18 @@ export interface NoiDung {
   suaTruocChot?: Record<string, number>
 }
 
-const khoaLuu = (donVi: string, cheDo: CheDo) => `iacc-thuyet-minh:${donVi}:${cheDo}:${NAM}`
-
-export function docNoiDung(donVi: string, cheDo: CheDo): NoiDung {
-  try {
-    const v = JSON.parse(localStorage.getItem(khoaLuu(donVi, cheDo)) ?? 'null')
-    return { chu: {}, so: {}, dong: {}, ...v }
-  } catch {
-    return { chu: {}, so: {}, dong: {} }
-  }
+const khoaLuu = (donVi: string, cheDo: CheDo, ky: KyTm) => `iacc-thuyet-minh:${donVi}:${cheDo}:${ky.nam}${ky.loai === 'nam' ? '' : `-${ky.loai}`}`
+const docBan = (khoa: string): Partial<NoiDung> | null => {
+  try { return JSON.parse(localStorage.getItem(khoa) ?? 'null') } catch { return null }
 }
 
-export const luuNoiDung = (donVi: string, cheDo: CheDo, nd: NoiDung) => localStorage.setItem(khoaLuu(donVi, cheDo), JSON.stringify(nd))
+/** Bản lưu của đúng kỳ. Kỳ chưa có bản lưu thì mang theo chữ đã điền ở bản cả năm, số lấy theo sổ của kỳ */
+export function docNoiDung(donVi: string, cheDo: CheDo, ky: KyTm): NoiDung {
+  const ban = docBan(khoaLuu(donVi, cheDo, ky))
+  return { chu: ban ? {} : docBan(khoaLuu(donVi, cheDo, { ...ky, loai: 'nam' }))?.chu ?? {}, so: {}, dong: {}, ...ban }
+}
 
+export const luuNoiDung = (donVi: string, cheDo: CheDo, ky: KyTm, nd: NoiDung) => localStorage.setItem(khoaLuu(donVi, cheDo, ky), JSON.stringify(nd))
 const mauCua = (donVi: string, cheDo: CheDo, ma: 'B01' | 'B02' | 'B09'): MauBaoCao =>
   gopMau(MAU_GOC[`${cheDo}:${ma}`], docBanGhiDe(donVi, `${cheDo}:${ma}`))
 
@@ -49,7 +74,10 @@ export interface SoLieu {
   baoCao: (mau: 'B01' | 'B02', ma: string) => number | null
 }
 
-export function tinhSoLieu(donVi: string, cheDo: CheDo, sua: Record<string, number>): SoLieu {
+export function tinhSoLieu(donVi: string, cheDo: CheDo, sua: Record<string, number>, ky: KyTm): SoLieu {
+  const khoang = khoangSo(ky)
+  const KY = khoang ?? { tu: new Date(ky.nam, 0, 1), den: new Date(ky.nam, 11, 31) }
+  const KHOA_KY = `${KY.den.getFullYear()}-${String(KY.den.getMonth() + 1).padStart(2, '0')}`
   const mau = mauCua(donVi, cheDo, 'B09')
   const goc = tinhBaoCao(mau, KY, cheDo)
   const lay = (kq: KetQua, id: string, cot: string) => kq.giaTri[id]?.[cot] ?? 0
@@ -58,7 +86,7 @@ export function tinhSoLieu(donVi: string, cheDo: CheDo, sua: Record<string, numb
   const coSua = (id: string) => COT.some(c => `${id}.${c}` in sua)
   const mauSua: MauBaoCao = {
     ...mau,
-    dong: mau.dong.map(d => !coSua(d.id) ? d : {
+    dong: mau.dong.map(d => !(coSua(d.id) || (!khoang && d.kieu === 'chiTiet')) ? d : {
       ...d, kieu: 'nhapTay', amVe0: false,
       nhapTay: Object.fromEntries(COT.map(c => [c, { [KHOA_KY]: sua[`${d.id}.${c}`] ?? lay(goc, d.id, c) }])),
     }),
@@ -77,7 +105,7 @@ export function tinhSoLieu(donVi: string, cheDo: CheDo, sua: Record<string, numb
     may: (id, cot) => lay(goc, id, cot),
     baoCao: (ten, ma) => {
       const d = b[ten].m.dong.find(x => x.ma === ma)
-      return d ? b[ten].kq.giaTri[d.id]?.C01 ?? 0 : null
+      return d ? (khoang ? b[ten].kq.giaTri[d.id]?.C01 ?? 0 : 0) : null
     },
   }
 }

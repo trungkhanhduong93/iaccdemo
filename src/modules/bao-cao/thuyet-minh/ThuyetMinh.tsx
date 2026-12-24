@@ -11,7 +11,7 @@ import { mucThuyetMinh, type Khoi } from './khoi'
 import { BanIn } from './BanIn'
 import { dsOKy } from '../../../ui/generic/ReportScreen'
 import { layNguoiKy } from '../../../ui/bao-cao/khoMauIn'
-import { COT, NAM, chiaTiLe, docNoiDung, luuNoiDung, tinhSoLieu, type NoiDung, type SoLieu } from './so-lieu'
+import { COT, DS_LOAI_KY, DS_NAM, chiaTiLe, coSoLieu, docKy, docNoiDung, luuKy, luuNoiDung, tenKy, tinhSoLieu, type KyTm, type NoiDung, type SoLieu } from './so-lieu'
 
 interface OChon { id: string; cot: string; ten: string; khoi: Khoi }
 type TrangThai = 'du' | 'thieu' | 'lech'
@@ -30,10 +30,13 @@ function trangThai(k: Khoi, nd: NoiDung, sl: SoLieu): TrangThai {
 
 export function ThuyetMinh(_: { sc: ScreenDef; mod: ModuleDef }) {
   const { s } = useSession()
-  return <Soan key={`${s.donVi}:${s.cheDo}`} />
+  const [ky, setKy] = useState(docKy)
+  const doiKy = (moi: KyTm) => { luuKy(moi); setKy(moi) }
+  // Đổi kỳ thì dựng lại màn để nạp đúng bản lưu của kỳ đó
+  return <Soan key={`${s.donVi}:${s.cheDo}:${ky.nam}:${ky.loai}`} ky={ky} doiKy={doiKy} />
 }
 
-function Soan() {
+function Soan({ ky, doiKy }: { ky: KyTm; doiKy: (k: KyTm) => void }) {
   const { s, toast } = useSession()
   const dv = donViHienTai(s)
   const tt = s.ttDv?.[s.donVi]
@@ -41,11 +44,11 @@ function Soan() {
     () => mucThuyetMinh(s.cheDo, { ten: tt?.ten ?? dv.ten, mst: tt?.mst ?? dv.mst, diaChi: tt?.diaChi ?? dv.diaChi }),
     [s.cheDo, dv, tt],
   )
-  const [nd, setNd] = useState(() => docNoiDung(s.donVi, s.cheDo))
+  const [nd, setNd] = useState(() => docNoiDung(s.donVi, s.cheDo, ky))
   const [chon, setChon] = useState<OChon | null>(null)
-  const sl = useMemo(() => tinhSoLieu(s.donVi, s.cheDo, nd.so), [s.donVi, s.cheDo, nd.so])
+  const sl = useMemo(() => tinhSoLieu(s.donVi, s.cheDo, nd.so, ky), [s.donVi, s.cheDo, nd.so, ky])
 
-  const doi = (moi: NoiDung) => { setNd(moi); luuNoiDung(s.donVi, s.cheDo, moi) }
+  const doi = (moi: NoiDung) => { setNd(moi); luuNoiDung(s.donVi, s.cheDo, ky, moi) }
   const suaSo = (k: string, v: number) => doi({ ...nd, so: { ...nd.so, [k]: v } })
   const traLai = (k: string) => { const so = { ...nd.so }; delete so[k]; doi({ ...nd, so }) }
 
@@ -61,8 +64,8 @@ function Soan() {
 
   // Bản đã lưu: so với số tính theo sổ hiện tại (vẫn giữ ô sửa tay) để biết sổ có đổi sau khi lưu
   const moiNhat = useMemo(
-    () => nd.chot ? tinhSoLieu(s.donVi, s.cheDo, nd.suaTruocChot ?? {}) : null,
-    [s.donVi, s.cheDo, nd.chot, nd.suaTruocChot],
+    () => nd.chot ? tinhSoLieu(s.donVi, s.cheDo, nd.suaTruocChot ?? {}, ky) : null,
+    [s.donVi, s.cheDo, nd.chot, nd.suaTruocChot, ky],
   )
   const doiSo = !moiNhat ? [] : sl.dong
     .filter(d => d.kieu === 'chiTiet' || d.kieu === 'nhapTay')
@@ -133,6 +136,11 @@ function Soan() {
     : <i className="tm-keo" title="Kéo để đổi độ rộng, bấm đúp để về mặc định" onPointerDown={e => keoCot(e, id, i)}
         onDoubleClick={() => ghiRong(Object.fromEntries(Object.entries(rong).filter(([k]) => k !== id)))} />
 
+  const caNam = ky.loai === 'nam'
+  const cuoiKy = caNam ? 'Cuối năm' : 'Cuối kỳ'
+  const kyNay = caNam ? 'Năm nay' : 'Kỳ này'
+  const kyTruoc = caNam ? 'Năm trước' : 'Kỳ trước'
+
   const oSo = (id: string, cot: string, ten: string, k: Khoi, nhapDuoc: boolean, khoa: boolean) => {
     const khoaO = `${id}.${cot}`
     const v = sl.so(id, cot)
@@ -156,7 +164,7 @@ function Soan() {
     return (
       <table className={lopBang}>
         {nhomCot(k.id, 3, inAn)}
-        <thead><tr><th>Chỉ tiêu{mepKeo(k.id, 0, 3, inAn)}</th><th className="num">{k.loai === 'soDu' ? 'Cuối năm' : 'Năm nay'}{mepKeo(k.id, 1, 3, inAn)}</th><th className="num">{k.loai === 'soDu' ? 'Đầu năm' : 'Năm trước'}</th></tr></thead>
+        <thead><tr><th>Chỉ tiêu{mepKeo(k.id, 0, 3, inAn)}</th><th className="num">{k.loai === 'soDu' ? cuoiKy : kyNay}{mepKeo(k.id, 1, 3, inAn)}</th><th className="num">{k.loai === 'soDu' ? 'Đầu năm' : kyTruoc}</th></tr></thead>
         <tbody>
           {ds.filter(d => !(d.kieu === 'tieuDe' && d.id === k.tienTo)).map(d => d.kieu === 'tieuDe'
             ? <tr key={d.id} className="dam"><td colSpan={3}>{d.ten}</td></tr>
@@ -178,7 +186,7 @@ function Soan() {
     return (
       <table className={lopBang}>
         {nhomCot(k.id, 3, inAn)}
-        <thead><tr><th>{k.cotTen}{mepKeo(k.id, 0, 3, inAn)}</th><th className="num">Cuối năm{mepKeo(k.id, 1, 3, inAn)}</th><th className="num">Đầu năm</th></tr></thead>
+        <thead><tr><th>{k.cotTen}{mepKeo(k.id, 0, 3, inAn)}</th><th className="num">{cuoiKy}{mepKeo(k.id, 1, 3, inAn)}</th><th className="num">Đầu năm</th></tr></thead>
         <tbody>
           {k.ds.map(([ten], i) => <tr key={ten}><td>{ten}</td><td className="num">{money(cuoi[i])}</td><td className="num">{money(dau[i])}</td></tr>)}
           <tr className="dam"><td>Cộng</td><td className="num">{money(sl.so(k.dong, 'C01'))}</td><td className="num">{money(sl.so(k.dong, 'C02'))}</td></tr>
@@ -194,9 +202,9 @@ function Soan() {
       const cuoi = cot.map(x => phan(x, 'C01'))
       const hang: [string, number[], boolean?][] = [
         ['Số đầu năm', dau, true],
-        ['Tăng trong năm', cuoi.map((v, i) => Math.max(v - dau[i], 0))],
-        ['Giảm trong năm', cuoi.map((v, i) => Math.max(dau[i] - v, 0))],
-        ['Số cuối năm', cuoi, true],
+        [caNam ? 'Tăng trong năm' : 'Tăng trong kỳ', cuoi.map((v, i) => Math.max(v - dau[i], 0))],
+        [caNam ? 'Giảm trong năm' : 'Giảm trong kỳ', cuoi.map((v, i) => Math.max(dau[i] - v, 0))],
+        [caNam ? 'Số cuối năm' : 'Số cuối kỳ', cuoi, true],
       ]
       return (
         <Fragment key={ten}>
@@ -295,7 +303,7 @@ function Soan() {
     const tk = [...new Set((d?.thanhPhan ?? []).filter(t => t.cot === chon.cot).flatMap(t => t.tk))]
     return (
       <dl>
-        <dt>Ô đang chọn</dt><dd>{chon.ten}, {chon.cot === 'C01' ? 'cuối năm hoặc năm nay' : 'đầu năm hoặc năm trước'}</dd>
+        <dt>Ô đang chọn</dt><dd>{chon.ten}, {chon.cot === 'C01' ? `${cuoiKy.toLowerCase()} hoặc ${kyNay.toLowerCase()}` : `đầu năm hoặc ${kyTruoc.toLowerCase()}`}</dd>
         <dt>Nguồn</dt><dd>{tk.length ? `${chon.khoi.nguon}. Tài khoản ${tk.join(', ')}` : NHAP_TAY}</dd>
         <dt>Số hệ thống tính toán</dt><dd>{money(sl.may(chon.id, chon.cot))}</dd>
         {khoaO in nd.so && !nd.chot && <><dt>Số đã sửa</dt><dd>{money(nd.so[khoaO])}</dd><dd><button className="btn sm" onClick={() => traLai(khoaO)}>Trả lại số hệ thống tính toán</button></dd></>}
@@ -311,12 +319,12 @@ function Soan() {
   const chuKy = dsOKy('bctc', s.cheDo, dv.nguoiDaiDien).map(o => ({ ...o, hoTen: o.chucDanh === 'Người lập biểu' ? s.ten : nguoiKy[o.chucDanh] || o.hoTen }))
   const banIn = (
     <BanIn
-      tt={{ ma: '10.2.5', tieuDe: 'Bản thuyết minh báo cáo tài chính', phu: `Năm ${NAM}`, kyHieu: mauSo, cheDo: s.cheDo, dv: donVi, ngayLap: '', ky: chuKy }}
+      tt={{ ma: '10.2.5', tieuDe: 'Bản thuyết minh báo cáo tài chính', phu: tenKy(ky), kyHieu: mauSo, cheDo: s.cheDo, dv: donVi, ngayLap: '', ky: chuKy }}
       dau={
         <div className="tm-in">
           <div className="paper-h"><div><b>{donVi.ten}</b><br />{donVi.diaChi}<br />MST: {donVi.mst}</div><div className="bc-mau"><b>Mẫu số {mauSo}</b></div></div>
           <h2>BẢN THUYẾT MINH BÁO CÁO TÀI CHÍNH</h2>
-          <p className="tm-ky">Năm {NAM}</p>
+          <p className="tm-ky">{tenKy(ky)}</p>
           <p className="tm-dvt">Đơn vị tính: đồng</p>
         </div>
       }
@@ -332,7 +340,7 @@ function Soan() {
 
   return (
     <div className="page tm">
-      {dau.ten && createPortal(<span className="tm-tt">Năm {NAM} · {nd.chot ? `Đã lưu lúc ${nd.chot}` : 'Bản nháp'}</span>, dau.ten)}
+      {dau.ten && createPortal(<span className="tm-tt">{tenKy(ky)} · {nd.chot ? `Đã lưu lúc ${nd.chot}` : 'Bản nháp'}</span>, dau.ten)}
       {dau.nut && createPortal(<>
         {!nd.chot && (
           <button className="btn sm" onClick={() => soSuaTay.length ? setHoi({ khoa: soSuaTay, ten: 'toàn bộ thuyết minh' }) : boSuaTay([], 'Đã lấy số mới nhất từ sổ')}>Lấy lại số liệu</button>
@@ -347,6 +355,15 @@ function Soan() {
       )}
       <div className="tm-khung">
           <nav className="card tm-muc">
+            <div className="tm-chon-ky">
+              <span>Kỳ báo cáo</span>
+              <Select className="inp" aria-label="Kỳ báo cáo" value={ky.loai} onChange={e => doiKy({ ...ky, loai: e.target.value as KyTm['loai'] })}>
+                {DS_LOAI_KY.map(x => <option key={x.k} value={x.k}>{x.ten}</option>)}
+              </Select>
+              <Select className="inp" aria-label="Năm" value={String(ky.nam)} onChange={e => doiKy({ ...ky, nam: Number(e.target.value) })}>
+                {DS_NAM.map(n => <option key={n} value={n}>{n}</option>)}
+              </Select>
+            </div>
             <div className="tm-dem">
               {dem('thieu') + dem('lech') === 0 && <span className="du">Đã điền đủ, số khớp báo cáo</span>}
               {(['thieu', 'lech'] as const).map(t => dem(t) > 0 && (
@@ -367,16 +384,16 @@ function Soan() {
           </nav>
         <article className="card tm-giay">
           <h2>BẢN THUYẾT MINH BÁO CÁO TÀI CHÍNH</h2>
-          <p className="tm-ky">Năm {NAM}</p>
+          <p className="tm-ky">{tenKy(ky)}</p>
           <p className="tm-dvt">Đơn vị tính: đồng</p>
-          <p className="tm-ky">Bản mẫu: số lấy từ sổ tháng 8 đến 10/{NAM}, chưa có số năm trước. Bấm vào một ô số để xem số đó lấy từ đâu.</p>
+          <p className="tm-ky">{coSoLieu(ky) ? 'Bản mẫu: số lấy từ sổ tháng 8 đến 10/2026, chưa có số kỳ trước.' : 'Bản mẫu: sổ mẫu chỉ có tháng 8 đến 10/2026, kỳ này chưa có số.'} Bấm vào một ô số để xem số đó lấy từ đâu.</p>
           {(doiSo.length > 0 || lechBc.length > 0) && (
             <div className="tm-bao" role="alert">
               {doiSo.length > 0 && (
                 <div>
                   <b>Sổ đã thay đổi sau khi lưu: {doiSo.length} số khác.</b>
                   <ul>
-                    {doiSo.slice(0, 5).map(x => <li key={x.khoa}>{x.ten} ({x.cot === 'C01' ? 'cuối năm' : 'đầu năm'}): đã lưu {money(x.cu)}, hiện là {money(x.moi)}</li>)}
+                    {doiSo.slice(0, 5).map(x => <li key={x.khoa}>{x.ten} ({x.cot === 'C01' ? cuoiKy.toLowerCase() : 'đầu năm'}): đã lưu {money(x.cu)}, hiện là {money(x.moi)}</li>)}
                     {doiSo.length > 5 && <li>Còn {doiSo.length - 5} số khác.</li>}
                   </ul>
                   <button className="btn sm pri" onClick={layLai}>Lấy lại số liệu</button>
