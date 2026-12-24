@@ -1,11 +1,11 @@
 // Bản mẫu màn soạn Thuyết minh BCTC (10.2.5) TT99, TT133: mục lục, tờ thuyết minh sửa tại chỗ, khung nguồn số (T1133).
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useLayoutEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { ModuleDef, ScreenDef } from '../../types'
 import { donViHienTai, useSession } from '../../../app/session'
 import { money } from '../../../ui/format'
 import { OSoGo } from '../../../ui/OSoGo'
 import { Select } from '../../../ui/Dropdown'
-import { PageHead } from '../../../ui/Page'
 import { ThongBao } from '../../../ui/ThongBao'
 import { mucThuyetMinh, type Khoi } from './khoi'
 import { COT, NAM, chiaTiLe, docNoiDung, luuNoiDung, tinhSoLieu, type NoiDung, type SoLieu } from './so-lieu'
@@ -73,6 +73,11 @@ function Soan() {
   // Đang soạn: số lấy theo sổ, riêng ô đã sửa tay thì giữ. Lấy lại số liệu là bỏ số sửa tay của dòng có nguồn từ sổ;
   // dòng không có nguồn (đơn vị nhập tay) giữ nguyên.
   const [hoiLayLai, setHoiLayLai] = useState(false)
+  // Trạng thái đứng cạnh tên báo cáo, nút đứng trước Hướng dẫn: chỗ chừa sẵn ở phần đầu (ThanhChonBaoCao)
+  const [dau, setDau] = useState<{ ten?: Element | null; nut?: Element | null }>({})
+  useLayoutEffect(() => {
+    setDau({ ten: document.querySelector('.bc-dau-moi .bc-ten-hang'), nut: document.querySelector('.bc-dau-moi .bc-dau-nut') })
+  }, [])
   const coNguon = (id: string) => sl.dong.some(d => d.id === id && d.kieu === 'chiTiet')
   const soSuaTay = Object.keys(nd.so).filter(k => coNguon(k.slice(0, k.lastIndexOf('.'))))
   const boSuaTay = (khoaBo: string[], thongBao: string) => {
@@ -249,14 +254,15 @@ function Soan() {
 
   return (
     <div className="page tm">
-      <PageHead title="" meta={`${s.cheDo === 'TT99' ? 'B09-DN' : 'B09-DNN'} · Năm ${NAM} · ${nd.chot ? `Đã lưu lúc ${nd.chot}` : 'Bản nháp'}`}>
+      {dau.ten && createPortal(<span className="tm-tt">Năm {NAM} · {nd.chot ? `Đã lưu lúc ${nd.chot}` : 'Bản nháp'}</span>, dau.ten)}
+      {dau.nut && createPortal(<>
         <button className="btn" onClick={() => setXemIn(!xemIn)}>{xemIn ? 'Quay lại soạn' : 'Xem bản in'}</button>
         {xemIn && <button className="btn" onClick={() => window.print()}>In</button>}
         {!nd.chot && !xemIn && (
           <button className="btn" onClick={() => soSuaTay.length ? setHoiLayLai(true) : boSuaTay([], 'Đã lấy số mới nhất từ sổ')}>Lấy lại số liệu</button>
         )}
         {nd.chot ? <button className="btn" onClick={sua}>Sửa</button> : <button className="btn pri" onClick={luu}>Lưu</button>}
-      </PageHead>
+      </>, dau.nut)}
       {hoiLayLai && (
         <ThongBao loai="hoi" tieuDe="Lấy lại toàn bộ số liệu?" onDong={() => setHoiLayLai(false)}
           moTa={`${soSuaTay.length} ô bạn đã sửa tay sẽ trở về số theo sổ. Chữ đã điền, bảng tự thêm và dòng nhập tay giữ nguyên.`}

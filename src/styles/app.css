@@ -57224,8 +57224,8 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 /* ── Màn soạn Thuyết minh BCTC (T1133) ── */
 .tm-khung { display: grid; grid-template-columns: 280px minmax(0, 1fr) 230px; gap: 12px; align-items: start; }
 .tm-khung.xem-in { grid-template-columns: minmax(0, 900px); justify-content: center; }
-.tm > .ph { position: sticky; top: 0; z-index: 5; margin: 0 0 8px; padding: 8px 0; background: var(--bg); box-shadow: 0 -18px 0 var(--bg); }
-.tm-muc, .tm-nguon { position: sticky; top: 58px; max-height: calc(100vh - 190px); overflow: auto; padding: 10px; font-size: 13px; }
+.tm-tt { margin-left: 8px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.tm-muc, .tm-nguon { position: sticky; top: 8px; max-height: calc(100vh - 140px); overflow: auto; padding: 10px; font-size: 13px; }
 .tm-muc button { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; padding: 7px 8px; border-radius: 6px; line-height: 1.45; }
 .tm-muc button:hover { background: var(--tint); }
 .tm-nhom { border-top: 1px solid var(--line); padding: 10px 0; }
@@ -57245,7 +57245,7 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
 .tm-giay h2 { font-size: 17px; text-align: center; }
 .tm-ky { text-align: center; color: var(--muted); margin-bottom: 12px; }
 .tm-giay h3 { font-size: 15px; margin: 18px 0 8px; }
-.tm-khoi { margin-bottom: 16px; scroll-margin-top: 60px; }
+.tm-khoi { margin-bottom: 16px; scroll-margin-top: 8px; }
 .tm-khoi h4 { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; font-size: 14px; margin-bottom: 6px; }
 .tm-khoi h4 small { font-weight: 400; font-size: 12px; color: var(--muted); }
 .tm-bang { width: 100%; border-collapse: collapse; font-size: 13px; }
