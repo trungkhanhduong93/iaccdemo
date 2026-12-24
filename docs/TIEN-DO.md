@@ -11,7 +11,6 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| T1133 | Bản mẫu màn soạn Thuyết minh BCTC (10.2.5) TT99, TT133 theo khối: thông tin đơn vị, văn bản, bảng số dư, chi tiết, tăng giảm, tự nhập, nguồn số, đối chiếu | dinhlanphuongipacc | Đang làm | File mới `src/modules/bao-cao/thuyet-minh/`, sửa `Screen.tsx`, cuối `app.css` |
 | T1126 | TSCĐ 1/7: lõi số liệu và công thức khấu hao, 5 tài sản mẫu khớp TK 211, 214 | Trum | Đang làm | Spec `backup/spec-T1126.md` trên máy Trum, QD145. `src/data/tai-san.ts` (mới), `mock.ts` (dòng khauHao), `so-cai.ts` (MO_DAU), `tt58.ts` (S4b), `so-bo-sung.ts`, `tscd/` |
 | T1127 | TSCĐ 2/7: bản vẽ form ghi tăng và màn tính khấu hao | Trum | Đang làm | Trum duyệt rồi mới code giao diện. Chỉ thêm file trong `docs/thiet-ke/` |
 | T1128 | TSCĐ 3/7: danh mục Loại TSCĐ (1.13), danh sách và chi tiết tài sản (7.1.1) | Trum | Chờ | Sau T1126, T1127. `tscd/`, `danh-muc/truong-dm.ts` |

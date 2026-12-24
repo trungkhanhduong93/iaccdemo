@@ -37,6 +37,7 @@ export function ThanhChonBaoCao({ sc, trongPhanHe }: { sc: ScreenDef; trongPhanH
   const bcMod = MODULES.find(m => m.key === 'bao-cao')
   const cungGoc = (trongPhanHe ? baoCaoCuaPhanHe(trongPhanHe, s) : bcMod?.screens.filter(x => x.goc === sc.goc) ?? [])
     .filter(x => x.slug === sc.slug || hienMan(x, s.goi, s.cheDo, s))   // báo cáo đang xem luôn có trong ô chọn, kể cả báo cáo chỉ mở từ báo cáo khác (T200)
+  if (!cungGoc.some(x => x.slug === sc.slug)) cungGoc.unshift(sc)   // báo cáo không nằm trong nhóm (vd 10.2.5) vẫn hiện đúng tên (T1133)
 
   // Ghi nhận báo cáo vừa mở vào danh sách mở gần đây (tối đa 8, mới nhất trước, T58)
   useEffect(() => {

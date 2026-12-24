@@ -1,0 +1,28 @@
+# Bản mẫu màn soạn thuyết minh BCTC theo khối (T1133)
+
+- Ngày: 24/12/2026
+- Người: dinhlanphuongipacc, agent: Claude Code
+- Trạng thái cuối phiên: Xong
+
+## Đã làm
+
+- Màn mới `src/modules/bao-cao/thuyet-minh/`: `khoi.ts` (mục lục I đến VIII, các khối), `so-lieu.ts` (tính số, lưu nội dung theo đơn vị, chế độ, năm), `ThuyetMinh.tsx` (mục lục, tờ sửa tại chỗ, khung nguồn số, đối chiếu B01/B02, chốt, xem bản in).
+- `Screen.tsx`: 10.2.5 TT99, TT133 trên máy tính mở màn mới.
+- `ThanhChon.tsx`: báo cáo không nằm trong nhóm vẫn hiện đúng tên (trước đó 10.2.5 hiện nhầm "Sổ chi phí").
+- `app.css` mục T1133.
+
+## Đã kiểm
+
+- `npm run typecheck`, `npm run build`: không lỗi. `kiem_tra.py --nhanh`: Không có lỗi. `kiem_van.py`: 0 đỏ.
+- Xem tay cổng 5180, TT99: số bảng, sửa tay, báo lệch, trả lại, chốt, bỏ chốt, thêm dòng, xem bản in. TT133: mở được, không khối lệch. Chưa bấm In thật, chưa xem điện thoại.
+- `xuat_bao_cao_he_thong.py` chưa chạy được trên máy này: thiếu module `build_present`. File Excel chưa làm mới.
+
+## Dở dang, việc tiếp theo
+
+- Chờ kế toán đối chiếu mục lục, cột từng bảng, câu soạn sẵn với mẫu B09-DN, B09-DNN gốc.
+- Số mẫu: chi tiết khách hàng, người bán, tăng giảm TSCĐ chia theo tỷ lệ. Kỳ tính là tháng 8 đến 10/2026, chưa có năm trước.
+- Chưa làm: xuất Word/Excel, lấy nội dung từ năm trước, bản điện thoại.
+
+## Bẫy, quyết định mới
+
+- Bẫy: `tinhBaoCao` chỉ tính được kỳ nằm trong tháng 8 đến 10/2026. Truyền kỳ cả năm (từ tháng 1) thì mọi số ra 0.

@@ -17,6 +17,7 @@ import { QuyTrinhScreen } from '../ui/generic/QuyTrinhScreen'
 import { BaoCaoScreen } from '../ui/generic/BaoCaoScreen'
 import { ThanhChonBaoCao } from '../modules/bao-cao/ThanhChon'
 import { BctcTheoMau, khoaMauBctc } from '../modules/bao-cao/BctcTheoMau'
+import { ThuyetMinh } from '../modules/bao-cao/thuyet-minh/ThuyetMinh'
 import { baoCaoCuaPhanHe } from '../modules/bao-cao/cuaPhanHe'
 import { CAU_HINH_BC } from '../modules/bao-cao/danh-sach'
 import { useLaMobile } from '../ui/mobile/useLaMobile'
@@ -97,7 +98,7 @@ export function ScreenRoute() {
     return <Navigate to={dau ? duongDan(mod, dau) : '/app'} replace />
   }
   if (!moDuoc(sc, s.goi)) return <Locked code={maKhoa(sc)!} ten={tenMan(sc)} crumb={[mod.ten, sc.nhom ?? '']} quayLai={mod.key === 'bao-cao' ? '/app/bao-cao/tat-ca' : undefined} />
-  const C = laMobile ? manMobile(sc, mod) : (khoaMauBctc(code, s.cheDo) ? BctcTheoMau : (sc.comp ?? GENERIC[sc.kind]))
+  const C = laMobile ? manMobile(sc, mod) : (khoaMauBctc(code, s.cheDo) ? (code === '10.2.5' ? ThuyetMinh : BctcTheoMau) : (sc.comp ?? GENERIC[sc.kind]))
   if (sc.goc) {
     const modGoc = MODULES.find(m => m.key === sc.goc) ?? mod
     return (
