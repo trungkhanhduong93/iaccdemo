@@ -1,0 +1,1420 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>7.1.2 Phiếu tài sản cố định — Bản vẽ thiết kế T1127</title>
+  <style>
+    :root {
+      --navy: #2a3042; --navy-d: #1d2231; --navy-2: #353c52; --sb-on: #0560a6; --blue: #0560a6; --blue-d: #044a80; --tint: #e6eff7; --bluet: #e6eff7; --redt: #fcebea;
+      --sb-nen: linear-gradient(180deg, #074477, #06365e); --sb-nen-d: #06365e;
+      --orange: #f28020; --orange-d: #d0650a; --orange-t: #fff5ea; --orange-b: #f9d6ad;
+      --ic-sm: 16px; --ic: 20px; --ic-lg: 24px;
+      --ic-than: var(--blue); --ic-nhan: var(--orange);
+      --ink: #1f2225; --body: #363636; --muted: #6b7280; --faint: #9ca3af;
+      --line: #e5e7eb; --line-2: #eeeeee; --soft: #f5f5f5; --bg: #f5f5f5; --white: #fff; --th: #e6eff7; --hdb-bg: #f4f7fa; --hdb-chan: #f8fafc;
+      --fr: #64748b; --fr-t: #eef1f5; --st: #0f8f84; --st-t: #e2f3f1;
+      --md: #1b6fe0; --md-t: #e6effc; --ad: #b1852b; --ad-t: #fbf5e8;
+      --red: #c2362b; --red-t: #fcebea; --amber: #a86a0c; --amber-t: #fcf1de; --green: #138a52; --green-t: #e3f4ea;
+      --fs: 'Be Vietnam Pro', -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --r: 12px; --r-sm: 8px;
+      --sh: none;
+      --sh-lg: 0 18px 50px rgba(14, 26, 43, .18), 0 2px 6px rgba(14, 26, 43, .08);
+      --sh-giay: 0 1px 2px rgba(14, 26, 43, .06), 0 6px 16px rgba(14, 26, 43, .08), 0 18px 40px rgba(14, 26, 43, .10);
+      --giay-den: #0f172a; --giay-phu: #475569; --giay-xam: #64748b; --giay-mo: #94a3b8;
+      --giay-nhat: #cbd5e1; --giay-chan: #e2e8f0; --giay-ke: #f1f5f9; --giay-th: #f1f5f9; --giay-tong: #f8fafc;
+      --luoi-vien: rgb(226, 233, 243); --luoi-dong: rgb(221, 226, 235); --luoi-tieu-de: rgba(5, 100, 173, .10);
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--fs);
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--body);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: 0; }
+    a { color: inherit; text-decoration: none; }
+    table { border-collapse: collapse; width: 100%; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .muted { color: var(--muted); }
+    .ic { width: var(--ic); height: var(--ic); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .ic.sm { width: var(--ic-sm); height: var(--ic-sm); }
+
+    /* Thanh chuyển trạng thái ngoài khung app */
+    .preview-bar {
+      flex: none;
+      height: 38px;
+      padding: 0 16px;
+      background: var(--navy-d);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, .1);
+      font-size: 12.5px;
+    }
+    .preview-bar-label {
+      color: var(--giay-nhat);
+      font-weight: 600;
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .preview-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .preview-tab {
+      height: 26px;
+      padding: 0 11px;
+      border-radius: 6px;
+      color: var(--giay-chan);
+      background: rgba(255, 255, 255, .08);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+    }
+    .preview-tab:hover {
+      background: rgba(255, 255, 255, .16);
+      color: var(--white);
+    }
+    .preview-tab.on {
+      background: var(--orange);
+      color: var(--white);
+    }
+
+    /* Khung ứng dụng: sidebar 232px + thanh đầu 52px + vùng nội dung */
+    .shell {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 232px minmax(0, 1fr);
+      grid-template-rows: 52px minmax(0, 1fr);
+      background: var(--bg);
+    }
+    .sidebar {
+      grid-row: 1 / 3;
+      background: var(--sb-nen);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      color: var(--white);
+    }
+    .sb-brand {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      font-weight: 800;
+      font-size: 15.5px;
+      letter-spacing: -.2px;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+      flex: none;
+    }
+    .sb-logo-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--orange);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      flex: none;
+    }
+    .sb-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sb-item {
+      display: flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--r-sm);
+      color: var(--white);
+      font-size: 13.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .sb-item:hover { background: rgba(255, 255, 255, .08); }
+    .sb-item.on { background: var(--sb-on); font-weight: 600; }
+
+    .topbar {
+      grid-column: 2;
+      grid-row: 1;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px;
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+      min-width: 0;
+    }
+    .dv-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .dv-av {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--r-sm);
+      background: var(--tint);
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 12px;
+      flex: none;
+    }
+    .dv-txt b { display: block; color: var(--ink); font-size: 13.5px; line-height: 1.25; }
+    .dv-txt small { display: block; color: var(--muted); font-size: 11.5px; }
+    .tb-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pk {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--white);
+      background: var(--ad);
+      white-space: nowrap;
+    }
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--navy));
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+
+    /* Vùng nội dung: form toàn màn theo ChungTuForm.tsx */
+    .main {
+      grid-column: 2;
+      grid-row: 2;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+    .fsf-h {
+      position: relative;
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 22px;
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+    }
+    .fsf-ic {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--tint);
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .fsf-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .fsf-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .fsf-h h1 {
+      font-size: 17.5px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -.2px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .fsf-loai {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fsf-loai .sel {
+      height: 32px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 0 10px;
+      background: var(--white);
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--ink);
+      outline: 0;
+    }
+    .fsf-loai .sel:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(5, 96, 166, .12);
+    }
+    .ph-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .chip.info { background: var(--tint); color: var(--blue-d); }
+    .chip.ok { background: var(--green-t); color: var(--green); }
+    .src {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--soft);
+      color: var(--muted);
+    }
+    .fsf-giua {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .fsf-tt {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .fsf-tt.moi { background: var(--tint); color: var(--blue-d); }
+    .fsf-head-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .fsf-so-badge {
+      text-align: right;
+    }
+    .fsf-so-badge small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .fsf-so-badge b {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Thân form */
+    .fsf-b {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 12px 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      box-shadow: var(--sh);
+    }
+    .card-h {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 16px;
+      border-bottom: 1px solid var(--line-2);
+    }
+    .card-h h3 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .card-h .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .card-b {
+      padding: 11px 16px 13px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+    .form-grid-5-info {
+      display: grid;
+      grid-template-columns: 120px 100px minmax(0, 1.3fr) minmax(0, 1.2fr) 110px;
+      gap: 10px 14px;
+    }
+    .f {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .f.c2 { grid-column: span 2; }
+    .f.c3 { grid-column: span 3; }
+    .f.c4 { grid-column: span 4; }
+    .f label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .f label em {
+      color: var(--red);
+      font-style: normal;
+      font-weight: 700;
+    }
+    .f label .tu-tinh-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--blue-d);
+      background: var(--tint);
+      padding: 0 5px;
+      border-radius: 4px;
+      margin-left: auto;
+    }
+    .inp {
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 0 10px;
+      background: var(--white);
+      outline: 0;
+      width: 100%;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+    .inp:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(5, 96, 166, .12);
+    }
+    .inp[readonly] {
+      background: var(--soft);
+      border-style: dashed;
+      border-color: var(--giay-nhat);
+      color: var(--giay-den);
+      font-weight: 600;
+      cursor: default;
+    }
+    .inp[readonly]:focus {
+      box-shadow: none;
+      border-color: var(--giay-nhat);
+    }
+    .inp.calc-highlight {
+      background: var(--tint);
+      border-style: dashed;
+      border-color: var(--blue);
+      color: var(--blue-d);
+      font-weight: 700;
+    }
+    .inp.calc-positive {
+      background: var(--green-t);
+      border-style: dashed;
+      border-color: var(--green);
+      color: var(--green);
+      font-weight: 700;
+    }
+    select.inp { padding-right: 8px; }
+
+    /* Khối Tài sản dùng chung cho Đánh giá lại, Điều chuyển, Ngừng, Thanh lý */
+    .ts-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line-2);
+    }
+    .ts-stat {
+      background: var(--giay-tong);
+      border: 1px solid var(--line-2);
+      border-radius: var(--r-sm);
+      padding: 8px 11px;
+      min-width: 0;
+    }
+    .ts-stat small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 2px;
+      white-space: nowrap;
+    }
+    .ts-stat b {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Hai cột trước - sau của Đánh giá lại */
+    .dg-cols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .dg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .dg-row {
+      display: grid;
+      grid-template-columns: 225px minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+    }
+    .dg-row label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .dg-row label em {
+      color: var(--red);
+      font-style: normal;
+      font-weight: 700;
+    }
+    .dg-row .tu-tinh-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--blue-d);
+      background: var(--tint);
+      padding: 0 5px;
+      border-radius: 4px;
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    /* Bảng dữ liệu (Điều chuyển phân bổ, Hạch toán thanh lý) */
+    .tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .tbl th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--th);
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--luoi-vien);
+      white-space: nowrap;
+    }
+    .tbl td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line-2);
+      color: var(--body);
+    }
+    .tbl th.num, .tbl td.num { text-align: right; }
+    .tbl th.c, .tbl td.c { text-align: center; }
+    .tbl td.code {
+      color: var(--blue-d);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .tbl tr.sum td {
+      background: var(--giay-tong);
+      font-weight: 700;
+      color: var(--ink);
+      border-top: 1px solid var(--line);
+      border-bottom: 0;
+    }
+
+    .note {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 9px 14px;
+      border-radius: 9px;
+      background: var(--tint);
+      color: var(--blue-d);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Thanh lưu dưới */
+    .fsf-f.fsf-f-xem {
+      flex: none;
+      background: var(--white);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -6px 20px rgba(23, 33, 51, .06);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .xp-footer-trai, .xp-footer-phai {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .xp-btn-outline {
+      height: 36px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+      background: var(--white);
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .xp-btn-outline:hover { background: var(--bg); }
+    .xp-btn-sua {
+      height: 36px;
+      border-radius: var(--r-sm);
+      border: 0;
+      background: var(--blue);
+      color: var(--white);
+      padding: 0 18px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .xp-btn-sua:hover { background: var(--blue-d); }
+  </style>
+</head>
+<body>
+  <div class="preview-bar" role="navigation" aria-label="Chuyển trạng thái xem bản vẽ">
+    <span class="preview-bar-label">Bản vẽ 7.1.2 · Trạng thái:</span>
+    <div class="preview-tabs">
+      <button type="button" class="preview-tab on" data-state="tang">Ghi tăng (#tang)</button>
+      <button type="button" class="preview-tab" data-state="dg">Đánh giá lại (#dg)</button>
+      <button type="button" class="preview-tab" data-state="dc">Điều chuyển (#dc)</button>
+      <button type="button" class="preview-tab" data-state="ngung">Ngừng khấu hao (#ngung)</button>
+      <button type="button" class="preview-tab" data-state="tl">Thanh lý (#tl)</button>
+    </div>
+  </div>
+
+  <div class="shell">
+    <aside class="sidebar" aria-label="Danh sách phân hệ">
+      <div class="sb-brand">
+        <span class="sb-logo-mark">IA</span>
+        <span>IACC Cloud</span>
+      </div>
+      <nav class="sb-nav">
+        <a class="sb-item" href="#tang">Tổng hợp</a>
+        <a class="sb-item" href="#tang">Tiền mặt - Ngân hàng</a>
+        <a class="sb-item" href="#tang">Mua hàng</a>
+        <a class="sb-item" href="#tang">Bán hàng</a>
+        <a class="sb-item" href="#tang">Kho</a>
+        <a class="sb-item on" href="#tang">Tài sản cố định</a>
+        <a class="sb-item" href="#tang">Công cụ dụng cụ</a>
+        <a class="sb-item" href="#tang">Báo cáo</a>
+      </nav>
+    </aside>
+
+    <header class="topbar">
+      <div class="dv-btn">
+        <span class="dv-av">LL</span>
+        <div class="dv-txt">
+          <b>Nhà hàng Phở &amp; Cơm Lê Lợi</b>
+          <small>Chế độ kế toán TT133 · Kỳ 10/2026</small>
+        </div>
+      </div>
+      <div class="tb-right">
+        <span class="pk">Gói Pro</span>
+        <span class="chip info" id="topbar-ch">Cửa hàng Lê Lợi</span>
+        <span class="avatar" title="Kế toán trưởng">KT</span>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="fsf-h">
+        <div class="fsf-ic">
+          <svg class="ic" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="14" rx="2"></rect>
+            <path d="M8 20h8M12 18v2"></path>
+          </svg>
+        </div>
+        <div class="fsf-title-wrap">
+          <div class="fsf-title-row">
+            <h1 id="form-title">Phiếu tài sản cố định</h1>
+            <div class="fsf-loai">
+              <select id="loai-nghiep-vu" class="sel" aria-label="Loại nghiệp vụ">
+                <option value="tang" selected>Ghi tăng TSCĐ</option>
+                <option value="dg">Đánh giá lại TSCĐ</option>
+                <option value="dc">Điều chuyển TSCĐ</option>
+                <option value="ngung">Ngừng khấu hao TSCĐ</option>
+                <option value="tl">Thanh lý TSCĐ</option>
+              </select>
+            </div>
+          </div>
+          <div class="ph-meta">
+            <span class="src">Thủ công</span>
+            <span class="chip info" id="chip-cua-hang">Cửa hàng Lê Lợi</span>
+          </div>
+        </div>
+
+        <div class="fsf-giua">
+          <span class="fsf-tt moi" id="badge-trang-thai">Thêm mới</span>
+        </div>
+
+        <div class="fsf-head-right">
+          <div class="fsf-so-badge">
+            <small>Số phiếu</small>
+            <b id="so-phieu-hien">TS2610-0001</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="fsf-b">
+        <!-- 1. GHI TĂNG (#tang) -->
+        <section id="panel-tang" class="state-panel">
+          <div class="card">
+            <div class="card-h">
+              <h3>Thông tin tài sản</h3>
+              <span class="sub">Mỗi phiếu mở một thẻ tài sản cố định</span>
+            </div>
+            <div class="card-b">
+              <div class="form-grid" style="margin-bottom:10px;">
+                <div class="f">
+                  <label for="tang-ma">Mã tài sản <em>*</em></label>
+                  <input id="tang-ma" class="inp" type="text" value="TS006" placeholder="vd: TS006" />
+                </div>
+                <div class="f c2">
+                  <label for="tang-ten">Tên tài sản <em>*</em></label>
+                  <input id="tang-ten" class="inp" type="text" value="Máy rửa chén công nghiệp" placeholder="vd: Máy rửa chén công nghiệp" />
+                </div>
+                <div class="f">
+                  <label for="tang-loai">Loại TSCĐ <em>*</em></label>
+                  <select id="tang-loai" class="inp">
+                    <option value="NCVK">NCVK - Nhà cửa, vật kiến trúc</option>
+                    <option value="MMTB" selected>MMTB - Máy móc, thiết bị</option>
+                    <option value="PTVT">PTVT - Phương tiện vận tải</option>
+                    <option value="TBQL">TBQL - Thiết bị, dụng cụ quản lý</option>
+                    <option value="VOHINH">VOHINH - Tài sản cố định vô hình</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-grid-5-info">
+                <div class="f">
+                  <label for="tang-dvt">Đơn vị tính</label>
+                  <input id="tang-dvt" class="inp" type="text" value="Chiếc" placeholder="vd: Chiếc" />
+                </div>
+                <div class="f">
+                  <label for="tang-sl">Số lượng</label>
+                  <input id="tang-sl" class="inp num" type="text" value="1" />
+                </div>
+                <div class="f">
+                  <label for="tang-so-hieu">Số hiệu</label>
+                  <input id="tang-so-hieu" class="inp" type="text" value="MRC-2601" placeholder="vd: MRC-2601" />
+                </div>
+                <div class="f">
+                  <label for="tang-nuoc">Nước sản xuất</label>
+                  <input id="tang-nuoc" class="inp" type="text" value="Đức" placeholder="vd: Đức" />
+                </div>
+                <div class="f">
+                  <label for="tang-nam">Năm sản xuất</label>
+                  <input id="tang-nam" class="inp num" type="text" value="2026" placeholder="vd: 2026" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:10px;">
+            <div class="card-h">
+              <h3>Khấu hao</h3>
+              <span class="sub">Chọn loại TSCĐ điền sẵn số tháng và 3 tài khoản</span>
+            </div>
+            <div class="card-b">
+              <div class="form-grid" style="margin-bottom:10px;">
+                <div class="f">
+                  <label for="tang-ng">Nguyên giá <em>*</em></label>
+                  <input id="tang-ng" class="inp num" type="text" value="120.000.000" />
+                </div>
+                <div class="f">
+                  <label for="tang-ngay-kh">Ngày bắt đầu khấu hao <em>*</em></label>
+                  <input id="tang-ngay-kh" class="inp" type="text" value="16/10/2026" placeholder="dd/mm/yyyy" />
+                </div>
+                <div class="f">
+                  <label for="tang-thang">Số tháng <em>*</em></label>
+                  <input id="tang-thang" class="inp num" type="text" value="36" />
+                </div>
+                <div class="f">
+                  <label for="tang-muc">Mức tháng <span class="tu-tinh-tag">Tự tính</span></label>
+                  <input id="tang-muc" class="inp num calc-highlight" type="text" value="3.333.333" readonly tabindex="-1" />
+                </div>
+              </div>
+
+              <div class="form-grid-3">
+                <div class="f">
+                  <label for="tang-tk-ng">TK nguyên giá <em>*</em></label>
+                  <select id="tang-tk-ng" class="inp">
+                    <option value="2111" selected>2111 - Tài sản cố định hữu hình</option>
+                    <option value="2113">2113 - Tài sản cố định vô hình</option>
+                  </select>
+                </div>
+                <div class="f">
+                  <label for="tang-tk-hm">TK hao mòn <em>*</em></label>
+                  <select id="tang-tk-hm" class="inp">
+                    <option value="2141" selected>2141 - Hao mòn TSCĐ hữu hình</option>
+                    <option value="2143">2143 - Hao mòn TSCĐ vô hình</option>
+                  </select>
+                </div>
+                <div class="f">
+                  <label for="tang-tk-cp">TK chi phí <em>*</em></label>
+                  <select id="tang-tk-cp" class="inp">
+                    <option value="6422" selected>6422 - Chi phí quản lý kinh doanh</option>
+                    <option value="154">154 - Chi phí sản xuất kinh doanh dở dang</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:10px;">
+            <div class="card-h">
+              <h3>Nơi dùng</h3>
+            </div>
+            <div class="card-b">
+              <div class="form-grid">
+                <div class="f">
+                  <label for="tang-ch">Cửa hàng <em>*</em></label>
+                  <select id="tang-ch" class="inp">
+                    <option value="q1" selected>Cửa hàng Lê Lợi</option>
+                    <option value="q5">Cửa hàng Nguyễn Trãi</option>
+                    <option value="td">Cửa hàng Thảo Điền</option>
+                  </select>
+                </div>
+                <div class="f">
+                  <label for="tang-bp">Bộ phận</label>
+                  <input id="tang-bp" class="inp" type="text" value="Bếp trung tâm" placeholder="vd: Bếp trung tâm" />
+                </div>
+                <div class="f">
+                  <label for="tang-nd">Người dùng</label>
+                  <input id="tang-nd" class="inp" type="text" value="Trần Văn Hùng" placeholder="vd: Trần Văn Hùng" />
+                </div>
+                <div class="f">
+                  <label for="tang-hd">Hoá đơn mua tham chiếu (tuỳ chọn)</label>
+                  <input id="tang-hd" class="inp" type="text" value="HĐ000482 · 16/10/2026" placeholder="vd: Chọn hoá đơn mua hàng" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="note" style="margin-top:10px;">
+            <svg class="ic sm" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 10v6M12 7h.01"></path>
+            </svg>
+            <span>Phiếu này chỉ mở thẻ tài sản, không ghi sổ. Bút toán Nợ 211 lập ở Hoá đơn mua hàng.</span>
+          </div>
+        </section>
+
+        <!-- KHỐI DÙNG CHUNG "TÀI SẢN" CHO 4 NGHIỆP VỤ: #dg, #dc, #ngung, #tl -->
+        <section id="khoi-tai-san" class="card hidden">
+          <div class="card-h">
+            <h3>Tài sản</h3>
+            <span class="sub" id="ts-sub">Loại: Máy móc, thiết bị · Đang dùng tại Cửa hàng Lê Lợi</span>
+          </div>
+          <div class="card-b">
+            <div class="form-grid">
+              <div class="f c2">
+                <label for="ts-chon">Tài sản <em>*</em></label>
+                <select id="ts-chon" class="inp">
+                  <option value="TS001">TS001 - Hệ thống bếp công nghiệp Lê Lợi</option>
+                  <option value="TS002">TS002 - Tủ đông 1.500 lít</option>
+                  <option value="TS003">TS003 - Máy pha cà phê La Marzocco</option>
+                  <option value="TS004">TS004 - Hệ thống điều hoà Thảo Điền</option>
+                  <option value="TS005">TS005 - Xe tải giao hàng 1,5 tấn</option>
+                </select>
+              </div>
+              <div class="f">
+                <label for="ts-ngay-bd" id="lbl-ngay-bd">Ngày chứng từ <em>*</em></label>
+                <input id="ts-ngay-bd" class="inp" type="text" value="01/11/2026" />
+              </div>
+              <div class="f">
+                <label for="ts-so-phieu">Số phiếu</label>
+                <input id="ts-so-phieu" class="inp" type="text" value="DGL2611-0001" readonly tabindex="-1" />
+              </div>
+            </div>
+
+            <div class="ts-strip">
+              <div class="ts-stat">
+                <small>Nguyên giá hiện tại</small>
+                <b class="num" id="ts-stat-ng">486.000.000</b>
+              </div>
+              <div class="ts-stat">
+                <small id="ts-stat-hm-lbl">Hao mòn luỹ kế</small>
+                <b class="num" id="ts-stat-hm">172.125.000</b>
+              </div>
+              <div class="ts-stat">
+                <small>Giá trị còn lại</small>
+                <b class="num" id="ts-stat-cl">313.875.000</b>
+              </div>
+              <div class="ts-stat">
+                <small>Mức khấu hao tháng</small>
+                <b class="num" id="ts-stat-muc">10.125.000</b>
+              </div>
+              <div class="ts-stat">
+                <small>Cửa hàng đang dùng</small>
+                <b id="ts-stat-ch">Cửa hàng Lê Lợi</b>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ĐÁNH GIÁ LẠI (#dg) -->
+        <section id="panel-dg" class="state-panel hidden">
+          <div class="dg-cols">
+            <div class="card">
+              <div class="card-h">
+                <h3>Trước đánh giá lại</h3>
+                <span class="sub">Số sổ tới trước 01/11/2026</span>
+              </div>
+              <div class="card-b">
+                <div class="dg-list">
+                  <div class="dg-row">
+                    <label for="dg-ng-cu">Nguyên giá hiện tại</label>
+                    <input id="dg-ng-cu" class="inp num" type="text" value="486.000.000" readonly tabindex="-1" />
+                  </div>
+                  <div class="dg-row">
+                    <label for="dg-hm-cu">Hao mòn luỹ kế</label>
+                    <input id="dg-hm-cu" class="inp num" type="text" value="172.125.000" readonly tabindex="-1" />
+                  </div>
+                  <div class="dg-row">
+                    <label for="dg-cl-cu">Giá trị còn lại hiện tại</label>
+                    <input id="dg-cl-cu" class="inp num" type="text" value="313.875.000" readonly tabindex="-1" />
+                  </div>
+                  <div class="dg-row">
+                    <label for="dg-thang-cu">Số tháng còn lại</label>
+                    <input id="dg-thang-cu" class="inp num" type="text" value="31" readonly tabindex="-1" />
+                  </div>
+                  <div class="dg-row">
+                    <label for="dg-muc-cu">Mức khấu hao tháng</label>
+                    <input id="dg-muc-cu" class="inp num" type="text" value="10.125.000" readonly tabindex="-1" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <h3>Sau đánh giá lại</h3>
+                <span class="sub">Hao mòn giữ nguyên, tính mức mới từ phần còn lại</span>
+              </div>
+              <div class="card-b">
+                <div class="dg-list">
+                  <div class="dg-row">
+                    <label for="dg-cl-moi">Giá trị còn lại mới <em>*</em></label>
+                    <input id="dg-cl-moi" class="inp num" type="text" value="341.000.000" />
+                  </div>
+                  <div class="dg-row">
+                    <label for="dg-thang-moi">Số tháng còn lại mới <em>*</em></label>
+                    <input id="dg-thang-moi" class="inp num" type="text" value="31" />
+                  </div>
+                  <div class="dg-row">
+                    <label for="dg-chenh-lech">Chênh lệch <span class="tu-tinh-tag">Tự tính</span></label>
+                    <input id="dg-chenh-lech" class="inp num calc-positive" type="text" value="27.125.000" readonly tabindex="-1" />
+                  </div>
+                  <div class="dg-row">
+                    <label for="dg-muc-moi">Mức tháng mới <span class="tu-tinh-tag">Tự tính</span></label>
+                    <input id="dg-muc-moi" class="inp num calc-highlight" type="text" value="11.000.000" readonly tabindex="-1" />
+                  </div>
+                  <div class="dg-row">
+                    <label for="dg-ng-moi">Nguyên giá sau đánh giá <span class="tu-tinh-tag">Tự tính</span></label>
+                    <input id="dg-ng-moi" class="inp num" type="text" value="513.125.000" readonly tabindex="-1" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="note" style="margin-top:10px;">
+            <svg class="ic sm" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 10v6M12 7h.01"></path>
+            </svg>
+            <span>Bút toán chênh lệch lập ở Chứng từ khác.</span>
+          </div>
+        </section>
+
+        <!-- 3. ĐIỀU CHUYỂN (#dc) -->
+        <section id="panel-dc" class="state-panel hidden">
+          <div class="card">
+            <div class="card-h">
+              <h3>Thông tin điều chuyển</h3>
+              <span class="sub">Cửa hàng nhận phải khác cửa hàng đang dùng</span>
+            </div>
+            <div class="card-b">
+              <div class="form-grid">
+                <div class="f">
+                  <label for="dc-ch-giao">Cửa hàng giao</label>
+                  <input id="dc-ch-giao" class="inp" type="text" value="Cửa hàng Nguyễn Trãi" readonly tabindex="-1" />
+                </div>
+                <div class="f">
+                  <label for="dc-ch-nhan">Cửa hàng nhận <em>*</em></label>
+                  <select id="dc-ch-nhan" class="inp">
+                    <option value="td" selected>Cửa hàng Thảo Điền</option>
+                    <option value="q1">Cửa hàng Lê Lợi</option>
+                  </select>
+                </div>
+                <div class="f">
+                  <label for="dc-nguoi-giao">Người giao</label>
+                  <input id="dc-nguoi-giao" class="inp" type="text" value="Lê Thị Mai" placeholder="vd: Lê Thị Mai" />
+                </div>
+                <div class="f">
+                  <label for="dc-nguoi-nhan">Người nhận</label>
+                  <input id="dc-nguoi-nhan" class="inp" type="text" value="Phạm Quốc Bảo" placeholder="vd: Phạm Quốc Bảo" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:10px;">
+            <div class="card-h">
+              <h3>Khấu hao tháng 10/2026 chia theo cửa hàng</h3>
+              <span class="sub">Cửa hàng cũ chịu tới hết 15/10/2026, cửa hàng mới từ 16/10/2026</span>
+            </div>
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Cửa hàng</th>
+                  <th>Giai đoạn tính khấu hao</th>
+                  <th class="num">Số ngày</th>
+                  <th class="num">Khấu hao tháng 10/2026</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Cửa hàng Nguyễn Trãi (giao)</td>
+                  <td>01/10/2026 - 15/10/2026</td>
+                  <td class="num">15 / 31</td>
+                  <td class="num">3.588.710</td>
+                </tr>
+                <tr>
+                  <td>Cửa hàng Thảo Điền (nhận)</td>
+                  <td>16/10/2026 - 31/10/2026</td>
+                  <td class="num">16 / 31</td>
+                  <td class="num">3.827.957</td>
+                </tr>
+                <tr class="sum">
+                  <td colspan="2">Cộng khấu hao tháng 10/2026</td>
+                  <td class="num">31 / 31</td>
+                  <td class="num">7.416.667</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="note" style="margin-top:10px;">
+            <svg class="ic sm" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 10v6M12 7h.01"></path>
+            </svg>
+            <span>Phiếu điều chuyển chỉ cập nhật nơi dùng tài sản, không hạch toán.</span>
+          </div>
+        </section>
+
+        <!-- 4. NGỪNG KHẤU HAO (#ngung) -->
+        <section id="panel-ngung" class="state-panel hidden">
+          <div class="card">
+            <div class="card-h">
+              <h3>Thông tin ngừng khấu hao</h3>
+              <span class="sub">Ngày khấu hao lại bỏ trống nếu chưa xác định thời điểm mở lại</span>
+            </div>
+            <div class="card-b">
+              <div class="form-grid">
+                <div class="f">
+                  <label for="ngung-tu-ngay">Ngừng từ ngày <em>*</em></label>
+                  <input id="ngung-tu-ngay" class="inp" type="text" value="11/10/2026" placeholder="dd/mm/yyyy" />
+                </div>
+                <div class="f">
+                  <label for="ngung-lai-ngay">Khấu hao lại từ ngày</label>
+                  <input id="ngung-lai-ngay" class="inp" type="text" value="" placeholder="Bỏ trống nếu chưa mở lại" />
+                </div>
+                <div class="f">
+                  <label for="ngung-kh-thang">Khấu hao tháng 10/2026 <span class="tu-tinh-tag">Tự tính</span></label>
+                  <input id="ngung-kh-thang" class="inp num calc-highlight" type="text" value="1.161.290" readonly tabindex="-1" />
+                </div>
+                <div class="f">
+                  <label for="ngung-so-ngay">Số ngày trích tháng 10 <span class="tu-tinh-tag">Tự tính</span></label>
+                  <input id="ngung-so-ngay" class="inp num" type="text" value="10 ngày (01/10 - 10/10)" readonly tabindex="-1" />
+                </div>
+                <div class="f c4">
+                  <label for="ngung-ly-do">Lý do ngừng khấu hao <em>*</em></label>
+                  <input id="ngung-ly-do" class="inp" type="text" value="Ngừng dùng để sửa chữa mặt bằng cửa hàng Thảo Điền" placeholder="vd: Sửa chữa, bảo trì thiết bị" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="note" style="margin-top:10px;">
+            <svg class="ic sm" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 10v6M12 7h.01"></path>
+            </svg>
+            <span>Phiếu ngừng khấu hao không hạch toán. Không trích từ ngày 11/10/2026 tới khi có ngày khấu hao lại.</span>
+          </div>
+        </section>
+
+        <!-- 5. THANH LÝ (#tl) -->
+        <section id="panel-tl" class="state-panel hidden">
+          <div class="card">
+            <div class="card-h">
+              <h3>Thông tin thanh lý</h3>
+              <span class="sub">Hao mòn đã gồm 15 ngày khấu hao của tháng 10/2026 (1.216.398 đ)</span>
+            </div>
+            <div class="card-b">
+              <div class="form-grid">
+                <div class="f c3">
+                  <label for="tl-ly-do">Lý do thanh lý <em>*</em></label>
+                  <input id="tl-ly-do" class="inp" type="text" value="Thiết bị cũ hư hỏng máy nén, thanh lý thay mới" placeholder="vd: Hư hỏng không khắc phục được" />
+                </div>
+                <div class="f">
+                  <label for="tl-tk-cp">TK ghi nhận còn lại</label>
+                  <input id="tl-tk-cp" class="inp" type="text" value="811 - Chi phí khác" readonly tabindex="-1" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:10px;">
+            <div class="card-h">
+              <h3>Hạch toán</h3>
+              <span class="sub">Bút toán ghi giảm nguyên giá và hao mòn TSCĐ</span>
+            </div>
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th class="c" style="width:52px;">STT</th>
+                  <th>Diễn giải</th>
+                  <th style="width:110px;">TK Nợ</th>
+                  <th style="width:110px;">TK Có</th>
+                  <th class="num" style="width:160px;">Số tiền</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="c">1</td>
+                  <td>Xoá sổ phần đã hao mòn tới 15/10/2026</td>
+                  <td class="code">2141</td>
+                  <td class="code">2111</td>
+                  <td class="num">75.795.105</td>
+                </tr>
+                <tr>
+                  <td class="c">2</td>
+                  <td>Ghi nhận giá trị còn lại vào chi phí khác</td>
+                  <td class="code">811</td>
+                  <td class="code">2111</td>
+                  <td class="num">14.704.895</td>
+                </tr>
+                <tr class="sum">
+                  <td colspan="4">Cộng</td>
+                  <td class="num">90.500.000</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="note" style="margin-top:10px;">
+            <svg class="ic sm" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 10v6M12 7h.01"></path>
+            </svg>
+            <span>Tiền bán tài sản lập ở Phiếu thu hoặc Hoá đơn bán hàng.</span>
+          </div>
+        </section>
+      </div>
+
+      <footer class="fsf-f fsf-f-xem">
+        <div class="xp-footer-trai">
+          <button type="button" class="xp-btn-outline">Huỷ</button>
+        </div>
+        <div class="xp-footer-phai">
+          <button type="button" class="xp-btn-outline">Lưu và thêm</button>
+          <button type="button" class="xp-btn-sua">Lưu</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var STATES = {
+        tang: {
+          title: 'Ghi tăng TSCĐ',
+          soPhieu: 'TS2610-0001',
+          cuaHang: 'Cửa hàng Lê Lợi'
+        },
+        dg: {
+          title: 'Đánh giá lại TSCĐ',
+          soPhieu: 'DGL2611-0001',
+          cuaHang: 'Cửa hàng Lê Lợi',
+          ts: 'TS001',
+          ngayLabel: 'Ngày đánh giá lại',
+          ngay: '01/11/2026',
+          sub: 'Loại: Máy móc, thiết bị · Đang dùng tại Cửa hàng Lê Lợi',
+          ng: '486.000.000',
+          hmLabel: 'Hao mòn luỹ kế',
+          hm: '172.125.000',
+          cl: '313.875.000',
+          muc: '10.125.000',
+          ch: 'Cửa hàng Lê Lợi'
+        },
+        dc: {
+          title: 'Điều chuyển TSCĐ',
+          soPhieu: 'DCTS2610-0001',
+          cuaHang: 'Cửa hàng Nguyễn Trãi',
+          ts: 'TS003',
+          ngayLabel: 'Ngày điều chuyển',
+          ngay: '16/10/2026',
+          sub: 'Loại: Máy móc, thiết bị · Đang dùng tại Cửa hàng Nguyễn Trãi',
+          ng: '267.000.000',
+          hmLabel: 'Hao mòn tới 30/09/2026',
+          hm: '103.833.338',
+          cl: '163.166.662',
+          muc: '7.416.667',
+          ch: 'Cửa hàng Nguyễn Trãi'
+        },
+        ngung: {
+          title: 'Ngừng khấu hao TSCĐ',
+          soPhieu: 'NKH2610-0001',
+          cuaHang: 'Cửa hàng Thảo Điền',
+          ts: 'TS004',
+          ngayLabel: 'Ngày chứng từ',
+          ngay: '11/10/2026',
+          sub: 'Loại: Máy móc, thiết bị · Đang dùng tại Cửa hàng Thảo Điền',
+          ng: '216.000.000',
+          hmLabel: 'Hao mòn tới 30/09/2026',
+          hm: '14.160.000',
+          cl: '201.840.000',
+          muc: '3.600.000',
+          ch: 'Cửa hàng Thảo Điền'
+        },
+        tl: {
+          title: 'Thanh lý TSCĐ',
+          soPhieu: 'TLTS2610-0001',
+          cuaHang: 'Cửa hàng Lê Lợi',
+          ts: 'TS002',
+          ngayLabel: 'Ngày thanh lý',
+          ngay: '15/10/2026',
+          sub: 'Loại: Máy móc, thiết bị · Đang dùng tại Cửa hàng Lê Lợi',
+          ng: '90.500.000',
+          hmLabel: 'Hao mòn tới 15/10/2026',
+          hm: '75.795.105',
+          cl: '14.704.895',
+          muc: '2.513.889',
+          ch: 'Cửa hàng Lê Lợi'
+        }
+      };
+
+      var LOAI_MAC_DINH = {
+        NCVK: { soThang: 300, tkNg: '2111', tkHm: '2141', tkCp: '6422' },
+        MMTB: { soThang: 48, tkNg: '2111', tkHm: '2141', tkCp: '6422' },
+        PTVT: { soThang: 72, tkNg: '2111', tkHm: '2141', tkCp: '6422' },
+        TBQL: { soThang: 36, tkNg: '2111', tkHm: '2141', tkCp: '6422' },
+        VOHINH: { soThang: 36, tkNg: '2113', tkHm: '2143', tkCp: '6422' }
+      };
+
+      function parseNum(str) {
+        var digits = String(str || '').replace(/[^\d]/g, '');
+        return digits ? parseInt(digits, 10) : 0;
+      }
+      function fmtNum(n) {
+        if (!isFinite(n)) return '0';
+        var sign = n < 0 ? '-' : '';
+        return sign + Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function recalcTang() {
+        var ngEl = document.getElementById('tang-ng');
+        var thEl = document.getElementById('tang-thang');
+        var mucEl = document.getElementById('tang-muc');
+        if (!ngEl || !thEl || !mucEl) return;
+        var ng = parseNum(ngEl.value);
+        var th = parseNum(thEl.value);
+        mucEl.value = th > 0 ? fmtNum(Math.round(ng / th)) : '0';
+      }
+
+      function recalcDg() {
+        var clCu = parseNum(document.getElementById('dg-cl-cu').value);
+        var ngCu = parseNum(document.getElementById('dg-ng-cu').value);
+        var clMoi = parseNum(document.getElementById('dg-cl-moi').value);
+        var thMoi = parseNum(document.getElementById('dg-thang-moi').value);
+        var chenh = clMoi - clCu;
+        var mucMoi = thMoi > 0 ? Math.round(clMoi / thMoi) : 0;
+        var ngMoi = ngCu + chenh;
+        document.getElementById('dg-chenh-lech').value = fmtNum(chenh);
+        document.getElementById('dg-muc-moi').value = fmtNum(mucMoi);
+        document.getElementById('dg-ng-moi').value = fmtNum(ngMoi);
+      }
+
+      function setState(key, updateHash) {
+        if (!STATES[key]) key = 'tang';
+        var cfg = STATES[key];
+
+        document.getElementById('form-title').textContent = 'Phiếu tài sản cố định';
+        document.getElementById('loai-nghiep-vu').value = key;
+        document.getElementById('so-phieu-hien').textContent = cfg.soPhieu;
+        document.getElementById('chip-cua-hang').textContent = cfg.cuaHang;
+        document.getElementById('topbar-ch').textContent = cfg.cuaHang;
+
+        var tabs = document.querySelectorAll('.preview-tab');
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].classList.toggle('on', tabs[i].getAttribute('data-state') === key);
+        }
+
+        var panels = document.querySelectorAll('.state-panel');
+        for (var j = 0; j < panels.length; j++) {
+          panels[j].classList.toggle('hidden', panels[j].id !== 'panel-' + key);
+        }
+
+        var khoiTs = document.getElementById('khoi-tai-san');
+        if (key === 'tang') {
+          khoiTs.classList.add('hidden');
+        } else {
+          khoiTs.classList.remove('hidden');
+          document.getElementById('ts-sub').textContent = cfg.sub;
+          document.getElementById('ts-chon').value = cfg.ts;
+          document.getElementById('lbl-ngay-bd').innerHTML = cfg.ngayLabel + ' <em>*</em>';
+          document.getElementById('ts-ngay-bd').value = cfg.ngay;
+          document.getElementById('ts-so-phieu').value = cfg.soPhieu;
+          document.getElementById('ts-stat-ng').textContent = cfg.ng;
+          document.getElementById('ts-stat-hm-lbl').textContent = cfg.hmLabel;
+          document.getElementById('ts-stat-hm').textContent = cfg.hm;
+          document.getElementById('ts-stat-cl').textContent = cfg.cl;
+          document.getElementById('ts-stat-muc').textContent = cfg.muc;
+          document.getElementById('ts-stat-ch').textContent = cfg.ch;
+        }
+
+        if (updateHash) {
+          history.replaceState(null, '', '#' + key);
+        }
+      }
+
+      var tabBtns = document.querySelectorAll('.preview-tab');
+      for (var i = 0; i < tabBtns.length; i++) {
+        tabBtns[i].addEventListener('click', function () {
+          setState(this.getAttribute('data-state'), true);
+        });
+      }
+
+      document.getElementById('loai-nghiep-vu').addEventListener('change', function () {
+        setState(this.value, true);
+      });
+
+      document.getElementById('tang-loai').addEventListener('change', function () {
+        var d = LOAI_MAC_DINH[this.value];
+        if (!d) return;
+        document.getElementById('tang-thang').value = d.soThang;
+        document.getElementById('tang-tk-ng').value = d.tkNg;
+        document.getElementById('tang-tk-hm').value = d.tkHm;
+        document.getElementById('tang-tk-cp').value = d.tkCp;
+        recalcTang();
+      });
+
+      var tangNg = document.getElementById('tang-ng');
+      var tangThang = document.getElementById('tang-thang');
+      tangNg.addEventListener('input', recalcTang);
+      tangNg.addEventListener('blur', function () {
+        tangNg.value = fmtNum(parseNum(tangNg.value));
+        recalcTang();
+      });
+      tangThang.addEventListener('input', recalcTang);
+
+      var dgClMoi = document.getElementById('dg-cl-moi');
+      var dgThangMoi = document.getElementById('dg-thang-moi');
+      dgClMoi.addEventListener('input', recalcDg);
+      dgClMoi.addEventListener('blur', function () {
+        dgClMoi.value = fmtNum(parseNum(dgClMoi.value));
+        recalcDg();
+      });
+      dgThangMoi.addEventListener('input', recalcDg);
+
+      window.addEventListener('hashchange', function () {
+        var h = (location.hash || '').replace('#', '');
+        if (STATES[h]) setState(h, false);
+      });
+
+      var initial = (location.hash || '').replace('#', '');
+      setState(STATES[initial] ? initial : 'tang', false);
+    })();
+  </script>
+</body>
+</html>
