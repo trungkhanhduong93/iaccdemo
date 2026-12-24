@@ -384,6 +384,14 @@ html{zoom:.9}
       width: 100%;
       table-layout: fixed;
     }
+    .lich-pp { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 8px; }
+    .so-phieu { border: 0; background: none; padding: 0; font: inherit; color: var(--blue); cursor: pointer; }
+    .so-phieu:hover { text-decoration: underline; }
+    .phieu-luoi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; margin: 0 0 14px; }
+    .phieu-luoi div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line-2); padding-bottom: 7px; }
+    .phieu-luoi .c2 { grid-column: 1 / -1; }
+    .phieu-luoi dt { color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .phieu-luoi dd { margin: 0; font-weight: 600; font-size: 13px; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
     /* Kéo giãn cột: tay kéo ở mép phải tiêu đề, rộng hơn khung thì cuộn ngang */
     .fsf .tscd-tbl td, .fsf .tscd-tbl th { overflow: hidden; text-overflow: ellipsis; }
     .ct-than .tbl-wrap.tscd-cuon { overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: thin; }
@@ -806,6 +814,7 @@ html{zoom:.9}
       <a class="preview-tab" href="#huy" data-state="huy">Huỷ BĐ (#huy)</a>
       <a class="preview-tab" href="#xoa" data-state="xoa">Chưa xoá (#xoa)</a>
       <a class="preview-tab" href="#xoa-duoc" data-state="xoa-duoc">Xoá được (#xoa-duoc)</a>
+      <a class="preview-tab" href="#phieu" data-state="phieu">Xem phiếu (#phieu)</a>
       <a class="preview-tab" href="#in" data-state="in">Xem in (#in)</a>
     </div>
   </nav>
@@ -898,7 +907,7 @@ html{zoom:.9}
                 </div>
               </div>
               <div class="f">
-                <label for="f-ngay-kh">Ngày bắt đầu khấu hao <em>*</em></label>
+                <label for="f-ngay-kh">Ngày tính KH <em>*</em></label>
                 <div class="ct-ngay">
                   <input id="f-ngay-kh" class="inp" type="text" value="16/10/2026" placeholder="dd/mm/yyyy" />
                   <button type="button" class="ct-ngay-nut" title="Chọn ngày" aria-label="Chọn ngày bắt đầu khấu hao" tabindex="-1">
@@ -911,8 +920,8 @@ html{zoom:.9}
                 <input id="f-hoa-don" class="inp" type="text" value="HĐ000482 · 16/10/2026" placeholder="vd: HĐ000482" />
               </div>
               <div class="f">
-                <label for="f-pp">Phương pháp</label>
-                <input id="f-pp" class="inp" type="text" value="Đường thẳng" readonly tabindex="-1" />
+                <label for="f-dien-giai">Diễn giải</label>
+                <input id="f-dien-giai" class="inp" type="text" value="Ghi tăng máy rửa chén" placeholder="Ghi chú thêm cho thẻ" />
               </div>
             </div>
 
@@ -933,15 +942,19 @@ html{zoom:.9}
                 </select>
               </div>
               <div class="f">
+                <label for="f-ly-do">Lý do nghiệp vụ <em>*</em></label>
+                <select id="f-ly-do" class="inp" title="Chọn lý do thì tự điền TK chi phí, TK hao mòn">
+                  <option value="" hidden>Chọn lý do</option>
+                  <option selected>Trích khấu hao tài sản cố định</option>
+                  <option>Nghiệp vụ khác</option>
+                </select>
+              </div>
+              <div class="f">
                 <label for="f-tk-cp">TK chi phí <em>*</em></label>
                 <select id="f-tk-cp" class="inp">
                   <option value="6422" selected>6422 - Chi phí QLDN</option>
                   <option value="154">154 - Chi phí SXKD dở dang</option>
                 </select>
-              </div>
-              <div class="f">
-                <label for="f-dien-giai">Diễn giải</label>
-                <input id="f-dien-giai" class="inp" type="text" value="Ghi tăng máy rửa chén" placeholder="Ghi chú thêm cho thẻ" />
               </div>
             </div>
 
@@ -1026,7 +1039,7 @@ html{zoom:.9}
 
           <div id="lich-kh" class="lich-kh">
             <div class="ct-than-card-h lich-kh-h">
-              <h2>Lịch khấu hao từng tháng</h2>
+              <h2>Lịch khấu hao từng tháng <small class="lich-pp">Phương pháp đường thẳng</small></h2>
               <span class="lich-kh-meta" id="lich-kh-meta"></span>
             </div>
             <div class="lich-kh-wrap" id="lich-kh-wrap">
@@ -1594,6 +1607,22 @@ html{zoom:.9}
     </div>
   </div>
 
+  <!-- Hộp xem phiếu và in biên bản (#phieu) -->
+  <div class="overlay ct-modal-bg" id="modal-phieu" role="dialog" aria-modal="true" aria-labelledby="ttl-phieu" hidden style="padding-top: 4vh;">
+    <div class="ct-modal" style="width: min(760px, calc(100vw - 32px)); max-height: 92vh;">
+      <div class="ct-modal-h">
+        <h3 id="ttl-phieu"></h3>
+        <button type="button" class="icon-btn sm" data-close-modal title="Đóng (Esc)" aria-label="Đóng"><svg class="ic sm" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+      </div>
+      <div class="ct-modal-b" id="phieu-than"></div>
+      <div class="ct-modal-f">
+        <button type="button" class="xp-btn-outline" data-close-modal>Đóng</button>
+        <button type="button" class="xp-btn-outline" id="btn-phieu-lai" hidden>Quay lại phiếu</button>
+        <button type="button" class="xp-btn-in" id="btn-phieu-in"><svg class="ic sm" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z" /></svg> <span id="btn-phieu-in-txt"></span></button>
+      </div>
+    </div>
+  </div>
+
   <!-- Hộp Phím tắt -->
   <div class="overlay ct-modal-bg" id="modal-phim" role="dialog" aria-modal="true" aria-labelledby="ttl-phim" hidden>
     <div class="ct-modal" style="width: 420px;">
@@ -1667,21 +1696,21 @@ html{zoom:.9}
       var EMPTY_FORM = {
         ma: '', ten: '', loai: 'MMTB', soHieu: '',
         ngayMua: '', ngayKh: '', hoaDon: '',
-        tkNg: '2111', tkHm: '2141', tkCp: '6422', dienGiai: '',
+        tkNg: '2111', tkHm: '2141', tkCp: '6422', lyDo: '', dienGiai: '',
         boPhan: '', nguoiDung: '', dvt: '', sl: '', nuoc: '', nam: ''
       };
 
       var TS001_FORM = {
         ma: 'TS001', ten: 'Hệ thống bếp công nghiệp Lê Lợi', loai: 'MMTB', soHieu: 'BPL-2501',
         ngayMua: '01/06/2025', ngayKh: '01/06/2025', hoaDon: 'HĐ000105 · 01/06/2025',
-        tkNg: '2111', tkHm: '2141', tkCp: '6422', dienGiai: 'Bếp công nghiệp nhà hàng',
+        tkNg: '2111', tkHm: '2141', tkCp: '6422', lyDo: 'Trích khấu hao tài sản cố định', dienGiai: 'Bếp công nghiệp nhà hàng',
         boPhan: 'Bếp trung tâm', nguoiDung: 'Nguyễn Minh Tuấn', dvt: 'Hệ thống', sl: '1', nuoc: 'Nhật Bản', nam: '2025'
       };
 
       var TS006_FORM = {
         ma: 'TS006', ten: 'Máy rửa chén công nghiệp', loai: 'MMTB', soHieu: 'MRC-2601',
         ngayMua: '16/10/2026', ngayKh: '16/10/2026', hoaDon: 'HĐ000482 · 16/10/2026',
-        tkNg: '2111', tkHm: '2141', tkCp: '6422', dienGiai: 'Ghi tăng máy rửa chén',
+        tkNg: '2111', tkHm: '2141', tkCp: '6422', lyDo: 'Trích khấu hao tài sản cố định', dienGiai: 'Ghi tăng máy rửa chén',
         boPhan: 'Bếp trung tâm', nguoiDung: 'Trần Văn Hùng', dvt: 'Chiếc', sl: '1', nuoc: 'Đức', nam: '2026'
       };
 
@@ -1752,6 +1781,13 @@ html{zoom:.9}
           strip: ['120.000.000', '0', '0', '120.000.000'],
           modal: 'modal-xoa-duoc', disabledActs: ['huybd'],
           disabledTitle: 'Chưa có biến động để huỷ'
+        },
+        phieu: {
+          mode: 'xem', pillText: 'Đã thanh lý', pillClass: 'datl', chip: 'Phố Mây Lê Lợi',
+          rows: [D1, D2_TL, D3_TL], highlightLast: false, denKy: '12/2026',
+          strip: ['0', '0', '117.572.581', '0'],
+          modal: 'modal-phieu', disabledActs: ['dg', 'dc', 'ngung', 'tl'],
+          disabledTitle: 'Tài sản đã thanh lý'
         },
         in: {
           mode: 'xem', pillText: 'Đang dùng', pillClass: 'ok', chip: 'Phố Mây Nguyễn Trãi',
@@ -2084,7 +2120,7 @@ html{zoom:.9}
         var map = {
           'f-ma': data.ma, 'f-ten': data.ten, 'f-loai': data.loai, 'f-so-hieu': data.soHieu,
           'f-ngay-mua': data.ngayMua, 'f-ngay-kh': data.ngayKh, 'f-hoa-don': data.hoaDon,
-          'f-tk-ng': data.tkNg, 'f-tk-hm': data.tkHm, 'f-tk-cp': data.tkCp, 'f-dien-giai': data.dienGiai,
+          'f-tk-ng': data.tkNg, 'f-tk-hm': data.tkHm, 'f-tk-cp': data.tkCp, 'f-ly-do': data.lyDo, 'f-dien-giai': data.dienGiai,
           'f-bo-phan': data.boPhan, 'f-nguoi-dung': data.nguoiDung, 'f-dvt': data.dvt,
           'f-sl': data.sl, 'f-nuoc': data.nuoc, 'f-nam': data.nam
         };
@@ -2112,6 +2148,7 @@ html{zoom:.9}
           tkNg: document.getElementById('f-tk-ng').value,
           tkHm: document.getElementById('f-tk-hm').value,
           tkCp: document.getElementById('f-tk-cp').value,
+          lyDo: document.getElementById('f-ly-do').value,
           dienGiai: document.getElementById('f-dien-giai').value.trim(),
           boPhan: document.getElementById('f-bo-phan').value.trim(),
           nguoiDung: document.getElementById('f-nguoi-dung').value.trim(),
@@ -2279,7 +2316,7 @@ html{zoom:.9}
           var isLast = highlightLast && idx === rows.length - 1;
           return '<tr class="' + (isLast ? 'dang-chon' : '') + '">' +
             '<td class="c dim">' + r.stt + '</td>' +
-            '<td class="code">' + r.phieu + '</td>' +
+            '<td class="code"><button type="button" class="so-phieu" data-phieu="' + idx + '" title="Xem phiếu, in biên bản">' + r.phieu + '</button></td>' +
             '<td>' + r.nv + '</td>' +
             '<td>' + r.tu + '</td>' +
             '<td>' + r.den + '</td>' +
@@ -2527,6 +2564,85 @@ html{zoom:.9}
           : 'Xoá thẻ thì phiếu ghi tăng mất theo.';
       }
 
+      // Xem lại một phiếu trong bảng Quá trình sử dụng, rồi in biên bản của phiếu đó.
+      var phieuDangXem = -1, phieuDangIn = false;
+      var BIEN_BAN = {
+        'Ghi tăng': ['Biên bản giao nhận TSCĐ', '01-TSCĐ'],
+        'Điều chuyển': ['Biên bản giao nhận TSCĐ', '01-TSCĐ'],
+        'Thanh lý': ['Biên bản thanh lý TSCĐ', '02-TSCĐ'],
+        'Đánh giá lại': ['Biên bản đánh giá lại TSCĐ', '04-TSCĐ'],
+        'Ngừng khấu hao': ['Phiếu ngừng khấu hao', '']
+      };
+      function preparePhieuModal(i) {
+        phieuDangXem = i; phieuDangIn = false;
+        var r = activeRows[i];
+        document.getElementById('ttl-phieu').textContent = r.nv + ' ' + r.phieu;
+        vePhieu();
+      }
+      function chiTietPhieu(i) {
+        var r = activeRows[i], tr = activeRows[i - 1], f = readTopForm();
+        var gt = function (id) { return document.getElementById(id).value.trim(); };
+        var o = [['Số phiếu', r.phieu], ['Ngày', r.tu], ['Mã tài sản', f.ma], ['Tên tài sản', f.ten]], lyDo = '', bang = null;
+        if (r.nv === 'Ghi tăng') {
+          o.push(['Cửa hàng', r.ch], ['Hoá đơn mua', f.hoaDon || '—'], ['Nguyên giá', r.ng], ['Hao mòn đầu', r.hmd], ['Số tháng', r.thang], ['Mức tháng', r.muc]);
+          lyDo = f.dienGiai || 'Ghi tăng tài sản cố định';
+        } else if (r.nv === 'Đánh giá lại') {
+          o.push(['Cửa hàng', r.ch], ['Hao mòn luỹ kế', r.hmd]);
+          lyDo = gt('dg-lydo');
+          bang = { cot: ['Chỉ tiêu', 'Trước', 'Sau', 'Chênh lệch'], dong: [['Nguyên giá', tr.ng, r.ng], ['Còn lại', tr.cl, r.cld], ['Mức tháng', tr.muc, r.muc]].map(function (d) {
+            var c = parseNum(d[2]) - parseNum(d[1]); return d.concat((c > 0 ? '+' : c < 0 ? '-' : '') + fmtNum(Math.abs(c)));
+          }) };
+        } else if (r.nv === 'Điều chuyển') {
+          o.push(['Từ cửa hàng', tr.ch], ['Đến cửa hàng', r.ch], ['Người giao', gt('dc-giao')], ['Người nhận', gt('dc-nhan')], ['Nguyên giá', r.ng], ['Hao mòn', r.hmd], ['Còn lại', r.cld], ['Số tháng còn lại', r.thang]);
+          lyDo = gt('dc-lydo');
+        } else if (r.nv === 'Thanh lý') {
+          o.push(['Cửa hàng', tr.ch], ['Nguyên giá', r.ng], ['Hao mòn', r.hmd], ['Còn lại', r.cld]);
+          lyDo = gt('tl-lydo');
+          bang = { cot: ['Diễn giải', 'TK Nợ', 'TK Có', 'Số tiền'], dong: [['Xoá sổ phần đã hao mòn', f.tkHm, f.tkNg, r.hmd]].concat(parseNum(r.cld) ? [['Giá trị còn lại vào chi phí khác', '811', f.tkNg, r.cld]] : []) };
+        } else {
+          o.push(['Cửa hàng', r.ch || tr.ch], ['Khấu hao lại từ ngày', gt('ngung-lai') || 'Chưa định'], ['Còn lại', r.cld], ['Số tháng còn lại', r.thang]);
+          lyDo = gt('ngung-lydo');
+        }
+        return { o: o, lyDo: lyDo, bang: bang };
+      }
+      function vePhieu() {
+        var r = activeRows[phieuDangXem], ct = chiTietPhieu(phieuDangXem), bb = BIEN_BAN[r.nv];
+        var td = function (d, the) { return d.map(function (x, k) { return '<' + the + (k ? ' class="num"' : '') + '>' + x + '</' + the + '>'; }).join(''); };
+        var bang = function (cls) { return ct.bang ? '<table class="' + cls + '"><thead><tr>' + td(ct.bang.cot, 'th') + '</tr></thead><tbody>' + ct.bang.dong.map(function (d) { return '<tr>' + td(d, 'td') + '</tr>'; }).join('') + '</tbody></table>' : ''; };
+        var than = document.getElementById('phieu-than');
+        than.classList.toggle('a4-wrap', phieuDangIn);
+        document.getElementById('btn-phieu-lai').hidden = !phieuDangIn;
+        document.getElementById('btn-phieu-in-txt').textContent = phieuDangIn ? 'In' : 'In ' + bb[0].charAt(0).toLowerCase() + bb[0].slice(1);
+        if (!phieuDangIn) {
+          than.innerHTML = '<dl class="phieu-luoi">' + ct.o.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') +
+            '<div class="c2"><dt>Lý do</dt><dd>' + ct.lyDo + '</dd></div></dl>' + (ct.bang ? '<div class="tbl-wrap" style="border-radius: 10px;">' + bang('tbl') + '</div>' : '');
+          return;
+        }
+        var ky = r.nv === 'Ghi tăng' || r.nv === 'Điều chuyển' ? ['Người giao', 'Người nhận', 'Kế toán trưởng', 'Giám đốc'] : ['Người lập', 'Kế toán trưởng', 'Giám đốc'];
+        than.innerHTML = '<div class="a4-sheet"><div class="a4-head"><div class="a4-unit"><b>Công ty TNHH Ẩm thực Phố Mây</b><small>' + activeChip + '</small></div>' +
+          (bb[1] ? '<div class="a4-form-no"><b>Mẫu số ' + bb[1] + '</b><span>Thông tư 99/2025/TT-BTC</span></div>' : '') + '</div>' +
+          '<div class="a4-title"><h2>' + bb[0].toUpperCase() + '</h2><small>Số: ' + r.phieu + ', ngày ' + r.tu + '</small></div>' +
+          '<div class="a4-meta-grid">' + ct.o.slice(2).map(function (x) { return '<div class="a4-meta-item"><span>' + x[0] + ':</span><b>' + x[1] + '</b></div>'; }).join('') + '</div>' +
+          '<div class="a4-sub">Lý do: ' + ct.lyDo + '</div>' + bang('a4-tbl') +
+          '<div class="a4-sign" style="grid-template-columns: repeat(' + ky.length + ', 1fr);">' + ky.map(function (k) { return '<div><b>' + k + '</b><small>(Ký, họ tên)</small></div>'; }).join('') + '</div></div>';
+      }
+      document.getElementById('lich-su-body').addEventListener('click', function (e) {
+        var nut = e.target.closest('[data-phieu]');
+        if (!nut) return;
+        phieuDangXem = Number(nut.getAttribute('data-phieu'));
+        openModal('modal-phieu');
+      });
+      document.getElementById('btn-phieu-in').addEventListener('click', function () {
+        if (phieuDangIn) { showToast('Đã gửi lệnh in ' + activeRows[phieuDangXem].phieu + '.'); return; }
+        phieuDangIn = true; vePhieu();
+      });
+      document.getElementById('btn-phieu-lai').addEventListener('click', function () { phieuDangIn = false; vePhieu(); });
+      document.getElementById('f-ly-do').addEventListener('change', function () {
+        if (this.value.indexOf('Trích khấu hao') !== 0) return;
+        document.getElementById('f-tk-cp').value = '6422';
+        document.getElementById('f-tk-hm').value = '2141';
+      });
+
       function prepareInModal() {
         var f = readTopForm();
         var loaiSel = document.getElementById('f-loai');
@@ -2580,6 +2696,7 @@ html{zoom:.9}
         if (id === 'modal-xoa') prepareXoaModal();
         if (id === 'modal-xoa-duoc') prepareXoaDuocModal();
         if (id === 'modal-in') prepareInModal();
+        if (id === 'modal-phieu') preparePhieuModal(phieuDangXem < 0 ? activeRows.length - 1 : phieuDangXem);
 
         closeAllModals();
         var el = document.getElementById(id);
@@ -2587,6 +2704,7 @@ html{zoom:.9}
       }
 
       function setState(key, updateHash) {
+        phieuDangXem = -1;
         if (!STATES[key]) key = 'the';
         currentState = key;
         var cfg = STATES[key];
@@ -2764,7 +2882,7 @@ html{zoom:.9}
         var isReadonly = fsf.classList.contains('fsf-xem');
         if (isReadonly) {
           fillTopForm(activeForm, false);
-          document.getElementById('f-pp').readOnly = true;
+          
           showToast('Đã bật chế độ sửa thông tin thẻ.');
         } else {
           activeForm = readTopForm();
