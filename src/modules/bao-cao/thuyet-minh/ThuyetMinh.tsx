@@ -357,7 +357,7 @@ function Soan({ ky, doiKy }: { ky: KyTm; doiKy: (k: KyTm) => void }) {
           <nav className="card tm-muc">
             <div className="tm-chon-ky">
               <span>Kỳ báo cáo</span>
-              <Select className="inp" aria-label="Kỳ báo cáo" value={ky.loai} onChange={e => doiKy({ ...ky, loai: e.target.value as KyTm['loai'] })}>
+              <Select className="inp" aria-label="Kỳ báo cáo" value={ky.loai} onChange={e => doiKy({ ...ky, loai: e.target.value })}>
                 {DS_LOAI_KY.map(x => <option key={x.k} value={x.k}>{x.ten}</option>)}
               </Select>
               <Select className="inp" aria-label="Năm" value={String(ky.nam)} onChange={e => doiKy({ ...ky, nam: Number(e.target.value) })}>

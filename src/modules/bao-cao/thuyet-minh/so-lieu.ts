@@ -7,15 +7,14 @@ import { MAU_GOC } from '../../tong-hop/cong-thuc/mau-goc'
 import { tinhBaoCao } from '../../tong-hop/cong-thuc/tinh'
 
 export const DS_NAM = [2026, 2025]
-export const DS_LOAI_KY = [
+export interface LoaiKy { k: string; ten: string; tu: number; den: number }
+export const DS_LOAI_KY: LoaiKy[] = [
   { k: 'nam', ten: 'Cả năm', tu: 1, den: 12 },
   { k: 'bn', ten: '6 tháng đầu năm', tu: 1, den: 6 },
-  { k: 'q1', ten: 'Quý 1', tu: 1, den: 3 },
-  { k: 'q2', ten: 'Quý 2', tu: 4, den: 6 },
-  { k: 'q3', ten: 'Quý 3', tu: 7, den: 9 },
-  { k: 'q4', ten: 'Quý 4', tu: 10, den: 12 },
-] as const
-export interface KyTm { nam: number; loai: (typeof DS_LOAI_KY)[number]['k'] }
+  ...[1, 2, 3, 4].map(q => ({ k: `q${q}`, ten: `Quý ${q}`, tu: q * 3 - 2, den: q * 3 })),
+  ...Array.from({ length: 12 }, (_, i) => ({ k: `t${i + 1}`, ten: `Tháng ${i + 1}`, tu: i + 1, den: i + 1 })),
+]
+export interface KyTm { nam: number; loai: string }
 
 const loaiKy = (ky: KyTm) => DS_LOAI_KY.find(x => x.k === ky.loai) ?? DS_LOAI_KY[0]
 export const tenKy = (ky: KyTm) => ky.loai === 'nam' ? `Năm ${ky.nam}` : ky.loai === 'bn' ? `6 tháng đầu năm ${ky.nam}` : `${loaiKy(ky).ten}/${ky.nam}`
