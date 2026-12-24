@@ -12,7 +12,7 @@ import { Dropdown, MenuItem, MenuSep } from '../Dropdown'
 import { Icon } from '../Icon'
 import { docSoChu, fold, locSo } from '../format'
 import { heSoZoom } from '../zoom'
-import { PhanTrang } from '../PhanTrang'
+import { CO_TRANG_TAT_CA, PhanTrang } from '../PhanTrang'
 import { chiaCot, paddingTheoMatDo, tinhCoChu, trichDoDaiCot, type DoDaiCot } from './chiaCot'
 import { boTkCon, useTrangThaiLoc } from './tuyChinhBC'
 
@@ -204,7 +204,7 @@ const khopDo = (d: Do | null, khoi: Khoi[]): d is Do => !!d && d.khoi.length ===
 
 const Net = ({ d }: { d: string }) => <svg className="ic sm" viewBox="0 0 24 24" aria-hidden><path d={d} /></svg>
 
-export function ToGiay({ dau, than, cuoi, khoMacDinh, kyHieuCot, congChuyen, giay, anSoTrang, onKho, layHtmlRef, coChu, coThayDoi: coThayDoiProp, xemTrang, dieuKienLoc, dauBang, tim }: {
+export function ToGiay({ dau, than, cuoi, khoMacDinh, kyHieuCot, congChuyen, giay, anSoTrang, onKho, layHtmlRef, coChu, coThayDoi: coThayDoiProp, xemTrang, dieuKienLoc, dauBang, tim, motTrang }: {
   dau: ReactNode; than: ReactNode; cuoi?: ReactNode; khoMacDinh: Kho
   kyHieuCot?: KyHieuCot     // hàng ký hiệu cột A, B, 1, 2 dưới tiêu đề mọi bảng
   congChuyen?: string[]     // sổ: cột cộng chuyển trang
@@ -218,6 +218,7 @@ export function ToGiay({ dau, than, cuoi, khoMacDinh, kyHieuCot, congChuyen, gia
   dieuKienLoc?: string      // điều kiện lọc đang áp, ghi trên Bảng dữ liệu (tờ in đã ghi ở đầu tờ, T179)
   dauBang?: ReactNode       // tên báo cáo, dòng phụ căn giữa trên bảng dữ liệu (T179)
   tim?: string              // chữ tìm nhanh: bảng dữ liệu chỉ giữ dòng chứa chữ này (T179)
+  motTrang?: boolean        // báo cáo tài chính: mặc định hiện Tất cả dòng, vẫn chọn chia trang được (T1125)
 }): JSX.Element {
   const path = useLocation().pathname
   const tt = useTrangThaiLoc(path)
@@ -279,7 +280,10 @@ export function ToGiay({ dau, than, cuoi, khoMacDinh, kyHieuCot, congChuyen, gia
   const tongDong = khoi.reduce((a, k) => a + (k.loai === 'bang' ? k.rows.length : 0), 0)
 
   // Phân trang Bảng dữ liệu (T238): cắt dongBang theo trang, dòng tổng _t luôn ghim cuối mọi trang
-  const [coTrangBang, setCoTrangBang] = useState(docDongTrang)
+  const [coTrangChon, setCoTrangBang] = useState(docDongTrang)
+  // Cỡ trang của báo cáo tài chính không ghi vào lựa chọn chung của các báo cáo khác
+  const [coTrangBctc, setCoTrangBctc] = useState(CO_TRANG_TAT_CA)
+  const coTrangBang = motTrang ? coTrangBctc : coTrangChon
   const [trangBang, setTrangBang] = useState(1)
   const banDuLieuRef = useRef<HTMLDivElement>(null)
 
@@ -305,9 +309,12 @@ export function ToGiay({ dau, than, cuoi, khoMacDinh, kyHieuCot, congChuyen, gia
 
   const doiCoTrangBang = (c: number) => {
     const hopLe = DS_CO_TRANG_BANG.includes(c) ? c : 100
-    setCoTrangBang(hopLe)
     setTrangBang(1)
-    try { localStorage.setItem('bc-dong-trang', String(hopLe)) } catch { /* bỏ qua lỗi storage */ }
+    if (motTrang) setCoTrangBctc(c)
+    else {
+      setCoTrangBang(hopLe)
+      try { localStorage.setItem('bc-dong-trang', String(hopLe)) } catch { /* bỏ qua lỗi storage */ }
+    }
     cuonBangLenDau()
   }
 
@@ -626,7 +633,7 @@ export function ToGiay({ dau, than, cuoi, khoMacDinh, kyHieuCot, congChuyen, gia
         <div className="bc-thanh">
           <div className="bc-thanh-nhom">
             {laBang ? (
-              <PhanTrang tong={tongDongBang} trang={trangBangHt} coTrang={coTrangBang} dsCoTrang={DS_CO_TRANG_BANG}
+              <PhanTrang tong={tongDongBang} trang={trangBangHt} coTrang={coTrangBang} dsCoTrang={motTrang ? [...DS_CO_TRANG_BANG, CO_TRANG_TAT_CA] : DS_CO_TRANG_BANG}
                 onTrang={t => { setTrangBang(t); cuonBangLenDau() }} onCoTrang={doiCoTrangBang} />
             ) : (
               <>

@@ -128,7 +128,7 @@ export function BctcTheoMau({ sc }: { sc: ScreenDef; mod: ModuleDef }) {
 
   return (
     <>
-      <div className="page page-report">
+      <div className="page page-report bc-tc">
         <section className="report">
           <ReportToolbar ky={ky} setKy={setKy} />
           {rows.length === 0 ? (
@@ -136,7 +136,7 @@ export function BctcTheoMau({ sc }: { sc: ScreenDef; mod: ModuleDef }) {
               <Empty title="Báo cáo chưa có dòng chỉ tiêu" sub="Bổ sung chỉ tiêu trong trình sửa công thức để xem số liệu." />
             </div>
           ) : (
-            <ReportPaper title={tenHienThi} sub={kyTen(ky)} theoCn>
+            <ReportPaper title={tenHienThi} sub={kyTen(ky)} theoCn motTrang={!canDoi}>
               <RptTable cols={cols} rows={rows} />
             </ReportPaper>
           )}

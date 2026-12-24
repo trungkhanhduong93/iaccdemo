@@ -8,6 +8,9 @@ import { heSoZoom } from './zoom'
 /** Số dòng mỗi trang của danh mục (T153) */
 export const CO_TRANG_DM = [50, 100, 200, 500, 1000]
 
+/** Cỡ trang "Tất cả": mọi dòng trên một trang (T1125) */
+export const CO_TRANG_TAT_CA = 100000
+
 export function PhanTrang({ tong, tongCong, trang, coTrang, dsCoTrang = [20, 50, 100], onTrang, onCoTrang }: {
   tong: number
   tongCong?: Record<string, number>   // tổng mọi trang theo mã cột, số canh thẳng cột của bảng ngay trên (T48)
@@ -86,7 +89,7 @@ export function PhanTrang({ tong, tongCong, trang, coTrang, dsCoTrang = [20, 50,
         onChange={e => onCoTrang(Number(e.target.value))}
         aria-label="Số dòng mỗi trang"
       >
-        {dsCoTrang.map(n => <option key={n} value={n}>{n}/trang</option>)}
+        {dsCoTrang.map(n => <option key={n} value={n}>{n === CO_TRANG_TAT_CA ? 'Tất cả' : `${n}/trang`}</option>)}
       </Select>
       <div className="pt-nav">
         <button

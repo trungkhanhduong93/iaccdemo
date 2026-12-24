@@ -817,7 +817,7 @@ export function tachSub(sub: string): { subLines: string[]; periodText?: string 
 /** Trang báo cáo theo mẫu: đầu trang đơn vị, mẫu số, tiêu đề, kỳ, ô ký. Vẽ trên tờ A4 tự chia trang (ToGiay).
  *  Mẫu số, tên in, khổ, ô ký lấy theo mã báo cáo trên đường dẫn và chế độ kế toán (modules/bao-cao/danh-sach.ts); mau chỉ dùng cho màn chưa có cấu hình */
 /** theoCn: số liệu tính theo cửa hàng (tự lọc theo ô Cửa hàng), có ô Cửa hàng kể cả khi bảng không có cột cửa hàng (T576) */
-export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn }: { title: string; sub: string; mau?: string; children: ReactNode; ky?: boolean; kho?: Kho; theoCn?: boolean }) {
+export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn, motTrang }: { title: string; sub: string; mau?: string; children: ReactNode; ky?: boolean; kho?: Kho; theoCn?: boolean; motTrang?: boolean }) {
   const { s: phien } = useSession()
   const path = useLocation().pathname
   const slug = useParams().slug?.replace(/-/g, '.')
@@ -1146,7 +1146,7 @@ export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn 
         {/* Phần đầu mới đã ghi tên, thông số lọc ở trên nên bảng dữ liệu bỏ tiêu đề, dòng điều kiện lọc, nhường chỗ cho số liệu (T576) */}
         <ToGiay dau={dau} than={thanBienDoi} cuoi={cuoi} khoMacDinh={khoMacDinh} dieuKienLoc={dauMoi ? undefined : dongLoc || undefined} dauBang={dauMoi ? undefined : dauBang} tim={timBang}
           kyHieuCot={kyHieuCot} congChuyen={loai === 'so' ? cfg?.congCot : undefined}
-          onKho={setKhoHienTai} layHtmlRef={layHtmlRef} coChu={tc?.coChu} xemTrang={cfg?.phanTrang} />
+          onKho={setKhoHienTai} layHtmlRef={layHtmlRef} coChu={tc?.coChu} xemTrang={cfg?.phanTrang} motTrang={motTrang} />
       </div>
     </BaoCaoDoRongCtx.Provider>
   )

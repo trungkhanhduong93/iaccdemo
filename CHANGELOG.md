@@ -4,6 +4,9 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 24/12/2026
 
+- T1125: Lưu chuyển tiền tệ gián tiếp theo đúng mẫu trên Công báo. TT99 sửa tên các chỉ tiêu 02, 05, 11, 12. TT133 đánh lại mã: Điều chỉnh cho các khoản là 02, các dòng sau từ 03 đến 18.
+- T1125: Báo cáo tài chính TT99, TT133: tiêu đề cột số (Số cuối kỳ, Số đầu năm...) canh phải, thẳng với số bên dưới.
+- T1125: Báo cáo tài chính TT99, TT133 (trừ bảng cân đối) mặc định hiện đủ chỉ tiêu (ô số dòng mỗi trang chọn "Tất cả"), vẫn chọn chia 100, 200, 500 dòng được.
 - T1125: Các báo cáo tài chính TT99, TT133 (tình hình tài chính, kết quả kinh doanh, lưu chuyển tiền tệ trực tiếp và gián tiếp, thuyết minh) xem ra dạng lưới như bảng cân đối số phát sinh, mẫu in chỉ hiện khi bấm In. Ô Cửa hàng khi đang xem tất cả cửa hàng lọc được số trên các báo cáo này.
 - T1125: Sửa lỗi chữ tiêu đề bị mất nửa trên ở bảng tiêu đề 2 tầng (cân đối số phát sinh, dòng tiền...) khi cột đã kéo rộng, hẹp.
 - T1125: Bảng cân đối số phát sinh (TT99, TT133) xem ra dạng lưới như Sổ quỹ tiền mặt, mẫu in chỉ hiện khi bấm In. Thêm ô lọc Tài khoản, ô Cửa hàng khi đang xem tất cả cửa hàng. Số tài khoản đứng trước tên, tiêu đề cột 2 cấp, có dòng tài khoản chi tiết dưới dòng tổng hợp in đậm. Đường dẫn ghi đúng nhóm Sổ sách kế toán.

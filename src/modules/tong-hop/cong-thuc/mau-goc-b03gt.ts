@@ -68,8 +68,11 @@ const tpDauTu = (ma: string, tkGopVon: string[]): ThanhPhan[] => [
 
 function taoMucIGianTiep(cheDo: 'TT99' | 'TT133', b03TrucTiep: MauBaoCao): ChiTieu[] {
   const tt99 = cheDo === 'TT99'
-  // Mã dòng mục I giống nhau ở B03-DN (TT99) và B03-DNN (TT133)
-  const m = { kh: '02', dp: '03', tg: '04', dt: '05', lv: '06', dk: '07', truocVld: '08', pt: '09', htk: '10', ptr: '11', cptt: '12', ck: '13', lvTra: '14', thue: '15', thuK: '16', chiK: '17' }
+  // Mã mục I theo Công báo: TT133 cho dòng Điều chỉnh mã 02 nên các dòng sau lùi một số so với TT99 (T1125)
+  const m = tt99
+    ? { kh: '02', dp: '03', tg: '04', dt: '05', lv: '06', dk: '07', truocVld: '08', pt: '09', htk: '10', ptr: '11', cptt: '12', ck: '13', lvTra: '14', thue: '15', thuK: '16', chiK: '17' }
+    : { kh: '03', dp: '04', tg: '05', dt: '06', lv: '07', dk: '08', truocVld: '09', pt: '10', htk: '11', ptr: '12', cptt: '13', ck: '14', lvTra: '15', thue: '16', thuK: '17', chiK: '18' }
+  const maDieuChinh = [m.kh, m.dp, m.tg, m.dt, m.lv, m.dk].map(x => `[${x}]`).join('+')
   const tkTien = tt99 ? ['111', '112', '113'] : ['111', '112']
   const tkPhaiThu = tt99
     ? ['131', '133', '1368', '138', '141', '244', '331', '338']
@@ -86,13 +89,15 @@ function taoMucIGianTiep(cheDo: 'TT99' | 'TT133', b03TrucTiep: MauBaoCao): ChiTi
   return [
     td('I', 'I. Lưu chuyển tiền từ hoạt động kinh doanh'),
     ct('01', '1. Lợi nhuận trước thuế', tpLoiNhuanTruocThue(tt99), { cap: 1 }),
-    { id: 'DC', ten: '2. Điều chỉnh cho các khoản', cap: 1, kieu: 'tieuDe', dam: true, phapDinh: true },
-    ct(m.kh, tt99 ? '- Khấu hao tài sản cố định và bất động sản đầu tư' : '- Khấu hao TSCĐ và BĐSĐT',
+    tt99
+      ? { id: 'DC', ten: '2. Điều chỉnh cho các khoản', cap: 1, kieu: 'tieuDe', dam: true, phapDinh: true }
+      : tong('02', '2. Điều chỉnh cho các khoản', maDieuChinh, { cap: 1, dam: true }),
+    ct(m.kh, '- Khấu hao TSCĐ và BĐSĐT',
       tp2(`${m.kh}-1`, 1, PS_CO, PS_CO_KT, ['214']), { cap: 2 }),
     ct(m.dp, '- Các khoản dự phòng', bienDongDu(m.dp, 'co', 'cuoiTruDau', ['229', '352']), { cap: 2 }),
     ct(m.tg, '- Lãi, lỗ chênh lệch tỷ giá hối đoái do đánh giá lại các khoản mục tiền tệ có gốc ngoại tệ',
       tpTyGia(m.tg), { cap: 2 }),
-    ct(m.dt, '- Lãi, lỗ từ hoạt động đầu tư',
+    ct(m.dt, tt99 ? '- Lãi, lỗ từ hoạt động đầu tư, tài chính' : '- Lãi, lỗ từ hoạt động đầu tư',
       tpDauTu(m.dt, tt99 ? ['221', '222', '228'] : ['228']), { cap: 2 }),
     ct(m.lv, tt99 ? '- Chi phí đi vay' : '- Chi phí lãi vay',
       b02(`${m.lv}-1`, 1, 'no', ['635'], { kieu: 'chi', tk: ['335', '341', '111', '112'] }), { cap: 2 }),
@@ -101,20 +106,19 @@ function taoMucIGianTiep(cheDo: 'TT99' | 'TT133', b03TrucTiep: MauBaoCao): ChiTi
     tong(
       m.truocVld,
       '3. Lợi nhuận từ hoạt động kinh doanh trước thay đổi vốn lưu động',
-      '[01]+[02]+[03]+[04]+[05]+[06]+[07]',
+      // TT133: hướng dẫn trong Công báo ghi 09 = 10..18, trái với tên dòng. Giữ theo tên dòng, số ở dòng 20 không đổi
+      tt99 ? `[01]+${maDieuChinh}` : '[01]+[02]',
       { cap: 1, dam: true },
     ),
     ct(m.pt, '- Tăng, giảm các khoản phải thu', bienDongDu(m.pt, 'no', 'dauTruCuoi', tkPhaiThu), { cap: 1 }),
     ct(m.htk, '- Tăng, giảm hàng tồn kho', bienDongDu(m.htk, 'no', 'dauTruCuoi', tkHang), { cap: 1 }),
     ct(
       m.ptr,
-      tt99
-        ? '- Tăng, giảm các khoản phải trả (Không kể chi phí đi vay phải trả, thuế thu nhập doanh nghiệp phải nộp)'
-        : '- Tăng, giảm các khoản phải trả (Không kể lãi vay phải trả, thuế thu nhập doanh nghiệp phải nộp)',
+      '- Tăng, giảm các khoản phải trả (Không kể lãi vay phải trả, thuế thu nhập doanh nghiệp phải nộp)',
       bienDongDu(m.ptr, 'co', 'cuoiTruDau', tkPhaiTra),
       { cap: 1 },
     ),
-    ct(m.cptt, '- Tăng, giảm chi phí trả trước', [
+    ct(m.cptt, tt99 ? '- Tăng, giảm chi phí chờ phân bổ' : '- Tăng, giảm chi phí trả trước', [
       ...bienDongDu(m.cptt, 'no', 'dauTruCuoi', ['242']),
       // Phần 242 trả bằng tiền đã nằm ở dòng 21 (đầu tư), cộng lại để không trừ hai lần
       ...b03PsGt(`${m.cptt}-tien`, 1, 'no', ['242'], tkTien),
@@ -142,7 +146,7 @@ export function taoB03GianTiep(cheDo: 'TT99' | 'TT133', b03TrucTiep: MauBaoCao):
     ten: 'Báo cáo lưu chuyển tiền tệ (phương pháp gián tiếp)',
     kyHieu: b03TrucTiep.kyHieu,
     loai: 'bctc',
-    phienBanGoc: 1,
+    phienBanGoc: 2,
     cot: COT_B03,
     dong: [...taoMucIGianTiep(cheDo, b03TrucTiep), ...phanSau],
   }

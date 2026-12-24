@@ -57217,3 +57217,6 @@ body:has(.sdb-ct-hop) .pop { z-index: 1300; }   /* danh sách thả xuống củ
    Chữ được đẩy lên hàng trên nên ô không được overflow: hidden; dấu ... chuyển vào chính chữ. */
 .tbl thead tr.tbl-cot th.tbl-le.da-keo { overflow: visible; }
 .tbl thead tr.tbl-cot th.tbl-le.da-keo > span:not(.ds-keo-rong) { display: block; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── Báo cáo tài chính xem lưới: tiêu đề cột số canh phải, thẳng với số bên dưới (T1125) ── */
+.bc-tc .tbl thead tr:first-child th.num { text-align: right; }

@@ -9,6 +9,11 @@
 - `BctcTheoMau.tsx`: 10.2.2 đến 10.2.6 xem dạng lưới như 10.2.1, đầu mẫu in chỉ ở Xem trước khi in; ô Cửa hàng lọc được số.
 - `app.css` (cuối file): ô tiêu đề cột lẻ đã kéo giãn (`th.tbl-le.da-keo`) không còn cắt chữ.
 
+- `ToGiay.tsx`, `PhanTrang.tsx`, `ReportScreen.tsx`: báo cáo tài chính 10.2.2 đến 10.2.6 mặc định hiện Tất cả dòng, ô số dòng mỗi trang vẫn chọn được.
+
+- `mau-goc-b03gt.ts`: tên, mã B03 gián tiếp theo Công báo TT99 (số 1577+1578), TT133 (số 1105+1106).
+- Còn chờ kế toán: hướng dẫn TT133 ghi mã 09 = 10..18, trái với tên dòng; đang giữ 09 = 01 + 02. Mẫu TT133 in không có dòng 40, 50, phần mềm vẫn giữ. Chưa đối chiếu B09, bảng cân đối, tài khoản lấy số.
+
 ## Đã kiểm
 
 - `npm run typecheck`, `npm run build`: không lỗi. `kiem_tra.py --nhanh`: Không có lỗi.
