@@ -57446,3 +57446,16 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-tk > div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .tbao-tk dt { color: var(--muted); white-space: nowrap; }
 .tbao-tk dd { margin: 0; font-weight: 600; text-align: right; }
+
+/* ── Người giới thiệu, dòng so sánh gói, nút Xác nhận ghim đáy (T1143) ── */
+.tbao-ca3 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
+.tbao-ca3 .tbao-link { margin-left: auto; }
+.tbao-day { position: sticky; bottom: 0; z-index: 4; background: var(--white); border-top: 1px solid var(--line); padding: 10px 76px 10px 10px; }
+.tbao-gt { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.tbao-gt > label { font-weight: 600; color: var(--ink); }
+.tbao-gt > div { display: flex; gap: 10px; }
+.tbao-gt > div > span { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
+.tbao-gt > div > span .ic { position: absolute; left: 10px; }
+.tbao-gt .inp { width: 100%; padding-left: 36px; }
+.tbao-gt-bao { color: #c62828; }
+.tbao-gt-bao.dung { color: #2e7d32; }

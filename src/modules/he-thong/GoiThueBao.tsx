@@ -246,8 +246,8 @@ export function GoiThueBao({ sc }: ScreenProps) {
       {man.v === 'goi' && <>
         <div><button type="button" className="btn sm" onClick={() => man.them ? setMan({ v: 'them' }) : moDs()}>← {man.them ? 'Chọn cửa hàng' : 'Danh sách cửa hàng'}</button></div>
         {free && <p className="tbao-nhac">Chọn gói cho <b>{man.them ? themChon.length : chon.length} cửa hàng</b> đã tích.</p>}
-        <CacGoi dangDung={s.goi} chon={xem} khoa={khoaPro} onChon={chonGoi} ghiChu={ghiChu} />
-        {!free && xem && !man.them && <div className="row"><button type="button" className="btn acc tbao-phai" onClick={xacNhanDoi}>Xác nhận thay đổi</button></div>}
+        <CacGoi dangDung={s.goi} chon={xem} khoa={khoaPro} onChon={chonGoi} ghiChu={ghiChu} anTieuDe={!free} />
+        {!free && xem && !man.them && <div className="row tbao-day"><button type="button" className="btn acc tbao-phai" onClick={xacNhanDoi}>Xác nhận thay đổi</button></div>}
       </>}
 
       {man.v === 'them' && <>

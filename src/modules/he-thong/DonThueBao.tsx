@@ -103,14 +103,15 @@ const TINH_NANG: Record<Goi, string[]> = {
 }
 
 /** Dải 3 thẻ gói, dùng ở gói Standard và màn Thay đổi gói dịch vụ. khoa: lý do không chọn được gói đó */
-export function CacGoi({ dangDung, chon, khoa, onChon, ghiChu }: {
-  dangDung: Goi; chon: Goi | null; khoa?: Partial<Record<Goi, string>>; onChon: (g: Goi) => void; ghiChu?: ReactNode
+export function CacGoi({ dangDung, chon, khoa, onChon, ghiChu, anTieuDe }: {
+  anTieuDe?: boolean; dangDung: Goi; chon: Goi | null; khoa?: Partial<Record<Goi, string>>; onChon: (g: Goi) => void; ghiChu?: ReactNode
 }) {
   const [hoi, setHoi] = useState(false)
   return (
     <section className="tbao-goi-khu" data-hd="cacGoi">
-      <h3>Chọn gói iPOS Accounting phù hợp với mô hình kinh doanh của bạn</h3>
-      <div className="note"><span><b>Cả 3 gói đều phù hợp mô hình chuỗi F&amp;B:</b> quản lý nhiều cửa hàng trong một đơn vị.</span></div>
+      {!anTieuDe && <h3>Chọn gói iPOS Accounting phù hợp với mô hình kinh doanh của bạn</h3>}
+      <div className="note tbao-ca3"><span><b>Cả 3 gói đều phù hợp mô hình chuỗi F&amp;B:</b> quản lý nhiều cửa hàng trong một đơn vị.</span>
+        <a className="tbao-link" href={LINK_SO_SANH} target="_blank" rel="noopener noreferrer">So sánh chi tiết tính năng 3 gói thuê bao iPOS Accounting</a></div>
       <div className="tbao-cac-goi">
         {GOIS.map(g => (
           <div key={g} className={`card tbao-goi${g === dangDung ? ' on' : ''}`}>
@@ -133,7 +134,6 @@ export function CacGoi({ dangDung, chon, khoa, onChon, ghiChu }: {
       </div>
       {ghiChu}
       <div className="tbao-lienket">
-        <a className="tbao-link" href={LINK_SO_SANH} target="_blank" rel="noopener noreferrer">So sánh chi tiết tính năng 3 gói thuê bao iPOS Accounting</a>
         <button type="button" className="tbao-lk tbao-link" aria-expanded={hoi} onClick={() => setHoi(!hoi)}>Một số câu hỏi thường gặp</button>
       </div>
       {hoi && <div className="card tbao-faq">{CAU_HOI.map(([h, d]) => <details key={h}><summary>{h}</summary><p className="muted">{d}</p></details>)}</div>}
@@ -248,7 +248,8 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
         </table>
       </div>
       {duoiTong}
-      {!tra && <small className="muted">Mã để thử: TB10, TB500 (thuê bao){coPhi && ' · TK20, TK500 (triển khai)'}.</small>}
+      {!tra && <small className="muted">Mã để thử: TB10, TB500 (thuê bao){coPhi && ' · TK20, TK500 (triển khai)'} · DT001 (người giới thiệu).</small>}
+      {!tra && <NguoiGioiThieu />}
     </div>
     <div className="tbao-the tbao-don tbao-cot">
       {tra ? (
@@ -269,6 +270,25 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
         </div>
       </>}
     </div>
+    </div>
+  )
+}
+
+/** Người giới thiệu đơn hàng, không bắt buộc. Bản mẫu nhận email @ipos.vn hoặc mã đối tác DTxxx */
+function NguoiGioiThieu() {
+  const [v, setV] = useState('')
+  const [kq, setKq] = useState<boolean | null>(null)
+  const kiem = () => setKq(/^([^\s@]+@ipos\.vn|DT\d{3,})$/i.test(v.trim()))
+  return (
+    <div className="tbao-gt">
+      <label htmlFor="tbao-gt">Người giới thiệu</label>
+      <div>
+        <span><Icon n="users" className="ic sm" /><input id="tbao-gt" className="inp" placeholder="Người giới thiệu" value={v}
+          onChange={e => { setV(e.target.value); setKq(null) }} onKeyDown={e => { if (e.key === 'Enter' && v.trim()) kiem() }} /></span>
+        <button type="button" className="btn" disabled={!v.trim()} onClick={kiem}>Kiểm tra</button>
+      </div>
+      {kq !== null && <small className={`tbao-gt-bao${kq ? ' dung' : ''}`} role="status">{kq ? 'Đã xác nhận người giới thiệu.' : 'Không tìm thấy người giới thiệu.'}</small>}
+      <small className="muted">ID người giới thiệu có thể là email nhân viên iPOS hoặc mã đối tác đã tư vấn</small>
     </div>
   )
 }
