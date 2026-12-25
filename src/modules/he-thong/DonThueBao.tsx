@@ -11,7 +11,7 @@ import { MaVietQr, chuoiVietQr } from '../../ui/MaVietQr'
 
 type KetQua = ReturnType<typeof tinhDon>
 export interface MaDaAp { v1: string; v2: string }
-export interface HoaDon { mst: string; ten: string; diaChi: string; nguoiMua: string; email: string; sdt: string; cccd: string; khongLay?: boolean }
+export interface HoaDon { mst: string; ten: string; diaChi: string; nguoiMua: string; email: string; sdt: string; cccd: string; khongLay?: boolean; soHopDong?: string; hopDongGiay?: boolean }
 
 type OHd = 'mst' | 'ten' | 'diaChi' | 'email' | 'nguoiMua' | 'sdt' | 'cccd'
 const O_HD: [OHd, string][] = [['mst', 'Mã số thuế'], ['ten', 'Tên đơn vị'], ['diaChi', 'Địa chỉ'], ['email', 'Email']]
@@ -33,6 +33,22 @@ export function loiHoaDon(hd: HoaDon, coNguoi = false) {
   const thieu = thieuO(hd, O_HD)
   if (thieu.length) return `Còn thiếu: ${thieu.join(', ')}.`
   return /^\S+@\S+\.\S+$/.test(hd.email.trim()) ? '' : 'Email chưa đúng dạng.'
+}
+
+/** Mã hợp đồng tự sinh theo đơn hàng, sửa thành số hợp đồng đã có; tích ô bên cạnh khi cần bản giấy (T1143) */
+function HopDong({ hd, onDoi, noiDung }: { hd: HoaDon; onDoi: (hd: HoaDon) => void; noiDung: string }) {
+  const tuSinh = `HD${noiDung.split(' ').pop()!.slice(2)}`
+  return (
+    <div className="tbao-hd">
+      <b><label htmlFor="tbao-hopdong">Mã hợp đồng</label></b>
+      <div className="tbao-hopdong">
+        <input id="tbao-hopdong" className="inp" value={hd.soHopDong ?? tuSinh} placeholder={`Để trống sẽ tự sinh ${tuSinh}`} autoComplete="off"
+          onChange={e => onDoi({ ...hd, soHopDong: e.target.value })} />
+        <label><input type="checkbox" checked={!!hd.hopDongGiay} onChange={e => onDoi({ ...hd, hopDongGiay: e.target.checked })} /> Lấy hợp đồng giấy</label>
+      </div>
+      <small className="muted">Mã tự sinh theo đơn hàng, có thể nhập số hợp đồng của bạn.</small>
+    </div>
+  )
 }
 
 /** Thông tin người liên hệ mua hàng, mọi ô bắt buộc */
@@ -256,6 +272,7 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
           <ThongTinThanhToan tien={r.tra} noiDung={noiDung} />
         </div>
       ) : <>
+        <HopDong hd={hd} onDoi={setHd} noiDung={noiDung} />
         <FormNguoiMua hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
         <FormHoaDon hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
         <NguoiGioiThieu />
@@ -359,6 +376,7 @@ export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (bu
               <ThongTinThanhToan tien={r.tra} noiDung={noiDungCK(hdDau.mst)} />
             </div>
           ) : <>
+            <HopDong hd={hd} onDoi={setHd} noiDung={noiDungCK(hdDau.mst)} />
             <FormNguoiMua hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
             <FormHoaDon hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
             <NguoiGioiThieu />

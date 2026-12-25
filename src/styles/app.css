@@ -57491,3 +57491,7 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-chan-day { flex: 1 1 100%; position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 76px 10px 16px; background: var(--white); border-top: 1px solid var(--line); border-radius: 0 0 var(--radius, 12px) var(--radius, 12px); }
 .tbao-chan-day .tbao-link { align-self: center; }
 .tbao-theo-ch td[colspan="3"].num { text-align: left; }
+.tbao-hd > b label { font: inherit; color: inherit; }
+.tbao-hopdong { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 8px 0 4px; }
+.tbao-hopdong .inp { flex: 1 1 220px; min-width: 0; }
+.tbao-hopdong > label { display: flex; align-items: center; gap: 7px; white-space: nowrap; }

@@ -1574,6 +1574,7 @@ Người dùng dinhlanphuongipacc duyệt bản đề xuất ngày 25/12/2026. T
 - Giá mỗi cửa hàng mỗi năm: Plus 2.400.000 đ (chuỗi 1.800.000 đ), Pro 4.200.000 đ (chuỗi 3.000.000 đ). Giá chuỗi khi cửa hàng còn hạn cộng cửa hàng mua trong đơn từ 3, áp cả đơn.
 - Thẻ gói hiện đơn giá theo tháng (giá năm chia 12); đơn hàng vẫn mua và tính theo năm.
 - Đơn hàng tách mỗi cửa hàng một dòng (loại thuê bao, gói, thời hạn) để đồng bộ sang Hermes theo cửa hàng. Đổi gói ghi loại Mua mới. Dòng phí triển khai, hỗ trợ giữ tên phí; khi đồng bộ gắn vào cửa hàng đầu tiên trong đơn.
+- Đơn có Mã hợp đồng (tự sinh, sửa được thành số hợp đồng đã có) và ô tích Lấy hợp đồng giấy.
 - Triển khai ban đầu 1.500.000 đ một ngày, bắt buộc ở lần mua đầu. Buổi thêm, phí hỗ trợ thêm 1.000.000 đ một buổi. Đơn chỉ mua phí hỗ trợ không có mã giảm giá.
 - Mã giảm giá tách riêng thuê bao và phí triển khai. Mã triển khai chỉ có ở lần mua đầu.
 - Trong danh sách cửa hàng của đơn vị, tích cửa hàng là Mua hàng hoặc Gia hạn.
