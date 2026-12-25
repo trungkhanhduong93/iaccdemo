@@ -1557,11 +1557,11 @@ Trum chốt 25/12/2026, việc T1134. Thay ý "không tải mua hàng từ iPOS 
 - Xoá rồi thì hệ thống không tự lấy lại. Người dùng bấm đồng bộ, tích "Đồng bộ lại phiếu đã có" thì phiếu về lại, giữ số cũ.
 - Lý do duy nhất làm phiếu IVT chưa vào sổ là kỳ đã khoá sổ. Mở khoá sổ rồi bấm Đồng bộ lại.
 
-## QD147. Ẩn màn Đối soát bán hàng với POS
+## QD147. Ẩn hai màn đối soát
 
 Trum chốt 25/12/2026, việc T1140. Thay ý "gói Plus có Đối soát với POS" của T721.
 
-- Màn 3.2.2 ẩn ở cả 3 gói, trên menu, danh sách báo cáo, sơ đồ quy trình, ô tìm kiếm.
-- Bàn làm việc gói Plus bỏ dòng việc "dòng lệch đối soát" và bước "Đối soát doanh thu với sổ", vì không còn màn để mở.
-- Gói Pro vẫn có Đối soát tự động 11.7 ở Tiện ích.
-- Mở lại: thêm mã `3.2.2` vào `MO_IFASTER` trong `src/modules/bao-cao/danh-sach.ts`.
+- Đối soát bán hàng với POS 3.2.2 và Đối soát tự động giữa các hệ thống 11.7 ẩn ở cả 3 gói, cả máy tính và điện thoại.
+- Bàn làm việc bỏ ô Đối soát, dòng việc "dòng lệch đối soát", bước "Đối soát doanh thu với sổ".
+- Tổng quan và màn Cảnh báo bỏ dòng "Doanh thu lệch hoá đơn", vì không còn màn để xử lý.
+- Mở lại 3.2.2: thêm mã vào `MO_IFASTER` trong `src/modules/bao-cao/danh-sach.ts`. Mở lại 11.7: bỏ `goi: []` trong `src/modules/tien-ich/index.ts`.

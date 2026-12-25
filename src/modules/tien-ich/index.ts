@@ -22,7 +22,7 @@ const tienIch: ModuleDef = {
     '11.4': { kind: 'custom', comp: HoaDonDauVao },
     '11.5': { kind: 'custom', comp: DuyetChungTu },
     '11.6': { kind: 'custom', comp: CanhBao },
-    '11.7': { kind: 'custom', comp: DoiSoat },
+    '11.7': { kind: 'custom', comp: DoiSoat, goi: [] },   // ẩn mọi gói, bỏ goi để mở lại (T1140)
     '11.8': { tool: { nut: 'Tải sao kê ngay', mota: 'Nhận sao kê từ ngân hàng, tự khớp giao dịch với phiếu thu, chi và tiền QR bán hàng. Giao dịch chưa khớp chờ kế toán chọn chứng từ.',
       caiDat: [['Ngân hàng', 'Vietcombank, Techcombank'], ['Lịch tải', 'Mỗi giờ']],
       nhatKy: [['07/10/2026 14:00', '86 giao dịch, khớp 81', 'Còn 5 chờ khớp'], ['07/10/2026 13:00', '42 giao dịch, khớp 42', 'Xong']] } },

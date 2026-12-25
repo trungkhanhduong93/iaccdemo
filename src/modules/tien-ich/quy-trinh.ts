@@ -7,8 +7,7 @@ export const quyTrinh: QuyTrinhDef = {
     // Bỏ Đồng bộ bán hàng FABi 11.1, Xuất kho theo định lượng 11.2 (T100)
     { chinh: { ten: 'Đồng bộ kho iPOS Inventory', icon: 'box', di: 'tien-ich/11-3', tone: 'ivt' } },
     { chinh: { ten: 'Nhận hoá đơn đầu vào', icon: 'mail', di: 'tien-ich/11-4', tone: 'hd' } },
-    { chinh: { ten: 'Đối soát tự động', icon: 'scale', di: 'tien-ich/11-7' },
-      duoi: [{ ten: 'Khớp sao kê ngân hàng', icon: 'bank', di: 'tien-ich/11-8' }] },
+    { chinh: { ten: 'Khớp sao kê ngân hàng', icon: 'bank', di: 'tien-ich/11-8' } },   // ẩn Đối soát tự động 11.7 (T1140)
     { chinh: { ten: 'Duyệt chứng từ', icon: 'check', di: 'tien-ich/11-5' },
       duoi: [{ ten: 'AI nhập liệu', icon: 'sparkle', di: 'tien-ich/11-10' }] },
     { chinh: { ten: 'Cảnh báo cuối kỳ', icon: 'alert', di: 'tien-ich/11-6' },
@@ -25,10 +24,9 @@ export const quyTrinh: QuyTrinhDef = {
       ],
     },
     {
-      ten: 'Đối soát tự động',
+      ten: 'Khớp sao kê ngân hàng',
       moTa: 'Đối chiếu số liệu chứng từ với sao kê ngân hàng để bắt giao dịch lệch.',
       nut: [
-        { ten: 'Đối soát tự động', icon: 'scale', di: 'tien-ich/11-7', moTa: 'So khớp chứng từ giữa các nguồn' },
         { ten: 'Khớp sao kê ngân hàng', icon: 'bank', di: 'tien-ich/11-8', moTa: 'Khớp giao dịch theo sao kê' },
       ],
     },

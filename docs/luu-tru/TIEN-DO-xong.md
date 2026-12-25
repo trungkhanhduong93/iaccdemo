@@ -6,6 +6,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 |---|---|---|---|---|
 | T1141 | Điện thoại gói Pro, xem phiếu chuyển quỹ: thay thẻ Đính kèm bằng thẻ Hạch toán như Nhập mua | Trum | 25/12/2026 | `2026-12-25-trum-the-hach-toan-chuyen-quy.md` |
 | T1140 | Ẩn màn Đối soát bán hàng với POS (3.2.2) ở mọi gói | Trum | 25/12/2026 | `2026-12-25-trum-an-doi-soat-pos.md`, QD147 |
+| T1140 | Ẩn màn Đối soát bán hàng với POS (3.2.2), Đối soát tự động (11.7) ở mọi gói | Trum | 25/12/2026 | `2026-12-25-trum-an-doi-soat-pos.md`, QD147 |
 | T1139 | Báo cáo bán hàng 3.2.1: lọc Cửa hàng, Kho hàng; cột giảm giá, thuế, giá vốn, lãi gộp; cột Cửa hàng, Kho hàng, TK kho mặc định ẩn | dinhlanphuongipacc | Xong | `2026-12-25-dinhlanphuongipacc-bao-cao-ban-hang.md` |
 | T1138 | Điện thoại, phiếu chuyển quỹ gói Pro: hiện hạch toán Nợ theo Đến quỹ, Có theo Từ quỹ ở màn lập và màn xem; gói Plus bỏ dòng Nợ, Có | Trum | 25/12/2026 | `2026-12-25-trum-hach-toan-chuyen-quy-app.md` |
 | T1137 | Sổ ngân hàng: thêm cột Tài khoản trước TK đối ứng, ô lọc Tài khoản chỉ liệt kê 112 và tài khoản con | dinhlanphuongipacc | Xong | `2026-12-25-dinhlanphuongipacc-so-ngan-hang-tai-khoan.md` |

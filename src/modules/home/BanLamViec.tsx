@@ -1,9 +1,9 @@
-// Bàn làm việc của kế toán: luồng POS → vùng đệm → sổ → đối soát, việc cần xử lý, tiến độ khoá sổ
+// Bàn làm việc của kế toán: luồng POS → vùng đệm → sổ, việc cần xử lý, tiến độ khoá sổ
 import { Link } from 'react-router-dom'
 import type { ScreenProps } from '../types'
 import { dsCuaHang, useSession } from '../../app/session'
 import { anNgoaiGoi, coTrongGoi, kieuGhiSo, minGoi } from '../../app/plan'
-import { DONG_BO, KY_KHOA_SO, LECH, daysOf } from '../../data/mock'
+import { DONG_BO, KY_KHOA_SO, daysOf } from '../../data/mock'
 import { Icon } from '../../ui/Icon'
 import { Card, PageHead, Pk } from '../../ui/Page'
 import { Table } from '../../ui/Table'
@@ -16,7 +16,6 @@ export function BanLamViec({ sc }: ScreenProps) {
   const homNay = daysOf(10, 2026).filter(x => x.date.getDate() === 7)
   const don = homNay.reduce((a, x) => a + x.don, 0)
   const loi = 2
-  const lech = LECH.filter(x => x.tt !== 'xong').length
   const noco = kieuGhiSo(s.goi) === 'noco'
   const ten = s.ten.split(' ').slice(-1)[0]
   const chMoi = cuaHangChuaDung(s)   // cửa hàng FABi mới chưa lên sổ ở đơn vị nào (T142)
@@ -24,7 +23,6 @@ export function BanLamViec({ sc }: ScreenProps) {
   const viec: { k: string; ic: string; b: string; sub: string; nut: string; to: string; ma?: string; pro?: boolean }[] = [
     ...(chMoi.length ? [{ k: 'info', ic: 'chinhanh', b: `FABi có ${chMoi.length} cửa hàng mới chưa lên sổ kế toán`, sub: chMoi.map(c => c.ten).join(', '), nut: 'Lên sổ', to: '/app/danh-muc/cua-hang?them=1' }] : []),
     { k: 'err', ic: 'alert', b: `${loi} đơn POS chưa vào sổ`, sub: noco ? 'Nhóm món "Món mới tháng 10" chưa gắn tài khoản doanh thu' : 'Đơn huỷ sau khi chốt ca, chờ xác nhận', nut: noco ? 'Gắn tài khoản' : 'Xem đơn', to: noco ? '/app/danh-muc/1-2' : '/app/ban-hang/3-1-1' },
-    ...(s.goi === 'PR' ? [{ k: 'err', ic: 'scale', b: `${lech} dòng lệch đối soát`, sub: 'FABi với sổ, sổ với hoá đơn, sổ với tiền', nut: 'Xử lý', to: '/app/tien-ich/11-7', ma: '11.7' }] : []),   // gói Plus không còn màn đối soát (T1140)
     { k: 'warn', ic: 'filein', b: '18 hoá đơn đầu vào chờ hạch toán, 5 hoá đơn lỗi', sub: 'Tải từ iPOS Invoice lúc 09:12 hôm nay', nut: 'Hạch toán', to: '/app/tien-ich/11-4', ma: '11.4', pro: true },   // gói Plus ẩn phân hệ Tiện ích (T721)
     { k: 'warn', ic: 'wallet', b: 'Công nợ quá hạn: 4 khách, 86.400.000 đ', sub: 'Quá hạn nhiều nhất 47 ngày: Công ty CP Du lịch Biển Xanh', nut: 'Xem công nợ', to: '/app/tien/2-2-5', ma: '2.2.5' },
     { k: 'warn', ic: 'box', b: 'Tồn kho âm 2 mặt hàng', sub: 'Thịt bò thăn, Bánh phở tươi tại Kho bếp Lê Lợi', nut: 'Xem tồn kho', to: '/app/kho/5-2-4', ma: '5.2.4' },
@@ -35,7 +33,6 @@ export function BanLamViec({ sc }: ScreenProps) {
 
   const buoc: [string, string, number, string][] = [
     ['done', 'Đồng bộ đủ 30 ngày doanh thu FABi', 1, '/app/ban-hang/3-1-1'],
-    ...(s.goi === 'PR' ? [['done', 'Đối soát doanh thu với sổ', 1, '/app/tien-ich/11-7'] as [string, string, number, string]] : []),
     ['now', 'Tính giá vốn cuối kỳ', 0, '/app/kho/5-1-7'],
     ['', 'Phân bổ CCDC, chi phí trả trước', 0, '/app/ccdc/8-1-1'],
     ['', 'Kết chuyển lãi lỗ', 0, '/app/tong-hop/10-1-5'],
@@ -55,13 +52,12 @@ export function BanLamViec({ sc }: ScreenProps) {
         <div className="card-h"><h3>Từ đơn POS tới sổ hôm nay</h3><span className="sub">07/10/2026 · {dsCuaHang(s).length} cửa hàng · đồng bộ mỗi 15 phút</span></div>
         <div className="flow">
           {([['pos', 'Đơn POS về', money(don), 'FABi, tới 14:20', ''], ['db', 'Vùng đệm', money(don), 'Chưa đụng vào sổ', ''],
-            ['shield', 'Kiểm tra', money(don - loi), `${loi} đơn lỗi`, 'down'], ['book', 'Đã ghi sổ', money(don - loi), '3 chứng từ bán hàng', ''],
-            ['scale', 'Đối soát', coTrongGoi('11.7', s.goi) ? `${lech} lệch` : '—', coTrongGoi('11.7', s.goi) ? 'FABi, hoá đơn, tiền' : 'Có từ gói Plus', lech ? 'down' : 'up']] as const).map(([ic, t, v, d, c], i) => (
+            ['shield', 'Kiểm tra', money(don - loi), `${loi} đơn lỗi`, 'down'], ['book', 'Đã ghi sổ', money(don - loi), '3 chứng từ bán hàng', '']] as const).map(([ic, t, v, d, c], i) => (
             <div className="flow-s" key={t}>
               <div className="t"><Icon n={ic} className="ic sm" />{t}</div>
               <div className="v">{v}</div>
               <div className={`d ${c}`} style={c ? undefined : { color: 'var(--muted)' }}>{d}</div>
-              {i < 4 && <span className="arr"><Icon n="chevr" className="ic sm" /></span>}
+              {i < 3 && <span className="arr"><Icon n="chevr" className="ic sm" /></span>}
             </div>
           ))}
         </div>

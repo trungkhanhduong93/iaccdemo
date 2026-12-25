@@ -430,7 +430,6 @@ export function TongQuan({ sc }: ScreenProps) {
                   ['err', 'alert', 'Công nợ quá hạn 30 ngày', '4 khách công ty · 86,4 tr', '/app/tien/2-2-5'],
                   ['warn', 'box', 'Tồn kho âm', '2 mặt hàng tại Kho bếp Lê Lợi', '/app/kho/5-2-4'],
                   ['warn', 'receipt', 'Hoá đơn đầu vào bị huỷ', '1 hoá đơn của An Phú, 4,2 tr', '/app/tien-ich/11-4'],
-                  ['info', 'scale', 'Doanh thu lệch hoá đơn', '3 dòng, chờ kế toán xử lý', '/app/tien-ich/11-7'],
                 ].map(([k, ic, b, sub, to]) => (
                   <Link key={b} to={to} className="task" style={{ padding: '9px 14px' }}>
                     <span className={`task-ic ${k}`} style={{ width: 28, height: 28 }}><Icon n={ic} className="ic sm" /></span>

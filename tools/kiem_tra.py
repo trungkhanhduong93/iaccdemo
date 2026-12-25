@@ -2623,40 +2623,15 @@ def kiem_tra_dot_13_a():
         kiem_man('Cảnh báo số liệu')
         pg.screenshot(path=str(SHOTS / 'm-13-03-canh-bao.png'))
 
-        # ── 4. Đối soát tự động 11.7 (gói S) ──
-        pg.evaluate(f"localStorage.setItem('iacc-cloud-session', {json.dumps(phien('S'))})")
-        pg.goto(URL + '?goi=S#/app/tien-ich/11-7')
-        pg.reload()
-        pg.wait_for_selector('.m-app')
-        pg.wait_for_timeout(350)
-        if pg.locator('.m-chi-may-tinh, .m-chi-mt').count() > 0:
-            loi.append('Đối soát tự động: ra MChiMayTinh')
-        kpi_ds = pg.locator('.m-ds-kpi')
-        if kpi_ds.count() == 0:
-            loi.append('Đối soát tự động: thiếu thẻ tổng hợp khớp/lệch .m-ds-kpi')
-        the_ds = pg.locator('.m-ds-the')
-        if the_ds.count() == 0:
-            loi.append('Đối soát tự động: không thấy thẻ dòng lệch .m-ds-the')
-        else:
-            the_ds.first.click()
-            pg.wait_for_timeout(300)
-            panel = pg.locator('.m-ds-hop .pn-hop')
-            if panel.count() == 0:
-                loi.append('Đối soát tự động: không mở được tấm chi tiết dòng lệch')
-            else:
-                nut_dong = pg.locator('.m-ds-hop .pn-dau button')
-                if nut_dong.count() > 0:
-                    nut_dong.first.click()
-                    pg.wait_for_timeout(200)
-        nut_chay = pg.locator('.m-ds-day button.btn.pri')
-        if nut_chay.count() == 0:
-            loi.append('Đối soát tự động: thiếu nút chạy đối soát dính đáy')
-        else:
-            box = nut_chay.first.bounding_box()
-            if not box or box['y'] < 0 or box['y'] + box['height'] > 844 + 5:
-                loi.append(f"Đối soát tự động: nút chạy không trong khung nhìn (y={box['y'] if box else 'None'})")
-        kiem_man('Đối soát tự động')
-        pg.screenshot(path=str(SHOTS / 'm-13-04-doi-soat.png'))
+        # ── 4. Đối soát tự động 11.7 ẩn mọi gói, mở bằng đường dẫn thì chuyển sang màn khác (T1140) ──
+        for g in ['S', 'PL', 'PR']:
+            pg.evaluate(f"localStorage.setItem('iacc-cloud-session', {json.dumps(phien(g))})")
+            pg.goto(URL + f'?goi={g}#/app/tien-ich/11-7')
+            pg.reload()
+            pg.wait_for_selector('.m-app')
+            pg.wait_for_timeout(350)
+            if '/tien-ich/11-7' in pg.url or pg.locator('.m-ds-kpi').count():
+                loi.append(f'[{g}] Đối soát tự động: màn đã ẩn mà vẫn mở được')
 
         # ── 5. Dashboard 11.16 (chuyển về trang-chu) ──
         pg.evaluate(f"localStorage.setItem('iacc-cloud-session', {json.dumps(phien('PR'))})")
@@ -6052,7 +6027,7 @@ def main():
             anh = [('01-dang-nhap', '/dang-nhap', 'PR'), ('02-chon-don-vi', '/chon-don-vi', 'PR'), ('03-khoi-tao', '/khoi-tao', 'PR'),
                    ('04-tong-quan', '/app/trang-chu/tong-quan', 'PR'), ('05-ban-lam-viec', '/app/trang-chu/ban-lam-viec', 'PR'),
                    ('06-chung-tu-ban-hang', '/app/ban-hang/3-1-1', 'PR'), ('07-phieu-ban-hang', '/app/ban-hang/3-1-1/0', 'PR'),
-                   ('08-doi-soat', '/app/tien-ich/11-7', 'PR'), ('09-kqkd', '/app/tong-hop/10-2-3', 'PR'), ('10-cdkt', '/app/tong-hop/10-2-2', 'PR'),
+                   ('09-kqkd', '/app/tong-hop/10-2-3', 'PR'), ('10-cdkt', '/app/tong-hop/10-2-2', 'PR'),
                    ('11-to-khai', '/app/thue/6-2-3', 'PR'), ('12-goi-thue-bao', '/app/he-thong/goi-thue-bao', 'PR'),
                    ('13-khoa-standard', '/app/tscd/7-1-1', 'S'), ('14-to-khai-starter', '/app/thue/6-2-3', 'PL'), ('15-so-quy', '/app/tien/2-2-1', 'PR'),
                    ('16-quy-trinh-tien', '/app/tien/quy-trinh', 'PR'), ('17-quy-trinh-kho', '/app/kho/quy-trinh', 'PR'),
