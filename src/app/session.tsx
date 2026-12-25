@@ -31,6 +31,7 @@ export interface Session {
   role: Role
   donVi: string          // id đơn vị kế toán
   goi: Goi               // gói của đơn vị; thanh "Xem thử" đổi được để xem khoá theo gói
+  traiNghiem?: { donVi: string; goi: Goi; cheDo: CheDo }   // gói, chế độ đang dùng thật khi bấm Trải nghiệm gói khác (T1143)
   goiBan?: number        // phiên bản mã gói (T642): 2 = bộ 3 gói S/PL/PR mới
   cheDo: CheDo           // chế độ kế toán của đơn vị, chọn ở Cấu hình hệ thống; đổi gói thì về chế độ mặc định của gói
   cuaHang: string       // cửa hàng đang làm việc chọn trên thanh trên; 'all' là xem gộp mọi cửa hàng
@@ -221,6 +222,12 @@ export function dungThuDv(s: Pick<Session, 'dungThu' | 'donVi' | 'goi'>): { con:
   const den = new Date(y, m - 1, d + SO_NGAY_DUNG_THU)
   const con = Math.max(0, Math.ceil((+den - +HOM_NAY) / 86400000))
   return { con, den: dmy(den) }
+}
+/** Đang trải nghiệm gói khác: trả gói thật để có đường quay về, không thì null */
+export const goiGoc = (s: Session) => s.traiNghiem?.donVi === s.donVi && s.traiNghiem.goi !== s.goi ? s.traiNghiem : null
+export const traiNghiemGoi = (s: Session, g: Goi): Partial<Session> => {
+  const goc = s.traiNghiem?.donVi === s.donVi ? s.traiNghiem : { donVi: s.donVi, goi: s.goi, cheDo: s.cheDo }
+  return g === goc.goi ? { goi: g, cheDo: goc.cheDo, traiNghiem: undefined } : { goi: g, traiNghiem: goc }
 }
 export const donViHienTai = (s: Session) => dsDonVi(s).find(d => d.id === s.donVi) ?? DON_VI[0]
 /** Công ty của cửa hàng: công ty đã chọn lại ở Danh mục cửa hàng, chưa chọn là đơn vị đang mở (T711) */

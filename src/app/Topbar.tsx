@@ -1,7 +1,7 @@
 // Thanh trên: đơn vị kế toán, cửa hàng làm việc, nút "Trải nghiệm gói" đổi gói, tài khoản. Vai trò lấy theo tài khoản đăng nhập.
 // Tìm nhanh nằm ở sidebar; kỳ chọn ở bộ lọc từng màn.
 import { useNavigate } from 'react-router-dom'
-import { donViHienTai, dsCuaHang, dsDonVi, dungThuDv, loaiHinhDv, useSession, cheDoHienTai, denBoMst } from './session'
+import { donViHienTai, dsCuaHang, dsDonVi, dungThuDv, loaiHinhDv, useSession, cheDoHienTai, denBoMst, goiGoc, traiNghiemGoi } from './session'
 import { cheDoCuaGoi } from './che-do'
 import { GOI, GOIS, demTheoGoi } from './plan'
 import { NutThanhTren } from './thong-bao/ThanhTren'
@@ -19,6 +19,8 @@ export function Topbar({ onSearch }: { onSearch?: () => void }) {
   const dv = donViHienTai(s)
   const dt = dungThuDv(s)
   const themDv = useThemDonVi()
+  const goc = goiGoc(s)
+  const goiThat = goc?.goi ?? s.goi
   const dsCn = dsCuaHang(s)
   const cn = dsCn.find(c => c.id === s.cuaHang)
   const ten = s.ten.split(' ').slice(-2).map(x => x[0]).join('')
@@ -84,6 +86,8 @@ export function Topbar({ onSearch }: { onSearch?: () => void }) {
       {/* đơn vị đang dùng thử: còn bao nhiêu ngày, bấm mở Gói thuê bao để mua (T158) */}
       {dt && <button type="button" className={`tb-dung-thu${dt.con <= 7 ? ' gan-het' : ''}`} title={`Dùng thử đến ${dt.den}. Bấm để chọn gói`} onClick={() => nav('/app/he-thong/goi-thue-bao')}>
         <Icon n="clock" className="ic sm" /><span>Dùng thử · còn <b>{dt.con}</b> ngày</span></button>}
+      {goc && <button type="button" className="tb-dung-thu" title={`Đang trải nghiệm gói ${GOI[s.goi].ten}`} onClick={() => set(traiNghiemGoi(s, goc.goi))}>
+        <Icon n="swap" className="ic sm" /><span>Quay về gói <b>{GOI[goc.goi].ten}</b></span></button>}
       <Dropdown btnClass="demo" align="end" width={330} title="Bấm để trải nghiệm giao diện các gói khác"
         label={<><Icon n="sparkle" className="ic sm" /><span>Trải nghiệm gói</span><Pk g={s.goi} /><Icon n="chevd" className="ic sm" /></>}>
         {dong => <>
@@ -92,7 +96,7 @@ export function Topbar({ onSearch }: { onSearch?: () => void }) {
             const n = demTheoGoi(g)
             return (
               <MenuItem key={g} on={s.goi === g} icon={<span className={`mi-goi ${GOI[g].cls}`}>{g}</span>}
-                desc={<>{cheDoCuaGoi(g).ngan} · {n.co}/{n.tong} tính năng</>} onClick={() => { set({ goi: g }); dong() }}>{GOI[g].ten}</MenuItem>
+                desc={<>{cheDoCuaGoi(g).ngan} · {n.co}/{n.tong} tính năng{GOIS.indexOf(g) > GOIS.indexOf(goiThat) && ' · Nên trải nghiệm'}</>} onClick={() => { set(traiNghiemGoi(s, g)); dong() }}>{GOI[g].ten}</MenuItem>
             )
           })}
         </>}

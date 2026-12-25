@@ -1,7 +1,7 @@
 // Màn hình Gói thuê bao (T119), bán theo cửa hàng (T1143, QD148): danh sách cửa hàng, mua hàng, gia hạn, thay đổi gói, training
 import { useState } from 'react'
 import type { ScreenProps } from '../types'
-import { useSession, donViHienTai, cheDoHienTai, dsCuaHang, dungThuDv, loaiHinhDv, ngayLamViecDv } from '../../app/session'
+import { useSession, donViHienTai, cheDoHienTai, dsCuaHang, dungThuDv, loaiHinhDv, ngayLamViecDv, goiGoc, traiNghiemGoi } from '../../app/session'
 import { DON_VI } from '../../data/mock'
 import { chuyenCuaHang, cuaHangChuaDung } from '../onboarding/cua-hang-fabi'
 import { GOIS, GOI, type Goi } from '../../app/plan'
@@ -17,7 +17,10 @@ const TT = { hd: ['Đang hoạt động', 'ok'], thu: ['Đang dùng thử', 'inf
 type Man = { v: 'ds' } | { v: 'goi'; them?: boolean } | { v: 'don'; goi: GoiTraPhi; cu?: GoiTraPhi; them?: boolean } | { v: 'them' } | { v: 'train' }
 
 export function GoiThueBao({ sc }: ScreenProps) {
-  const { s, set, toast } = useSession()
+  const { s: phien, set, toast } = useSession()
+  // đang trải nghiệm gói khác thì màn này vẫn theo gói đang dùng thật
+  const goc = goiGoc(phien)
+  const s = goc ? { ...phien, goi: goc.goi, cheDo: goc.cheDo } : phien
   const dv = donViHienTai(s)
   const thu = dungThuDv(s)
   const cuaHang = dsCuaHang(s)
@@ -105,7 +108,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
   const xacNhanDoi = () => {
     const g = xem!
     if (g === 'S') {
-      set({ goi: 'S', thueBao: luuTb({ han: {}, don: tb.don }), dungThu: { ...s.dungThu, [s.donVi]: '' } })
+      set({ traiNghiem: undefined, goi: 'S', thueBao: luuTb({ han: {}, don: tb.don }), dungThu: { ...s.dungThu, [s.donVi]: '' } })
       toast(`Đã chuyển đơn vị ${dv.viettat} sang gói ${GOI.S.ten}`)
       xongViec()
     } else if (conHan.length && !free) moDon(g, s.goi as GoiTraPhi)
@@ -168,7 +171,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
           thueBao[id] = { ...t, han: hanCon }
         }
       }
-      set({ goi, thueBao, dungThu: { ...s.dungThu, [s.donVi]: '' }, ...(muaMoi && gan) })
+      set({ traiNghiem: undefined, goi, thueBao, dungThu: { ...s.dungThu, [s.donVi]: '' }, ...(muaMoi && gan) })
       toast('Thanh toán thành công (giả lập)', { phu: nd })
       xongViec()
     }
@@ -227,6 +230,8 @@ export function GoiThueBao({ sc }: ScreenProps) {
   return (
     <div className="page gtb-page ht-trang tbao">
       <h1 className="sr-only">{sc.ten || 'Gói thuê bao'}</h1>
+      {goc && <div className="note" role="status"><span>Bạn đang trải nghiệm gói {TEN_DAY_DU[phien.goi]}. Màn này vẫn theo gói đang dùng.{' '}
+        <button type="button" className="tbao-lk tbao-link" onClick={() => set(traiNghiemGoi(phien, goc.goi))}>Quay về gói {GOI[goc.goi].ten}</button></span></div>}
 
       {man.v === 'train' && (
         <Training hdDau={hdMacDinh} onDong={moDs} onXong={(n, tien) => {
@@ -388,7 +393,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
           <div className="card gtb-dialog" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
             <div className="gtb-dialog-header"><h3 style={{ margin: 0, fontSize: 17 }}>Thay đổi gói dịch vụ</h3></div>
             <div className="gtb-dialog-body tbao-hoi">
-              <p>Thay đổi gói dịch vụ áp dụng cho toàn bộ cửa hàng của <b>{dv.ten} - MST {dv.mst}</b>. Bạn có muốn tiếp tục không?</p>
+              <p>Thay đổi gói dịch vụ áp dụng cho toàn bộ cửa hàng của <b>{dv.ten} - MST {dv.mst}</b>. Bạn cần gia hạn thuê bao theo gói mới để được hỗ trợ. Bạn có muốn tiếp tục không?</p>
             </div>
             <div className="row" style={{ justifyContent: 'flex-end', gap: 10 }}>
               <button type="button" className="btn" onClick={() => setHoi(false)}>Không tiếp tục</button>
