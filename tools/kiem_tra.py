@@ -5891,11 +5891,18 @@ def kiem_tra_t1138_chuyen_quy():
             pg.evaluate(f"localStorage.setItem('iacc-cloud-session', {json.dumps(phien(goi))})")
             pg.goto(URL + f'?goi={goi}#/app/tien/2-1-1/cq-1')
             pg.wait_for_selector('.m-tc-card-chi-tiet', timeout=15000)
-            chu = ' '.join(pg.locator('.m-xp-the-ht').all_inner_texts())
-            if goi == 'PR' and not ('Nợ 1121' in chu and 'Có 1111' in chu):
+            the = pg.locator('.m-tc-seg-btn').all_inner_texts()
+            if goi == 'PL':
+                if the != ['Chi tiết', 'Đính kèm', 'Lịch sử'] or pg.locator('.m-xp-the-ht').count():
+                    loi.append(f'T1138: phiếu chuyển quỹ Plus không được hiện hạch toán (thẻ: {the})')
+                continue
+            if the != ['Chi tiết', 'Hạch toán', 'Lịch sử']:   # T1141
+                loi.append(f'T1141: phiếu chuyển quỹ Pro sai thẻ (thấy: {the})')
+                continue
+            pg.locator('.m-tc-seg-btn', has_text='Hạch toán').click()
+            chu = ' '.join(' '.join(pg.locator('.m-t600-bt-the').all_inner_texts()).split())
+            if 'Nợ 1121' not in chu or 'Có 1111' not in chu:
                 loi.append(f'T1138: phiếu chuyển quỹ Pro thiếu Nợ 1121, Có 1111 (thấy: {chu})')
-            if goi == 'PL' and chu:
-                loi.append(f'T1138: phiếu chuyển quỹ Plus không được hiện hạch toán (thấy: {chu})')
         b.close()
     return loi
 

@@ -10,10 +10,11 @@ import { MLichSu } from './MLichSu'
 import { useDongChungTu } from '../generic/VoucherScreen'
 import { ThongBao } from '../ThongBao'
 import type { Dong } from '../generic/gen'
-import { tinhButToan } from './butToan'
+import { tenTk, tinhButToan } from './butToan'
+import { MButToan } from './MButToan'
 import { CUA_HANG, khoaSoDenCua } from '../../data/mock'
 import { laLyChiPhi } from '../generic/danhMucStore'
-import { tcNhuStandard } from '../../app/plan'
+import { kieuGhiSoDv, tcNhuStandard } from '../../app/plan'
 import { tkQuyCua } from '../../modules/tien/dinh-khoan-pro'
 
 export interface MDtThuChiXemProps extends ScreenProps {
@@ -35,7 +36,7 @@ export interface MDtThuChiXemProps extends ScreenProps {
   cuaHangTen: string
 }
 
-type TabType = 'chitiet' | 'dinhkem' | 'lichsu'
+type TabType = 'chitiet' | 'hachtoan' | 'dinhkem' | 'lichsu'
 
 export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
   sc,
@@ -107,8 +108,7 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
     if (tcNhuStandard(s.goi)) return []   // gói Plus như Standard, không hiện bút toán (T733)
     return tinhButToan(
       cfg,
-      // Chuyển quỹ: một cặp cho cả phiếu, Nợ theo Đến quỹ, Có theo Từ quỹ như bản web (T1138)
-      isCq ? [{ ...dsDong[0], tkNo: tkQuyCua(denQuy), tkCo: tkQuyCua(tuQuy), tien: tongSoTien }] : dsDong,
+      dsDong,
       tongSoTien,
       0,
       0,
@@ -118,9 +118,13 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
       isChi ? 'chi' : isThu ? 'thu' : 'cq',
       row.loai === 'chi' || row.loai === 'thu' ? 'tienmat' : 'chuyenkhoan',
     )
-  }, [s.goi, cfg, dsDong, tongSoTien, row, s.cheDo, isChi, isThu, isCq, tuQuy, denQuy])
+  }, [s.goi, cfg, dsDong, tongSoTien, row, s.cheDo, isChi, isThu])
 
-  // Chuyển quỹ hiện trên phần Chi tiết để mở phiếu là thấy (T1138), phiếu thu, chi hiện dưới Chi tiết
+  // Chuyển quỹ gói Pro có thẻ Hạch toán thay thẻ Đính kèm: mỗi dòng một cặp, Nợ theo Đến quỹ, Có theo Từ quỹ như bản web (T1141)
+  const coTabHt = isCq && kieuGhiSoDv(s) !== 'khong'
+  const tk = (so: string) => ({ so, ten: tenTk(so, s.cheDo).ten })
+  const capCq = coTabHt ? dsDong.map(d => ({ no: tk(tkQuyCua(denQuy)), co: tk(tkQuyCua(tuQuy)), dg: String(d.ten ?? ''), tien: Number(d.tien) || 0 })) : []
+
   const theHachToan = dsButToan.length > 0 && (
     <div className="m-xp-the-ht" style={{ margin: '0 16px 16px' }}>
       <div className="m-tc-nhom-chu" style={{ margin: '8px 0 4px' }}>HẠCH TOÁN</div>
@@ -206,8 +210,19 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
           >
             Chi tiết
           </button>
+          {coTabHt && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tabHien === 'hachtoan'}
+              className={`m-tc-seg-btn${tabHien === 'hachtoan' ? ' on' : ''}`}
+              onClick={() => setTab('hachtoan')}
+            >
+              Hạch toán
+            </button>
+          )}
           {/* Gói Free không có tab Đính kèm (T527) */}
-          {s.goi !== 'S' && (
+          {s.goi !== 'S' && !coTabHt && (
             <button
               type="button"
               role="tab"
@@ -321,8 +336,6 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
               )}
             </div>
 
-            {isCq && theHachToan}
-
             {/* Nhóm Chi tiết */}
             <div className="m-tc-nhom-chu">
               CHI TIẾT ({dsDong.length} DÒNG)
@@ -345,6 +358,12 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
 
             {!isCq && theHachToan}
           </>
+        )}
+
+        {tabHien === 'hachtoan' && (
+          <div style={{ padding: '0 16px' }}>
+            <MButToan cap={capCq} />
+          </div>
         )}
 
         {/* 4. Tab Đính kèm (chỉ gói Plus/Pro) (T527) */}

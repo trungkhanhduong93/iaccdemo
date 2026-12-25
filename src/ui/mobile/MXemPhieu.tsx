@@ -30,6 +30,7 @@ import { MChon } from './MChon'
 import { MTrong } from './MTrong'
 import { chieuTien } from './chieuTien'
 import { tinhButToan } from './butToan'
+import { MButToan, type CapButToan } from './MButToan'
 import { MDtThuChiXem } from './MDtThuChiXem'
 import { MThanhToanNgay, lapPhieuChiTraNcc, type ThongTinTt } from './MThanhToanNgay'
 
@@ -258,7 +259,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
   }, [cfg, dsDong, tongTien, tongCk, tongThue, row, nv, s.cheDo, nhom, s.goi])
 
   const capButToan = useMemo(() => {
-    const caps: { no: { so: string; ten: string }; co: { so: string; ten: string }; dg: string; tien: number }[] = []
+    const caps: CapButToan[] = []
     for (let i = 0; i < dsButToan.length; i += 2) {
       const no = dsButToan[i]
       const co = dsButToan[i + 1]
@@ -269,7 +270,6 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
     }
     return caps
   }, [dsButToan])
-  const tongNoCo = useMemo(() => capButToan.reduce((a, c) => a + c.tien, 0), [capButToan])
 
   const danhSachThamChieu = useMemo(() => {
     const ds: { so: string; url: string }[] = []
@@ -1539,44 +1539,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
         {/* Tab Bút toán / Hạch toán */}
         {tab === 'buttoan' && (
           nhomMb === 'mua' ? (
-            <div style={{ padding: '0 4px' }}>
-              <div className="m-t600-nhom-tieu" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span>BÚT TOÁN</span>
-                <span style={{ color: 'var(--muted)', fontWeight: 'normal', textTransform: 'none', fontSize: 13 }}>
-                  {capButToan.length} cặp · tự sinh khi lưu
-                </span>
-              </div>
-              {capButToan.length === 0 ? (
-                <div className="m-card" style={{ padding: 16, textAlign: 'center', color: 'var(--muted)', background: '#fff', borderRadius: 10, marginTop: 8 }}>
-                  Không có bút toán hạch toán
-                </div>
-              ) : (
-                capButToan.map((cap, i) => (
-                  <div key={i} className="m-t600-bt-the">
-                    <div className="m-t600-bt-hang-dau">
-                      <span>{cap.dg}</span>
-                      <b className="num">{money(cap.tien)}</b>
-                    </div>
-                    <div className="m-t600-bt-dong-tk">
-                      <span className="m-t600-chip-no">Nợ</span>
-                      <b>{cap.no.so}</b>
-                      <span className="m-t600-ten-tk">{cap.no.ten}</span>
-                    </div>
-                    <div className="m-t600-bt-dong-tk">
-                      <span className="m-t600-chip-co">Có</span>
-                      <b>{cap.co.so}</b>
-                      <span className="m-t600-ten-tk">{cap.co.ten}</span>
-                    </div>
-                  </div>
-                ))
-              )}
-              {capButToan.length > 0 && (
-                <div className="m-t600-tong-but-toan">
-                  <span>Tổng Nợ = Tổng Có</span>
-                  <b className="num">{money(tongNoCo)} đ</b>
-                </div>
-              )}
-            </div>
+            <MButToan cap={capButToan} />
           ) : (
             <>
               <div className="m-pb-nhom">HẠCH TOÁN</div>
