@@ -302,7 +302,7 @@ function NguoiGioiThieu() {
   }
   return (
     <div className="tbao-gt">
-      <p><label htmlFor="tbao-gt">Người giới thiệu</label> <span className="muted">(ID người giới thiệu có thể là email nhân viên iPOS hoặc mã đối tác đã tư vấn)</span></p>
+      <p><label htmlFor="tbao-gt">Người giới thiệu</label> <span className="muted">(email nhân viên iPOS hoặc mã đối tác đã tư vấn)</span></p>
       <div>
         <span><Icon n="users" className="ic sm" /><input id="tbao-gt" className="inp" placeholder="Người giới thiệu" value={v}
           onChange={e => { setV(e.target.value); setSai(false) }} onKeyDown={e => { if (e.key === 'Enter' && v.trim()) kiem() }} /></span>
