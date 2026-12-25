@@ -57464,7 +57464,8 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-goi .tbao-cd { margin-top: 4px; padding: 6px 12px; }
 .tbao-goi .tbao-tn { gap: 2px; margin: 4px 0; }
 .tbao-gt { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-.tbao-gt > label { font-weight: 600; color: var(--ink); }
+.tbao-gt > p { margin: 0; }
+.tbao-gt > p > label { font-weight: 600; color: var(--ink); }
 .tbao-gt > div { display: flex; gap: 10px; }
 .tbao-gt > div > span { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
 .tbao-gt > div > span .ic { position: absolute; left: 10px; }

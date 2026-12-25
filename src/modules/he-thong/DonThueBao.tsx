@@ -302,14 +302,13 @@ function NguoiGioiThieu() {
   }
   return (
     <div className="tbao-gt">
-      <label htmlFor="tbao-gt">Người giới thiệu</label>
+      <p><label htmlFor="tbao-gt">Người giới thiệu</label> <span className="muted">(ID người giới thiệu có thể là email nhân viên iPOS hoặc mã đối tác đã tư vấn)</span></p>
       <div>
         <span><Icon n="users" className="ic sm" /><input id="tbao-gt" className="inp" placeholder="Người giới thiệu" value={v}
           onChange={e => { setV(e.target.value); setSai(false) }} onKeyDown={e => { if (e.key === 'Enter' && v.trim()) kiem() }} /></span>
         <button type="button" className="btn" disabled={!v.trim()} onClick={kiem}>Kiểm tra</button>
       </div>
       {sai && <small className="tbao-gt-bao" role="alert">Không tìm thấy người giới thiệu.</small>}
-      <small className="muted">ID người giới thiệu có thể là email nhân viên iPOS hoặc mã đối tác đã tư vấn</small>
     </div>
   )
 }
