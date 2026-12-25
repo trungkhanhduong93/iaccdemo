@@ -1,4 +1,4 @@
-// Đồng bộ phiếu iPOS Inventory (IVT) về gói Standard (T1134, QD146): nhập mua thành phiếu Mua hàng 4.1.1, thanh toán công nợ thành Phiếu chi,
+// Đồng bộ phiếu iPOS Inventory (IVT) về gói Standard (T1134, T1136, QD146): nhập mua thành phiếu Mua hàng 4.1.1,
 // kiểm kê lấy tồn thực tế thành phiếu Kiểm kê rồi sinh phiếu xuất, nhập điều chỉnh như phiếu lập tay.
 // Chỉ chạy khi người dùng bấm Đồng bộ IVT. Phiếu thuộc kỳ đã khoá sổ thì chờ, mở khoá sổ rồi đồng bộ lại.
 import type { Goi } from '../../app/plan'
@@ -8,16 +8,14 @@ import { rng } from '../../ui/format'
 import { tongDong, type Dong } from '../../ui/generic/gen'
 import { ghiNhatKy, laDaXoa, napPhieu, phieuPhien, soKeTiep } from '../../ui/generic/daXoa'
 import { addCatalogRow, getAllCatalogRows } from '../../ui/generic/danhMucStore'
-import { DS_QUY_TIEN_112 } from '../danh-muc/data'
 import { MAN_DC, MAN_KK, phieuDieuChinh, type LoaiDc } from '../kho/dieu-chinh'
 
 export type ManIvt = 'mua' | 'kk'
-type LoaiIvt = 'nm' | 'tt' | 'kk'
+type LoaiIvt = 'nm' | 'kk'
 export interface PhieuIvt { ma: string; loai: LoaiIvt; ngay: string; cn: string; kho: string }
-export const TEN_LOAI_IVT: Record<LoaiIvt, string> = { nm: 'Nhập mua', tt: 'Thanh toán công nợ', kk: 'Kiểm kê' }
-export const LY_TT_IVT = 'Thanh toán nợ NCC từ IVT'
-const MAN: Record<LoaiIvt, string> = { nm: 'mua-hang/4-1-1', tt: 'tien/2-1-1', kk: MAN_KK }
-const TIEN_TO: Record<LoaiIvt, string> = { nm: 'MH', tt: 'PC', kk: 'KK' }
+export const TEN_LOAI_IVT: Record<LoaiIvt, string> = { nm: 'Nhập mua', kk: 'Kiểm kê' }
+const MAN: Record<LoaiIvt, string> = { nm: 'mua-hang/4-1-1', kk: MAN_KK }
+const TIEN_TO: Record<LoaiIvt, string> = { nm: 'MH', kk: 'KK' }
 
 /** Phiếu đồng bộ về chỉ xem và xoá, không sửa: thu chi FABi ở mọi gói, phiếu IVT ở gói Standard (QD146) */
 export const laPhieuDongBo = (modKey: string, r: Row | undefined, goi: Goi) =>
@@ -35,7 +33,6 @@ const nhieu = (loai: LoaiIvt, tienTo: string, tu: number, ds: [string, number][]
 const T10: [string, number][] = [1, 2, 3, 4, 5, 6].flatMap(d => CUA_HANG.map((_, c): [string, number] => [`${p2(d)}/10/2026`, c]))
 const DS_IVT: PhieuIvt[] = [
   ...nhieu('nm', 'NM', 371, [['28/08/2026', 0], ['31/08/2026', 1], ['14/09/2026', 0], ['21/09/2026', 1], ['28/09/2026', 2], ...T10]),
-  ...nhieu('tt', 'TT', 91, [['31/08/2026', 0], ['25/09/2026', 2], ['02/10/2026', 0], ['03/10/2026', 1], ['05/10/2026', 2], ['06/10/2026', 0]]),
   ...nhieu('kk', 'KK', 31, [['31/08/2026', 1], ['05/10/2026', 0], ['06/10/2026', 2], ['06/10/2026', 1]]),
 ]
 /** Dòng kiểm kê: thứ tự hàng trong NVL, tồn hệ thống, tồn thực tế đếm trên IVT */
@@ -81,11 +78,6 @@ function vaoSo(p: PhieuIvt, ai: string) {
     const ncc = nccCua(p), dong = dongMua(p)
     taoDanhMucThieu(ncc, dong)
     nap({ ...chung, ...tongDong(dong), doiTuong: ncc.ten, maDt: ncc.ma, _dong: dong, _kho: p.kho, _httt: 'congno' })
-  } else if (p.loai === 'tt') {
-    const ncc = nccCua(p), tien = (5 + Math.floor(rng(`${p.ma}-tien`)() * 40)) * 100_000
-    const quy = DS_QUY_TIEN_112.find(q => q.ma === `TM0${CUA_HANG.indexOf(ch) + 1}`)
-    nap({ ...chung, loai: 'chi', tenLoai: 'Chi tiền mặt', doiTuong: ncc.ten, maDt: ncc.ma, tien, thue: 0, tong: tien, _quy: quy?.ten, _lyDo: LY_TT_IVT,
-      _dong: [{ ma: '', ten: dg, dvt: '', sl: 1, gia: tien, tien, ts: 0, thue: 0, ly: LY_TT_IVT, dt: ncc.ten, km: '', cv: '', tkNo: '331', tkCo: '1111' }] })
   } else {
     const dong: Dong[] = DONG_KK[p.ma].map(([i, tonHt, tonTt]) => {
       const h = NVL[i]
@@ -103,8 +95,8 @@ const dangCho: Record<ManIvt, Set<string>> = { mua: new Set(), kk: new Set() }
 export const phieuIvtCho = (man: ManIvt) => DS_IVT.filter(p => dangCho[man].has(p.ma))
 
 const ngaySo = (n: string) => { const [d, m, y] = n.split('/').map(Number); return new Date(y, m - 1, d).getTime() }
-export interface LocIvt { tu: Date; den: Date; chon: string[]; loai: LoaiIvt[] }
-export const locIvt = (l: LocIvt) => DS_IVT.filter(p => l.loai.includes(p.loai) && l.chon.includes(p.cn) && ngaySo(p.ngay) >= l.tu.getTime() && ngaySo(p.ngay) <= l.den.getTime())
+export interface LocIvt { tu: Date; den: Date; chon: string[]; loai: LoaiIvt }
+export const locIvt = (l: LocIvt) => DS_IVT.filter(p => l.loai === p.loai && l.chon.includes(p.cn) && ngaySo(p.ngay) >= l.tu.getTime() && ngaySo(p.ngay) <= l.den.getTime())
 
 /** Lấy các phiếu về, trả số phiếu vừa vào sổ. Phiếu đã từng lấy về, kể cả đã xoá, chỉ lấy lại khi lamLai */
 export function dongBoIvt(man: ManIvt, ds: PhieuIvt[], lamLai: boolean, ai: string): number {

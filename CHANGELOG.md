@@ -12,7 +12,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 - T1130: Tính khấu hao theo từng tháng, chọn cửa hàng, mỗi cửa hàng ra một chứng từ ở Chứng từ khác. Thẻ thiếu thông tin được báo tên để bổ sung rồi tính lại.
 - T1131: Báo cáo TSCĐ lấy số theo tháng đã tính, thêm 7.2.5 Bảng tính và phân bổ khấu hao.
 - T1132: Gói Pro bỏ loại Tài sản cố định khỏi thẻ phân bổ 8.1.1. Điện thoại xem thẻ, báo cáo và tính khấu hao được.
-- T1134: Gói Standard có nút Đồng bộ IVT ở Mua hàng, lấy phiếu nhập mua và phiếu thanh toán công nợ (thành phiếu chi). Ở Kiểm kê, nút này lấy tồn thực tế rồi sinh phiếu điều chỉnh.
+- T1134: Gói Standard có nút Đồng bộ IVT ở Mua hàng, lấy phiếu nhập mua (T1136 bỏ phiếu thanh toán công nợ). Ở Kiểm kê, nút này lấy tồn thực tế rồi sinh phiếu điều chỉnh.
 - T1134: Phiếu IVT thuộc kỳ đã khoá sổ hiện trong hộp cảnh báo, kèm nhãn vàng trên danh sách. Mở khoá sổ rồi bấm Đồng bộ lại.
 - T1134: Phiếu thu chi FABi xoá được, không sửa được. Muốn lấy lại phiếu đã xoá thì tích "Đồng bộ lại phiếu đã có".
 

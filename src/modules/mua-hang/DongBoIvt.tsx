@@ -11,7 +11,7 @@ import { Icon } from '../../ui/Icon'
 import { TEN_LOAI_IVT, dongBoIvt, locIvt, phieuIvtCho, type ManIvt, type PhieuIvt } from './dong-bo-ivt'
 
 const CHU: Record<ManIvt, { ten: string; phu: string; luuY: string }> = {
-  mua: { ten: 'mua hàng', phu: 'Chọn kỳ, loại phiếu và cửa hàng cần lấy về.', luuY: '' },
+  mua: { ten: 'mua hàng', phu: 'Chọn kỳ và cửa hàng cần lấy phiếu nhập mua.', luuY: '' },
   kk: { ten: 'kiểm kê', phu: 'Chọn kỳ và cửa hàng cần lấy phiếu kiểm kê.', luuY: 'Lưu ý: Hệ thống chỉ đồng bộ số liệu kiểm kê thực tế và xử lý chênh lệch điều chỉnh tại Accounting.' },
 }
 
@@ -69,18 +69,14 @@ export function NutDongBoIvt({ man }: { man: ManIvt }) {
           nhanDs="Cửa hàng đồng bộ"
           ds={CUA_HANG.map(c => ({ ma: c.id, ten: c.ten }))}
           chonSan={CUA_HANG.map(c => c.id)}
-          coLoaiPhieu={man === 'mua'}
-          nhanLoaiThu="Nhập mua"
-          nhanLoaiChi="Thanh toán công nợ"
           nhanLamLai="Đồng bộ lại phiếu đã có"
           ghiChuLamLai="Gồm cả phiếu đã xoá trên Accounting"
           nutChinh="Đồng bộ ngay"
           donVi="phiếu"
           onDong={() => setHop(false)}
-          onDongBo={({ tu, den, chon, lamLai, loaiThu, loaiChi }) => {
+          onDongBo={({ tu, den, chon, lamLai }) => {
             if (chon.length === 1) return   // chọn đúng 1 cửa hàng là ca lỗi giả như các hộp đồng bộ khác (T950)
-            const loai = man === 'kk' ? ['kk' as const] : [...(loaiThu ? ['nm' as const] : []), ...(loaiChi ? ['tt' as const] : [])]
-            const vao = dongBoIvt(man, locIvt({ tu, den, chon, loai }), lamLai, s.ten)
+            const vao = dongBoIvt(man, locIvt({ tu, den, chon, loai: man === 'kk' ? 'kk' : 'nm' }), lamLai, s.ten)
             setHop(false)
             setKq(ketQua(vao))
           }}

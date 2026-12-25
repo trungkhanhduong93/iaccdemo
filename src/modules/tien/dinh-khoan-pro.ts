@@ -49,7 +49,7 @@ export function tkCongNoDoiTuong(ten: string): string {
 
 /** Lý do thu, chi lấy tài khoản công nợ của đối tượng khi đã chọn đối tượng:
  *  thu nợ khách, thu tiền bán hàng, đi vay; trả tiền nhà cung cấp, đặt cọc trước cho nhà cung cấp, trả nợ vay */
-const MA_LY_THEO_DT = ['THU02', 'THU04', 'THU10', 'CHI02', 'CHI16', 'CHI23', 'CHI32', 'CHI36']
+const MA_LY_THEO_DT = ['THU02', 'THU04', 'THU10', 'CHI02', 'CHI16', 'CHI23', 'CHI32']
 function lyTheoDoiTuong(ly: { ma?: unknown; ten?: unknown; dung?: unknown }): boolean {
   return MA_LY_THEO_DT.includes(chu(ly.ma)) || (dungCho(ly.dung, 'Chi tiền') && fold(chu(ly.ten)).includes('dat coc'))
 }
