@@ -425,7 +425,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
     }
   } else if (!chiXem && coNutGhiSo) {
     if (row.tt === 'ghi') {
-      nutPhu = {
+      if (!row._kh) nutPhu = {   // chứng từ khấu hao chỉ xem (T1130)
         nhan: 'Bỏ ghi sổ',
         action: () => setHoiBoGhi(true),
       }
