@@ -1574,7 +1574,10 @@ Người dùng dinhlanphuongipacc duyệt bản đề xuất ngày 25/12/2026. T
 - Giá mỗi cửa hàng mỗi năm: Plus 2.400.000 đ (chuỗi 1.800.000 đ), Pro 4.200.000 đ (chuỗi 3.000.000 đ). Giá chuỗi khi cửa hàng còn hạn cộng cửa hàng mua trong đơn từ 3, áp cả đơn.
 - Triển khai ban đầu 1.500.000 đ một ngày, bắt buộc ở lần mua đầu. Buổi thêm, training 1.000.000 đ một buổi.
 - Mã giảm giá tách riêng thuê bao và phí triển khai. Mã triển khai chỉ có ở lần mua đầu.
-- Không còn Mua thêm cửa hàng: tích cửa hàng trong danh sách là Mua hàng hoặc Gia hạn.
+- Trong danh sách cửa hàng của đơn vị, tích cửa hàng là Mua hàng hoặc Gia hạn.
+- Ô thông tin đơn vị có nút Thay đổi gói dịch vụ, Mua thêm cửa hàng (Plus, Pro) hoặc Thêm cửa hàng (Standard), Đặt training. Thêm cửa hàng mở danh sách cửa hàng chưa thuộc MST nào.
+- Cửa hàng còn hạn gói cũ: hỏi trước khi mua. Khác gói thì quy đổi theo giá sang gói của đơn vị, cùng gói thì cộng tiếp ngày còn lại.
+- Đơn vị Standard thêm được miễn phí cửa hàng không còn hạn (agent đề xuất, chờ người dùng xác nhận).
 - Đổi Plus, Pro: cảnh báo, chọn gói, xác nhận, rồi mua thuê bao gói mới cho mọi cửa hàng còn hạn. Ngày còn lại quy đổi theo giá, hạn mới bằng ngày quy đổi cộng 1 năm.
 - Về Standard được, mất số ngày còn lại, không hoàn tiền.
 - Đơn hàng có thông tin xuất hoá đơn điện tử, điền sẵn theo đơn vị và người đang mua, sửa được.

@@ -13,7 +13,7 @@ export const NHAC_TRUOC = 30         // ngày
 export interface DonTB { ngay: string; nd: string; tien: number }
 /** han: mã cửa hàng (hoặc 'moiN' là suất chưa gắn cửa hàng) → ngày hết hạn dd/mm/yyyy */
 /** thu: cửa hàng còn đang dùng thử sau khi đơn vị đã mua cửa hàng khác → ngày hết dùng thử */
-export interface ThueBao { han: Record<string, string>; don: DonTB[]; thu?: Record<string, string> }
+export interface ThueBao { han: Record<string, string>; don: DonTB[]; thu?: Record<string, string>; goi?: Goi }
 
 export const vnd = (n: number) => n.toLocaleString('vi-VN') + ' đ'
 
@@ -87,6 +87,11 @@ export const CAU_HOI: [string, string][] = [
   ['Đang dùng Plus muốn lên Pro, hoặc ngược lại?', 'Mua thuê bao gói mới theo năm. Số ngày còn lại của gói cũ được quy đổi sang ngày của gói mới.'],
   ['Hết hạn thì sao?', `Phần mềm nhắc trước ${NHAC_TRUOC} ngày, không có ân hạn. Gia hạn để tiếp tục dùng gói trả phí.`],
 ]
+
+/** Dữ liệu mẫu cho cửa hàng chưa thuộc MST nào nhưng từng mua thuê bao ở đơn vị cũ: gói cũ, số ngày còn lại (âm là đã hết hạn) */
+export const GOI_CU_MAU: Record<string, { goi: GoiTraPhi; ngay: number }> = {
+  gv: { goi: 'PL', ngay: 120 }, hk: { goi: 'PR', ngay: 200 }, cg: { goi: 'PL', ngay: -20 },
+}
 
 export const TEN_DAY_DU: Record<Goi, string> = { S: 'iPOS Accounting Standard', PL: 'iPOS Accounting Plus', PR: 'iPOS Accounting Pro' }
 export const LINK_SO_SANH = 'https://iposvni.gitbook.io/accounting/tra-cuu/so-sanh-goi'

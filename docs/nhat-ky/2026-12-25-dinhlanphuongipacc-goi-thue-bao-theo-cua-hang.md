@@ -29,6 +29,12 @@
 - Chưa bấm thử: đặt training, Plus lên Pro, đơn vị dùng thử, hộ kinh doanh.
 - Chưa làm mới file xlsx vì máy thiếu module `build_present`.
 
+## Thêm cửa hàng
+
+- Nút Thay đổi gói dịch vụ lên ô thông tin đơn vị, thêm Mua thêm cửa hàng, Thêm cửa hàng. Gói và hạn cũ của cửa hàng chưa gán là dữ liệu mẫu `GOI_CU_MAU`.
+- Chờ xác nhận: đơn vị Standard thêm miễn phí cửa hàng không còn hạn.
+- Đã bấm thử: mua thêm 4 cửa hàng ở gói Pro tới thanh toán; cảnh báo ở gói Standard.
+
 ## Dở dang, việc tiếp theo
 
 - Điện thoại (`MGoiThueBao.tsx`) mới đổi giá, còn nút đổi gói kiểu cũ, chưa có hạn theo cửa hàng và luồng mua.

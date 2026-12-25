@@ -125,19 +125,19 @@ export const huongDan: Record<string, HuongDanMan> = {
   'goi-thue-bao': {
     muc: 'Theo dõi hạn thuê bao từng cửa hàng, mua hàng, gia hạn, thay đổi gói dịch vụ và đặt training.',
     buoc: [
-      { chu: 'Xem gói đang dùng, mã số thuế, số cửa hàng; bấm Đặt training khi cần.', o: 'hienTai' },
+      { chu: 'Xem gói đang dùng. Tại đây có nút thay đổi gói, thêm cửa hàng và Đặt training.', o: 'hienTai' },
       { chu: 'Tích cửa hàng trong danh sách.', o: 'hanCuaHang' },
       { chu: 'Bấm Mua hàng hoặc Gia hạn, nhập mã giảm giá nếu có, kiểm thông tin xuất hoá đơn rồi bấm Thanh toán.', o: 'giaHan' },
-      { chu: 'Đổi gói: bấm Thay đổi gói dịch vụ. Gói Standard chọn gói ở dải ba gói bên dưới.', o: 'giaHan' },
+      { chu: 'Gói Standard chọn gói ở dải ba gói bên dưới.', o: 'giaHan' },
     ],
     luuY: [
       'Mỗi cửa hàng một hạn. Hết hạn thì ngừng hoạt động, không có thời gian ân hạn.',
       'Từ 3 cửa hàng được giá chuỗi.',
     ],
     soDo: [
-      [{ k: 'hienTai', ten: 'Gói đang dùng, mã số thuế, Đặt training', rong: 3 }],
+      [{ k: 'hienTai', ten: 'Gói đang dùng · Thay đổi gói · Thêm cửa hàng · Đặt training', rong: 3 }],
       [{ k: 'hanCuaHang', ten: 'Danh sách cửa hàng', kieu: 'bang' }],
-      [{ k: 'giaHan', ten: 'Thay đổi gói dịch vụ · Mua hàng, Gia hạn', kieu: 'nut' }],
+      [{ k: 'giaHan', ten: 'Mua hàng, Gia hạn', kieu: 'nut' }],
     ],
   },
 }

@@ -57391,5 +57391,6 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-faq details:first-child { border-top: 0; }
 .tbao-faq summary { cursor: pointer; }
 .tbao-faq p { margin: 6px 0 0; }
-.tbao-lienket { justify-content: flex-start; column-gap: 24px; }
+.tbao-lienket { justify-content: space-between; column-gap: 24px; }
+.tbao-lienket button { margin-left: auto; }
 @media (max-width: 600px) { .tbao-hd-o { grid-template-columns: minmax(0, 1fr); } }

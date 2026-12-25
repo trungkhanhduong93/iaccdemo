@@ -37,7 +37,7 @@ export function CacGoi({ dangDung, chon, khoa, onChon, ghiChu }: {
   const [hoi, setHoi] = useState(false)
   return (
     <section className="tbao-goi-khu" data-hd="cacGoi">
-      <h3>Các gói iPOS Accounting</h3>
+      <h3>Chọn gói iPOS Accounting phù hợp với mô hình kinh doanh của bạn</h3>
       <div className="note"><span><b>Cả 3 gói đều phù hợp mô hình chuỗi F&amp;B:</b> quản lý nhiều cửa hàng trong một đơn vị.</span></div>
       <div className="tbao-cac-goi">
         {GOIS.map(g => (
