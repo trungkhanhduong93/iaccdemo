@@ -57405,6 +57405,9 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-sao { color: #c62828; }
 .tbao-goi-ten { align-self: stretch; }
 .tbao-dang-dung { margin-left: auto; }
+.tbao-hien-ten { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tbao-cd { align-self: stretch; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--blue) 6%, #fff); }
+.tbao-cd > span:last-child { display: flex; flex-direction: column; align-items: flex-end; color: var(--ink); }
 .tbao-han { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; }
 .tbao-han legend { padding: 0; margin-bottom: 6px; font-weight: 700; color: var(--ink); }
 .tbao-han label { display: grid; grid-template-columns: auto 1fr; justify-items: start; align-content: start; align-items: center; gap: 4px 8px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }

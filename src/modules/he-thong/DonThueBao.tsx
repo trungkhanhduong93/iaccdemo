@@ -2,7 +2,6 @@
 import { useState, type ReactNode } from 'react'
 import { DIEM_NOI_BAT, GOIS, type Goi } from '../../app/plan'
 import { CAU_HOI, GIA, LINK_SO_SANH, PHI_BUOI, PHI_NGAY, TEN_DAY_DU, THANG_TANG, TK_NHAN, VOUCHER, noiDungCK, tinhDon, vnd, type SoNam } from '../../app/thue-bao'
-import { GoiLogo } from '../../ui/GoiLogo'
 import { Icon } from '../../ui/Icon'
 import { Logo } from '../../ui/Logo'
 import { Pk } from '../../ui/Page'
@@ -54,6 +53,12 @@ function FormHoaDon({ hd, onDoi }: { hd: HoaDon; onDoi: (hd: HoaDon) => void }) 
   )
 }
 
+const CHE_DO_GOI: Record<Goi, string[]> = {
+  S: ['TT152/2025/TT-BTC', 'TT58/2026/TT-BTC'],
+  PL: ['TT152/2025/TT-BTC', 'TT58/2026/TT-BTC'],
+  PR: ['TT133/2016/TT-BTC', 'TT99/2025/TT-BTC'],
+}
+
 /** Dải 3 thẻ gói, dùng ở gói Standard và màn Thay đổi gói dịch vụ. khoa: lý do không chọn được gói đó */
 export function CacGoi({ dangDung, chon, khoa, onChon, ghiChu }: {
   dangDung: Goi; chon: Goi | null; khoa?: Partial<Record<Goi, string>>; onChon: (g: Goi) => void; ghiChu?: ReactNode
@@ -66,12 +71,13 @@ export function CacGoi({ dangDung, chon, khoa, onChon, ghiChu }: {
       <div className="tbao-cac-goi">
         {GOIS.map(g => (
           <div key={g} className={`card tbao-goi${g === dangDung ? ' on' : ''}`}>
-            <span className="tbao-goi-ten"><GoiLogo g={g} size={34} /><Logo cao={24} /><Pk g={g} />{g === dangDung && <span className="chip info tbao-dang-dung">Đang dùng</span>}</span>
+            <span className="tbao-goi-ten"><Logo cao={28} /><Pk g={g} />{g === dangDung && <span className="chip info tbao-dang-dung">Đang dùng</span>}</span>
             <span className="muted">{g === 'S' ? 'Kế toán rút gọn cho Hộ kinh doanh, doanh nghiệp' : DIEM_NOI_BAT[g].tieuDe}</span>
             <span className="tbao-gia-dong"><span className="tbao-gia">{g === 'S' ? 'Miễn phí' : vnd(GIA[g][0])}</span>
               {g !== 'S' && <span className="muted">/cửa hàng/năm</span>}</span>
             {g === 'S' ? <span className="muted tbao-uu-dai-trong">trọn đời, không giới hạn cửa hàng</span>
               : <span className="tbao-uu-dai">Ưu đãi đơn vị từ 3 cửa hàng: <b>{vnd(GIA[g][1])}</b></span>}
+            <span className="tbao-cd"><span className="muted">Chế độ kế toán</span><span>{CHE_DO_GOI[g].map(t => <b key={t}>{t}</b>)}</span></span>
             <span className="tbao-tn" role="list">{DIEM_NOI_BAT[g].ds.map(d => <span key={d} role="listitem"><Icon n="check" className="ic sm" />{d}</span>)}</span>
             {g !== dangDung && <>
               {khoa?.[g] && <span className="muted">{khoa[g]}</span>}

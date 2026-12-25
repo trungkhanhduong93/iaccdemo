@@ -7,7 +7,8 @@ import { chuyenCuaHang, cuaHangChuaDung } from '../onboarding/cua-hang-fabi'
 import { GOIS, GOI, type Goi } from '../../app/plan'
 import { CHUOI_TU, GOI_CU_MAU, NHAC_TRUOC, TEN_DAY_DU, congNgay, conNgay, hanDoiGoi, hanMoi, quyDoi, thueBaoMau, noiDungCK, tinhDon, THANG_TANG, type SoNam, type GoiTraPhi, type ThueBao } from '../../app/thue-bao'
 import { Icon } from '../../ui/Icon'
-import { GoiLogo } from '../../ui/GoiLogo'
+import { Logo } from '../../ui/Logo'
+import { Pk } from '../../ui/Page'
 import { CacGoi, DonHang, Dong, Training, type HoaDon, type MaDaAp } from './DonThueBao'
 
 const SO_DONG = 5
@@ -291,9 +292,8 @@ export function GoiThueBao({ sc }: ScreenProps) {
 
       {man.v === 'ds' && <>
         <section className="card tbao-hien" data-hd="hienTai">
-          <GoiLogo g={s.goi} size={48} />
           <div className="tbao-hien-chu">
-            <h2>{TEN_DAY_DU[s.goi]} · {dv.ten}</h2>
+            <h2 className="tbao-hien-ten"><Logo cao={28} /><Pk g={s.goi} /><span>· {dv.ten}</span></h2>
             <span className="muted">MST {dv.mst} · {cheDoHienTai(s).soHieu} · {dong.length} cửa hàng{thu && !daMua && ` · dùng thử còn ${thu.con} ngày (đến ${thu.den})`}</span>
           </div>
           <div className="tbao-nut">
