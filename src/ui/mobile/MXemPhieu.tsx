@@ -377,6 +377,14 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
     ? [...(ctTtCu ? [ctTtCu] : []), ...dsTt].filter((c, i, ds) => ds.findIndex(x => x.so === c.so) === i)
     : []
   const moSua = () => {
+    if (row._kh) {
+      setChan({
+        nhan: 'Không sửa được',
+        tieuDe: 'Chứng từ do Tính khấu hao sinh ra, xoá ở màn Tính khấu hao.',
+        nut: { ten: 'Mở Tính khấu hao', onClick: () => { setChan(null); nav('/app/tscd/7-1-3') } },
+      })
+      return
+    }
     if (theCuaPhieu(row).length) setHoiKhongSua(true)
     else if (nhomMb === 'mua' && daTra > 0) setHoiKhongSuaTt(true)
     else nav(`${path}/${row.id}?sua=1`)
@@ -385,7 +393,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
   // Nút hành động chính và phụ ở chân màn hình
   const coNutGhiSo = kieu !== 'khong' && !laDc   // gói Standard, Plus hộ kinh doanh không ghi sổ (QD81)
   // Phiếu kiểm kê đã sinh phiếu Xuất, Nhập điều chỉnh thì không sửa nữa (T657)
-  const khoaKk = (laKk && dsDc.length > 0) || laPhieuDongBo(mod.key, row, s.goi)   // phiếu đồng bộ từ FABi, IVT không sửa (QD146)
+  const khoaKk = (laKk && dsDc.length > 0) || laPhieuDongBo(mod.key, row, s.goi) || Boolean(row._kh)   // phiếu đồng bộ từ FABi, IVT không sửa (QD146); chứng từ KH không sửa
   const coTheSua = !laDc && !khoaKk && !chiXem && (!coNutGhiSo || row.tt !== 'ghi')
   let nutPhu: { nhan: string; action: () => void } | null = null
   let nutChinh: { nhan: string; laThanhToan?: boolean; action: () => void } | null = null
@@ -480,7 +488,13 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
       const thangKhoa = `${String(kk.thang).padStart(2, '0')}/${kk.nam}`
       const moKhoaSo = { ten: 'Mở màn khoá sổ', onClick: () => { setChan(null); nav(s.goi === 'PR' ? '/app/tong-hop/10-1-6' : '/app/he-thong/khoa-so') } }
       const dong = { ten: 'Đóng', onClick: () => setChan(null) }
-      if (daKhoaSo(String(row.ngay), row.cn)) {
+      if (row._kh) {
+        setChan({
+          nhan: 'Không xoá được',
+          tieuDe: 'Chứng từ do Tính khấu hao sinh ra, xoá ở màn Tính khấu hao.',
+          nut: { ten: 'Mở Tính khấu hao', onClick: () => { setChan(null); nav('/app/tscd/7-1-3') } },
+        })
+      } else if (daKhoaSo(String(row.ngay), row.cn)) {
         setChan({
           nhan: 'Không xoá được', tieuDe: `${row.so} nằm trong tháng đã khoá sổ`,
           moTa: `Báo cáo tháng ${ngayCt.slice(3)} đã chốt. Xoá phiếu sẽ làm báo cáo đã nộp khác số trên phần mềm.`,

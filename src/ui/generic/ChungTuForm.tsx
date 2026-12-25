@@ -126,7 +126,8 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const mnbPhieu = cfgMan.prefix === 'MNB' && !moi   // Mua nội bộ chỉ do Bán nội bộ sinh: không sửa, không xoá, chỉ Nhập kho khi Chờ nhập
   const mnbCho = mnbPhieu && row?.tt === 'nhap'
   const ndcPhieu = cfgMan.dieuChuyen === 'ndc'   // phiếu nhập điều chuyển chỉ do phiếu xuất sinh: thực nhận bằng số xuất không sửa, không xoá, chỉ Nhập kho khi Chờ nhập
-  const khoaSua = mnbPhieu || laDc || khoaKy || ndcPhieu || Boolean(hdDaXuat) || laHuyBan   // không sửa, không xoá (T129, T315, T748, T785); xuất điều chuyển đã nhập vẫn hiện nút Sửa, Xoá để báo lý do; huỷ bán sửa, xoá ở hoá đơn thay thế (T787)
+  const phieuKh = !moi && Boolean(row?._kh)   // chứng từ do Tính khấu hao sinh ra: chỉ xem, không sửa, không xoá
+  const khoaSua = mnbPhieu || laDc || khoaKy || ndcPhieu || Boolean(hdDaXuat) || laHuyBan || phieuKh   // không sửa, không xoá (T129, T315, T748, T785); xuất điều chuyển đã nhập vẫn hiện nút Sửa, Xoá để báo lý do; huỷ bán sửa, xoá ở hoá đơn thay thế (T787)
   // Phiếu sản xuất theo iPOS Inventory (T152): đầu phiếu gọn như kiểm kê, bảng dòng riêng; phiếu nhập bắt buộc tham chiếu phiếu xuất
   const sx = cfg.sanXuat
   const laSx = Boolean(sx)
@@ -1594,6 +1595,13 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
             {cuaHang && <span className="chip info" title="Cửa hàng lập chứng từ, không sửa được"><Icon n="cuahang" className="ic sm" />{cuaHang}</span>}
             {metaThem}
             {khoaKy && <span className="chip warn" title="Phiếu thuộc tháng đã khoá sổ: chỉ xem, không sửa, không xoá. Mở khoá ở màn Khoá sổ"><Icon n="lock" className="ic sm" />Đã khoá sổ</span>}
+            {phieuKh && (
+              <span className="chip warn">
+                <Icon n="lock" className="ic sm" />
+                Chứng từ do Tính khấu hao sinh ra, xoá ở màn Tính khấu hao.
+                <button type="button" className="ds-link-so" onClick={() => nav('/app/tscd/7-1-3')}>Mở Tính khấu hao</button>
+              </span>
+            )}
           </>
         ) : (
           <>

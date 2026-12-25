@@ -122,5 +122,5 @@ export const CT_TU_DONG: { k: string; ten: string; tt: string }[] = [
   { k: 'tu-dong/ket-chuyen', ten: 'Kết chuyển cuối kỳ', tt: 'KC' },
   { k: 'tu-dong/phan-bo-gia-thanh', ten: 'Phân bổ chi phí tính giá thành', tt: 'PBGT' },
   { k: 'tu-dong/phan-bo-tra-truoc', ten: 'Phân bổ chi phí trả trước', tt: 'PBCP' },
-  { k: 'tu-dong/khau-hao', ten: 'Khấu hao TSCĐ', tt: 'KHTS' },
+  { k: 'tu-dong/khau-hao', ten: 'Khấu hao TSCĐ', tt: 'KH' },
 ]

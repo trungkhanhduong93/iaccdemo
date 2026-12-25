@@ -717,10 +717,12 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
             ghi={ghi}
             onBoChon={() => setSelectedIds(new Set())}
             onXoa={ids => {
-              xoaPhieu(`${mod.key}/${sc.slug}`, ids.map(id => ({ id, so: String(rows.find(r => String(r.id) === id)?.so ?? '') })), s.ten)
-              xoaTheCuaPhieu(ids.map(id => rows.find(r => String(r.id) === id)), s.ten)
-              if (cfg.prefix === 'BNB') xoaPhieu(MAN_MNB, ids.flatMap(id => { const p = rows.find(r => String(r.id) === id)?._phieuMua as { id: string; so: string } | undefined; return p ? [p] : [] }), s.ten)   // xoá phiếu bán nội bộ thì xoá luôn phiếu mua nội bộ đang Chờ nhập
-              if (cfg.kiemKe) xoaPhieu(MAN_DC, ids.flatMap(id => dsDcCon(rows.find(r => String(r.id) === id)).map(c => ({ id: c.id, so: c.so }))), s.ten)
+              const idsXoa = ids.filter(id => !rows.find(r => String(r.id) === id)?._kh)
+              if (!idsXoa.length) return
+              xoaPhieu(`${mod.key}/${sc.slug}`, idsXoa.map(id => ({ id, so: String(rows.find(r => String(r.id) === id)?.so ?? '') })), s.ten)
+              xoaTheCuaPhieu(idsXoa.map(id => rows.find(r => String(r.id) === id)), s.ten)
+              if (cfg.prefix === 'BNB') xoaPhieu(MAN_MNB, idsXoa.flatMap(id => { const p = rows.find(r => String(r.id) === id)?._phieuMua as { id: string; so: string } | undefined; return p ? [p] : [] }), s.ten)   // xoá phiếu bán nội bộ thì xoá luôn phiếu mua nội bộ đang Chờ nhập
+              if (cfg.kiemKe) xoaPhieu(MAN_DC, idsXoa.flatMap(id => dsDcCon(rows.find(r => String(r.id) === id)).map(c => ({ id: c.id, so: c.so }))), s.ten)
             }}
             open={moHangLoat}
             onOpenChange={setMoHangLoat}
@@ -728,7 +730,8 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
             khongXoa={cfg.dieuChinh}
             khoaXoa={mod.key === 'tien' ? { la: r => Boolean(lyDoKhongXoaTheCuaPhieu(r)), ly: 'có thẻ chi phí thuộc kỳ đã khoá sổ' }
               : cfg.prefix === 'MNB' ? { la: () => true, ly: 'phiếu mua nội bộ do phiếu bán nội bộ sinh ra, không sửa, không xoá' }
-                : cfg.prefix === 'BNB' ? { la: r => Boolean(r._phieuMua) && mnbCuaBnb(r)?.tt !== 'nhap', ly: 'phiếu mua nội bộ tương ứng đã nhập kho' } : undefined}
+                : cfg.prefix === 'BNB' ? { la: r => Boolean(r._phieuMua) && mnbCuaBnb(r)?.tt !== 'nhap', ly: 'phiếu mua nội bộ tương ứng đã nhập kho' }
+                  : cfg.ctk ? { la: r => Boolean(r._kh), ly: 'khấu hao do Tính khấu hao sinh ra' } : undefined}
           />
     </>
   )
