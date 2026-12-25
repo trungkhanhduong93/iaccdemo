@@ -45,6 +45,8 @@
 - Đơn hàng hai cột trong một khung, ô Người giới thiệu (kiểm giả lập: email @ipos.vn hoặc DTxxx), thẻ gói hiện giá tháng, màn đổi gói ghim cảnh báo cạnh nút Xác nhận, hộp Thay đổi gói có dấu cảnh báo.
 - Đã kiểm: typecheck, build, `kiem_tra.py --nhanh`, bấm thử trên cổng 5180.
 
+- Thêm: đơn hàng tách theo cửa hàng (để đồng bộ Hermes, chưa nối), dòng số cửa hàng × số năm, Số hợp đồng, thanh Thanh toán ghim đáy, màn Mua phí hỗ trợ thêm cùng bố cục.
+
 ## Dở dang, việc tiếp theo
 
 - Điện thoại (`MGoiThueBao.tsx`) mới đổi giá, còn nút đổi gói kiểu cũ, chưa có hạn theo cửa hàng và luồng mua.
