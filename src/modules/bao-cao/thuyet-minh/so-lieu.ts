@@ -58,7 +58,13 @@ export function docNoiDung(donVi: string, cheDo: CheDo, ky: KyTm): NoiDung {
   return { chu: ban ? {} : docBan(khoaLuu(donVi, cheDo, { ...ky, loai: 'nam' }))?.chu ?? {}, so: {}, dong: {}, ...ban }
 }
 
-export const luuNoiDung = (donVi: string, cheDo: CheDo, ky: KyTm, nd: NoiDung) => localStorage.setItem(khoaLuu(donVi, cheDo, ky), JSON.stringify(nd))
+/** Câu cho biết mở kỳ này sẽ lên bản nào, ghi trong hộp chọn kỳ */
+export function tinhTrangBan(donVi: string, cheDo: CheDo, ky: KyTm) {
+  const ban = docBan(khoaLuu(donVi, cheDo, ky))
+  return !ban ? 'Kỳ này chưa có bản lưu, số lấy theo sổ.' : ban.chot ? `Mở bản đã lưu lúc ${ban.chot}.` : 'Mở bản nháp đang soạn.'
+}
+
+export const luuNoiDung =(donVi: string, cheDo: CheDo, ky: KyTm, nd: NoiDung) => localStorage.setItem(khoaLuu(donVi, cheDo, ky), JSON.stringify(nd))
 const mauCua = (donVi: string, cheDo: CheDo, ma: 'B01' | 'B02' | 'B09'): MauBaoCao =>
   gopMau(MAU_GOC[`${cheDo}:${ma}`], docBanGhiDe(donVi, `${cheDo}:${ma}`))
 

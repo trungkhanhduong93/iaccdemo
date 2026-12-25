@@ -11,7 +11,7 @@ import { mucThuyetMinh, type Khoi } from './khoi'
 import { BanIn } from './BanIn'
 import { dsOKy } from '../../../ui/generic/ReportScreen'
 import { layNguoiKy } from '../../../ui/bao-cao/khoMauIn'
-import { COT, DS_LOAI_KY, DS_NAM, chiaTiLe, coSoLieu, docKy, docNoiDung, luuKy, luuNoiDung, tenKy, tinhSoLieu, type KyTm, type NoiDung, type SoLieu } from './so-lieu'
+import { COT, DS_LOAI_KY, DS_NAM, chiaTiLe, coSoLieu, docKy, docNoiDung, luuKy, luuNoiDung, tenKy, tinhSoLieu, tinhTrangBan, type KyTm, type NoiDung, type SoLieu } from './so-lieu'
 
 interface OChon { id: string; cot: string; ten: string; khoi: Khoi }
 type TrangThai = 'du' | 'thieu' | 'lech'
@@ -32,8 +32,36 @@ export function ThuyetMinh(_: { sc: ScreenDef; mod: ModuleDef }) {
   const { s } = useSession()
   const [ky, setKy] = useState(docKy)
   const doiKy = (moi: KyTm) => { luuKy(moi); setKy(moi) }
+  // Mở báo cáo thì hỏi kỳ trước, chọn sẵn kỳ xem lần gần nhất; đổi tiếp thì dùng ô Kỳ báo cáo ở mục lục
+  const [chonKy, setChonKy] = useState<KyTm | null>(ky)
+  if (chonKy) {
+    return (
+      <div className="page tm">
+        <ThongBao loai="hoi" tieuDe="Chọn kỳ báo cáo" onDong={() => history.back()}
+          moTa={<>
+            <OKy ky={chonKy} doiKy={setChonKy} />
+            <span>{tinhTrangBan(s.donVi, s.cheDo, chonKy)}</span>
+          </>}
+          nut={{ ten: 'Xem báo cáo', onClick: () => { doiKy(chonKy); setChonKy(null) } }} />
+      </div>
+    )
+  }
   // Đổi kỳ thì dựng lại màn để nạp đúng bản lưu của kỳ đó
   return <Soan key={`${s.donVi}:${s.cheDo}:${ky.nam}:${ky.loai}`} ky={ky} doiKy={doiKy} />
+}
+
+function OKy({ ky, doiKy }: { ky: KyTm; doiKy: (k: KyTm) => void }) {
+  return (
+    <span className="tm-chon-ky">
+      <span>Kỳ báo cáo</span>
+      <Select className="inp" aria-label="Kỳ báo cáo" value={ky.loai} onChange={e => doiKy({ ...ky, loai: e.target.value })}>
+        {DS_LOAI_KY.map(x => <option key={x.k} value={x.k}>{x.ten}</option>)}
+      </Select>
+      <Select className="inp" aria-label="Năm" value={String(ky.nam)} onChange={e => doiKy({ ...ky, nam: Number(e.target.value) })}>
+        {DS_NAM.map(n => <option key={n} value={n}>{n}</option>)}
+      </Select>
+    </span>
+  )
 }
 
 function Soan({ ky, doiKy }: { ky: KyTm; doiKy: (k: KyTm) => void }) {
@@ -355,15 +383,7 @@ function Soan({ ky, doiKy }: { ky: KyTm; doiKy: (k: KyTm) => void }) {
       )}
       <div className="tm-khung">
           <nav className="card tm-muc">
-            <div className="tm-chon-ky">
-              <span>Kỳ báo cáo</span>
-              <Select className="inp" aria-label="Kỳ báo cáo" value={ky.loai} onChange={e => doiKy({ ...ky, loai: e.target.value })}>
-                {DS_LOAI_KY.map(x => <option key={x.k} value={x.k}>{x.ten}</option>)}
-              </Select>
-              <Select className="inp" aria-label="Năm" value={String(ky.nam)} onChange={e => doiKy({ ...ky, nam: Number(e.target.value) })}>
-                {DS_NAM.map(n => <option key={n} value={n}>{n}</option>)}
-              </Select>
-            </div>
+            <OKy ky={ky} doiKy={doiKy} />
             <div className="tm-dem">
               {dem('thieu') + dem('lech') === 0 && <span className="du">Đã điền đủ, số khớp báo cáo</span>}
               {(['thieu', 'lech'] as const).map(t => dem(t) > 0 && (
