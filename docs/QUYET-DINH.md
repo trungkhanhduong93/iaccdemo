@@ -1582,7 +1582,7 @@ Người dùng dinhlanphuongipacc duyệt bản đề xuất ngày 25/12/2026. T
 - Thuê bao bán 1 năm (mặc định) hoặc 2 năm. Mua 2 năm trả đủ 2 năm, được tặng 2 tháng sử dụng.
 - Plus, Pro dùng thử 15 ngày (thay 30 ngày chốt ở T158). Từ 3 cửa hàng gọi là ưu đãi đơn vị, không gọi giá chuỗi.
 - Nút Đồng bộ lại ở Danh mục Cửa hàng chỉ có ở gói Standard. Gói Plus, Pro muốn thêm cửa hàng phải mua ở màn Gói thuê bao.
-- Mua phí hỗ trợ thêm: nhập người liên hệ, số điện thoại; chưa tích Đồng ý chia sẻ dữ liệu cá nhân thì nút Tiếp tục mờ. Ô bắt buộc có dấu *; số điện thoại 10 số, bắt đầu bằng 0.
+- Mua phí hỗ trợ thêm: nhập người liên hệ, số điện thoại; chưa điền đủ ô bắt buộc hoặc chưa tích Đồng ý chia sẻ dữ liệu cá nhân thì nút Tiếp tục, Thanh toán mờ. Ô bắt buộc có dấu *; số điện thoại 10 số, bắt đầu bằng 0.
 - Cửa hàng còn hạn gói cũ: hỏi trước khi mua. Khác gói thì quy đổi theo giá sang gói của đơn vị, cùng gói thì cộng tiếp ngày còn lại.
 - Đơn vị Standard thêm được miễn phí cửa hàng không còn hạn (agent đề xuất, chờ người dùng xác nhận).
 - Đổi Plus, Pro: cảnh báo, chọn gói, xác nhận, rồi mua thuê bao gói mới cho mọi cửa hàng còn hạn. Ngày còn lại quy đổi theo giá, hạn mới bằng ngày quy đổi cộng 1 năm.

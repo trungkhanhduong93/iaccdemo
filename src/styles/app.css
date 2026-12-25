@@ -57409,7 +57409,13 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-hai { display: flex; flex-wrap: wrap; align-items: stretch; }
 .tbao-hai > .tbao-the.tbao-don { flex: 3 1 600px; min-width: 0; max-width: none; }
 .tbao-hai > .tbao-the.tbao-don.tbao-cot { flex: 2 1 380px; border-left: 1px solid var(--line); }
-.tbao-hai .tbao-phieu th:first-child { width: 54%; }
+.tbao-hai .tbao-phieu { table-layout: fixed; }
+.tbao-hai .tbao-phieu th:first-child { width: 50%; }
+.tbao-hai .tbao-phieu th:nth-child(2), .tbao-hai .tbao-phieu th:nth-child(3) { width: 16%; }
+.tbao-hai .tbao-phieu td:first-child { white-space: normal; }
+.tbao-phieu td.tbao-ma-bao { overflow-wrap: anywhere; }
+.tbao-hai .tbao-don > .tbao-dau b { font-size: 18px; }
+.tbao-hd-o label.email { grid-column: 1 / -1; }
 .tbao-hai .tbao-ma label { width: 170px; }
 .tbao-cot .tbao-hd-o { grid-template-columns: minmax(0, 200px) minmax(0, 1fr); }
 .tbao-cot .tbao-hd-o.nguoi { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
@@ -57436,7 +57442,7 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-ghichu { max-width: 420px; }
 .tbao-ghichu textarea { height: auto; padding-top: 8px; resize: vertical; }
 .tbao-qr-ma { width: 232px; height: 232px; border: 1px solid var(--line); border-radius: 10px; }
-.tbao-tk { margin: 0; width: 100%; max-width: 420px; text-align: left; }
+.tbao-tk { margin: 0; align-self: stretch; text-align: left; }
 .tbao-tk > div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--line); }
-.tbao-tk dt { color: var(--muted); }
+.tbao-tk dt { color: var(--muted); white-space: nowrap; }
 .tbao-tk dd { margin: 0; font-weight: 600; text-align: right; }

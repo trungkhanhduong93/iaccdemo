@@ -261,7 +261,7 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
         <label className="row"><input type="checkbox" checked={dongY} onChange={e => setDongY(e.target.checked)} /> <span>Đồng ý chia sẻ dữ liệu cá nhân<span className="tbao-sao" aria-hidden="true"> *</span></span></label>
         <div className="row">
           <span className="muted" role="status">{loi}</span>
-          <button type="button" className="btn acc tbao-phai" disabled={khoaTra || !dongY} onClick={bamTra}><Icon n="bank" className="ic sm" /> Thanh toán</button>
+          <button type="button" className="btn acc tbao-phai" disabled={khoaTra || !dongY || thieuO(hd, O_NGUOI).length > 0} onClick={bamTra}><Icon n="bank" className="ic sm" /> Thanh toán</button>
         </div>
       </>}
     </div>
@@ -334,7 +334,7 @@ export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (bu
           </div>
           <label className="row"><input type="checkbox" checked={dongY} onChange={e => setDongY(e.target.checked)} /> <span>Đồng ý chia sẻ dữ liệu cá nhân<span className="tbao-sao" aria-hidden="true"> *</span></span></label>
           {loi && <p className="muted" role="status">{loi}</p>}
-          <div className="row"><button type="button" className="btn acc tbao-phai" disabled={!dongY} onClick={tiep}>Tiếp tục</button></div>
+          <div className="row"><button type="button" className="btn acc tbao-phai" disabled={!dongY || !lich || !lienHe.trim() || !sdt} onClick={tiep}>Tiếp tục</button></div>
         </div>
       )}
       {b === 2 ? (
