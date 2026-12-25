@@ -35,18 +35,17 @@ export function loiHoaDon(hd: HoaDon, coNguoi = false) {
   return /^\S+@\S+\.\S+$/.test(hd.email.trim()) ? '' : 'Email chưa đúng dạng.'
 }
 
-/** Mã hợp đồng tự sinh theo đơn hàng, sửa thành số hợp đồng đã có; tích ô bên cạnh khi cần bản giấy (T1143) */
+/** Số hợp đồng tự sinh theo đơn hàng, sửa thành số hợp đồng đã có; tích ô bên cạnh khi cần bản giấy (T1143) */
 function HopDong({ hd, onDoi, noiDung }: { hd: HoaDon; onDoi: (hd: HoaDon) => void; noiDung: string }) {
   const tuSinh = `HD${noiDung.split(' ').pop()!.slice(2)}`
   return (
     <div className="tbao-hd">
-      <b><label htmlFor="tbao-hopdong">Mã hợp đồng</label></b>
+      <b><label htmlFor="tbao-hopdong">Số hợp đồng</label></b> <span className="muted">(Tự sinh số hoặc nhập số hợp đồng sẵn có)</span>
       <div className="tbao-hopdong">
         <input id="tbao-hopdong" className="inp" value={hd.soHopDong ?? tuSinh} placeholder={`Để trống sẽ tự sinh ${tuSinh}`} autoComplete="off"
           onChange={e => onDoi({ ...hd, soHopDong: e.target.value })} />
         <label><input type="checkbox" checked={!!hd.hopDongGiay} onChange={e => onDoi({ ...hd, hopDongGiay: e.target.checked })} /> Lấy hợp đồng giấy</label>
       </div>
-      <small className="muted">Mã tự sinh theo đơn hàng, có thể nhập số hợp đồng của bạn.</small>
     </div>
   )
 }
