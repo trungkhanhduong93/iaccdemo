@@ -1556,3 +1556,12 @@ Trum chốt 25/12/2026, việc T1134. Thay ý "không tải mua hàng từ iPOS 
 - Phiếu đồng bộ về chỉ xoá được, không sửa được: phiếu IVT ở gói Standard, phiếu thu chi FABi ở cả 3 gói. Phiếu đã ghi sổ hoặc thuộc kỳ đã khoá sổ vẫn theo luật chung, không xoá.
 - Xoá rồi thì hệ thống không tự lấy lại. Người dùng bấm đồng bộ, tích "Đồng bộ lại phiếu đã có" thì phiếu về lại, giữ số cũ.
 - Lý do duy nhất làm phiếu IVT chưa vào sổ là kỳ đã khoá sổ. Mở khoá sổ rồi bấm Đồng bộ lại.
+
+## QD147. Ẩn màn Đối soát bán hàng với POS
+
+Trum chốt 25/12/2026, việc T1140. Thay ý "gói Plus có Đối soát với POS" của T721.
+
+- Màn 3.2.2 ẩn ở cả 3 gói, trên menu, danh sách báo cáo, sơ đồ quy trình, ô tìm kiếm.
+- Bàn làm việc gói Plus bỏ dòng việc "dòng lệch đối soát" và bước "Đối soát doanh thu với sổ", vì không còn màn để mở.
+- Gói Pro vẫn có Đối soát tự động 11.7 ở Tiện ích.
+- Mở lại: thêm mã `3.2.2` vào `MO_IFASTER` trong `src/modules/bao-cao/danh-sach.ts`.
