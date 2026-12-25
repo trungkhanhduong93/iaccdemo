@@ -57470,3 +57470,5 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-gt > div > span .ic { position: absolute; left: 10px; }
 .tbao-gt .inp { width: 100%; padding-left: 36px; }
 .tbao-gt-bao { color: #c62828; }
+.tbao-canh-bao { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; }
+.tbao-canh-bao .ic { width: 24px; height: 24px; flex: none; color: var(--orange); }

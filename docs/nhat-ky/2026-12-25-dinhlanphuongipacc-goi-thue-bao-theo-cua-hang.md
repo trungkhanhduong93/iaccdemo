@@ -2,7 +2,7 @@
 
 - Ngày: 25/12/2026
 - Người: dinhlanphuongipacc, agent: Claude Code
-- Trạng thái cuối phiên: Xong phần web, chưa push
+- Trạng thái cuối phiên: Xong phần web, đã push
 
 ## Đã làm
 
@@ -39,6 +39,11 @@
 
 - Tài khoản nhận tiền thật của iPOS.vn (Techcombank 11722990944013) ở `TK_NHAN`. Mã VietQR vẽ tại máy ở `src/ui/MaVietQr.tsx`, không thêm thư viện.
 - Quét mã trên bản mẫu là chuyển tiền thật.
+
+## Chỉnh giao diện theo góp ý (26/12/2026)
+
+- Đơn hàng hai cột trong một khung, ô Người giới thiệu (kiểm giả lập: email @ipos.vn hoặc DTxxx), thẻ gói hiện giá tháng, màn đổi gói ghim cảnh báo cạnh nút Xác nhận, hộp Thay đổi gói có dấu cảnh báo.
+- Đã kiểm: typecheck, build, `kiem_tra.py --nhanh`, bấm thử trên cổng 5180.
 
 ## Dở dang, việc tiếp theo
 

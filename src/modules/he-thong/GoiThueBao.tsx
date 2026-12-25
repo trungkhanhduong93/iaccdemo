@@ -394,7 +394,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
       {hoi && (
         <div className="gtb-overlay" onClick={() => setHoi(false)}>
           <div className="card gtb-dialog" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
-            <div className="gtb-dialog-header"><h3 style={{ margin: 0, fontSize: 17 }}>Thay đổi gói dịch vụ</h3></div>
+            <div className="gtb-dialog-header"><h3 className="tbao-canh-bao"><Icon n="alert" className="ic" /> Thay đổi gói dịch vụ</h3></div>
             <div className="gtb-dialog-body tbao-hoi">
               <p>Thay đổi gói dịch vụ áp dụng cho toàn bộ cửa hàng của <b>{dv.ten} - MST {dv.mst}</b>. Bạn cần gia hạn thuê bao theo gói mới để được hỗ trợ. Bạn có muốn tiếp tục không?</p>
             </div>
