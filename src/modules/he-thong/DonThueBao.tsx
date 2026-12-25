@@ -277,17 +277,22 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
 /** Người giới thiệu đơn hàng, không bắt buộc. Bản mẫu nhận email @ipos.vn hoặc mã đối tác DTxxx */
 function NguoiGioiThieu() {
   const [v, setV] = useState('')
-  const [kq, setKq] = useState<boolean | null>(null)
-  const kiem = () => setKq(/^([^\s@]+@ipos\.vn|DT\d{3,})$/i.test(v.trim()))
+  const { toast } = useSession()
+  const [sai, setSai] = useState(false)
+  const kiem = () => {
+    const ok = /^([^\s@]+@ipos\.vn|DT\d{3,})$/i.test(v.trim())
+    setSai(!ok)
+    if (ok) toast('Đã xác nhận khớp thông tin')
+  }
   return (
     <div className="tbao-gt">
       <label htmlFor="tbao-gt">Người giới thiệu</label>
       <div>
         <span><Icon n="users" className="ic sm" /><input id="tbao-gt" className="inp" placeholder="Người giới thiệu" value={v}
-          onChange={e => { setV(e.target.value); setKq(null) }} onKeyDown={e => { if (e.key === 'Enter' && v.trim()) kiem() }} /></span>
+          onChange={e => { setV(e.target.value); setSai(false) }} onKeyDown={e => { if (e.key === 'Enter' && v.trim()) kiem() }} /></span>
         <button type="button" className="btn" disabled={!v.trim()} onClick={kiem}>Kiểm tra</button>
       </div>
-      {kq !== null && <small className={`tbao-gt-bao${kq ? ' dung' : ''}`} role="status">{kq ? 'Đã xác nhận người giới thiệu.' : 'Không tìm thấy người giới thiệu.'}</small>}
+      {sai && <small className="tbao-gt-bao" role="alert">Không tìm thấy người giới thiệu.</small>}
       <small className="muted">ID người giới thiệu có thể là email nhân viên iPOS hoặc mã đối tác đã tư vấn</small>
     </div>
   )

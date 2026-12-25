@@ -57450,7 +57450,19 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 /* ── Người giới thiệu, dòng so sánh gói, nút Xác nhận ghim đáy (T1143) ── */
 .tbao-ca3 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
 .tbao-ca3 .tbao-link { margin-left: auto; }
-.tbao-day { position: sticky; bottom: 0; z-index: 4; background: var(--white); border-top: 1px solid var(--line); padding: 10px 76px 10px 10px; }
+.tbao-day { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 8px 14px; background: var(--white); border-top: 1px solid var(--line); padding: 8px 76px 8px 8px; }
+.tbao .tbao-day > .note { flex: 1 1 420px; font-size: 12.5px; line-height: 1.45; padding-top: 6px; padding-bottom: 6px; }
+.tbao-dau-goi { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.tbao .tbao-ca3, .tbao .tbao-ca3 b { color: var(--ink); }
+.tbao .tbao-ca3 .tbao-link { color: var(--blue); text-decoration: underline; }
+/* màn chọn gói gọn theo chiều dọc để không che cảnh báo */
+.tbao:has(.tbao-cac-goi) { gap: 8px; }
+.tbao-goi-khu { gap: 8px; }
+.tbao-goi-khu > .note { padding-top: 6px; padding-bottom: 6px; }
+.tbao-goi { gap: 3px; padding: 10px 14px; }
+.tbao-goi .tbao-gia-dong { margin-top: 0; }
+.tbao-goi .tbao-cd { margin-top: 4px; padding: 6px 12px; }
+.tbao-goi .tbao-tn { gap: 2px; margin: 4px 0; }
 .tbao-gt { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .tbao-gt > label { font-weight: 600; color: var(--ink); }
 .tbao-gt > div { display: flex; gap: 10px; }
@@ -57458,4 +57470,3 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-gt > div > span .ic { position: absolute; left: 10px; }
 .tbao-gt .inp { width: 100%; padding-left: 36px; }
 .tbao-gt-bao { color: #c62828; }
-.tbao-gt-bao.dung { color: #2e7d32; }
