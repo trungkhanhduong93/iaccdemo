@@ -230,7 +230,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
 
       {man.v === 'train' && (
         <Training hdDau={hdMacDinh} onDong={moDs} onXong={(n, tien) => {
-          set({ thueBao: luuTb({ ...tb, don: daMua ? [{ ngay: congNgay(0), nd: `Training ${n} buổi`, tien }, ...tb.don] : tb.don }) })
+          set({ thueBao: luuTb({ ...tb, don: daMua ? [{ ngay: congNgay(0), nd: `Hỗ trợ thêm ${n} buổi`, tien }, ...tb.don] : tb.don }) })
           toast('Thanh toán thành công (giả lập)', { phu: 'iPOS sẽ gọi lại để chốt giờ học.' })
           moDs()
         }} />
@@ -293,7 +293,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
           <div className="tbao-nut">
             {!free && <button type="button" className="btn" onClick={() => setHoi(true)}>Thay đổi gói dịch vụ</button>}
             <button type="button" className="btn" onClick={() => { setChonThem([]); setMan({ v: 'them' }) }}><Icon n="store" className="ic sm" /> {tenThem}</button>
-            <button type="button" className="btn" onClick={() => setMan({ v: 'train' })}><Icon n="book" className="ic sm" /> Đặt training</button>
+            <button type="button" className="btn" onClick={() => setMan({ v: 'train' })}><Icon n="book" className="ic sm" /> Mua phí hỗ trợ thêm</button>
           </div>
         </section>
 

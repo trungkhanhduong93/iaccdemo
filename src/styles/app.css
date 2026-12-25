@@ -57347,7 +57347,8 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-ma label { font-size: 12.5px; color: var(--muted); min-width: 200px; }
 .tbao-ma .inp { width: 130px; height: 28px; text-transform: uppercase; }
 .tbao-ma small:empty { display: none; }
-.tbao-lich { max-width: 240px; }
+.tbao-lich { max-width: 420px; gap: 12px; align-items: flex-start; }
+.tbao-lich .f { flex: 1; }
 .tbao-so { width: 64px; height: 28px; text-align: right; }
 .tbao-dem > span { min-width: 100px; }
 .tbao-dem > b { min-width: 2ch; text-align: center; font-size: 16px; }
@@ -57397,6 +57398,8 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 
 /* ── Gói thuê bao: thông tin thanh toán (T1143) ── */
 .tbao-tt-ten { font-size: 15px; color: var(--ink); }
+.tbao-ghichu { max-width: 420px; }
+.tbao-ghichu textarea { height: auto; padding-top: 8px; resize: vertical; }
 .tbao-qr-ma { width: 232px; height: 232px; border: 1px solid var(--line); border-radius: 10px; }
 .tbao-tk { margin: 0; width: 100%; max-width: 420px; text-align: left; }
 .tbao-tk > div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--line); }
