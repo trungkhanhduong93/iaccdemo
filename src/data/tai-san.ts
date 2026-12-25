@@ -16,6 +16,16 @@ export interface TaiSan {
   tkNg?: string
   tkHm?: string
   tkCp?: string
+  haoMonDau?: number   // tài sản dùng từ trước: phần đã hao mòn khi nhập thẻ
+  lyDo?: string
+  soHieu?: string
+  nguoiDung?: string
+  boPhan?: string
+  ngayMua?: string
+  hoaDon?: string
+  dienGiai?: string
+  nuocSx?: string
+  namSx?: string
 }
 
 export type BienDong =
