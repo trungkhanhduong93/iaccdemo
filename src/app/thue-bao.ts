@@ -21,10 +21,13 @@ export const sangNgay = (s: string) => { const [d, m, y] = s.split('/').map(Numb
 export const chuoiNgay = (d: Date) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
 export const congNgay = (n: number) => chuoiNgay(new Date(HOM_NAY.getFullYear(), HOM_NAY.getMonth(), HOM_NAY.getDate() + n))
 export const conNgay = (han: string) => Math.round((+sangNgay(han) - +HOM_NAY) / 86_400_000)
-/** Gia hạn 1 năm: còn hạn thì cộng tiếp vào hạn cũ, hết hạn thì tính từ hôm nay (không ân hạn) */
-export function hanMoi(han?: string) {
+/** Thời hạn bán được (năm) và số tháng tặng thêm */
+export type SoNam = 1 | 2
+export const THANG_TANG: Record<SoNam, number> = { 1: 0, 2: 2 }
+/** Gia hạn: còn hạn thì cộng tiếp vào hạn cũ, hết hạn thì tính từ hôm nay (không ân hạn) */
+export function hanMoi(han?: string, nam: SoNam = 1) {
   const goc = han && conNgay(han) >= 0 ? sangNgay(han) : HOM_NAY
-  return chuoiNgay(new Date(goc.getFullYear() + 1, goc.getMonth(), goc.getDate()))
+  return chuoiNgay(new Date(goc.getFullYear() + nam, goc.getMonth() + THANG_TANG[nam], goc.getDate()))
 }
 
 /** Dữ liệu mẫu cho đơn vị đã mua: cửa hàng đầu đã hết hạn, cửa hàng thứ hai sắp hết hạn */
@@ -61,11 +64,12 @@ export interface DauVaoDon {
   coBuoi?: boolean  // đơn đổi gói luôn cho chọn buổi triển khai thêm
   v1: string      // mã voucher thuê bao đã áp
   v2: string      // mã voucher triển khai đã áp
+  nam?: SoNam     // thời hạn thuê bao, mặc định 1 năm
 }
-export function tinhDon({ goi, co, don, them, lanDau, ngay, buoi, coBuoi, v1, v2 }: DauVaoDon) {
+export function tinhDon({ goi, co, don, them, lanDau, ngay, buoi, coBuoi, v1, v2, nam = 1 }: DauVaoDon) {
   const tong = co + them
   const chuoi = tong >= CHUOI_TU
-  const donGia = GIA[goi][chuoi ? 1 : 0]
+  const donGia = GIA[goi][chuoi ? 1 : 0] * nam   // giá mỗi cửa hàng cho cả thời hạn
   const tam = don * donGia
   const giam = soGiam(tam, v1, 1)
   const soNgay = lanDau && don ? Math.max(1, ngay) : 0
@@ -79,10 +83,10 @@ export function tinhDon({ goi, co, don, them, lanDau, ngay, buoi, coBuoi, v1, v2
 /** Đổi gói Plus, Pro: số ngày còn lại của gói cũ quy đổi theo giá sang ngày của gói mới */
 export const quyDoi = (ngay: number, cu: GoiTraPhi, moi: GoiTraPhi, chuoi: boolean) => Math.round(ngay * GIA[cu][chuoi ? 1 : 0] / GIA[moi][chuoi ? 1 : 0])
 /** Hạn mới sau đổi gói: hôm nay + ngày quy đổi + 1 năm mua trong đơn */
-export const hanDoiGoi = (ngay: number) => hanMoi(congNgay(ngay))
+export const hanDoiGoi = (ngay: number, nam: SoNam = 1) => hanMoi(congNgay(ngay), nam)
 
 export const CAU_HOI: [string, string][] = [
-  ['Mua lần đầu thì trả những gì?', `Phí thuê bao 1 năm cho từng cửa hàng và phí triển khai ban đầu ${vnd(PHI_NGAY)} mỗi ngày (bắt buộc, tối thiểu 1 ngày).`],
+  ['Mua lần đầu thì trả những gì?', `Phí thuê bao 1 hoặc 2 năm cho từng cửa hàng (mua 2 năm được tặng 2 tháng) và phí triển khai ban đầu ${vnd(PHI_NGAY)} mỗi ngày (bắt buộc, tối thiểu 1 ngày).`],
   ['Khi nào được ưu đãi đơn vị?', `Khi số cửa hàng đang còn hạn cộng số cửa hàng mua trong đơn từ ${CHUOI_TU} trở lên. Giá ưu đãi áp cho cả đơn.`],
   ['Mua thêm cho cửa hàng khác sau này thế nào?', 'Tích cửa hàng trong danh sách rồi mua. Mỗi cửa hàng có hạn riêng, tính từ ngày mua.'],
   ['Cần thêm buổi triển khai hoặc hỗ trợ?', `Chọn thêm buổi trong đơn hàng, hoặc bấm "Mua phí hỗ trợ thêm". Giá ${vnd(PHI_BUOI)} mỗi buổi.`],

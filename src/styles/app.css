@@ -57403,6 +57403,14 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 /* ── Gói thuê bao: thông tin thanh toán (T1143) ── */
 .tbao-tt-ten { font-size: 15px; color: var(--ink); }
 .tbao-sao { color: #c62828; }
+.tbao-goi-ten { align-self: stretch; }
+.tbao-dang-dung { margin-left: auto; }
+.tbao-han { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; }
+.tbao-han legend { padding: 0; margin-bottom: 6px; font-weight: 700; color: var(--ink); }
+.tbao-han label { display: grid; grid-template-columns: auto 1fr; justify-items: start; align-content: start; align-items: center; gap: 4px 8px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }
+.tbao-han label.on { border-color: var(--orange); background: var(--orange-t); }
+.tbao-han input { accent-color: var(--orange); }
+.tbao-han label > span, .tbao-han label > small { grid-column: 2; }
 .tbao-mst-loi { color: #c62828; font-weight: 400; }
 .tbao-mst { display: flex; align-items: center; gap: 4px; }
 .tbao-mst .inp { flex: 1; min-width: 0; }

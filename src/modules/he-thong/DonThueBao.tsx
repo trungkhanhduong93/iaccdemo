@@ -1,7 +1,7 @@
 // Thẻ gói, đơn hàng thuê bao, thông tin xuất hoá đơn và luồng Mua phí hỗ trợ thêm (T1143, QD148). Thanh toán giả lập.
 import { useState, type ReactNode } from 'react'
 import { DIEM_NOI_BAT, GOIS, type Goi } from '../../app/plan'
-import { CAU_HOI, GIA, LINK_SO_SANH, PHI_BUOI, PHI_NGAY, TEN_DAY_DU, TK_NHAN, VOUCHER, noiDungCK, tinhDon, vnd } from '../../app/thue-bao'
+import { CAU_HOI, GIA, LINK_SO_SANH, PHI_BUOI, PHI_NGAY, TEN_DAY_DU, THANG_TANG, TK_NHAN, VOUCHER, noiDungCK, tinhDon, vnd, type SoNam } from '../../app/thue-bao'
 import { GoiLogo } from '../../ui/GoiLogo'
 import { Icon } from '../../ui/Icon'
 import { Logo } from '../../ui/Logo'
@@ -66,7 +66,7 @@ export function CacGoi({ dangDung, chon, khoa, onChon, ghiChu }: {
       <div className="tbao-cac-goi">
         {GOIS.map(g => (
           <div key={g} className={`card tbao-goi${g === dangDung ? ' on' : ''}`}>
-            <span className="tbao-goi-ten"><GoiLogo g={g} size={34} /><Logo cao={24} /><Pk g={g} />{g === dangDung && <span className="chip info">Đang dùng</span>}</span>
+            <span className="tbao-goi-ten"><GoiLogo g={g} size={34} /><Logo cao={24} /><Pk g={g} />{g === dangDung && <span className="chip info tbao-dang-dung">Đang dùng</span>}</span>
             <span className="muted">{g === 'S' ? 'Kế toán rút gọn cho Hộ kinh doanh, doanh nghiệp' : DIEM_NOI_BAT[g].tieuDe}</span>
             <span className="tbao-gia-dong"><span className="tbao-gia">{g === 'S' ? 'Miễn phí' : vnd(GIA[g][0])}</span>
               {g !== 'S' && <span className="muted">/cửa hàng/năm</span>}</span>
@@ -128,14 +128,14 @@ export function SoO({ ten, dv, v, min, onDoi }: { ten: string; dv: string; v: nu
 }
 
 /** Đơn hàng kèm thông tin xuất hoá đơn. Bấm Thanh toán thì hiện mã QR, xác nhận đã chuyển khoản mới xong */
-export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma, setMa, hd, setHd, duoiTong, khoaTra, noiDung, onXong }: {
+export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma, setMa, hd, setHd, duoiTong, khoaTra, noiDung, nam, setNam, onXong }: {
   r: KetQua; goi: 'PL' | 'PR'
   dong: ReactNode          // các dòng thuê bao
   lanDau: boolean; ngay: number; setNgay: (v: number) => void
   buoi: number; setBuoi: (v: number) => void
   ma: MaDaAp; setMa: (m: MaDaAp) => void
   hd: HoaDon; setHd: (hd: HoaDon) => void
-  duoiTong?: ReactNode; khoaTra?: boolean; noiDung: string; onXong: () => void
+  duoiTong?: ReactNode; khoaTra?: boolean; noiDung: string; nam: SoNam; setNam: (v: SoNam) => void; onXong: () => void
 }) {
   const [mo, setMo] = useState({ v1: false, v2: false, buoi: false })
   const [tra, setTra] = useState(false)
@@ -166,6 +166,19 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
           </span>
         )}
       </div>
+      {!tra && r.don > 0 && (
+        <fieldset className="tbao-han">
+          <legend>Thời hạn</legend>
+          {([1, 2] as SoNam[]).map(n => (
+            <label key={n} className={n === nam ? 'on' : ''}>
+              <input type="radio" name="tbao-han" checked={n === nam} onChange={() => setNam(n)} />
+              <b>{n} năm</b>
+              {THANG_TANG[n] > 0 && <span className="tbao-uu-dai">Tặng {THANG_TANG[n]} tháng sử dụng</span>}
+              <small className="muted">Dùng {n * 12 + THANG_TANG[n]} tháng</small>
+            </label>
+          ))}
+        </fieldset>
+      )}
       <div className="tbao-cuon">
         <table className="tbl tbao-phieu">
           <thead><tr><th>Nội dung</th><th className="num">Số lượng</th><th className="num">Đơn giá</th><th className="num">Thành tiền</th></tr></thead>

@@ -5,7 +5,7 @@ import { useSession, donViHienTai, cheDoHienTai, dsCuaHang, dungThuDv, loaiHinhD
 import { DON_VI } from '../../data/mock'
 import { chuyenCuaHang, cuaHangChuaDung } from '../onboarding/cua-hang-fabi'
 import { GOIS, GOI, type Goi } from '../../app/plan'
-import { CHUOI_TU, GOI_CU_MAU, NHAC_TRUOC, TEN_DAY_DU, congNgay, conNgay, hanDoiGoi, hanMoi, quyDoi, thueBaoMau, noiDungCK, tinhDon, type GoiTraPhi, type ThueBao } from '../../app/thue-bao'
+import { CHUOI_TU, GOI_CU_MAU, NHAC_TRUOC, TEN_DAY_DU, congNgay, conNgay, hanDoiGoi, hanMoi, quyDoi, thueBaoMau, noiDungCK, tinhDon, THANG_TANG, type SoNam, type GoiTraPhi, type ThueBao } from '../../app/thue-bao'
 import { Icon } from '../../ui/Icon'
 import { GoiLogo } from '../../ui/GoiLogo'
 import { CacGoi, DonHang, Dong, Training, type HoaDon, type MaDaAp } from './DonThueBao'
@@ -51,6 +51,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
   const [hoi, setHoi] = useState(false)
   const [ngay, setNgay] = useState(1)
   const [buoi, setBuoi] = useState(0)
+  const [nam, setNam] = useState<SoNam>(1)
   const [ma, setMa] = useState<MaDaAp>({ v1: '', v2: '' })
   const hdMacDinh: HoaDon = { mst: dv.mst, ten: dv.ten, diaChi: dv.diaChi, nguoiMua: s.ten, email: s.email }
   const [hd, setHd] = useState(hdMacDinh)
@@ -86,7 +87,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
 
   const moDs = () => { setMan({ v: 'ds' }); setXem(null) }
   const moDon = (goi: GoiTraPhi, cu?: GoiTraPhi, them?: boolean) => {
-    setNgay(1); setBuoi(0); setMa({ v1: '', v2: '' }); setHd(hdMacDinh); setXemHan(false)
+    setNgay(1); setBuoi(0); setNam(1); setMa({ v1: '', v2: '' }); setHd(hdMacDinh); setXemHan(false)
     setMan({ v: 'don', goi, cu, them })
   }
   const xongViec = () => { setChon([]); setChonThem([]); moDs() }
@@ -140,10 +141,10 @@ export function GoiThueBao({ sc }: ScreenProps) {
     const them = doi ? 0 : muaMoi ? trongDon : daChon.filter(d => !(d.mua && d.con >= 0)).length
     const r = tinhDon({
       goi, co: conHan.length, don: doi ? soDoi : trongDon, them, lanDau: !doi && !daMua,
-      ngay, buoi, coBuoi: doi, ...ma,
+      ngay, buoi, coBuoi: doi, nam, ...ma,
     })
     const ghiGia = r.chuoi ? 'Ưu đãi đơn vị (từ 3 cửa hàng)' : 'Giá lẻ'
-    const hang = (ten: string, n: number) => <Dong ten={`${ten} ${TEN_DAY_DU[goi]}, 1 năm`} ghi={ghiGia} sl={`${n} cửa hàng`} dg={r.donGia} tt={n * r.donGia} />
+    const hang = (ten: string, n: number) => <Dong ten={`${ten} ${TEN_DAY_DU[goi]}, ${nam} năm${THANG_TANG[nam] ? ` (tặng ${THANG_TANG[nam]} tháng)` : ''}`} ghi={ghiGia} sl={`${n} cửa hàng`} dg={r.donGia} tt={n * r.donGia} />
     const hanSauDoi = muaMoi
       ? themChon.map(d => ({ ...d, goiCu: d.cu, moiDoi: d.cu && d.con ? quyDoi(d.con, d.cu, goi, r.chuoi) : 0 }))
       : conHan.map(d => ({ ...d, goiCu: cu, moiDoi: cu ? quyDoi(d.con, cu, goi, chuoiDoi) : 0 }))
@@ -152,16 +153,16 @@ export function GoiThueBao({ sc }: ScreenProps) {
     const xong = () => {
       const han = { ...tb.han }
       const thuCon = { ...tb.thu }
-      if (doi || muaMoi) for (const d of hanSauDoi) han[d.id] = hanDoiGoi(d.moiDoi)
+      if (doi || muaMoi) for (const d of hanSauDoi) han[d.id] = hanDoiGoi(d.moiDoi, nam)
       else {
         // cửa hàng không nằm trong đơn vẫn dùng thử tiếp đến hết hạn thử
         for (const d of dong) if (d.tt === 'thu') thuCon[d.id] = d.han!
-        for (const d of daChon) { han[d.id] = hanMoi(d.han); delete thuCon[d.id] }
+        for (const d of daChon) { han[d.id] = hanMoi(d.han, nam); delete thuCon[d.id] }
       }
       const nd = doi ? `Đổi sang ${TEN_DAY_DU[goi]}, ${r.don} cửa hàng`
         : muaMoi ? `Mua thêm ${r.don} cửa hàng ${TEN_DAY_DU[goi]}`
         : `${soGiaHan && soMua ? 'Mua hàng và gia hạn' : soGiaHan ? 'Gia hạn' : 'Mua mới'} ${r.don} cửa hàng ${TEN_DAY_DU[goi]}`
-      const thueBao = luuTb({ goi, han, thu: thuCon, don: [{ ngay: congNgay(0), nd, tien: r.tra }, ...tb.don] })
+      const thueBao = luuTb({ goi, han, thu: thuCon, don: [{ ngay: congNgay(0), nd: nam > 1 ? `${nd}, ${nam} năm` : nd, tien: r.tra }, ...tb.don] })
       let gan: Parameters<typeof chuyenCuaHang>[0] = { cnThem: s.cnThem, cnBo: s.cnBo }
       if (muaMoi) for (const c of themChon) {
         gan = chuyenCuaHang(gan, c, undefined, s.donVi, ngayLamViecDv(s, s.donVi))
@@ -184,7 +185,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
           {(free || doi) && <button type="button" className="btn sm" onClick={() => setMan({ v: 'goi', them: muaMoi })}>{free ? 'Chọn gói khác' : 'Xem lại 3 gói'}</button>}
         </div>
         <DonHang r={r} goi={goi} lanDau={!doi && !daMua} ngay={ngay} setNgay={setNgay} buoi={buoi} setBuoi={setBuoi} ma={ma} setMa={setMa}
-          hd={hd} setHd={setHd} khoaTra={!r.don} noiDung={noiDungCK(dv.mst)} onXong={xong}
+          hd={hd} setHd={setHd} nam={nam} setNam={setNam} khoaTra={!r.don} noiDung={noiDungCK(dv.mst)} onXong={xong}
           dong={doi ? hang('Thuê bao', r.don) : muaMoi ? hang('Mua mới', r.don) : <>
             {soMua > 0 && hang('Mua mới', soMua)}
             {soGiaHan > 0 && hang('Gia hạn', soGiaHan)}
@@ -198,7 +199,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
               <div className="tbao-cuon">
                 <table className="tbl">
                   <thead><tr><th>Cửa hàng</th><th className="num">Còn lại {cu ? `gói ${GOI[cu].ten}` : 'gói cũ'}</th><th className="num">Quy đổi sang gói {GOI[goi].ten}</th><th>Hạn mới</th></tr></thead>
-                  <tbody>{hanSauDoi.map(d => <tr key={d.id}><td>{d.ten}</td><td className="num">{d.con} ngày{!cu && d.con > 0 && d.goiCu && ` ${GOI[d.goiCu].ten}`}</td><td className="num">{d.moiDoi} ngày</td><td><b>{hanDoiGoi(d.moiDoi)}</b></td></tr>)}</tbody>
+                  <tbody>{hanSauDoi.map(d => <tr key={d.id}><td>{d.ten}</td><td className="num">{d.con} ngày{!cu && d.con > 0 && d.goiCu && ` ${GOI[d.goiCu].ten}`}</td><td className="num">{d.moiDoi} ngày</td><td><b>{hanDoiGoi(d.moiDoi, nam)}</b></td></tr>)}</tbody>
                 </table>
               </div>
             )}

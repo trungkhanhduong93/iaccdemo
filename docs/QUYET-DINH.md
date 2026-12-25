@@ -1578,6 +1578,7 @@ Người dùng dinhlanphuongipacc duyệt bản đề xuất ngày 25/12/2026. T
 - Ô thông tin đơn vị có nút Thay đổi gói dịch vụ, Mua thêm cửa hàng (Plus, Pro) hoặc Thêm cửa hàng (Standard), Mua phí hỗ trợ thêm. Thêm cửa hàng mở danh sách cửa hàng chưa thuộc MST nào.
 - Mã số thuế ở thông tin xuất hoá đơn: 10 số, 12 số, hoặc 10 số, dấu - và 3 số. Sai dạng thì báo ngay, không cho thanh toán.
 - Đang ở Standard, Plus: nút Trải nghiệm gói chỉ liệt kê gói cao hơn gói đang dùng; đang dùng Pro thì ẩn nút. Đang trải nghiệm thì thanh trên có nút Quay về gói đang dùng; màn Gói thuê bao vẫn theo gói thật.
+- Thuê bao bán 1 năm (mặc định) hoặc 2 năm. Mua 2 năm trả đủ 2 năm, được tặng 2 tháng sử dụng.
 - Plus, Pro dùng thử 15 ngày (thay 30 ngày chốt ở T158). Từ 3 cửa hàng gọi là ưu đãi đơn vị, không gọi giá chuỗi.
 - Nút Đồng bộ lại ở Danh mục Cửa hàng chỉ có ở gói Standard. Gói Plus, Pro muốn thêm cửa hàng phải mua ở màn Gói thuê bao.
 - Mua phí hỗ trợ thêm: nhập người liên hệ, số điện thoại; chưa tích Đồng ý chia sẻ dữ liệu cá nhân thì nút Tiếp tục mờ. Ô bắt buộc có dấu *; số điện thoại 10 số, bắt đầu bằng 0.
