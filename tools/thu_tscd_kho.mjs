@@ -192,6 +192,90 @@ kiem('Xoá 08/2026 bị chặn theo tháng mới nhất; xoá q1 tháng 09 -> th
   assert.equal(khoTs.loiTinh({ thang: 10, nam: 2026 }, 'q5'), 'Tính khấu hao tháng 09/2026 trước.')
 })
 
+// Các ca từ review chéo T1132: xoá tháng, huỷ phiếu, khoá sổ, báo cáo khi mới tính một phần
+const baoCao = await v.ssrLoadModule('/src/modules/tscd/bao-cao-ts.ts')
+const { KHOA_SO_CH } = await v.ssrLoadModule('/src/data/mock.ts')
+const { doanSuDung, tinhTrang } = await v.ssrLoadModule('/src/data/tai-san.ts')
+const T9 = { thang: 9, nam: 2026 }, T10 = { thang: 10, nam: 2026 }, T11 = { thang: 11, nam: 2026 }
+const TAT = ['q1', 'q5', 'td']
+const tinh = (k, chs) => sinhKh.tinhKhauHao(k, chs, 'TT133', 'Tester')
+const lap = bd => themPhieu(khoTs.MAN_TS, { id: `thu-${bd.so}`, so: bd.so, ngay: bd.ngay, gio: '09:00', thang: Number(bd.ngay.slice(3, 5)), loai: bd.kieu, tien: 0, tong: 0, tt: 'ghi', _bd: bd })
+const huy = (...sos) => xoaPhieu(khoTs.MAN_TS, sos.map(so => ({ id: `thu-${so}`, so })), 'Tester')
+const bc = (ma, thang) => baoCao.BC_TS[ma].rows(thang, undefined, {}, false, 'PR', 'TT133')
+const canDoi722 = thang => {
+  for (const r of bc('7.2.2', thang)) {
+    if (r._b) continue
+    assert.equal(r.ngDau + r.ngTang - r.ngGiam, r.ngCuoi, `nguyên giá ${r.loai}`)
+    assert.equal(r.hmDau + r.hmTang - r.hmGiam, r.hmCuoi, `hao mòn ${r.loai}`)
+  }
+}
+tinh(T9, ['q1'])
+
+kiem('Xoá tháng 10 bị chặn khi thẻ có phiếu ở tháng 11, huỷ phiếu xong xoá được', () => {
+  tinh(T10, TAT)
+  lap({ kieu: 'dg', ma: 'TS001', so: 'DGL2611-0001', ngay: '01/11/2026', conLaiMoi: 341_000_000, soThangMoi: 31 })
+  assert.equal(khoTs.loiXoa(T10, 'q1'), 'Huỷ phiếu DGL2611-0001 ngày 01/11/2026 của thẻ TS001 trước.')
+  assert.equal(khoTs.loiXoa(T10, 'q5'), undefined)
+  assert.deepEqual(sinhKh.xoaKhauHao(T10, ['q1'], 'Tester'), [])
+  huy('DGL2611-0001')
+  assert.equal(khoTs.loiXoa(T10, 'q1'), undefined)
+  sinhKh.xoaKhauHao(T10, TAT, 'Tester')
+})
+
+kiem('Cả cửa hàng ngừng tháng 10, tháng 11 đã tính: không lập, không huỷ phiếu tháng 10', () => {
+  lap({ kieu: 'ngung', ma: 'TS004', so: 'NKH2610-0001', ngay: '01/10/2026', ngayLai: '01/11/2026' })
+  lap({ kieu: 'ngung', ma: 'TS005', so: 'NKH2610-0002', ngay: '01/10/2026', ngayLai: '01/11/2026' })
+  tinh(T10, TAT)
+  assert.equal(khoTs.lanTinh(T10, 'td'), undefined)
+  tinh(T11, TAT)
+  assert.equal(khoTs.kiemHuyBienDong('TS004'), 'Xoá khấu hao tháng 11/2026 trước.')
+  assert.equal(khoTs.kiemBienDong('TS004', '20/10/2026'), 'Xoá khấu hao tháng 11/2026 trước.')
+  sinhKh.xoaKhauHao(T11, TAT, 'Tester')
+  sinhKh.xoaKhauHao(T10, TAT, 'Tester')
+  assert.equal(khoTs.kiemHuyBienDong('TS004'), undefined)
+  huy('NKH2610-0001', 'NKH2610-0002')
+})
+
+kiem('Khoá sổ tháng 10 thì không lập, không huỷ phiếu tháng 10 của cửa hàng đó', () => {
+  lap({ kieu: 'dg', ma: 'TS001', so: 'DGL2610-0001', ngay: '05/10/2026', conLaiMoi: 341_000_000, soThangMoi: 31 })
+  KHOA_SO_CH.q1 = { ...T10 }
+  assert.match(khoTs.kiemHuyBienDong('TS001'), /đã khoá sổ tháng 10\/2026\.$/)
+  assert.match(khoTs.kiemBienDong('TS001', '15/10/2026'), /đã khoá sổ tháng 10\/2026\.$/)
+  delete KHOA_SO_CH.q1
+  assert.equal(khoTs.kiemHuyBienDong('TS001'), undefined)
+  huy('DGL2610-0001')
+})
+
+kiem('Đoạn thanh lý và tình trạng thẻ ra cùng hao mòn', () => {
+  const bd = [{ kieu: 'tl', ma: 'TS002', so: 'TL', ngay: '15/10/2026' }]
+  assert.equal(doanSuDung(TAI_SAN_MAU[1], bd, '')[1].haoMonDau, 75_795_105)
+  assert.equal(tinhTrang(TAI_SAN_MAU[1], bd, '15/10/2026').haoMon, 75_795_105)
+})
+
+kiem('Đánh giá lại 16/10, mới tính một cửa hàng khác: báo cáo theo số đã tính', () => {
+  lap({ kieu: 'dg', ma: 'TS001', so: 'DGL2610-0002', ngay: '16/10/2026', conLaiMoi: 341_000_000, soThangMoi: 31 })
+  tinh(T10, ['q5'])
+  const r = bc('7.2.1', 10).find(x => x.soHieu === 'TS001')
+  const so = khoTs.soDaTinh(TAI_SAN_MAU[0], T10)
+  assert.deepEqual([r.nguyenGia, r.conLai], [so.nguyenGia, so.conLai])
+  assert.deepEqual([so.nguyenGia, so.conLai], [503_000_000, 341_000_000])
+  canDoi722(10); canDoi722(11)
+  const cuoi = bc('7.2.2', 10).find(x => x._t), dau = bc('7.2.2', 11).find(x => x._t)
+  assert.deepEqual([dau.ngDau, dau.hmDau], [cuoi.ngCuoi, cuoi.hmCuoi])
+  sinhKh.xoaKhauHao(T10, TAT, 'Tester')
+  huy('DGL2610-0002')
+})
+
+kiem('Đánh giá giảm rồi thanh lý cùng tháng: đầu + tăng - giảm = cuối', () => {
+  lap({ kieu: 'dg', ma: 'TS002', so: 'DGL2610-0003', ngay: '05/10/2026', conLaiMoi: 1_000_000, soThangMoi: 5 })
+  lap({ kieu: 'tl', ma: 'TS002', so: 'TL2610-0001', ngay: '20/10/2026' })
+  canDoi722(10)
+  tinh(T10, TAT)
+  canDoi722(10)
+  sinhKh.xoaKhauHao(T10, TAT, 'Tester')
+  huy('TL2610-0001', 'DGL2610-0003')
+})
+
 console.log(`Kho TSCĐ: đủ ${soCa} ca.`)
 await v.close()
 process.exit(0)

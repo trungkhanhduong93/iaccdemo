@@ -645,9 +645,10 @@ export function doanSuDung(ts: TaiSan, bd: BienDong[], soTang: string): DoanSuDu
   for (let i = 0; i < evs.length; i++) {
     const ev = evs[i]
     const truoc = ngayTruoc(ev.ngay)
-    const { st } = chayTheoSuKien(ts, evs.slice(0, i), parseNgay(truoc))
+    // Thanh lý tính khấu hao hết ngày thanh lý, các biến động khác có hiệu lực từ đầu ngày
+    const { st } = chayTheoSuKien(ts, evs.slice(0, i), parseNgay(ev.loai === 'tl' ? ev.ngay : truoc))
     for (let j = 0; j < i; j++) {
-      if (evs[j].ngaySo === ev.ngaySo) apSuKienDauNgay(st, evs[j])
+      if (ev.loai !== 'tl' && evs[j].ngaySo === ev.ngaySo) apSuKienDauNgay(st, evs[j])
     }
     if (ev.loai === 'tl') st.daTl = true
     else apSuKienDauNgay(st, ev)

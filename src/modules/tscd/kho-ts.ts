@@ -348,6 +348,14 @@ export function tinhTrangThe(
   return 'Đang dùng'
 }
 
+/** Lập, huỷ biến động ở tháng k bị chặn khi tháng sau đã tính (tháng k có thể không có chứng từ vì cả cửa hàng ngừng) hoặc đã khoá sổ */
+function chanThang(k: KyTs, chs: string[]): string | undefined {
+  const moiNhat = thangTinhMoiNhat()
+  if (kySo(moiNhat) > kySo(k)) return `Xoá khấu hao tháng ${fmtKy(moiNhat)} trước.`
+  const chKhoa = chs.find(ch => daKhoaSo(ngayCuoiThang(k), ch))
+  return chKhoa ? `${tenCuaHang(chKhoa)} đã khoá sổ tháng ${fmtKy(k)}.` : undefined
+}
+
 /** Kiểm tra điều kiện chặn khi lập biến động cho thẻ ở ngày DD/MM/YYYY */
 export function kiemBienDong(ma: string, ngay: string, chMoi?: string): string | undefined {
   const ts = dsTaiSan().find(x => x.ma === ma)
@@ -381,6 +389,8 @@ export function kiemBienDong(ma: string, ngay: string, chMoi?: string): string |
   if (lanTinh(kyT, chHien) || (chMoi !== undefined && lanTinh(kyT, chMoi))) {
     return `Tháng ${fmtKy(kyT)} đã tính khấu hao, xoá khấu hao tháng đó trước.`
   }
+  const loiThang = chanThang(kyT, chMoi !== undefined ? [chHien, chMoi] : [chHien])
+  if (loiThang) return loiThang
 
   const truoc = kyTruoc(kyT)
   if (kySo(truoc) >= kySo(KY_BAT_DAU) && !thangDu(truoc)) {
@@ -416,7 +426,7 @@ export function kiemHuyBienDong(ma: string): string | undefined {
   if (lanTinh(kyB, chTruoc) || (moiNhat.kieu === 'dc' && lanTinh(kyB, moiNhat.chMoi))) {
     return `Tháng ${fmtKy(kyB)} đã tính khấu hao, xoá khấu hao tháng đó trước.`
   }
-  return undefined
+  return chanThang(kyB, moiNhat.kieu === 'dc' ? [chTruoc, moiNhat.chMoi] : [chTruoc])
 }
 
 /** Kiểm tra điều kiện chặn khi tính khấu hao tháng k cho cửa hàng ch */
@@ -444,6 +454,10 @@ export function loiXoa(k: KyTs, ch: string): string | undefined {
   if (daKhoaSo(ngayCuoiThang(k), ch)) {
     return `${tenCuaHang(ch)} đã khoá sổ tháng ${fmtKy(k)}.`
   }
+  // Phiếu lập ở tháng sau lấy số hao mòn của tháng này, xoá tháng này thì số trên phiếu sai
+  const the = lanTinh(k, ch)?.the ?? []
+  const sau = dsBienDong().find(b => the.includes(b.ma) && ngaySo(b.ngay) > ngaySo(ngayCuoiThang(k)))
+  if (sau) return `Huỷ phiếu ${sau.so} ngày ${sau.ngay} của thẻ ${sau.ma} trước.`
   return undefined
 }
 

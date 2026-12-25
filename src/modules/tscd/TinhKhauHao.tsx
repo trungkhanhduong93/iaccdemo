@@ -107,7 +107,8 @@ function tomTatThang(k: KyTs, chsXem: CuaHang[]): DongThang | null {
 
   const dsKiemTinh = canTinh.length > 0 ? canTinh : xong
   const coTheTinh = dsKiemTinh.some(c => !loiTinh(k, c.id))
-  const coTheXoa = xong.some(c => !loiXoa(k, c.id))
+  // Vướng phiếu tháng sau thì vẫn mở hộp để thấy phải huỷ phiếu nào
+  const coTheXoa = xong.some(c => { const l = loiXoa(k, c.id); return !l || l.startsWith('Huỷ phiếu') })
 
   let lyDoChan = ''
   if (!coTheTinh && !coTheXoa) {

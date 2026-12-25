@@ -5729,6 +5729,156 @@ def kiem_tra_t870_the_kho():
     return loi
 
 
+def kiem_tra_t1132_tscd():
+    """Kiểm tra T1132 (G12): toàn luồng TSCĐ Pro TT133 (7.1.1 -> thêm thẻ -> 7.1.3 -> 7.2.5/CTK -> chặn xoá -> xoá KH & thẻ) và ẩn menu S/PL."""
+    loi = []
+    t0 = time.time()
+    print('Kiểm tra T1132: Luồng TSCĐ Pro TT133 và ẩn menu gói S/PL:')
+
+    def di(pg, path):
+        pg.evaluate(f"location.hash = {json.dumps('#' + path)}")
+
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel='chrome')
+        try:
+            pg = b.new_page(viewport={'width': 1440, 'height': 900})
+            con = []
+            pg.on('console', lambda m: con.append(m.text) if m.type == 'error' else None)
+            pg.on('pageerror', lambda e: con.append(str(e)))
+
+            s_pr = json.loads(phien('PR'))
+            s_pr['cheDo'] = 'TT133'
+            pg.goto(URL + '#/dang-nhap')
+            pg.wait_for_selector('.auth-box', timeout=10000)
+            pg.evaluate(f"localStorage.setItem('iacc-cloud-session', {json.dumps(json.dumps(s_pr))})")
+            pg.goto(f'{URL}?goi=PR&p=t1132#/app/tscd/7-1-1')
+
+            # 1. Mở 7.1.1: 5 dòng, cộng mức 31.250.000
+            pg.wait_for_selector('.main table tbody tr:not(.tbl-spacer)', timeout=15000)
+            so_dong_1 = pg.locator('.main table tbody tr:not(.tbl-spacer)').count()
+            if so_dong_1 != 5:
+                loi.append(f'T1132 bước 1: 7.1.1 có {so_dong_1} dòng, kỳ vọng 5')
+            tfoot_txt = pg.locator('.main table tfoot').inner_text()
+            if '31.250.000' not in tfoot_txt:
+                loi.append(f'T1132 bước 1: 7.1.1 tổng mức không có 31.250.000 ({tfoot_txt.strip()[:80]})')
+
+            # 2. Thêm thẻ 120.000.000, 36 tháng, 16/10/2026, q1 -> 6 dòng
+            pg.locator('a:has-text("Thêm mới"), button:has-text("Thêm mới")').first.click()
+            pg.wait_for_selector('input[placeholder="vd: Máy rửa chén công nghiệp"]', timeout=10000)
+            pg.locator('input[placeholder="vd: Máy rửa chén công nghiệp"]').fill('Máy pha cà phê')
+            pg.get_by_role('button', name='Loại TSCĐ').click()
+            pg.locator('.pop .mi', has_text='MMTB').click()
+            pg.get_by_role('textbox', name='Ngày tính KH').fill('16/10/2026')
+            pg.locator('button[aria-label="Cửa hàng"]').click()
+            pg.locator('.pop .mi', has_text='Lê Lợi').click()
+            pg.get_by_role('textbox', name='Nguyên giá').fill('120000000')
+            pg.get_by_role('textbox', name='Số tháng').fill('36')
+            pg.get_by_role('button', name='Lưu (Ctrl+S)').click(force=True)
+            pg.wait_for_function("() => location.hash.includes('TS006')", timeout=8000)
+
+            di(pg, '/app/tscd/7-1-1')
+            pg.wait_for_selector('.main table tbody tr:not(.tbl-spacer)', timeout=10000)
+            pg.wait_for_function("() => document.querySelectorAll('.main table tbody tr:not(.tbl-spacer)').length === 6", timeout=5000)
+            if pg.locator('.main table tbody tr:not(.tbl-spacer)').count() != 6:
+                loi.append('T1132 bước 2: sau khi thêm TS006 danh sách không có 6 dòng')
+
+            # 3. 7.1.3 tính tháng 10 cả 3 cửa hàng: cộng 32.970.430
+            di(pg, '/app/tscd/7-1-3')
+            pg.wait_for_selector('.kh-bang tbody tr', timeout=10000)
+            pg.locator('.kh-bang tbody tr').nth(0).get_by_role('button', name='Tính khấu hao').click()
+            pg.wait_for_selector('.kh-hop', timeout=5000)
+            pg.locator('.kh-hop .hdb-nut-chinh').click()
+            pg.wait_for_selector('.tb-kq', timeout=5000)
+            kq_txt = pg.locator('.tb-kq').inner_text()
+            if '32.970.430' not in kq_txt:
+                loi.append(f'T1132 bước 3: 7.1.3 kết quả tính tháng 10 không có 32.970.430 ({kq_txt.replace(chr(10), " | ")[:140]})')
+            pg.locator('.tb-kq .tb-nut-phu').click()
+            pg.wait_for_selector('.tb-kq', state='detached', timeout=5000)
+
+            # 4. 7.2.5 tháng 10: 32.970.430; Chứng từ khác có 3 phiếu KH2610, mở ra không có nút Xoá
+            di(pg, '/app/tscd/7-2-5')
+            pg.wait_for_selector('.kn-nut', timeout=10000)
+            pg.locator('.kn-nut').click()
+            pg.wait_for_selector('.kn-pop', timeout=5000)
+            pg.locator('.kn-pop').get_by_text('Tháng này', exact=True).click()
+            pg.locator('.kn-pop').get_by_text('Xác nhận', exact=True).click()
+            pg.locator('.ds-nut-loc').click()
+            try:
+                pg.wait_for_function("() => (document.querySelector('table')?.innerText || '').includes('32.970.430')", timeout=5000)
+            except Exception:
+                r725 = pg.locator('table').first.inner_text() if pg.locator('table').count() else ''
+                loi.append(f'T1132 bước 4: 7.2.5 tháng 10 không có 32.970.430 ({r725[:120].replace(chr(10), " ")})')
+
+            di(pg, '/app/tong-hop/chung-tu-khac')
+            pg.wait_for_function("() => (document.querySelector('.main h1')?.innerText || '').includes('Chứng từ khác') && document.querySelectorAll('table tbody tr:not(.tbl-spacer)').length > 0", timeout=10000)
+            kh_rows = pg.locator('table tbody tr', has_text='KH2610')
+            if kh_rows.count() != 3:
+                loi.append(f'T1132 bước 4: Chứng từ khác có {kh_rows.count()} phiếu KH2610, kỳ vọng 3')
+            else:
+                kh_rows.first.locator('button.ds-link-so').click()
+                pg.wait_for_selector('.fsf', timeout=5000)
+                if pg.locator('.fsf button', has_text='Xoá').count() > 0:
+                    loi.append('T1132 bước 4: phiếu KH2610 mở từ Chứng từ khác vẫn có nút Xoá')
+                pg.keyboard.press('Escape')
+                pg.wait_for_selector('.fsf', state='detached', timeout=5000)
+
+            # 5. Mở thẻ vừa thêm, Xoá thẻ -> hộp 'Chưa xoá được thẻ TS006'
+            di(pg, '/app/tscd/7-1-1/TS006')
+            pg.wait_for_selector('.fsf', timeout=10000)
+            pg.get_by_role('button', name='Xoá thẻ').click()
+            pg.wait_for_selector('.ct-modal', timeout=5000)
+            tieu_de = pg.locator('.ct-modal .ct-modal-h, .ct-modal h2, .ct-modal h3').first.inner_text().strip()
+            if tieu_de != 'Chưa xoá được thẻ TS006':
+                loi.append(f'T1132 bước 5: tiêu đề hộp là "{tieu_de}", kỳ vọng "Chưa xoá được thẻ TS006"')
+            pg.locator('.ct-modal button:has-text("Đóng")').first.click()
+            pg.wait_for_selector('.ct-modal', state='detached', timeout=5000)
+
+            # 6. Xoá khấu hao tháng 10 cả 3 cửa hàng -> Xoá thẻ TS006 được -> 5 dòng
+            di(pg, '/app/tscd/7-1-3')
+            pg.wait_for_selector('.kh-bang tbody tr', timeout=10000)
+            pg.locator('.kh-bang tbody tr').nth(0).get_by_role('button', name='Xoá khấu hao').click()
+            pg.wait_for_selector('.kh-hop', timeout=5000)
+            for i in range(pg.locator('.kh-hop .hdb-the').count()):
+                pg.locator('.kh-hop .hdb-the').nth(i).click()
+            pg.locator('.kh-hop .hdb-nut-chinh').click()
+            pg.wait_for_function("() => (document.querySelector('.kh-bang tbody tr')?.innerText || '').includes('Chưa tính khấu hao')", timeout=5000)
+
+            di(pg, '/app/tscd/7-1-1/TS006')
+            pg.wait_for_selector('.fsf', timeout=10000)
+            pg.get_by_role('button', name='Xoá thẻ').click()
+            pg.wait_for_selector('.tb-xoa', timeout=5000)
+            pg.locator('.tb-xoa button.danger, .tb-xoa button:has-text("Xoá")').last.click()
+            pg.wait_for_function("() => location.hash.endsWith('/app/tscd/7-1-1')", timeout=5000)
+            pg.wait_for_selector('.main table tbody tr:not(.tbl-spacer)', timeout=10000)
+            so_dong_6 = pg.locator('.main table tbody tr:not(.tbl-spacer)').count()
+            if so_dong_6 != 5:
+                loi.append(f'T1132 bước 6: sau khi xoá TS006 danh sách có {so_dong_6} dòng, kỳ vọng 5')
+
+            # 7. Gói Standard, Plus: không có phân hệ TSCĐ trên menu
+            for goi in ['S', 'PL']:
+                s_goi = json.loads(phien(goi))
+                s_goi['cheDo'] = 'TT133'
+                pg.goto(URL + '#/dang-nhap')
+                pg.wait_for_selector('.auth-box', timeout=10000)
+                pg.evaluate(f"localStorage.setItem('iacc-cloud-session', {json.dumps(json.dumps(s_goi))})")
+                pg.goto(f'{URL}?goi={goi}&p=t1132_{goi}#/app/trang-chu/tong-quan')
+                pg.wait_for_selector('.sb-nav a', timeout=10000)
+                nav_txt = pg.locator('.sb-nav').inner_text()
+                if pg.locator('.sb-nav a[href*="/app/tscd"]').count() > 0 or 'Tài sản' in nav_txt or 'TSCĐ' in nav_txt:
+                    loi.append(f'T1132 bước 7: [{goi}] vẫn hiện phân hệ TSCĐ trên menu')
+
+            if con:
+                loi.append(f'T1132: lỗi console {con[:2]}')
+        finally:
+            b.close()
+
+    dur = time.time() - t0
+    print(f'T1132 xong trong {dur:.1f}s ({len(loi)} lỗi)')
+    if dur >= 60:
+        loi.append(f'T1132: chạy quá chậm ({dur:.1f}s >= 60s)')
+    return loi
+
+
 def main():
     if DIEN_THOAI:
         kiem_tra_cac_khung_dt()
@@ -5753,8 +5903,8 @@ def main():
             nonlocal dem
             dem += 1
             pg.wait_for_timeout(60)
-            # Dashboard nhà hàng Plus/Pro (T956) dùng .dnh .bbt-tt-nhanh; Hệ thống TK, Chứng từ kho, 5.1.7, 10.1.3 dùng thanh .ds-toolbar-figma thay cho h1 (T1014)
-            ok = pg.locator('.main h1, .fsf h1, .dnh .bbt-tt-nhanh, .main .ds-toolbar-figma').count() > 0
+            # Dashboard nhà hàng Plus/Pro (T956) dùng .dnh .bbt-tt-nhanh; Hệ thống TK, Chứng từ kho, 5.1.7, 10.1.3 dùng thanh .ds-toolbar-figma thay cho h1 (T1014). Màn Tính khấu hao bỏ tiêu đề, nhận qua bảng .kh-bang (T1130)
+            ok = pg.locator('.main h1, .fsf h1, .dnh .bbt-tt-nhanh, .main .ds-toolbar-figma, .main .kh-bang').count() > 0
             do_tran = """['.main', '.fsf-b', '.mtabs-in'].filter(q => { const e = document.querySelector(q); return e && e.scrollWidth > e.clientWidth + 2 })"""
             tran = pg.evaluate(do_tran)
             # Màn báo cáo mới vẽ có thể lố 3px vài trăm ms rồi tự hết (T684, BAY.md): đo lại mỗi 100ms, hết 1 giây còn tràn mới báo
@@ -5899,6 +6049,7 @@ def main():
     loi += kiem_tra_t681_tour_huong_dan()
     loi += kiem_tra_t675_tour_dien_thoai()
     loi += kiem_tra_t870_the_kho()
+    loi += kiem_tra_t1132_tscd()
     if loi:
         print(f'{len(loi)} LỖI:')
         for x in loi:

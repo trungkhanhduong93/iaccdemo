@@ -740,7 +740,7 @@ export function HopHuyBienDong({ ts, onDong }: { ts: TaiSan; onDong: () => void 
     let maxSo = ngaySo(rowCuoi._bd.ngay)
     for (const r of bdRows) {
       const n = ngaySo(r._bd.ngay)
-      if (n >= maxSo) {
+      if (n > maxSo) {   // cùng ngày thì phiếu lập sau đứng trước, khớp kiemHuyBienDong
         maxSo = n
         rowCuoi = r
       }

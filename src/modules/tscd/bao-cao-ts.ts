@@ -130,7 +130,7 @@ function rows721(
       const oCuoi = !chId || ttCuoi.ch === chId
       if (!oCuoi && mucKh === 0) continue
 
-      const nguyenGia = oCuoi ? ttCuoi.nguyenGia : 0
+      const nguyenGia = oCuoi ? (tl && trongKy(tl.ngay, kyXem) ? ttCuoi.nguyenGia : soDaTinh(ts, kyXem).nguyenGia) : 0
       const tlTrongKy = Boolean(tl && trongKy(tl.ngay, kyXem))
       const luyKeTinh = tlTrongKy
         ? (chuaTinh ? soDaTinh(ts, kyHm).haoMon : soDaTinh(ts, kyTruoc(kyXem)).haoMon + khDaTinh(ts, kyXem))
@@ -227,7 +227,6 @@ function rows722(
   const ngayCuoiXem = ngayCuoiThang(kyXem.thang, kyXem.nam)
   const ngayCuoiXemSo = ngayThanhSo(ngayCuoiXem)
   const kyHmTruoc = kySo(kyTruocXem) > kySo(moiNhat) ? moiNhat : kyTruocXem
-  const ngayHmTruoc = kySo(kyTruocXem) > kySo(moiNhat) ? ngayCuoiThang(moiNhat.thang, moiNhat.nam) : ngayCuoiTruoc
   const kyHmCuoi = chuaTinh ? moiNhat : kyXem
   const chId = chIdCua(cn)
   const taiSan = dsTaiSan()
@@ -258,7 +257,8 @@ function rows722(
       coTs = true
 
       const coDauKy = ngayThanhSo(ts.ngayTang) < ngayDauXemSo
-      const ttDau = coDauKy ? tinhTrang(ts, bd, ngayHmTruoc) : undefined
+      const ttDau = coDauKy ? tinhTrang(ts, bd, ngayCuoiTruoc) : undefined
+      const ngDauKy = coDauKy ? soDaTinh(ts, kyTruocXem).nguyenGia : 0
       const ttCuoi = tinhTrang(ts, bd, ngayCuoiXem)
       const tlKy = Boolean(tl && trongKy(tl.ngay, kyXem))
       const kh = chuaTinh ? 0 : khTheoCh(ts, kyXem, chId)
@@ -273,14 +273,12 @@ function rows722(
       let hmCuoi = 0
 
       if (!chId) {
-        ngDau = coDauKy && ttDau ? ttDau.nguyenGia : 0
-        ngCuoi = tlKy ? 0 : ttCuoi.nguyenGia
+        ngDau = ngDauKy
+        ngCuoi = tlKy ? 0 : soDaTinh(ts, kyXem).nguyenGia
         const deltaNg = ngCuoi - ngDau
         if (tlKy) {
-          ngGiam = ttCuoi.nguyenGia
-          if (coDauKy && ttDau && ttCuoi.nguyenGia > ttDau.nguyenGia) {
-            ngTang = ttCuoi.nguyenGia - ttDau.nguyenGia
-          }
+          ngTang = Math.max(0, ttCuoi.nguyenGia - ngDau)
+          ngGiam = ngDau + ngTang
         } else {
           ngTang = deltaNg > 0 ? deltaNg : 0
           ngGiam = deltaNg < 0 ? -deltaNg : 0
@@ -292,8 +290,8 @@ function rows722(
       } else {
         const oDau = Boolean(coDauKy && ttDau && ttDau.ch === chId)
         const oCuoi = !tlKy && ttCuoi.ch === chId
-        ngDau = oDau && ttDau ? ttDau.nguyenGia : 0
-        ngCuoi = oCuoi ? ttCuoi.nguyenGia : 0
+        ngDau = oDau ? ngDauKy : 0
+        ngCuoi = oCuoi ? soDaTinh(ts, kyXem).nguyenGia : 0
         const deltaNg = ngCuoi - ngDau
         ngTang = deltaNg > 0 ? deltaNg : 0
         ngGiam = deltaNg < 0 ? -deltaNg : 0
