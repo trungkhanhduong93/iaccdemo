@@ -11,6 +11,7 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
+| T1138 | Điện thoại, phiếu chuyển quỹ gói Pro: hiện hạch toán Nợ theo Đến quỹ, Có theo Từ quỹ ở màn lập và màn xem; gói Plus bỏ dòng Nợ, Có | Trum | Đang làm | Sửa `MDtThuChiLap.tsx`, `MDtThuChiXem.tsx` |
 | T1136 | Đồng bộ IVT ở Mua hàng gói Standard: bỏ Thanh toán công nợ, chỉ lấy Nhập mua | Trum | Đang làm | Sửa `dong-bo-ivt.ts`, `DongBoIvt.tsx`, `mock.ts` (CHI36), `dinh-khoan-pro.ts`, `bao-cao.ts`. Cập nhật QD146 |
 | T1124 | Tài liệu bàn giao cho dev accdev: công cụ khai công thức báo cáo, kèm ví dụ có số và file zip | Trum | Đang làm | Chỉ thêm file trong `docs/thiet-ke/cong-thuc-bao-cao/`, không sửa `src/` |
 | T1058 | Công thức báo cáo gói Pro: nối tab Báo cáo vào Cấu hình kế toán, quyền mới, BCTC Pro tính theo cấu hình | Trum | Chờ | Sau T1025 (dinhlanphuongipacc giữ `HeThong.tsx`, `BaoCaoTaiChinh.tsx`). T1057 đã xong, màn tạm ở Hệ thống › Công thức báo cáo chờ dời vào tab Báo cáo |
