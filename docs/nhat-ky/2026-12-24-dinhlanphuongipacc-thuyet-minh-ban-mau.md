@@ -33,5 +33,5 @@
 
 Bổ sung: nút Lưu, Xuất, In nằm ở đầu màn trước Hướng dẫn. In mở khung Xem trước khi in như báo cáo khác, đóng thì về màn soạn. Xuất có Excel, CSV, PDF, HTML, XML.
 Tờ thuyết minh tự cuộn, nguồn số hiện thành ô nổi cạnh ô đang bấm (bỏ cột bên phải). Xuất thêm Word (.docx, gói bằng ui/zip; đã mở thử tệp mẫu bằng Word). Kéo mép tiêu đề cột để đổi độ rộng, bấm đúp về mặc định.
-Chọn kỳ báo cáo (cả năm, 6 tháng, quý, tháng) ở đầu mục lục, mỗi kỳ lưu riêng. Kỳ giữa niên độ vẫn dùng mẫu đầy đủ, chưa làm mẫu rút gọn B09a.
+Chọn kỳ báo cáo (cả năm, 6 tháng, quý, tháng) trong hộp khi mở báo cáo, đổi kỳ bằng tên kỳ cạnh tiêu đề, mỗi kỳ lưu riêng. Kỳ giữa niên độ vẫn dùng mẫu đầy đủ, chưa làm mẫu rút gọn B09a.
 Mở báo cáo thì hiện hộp Chọn kỳ báo cáo, ghi rõ sẽ mở bản đã lưu, bản nháp hay lấy số theo sổ.

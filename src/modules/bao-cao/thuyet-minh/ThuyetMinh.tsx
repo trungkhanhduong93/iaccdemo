@@ -32,22 +32,23 @@ export function ThuyetMinh(_: { sc: ScreenDef; mod: ModuleDef }) {
   const { s } = useSession()
   const [ky, setKy] = useState(docKy)
   const doiKy = (moi: KyTm) => { luuKy(moi); setKy(moi) }
-  // Mở báo cáo thì hỏi kỳ trước, chọn sẵn kỳ xem lần gần nhất; đổi tiếp thì dùng ô Kỳ báo cáo ở mục lục
+  // Mở báo cáo thì hỏi kỳ trước, chọn sẵn kỳ xem lần gần nhất. Đổi kỳ: bấm tên kỳ cạnh tiêu đề để mở lại hộp
   const [chonKy, setChonKy] = useState<KyTm | null>(ky)
-  if (chonKy) {
-    return (
-      <div className="page tm">
-        <ThongBao loai="hoi" tieuDe="Chọn kỳ báo cáo" onDong={() => history.back()}
+  const [daMo, setDaMo] = useState(false)
+  return (
+    <>
+      {/* Đổi kỳ thì dựng lại màn để nạp đúng bản lưu của kỳ đó */}
+      {daMo ? <Soan key={`${s.donVi}:${s.cheDo}:${ky.nam}:${ky.loai}`} ky={ky} doiKy={() => setChonKy(ky)} /> : <div className="page tm" />}
+      {chonKy && (
+        <ThongBao loai="hoi" tieuDe="Chọn kỳ báo cáo" onDong={() => daMo ? setChonKy(null) : history.back()}
           moTa={<>
             <OKy ky={chonKy} doiKy={setChonKy} />
             <span>{tinhTrangBan(s.donVi, s.cheDo, chonKy)}</span>
           </>}
-          nut={{ ten: 'Xem báo cáo', onClick: () => { doiKy(chonKy); setChonKy(null) } }} />
-      </div>
-    )
-  }
-  // Đổi kỳ thì dựng lại màn để nạp đúng bản lưu của kỳ đó
-  return <Soan key={`${s.donVi}:${s.cheDo}:${ky.nam}:${ky.loai}`} ky={ky} doiKy={doiKy} />
+          nut={{ ten: 'Xem báo cáo', onClick: () => { doiKy(chonKy); setDaMo(true); setChonKy(null) } }} />
+      )}
+    </>
+  )
 }
 
 function OKy({ ky, doiKy }: { ky: KyTm; doiKy: (k: KyTm) => void }) {
@@ -64,7 +65,7 @@ function OKy({ ky, doiKy }: { ky: KyTm; doiKy: (k: KyTm) => void }) {
   )
 }
 
-function Soan({ ky, doiKy }: { ky: KyTm; doiKy: (k: KyTm) => void }) {
+function Soan({ ky, doiKy }: { ky: KyTm; doiKy: () => void }) {
   const { s, toast } = useSession()
   const dv = donViHienTai(s)
   const tt = s.ttDv?.[s.donVi]
@@ -368,7 +369,7 @@ function Soan({ ky, doiKy }: { ky: KyTm; doiKy: (k: KyTm) => void }) {
 
   return (
     <div className="page tm">
-      {dau.ten && createPortal(<span className="tm-tt">{tenKy(ky)} · {nd.chot ? `Đã lưu lúc ${nd.chot}` : 'Bản nháp'}</span>, dau.ten)}
+      {dau.ten && createPortal(<span className="tm-tt"><button type="button" title="Đổi kỳ báo cáo" onClick={doiKy}>{tenKy(ky)} ▾</button> · {nd.chot ? `Đã lưu lúc ${nd.chot}` : 'Bản nháp'}</span>, dau.ten)}
       {dau.nut && createPortal(<>
         {!nd.chot && (
           <button className="btn sm" onClick={() => soSuaTay.length ? setHoi({ khoa: soSuaTay, ten: 'toàn bộ thuyết minh' }) : boSuaTay([], 'Đã lấy số mới nhất từ sổ')}>Lấy lại số liệu</button>
@@ -383,7 +384,6 @@ function Soan({ ky, doiKy }: { ky: KyTm; doiKy: (k: KyTm) => void }) {
       )}
       <div className="tm-khung">
           <nav className="card tm-muc">
-            <OKy ky={ky} doiKy={doiKy} />
             <div className="tm-dem">
               {dem('thieu') + dem('lech') === 0 && <span className="du">Đã điền đủ, số khớp báo cáo</span>}
               {(['thieu', 'lech'] as const).map(t => dem(t) > 0 && (
