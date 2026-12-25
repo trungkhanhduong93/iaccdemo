@@ -1577,10 +1577,10 @@ Người dùng dinhlanphuongipacc duyệt bản đề xuất ngày 25/12/2026. T
 - Trong danh sách cửa hàng của đơn vị, tích cửa hàng là Mua hàng hoặc Gia hạn.
 - Ô thông tin đơn vị có nút Thay đổi gói dịch vụ, Mua thêm cửa hàng (Plus, Pro) hoặc Thêm cửa hàng (Standard), Mua phí hỗ trợ thêm. Thêm cửa hàng mở danh sách cửa hàng chưa thuộc MST nào.
 - Mã số thuế ở thông tin xuất hoá đơn: 10 số, 12 số, hoặc 10 số, dấu - và 3 số. Sai dạng thì báo ngay, không cho thanh toán.
-- Đang ở Standard, Plus: nút Trải nghiệm gói gợi ý gói cao hơn. Đang trải nghiệm thì thanh trên có nút Quay về gói đang dùng; màn Gói thuê bao vẫn theo gói thật.
+- Đang ở Standard, Plus: nút Trải nghiệm gói chỉ liệt kê gói cao hơn gói đang dùng; đang dùng Pro thì ẩn nút. Đang trải nghiệm thì thanh trên có nút Quay về gói đang dùng; màn Gói thuê bao vẫn theo gói thật.
 - Plus, Pro dùng thử 15 ngày (thay 30 ngày chốt ở T158). Từ 3 cửa hàng gọi là ưu đãi đơn vị, không gọi giá chuỗi.
 - Nút Đồng bộ lại ở Danh mục Cửa hàng chỉ có ở gói Standard. Gói Plus, Pro muốn thêm cửa hàng phải mua ở màn Gói thuê bao.
-- Mua phí hỗ trợ thêm: nhập người liên hệ, số điện thoại; tích Đồng ý chia sẻ dữ liệu cá nhân mới hiện nút Tiếp tục.
+- Mua phí hỗ trợ thêm: nhập người liên hệ, số điện thoại; chưa tích Đồng ý chia sẻ dữ liệu cá nhân thì nút Tiếp tục mờ. Ô bắt buộc có dấu *; số điện thoại 10 số, bắt đầu bằng 0.
 - Cửa hàng còn hạn gói cũ: hỏi trước khi mua. Khác gói thì quy đổi theo giá sang gói của đơn vị, cùng gói thì cộng tiếp ngày còn lại.
 - Đơn vị Standard thêm được miễn phí cửa hàng không còn hạn (agent đề xuất, chờ người dùng xác nhận).
 - Đổi Plus, Pro: cảnh báo, chọn gói, xác nhận, rồi mua thuê bao gói mới cho mọi cửa hàng còn hạn. Ngày còn lại quy đổi theo giá, hạn mới bằng ngày quy đổi cộng 1 năm.

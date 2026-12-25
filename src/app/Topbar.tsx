@@ -21,6 +21,7 @@ export function Topbar({ onSearch }: { onSearch?: () => void }) {
   const themDv = useThemDonVi()
   const goc = goiGoc(s)
   const goiThat = goc?.goi ?? s.goi
+  const goiCao = GOIS.slice(GOIS.indexOf(goiThat) + 1)
   const dsCn = dsCuaHang(s)
   const cn = dsCn.find(c => c.id === s.cuaHang)
   const ten = s.ten.split(' ').slice(-2).map(x => x[0]).join('')
@@ -88,19 +89,20 @@ export function Topbar({ onSearch }: { onSearch?: () => void }) {
         <Icon n="clock" className="ic sm" /><span>Dùng thử · còn <b>{dt.con}</b> ngày</span></button>}
       {goc && <button type="button" className="tb-dung-thu" title={`Đang trải nghiệm gói ${GOI[s.goi].ten}`} onClick={() => set(traiNghiemGoi(s, goc.goi))}>
         <Icon n="swap" className="ic sm" /><span>Quay về gói <b>{GOI[goc.goi].ten}</b></span></button>}
-      <Dropdown btnClass="demo" align="end" width={330} title="Bấm để trải nghiệm giao diện các gói khác"
+      {/* chỉ gợi ý gói cao hơn gói đang dùng thật; về gói thật bằng nút Quay về (T1143) */}
+      {goiCao.length > 0 && <Dropdown btnClass="demo" align="end" width={330} title="Bấm để trải nghiệm giao diện các gói khác"
         label={<><Icon n="sparkle" className="ic sm" /><span>Trải nghiệm gói</span><Pk g={s.goi} /><Icon n="chevd" className="ic sm" /></>}>
         {dong => <>
           <MenuHead right={<span className="chip warn">Bản mẫu</span>}>Trải nghiệm gói</MenuHead>
-          {GOIS.map(g => {
+          {goiCao.map(g => {
             const n = demTheoGoi(g)
             return (
               <MenuItem key={g} on={s.goi === g} icon={<span className={`mi-goi ${GOI[g].cls}`}>{g}</span>}
-                desc={<>{cheDoCuaGoi(g).ngan} · {n.co}/{n.tong} tính năng{GOIS.indexOf(g) > GOIS.indexOf(goiThat) && ' · Nên trải nghiệm'}</>} onClick={() => { set(traiNghiemGoi(s, g)); dong() }}>{GOI[g].ten}</MenuItem>
+                desc={<>{cheDoCuaGoi(g).ngan} · {n.co}/{n.tong} tính năng</>} onClick={() => { set(traiNghiemGoi(s, g)); dong() }}>{GOI[g].ten}</MenuItem>
             )
           })}
         </>}
-      </Dropdown>
+      </Dropdown>}
 
       {/* Hỗ trợ, tải ứng dụng, ngôn ngữ, chuông mở khung thông báo; mọi gói đều có (T803, QD108) */}
       <NutThanhTren />

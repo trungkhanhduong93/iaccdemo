@@ -57402,6 +57402,7 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 
 /* ── Gói thuê bao: thông tin thanh toán (T1143) ── */
 .tbao-tt-ten { font-size: 15px; color: var(--ink); }
+.tbao-sao { color: #c62828; }
 .tbao-mst-loi { color: #c62828; font-weight: 400; }
 .tbao-mst { display: flex; align-items: center; gap: 4px; }
 .tbao-mst .inp { flex: 1; min-width: 0; }

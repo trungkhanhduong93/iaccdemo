@@ -4,6 +4,8 @@ import { DIEM_NOI_BAT, GOIS, type Goi } from '../../app/plan'
 import { CAU_HOI, GIA, LINK_SO_SANH, PHI_BUOI, PHI_NGAY, TEN_DAY_DU, TK_NHAN, VOUCHER, noiDungCK, tinhDon, vnd } from '../../app/thue-bao'
 import { GoiLogo } from '../../ui/GoiLogo'
 import { Icon } from '../../ui/Icon'
+import { Logo } from '../../ui/Logo'
+import { Pk } from '../../ui/Page'
 import { dsDonVi, useSession } from '../../app/session'
 import { locMst, traCuuMstDm } from '../danh-muc/tra-mst'
 import { MaVietQr, chuoiVietQr } from '../../ui/MaVietQr'
@@ -64,7 +66,7 @@ export function CacGoi({ dangDung, chon, khoa, onChon, ghiChu }: {
       <div className="tbao-cac-goi">
         {GOIS.map(g => (
           <div key={g} className={`card tbao-goi${g === dangDung ? ' on' : ''}`}>
-            <span className="tbao-goi-ten"><GoiLogo g={g} size={34} /><b>{TEN_DAY_DU[g]}</b>{g === dangDung && <span className="chip info">Đang dùng</span>}</span>
+            <span className="tbao-goi-ten"><GoiLogo g={g} size={34} /><Logo cao={24} /><Pk g={g} />{g === dangDung && <span className="chip info">Đang dùng</span>}</span>
             <span className="muted">{g === 'S' ? 'Kế toán rút gọn cho Hộ kinh doanh, doanh nghiệp' : DIEM_NOI_BAT[g].tieuDe}</span>
             <span className="tbao-gia-dong"><span className="tbao-gia">{g === 'S' ? 'Miễn phí' : vnd(GIA[g][0])}</span>
               {g !== 'S' && <span className="muted">/cửa hàng/năm</span>}</span>
@@ -228,7 +230,10 @@ export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (bu
   const [loi, setLoi] = useState('')
   const r = tinhDon({ goi: 'PL', co: 0, don: 0, them: 0, lanDau: false, ngay: 0, buoi, v1: '', v2: '' })
   const tiep = () => {
-    if (b === 0) { const l = !lienHe.trim() || !sdt.trim() ? 'Nhập người liên hệ và số điện thoại.' : ''; setLoi(l); if (l) return }
+    if (b === 0) {
+      const l = !lich ? 'Chọn ngày muốn hỗ trợ.' : !lienHe.trim() ? 'Nhập người liên hệ.' : !/^0\d{9}$/.test(sdt) ? 'Số điện thoại gồm 10 số, bắt đầu bằng 0.' : ''
+      setLoi(l); if (l) return
+    }
     if (b === 1) { const l = loiHoaDon(hd); setLoi(l); if (l) return }
     if (b === 2) onXong(buoi, r.tra)
     else setB(b + 1)
@@ -244,25 +249,25 @@ export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (bu
       </ol>
       {b === 0 && (
         <div className="card tbao-the tbao-don"><b>Hỗ trợ thêm</b>
-          <div className="row">Số buổi <SoO ten="Số buổi" dv="buổi" v={buoi} min={1} onDoi={setBuoi} /></div>
+          <div className="row"><span>Số buổi<span className="tbao-sao" aria-hidden="true"> *</span></span> <SoO ten="Số buổi" dv="buổi" v={buoi} min={1} onDoi={setBuoi} /></div>
           <div className="row tbao-lich">
-            <div className="f"><label htmlFor="tbao-lich">Ngày muốn hỗ trợ</label>
-              <input id="tbao-lich" type="date" className="inp" value={lich} onChange={e => setLich(e.target.value)} /></div>
-            <div className="f"><label htmlFor="tbao-gio">Chọn buổi</label>
+            <div className="f"><label htmlFor="tbao-lich">Ngày muốn hỗ trợ<span className="tbao-sao" aria-hidden="true"> *</span></label>
+              <input id="tbao-lich" type="date" className="inp" required value={lich} onChange={e => { setLich(e.target.value); setLoi('') }} /></div>
+            <div className="f"><label htmlFor="tbao-gio">Chọn buổi<span className="tbao-sao" aria-hidden="true"> *</span></label>
               <select id="tbao-gio" className="inp" value={gio} onChange={e => setGio(e.target.value)}><option>Buổi sáng</option><option>Buổi chiều</option></select></div>
           </div>
           <div className="f tbao-ghichu"><label htmlFor="tbao-ghichu">Ghi chú</label>
             <textarea id="tbao-ghichu" className="inp" rows={3} placeholder="Nội dung cần hỗ trợ" value={ghiChu} onChange={e => setGhiChu(e.target.value)} />
             <small className="muted">Chúng tôi sẽ liên hệ để xác nhận lại lịch hỗ trợ.</small></div>
           <div className="row tbao-lich">
-            <div className="f"><label htmlFor="tbao-lienhe">Người liên hệ</label>
-              <input id="tbao-lienhe" className="inp" value={lienHe} onChange={e => { setLienHe(e.target.value); setLoi('') }} /></div>
-            <div className="f"><label htmlFor="tbao-sdt">Số điện thoại</label>
-              <input id="tbao-sdt" type="tel" className="inp" value={sdt} onChange={e => { setSdt(e.target.value); setLoi('') }} /></div>
+            <div className="f"><label htmlFor="tbao-lienhe">Người liên hệ<span className="tbao-sao" aria-hidden="true"> *</span></label>
+              <input id="tbao-lienhe" className="inp" required value={lienHe} onChange={e => { setLienHe(e.target.value); setLoi('') }} /></div>
+            <div className="f"><label htmlFor="tbao-sdt">Số điện thoại<span className="tbao-sao" aria-hidden="true"> *</span></label>
+              <input id="tbao-sdt" type="tel" inputMode="numeric" maxLength={10} className="inp" required value={sdt} onChange={e => { setSdt(e.target.value.replace(/\D/g, '')); setLoi('') }} /></div>
           </div>
-          <label className="row"><input type="checkbox" checked={dongY} onChange={e => setDongY(e.target.checked)} /> Đồng ý chia sẻ dữ liệu cá nhân</label>
+          <label className="row"><input type="checkbox" checked={dongY} onChange={e => setDongY(e.target.checked)} /> <span>Đồng ý chia sẻ dữ liệu cá nhân<span className="tbao-sao" aria-hidden="true"> *</span></span></label>
           {loi && <p className="muted" role="status">{loi}</p>}
-          {dongY && <div className="row"><button type="button" className="btn acc tbao-phai" onClick={tiep}>Tiếp tục</button></div>}
+          <div className="row"><button type="button" className="btn acc tbao-phai" disabled={!dongY} onClick={tiep}>Tiếp tục</button></div>
         </div>
       )}
       {b === 2 ? (
