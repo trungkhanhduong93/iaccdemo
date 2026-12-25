@@ -12,13 +12,6 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
 | T1136 | Đồng bộ IVT ở Mua hàng gói Standard: bỏ Thanh toán công nợ, chỉ lấy Nhập mua | Trum | Đang làm | Sửa `dong-bo-ivt.ts`, `DongBoIvt.tsx`, `mock.ts` (CHI36), `dinh-khoan-pro.ts`, `bao-cao.ts`. Cập nhật QD146 |
-| T1126 | TSCĐ 1/7: lõi số liệu và công thức khấu hao, 5 tài sản mẫu khớp TK 211, 214 | Trum | Đang làm | Spec `backup/spec-T1126.md` trên máy Trum, QD145. `src/data/tai-san.ts` (mới), `mock.ts` (dòng khauHao), `so-cai.ts` (MO_DAU), `tt58.ts` (S4b), `so-bo-sung.ts`, `tscd/` |
-| T1127 | TSCĐ 2/7: bản vẽ form ghi tăng và màn tính khấu hao | Trum | Đang làm | Trum duyệt rồi mới code giao diện. Chỉ thêm file trong `docs/thiet-ke/` |
-| T1128 | TSCĐ 3/7: danh mục Loại TSCĐ (1.13), danh sách và chi tiết tài sản (7.1.1) | Trum | Chờ | Sau T1126, T1127. `tscd/`, `danh-muc/truong-dm.ts` |
-| T1129 | TSCĐ 4/7: phiếu 7.1.2 có form riêng: ghi tăng, đánh giá lại, điều chuyển, ngừng khấu hao, thanh lý | Trum | Chờ | Sau T1128. `tscd/`, `types.ts`, `VoucherScreen.tsx`, `duLieuIn.ts`, `mau-in.ts` |
-| T1130 | TSCĐ 5/7: tính khấu hao 7.1.3 theo tháng, sinh chứng từ vào Chứng từ khác | Trum | Chờ | Sau T1126, T1127. `tscd/`, `chung-tu-khac.ts`, `cau-hinh-ct.ts`, `MTacVu.tsx` |
-| T1131 | TSCĐ 6/7: báo cáo 7.2.1 đến 7.2.4 lấy số thật, thêm 7.2.5 Bảng tính và phân bổ khấu hao | Trum | Chờ | Sau T1126, gồm phần TSCĐ của T07. `so-bo-sung.ts`, `danh-sach.ts`, `plan.ts`, `ReportScreen.tsx`, `SidebarFlyout.tsx` |
-| T1132 | TSCĐ 7/7: gói Pro bỏ loại TSCĐ khỏi thẻ 8.1.1, điện thoại chỉ xem, kiểm cả luồng | Trum | Chờ | Sau T1129, T1130, T1131. `ccdc/`, `manMobile.ts`, `kiem_tra.py` |
 | T1124 | Tài liệu bàn giao cho dev accdev: công cụ khai công thức báo cáo, kèm ví dụ có số và file zip | Trum | Đang làm | Chỉ thêm file trong `docs/thiet-ke/cong-thuc-bao-cao/`, không sửa `src/` |
 | T1058 | Công thức báo cáo gói Pro: nối tab Báo cáo vào Cấu hình kế toán, quyền mới, BCTC Pro tính theo cấu hình | Trum | Chờ | Sau T1025 (dinhlanphuongipacc giữ `HeThong.tsx`, `BaoCaoTaiChinh.tsx`). T1057 đã xong, màn tạm ở Hệ thống › Công thức báo cáo chờ dời vào tab Báo cáo |
 | T1039 | `kiem_tra.py --nhanh` ca "Quy trình tiền → Thu tiền mặt" chập chờn: bấm ô xong chỉ chờ 150 ms, form phiếu thu tải lần đầu chậm hơn nên báo "không mở form" hoặc "Esc không quay về Quy trình" | | Chờ | Gặp 2 trong 4 lần chạy ngày 09/12/2026 (T1035, T1038). Chạy tay chờ 1 giây thì đúng. Bộ kiểm ở `tools/kiem_tra.py:5822-5832`, đổi `wait_for_timeout(150)` thành chờ `.fsf h1` |
@@ -93,7 +86,7 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 | T04 | Kế toán trưởng duyệt mẫu sổ, báo cáo tài chính, tờ khai theo TT58, TT133, TT99. Sửa ký hiệu mẫu theo kết quả duyệt | | Chờ | Ký hiệu mẫu (S03a-DNN, B01-DNN, 01/GTGT...) ghi theo hiểu biết, chưa đối chiếu văn bản gốc. Mẫu dạng tinh gọn TT58 chưa có. TT58 (T108) dựng theo bản dựng lại `D:\IACC-CLOUD\TT58`, cần đối chiếu Công báo số 323: 6 mục chi phí S2b, cột Nguyên giá S4b thuộc nhóm Ghi tăng hay Khấu hao, bố cục 01-TT, 02-TT; tỷ lệ % GTGT, TNDN nhóm ngành ở `tt58.ts` là tỷ lệ mẫu |
 | T05 | Làm màn hoá đơn điện tử 3.1.5 riêng: danh sách theo trạng thái, ký số, gửi, huỷ, thay thế | | Chờ | Hiện chưa có trạng thái phát hành, ký số, gửi cơ quan thuế. DB iPOS lưu trạng thái ở `SALE.EVAT_STATUS`: chưa ký, đã ký, đã gửi, đã xoá |
 | T06 | Thống nhất API với Dev (BR-18 trong spec DEV), thay `data/mock.ts` bằng lớp gọi API, giữ nguyên màn | | Chờ | |
-| T07 | Báo cáo TSCĐ, CCDC làm khớp báo cáo tài chính | | Chờ | Đang dùng màn sổ chung, số sinh ngẫu nhiên theo hạt giống. T47 đã thêm thẻ TSCĐ, sổ theo dõi nơi sử dụng; số liệu TSCĐ, CCDC vẫn chưa nối sổ cái |
+| T07 | Báo cáo CCDC làm khớp báo cáo tài chính | | Chờ | Phần TSCĐ đã xong ở T1131. Còn CCDC: đang dùng màn sổ chung, số sinh ngẫu nhiên theo hạt giống, chưa nối sổ cái |
 | T08 | Bảng kê mua vào 6.2.1, báo cáo mua hàng 4.2.1, bảng kê điều chuyển 3.2.4 làm màn riêng | | Chờ | Đang dùng bảng kê hoá đơn chung. T47 đã thêm bộ lọc, gom nhóm cho 4.2.1, 6.2.1, 3.2.4; màn riêng vẫn chưa làm |
 | T09 | Form kiểm tra dữ liệu nhập. Nút Lưu thật sự lưu | | Chờ | Hiện nút chỉ hiện thông báo. Chỉ màn đăng nhập có kiểm tra |
 | T10 | Ô trên sơ đồ Quy trình hiện số đếm (vd "3 phiếu chưa ghi sổ"). Đường nối ô phụ có mũi tên chiều nghiệp vụ | | Chờ | Hiện đường nối là nét đứt |

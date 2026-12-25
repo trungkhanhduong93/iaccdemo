@@ -6,6 +6,13 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 |---|---|---|---|---|
 | T1137 | Sổ ngân hàng: thêm cột Tài khoản trước TK đối ứng, ô lọc Tài khoản chỉ liệt kê 112 và tài khoản con | dinhlanphuongipacc | Xong | `2026-12-25-dinhlanphuongipacc-so-ngan-hang-tai-khoan.md` |
 | T1135 | Sổ quỹ tiền mặt ghi từng dòng hạch toán, thêm cột Tài khoản, ô lọc Tài khoản tiền mặt (chọn 111 gồm mọi tài khoản con) | dinhlanphuongipacc | Xong | `2026-12-25-dinhlanphuongipacc-so-quy-dong-hach-toan.md` |
+| T1132 | TSCĐ 7/7: gói Pro bỏ loại TSCĐ khỏi thẻ 8.1.1, điện thoại chỉ xem, kiểm cả luồng | Trum | 25/12/2026 | `2026-12-25-trum-lam-lai-tscd.md`, QD145 |
+| T1131 | TSCĐ 6/7: báo cáo 7.2.1 đến 7.2.4 lấy số thật, thêm 7.2.5 Bảng tính và phân bổ khấu hao | Trum | 25/12/2026 | `2026-12-25-trum-lam-lai-tscd.md`, QD145 |
+| T1130 | TSCĐ 5/7: tính khấu hao 7.1.3 theo tháng, sinh chứng từ vào Chứng từ khác | Trum | 25/12/2026 | `2026-12-25-trum-lam-lai-tscd.md`, QD145 |
+| T1129 | TSCĐ 4/7: phiếu 7.1.2 có form riêng: ghi tăng, đánh giá lại, điều chuyển, ngừng khấu hao, thanh lý | Trum | 25/12/2026 | `2026-12-25-trum-lam-lai-tscd.md`, QD145 |
+| T1128 | TSCĐ 3/7: danh mục Loại TSCĐ (1.13), danh sách và chi tiết tài sản (7.1.1) | Trum | 25/12/2026 | `2026-12-25-trum-lam-lai-tscd.md`, QD145 |
+| T1127 | TSCĐ 2/7: bản vẽ form ghi tăng và màn tính khấu hao | Trum | 25/12/2026 | `2026-12-25-trum-lam-lai-tscd.md`, QD145 |
+| T1126 | TSCĐ 1/7: lõi số liệu và công thức khấu hao, 5 tài sản mẫu khớp TK 211, 214 | Trum | 25/12/2026 | `2026-12-25-trum-lam-lai-tscd.md`, QD145 |
 | T1134 | Gói Standard: nút Đồng bộ IVT ở Mua hàng (nhập mua, thanh toán công nợ) và ở Kiểm kê; phiếu đồng bộ về xoá được, kể cả thu chi FABi | Trum | 25/12/2026 | `2026-12-25-trum-dong-bo-ivt.md`, QD146 |
 | T1133 | Bản mẫu màn soạn Thuyết minh BCTC (10.2.5) TT99, TT133 theo khối | dinhlanphuongipacc | Xong | Commit trên máy, chưa push. typecheck, build, kiem_tra --nhanh (Không có lỗi), xem tay cổng 5180. Số chi tiết, tăng giảm là số mẫu, chờ kế toán đối chiếu mẫu B09 |
 | T1125 | Bảng cân đối số phát sinh (10.2.1, TT99, TT133) xem dạng lưới, thêm dòng tài khoản chi tiết, tiêu đề 2 cấp, lọc tài khoản và cửa hàng, đường dẫn đúng nhóm sổ sách | dinhlanphuongipacc | Xong | Kiểm typecheck, build, kiem_tra --nhanh, xem tay gói Pro TT99; chưa xem TT133, điện thoại. Đã đổi tiếp 10.2.2 đến 10.2.6 và sửa chữ tiêu đề bị cắt khi cột kéo giãn. Còn báo cáo tự tạo chưa đổi |

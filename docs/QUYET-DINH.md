@@ -1520,9 +1520,21 @@ Trum chốt 23/12/2026 (T1114). Thay phần bố cục bảng Chỉ tiêu, lư�
 - Hộp Tạo báo cáo có hai lựa chọn: Báo cáo trống (chưa có chỉ tiêu, chưa có cột) và Báo cáo mẫu. Báo cáo mẫu chép từ báo cáo tài chính công ty đang dùng hoặc báo cáo tự tạo. Bỏ hai mẫu gợi ý (T1118).
 - Bỏ nút "Kiểm tra". Bấm Lưu vẫn kiểm: có lỗi nặng thì mở hộp lỗi, không lưu.
 
-## QD145. Phân hệ Tài sản cố định làm lại (đang soạn)
+## QD145. Phân hệ Tài sản cố định làm lại
 
-- Việc T1126 đến T1132. Số QD144 để cho T1124.
+Trum chốt 25/12/2026, việc T1126 đến T1132. Số QD144 để cho T1124.
+
+- Chỉ gói Pro có phân hệ TSCĐ. Thẻ phân bổ 8.1.1 ở gói Pro bỏ loại Tài sản cố định, Standard và Plus giữ nguyên.
+- 6 tab theo thứ tự: Quy trình, Danh sách TSCĐ, Tăng, giảm TSCĐ, Tính khấu hao, Danh mục loại TSCĐ, Báo cáo.
+- Thẻ mở toàn màn hình. Đánh giá lại, điều chuyển, ngừng khấu hao, thanh lý lập ngay trong thẻ. Tab Tăng, giảm TSCĐ chỉ để tra và in.
+- Thẻ thiếu thông tin vẫn lưu được, tính khấu hao thì báo thẻ đó. Thẻ đã khấu hao thì khoá các ô ảnh hưởng số tiền, muốn xoá thẻ phải xoá hết khấu hao trước.
+- Khấu hao đường thẳng, tính theo ngày. Ngày tính khấu hao của thẻ mới không trước tháng mới nhất đã tính của cửa hàng; thẻ dùng từ trước thì nhập Hao mòn đầu và số tháng còn lại.
+- Tính lần lượt từng tháng, mỗi cửa hàng một chứng từ số `KH2610-0001`, nằm ở Chứng từ khác và chỉ xem. Xoá từ tháng mới nhất về trước. Thẻ có phiếu ở tháng sau thì phải huỷ phiếu đó mới xoá được khấu hao.
+- Tháng đã khoá sổ của cửa hàng nào thì cửa hàng đó không tính, không xoá khấu hao, không lập, không huỷ phiếu biến động.
+- Ghi tăng, điều chuyển, ngừng khấu hao, đánh giá lại không hạch toán. Thanh lý hạch toán ngay trên phiếu: Nợ TK hao mòn, Nợ 811, Có TK nguyên giá.
+- Báo cáo TSCĐ lấy số theo tháng đã tính. Tháng chưa tính thì báo cáo ghi rõ là chưa tính.
+- "Khoản mục chi phí" trong phân hệ này đổi thành "Lý do nghiệp vụ".
+- Điện thoại xem danh sách, thẻ, báo cáo và chạy Tính khấu hao, không lập phiếu biến động, không nhập Excel.
 
 ## QD146. Gói Standard đồng bộ mua hàng, kiểm kê từ IVT
 

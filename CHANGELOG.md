@@ -6,6 +6,12 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 - T1137: Sổ ngân hàng (TT133, TT99) có cột Tài khoản, ô lọc Tài khoản chỉ còn tài khoản tiền gửi ngân hàng. Mỗi dòng hạch toán của chứng từ ghi một dòng.
 - T1135: Sổ quỹ tiền mặt (TT133, TT99) ghi từng dòng hạch toán, tách cột Tài khoản và TK đối ứng, lọc được theo tài khoản tiền mặt.
+- T1128: Gói Pro làm lại phân hệ Tài sản cố định. Danh sách đủ cột, nhập và xuất Excel. Thẻ mở toàn màn hình, xem được lịch khấu hao từng tháng, cột kéo giãn được.
+- T1128: Thêm tab Danh mục loại TSCĐ, tài khoản và số tháng khấu hao điền sẵn theo loại.
+- T1129: Đánh giá lại, điều chuyển, ngừng khấu hao, thanh lý lập ngay trong thẻ. Tab Tăng, giảm TSCĐ để tra và in phiếu.
+- T1130: Tính khấu hao theo từng tháng, chọn cửa hàng, mỗi cửa hàng ra một chứng từ ở Chứng từ khác. Thẻ thiếu thông tin được báo tên để bổ sung rồi tính lại.
+- T1131: Báo cáo TSCĐ lấy số theo tháng đã tính, thêm 7.2.5 Bảng tính và phân bổ khấu hao.
+- T1132: Gói Pro bỏ loại Tài sản cố định khỏi thẻ phân bổ 8.1.1. Điện thoại xem thẻ, báo cáo và tính khấu hao được.
 - T1134: Gói Standard có nút Đồng bộ IVT ở Mua hàng, lấy phiếu nhập mua và phiếu thanh toán công nợ (thành phiếu chi). Ở Kiểm kê, nút này lấy tồn thực tế rồi sinh phiếu điều chỉnh.
 - T1134: Phiếu IVT thuộc kỳ đã khoá sổ hiện trong hộp cảnh báo, kèm nhãn vàng trên danh sách. Mở khoá sổ rồi bấm Đồng bộ lại.
 - T1134: Phiếu thu chi FABi xoá được, không sửa được. Muốn lấy lại phiếu đã xoá thì tích "Đồng bộ lại phiếu đã có".
