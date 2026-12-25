@@ -398,3 +398,52 @@
   color: var(--muted);
 }
 
+/* ── Màn Tăng, giảm TSCĐ (T1128 / G9) ── */
+
+.tscd-ds-top .ds-tim-figma.tscd-tg-tim {
+  width: 210px;
+  flex: 0 1 210px;
+}
+
+.tscd-ds-top .ds-o.tscd-o-ngay {
+  min-width: 170px;
+  flex: 0 1 190px;
+}
+
+.tscd-o-ngay .ct-ngay {
+  flex: 1;
+  min-width: 0;
+}
+
+.tscd-o-ngay .ct-ngay .inp {
+  height: 34px;
+  border: 0;
+  background: none;
+  padding: 0 28px 0 2px;
+  font-size: 13px;
+  box-shadow: none;
+}
+
+.tscd-o-ngay .ct-ngay-nut {
+  right: 2px;
+}
+
+.tscd-tg-note {
+  flex: 0 0 auto;
+  padding: 6px 16px;
+  font-size: 12.5px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line-2);
+}
+
+.tscd-ds-bang .chip.info {
+  background: var(--tint);
+  color: var(--blue);
+}
+
+.tscd-ds-bang .chip.dc {
+  background: #e6f6f4;
+  color: #0f766e;
+}
+
+
