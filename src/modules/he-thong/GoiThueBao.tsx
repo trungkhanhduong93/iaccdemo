@@ -297,7 +297,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
             <span className="muted">MST {dv.mst} · {cheDoHienTai(s).soHieu} · {dong.length} cửa hàng{thu && !daMua && ` · dùng thử còn ${thu.con} ngày (đến ${thu.den})`}</span>
           </div>
           <div className="tbao-nut">
-            {!free && <button type="button" className="btn" onClick={() => setHoi(true)}>Thay đổi gói dịch vụ</button>}
+            {!free && <button type="button" className="btn" onClick={() => setHoi(true)}><Icon n="swap" className="ic sm" /> Thay đổi gói dịch vụ</button>}
             <button type="button" className="btn" onClick={() => { setChonThem([]); setMan({ v: 'them' }) }}><Icon n="store" className="ic sm" /> {tenThem}</button>
             <button type="button" className="btn" onClick={() => setMan({ v: 'train' })}><Icon n="book" className="ic sm" /> Mua phí hỗ trợ thêm</button>
           </div>

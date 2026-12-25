@@ -97,7 +97,7 @@ const CHE_DO_GOI: Record<Goi, string[]> = {
 
 // Dòng tính năng trên thẻ gói (T1143). Sổ sách, thông tư đã nằm ở khung Chế độ kế toán nên không nhắc lại
 const TINH_NANG: Record<Goi, string[]> = {
-  S: ['Quản lý lãi lỗ đơn giản', 'Quản lý thu chi', 'Quản lý mua hàng và công nợ nhà cung cấp', 'Quản lý chi phí phân bổ', 'Kiểm kê hàng hóa', 'Kê khai thuế', 'Miễn phí 100% trọn đời, không giới hạn cửa hàng'],
+  S: ['Quản lý lãi lỗ đơn giản', 'Quản lý thu chi', 'Quản lý mua hàng và công nợ nhà cung cấp', 'Quản lý chi phí phân bổ', 'Kiểm kê hàng hóa', 'Kê khai thuế (phương pháp thuế theo % doanh thu)', 'Miễn phí 100% trọn đời, không giới hạn cửa hàng'],
   PL: DIEM_NOI_BAT.PL.ds.filter(d => !d.startsWith('Sổ sách')),
   PR: DIEM_NOI_BAT.PR.ds.filter(d => !d.startsWith('Sổ sách')),
 }
@@ -116,10 +116,10 @@ export function CacGoi({ dangDung, chon, khoa, onChon, ghiChu }: {
           <div key={g} className={`card tbao-goi${g === dangDung ? ' on' : ''}`}>
             <span className="tbao-goi-ten"><Logo cao={28} /><Pk g={g} />{g === dangDung && <span className="chip info tbao-dang-dung">Đang dùng</span>}</span>
             <span className="muted">{g === 'S' ? 'Kế toán rút gọn cho Hộ kinh doanh, doanh nghiệp' : DIEM_NOI_BAT[g].tieuDe}</span>
-            <span className="tbao-gia-dong"><span className="tbao-gia">{g === 'S' ? vnd(0) : vnd(GIA[g][0])}</span>
-              {g !== 'S' && <span className="muted">/cửa hàng/năm</span>}</span>
+            <span className="tbao-gia-dong"><span className="tbao-gia">{g === 'S' ? vnd(0) : vnd(GIA[g][0] / 12)}</span>
+              {g !== 'S' && <span className="muted">/cửa hàng/tháng</span>}</span>
             {g === 'S' ? <span className="muted tbao-uu-dai-trong">Miễn phí vĩnh viễn, không giới hạn số lượng cửa hàng</span>
-              : <span className="tbao-uu-dai">Ưu đãi đơn vị từ 3 cửa hàng: <b>{vnd(GIA[g][1])}</b></span>}
+              : <span className="tbao-uu-dai">Ưu đãi đơn vị từ 3 cửa hàng: <b>{vnd(GIA[g][1] / 12)}</b></span>}
             <span className="tbao-cd"><span className="muted">Chế độ kế toán</span><span>{CHE_DO_GOI[g].map(t => <b key={t}>{t}</b>)}</span></span>
             <span className="tbao-tn" role="list">{TINH_NANG[g].map(d => <span key={d} role="listitem"><Icon n="check" className="ic sm" />{d}</span>)}</span>
             {g !== dangDung && <>
