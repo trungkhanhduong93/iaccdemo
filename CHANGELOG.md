@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 25/12/2026
 
+- T1139: Báo cáo bán hàng chọn được Cửa hàng, Kho hàng. Đổi Doanh thu thành Thành tiền, thêm cột Giảm giá, Chiết khấu, Phí dịch vụ, Doanh thu trước thuế, Tiền thuế, Tổng tiền sau thuế, Giá vốn, Tiền vốn, Lãi gộp. Cột Cửa hàng, Kho hàng, TK kho bật ở nút Tuỳ chỉnh.
 - T1137: Sổ ngân hàng (TT133, TT99) có cột Tài khoản, ô lọc Tài khoản chỉ còn tài khoản tiền gửi ngân hàng. Mỗi dòng hạch toán của chứng từ ghi một dòng.
 - T1135: Sổ quỹ tiền mặt (TT133, TT99) ghi từng dòng hạch toán, tách cột Tài khoản và TK đối ứng, lọc được theo tài khoản tiền mặt.
 - T1128: Gói Pro làm lại phân hệ Tài sản cố định. Danh sách đủ cột, nhập và xuất Excel. Thẻ mở toàn màn hình, xem được lịch khấu hao từng tháng, cột kéo giãn được.

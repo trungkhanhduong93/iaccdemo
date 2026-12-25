@@ -18,16 +18,17 @@ export interface LocBC {
   cheDo?: CheDo[]                    // chỉ hiện ở các chế độ này; thiếu là mọi chế độ (T179)
   tatCaCh?: boolean                  // chỉ hiện khi thanh trên chọn Tất cả cửa hàng, vd ô Cửa hàng (T576)
   goi?: Goi[]                        // chỉ hiện ở các gói này; thiếu là mọi gói (ô lọc theo tài khoản chỉ gói Pro)
+  ngoai?: boolean                    // mặc định nằm ngoài thanh lọc, kể cả khi không phải ô khai đầu tiên (Kho hàng ở 3.2.1)
 }
 
 /** Bộ lọc Quỹ tiền của sổ thu chi; cửa hàng theo thanh trên. Số liệu sổ tính lại theo lựa chọn để tồn đầu, tồn cuối đúng (T54) */
 const cnCua = (id?: string) => CUA_HANG.filter(c => !id || c.id === id)
 export const tenQuyTm = (ngan: string) => `Quỹ tiền mặt ${ngan}`
 export const tenTkNh = (t: { so: string; nh: string }) => `${t.nh.split(',')[0]} ${t.so}`
-
-/** Ô Tài khoản của sổ tiền: chỉ tài khoản tiền mặt (111) hoặc tiền gửi (112), gồm cả tổng hợp và chi tiết; chọn tổng hợp là lấy mọi tài khoản con (T1135, T1137) */
+/** Ô Tài khoản của sổ tiền: chỉ tài khoản tiền mặt (111) hoặc tiền gửi (112), gồm cả tổng hợp và chi tiết; chọn tổng hợp là lấy mọi tài khoản con (T1135, T1136) */
 const locTkTien = (dau: '111' | '112'): LocBC => ({ k: 'locTk', nhan: 'Tài khoản', kieu: 'chonNhieu', cheDo: ['TT133', 'TT99'],
   ds: () => heThongTk('TT133').filter(t => t.so.startsWith(dau)).map(t => `${t.so} - ${t.ten}`) })
+
 
 /** Cách tính thuế của hộ kinh doanh, quyết định bộ sổ TT152 (T179): nhóm 1 (S1a), TNCN theo % doanh thu (S2a), theo lợi nhuận (S2b đến S2e) */
 export type CachHkd = 'n1' | 'doanhThu' | 'loiNhuan'
@@ -91,7 +92,8 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
     loc: [{ k: 'locQuy', nhan: 'Quỹ tiền', kieu: 'chon', ds: () => [...CUA_HANG.map(c => tenQuyTm(c.ngan)), ...TK_NGAN_HANG.map(tenTkNh)] }],
   }),
   '2.2.9': baoCao('doc'),
-  '3.2.1': baoCao('ngang', { loc: [{ k: 'nhom', nhan: 'Nhóm món', kieu: 'chon' }], nhomDuoc: ['nhom'], anKhongPS: true }),
+  '3.2.1': baoCao('ngang', { loc: [{ k: 'nhom', nhan: 'Nhóm món', kieu: 'chon' }, { k: 'kho', nhan: 'Kho hàng', kieu: 'chonNhieu', ds: khoCuaCn, ngoai: true }],
+    nhomDuoc: ['nhom'], boTuSinh: ['Tài khoản'], anKhongPS: true }),   // TK kho chỉ để xem, không sinh ô lọc
   '3.2.2': baoCao('ngang'),
   '3.2.3': baoCao('ngang', { anKhongPS: true }),
   '3.2.4': baoCao('ngang', { loc: [{ k: 'doiTuong', nhan: 'Đối tượng', kieu: 'chon' }], nhomDuoc: ['doiTuong', 'ngay'], anKhongPS: true }),

@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1139 | Báo cáo bán hàng 3.2.1: lọc Cửa hàng, Kho hàng; cột giảm giá, thuế, giá vốn, lãi gộp; cột Cửa hàng, Kho hàng, TK kho mặc định ẩn | dinhlanphuongipacc | Xong | `2026-12-25-dinhlanphuongipacc-bao-cao-ban-hang.md` |
 | T1137 | Sổ ngân hàng: thêm cột Tài khoản trước TK đối ứng, ô lọc Tài khoản chỉ liệt kê 112 và tài khoản con | dinhlanphuongipacc | Xong | `2026-12-25-dinhlanphuongipacc-so-ngan-hang-tai-khoan.md` |
 | T1136 | Đồng bộ IVT ở Mua hàng gói Standard: bỏ Thanh toán công nợ, chỉ lấy Nhập mua | Trum | 25/12/2026 | `2026-12-25-trum-bo-cong-no-ivt.md`, QD146 |
 | T1135 | Sổ quỹ tiền mặt ghi từng dòng hạch toán, thêm cột Tài khoản, ô lọc Tài khoản tiền mặt (chọn 111 gồm mọi tài khoản con) | dinhlanphuongipacc | Xong | `2026-12-25-dinhlanphuongipacc-so-quy-dong-hach-toan.md` |

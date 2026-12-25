@@ -138,7 +138,7 @@ export function TuyChinhBC({
         dsCotItem.push({
           k: cg.k,
           ten: cg.t,
-          an: cotTinhAn.has(cg.k),
+          an: cotTinhAn.has(cg.k) || !!cg.tachDong,
           rong: cg.w,
         })
       }

@@ -65,7 +65,7 @@ const banHang: ModuleDef = {
     '3.1.4': { voucher: { prefix: 'TLB', doiTuong: 'kh', nhan: 'Khách hàng', them: 'Thêm phiếu trả lại', dong: 'hang', dongPos: true,   // cột như Bán hàng (T758)
       tien: [0, 0], nguon: 'FABi', soTT58: 'Sổ doanh thu bán hàng hoá, dịch vụ',
       dienGiai: ['Khách trả lại món làm sai', 'Huỷ đơn sau khi chốt ca'], noCo: [['5111', '1111', 'Giảm doanh thu hàng bán trả lại'], ['33311', '1111', 'Giảm thuế GTGT đầu ra']] } },
-    '3.2.1': { report: { kieu: 'bangke', ...baoCaoBanHang } },
+    '3.2.1': { report: { kieu: 'bangke', theoCn: true, theoGtgt: true, ...baoCaoBanHang } },
     '3.2.2': { kind: 'custom', comp: DoiSoat },
     '3.2.3': { report: { kieu: 'bangke', theoGtgt: true, ...baoCaoDoanhThu } },
     '3.2.4': { report: { kieu: 'bangke' } },

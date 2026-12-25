@@ -21,6 +21,7 @@ export interface Col {
   dinh?: 'trai' | 'phai' // cột đứng yên khi cuộn ngang; cột 'trai' phải khai w
   hd?: ReactNode         // nội dung ô tiêu đề thay cho t, vd ô tick chọn tất cả
   an?: boolean           // cột mặc định ẩn, người dùng bật ở Tuỳ chỉnh cột (T92)
+  tachDong?: boolean     // cột báo cáo tổng hợp mặc định ẩn; đang ẩn thì các dòng trùng những cột chữ còn lại được cộng gộp (Cửa hàng, Kho ở 3.2.1)
   nhom?: string          // tên nhóm cột cho tiêu đề 2 tầng (TT58, T108)
   kyHieu?: string        // ký hiệu cột in sẵn (A, B, C, 1, 2... theo biểu mẫu TT58)
   anTrong?: boolean      // cột báo cáo bảng kê tự ẩn khi mọi dòng đều 0, vd quỹ không phát sinh ở 3.2.10 (T1120)

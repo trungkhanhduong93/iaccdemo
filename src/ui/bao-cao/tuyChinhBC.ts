@@ -8,7 +8,7 @@ import type { OKy } from '../generic/ReportScreen'
 import { thangLamViec } from '../../app/thangLamViec'
 import { cuaHangHienTai, useSession } from '../../app/session'
 import { KHOA_LOC_NGUON, khoCuaCn } from '../../modules/bao-cao/loc-nguon'
-import { docSoChu, locSo } from '../format'
+import { dauThap, docSoChu, locSo } from '../format'
 
 export interface TuyChinhCot {
   k: string
@@ -391,6 +391,7 @@ export interface BienDoiOpts {
   anKhongPS?: boolean
   nhom?: string[]
   tongHop?: boolean   // T289: gom nhóm xem dạng tổng hợp
+  duCot?: boolean     // xuất đủ cột: hiện cả cột tách dòng đang ẩn
   cot?: TuyChinhCot[]
   cotTinh?: CotBaoCao[]
   tinhLaiTong?: boolean
@@ -665,7 +666,8 @@ export function bienDoiBang(
         : {}),
     }))
   const colsVoiTinh = colsTinh.length > 0 ? [...cols, ...colsTinh] : cols
-  let colsMoi = [...colsVoiTinh]
+  const anSan = (c: Col) => !!c.tachDong && !tc.duCot
+  let colsMoi = colsVoiTinh.filter(c => !anSan(c))
   if (cot && cot.length > 0) {
     const colsMap = new Map(colsVoiTinh.map(c => [c.k, c]))
     const daDung = new Set<string>()
@@ -684,7 +686,7 @@ export function bienDoiBang(
 
     // Thêm các cột mới chưa có trong cấu hình lưu vào cuối
     for (const cGoc of colsVoiTinh) {
-      if (!daDung.has(cGoc.k)) {
+      if (!daDung.has(cGoc.k) && !anSan(cGoc)) {
         ds.push(cGoc)
       }
     }
@@ -695,6 +697,26 @@ export function bienDoiBang(
     } else if (colsVoiTinh.length > 0) {
       colsMoi = [colsVoiTinh[0]]
     }
+  }
+
+  // Cột tách dòng đang ẩn thì gộp các dòng trùng những cột chữ còn hiện; tỷ lệ lãi gộp tính lại, không cộng
+  if (cols.some(c => c.tachDong)) {
+    const khoaGop = [...new Set([...colsMoi.filter(c => !c.num).map(c => c.k), ...nhom])]
+    const gop = new Map<string, Row>()
+    for (const r of conLai) {
+      const khoaDong = JSON.stringify(khoaGop.map(k => r[k] ?? ''))
+      const cu = gop.get(khoaDong)
+      if (!cu) { gop.set(khoaDong, { ...r }); continue }
+      for (const c of cols) if (c.num && typeof r[c.k] === 'number') cu[c.k] = soO(cu[c.k]) + soO(r[c.k])
+    }
+    for (const r of gop.values()) {
+      // Đơn giá vốn và tỷ lệ lãi gộp không cộng được, tính lại từ tiền vốn, số lượng, doanh thu trước thuế
+      if (r.tienVon !== undefined && soO(r.sl)) r.gia = Math.round(soO(r.tienVon) / soO(r.sl))
+      if (r.tl !== undefined && soO(r.dtTt)) r.tl = (soO(r.lg) / soO(r.dtTt) * 100).toFixed(1).replace('.', dauThap()) + '%'
+      const vals = tinhGiaTriDs(dsTatCaTinh, dsTinhParsed, id => soO(r[id]))
+      for (const p of dsTinhParsed) r[p.cot.id] = vals[p.cot.id]
+    }
+    conLai.splice(0, conLai.length, ...gop.values())
   }
 
   // Cột chữ đầu tiên không bị ẩn để đặt nhãn nhóm

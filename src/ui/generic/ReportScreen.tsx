@@ -280,7 +280,7 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
     if (khongCoLocDong) return ['khoangNgay']
     // Ô Cửa hàng (xem tất cả cửa hàng) luôn ra ngoài thanh (T576)
     const oCh = boLoc?.ds.some(l => l.k === K_CUA_HANG) ? K_CUA_HANG : undefined
-    return ['khoangNgay', ...(oCh ? [oCh] : []), ...(oDauTienKhaiTay ? [oDauTienKhaiTay.k] : [])]
+    return ['khoangNgay', ...(oCh ? [oCh] : []), ...(oDauTienKhaiTay ? [oDauTienKhaiTay.k] : []), ...(cfgBC?.loc?.filter(l => l.ngoai).map(l => l.k) ?? [])]
   }, [khongCoLocDong, oDauTienKhaiTay, cfgBC])
 
   const dsKhoa = useMemo(() => oLoc.map(o => o.k), [oLoc])
@@ -943,6 +943,12 @@ export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn,
         }
       }
     }
+    // Thứ tự ô: Cửa hàng rồi Kho hàng; ô Cửa hàng và Hàng hoá tự sinh nên chỉ xếp được ở đây
+    const iKho = res.findIndex(x => x.nhan === 'Kho hàng'), iCh = res.findIndex(x => x.k === K_CUA_HANG)
+    if (iKho >= 0 && iCh > iKho) res.splice(iCh, 0, ...res.splice(iKho, 1))
+    // Ô nhóm đứng ngay trước ô Hàng hoá
+    const iNhom = res.findIndex(x => x.nhan === 'Nhóm món'), iHang = res.findIndex(x => x.nhan === 'Hàng hoá')
+    if (iNhom >= 0 && iHang > iNhom) res.splice(iHang - 1, 0, ...res.splice(iNhom, 1))
     return res
   }, [cfg?.loc, cfg?.boTuSinh, khongTuSinh, children, s, dauMoi, theoCn])
 
@@ -1037,6 +1043,7 @@ export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn,
           nhom: tc?.nhom,
           tongHop: !cfg?.chiChiTiet && tc?.xemNhom === 'tongHop',
           cot: undefined,
+          duCot: true,
           tinhLaiTong,
           khoa,
         })
@@ -1288,8 +1295,7 @@ export function gopSo(phan: { cn: string; mo: number; rows: Row[]; tn: number; t
   return { mo, rows, tn: phan.reduce((a, p) => a + p.tn, 0), tc: phan.reduce((a, p) => a + p.tc, 0), cuoi: du }
 }
 
-export function renderReport(cfg: ReportCfg, seed: string, thang: number, cd: CheDo, cn?: string, loc: Record<string, string[]> = {}, session?: Session): ReactNode {
-/** Chứng từ ngân hàng có thuế GTGT 8% ghi hai dòng hạch toán: tiền hàng hoặc chi phí, rồi thuế (T1137) */
+/** Chứng từ ngân hàng có thuế GTGT 8% ghi hai dòng hạch toán: tiền hàng hoặc chi phí, rồi thuế (T1136) */
 const TK_DONG_NH: Record<string, [tk: string, tkThue: string]> = {
   'Thu tiền bán hàng ngày': ['5111', '33311'], 'Chi mua nguyên vật liệu': ['152', '1331'],
   'Chi tiền điện tháng': ['6422', '1331'], 'Chi phí vận chuyển': ['6421', '1331'],
@@ -1303,6 +1309,7 @@ function tachDongNganHang(rows: Row[]): Row[] {
   })
 }
 
+export function renderReport(cfg: ReportCfg, seed: string, thang: number, cd: CheDo, cn?: string, loc: Record<string, string[]> = {}, session?: Session): ReactNode {
   if (cd === 'TT58') {
     const th = thTT58(session?.ppGtgt, session?.ppTndn)
     if (seed === '3.2.5') {
@@ -1339,7 +1346,7 @@ function tachDongNganHang(rows: Row[]): Row[] {
   const chonQuy = loc.locQuy?.[0]
   const chonCh = cn ? [] : chonCuaHang(loc)   // ô Cửa hàng khi xem tất cả cửa hàng, tính lại theo cửa hàng chọn (T576)
   const dsCn = cfg.theoCn ? CUA_HANG.filter(c => (!cn || c.id === cn) && (!chonCh.length || chonCh.includes(c.ten))) : []
-  // Ô Tài khoản của Sổ ngân hàng (T1137): quỹ có tài khoản bắt đầu bằng số đã chọn
+  // Ô Tài khoản của Sổ ngân hàng (T1136): quỹ có tài khoản bắt đầu bằng số đã chọn
   const chonTk = (loc.locTk ?? []).map(v => v.split(' ')[0])
   const dsTk = cfg.theoTk ? TK_NGAN_HANG.filter(t => (!chonQuy || tenTkNh(t) === chonQuy) && (!chonTk.length || chonTk.some(x => tkQuyCua(tenTkNh(t)).startsWith(x)))) : []
   // Dòng mang giá trị đang lọc để khung lọc chung (bienDoiBang) giữ lại
