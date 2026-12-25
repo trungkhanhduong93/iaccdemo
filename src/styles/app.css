@@ -57305,3 +57305,66 @@ body:has(.tm-chon-ky) .pop { z-index: 1300; }   /* danh sách kỳ nổi trên h
 .tm-in .tm-chu label { grid-template-columns: 180px minmax(0, 1fr); margin-bottom: 4px; }
 .tm-in .tm-chu label > span, .tm-in .tm-chu p { padding-top: 0; font-size: 12px; }
 .tm-in-ky { margin-top: 24px; padding-bottom: 60px; }
+
+/* ── Gói thuê bao bán theo cửa hàng (T1143) ── */
+.tbao, .tbao-luong { display: flex; flex-direction: column; gap: 14px; }
+.tbao > .note, .tbao .note { margin: 0; }
+.tbao h2 { margin: 0; font-size: 17px; color: var(--ink); }
+.tbao-hien { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 16px; }
+.tbao-hien-chu { flex: 1 1 280px; display: flex; flex-direction: column; gap: 3px; }
+.tbao-nut { display: flex; flex-wrap: wrap; gap: 8px; }
+.tbao-the { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.tbao-the > b, .tbao-dau b { display: flex; align-items: center; gap: 7px; color: var(--ink); }
+.tbao-the > .chip { align-self: flex-start; }
+.tbao-the p { margin: 0; }
+.tbao-dau { flex-wrap: wrap; }
+.tbao-phai { margin-left: auto; }
+.tbao-cuon { overflow-x: auto; }
+.tbao-goi-khu { display: flex; flex-direction: column; gap: 10px; }
+.tbao-goi-khu h3 { margin: 0; font-size: 15px; color: var(--ink); }
+.tbao-cac-goi { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.tbao-goi { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 16px; text-align: left; border: 2px solid transparent; }
+.tbao-goi.on { border-color: var(--blue); }
+.tbao-goi.chon { cursor: pointer; font: inherit; color: inherit; }
+.tbao-goi-ten { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink); }
+.tbao-gia { font-size: 22px; font-weight: 700; color: var(--ink); margin-top: 4px; }
+.tbao-tn { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+.tbao-tn > span { display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; }
+.tbao-tn .ic { color: var(--blue); }
+.tbao-chon { margin-top: auto; }
+span.tbao-chon { color: var(--blue); font-weight: 600; }
+.tbao-link { color: var(--blue); font-weight: 600; align-self: flex-start; }
+/* đơn hàng gọn: ghi chú thành nhãn cùng hàng, voucher một dòng, bảng không kéo hết màn (T1143) */
+.tbao-the:has(.tbao-phieu) { max-width: 852px; }
+.tbao-phieu { min-width: 560px; }
+.tbao-phieu th, .tbao-phieu td { height: auto; padding: 6px 10px; border-left: 0; border-right: 0; }
+.tbao-phieu td:first-child { white-space: nowrap; }
+.tbao-phieu td[colspan] { white-space: normal; }
+.tbao-nhan { margin-left: 8px; height: 19px; vertical-align: middle; }
+.tbao-phieu .tbao-cong td { font-weight: 600; }
+.tbao-phieu .tbao-tong td { font-size: 16px; font-weight: 700; color: var(--ink); border-top: 2px solid var(--ink); }
+.tbao-ma { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tbao-ma label { font-size: 12.5px; color: var(--muted); min-width: 200px; }
+.tbao-ma .inp { width: 130px; height: 28px; text-transform: uppercase; }
+.tbao-ma small:empty { display: none; }
+.tbao-lich { max-width: 240px; }
+.tbao-so { width: 64px; height: 28px; text-align: right; }
+.tbao-dem > span { min-width: 100px; }
+.tbao-dem > b { min-width: 2ch; text-align: center; font-size: 16px; }
+.tbao-buoc { display: flex; flex-wrap: wrap; gap: 8px 18px; list-style: none; margin: 0; padding: 0; color: var(--muted); }
+.tbao-buoc li { display: flex; align-items: center; gap: 6px; }
+.tbao-buoc i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); font-style: normal; font-size: 12px; }
+.tbao-buoc .on { color: var(--ink); font-weight: 600; }
+.tbao-buoc .on i { background: var(--blue); border-color: var(--blue); color: #fff; }
+.tbao-buoc .qua i { border-color: var(--green); color: var(--green); }
+.tbao-qr { align-items: center; text-align: center; }
+.tbao-qr-o { width: 190px; height: 190px; border: 2px dashed var(--faint); border-radius: 10px; display: grid; place-content: center; color: var(--muted); }
+.tbao-qr-o small { display: block; }
+.tbao-ls summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; cursor: pointer; list-style: none; }
+.tbao-ls summary::-webkit-details-marker { display: none; }
+.tbao-ls summary b { display: flex; align-items: center; gap: 7px; color: var(--ink); }
+.tbao-ls summary::after { content: 'Xem ▾'; margin-left: auto; color: var(--blue); font-weight: 600; }
+.tbao-ls[open] summary::after { content: 'Thu gọn ▴'; }
+.tbao-hoi { margin: 16px 0; font-size: 13.5px; line-height: 1.55; }
+.tbao-goi.chon:disabled { opacity: .55; cursor: not-allowed; }
+.tbao-lienket { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; }

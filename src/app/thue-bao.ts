@@ -1,0 +1,76 @@
+// Thuê bao bán theo cửa hàng: giá, voucher, hạn (T1143, QD148). Dữ liệu giả, chưa có máy chủ.
+import { HOM_NAY } from '../data/mock'
+import type { Goi } from './plan'
+
+export type GoiTraPhi = 'PL' | 'PR'
+/** [giá lẻ, giá chuỗi] mỗi cửa hàng mỗi năm */
+export const GIA: Record<GoiTraPhi, [number, number]> = { PL: [2_400_000, 1_800_000], PR: [4_200_000, 3_000_000] }
+export const CHUOI_TU = 3            // cửa hàng đang hoạt động + mua mới từ 3 thì cả đơn lấy giá chuỗi
+export const PHI_NGAY = 1_500_000    // triển khai ban đầu, bắt buộc ở lần mua đầu
+export const PHI_BUOI = 1_000_000    // một buổi training
+export const NHAC_TRUOC = 30         // ngày
+
+export interface DonTB { ngay: string; nd: string; tien: number }
+/** han: mã cửa hàng (hoặc 'moiN' là suất chưa gắn cửa hàng) → ngày hết hạn dd/mm/yyyy */
+export interface ThueBao { han: Record<string, string>; don: DonTB[] }
+
+export const vnd = (n: number) => n.toLocaleString('vi-VN') + ' đ'
+
+export const sangNgay = (s: string) => { const [d, m, y] = s.split('/').map(Number); return new Date(y, m - 1, d) }
+export const chuoiNgay = (d: Date) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
+export const congNgay = (n: number) => chuoiNgay(new Date(HOM_NAY.getFullYear(), HOM_NAY.getMonth(), HOM_NAY.getDate() + n))
+export const conNgay = (han: string) => Math.round((+sangNgay(han) - +HOM_NAY) / 86_400_000)
+/** Gia hạn 1 năm: còn hạn thì cộng tiếp vào hạn cũ, hết hạn thì tính từ hôm nay (không ân hạn) */
+export function hanMoi(han?: string) {
+  const goc = han && conNgay(han) >= 0 ? sangNgay(han) : HOM_NAY
+  return chuoiNgay(new Date(goc.getFullYear() + 1, goc.getMonth(), goc.getDate()))
+}
+
+/** Dữ liệu mẫu cho đơn vị đã mua: cửa hàng đầu đã hết hạn, cửa hàng thứ hai sắp hết hạn */
+export function thueBaoMau(cuaHang: { id: string }[], goi: GoiTraPhi): ThueBao {
+  const han = Object.fromEntries(cuaHang.map((c, i) => [c.id, congNgay([-15, 14][i] ?? 285)]))
+  const n = cuaHang.length
+  return { han, don: [{ ngay: congNgay(-80), nd: `Mua mới ${n} cửa hàng`, tien: n * GIA[goi][n >= CHUOI_TU ? 1 : 0] + PHI_NGAY }] }
+}
+
+export interface Voucher { loai: 1 | 2; kieu: 'pt' | 'tien'; muc: number; ten: string }
+/** loai 1: thuê bao, 2: triển khai và training. Mã mẫu để thử */
+export const VOUCHER: Record<string, Voucher> = {
+  TB10: { loai: 1, kieu: 'pt', muc: 10, ten: 'giảm 10% thuê bao' },
+  TB500: { loai: 1, kieu: 'tien', muc: 500_000, ten: 'giảm 500.000 đ thuê bao' },
+  TK20: { loai: 2, kieu: 'pt', muc: 20, ten: 'giảm 20% phí triển khai' },
+  TK500: { loai: 2, kieu: 'tien', muc: 500_000, ten: 'giảm 500.000 đ phí triển khai' },
+}
+const soGiam = (tam: number, ma: string, loai: 1 | 2) => {
+  const v = VOUCHER[ma]
+  if (!v || v.loai !== loai) return 0
+  return Math.min(tam, v.kieu === 'pt' ? Math.round(tam * v.muc / 100) : v.muc)
+}
+
+export interface DauVaoDon {
+  goi: GoiTraPhi
+  co: number      // cửa hàng đang còn hạn
+  don: number     // cửa hàng trong đơn (gia hạn + mua mới); 0 là chỉ đặt training
+  them: number    // trong đó bao nhiêu cửa hàng chưa còn hạn (mua mới, mua lại), được cộng vào số xét giá chuỗi
+  lanDau: boolean // lần mua đầu của MST: bắt buộc triển khai ban đầu
+  ngay: number
+  buoi: number
+  v1: string      // mã voucher thuê bao đã áp
+  v2: string      // mã voucher triển khai đã áp
+}
+export function tinhDon({ goi, co, don, them, lanDau, ngay, buoi, v1, v2 }: DauVaoDon) {
+  const tong = co + them
+  const chuoi = tong >= CHUOI_TU
+  const donGia = GIA[goi][chuoi ? 1 : 0]
+  const tam = don * donGia
+  const giam = soGiam(tam, v1, 1)
+  const soNgay = lanDau && don ? Math.max(1, ngay) : 0
+  const moiTraining = !don || tong >= 2   // mua 1 cửa hàng đầu tiên thì chỉ có triển khai ban đầu
+  const soBuoi = moiTraining ? buoi : 0
+  const phi = soNgay * PHI_NGAY + soBuoi * PHI_BUOI
+  const giam2 = soGiam(phi, v2, 2)
+  return { don, chuoi, donGia, tam, giam, soNgay, soBuoi, moiTraining, phi, giam2, tra: tam - giam + phi - giam2 }
+}
+
+export const TEN_DAY_DU: Record<Goi, string> = { S: 'iPOS Accounting Standard', PL: 'iPOS Accounting Plus', PR: 'iPOS Accounting Pro' }
+export const LINK_SO_SANH = 'https://iposvni.gitbook.io/accounting/tra-cuu/so-sanh-goi'

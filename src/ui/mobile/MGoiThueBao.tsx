@@ -4,7 +4,6 @@ import { cheDoHienTai, donViHienTai, useSession } from '../../app/session'
 import {
   DIEM_NOI_BAT,
   GIA_GOI_NAM,
-  GIA_GOI_THANG,
   GOI,
   GOIS,
   demTheoGoi,
@@ -21,7 +20,7 @@ export const MGoiThueBao: FC<ScreenProps> = () => {
   const [ky, setKy] = useState<'nam' | 'thang'>('nam')
   const [dangChuyen, setDangChuyen] = useState<Goi | null>(null)
 
-  const bangGia = ky === 'nam' ? GIA_GOI_NAM : GIA_GOI_THANG
+  const bangGia = GIA_GOI_NAM
 
   const thucHienDoiGoi = (g: Goi) => {
     const cdMoi = cheDoCuaGoi(g)
@@ -57,24 +56,6 @@ export const MGoiThueBao: FC<ScreenProps> = () => {
           </a>
         </div>
       </section>
-
-      {/* 2. Thanh chuyển đổi kỳ thanh toán */}
-      <div className="m-gtb-ky-switch">
-        <button
-          type="button"
-          className={`m-gtb-ky-btn ${ky === 'nam' ? 'on' : ''}`}
-          onClick={() => setKy('nam')}
-        >
-          Thanh toán theo năm (-20%)
-        </button>
-        <button
-          type="button"
-          className={`m-gtb-ky-btn ${ky === 'thang' ? 'on' : ''}`}
-          onClick={() => setKy('thang')}
-        >
-          Thanh toán theo tháng
-        </button>
-      </div>
 
       {/* 3. Dải các thẻ gói dọc */}
       <div className="m-gtb-ds-the">

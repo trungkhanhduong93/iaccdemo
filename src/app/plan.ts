@@ -152,21 +152,15 @@ import { CHE_DO, CHE_DO_MAC_DINH, type CheDo } from './che-do'
 
 export const GOI: Record<Goi, { ten: string; cls: string; mota: string }> = {
   S: { ten: 'Standard', cls: 'st', mota: 'Hộ kinh doanh, cửa hàng nhỏ, không giới hạn cửa hàng, mỗi cửa hàng một kho' },
-  PL: { ten: 'Plus', cls: 'md', mota: 'DN siêu nhỏ, 1 điểm bán, không dùng tài khoản' },
-  PR: { ten: 'Pro', cls: 'ad', mota: 'DN vừa và lớn, trên 10 điểm bán' },
+  PL: { ten: 'Plus', cls: 'md', mota: 'Hộ kinh doanh, DN siêu nhỏ, không dùng tài khoản' },
+  PR: { ten: 'Pro', cls: 'ad', mota: 'Doanh nghiệp' },
 }
 
-/** Bảng giá gói: thanh toán theo năm và theo tháng. Dùng ở màn Gói thuê bao và popup khởi tạo từ FABi (T138) */
+/** Giá gói theo cửa hàng, chỉ bán theo năm (T1143, QD148). Cách tính ở thue-bao.ts */
 export const GIA_GOI_NAM: Record<Goi, { gia: string; chuKy: string; ghiChu: string }> = {
   S: { gia: '0 đ', chuKy: '/ trọn đời', ghiChu: 'Miễn phí vĩnh viễn' },
-  PL: { gia: '199.000 đ', chuKy: '/ tháng', ghiChu: 'Thanh toán theo năm (2.388.000 đ/năm)' },
-  PR: { gia: '699.000 đ', chuKy: '/ tháng', ghiChu: 'Thanh toán theo năm (8.388.000 đ/năm)' },
-}
-
-export const GIA_GOI_THANG: Record<Goi, { gia: string; chuKy: string; ghiChu: string }> = {
-  S: { gia: '0 đ', chuKy: '/ trọn đời', ghiChu: 'Miễn phí vĩnh viễn' },
-  PL: { gia: '249.000 đ', chuKy: '/ tháng', ghiChu: 'Thanh toán linh hoạt từng tháng' },
-  PR: { gia: '850.000 đ', chuKy: '/ tháng', ghiChu: 'Thanh toán linh hoạt từng tháng' },
+  PL: { gia: '2.400.000 đ', chuKy: '/ cửa hàng / năm', ghiChu: 'Từ 3 cửa hàng: 1.800.000 đ mỗi cửa hàng' },
+  PR: { gia: '4.200.000 đ', chuKy: '/ cửa hàng / năm', ghiChu: 'Từ 3 cửa hàng: 3.000.000 đ mỗi cửa hàng' },
 }
 
 /** Điểm nổi bật theo từng gói cho F&B */
@@ -185,23 +179,32 @@ export const DIEM_NOI_BAT: Record<Goi, { tieuDe: string; ds: string[] }> = {
     ],
   },
   PL: {
-    tieuDe: 'Doanh nghiệp siêu nhỏ 1 điểm bán',
+    tieuDe: 'Hộ kinh doanh, DN siêu nhỏ',
     ds: [
-      'Bao gồm toàn bộ tính năng của gói Standard',
-      'Bộ 11 sổ sách & BCTC tinh gọn theo TT58/2026',
-      'Tự động tính thuế GTGT và TNDN theo 4 phương pháp',
-      'Quản lý mua hàng, công nợ nhà cung cấp và nhập kho',
-      'Theo dõi nghĩa vụ thuế GTGT và thuế khác đầy đủ',
+      'Sổ sách, báo cáo đầy đủ theo TT152/2025/TT-BTC hoặc TT58/2026/TT-BTC',
+      'Kế toán tiền',
+      'Kế toán bán hàng, công nợ phải thu',
+      'Kế toán mua hàng, công nợ phải trả',
+      'Kế toán kho hàng, công thức định lượng',
+      'Kế toán chi phí',
+      'Quản lý hoá đơn điện tử',
+      'Kê khai thuế',
     ],
   },
   PR: {
-    tieuDe: 'Chuỗi F&B lớn trên 10 điểm bán',
+    tieuDe: 'Doanh nghiệp',
     ds: [
-      'Bao gồm toàn bộ tính năng của gói Plus',
-      'Không giới hạn số lượng điểm bán, kho hàng và người dùng',
-      'Chế độ kế toán pháp định TT99/2025 cho DN vừa và lớn',
-      'Quản lý số lô, hạn sử dụng, hạch toán đa cửa hàng',
-      'Báo cáo quản trị tổng hợp chuỗi đa chiều theo thời gian thực',
+      'Sổ sách kế toán theo TT133/2016/TT-BTC hoặc TT99/2025/TT-BTC',
+      'Kế toán tiền',
+      'Kế toán bán hàng, công nợ phải thu',
+      'Kế toán mua hàng, công nợ phải trả',
+      'Kế toán kho, công thức định lượng',
+      'Kế toán giá thành',
+      'Kế toán chi phí trả trước',
+      'Kế toán tài sản cố định',
+      'Kế toán thuế',
+      'Kế toán tổng hợp',
+      'Quản lý hoá đơn điện tử',
     ],
   },
 }

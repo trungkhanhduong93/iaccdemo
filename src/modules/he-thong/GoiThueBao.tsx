@@ -1,488 +1,245 @@
-// Màn hình Gói thuê bao & Bản quyền phần mềm (T119)
-// Thiết kế lại theo chuẩn SaaS chuyên nghiệp: Thẻ hiện trạng bản quyền, 4 thẻ gói dịch vụ, bảng so sánh chi tiết, FAQ
-import { useState, useMemo } from 'react'
-import { Link } from 'react-router-dom'
+// Màn hình Gói thuê bao (T119), bán theo cửa hàng (T1143, QD148): hạn từng cửa hàng, gia hạn, mua gói, mua thêm, training, nâng hạ gói
+import { useState } from 'react'
 import type { ScreenProps } from '../types'
-import { useSession, donViHienTai, cheDoHienTai } from '../../app/session'
-import { GOIS, GOI, GOI_MO, FEATURES, type Goi, demTheoGoi, MODS, GIA_GOI_NAM, GIA_GOI_THANG, DIEM_NOI_BAT } from '../../app/plan'
-import { MODULES, duongDan } from '../../app/registry'
-import { cheDoCuaGoi, CHE_DO, CHE_DO_HOP_LE } from '../../app/che-do'
-import { PageHead, Pk } from '../../ui/Page'
+import { useSession, donViHienTai, cheDoHienTai, dsCuaHang, dungThuDv, loaiHinhDv } from '../../app/session'
+import { GOIS, GOI, type Goi } from '../../app/plan'
+import { GIA, CHUOI_TU, NHAC_TRUOC, TEN_DAY_DU, congNgay, conNgay, hanMoi, thueBaoMau, tinhDon, type ThueBao } from '../../app/thue-bao'
 import { Icon } from '../../ui/Icon'
-import { GoiLogo, GoiIconSvg } from '../../ui/GoiLogo'
+import { GoiLogo } from '../../ui/GoiLogo'
+import { BangDon, GhiChuChuoi, LinkSoSanh, LuongMua, NoiDungGoi, type DonXong, type KieuDon, type MaDaAp } from './DonThueBao'
+
+const SO_DONG = 5
+type Loc = 'all' | 'sap' | 'het'
 
 export function GoiThueBao({ sc }: ScreenProps) {
   const { s, set, toast } = useSession()
   const dv = donViHienTai(s)
+  const thu = dungThuDv(s)
+  const cuaHang = dsCuaHang(s)
+  const luu = s.thueBao?.[s.donVi]
+  // MST đã từng mua: có đơn đã lưu, hoặc đơn vị mẫu đang ở gói trả phí và không dùng thử
+  const daMua = luu ? luu.don.length > 0 : s.goi !== 'S' && !thu
+  const tb: ThueBao = luu ?? (daMua && s.goi !== 'S' ? thueBaoMau(cuaHang, s.goi) : { han: {}, don: [] })
+  const traPhi = daMua && s.goi !== 'S'
 
-  // Mở rộng/thu gọn phân hệ trong bảng so sánh: mặc định mở phân hệ đầu tiên
-  const [mo, setMo] = useState<number | null>(0)
-  // Kỳ thanh toán: năm (tiết kiệm) hoặc tháng
-  const [ky, setKy] = useState<'nam' | 'thang'>('nam')
-  // Tìm kiếm tính năng trong bảng ma trận
-  const [tim, setTim] = useState('')
-  // Lọc chỉ xem tính năng có sự khác nhau giữa các gói
-  const [chiKhacNhau, setChiKhacNhau] = useState(false)
-  // Modal / xác nhận chuyển gói
-  const [dangChuyen, setDangChuyen] = useState<Goi | null>(null)
+  const dong = [
+    ...cuaHang.map(c => ({ id: c.id, ten: c.ten })),
+    ...Object.keys(tb.han).filter(k => k.startsWith('moi')).map((id, i) => ({ id, ten: `Cửa hàng chưa gắn ${i + 1}` })),
+  ].map(c => {
+    const han = tb.han[c.id]
+    const con = han ? conNgay(han) : -1
+    const tt: 'chua' | Loc | 'ok' = !han ? 'chua' : con < 0 ? 'het' : con <= NHAC_TRUOC ? 'sap' : 'ok'
+    return { ...c, han, con, tt }
+  })
+  const dem = (t: string) => dong.filter(d => d.tt === t).length
+  const co = dong.filter(d => d.tt === 'ok' || d.tt === 'sap').length
+  const canXuLy = dong.filter(d => d.tt === 'sap' || d.tt === 'het')
 
-  const bangGia = ky === 'nam' ? GIA_GOI_NAM : GIA_GOI_THANG
+  const [chon, setChon] = useState<string[]>([])
+  const [loc, setLoc] = useState<Loc>('all')
+  const [het, setHet] = useState(false)   // đã bấm Xem tất cả
+  const [buoi, setBuoi] = useState(0)
+  const [ma, setMa] = useState<MaDaAp>({ v1: '', v2: '' })
+  const [luong, setLuong] = useState<{ kieu: KieuDon; goi: Goi } | null>(null)
+  const [doiGoi, setDoiGoi] = useState<Goi | null>(null)
 
-  // Danh sách tính năng lọc theo từ khóa và điều kiện khác nhau
-  const danhSachLoc = useMemo(() => {
-    return MODS.map((tenMod, modIdx) => {
-      let ds = FEATURES.filter(f => f.m === modIdx)
-      if (tim.trim()) {
-        const q = tim.toLowerCase().trim()
-        ds = ds.filter(f => f.n.toLowerCase().includes(q) || f.c.toLowerCase().includes(q))
+  const loc2 = dong.filter(d => loc === 'all' || d.tt === loc)
+  const hien = het ? loc2 : loc2.slice(0, SO_DONG)
+  const daChon = dong.filter(d => chon.includes(d.id))
+  const chonMoi = daChon.filter(d => d.tt === 'het' || d.tt === 'chua').length
+  const giaHan = { don: daChon.length, them: chonMoi, buoi, ma }
+  const r = traPhi && s.goi !== 'S' ? tinhDon({ goi: s.goi, co, lanDau: false, ngay: 0, ...giaHan, ...ma }) : null
+
+  const luuTb = (moi: ThueBao) => set({ thueBao: { ...s.thueBao, [s.donVi]: moi } })
+
+  const xong = (d: DonXong) => {
+    const nd = d.kieu === 'train' ? `Training ${d.buoi} buổi` : `${d.kieu === 'gia-han' ? 'Gia hạn' : d.kieu === 'them' ? 'Mua thêm' : 'Mua mới'} ${d.n} cửa hàng ${TEN_DAY_DU[d.goi]}`
+    if (d.kieu === 'moi' && d.goi === 'S') {
+      set({ goi: 'S' })
+      toast('Đã bật iPOS Accounting Standard')
+    } else {
+      const han = { ...tb.han }
+      if (d.kieu === 'gia-han') for (const id of chon) han[id] = hanMoi(han[id])
+      else if (d.kieu !== 'train') {
+        const trong = cuaHang.filter(c => !han[c.id] || conNgay(han[c.id]) < 0).map(c => c.id)
+        let k = Object.keys(han).filter(x => x.startsWith('moi')).length
+        for (let i = 0; i < d.n; i++) han[trong[i] ?? `moi${++k}`] = hanMoi()
       }
-      if (chiKhacNhau) {
-        ds = ds.filter(f => f.g.length < GOIS.length)
-      }
-      return {
-        tenMod,
-        modIdx,
-        ds,
-        tong: FEATURES.filter(f => f.m === modIdx).length,
-      }
-    }).filter(m => m.ds.length > 0)
-  }, [tim, chiKhacNhau])
-
-  const tongTinhNangLoc = useMemo(() => {
-    return danhSachLoc.reduce((acc, cur) => acc + cur.ds.length, 0)
-  }, [danhSachLoc])
-
-  const moTatCa = () => setMo(mo === -1 ? null : -1)
-
-  // Thực hiện đổi gói
-  const thucHienDoiGoi = (g: Goi) => {
-    const cdMoi = cheDoCuaGoi(g)
-    set({ goi: g, cheDo: cdMoi.ma })
-    toast(`Đã chuyển đơn vị ${dv.viettat} sang gói ${GOI[g].ten} (${cdMoi.soHieu})`)
-    setDangChuyen(null)
+      const thueBao = { ...s.thueBao, [s.donVi]: { han, don: d.kieu === 'train' && !daMua ? tb.don : [{ ngay: congNgay(0), nd, tien: d.tien }, ...tb.don] } }
+      if (d.kieu === 'moi') set({ goi: d.goi, thueBao, dungThu: { ...s.dungThu, [s.donVi]: '' } })
+      else set({ thueBao })
+      toast('Thanh toán thành công (giả lập)', { phu: d.kieu === 'train' ? 'iPOS sẽ gọi lại để chốt giờ học.' : nd })
+    }
+    setChon([]); setBuoi(0); setMa({ v1: '', v2: '' }); setLuong(null)
   }
 
+  const moLuong = (kieu: KieuDon, goi: Goi = s.goi) => setLuong({ kieu, goi })
+  const moMuaGoi = !daMua || s.goi === 'S'
+  const giaHanNhanh = () => { setChon(canXuLy.map(d => d.id)); setLoc('all'); setHet(true) }
+  const bamGoi = (g: Goi) => {
+    if (GOIS.indexOf(g) > GOIS.indexOf(s.goi) && !traPhi) moLuong('moi', g)
+    else setDoiGoi(g)
+  }
+
+  // Nâng, hạ gói (QD148): PL lên PR trả bù số ngày còn lại, PR về PL quy đổi ngày theo giá, về Standard mất ngày còn lại
+  const hkdLenPro = doiGoi === 'PR' && loaiHinhDv(s, dv) === 'hkd'   // Pro chỉ cho doanh nghiệp
+  const bac = (i: 0 | 1) => GIA.PR[i] - GIA.PL[i]
+  const tienBu = Math.round(dong.reduce((t, d) => t + (d.con > 0 ? d.con : 0), 0) * bac(co >= CHUOI_TU ? 1 : 0) / 365)
+  const xacNhanDoi = () => {
+    const g = doiGoi!
+    let han = tb.han
+    let don = tb.don
+    if (g === 'S') han = {}
+    else if (g === 'PL' && s.goi === 'PR') {
+      const i = co >= CHUOI_TU ? 1 : 0
+      han = Object.fromEntries(Object.entries(tb.han).map(([k, v]) => [k, conNgay(v) > 0 ? congNgay(Math.floor(conNgay(v) * GIA.PR[i] / GIA.PL[i])) : v]))
+    } else if (traPhi) don = [{ ngay: congNgay(0), nd: `Nâng lên ${TEN_DAY_DU[g]}`, tien: tienBu }, ...don]
+    set({ goi: g, thueBao: { ...s.thueBao, [s.donVi]: { han, don } } })
+    toast(`Đã chuyển đơn vị ${dv.viettat} sang gói ${GOI[g].ten}`)
+    setDoiGoi(null); setChon([])
+  }
+
+  if (luong) return (
+    <div className="page gtb-page ht-trang tbao">
+      <LuongMua kieu={luong.kieu} goiDau={luong.goi} co={co} lanDau={!daMua} giaHan={luong.kieu === 'gia-han' ? giaHan : undefined}
+        donVi={dv} hkd={loaiHinhDv(s, dv) === 'hkd'} onXong={xong} onDong={() => setLuong(null)} />
+    </div>
+  )
+
   return (
-    <div className="page gtb-page ht-trang">
-      <h1 className="sr-only">{sc.ten || 'Gói thuê bao & Bản quyền'}</h1>
+    <div className="page gtb-page ht-trang tbao">
+      <h1 className="sr-only">{sc.ten || 'Gói thuê bao'}</h1>
 
-      {/* ── 1. Thẻ Hiện Trạng Bản Quyền Đơn Vị (Hero Status Card) ── */}
-      <section className="card gtb-hero" data-hd="hienTai">
-        <div className="gtb-hero-trai">
-          <div className="gtb-hero-logo-box">
-            <GoiLogo g={s.goi} size={52} glow />
-          </div>
-          <div className="gtb-hero-info">
-            <div className="gtb-hero-badge-row">
-              <span className="chip ok"><span className="pulse" /> Đang hoạt động</span>
-              <span className="chip">MST: {dv.mst}</span>
-              <span className="chip">{dv.diem} điểm bán</span>
-              <span style={{ marginLeft: 'auto' }}><button
-          className="btn acc"
-          onClick={() => toast('Yêu cầu gia hạn đã được gửi tới chuyên viên hỗ trợ iPOS')}
-        >
-          <Icon n="sparkle" className="ic sm" /> Gia hạn online
-        </button></span>
-            </div>
-            <h2 className="gtb-hero-ten">
-              Gói {GOI[s.goi].ten} · <span className="gtb-hero-dv">{dv.ten}</span>
-            </h2>
-            <p className="gtb-hero-mota">
-              Chế độ kế toán áp dụng: <b>{cheDoHienTai(s).soHieu}</b> ({cheDoHienTai(s).ten}) ·{' '}
-              {GOI[s.goi].mota}
-            </p>
-          </div>
+      <section className="card tbao-hien" data-hd="hienTai">
+        <GoiLogo g={s.goi} size={48} />
+        <div className="tbao-hien-chu">
+          <h2>{TEN_DAY_DU[s.goi]} · {dv.ten}</h2>
+          <span className="muted">
+            MST {dv.mst} · {cheDoHienTai(s).soHieu} · {dong.length} cửa hàng
+            {traPhi && `: ${co - dem('sap')} đang hoạt động, ${dem('sap')} sắp hết hạn, ${dem('het')} đã hết hạn`}
+            {thu && !daMua && ` · dùng thử còn ${thu.con} ngày (đến ${thu.den})`}
+          </span>
+          {!daMua && <span className="muted">MST chưa mua cửa hàng nào. Phải Mua gói trước khi Mua thêm cửa hàng.</span>}
         </div>
-
-        <div className="gtb-hero-phai">
-          <div className="gtb-hero-stat">
-            <div className="gtb-hero-stat-label">Thời hạn thuê bao</div>
-            <div className="gtb-hero-stat-value">
-              06/10/2027 <small className="gtb-hero-stat-con">Còn 361 ngày</small>
-            </div>
-            <div className="gtb-hero-bar" title="Tiến độ thời hạn bản quyền">
-              <div className="gtb-hero-bar-in" style={{ width: '74%' }} />
-            </div>
-          </div>
-          <div className="gtb-hero-actions">
-            <button
-              className="btn pri"
-              data-hd="giaHan"
-              onClick={() => toast('Đã kích hoạt gia hạn trực tuyến thêm 12 tháng')}
-            >
-              Gia hạn thêm 1 năm
-            </button>
-            <a
-              className="btn"
-              href="tel:19004766"
-              title="Tổng đài hỗ trợ phần mềm kế toán iPOS"
-            >
-              <Icon n="help" className="ic sm" /> 1900 4766
-            </a>
-          </div>
+        <div className="tbao-nut" data-hd="giaHan">
+          <button type="button" className={`btn${daMua ? '' : ' pri'}`} disabled={!moMuaGoi} title={moMuaGoi ? undefined : 'MST đã mua gói. Dùng Mua thêm cửa hàng.'}
+            onClick={() => moLuong('moi', s.goi === 'S' ? 'PR' : s.goi)}><Icon n="sparkle" className="ic sm" /> Mua gói</button>
+          <button type="button" className="btn" disabled={!traPhi} title={traPhi ? undefined : 'Phải Mua gói trước'}
+            onClick={() => moLuong('them')}><Icon n="store" className="ic sm" /> Mua thêm cửa hàng</button>
+          <button type="button" className="btn" onClick={() => moLuong('train')}><Icon n="book" className="ic sm" /> Đặt training</button>
+          {canXuLy.length > 0 && traPhi && (
+            <button type="button" className="btn acc" onClick={giaHanNhanh}><Icon n="clock" className="ic sm" /> Gia hạn {canXuLy.length} cửa hàng cần xử lý</button>
+          )}
         </div>
       </section>
 
-      {/* ── 2. Thanh Chuyển Đổi Kỳ Thanh Toán & Giới Thiệu ── */}
-      <div className="gtb-chon-ky-wrap">
-        <div className="gtb-chon-ky-head">
-          <h3 className="gtb-sec-title">Bảng giá và các gói phiên bản iPOS Accounting</h3>
-          <p className="gtb-sec-sub">
-            Chọn gói bản quyền phù hợp với mô hình kinh doanh F&B từ quán đơn lẻ tới chuỗi quy mô lớn
-          </p>
-        </div>
-
-        <div className="gtb-ky-switch" data-hd="kyThanhToan">
-          <button
-            className={`gtb-ky-btn ${ky === 'nam' ? 'on' : ''}`}
-            onClick={() => setKy('nam')}
-          >
-            Thanh toán theo năm <span className="gtb-tiet-kiem">Tiết kiệm 20%</span>
-          </button>
-          <button
-            className={`gtb-ky-btn ${ky === 'thang' ? 'on' : ''}`}
-            onClick={() => setKy('thang')}
-          >
-            Thanh toán theo tháng
-          </button>
-        </div>
-      </div>
-
-      {/* ── 3. Dải 4 Thẻ Gói Thuê Bao (Pricing Cards) ── */}
-      <div className="grid g3 gtb-cards" data-hd="cacGoi">
-        {GOIS.map(g => {
-          const n = demTheoGoi(g)
-          const dang = g === s.goi
-          const sap = !dang && !GOI_MO.includes(g)   // gói chưa mở bán: nhãn Sắp ra mắt, không có nút chuyển gói (T663)
-          const laKhuyenDung = g === 'PL' && !sap
-          const thongTinGia = bangGia[g]
-          const highlights = DIEM_NOI_BAT[g]
-          const cd = cheDoCuaGoi(g)
-
-          return (
-            <div
-              key={g}
-              className={`card gtb-card gtb-card-${g.toLowerCase()}${dang ? ' is-active' : ''}${laKhuyenDung && !dang ? ' is-popular' : ''}`}
-            >
-              {/* Badge góc trên */}
-              {dang ? (
-                <div className="gtb-card-ribbon active">
-                  <Icon n="check" className="ic sm" /> ĐANG SỬ DỤNG
-                </div>
-              ) : sap ? (
-                <div className="gtb-card-ribbon sap">
-                  <Icon n="clock" className="ic sm" /> SẮP RA MẮT
-                </div>
-              ) : laKhuyenDung ? (
-                <div className="gtb-card-ribbon popular">
-                  <Icon n="sparkle" className="ic sm" /> KHUYÊN DÙNG CHO CHUỖI
-                </div>
-              ) : null}
-
-              {/* Đầu thẻ gói */}
-              <div className="gtb-card-top">
-                <div className="gtb-card-logo-row">
-                  <GoiLogo g={g} size={42} glow={dang || laKhuyenDung} />
-                  <div className="gtb-card-ten-wrap">
-                    <h3 className="gtb-card-ten">{GOI[g].ten}</h3>
-                    <span className="gtb-card-sub">{highlights.tieuDe}</span>
-                  </div>
-                </div>
-
-                {/* Khối giá */}
-                <div className="gtb-card-gia-box">
-                  <div className="gtb-card-gia">
-                    <span className="gtb-card-gia-so">{thongTinGia.gia}</span>
-                    <span className="gtb-card-gia-ky">{thongTinGia.chuKy}</span>
-                  </div>
-                  <div className="gtb-card-gia-ghi">{thongTinGia.ghiChu}</div>
-                </div>
-              </div>
-
-              {/* Nút thao tác CTA */}
-              <div className="gtb-card-cta">
-                {dang ? (
-                  <button className="btn gtb-btn-curr" disabled>
-                    <Icon n="check" className="ic sm" /> Gói bạn đang dùng
-                  </button>
-                ) : sap ? (
-                  <div className="gtb-sap">Chưa mở bán</div>
-                ) : (
-                  <button
-                    className={`btn ${g === 'PL' || g === 'PR' ? 'acc' : 'pri'} gtb-btn-act`}
-                    onClick={() => setDangChuyen(g)}
-                  >
-                    {GOIS.indexOf(g) > GOIS.indexOf(s.goi) ? (
-                      <>Nâng cấp lên {GOI[g].ten} <Icon n="chevr" className="ic sm" /></>
-                    ) : (
-                      <>Chuyển về {GOI[g].ten}</>
-                    )}
-                  </button>
-                )}
-              </div>
-
-              {/* Thông số cốt lõi */}
-              <div className="gtb-card-specs">
-                <div className="gtb-spec-row">
-                  <span className="gtb-spec-label">Tính năng mở</span>
-                  <span className="gtb-spec-val">
-                    <b>{n.co}</b>/{n.tong} tính năng
-                  </span>
-                </div>
-                <div className="gtb-mini-progress">
-                  <div
-                    className={`gtb-mini-progress-bar gtb-pb-${g.toLowerCase()}`}
-                    style={{ width: `${Math.round((n.co / n.tong) * 100)}%` }}
-                  />
-                </div>
-
-                <div className="gtb-spec-row" style={{ marginTop: 8 }}>
-                  <span className="gtb-spec-label">Chế độ kế toán</span>
-                  <span className="gtb-spec-val" style={{ textAlign: 'right' }}>
-                    {CHE_DO_HOP_LE[g].map(m => <b key={m} style={{ display: 'block' }}>{CHE_DO[m].soHieu}</b>)}
-                  </span>
-                </div>
-
-                <div className="gtb-spec-row">
-                  <span className="gtb-spec-label">Quy mô điểm bán</span>
-                  <span className="gtb-spec-val">
-                    {g === 'PL' ? '1 điểm' : 'Không giới hạn'}
-                  </span>
-                </div>
-              </div>
-
-              {/* Danh sách tính năng nổi bật */}
-              <div className="gtb-card-features">
-                <div className="gtb-feat-head">Tính năng nổi bật:</div>
-                <ul className="gtb-feat-list">
-                  {highlights.ds.map((item, idx) => (
-                    <li key={idx}>
-                      <Icon n="check" className="ic sm gtb-check-ic" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+      {traPhi && <>
+        <section className="card tbao-the" data-hd="hanCuaHang">
+          <div className="row tbao-dau">
+            <b><Icon n="calendar" className="ic sm" /> Hạn theo cửa hàng</b>
+            <div className="seg tbao-phai">
+              {([['all', 'Tất cả', dong.length], ['sap', 'Sắp hết hạn', dem('sap')], ['het', 'Đã hết hạn', dem('het')]] as const).map(([k, t, n]) =>
+                <button type="button" key={k} className={loc === k ? 'on' : ''} onClick={() => { setLoc(k); setHet(false) }}>{t} {n}</button>)}
             </div>
-          )
-        })}
-      </div>
-
-      {/* ── 4. Bảng So Sánh Chi Tiết Tính Năng Theo Phân Hệ ── */}
-      <section className="card gtb-matrix-card" style={{ marginTop: 24 }}>
-        <div className="card-h gtb-matrix-h">
-          <div>
-            <h3>So sánh chi tiết 120 tính năng theo phân hệ</h3>
-            <span className="sub">
-              Dữ liệu chuẩn hóa từ Roadmap & Dự kiến tính năng iPOS Accounting · Đang hiện {tongTinhNangLoc} tính năng
-            </span>
           </div>
+          <div className="tbao-cuon">
+            <table className="tbl">
+              <thead><tr>
+                <th className="chk"><input type="checkbox" aria-label="Chọn tất cả cửa hàng đang hiện" checked={hien.length > 0 && hien.every(d => chon.includes(d.id))}
+                  onChange={e => setChon(e.target.checked ? [...new Set([...chon, ...hien.map(d => d.id)])] : chon.filter(x => !hien.some(d => d.id === x)))} /></th>
+                <th>Cửa hàng</th><th>Hết hạn</th><th>Trạng thái</th><th>Hạn mới nếu gia hạn</th>
+              </tr></thead>
+              <tbody>
+                {hien.map(d => {
+                  const c = chon.includes(d.id)
+                  return (
+                    <tr key={d.id}>
+                      <td className="chk"><input type="checkbox" aria-label={`Chọn ${d.ten}`} checked={c} onChange={() => setChon(c ? chon.filter(x => x !== d.id) : [...chon, d.id])} /></td>
+                      <td>{d.ten}</td>
+                      <td>{d.han ?? '–'}</td>
+                      <td>{d.tt === 'het' ? <span className="chip err">Chỉ xem</span> : d.tt === 'sap' ? <span className="chip warn">Còn {d.con} ngày</span>
+                        : d.tt === 'chua' ? <span className="chip">Chưa mua</span> : <span className="chip ok">Đang hoạt động</span>}</td>
+                      <td className={c ? '' : 'dim'}>{c ? <b>{hanMoi(d.han)}</b> : hanMoi(d.han)}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+          <div className="row tbao-dau">
+            <span className="muted">Đang hiện {hien.length}/{loc2.length} cửa hàng{chon.length > 0 && ` · đã chọn ${chon.length}`}</span>
+            {loc2.length > SO_DONG && <button type="button" className="btn sm tbao-phai" aria-expanded={het} onClick={() => setHet(!het)}>{het ? 'Thu gọn' : `Xem tất cả ${loc2.length} cửa hàng`}</button>}
+          </div>
+        </section>
 
-          <div className="gtb-matrix-controls">
-            <div className="gtb-tim-box">
-              <Icon n="search" className="ic sm" />
-              <input
-                type="text"
-                placeholder="Tìm tính năng hoặc mã (vd: 3.1.1, kho, thuế)..."
-                value={tim}
-                onChange={e => setTim(e.target.value)}
-              />
-              {tim && (
-                <button className="gtb-tim-xoa" onClick={() => setTim('')} title="Xóa tìm kiếm">
-                  <Icon n="close" className="ic sm" />
+        {r && daChon.length > 0 && s.goi !== 'S' && (
+          <section className="card tbao-the">
+            <b><Icon n="receipt" className="ic sm" /> Đơn gia hạn</b>
+            <BangDon r={r} kieu="gia-han" goi={s.goi} ma={ma} onMa={m => setMa(cu => ({ ...cu, ...m }))}
+              buoi={<input type="number" className="inp tbao-so" min={0} max={30} value={buoi} aria-label="Số buổi triển khai thêm"
+                onChange={e => setBuoi(Math.min(30, Math.max(0, Math.floor(+e.target.value || 0))))} />} />
+            <div className="row"><button type="button" className="btn acc tbao-phai" onClick={() => moLuong('gia-han')}><Icon n="bank" className="ic sm" /> Thanh toán</button></div>
+          </section>
+        )}
+      </>}
+
+      <section className="tbao-goi-khu" data-hd="cacGoi">
+        <h3>Các gói iPOS Accounting</h3>
+        <GhiChuChuoi />
+        <div className="tbao-cac-goi">
+          {GOIS.map(g => (
+            <div key={g} className={`card tbao-goi${g === s.goi ? ' on' : ''}`}>
+              <NoiDungGoi g={g} them={g === s.goi && <span className="chip info">Đang dùng</span>} />
+              {g !== s.goi && (
+                <button type="button" className={`btn tbao-chon${GOIS.indexOf(g) > GOIS.indexOf(s.goi) ? ' acc' : ''}`} onClick={() => bamGoi(g)}>
+                  {GOIS.indexOf(g) > GOIS.indexOf(s.goi) ? 'Nâng gói' : 'Hạ gói'}
                 </button>
               )}
             </div>
-
-            <label className="gtb-khac-nhau-toggle" title="Chỉ hiện tính năng các gói có sự khác nhau">
-              <input
-                type="checkbox"
-                className="bat-tat"
-                checked={chiKhacNhau}
-                onChange={e => setChiKhacNhau(e.target.checked)}
-              />
-              <span>Chỉ xem tính năng khác biệt</span>
-            </label>
-
-            <button className="btn sm" onClick={moTatCa}>
-              {mo === -1 ? 'Thu gọn tất cả' : 'Mở rộng tất cả'}
-            </button>
-          </div>
+          ))}
         </div>
-
-        <div className="gtb-table-wrap">
-          <table className="tbl matrix gtb-table">
-            <thead>
-              <tr>
-                <th style={{ width: '40%' }}>Phân hệ & Tính năng nghiệp vụ</th>
-                {GOIS.map(g => (
-                  <th key={g} className={`c gtb-col-head ${g === s.goi ? 'gtb-curr-col' : ''}`}>
-                    <div className="gtb-col-head-inner">
-                      <GoiLogo g={g} size={24} />
-                      <span className="gtb-col-ten">{GOI[g].ten}</span>
-                      <div className="gtb-col-tag-wrap">
-                        {g === s.goi && <span className="gtb-curr-tag">Đang dùng</span>}
-                      </div>
-                    </div>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {danhSachLoc.length === 0 ? (
-                <tr>
-                  <td colSpan={4} style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--muted)' }}>
-                    Không tìm thấy tính năng nào phù hợp với từ khóa &ldquo;{tim}&rdquo;.
-                  </td>
-                </tr>
-              ) : (
-                danhSachLoc.map(({ tenMod, modIdx, ds, tong }) => {
-                  const mod = MODULES.find(x => x.mod === modIdx)
-                  const dangMo = mo === -1 || mo === modIdx
-
-                  return [
-                    <tr
-                      key={tenMod}
-                      className="gtb-mod-row click"
-                      onClick={() => setMo(dangMo && mo !== -1 ? null : modIdx)}
-                    >
-                      <td>
-                        <span className="row">
-                          <Icon n={dangMo ? 'chevd' : 'chevr'} className="ic sm gtb-mod-chev" />
-                          <b className="gtb-mod-ten">{tenMod}</b>
-                          <small className="gtb-mod-count">({ds.length}/{tong} tính năng)</small>
-                        </span>
-                      </td>
-                      {GOIS.map(g => {
-                        const soCo = ds.filter(f => f.g.includes(g)).length
-                        return (
-                          <td key={g} className={`c gtb-mod-stat ${g === s.goi ? 'gtb-curr-col' : ''}`}>
-                            {soCo > 0 ? (
-                              <span className="gtb-mod-pill">
-                                <b>{soCo}</b>/{ds.length}
-                              </span>
-                            ) : (
-                              <span className="x">—</span>
-                            )}
-                          </td>
-                        )
-                      })}
-                    </tr>,
-                    ...(dangMo
-                      ? ds.map(f => {
-                          const scx = mod?.screens.find(z => z.code === f.c)
-                          return (
-                            <tr key={f.c} className="sub gtb-sub-row">
-                              <td>
-                                <div className="gtb-feat-cell">
-                                  <span className="gtb-feat-code">{f.c}</span>
-                                  {mod && scx ? (
-                                    <Link
-                                      to={duongDan(mod, scx)}
-                                      className="gtb-feat-link"
-                                      title={`Mở màn hình ${f.n}`}
-                                    >
-                                      {f.n}
-                                    </Link>
-                                  ) : (
-                                    <span className="gtb-feat-name">{f.n}</span>
-                                  )}
-                                  {f.grp && <span className="gtb-feat-grp">{f.grp}</span>}
-                                </div>
-                              </td>
-                              {GOIS.map(g => {
-                                const coTrong = f.g.includes(g)
-                                return (
-                                  <td key={g} className={`c ${g === s.goi ? 'gtb-curr-col' : ''}`}>
-                                    {coTrong ? (
-                                      <span className="gtb-has-feat">
-                                        <Icon n="check" className="ic sm" />
-                                      </span>
-                                    ) : (
-                                      <span className="x">—</span>
-                                    )}
-                                  </td>
-                                )
-                              })}
-                            </tr>
-                          )
-                        })
-                      : []),
-                  ]
-                })
-              )}
-            </tbody>
-          </table>
+        <div className="tbao-lienket">
+          <LinkSoSanh />
+          <a className="tbao-link tbao-phai" href="https://iposvni.gitbook.io/accounting/cau-hoi-thuong-gap/goi-tai-khoan" target="_blank" rel="noopener noreferrer">Một số câu hỏi thường gặp</a>
         </div>
       </section>
 
-      {/* ── 5. Khối Hỏi Đáp Thường Gặp Về Bản Quyền (FAQ) ── */}
-      <section className="card gtb-faq-card" style={{ marginTop: 24, padding: 22 }}>
-        <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--ink)', marginBottom: 14 }}>
-          Câu hỏi thường gặp về gói phần mềm & bản quyền iPOS Accounting
-        </h3>
-        <div className="grid g2" style={{ gap: 16 }}>
-          <div className="gtb-faq-item">
-            <b>1. Dữ liệu chứng từ có bị ảnh hưởng khi chuyển đổi hoặc nâng cấp gói không?</b>
-            <p>
-              Toàn bộ chứng từ, danh mục và số dư được giữ nguyên vẹn.
-              Khi nâng cấp gói, hệ thống tự động mở thêm sổ sách và tính năng mới.
-            </p>
+      {tb.don.length > 0 && (
+        <details className="card tbao-the tbao-ls">
+          <summary>
+            <b><Icon n="receipt" className="ic sm" /> Lịch sử đơn hàng</b>
+            <span className="muted">{tb.don.length} đơn · gần nhất {tb.don[0].ngay}, {tb.don[0].tien.toLocaleString('vi-VN')} đ</span>
+          </summary>
+          <div className="tbao-cuon">
+            <table className="tbl">
+              <thead><tr><th>Ngày</th><th>Nội dung</th><th className="num">Số tiền</th><th>Trạng thái</th></tr></thead>
+              <tbody>
+                {tb.don.map((d, i) => <tr key={i}><td>{d.ngay}</td><td>{d.nd}</td><td className="num">{d.tien.toLocaleString('vi-VN')} đ</td><td><span className="chip ok">Đã thanh toán</span></td></tr>)}
+              </tbody>
+            </table>
           </div>
-          <div className="gtb-faq-item">
-            <b>2. Tôi có thể đổi chế độ kế toán sau khi nâng cấp gói không?</b>
-            <p>
-              Có. Bạn vào mục <b>Hệ thống &gt; Cấu hình kế toán</b> để đổi sang chế độ
-              phù hợp với quy mô doanh nghiệp (TT152, TT58, TT133, TT99).
-            </p>
-          </div>
-          <div className="gtb-faq-item">
-            <b>3. Gói Standard có bị giới hạn thời gian hay số lượng chứng từ không?</b>
-            <p>
-              Gói Standard mở vĩnh viễn cho hộ kinh doanh, không giới hạn cửa hàng, mỗi cửa hàng một kho.
-              Gói đáp ứng đủ 17 báo cáo theo Thông tư 152/2025/TT-BTC.
-            </p>
-          </div>
-          <div className="gtb-faq-item">
-            <b>4. Chuỗi nhiều nhà hàng cần gói chuyên biệt thì liên hệ như thế nào?</b>
-            <p>
-              Đội ngũ tư vấn iPOS sẵn sàng hỗ trợ khảo sát và demo giải pháp hạch toán đa cửa hàng theo số Hotline{' '}
-              <b>1900 4766 (Nhánh 2)</b> hoặc liên hệ trực tiếp chuyên viên kinh doanh phụ trách khu vực của bạn.
-            </p>
-          </div>
-        </div>
-      </section>
+        </details>
+      )}
 
-      {/* ── Modal Xác Nhận Chuyển Gói ── */}
-      {dangChuyen && (
-        <div className="gtb-overlay" onClick={() => setDangChuyen(null)}>
-          <div className="card gtb-dialog" onClick={e => e.stopPropagation()}>
+      {doiGoi && (
+        <div className="gtb-overlay" onClick={() => setDoiGoi(null)}>
+          <div className="card gtb-dialog" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
             <div className="gtb-dialog-header">
-              <GoiLogo g={dangChuyen} size={40} glow />
+              <GoiLogo g={doiGoi} size={40} />
               <div>
-                <h3 style={{ margin: 0, fontSize: 17 }}>Xác nhận chuyển sang gói {GOI[dangChuyen].ten}</h3>
-                <span className="muted" style={{ fontSize: 13 }}>
-                  Áp dụng cho đơn vị {dv.ten} (MST: {dv.mst})
-                </span>
+                <h3 style={{ margin: 0, fontSize: 17 }}>{GOIS.indexOf(doiGoi) > GOIS.indexOf(s.goi) ? 'Nâng' : 'Hạ'} sang {TEN_DAY_DU[doiGoi]}</h3>
+                <span className="muted">{dv.ten} · MST {dv.mst}</span>
               </div>
             </div>
-
-            <div className="gtb-dialog-body" style={{ margin: '16px 0', fontSize: 13.5, lineHeight: 1.55 }}>
-              <p>
-                Bạn sắp chuyển sang gói <b>{GOI[dangChuyen].ten}</b>. Chế độ kế toán mặc định sẽ chuyển sang{' '}
-                <b>{cheDoCuaGoi(dangChuyen).soHieu}</b> ({cheDoCuaGoi(dangChuyen).ten}).
-              </p>
-              <div style={{ background: 'var(--soft)', padding: 12, borderRadius: 8, marginTop: 10 }}>
-                ✓ Mở khóa {demTheoGoi(dangChuyen).co} tính năng nghiệp vụ.<br />
-                ✓ Dữ liệu kế toán hiện tại được lưu giữ an toàn.
-              </div>
+            <div className="gtb-dialog-body tbao-hoi">
+              {hkdLenPro ? <p>Gói Pro dành cho doanh nghiệp. Hộ kinh doanh lên doanh nghiệp thì tạo đơn vị theo MST mới.</p>
+                : doiGoi === 'S' ? <p>{traPhi ? 'Số ngày còn lại sẽ mất, không hoàn tiền.' : 'Gói Standard miễn phí.'} {s.goi === 'PR' && 'Sổ cũ chỉ xem.'}</p>
+                : doiGoi === 'PL' ? <p>Chỉ dành cho doanh nghiệp siêu nhỏ. Số ngày Pro còn lại quy đổi sang ngày Plus, không hoàn tiền. Sổ cũ chỉ xem.</p>
+                : <p>Trả tiền bù cho số ngày còn lại: <b>{tienBu.toLocaleString('vi-VN')} đ</b> (giả lập). Mỗi cửa hàng giữ nguyên hạn. Chế độ kế toán đổi theo mốc đầu năm.</p>}
             </div>
-
             <div className="row" style={{ justifyContent: 'flex-end', gap: 10 }}>
-              <button className="btn" onClick={() => setDangChuyen(null)}>Hủy bỏ</button>
-              <button className="btn acc" onClick={() => thucHienDoiGoi(dangChuyen)}>
-                Xác nhận chuyển gói
-              </button>
+              <button type="button" className="btn" onClick={() => setDoiGoi(null)}>Huỷ bỏ</button>
+              {!hkdLenPro && <button type="button" className="btn acc" onClick={xacNhanDoi}>Xác nhận</button>}
             </div>
           </div>
         </div>

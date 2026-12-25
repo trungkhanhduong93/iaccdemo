@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1143 | Gói thuê bao bán theo cửa hàng: hạn từng cửa hàng, mua gói, mua thêm, đặt training, voucher, nâng hạ gói, lịch sử đơn (QD148) | dinhlanphuongipacc | Xong | Xong phần web, commit trên máy, chưa push. Điện thoại mới đổi giá; khoá "chỉ xem", chuyển cửa hàng, đơn chờ chưa làm. Xem nhật ký 25/12 |
 | T1141 | Điện thoại gói Pro, xem phiếu chuyển quỹ: thay thẻ Đính kèm bằng thẻ Hạch toán như Nhập mua | Trum | 25/12/2026 | `2026-12-25-trum-the-hach-toan-chuyen-quy.md` |
 | T1140 | Ẩn màn Đối soát bán hàng với POS (3.2.2), Đối soát tự động (11.7) ở mọi gói | Trum | 25/12/2026 | `2026-12-25-trum-an-doi-soat-pos.md`, QD147 |
 | T1139 | Báo cáo bán hàng 3.2.1: lọc Cửa hàng, Kho hàng; cột giảm giá, thuế, giá vốn, lãi gộp; cột Cửa hàng, Kho hàng, TK kho mặc định ẩn | dinhlanphuongipacc | Xong | `2026-12-25-dinhlanphuongipacc-bao-cao-ban-hang.md` |

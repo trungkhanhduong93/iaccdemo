@@ -123,20 +123,21 @@ export const huongDan: Record<string, HuongDanMan> = {
   },
 
   'goi-thue-bao': {
-    muc: 'Theo dõi thời hạn bản quyền hiện tại và lựa chọn gói thuê bao phù hợp nhu cầu.',
+    muc: 'Theo dõi hạn thuê bao từng cửa hàng, gia hạn, mua gói, mua thêm cửa hàng và đặt training.',
     buoc: [
-      { chu: 'Theo dõi gói bản quyền đang dùng, mã số thuế đơn vị và thời hạn thuê bao còn lại.', o: 'hienTai' },
-      { chu: 'Bấm Gia hạn thêm 1 năm để gửi yêu cầu gia hạn trực tuyến tới chuyên viên iPOS.', o: 'giaHan' },
-      { chu: 'Chuyển đổi giữa thanh toán theo năm (tiết kiệm 20%) hoặc theo tháng.', o: 'kyThanhToan' },
-      { chu: 'So sánh tính năng giữa các gói Standard, Plus, Pro để chọn gói phù hợp hoặc nâng cấp.', o: 'cacGoi' },
+      { chu: 'Xem gói đang dùng, mã số thuế và số cửa hàng sắp hết hạn, đã hết hạn.', o: 'hienTai' },
+      { chu: 'Bấm Mua gói, Mua thêm cửa hàng, Đặt training hoặc gia hạn các cửa hàng cần xử lý.', o: 'giaHan' },
+      { chu: 'Chọn cửa hàng cần gia hạn, nhập mã voucher nếu có rồi bấm Thanh toán.', o: 'hanCuaHang' },
+      { chu: 'Xem ba gói, bấm Nâng gói hoặc Hạ gói khi cần đổi.', o: 'cacGoi' },
     ],
     luuY: [
-      'Thanh toán theo năm được ưu đãi tiết kiệm 20% so với thanh toán từng tháng.',
+      'Mỗi cửa hàng một hạn. Hết hạn là chỉ xem, không có thời gian ân hạn.',
+      'Từ 3 cửa hàng được giá chuỗi.',
     ],
     soDo: [
-      [{ k: 'hienTai', ten: 'Hiện trạng gói: gói đang dùng, thời hạn còn lại', rong: 3 }, { k: 'giaHan', ten: 'Gia hạn thêm 1 năm', kieu: 'nut' }],
-      [{ k: 'kyThanhToan', ten: 'Kỳ thanh toán: theo năm · theo tháng' }],
-      [{ k: 'cacGoi', ten: 'Dải thẻ các gói: Standard · Plus · Pro', kieu: 'bang' }],
+      [{ k: 'hienTai', ten: 'Gói đang dùng, mã số thuế, số cửa hàng', rong: 3 }, { k: 'giaHan', ten: 'Mua gói · Mua thêm · Training', kieu: 'nut' }],
+      [{ k: 'hanCuaHang', ten: 'Hạn theo cửa hàng và đơn gia hạn', kieu: 'bang' }],
+      [{ k: 'cacGoi', ten: 'Các gói: Standard · Plus · Pro', kieu: 'bang' }],
     ],
   },
 }

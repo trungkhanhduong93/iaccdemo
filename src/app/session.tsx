@@ -3,6 +3,7 @@ import { Fragment, createContext, useContext, useEffect, useState, type ReactNod
 import type { Goi } from './plan'
 import { CHE_DO, CHE_DO_DN_STANDARD, CHE_DO_HOP_LE, CHE_DO_MAC_DINH, chuanHoaCheDo, type CheDo } from './che-do'
 import { CUA_HANG, DON_VI, HOM_NAY, type DonVi, type Role } from '../data/mock'
+import type { ThueBao } from './thue-bao'
 import { datKieuSo, dmy, type KieuSo } from '../ui/format'
 import { datLamTron, type LamTronSo } from './lam-tron-so'
 import type { CauHinhCt, DanhSoCt } from './cau-hinh-ct'
@@ -49,6 +50,7 @@ export interface Session {
   dungThu?: Record<string, string>   // ngày bắt đầu dùng thử (dd/mm/yyyy) của đơn vị mới tạo từ FABi, thêm đơn vị (T158)
   ttDv?: Record<string, TtDonVi>   // thông tin kê khai từng đơn vị (T145)
   cnThem?: Record<string, CnThem[]>   // cửa hàng lên sổ thêm từ cửa hàng FABi theo từng đơn vị (T142)
+  thueBao?: Record<string, ThueBao>   // hạn từng cửa hàng và đơn thuê bao theo đơn vị (T1143, QD148)
   cnBo?: Record<string, string[]>   // mã cửa hàng FABi có sẵn của đơn vị mẫu đã bớt khỏi đơn vị ở màn Danh sách đơn vị, về lại cửa hàng FABi chưa gán (T904)
   cnCongTy?: Record<string, Record<string, string>>   // công ty chọn lại cho cửa hàng ở Danh mục cửa hàng theo đơn vị; khoá mã cửa hàng, giá trị mã đơn vị; chưa đặt là đơn vị đang mở (T711)
   cachNvlDv?: Record<string, LichCachNvl[]>   // cách tính chi phí NVL gói Free theo đơn vị, chung mọi cửa hàng; mỗi lần đổi áp dụng từ kỳ đầu chưa khoá sổ (T767)

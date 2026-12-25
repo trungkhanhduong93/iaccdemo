@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 25/12/2026
 
+- T1143: Gói thuê bao bán theo cửa hàng, chỉ theo năm: mỗi cửa hàng một hạn, gia hạn, mua gói, mua thêm, đặt training, nhập mã voucher, nâng và hạ gói, lịch sử đơn hàng. Giá Plus 2.400.000 đ, Pro 4.200.000 đ mỗi cửa hàng mỗi năm. Thanh toán giả lập. Gói Standard cũng thấy Gói thuê bao ở Hệ thống và menu tài khoản.
 - T1141: Điện thoại gói Pro, xem phiếu chuyển quỹ có thẻ Hạch toán giống Nhập mua, thay cho thẻ Đính kèm.
 - T1140: Ẩn màn Đối soát bán hàng với POS và Đối soát tự động giữa các hệ thống ở cả ba gói. Bàn làm việc, Tổng quan, Cảnh báo bỏ các dòng dẫn tới hai màn này.
 - T1139: Báo cáo bán hàng chọn được Cửa hàng, Kho hàng. Đổi Doanh thu thành Thành tiền, thêm cột Giảm giá, Chiết khấu, Phí dịch vụ, Doanh thu trước thuế, Tiền thuế, Tổng tiền sau thuế, Giá vốn, Tiền vốn, Lãi gộp. Cột Cửa hàng, Kho hàng, TK kho bật ở nút Tuỳ chỉnh.
