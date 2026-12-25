@@ -197,14 +197,15 @@ export function GoiThueBao({ sc }: ScreenProps) {
               <td className="num">{vnd(r.donGia)}</td><td className="num">{vnd(r.donGia)}</td>
             </tr>
           ))}
+          chanTrai={mang.length > 0 && <button type="button" className="tbao-lk tbao-link" aria-expanded={xemHan}
+            onClick={() => { setXemHan(!xemHan); setTimeout(() => document.getElementById('tbao-bang-han')?.scrollIntoView({ block: 'center' })) }}>{xemHan ? 'Ẩn bảng thời hạn mới' : 'Xem bảng thời hạn mới các cửa hàng'}</button>}
           duoiTong={(r.chuoi || cu || mang.length > 0) && <>
             {r.chuoi && <p className="muted tbao-quydoi">Đơn giá đã áp ưu đãi đơn vị (từ {CHUOI_TU} cửa hàng).</p>}
             {(cu || mang.length > 0) && <><p className="muted tbao-quydoi">
               {cu ? `Số ngày của gói ${TEN_DAY_DU[cu]} còn lại của ${soDoi}` : `Số ngày còn lại của ${mang.length}`} cửa hàng ({mang.reduce((t, d) => t + d.con, 0).toLocaleString('vi-VN')} ngày) được quy đổi thành {mang.reduce((t, d) => t + d.moiDoi, 0).toLocaleString('vi-VN')} ngày của gói {TEN_DAY_DU[goi]}.
             </p>
-            <button type="button" className="tbao-lk tbao-link" aria-expanded={xemHan} onClick={() => setXemHan(!xemHan)}>{xemHan ? 'Ẩn bảng thời hạn mới' : 'Xem bảng thời hạn mới các cửa hàng'}</button>
             {xemHan && (
-              <div className="tbao-cuon">
+              <div className="tbao-cuon" id="tbao-bang-han">
                 <table className="tbl">
                   <thead><tr><th>Cửa hàng</th><th className="num">Còn lại {cu ? `gói ${GOI[cu].ten}` : 'gói cũ'}</th><th className="num">Quy đổi sang gói {GOI[goi].ten}</th><th>Hạn mới</th></tr></thead>
                   <tbody>{hanSauDoi.map(d => <tr key={d.id}><td>{d.ten}</td><td className="num">{d.con} ngày{!cu && d.con > 0 && d.goiCu && ` ${GOI[d.goiCu].ten}`}</td><td className="num">{d.moiDoi} ngày</td><td><b>{hanDoiGoi(d.moiDoi, nam)}</b></td></tr>)}</tbody>

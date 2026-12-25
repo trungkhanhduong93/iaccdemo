@@ -179,14 +179,14 @@ export function SoO({ ten, dv, v, min, onDoi }: { ten: string; dv: string; v: nu
 }
 
 /** Đơn hàng kèm thông tin xuất hoá đơn. Bấm Thanh toán thì hiện mã QR, xác nhận đã chuyển khoản mới xong */
-export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma, setMa, hd, setHd, duoiTong, khoaTra, noiDung, nam, setNam, onXong }: {
+export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma, setMa, hd, setHd, duoiTong, chanTrai, khoaTra, noiDung, nam, setNam, onXong }: {
   r: KetQua; goi: 'PL' | 'PR'
   dong: ReactNode          // các dòng thuê bao
   lanDau: boolean; ngay: number; setNgay: (v: number) => void
   buoi: number; setBuoi: (v: number) => void
   ma: MaDaAp; setMa: (m: MaDaAp) => void
   hd: HoaDon; setHd: (hd: HoaDon) => void
-  duoiTong?: ReactNode; khoaTra?: boolean; noiDung: string; nam: SoNam; setNam: (v: SoNam) => void; onXong: () => void
+  duoiTong?: ReactNode; chanTrai?: ReactNode; khoaTra?: boolean; noiDung: string; nam: SoNam; setNam: (v: SoNam) => void; onXong: () => void
 }) {
   const [mo, setMo] = useState({ v1: false, v2: false, buoi: false })
   const [tra, setTra] = useState(false)
@@ -243,7 +243,7 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
             {hienBuoi && <Dong rong={3} ten="Buổi triển khai thêm" ghi="Tuỳ chọn" sl={tra ? `${r.soBuoi} buổi` : <SoO ten="Số buổi" dv="buổi" v={buoi} min={0} onDoi={setBuoi} />} dg={PHI_BUOI} tt={r.soBuoi * PHI_BUOI} />}
             {hienV2 && dongMa(2, r.giam2)}
             {(r.soBuoi > 0 || r.giam2 > 0) && cong('Cộng triển khai', r.phi - r.giam2)}
-            <tr className="tbao-tong"><td colSpan={5}>Tổng phải trả</td><td className="num" aria-live="polite">{vnd(r.tra)}</td></tr>
+            <tr className="tbao-tong"><td colSpan={4}>Tổng phải trả</td><td colSpan={2} className="num" aria-live="polite">{vnd(r.tra)}</td></tr>
           </tbody>
         </table>
       </div>
@@ -254,21 +254,21 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
       {tra ? (
         <div className="tbao-qr">
           <ThongTinThanhToan tien={r.tra} noiDung={noiDung} />
-          <div className="row tbao-chan">
-            <button type="button" className="btn" onClick={() => setTra(false)}>Quay lại</button>
-            <button type="button" className="btn acc tbao-phai" onClick={onXong}>Tôi đã chuyển khoản (giả lập)</button>
-          </div>
         </div>
       ) : <>
         <FormNguoiMua hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
         <FormHoaDon hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
         <NguoiGioiThieu />
         <label className="row"><input type="checkbox" checked={dongY} onChange={e => setDongY(e.target.checked)} /> <span>Đồng ý chia sẻ dữ liệu cá nhân<span className="tbao-sao" aria-hidden="true"> *</span></span></label>
-        <div className="row">
-          <span className="muted" role="status">{loi}</span>
-          <button type="button" className="btn acc tbao-phai" disabled={khoaTra || !dongY || thieuO(hd, O_NGUOI).length > 0} onClick={bamTra}><Icon n="bank" className="ic sm" /> Thanh toán</button>
-        </div>
       </>}
+    </div>
+    <div className="tbao-chan-day">
+      {chanTrai}
+      <span className="muted" role="status">{loi}</span>
+      {tra ? <>
+        <button type="button" className="btn tbao-phai" onClick={() => setTra(false)}>Quay lại</button>
+        <button type="button" className="btn acc" onClick={onXong}>Tôi đã chuyển khoản (giả lập)</button>
+      </> : <button type="button" className="btn acc tbao-phai" disabled={khoaTra || !dongY || thieuO(hd, O_NGUOI).length > 0} onClick={bamTra}><Icon n="bank" className="ic sm" /> Thanh toán</button>}
     </div>
     </div>
   )
@@ -357,21 +357,20 @@ export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (bu
           {tra ? (
             <div className="tbao-qr">
               <ThongTinThanhToan tien={r.tra} noiDung={noiDungCK(hdDau.mst)} />
-              <div className="row tbao-chan">
-                <button type="button" className="btn" onClick={() => setTra(false)}>Quay lại</button>
-                <button type="button" className="btn acc tbao-phai" onClick={() => onXong(buoi, r.tra)}>Tôi đã chuyển khoản (giả lập)</button>
-              </div>
             </div>
           ) : <>
             <FormNguoiMua hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
             <FormHoaDon hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
             <NguoiGioiThieu />
             <label className="row"><input type="checkbox" checked={dongY} onChange={e => setDongY(e.target.checked)} /> <span>Đồng ý chia sẻ dữ liệu cá nhân{sao}</span></label>
-            <div className="row">
-              <span className="muted" role="status">{loi}</span>
-              <button type="button" className="btn acc tbao-phai" disabled={!dongY || !lich || thieuO(hd, O_NGUOI).length > 0} onClick={bamTra}><Icon n="bank" className="ic sm" /> Thanh toán</button>
-            </div>
           </>}
+        </div>
+        <div className="tbao-chan-day">
+          <span className="muted" role="status">{loi}</span>
+          {tra ? <>
+            <button type="button" className="btn tbao-phai" onClick={() => setTra(false)}>Quay lại</button>
+            <button type="button" className="btn acc" onClick={() => onXong(buoi, r.tra)}>Tôi đã chuyển khoản (giả lập)</button>
+          </> : <button type="button" className="btn acc tbao-phai" disabled={!dongY || !lich || thieuO(hd, O_NGUOI).length > 0} onClick={bamTra}><Icon n="bank" className="ic sm" /> Thanh toán</button>}
         </div>
       </div>
     </div>

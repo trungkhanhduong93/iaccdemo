@@ -57476,8 +57476,18 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-ht > .f { margin: 0; }
 .tbao-ht .tbao-ghichu { flex: 1 1 100%; max-width: none; }
 .tbao-sobuoi { display: flex; align-items: center; gap: 8px; min-height: 36px; white-space: nowrap; }
-.tbao-hai .tbao-phieu.tbao-theo-ch { min-width: 640px; }
-.tbao-hai .tbao-phieu.tbao-theo-ch th:first-child { width: 27%; }
-.tbao-hai .tbao-phieu.tbao-theo-ch th:nth-child(n+2) { width: 14%; }
-.tbao-hai .tbao-phieu.tbao-theo-ch th:nth-child(n+5) { width: 15.5%; }
+.tbao-hai .tbao-phieu.tbao-theo-ch { min-width: 620px; }
+.tbao-hai .tbao-phieu.tbao-theo-ch th { white-space: normal; }
+.tbao-hai .tbao-phieu.tbao-theo-ch th:first-child { width: auto; }
+.tbao-hai .tbao-phieu.tbao-theo-ch th:nth-child(2) { width: 108px; }
+.tbao-hai .tbao-phieu.tbao-theo-ch th:nth-child(3) { width: 84px; }
+.tbao-hai .tbao-phieu.tbao-theo-ch th:nth-child(4) { width: 128px; }
+.tbao-hai .tbao-phieu.tbao-theo-ch th:nth-child(5) { width: 108px; }
+.tbao-hai .tbao-phieu.tbao-theo-ch th:nth-child(6) { width: 118px; }
+.tbl.tbao-phieu tbody td { white-space: normal; overflow: visible; text-overflow: clip; }
+.tbl.tbao-phieu tbody td.num { white-space: nowrap; }
+.tbl.tbao-phieu tbody tr.tbao-tong td { border-left: 0; border-right: 0; }
+.tbao-hai { overflow: visible; }
+.tbao-chan-day { flex: 1 1 100%; position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 76px 10px 16px; background: var(--white); border-top: 1px solid var(--line); border-radius: 0 0 var(--radius, 12px) var(--radius, 12px); }
+.tbao-chan-day .tbao-link { align-self: center; }
 .tbao-theo-ch td[colspan="3"].num { text-align: left; }
