@@ -1,0 +1,182 @@
+/* Màn Danh sách TSCĐ (T1127 / G6) */
+
+.tscd-ds-top {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.tscd-ds-top .ds-toolbar-figma {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.tscd-ds-top .ds-tim-figma {
+  width: 175px;
+  min-width: 140px;
+  flex: 0 1 175px;
+}
+
+.tscd-ds-top .ds-o {
+  min-width: 130px;
+  flex: 0 1 172px;
+}
+
+.tscd-ds-top .ds-toolbar-phai {
+  gap: 8px;
+}
+
+.tscd-ds-top .ds-toolbar-phai .btn {
+  height: 36px;
+  box-sizing: border-box;
+}
+
+.ds-nut-tinh-kh {
+  border: 1px solid var(--blue);
+  color: var(--blue);
+  background: var(--white);
+  font-weight: 600;
+}
+
+.ds-nut-tinh-kh:hover {
+  background: var(--tint);
+  border-color: var(--blue);
+}
+
+.tscd-ds-top .ds-chip-tat-ca .ds-chip-cham {
+  display: none;
+}
+
+.tscd-so-dong {
+  font-size: 12px;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+.tscd-viec-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--tint);
+  border-bottom: 1px solid var(--luoi-vien);
+  color: var(--blue-d);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tscd-ds-bang {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tscd-ds-bang .tbl-wrap {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow: auto;
+  border: 0;
+}
+
+.tscd-ds-bang .tbl {
+  table-layout: fixed;
+}
+
+.tscd-ds-bang .tbl th,
+.tscd-ds-bang .tbl td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tscd-ds-bang .tbl thead th {
+  z-index: 3;
+}
+
+.tscd-ds-bang .tbl thead th.dinh {
+  z-index: 6;
+}
+
+.tscd-ds-bang .tbl thead tr.loc-hang th.dinh {
+  background: var(--white);
+}
+
+.tscd-ds-bang .tbl tbody td.dinh {
+  z-index: 2;
+}
+
+.tscd-ds-bang .tbl tfoot tr.sum td {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  background: var(--white);
+}
+
+.tscd-ds-bang .tbl tfoot tr.sum td.dinh {
+  z-index: 7;
+  background: var(--white);
+}
+
+.tscd-ds-bang .tbl-wrap.cuon-trai .tbl th.dinh-cuoi,
+.tscd-ds-bang .tbl-wrap.cuon-trai .tbl td.dinh-cuoi {
+  box-shadow: 4px 0 6px -4px rgba(14, 26, 43, .14);
+}
+
+.tscd-ds-bang .tbl td:has(.tscd-thieu) {
+  background: #fef9e7;
+}
+
+.tscd-ds-bang .tbl tbody tr:hover td:has(.tscd-thieu) {
+  background: #fdf3d1;
+}
+
+.tscd-thieu {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.tscd-ds-bang .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--soft);
+  color: var(--muted);
+}
+
+.tscd-ds-bang .chip.ok {
+  background: var(--green-t);
+  color: var(--green);
+}
+
+.tscd-ds-bang .chip.warn {
+  background: var(--amber-t);
+  color: var(--amber);
+}
+
+.tscd-ds-bang .chip.err {
+  background: var(--red-t);
+  color: var(--red);
+}
+
+.tscd-rong-box {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 56px 24px;
+  color: var(--muted);
+  font-size: 14px;
+}
