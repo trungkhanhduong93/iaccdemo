@@ -209,8 +209,8 @@ export const dsDonVi = (s: Pick<Session, 'dvMoi' | 'ttDv'>): DonVi[] => (s.dvMoi
 })
 /** Loại hình đơn vị: theo Thông tin đơn vị; chưa khai thì tên "Hộ kinh doanh..." là hộ kinh doanh (T145) */
 export const loaiHinhDv = (s: Pick<Session, 'ttDv'>, d: DonVi): 'hkd' | 'dn' => s.ttDv?.[d.id]?.loai ?? (d.ten.startsWith('Hộ kinh doanh') ? 'hkd' : 'dn')
-/** Dùng thử: mọi gói được 30 ngày tính từ lúc tạo đơn vị (PhuongXT chốt 12/10/2026, T158) */
-export const SO_NGAY_DUNG_THU = 30
+/** Dùng thử: Plus, Pro được 15 ngày tính từ lúc tạo đơn vị (T1143; trước là 30 ngày, T158) */
+export const SO_NGAY_DUNG_THU = 15
 export const batDauDungThu = () => dmy(HOM_NAY)
 /** Đơn vị đang dùng thử: còn bao nhiêu ngày, đến ngày nào; null là không dùng thử (3 đơn vị mẫu đã mua).
  *  Gói Standard miễn phí nên tạm không hiện dùng thử ở mọi màn (PhuongXT 28/10/2026, T138) */

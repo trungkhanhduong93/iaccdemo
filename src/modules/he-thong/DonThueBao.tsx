@@ -4,6 +4,8 @@ import { DIEM_NOI_BAT, GOIS, type Goi } from '../../app/plan'
 import { CAU_HOI, GIA, LINK_SO_SANH, PHI_BUOI, PHI_NGAY, TEN_DAY_DU, TK_NHAN, VOUCHER, noiDungCK, tinhDon, vnd } from '../../app/thue-bao'
 import { GoiLogo } from '../../ui/GoiLogo'
 import { Icon } from '../../ui/Icon'
+import { dsDonVi, useSession } from '../../app/session'
+import { locMst, traCuuMstDm } from '../danh-muc/tra-mst'
 import { MaVietQr, chuoiVietQr } from '../../ui/MaVietQr'
 
 type KetQua = ReturnType<typeof tinhDon>
@@ -11,19 +13,38 @@ export interface MaDaAp { v1: string; v2: string }
 export interface HoaDon { mst: string; ten: string; diaChi: string; nguoiMua: string; email: string }
 
 const O_HD: [keyof HoaDon, string][] = [['mst', 'Mã số thuế'], ['ten', 'Tên đơn vị'], ['diaChi', 'Địa chỉ'], ['nguoiMua', 'Họ tên người mua hàng'], ['email', 'Email']]
+const LOI_MST = 'Mã số thuế gồm 10 số, 12 số, hoặc 14 ký tự dạng 0123456789-001'
+const mstDung = (mst: string) => /^(\d{10}|\d{12}|\d{10}-\d{3})$/.test(mst)
+
 export function loiHoaDon(hd: HoaDon) {
+  if (hd.mst.trim() && !mstDung(hd.mst.trim())) return LOI_MST
   const thieu = O_HD.filter(([k]) => !hd[k].trim()).map(o => o[1].toLowerCase())
   if (thieu.length) return `Còn thiếu: ${thieu.join(', ')}.`
   return /^\S+@\S+\.\S+$/.test(hd.email.trim()) ? '' : 'Email chưa đúng dạng.'
 }
 function FormHoaDon({ hd, onDoi }: { hd: HoaDon; onDoi: (hd: HoaDon) => void }) {
+  const { s } = useSession()
+  const [loiTra, setLoiTra] = useState('')
+  // Kính lúp cuối ô Mã số thuế: MST của đơn vị trong tài khoản lấy đúng đơn vị đó, MST khác tra như màn xuất hoá đơn (giả lập)
+  const tra = () => {
+    const so = hd.mst.trim()
+    if (!mstDung(so)) return setLoiTra(so ? LOI_MST : 'Nhập mã số thuế để tra cứu')
+    const d = dsDonVi(s).find(x => x.mst === so)
+    const kq = d ? { ten: d.ten, diaChi: d.diaChi } : traCuuMstDm(so)!
+    setLoiTra('')
+    onDoi({ ...hd, ten: kq.ten, diaChi: kq.diaChi })
+  }
   return (
     <div className="tbao-hd">
       <b>Thông tin xuất hoá đơn điện tử</b>
       <div className="tbao-hd-o">
         {O_HD.map(([k, ten]) => (
           <label key={k} className={k}>{ten}
-            <input className="inp" type={k === 'email' ? 'email' : 'text'} value={hd[k]} onChange={e => onDoi({ ...hd, [k]: e.target.value })} />
+            {k === 'mst' ? <span className="tbao-mst">
+              <input className="inp" inputMode="numeric" aria-invalid={!!loiTra} value={hd.mst} onChange={e => { setLoiTra(''); onDoi({ ...hd, mst: locMst(e.target.value) }) }} onBlur={() => hd.mst && !mstDung(hd.mst) && setLoiTra(LOI_MST)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); tra() } }} />
+              <button type="button" className="icon-btn" title="Tra cứu mã số thuế, lấy tên đơn vị, địa chỉ" aria-label="Tra cứu mã số thuế" onClick={tra}><Icon n="search" className="ic sm" /></button>
+            </span> : <input className="inp" type={k === 'email' ? 'email' : 'text'} value={hd[k]} onChange={e => onDoi({ ...hd, [k]: e.target.value })} />}
+            {k === 'mst' && loiTra && <small className="tbao-mst-loi" role="alert">{loiTra}</small>}
           </label>
         ))}
       </div>
@@ -46,9 +67,9 @@ export function CacGoi({ dangDung, chon, khoa, onChon, ghiChu }: {
             <span className="tbao-goi-ten"><GoiLogo g={g} size={34} /><b>{TEN_DAY_DU[g]}</b>{g === dangDung && <span className="chip info">Đang dùng</span>}</span>
             <span className="muted">{g === 'S' ? 'Kế toán rút gọn cho Hộ kinh doanh, doanh nghiệp' : DIEM_NOI_BAT[g].tieuDe}</span>
             <span className="tbao-gia-dong"><span className="tbao-gia">{g === 'S' ? 'Miễn phí' : vnd(GIA[g][0])}</span>
-              {g !== 'S' && <span className="muted">Đvt: cửa hàng/năm</span>}</span>
+              {g !== 'S' && <span className="muted">/cửa hàng/năm</span>}</span>
             {g === 'S' ? <span className="muted tbao-uu-dai-trong">trọn đời, không giới hạn cửa hàng</span>
-              : <span className="tbao-uu-dai">Ưu đãi chuỗi từ 3 cửa hàng: <b>{vnd(GIA[g][1])}</b></span>}
+              : <span className="tbao-uu-dai">Ưu đãi đơn vị từ 3 cửa hàng: <b>{vnd(GIA[g][1])}</b></span>}
             <span className="tbao-tn" role="list">{DIEM_NOI_BAT[g].ds.map(d => <span key={d} role="listitem"><Icon n="check" className="ic sm" />{d}</span>)}</span>
             {g !== dangDung && <>
               {khoa?.[g] && <span className="muted">{khoa[g]}</span>}

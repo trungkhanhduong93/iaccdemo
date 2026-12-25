@@ -132,7 +132,7 @@ export const huongDan: Record<string, HuongDanMan> = {
     ],
     luuY: [
       'Mỗi cửa hàng một hạn. Hết hạn thì ngừng hoạt động, không có thời gian ân hạn.',
-      'Từ 3 cửa hàng được giá chuỗi.',
+      'Từ 3 cửa hàng được ưu đãi đơn vị.',
     ],
     soDo: [
       [{ k: 'hienTai', ten: 'Gói đang dùng · Thay đổi gói · Thêm cửa hàng · Mua phí hỗ trợ thêm', rong: 3 }],

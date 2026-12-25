@@ -29,9 +29,11 @@ export function hanMoi(han?: string) {
 
 /** Dữ liệu mẫu cho đơn vị đã mua: cửa hàng đầu đã hết hạn, cửa hàng thứ hai sắp hết hạn */
 export function thueBaoMau(cuaHang: { id: string }[], goi: GoiTraPhi): ThueBao {
-  const han = Object.fromEntries(cuaHang.map((c, i) => [c.id, congNgay([-15, 14][i] ?? 285)]))
-  const n = cuaHang.length
-  return { han, don: [{ ngay: congNgay(-80), nd: `Mua mới ${n} cửa hàng`, tien: n * GIA[goi][n >= CHUOI_TU ? 1 : 0] + PHI_NGAY }] }
+  // cửa hàng thứ ba của đơn vị mẫu đang dùng thử, chưa mua
+  const thu = cuaHang[2] ? { [cuaHang[2].id]: congNgay(9) } : {}
+  const han = Object.fromEntries(cuaHang.filter(c => !(c.id in thu)).map((c, i) => [c.id, congNgay([-15, 14][i] ?? 285)]))
+  const n = Object.keys(han).length
+  return { han, thu, don: [{ ngay: congNgay(-80), nd: `Mua mới ${n} cửa hàng`, tien: n * GIA[goi][n >= CHUOI_TU ? 1 : 0] + PHI_NGAY }] }
 }
 
 export interface Voucher { loai: 1 | 2; kieu: 'pt' | 'tien'; muc: number; ten: string }
@@ -81,7 +83,7 @@ export const hanDoiGoi = (ngay: number) => hanMoi(congNgay(ngay))
 
 export const CAU_HOI: [string, string][] = [
   ['Mua lần đầu thì trả những gì?', `Phí thuê bao 1 năm cho từng cửa hàng và phí triển khai ban đầu ${vnd(PHI_NGAY)} mỗi ngày (bắt buộc, tối thiểu 1 ngày).`],
-  ['Khi nào được giá chuỗi?', `Khi số cửa hàng đang còn hạn cộng số cửa hàng mua trong đơn từ ${CHUOI_TU} trở lên. Giá chuỗi áp cho cả đơn.`],
+  ['Khi nào được ưu đãi đơn vị?', `Khi số cửa hàng đang còn hạn cộng số cửa hàng mua trong đơn từ ${CHUOI_TU} trở lên. Giá ưu đãi áp cho cả đơn.`],
   ['Mua thêm cho cửa hàng khác sau này thế nào?', 'Tích cửa hàng trong danh sách rồi mua. Mỗi cửa hàng có hạn riêng, tính từ ngày mua.'],
   ['Cần thêm buổi triển khai hoặc hỗ trợ?', `Chọn thêm buổi trong đơn hàng, hoặc bấm "Mua phí hỗ trợ thêm". Giá ${vnd(PHI_BUOI)} mỗi buổi.`],
   ['Đang dùng Plus muốn lên Pro, hoặc ngược lại?', 'Mua thuê bao gói mới theo năm. Số ngày còn lại của gói cũ được quy đổi sang ngày của gói mới.'],
