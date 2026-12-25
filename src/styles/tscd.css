@@ -180,3 +180,221 @@
   color: var(--muted);
   font-size: 14px;
 }
+
+/* ── Màn Tính khấu hao (T1127 / G8) ── */
+
+.page-kh {
+  height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+}
+
+.kh-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 11px 13px;
+  border-radius: 9px;
+  background: var(--green-t);
+  color: #0d6b3e;
+  font-size: 12.5px;
+  line-height: 1.45;
+  margin-bottom: 14px;
+}
+
+.kh-note svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 1px;
+}
+
+.kh-loc {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.kh-loc .ds-chips {
+  margin: 0;
+}
+
+.kh-loc .sel {
+  justify-content: space-between;
+}
+
+.page-kh .kh-bang {
+  width: 100%;
+}
+
+.kh-bang th,
+.kh-bang td {
+  vertical-align: middle;
+}
+
+.kh-bang .kh-stt {
+  width: 48px;
+  text-align: center;
+}
+
+.kh-bang .kh-hd {
+  width: 236px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.kh-bang .kh-hd .btn + .btn {
+  margin-left: 6px;
+}
+
+.kh-bang tr.kh-dang td {
+  background: var(--tint);
+}
+
+.kh-con {
+  font-size: 12px;
+  color: var(--amber);
+  margin-top: 2px;
+}
+
+.btn.kh-xoa {
+  color: var(--red);
+}
+
+.btn.kh-xoa:hover {
+  background: var(--red-t);
+}
+
+.kh-the-loi {
+  display: block;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-top: 2px;
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kh-the-loi:hover {
+  text-decoration: underline;
+}
+
+.kh-hop .hdb-ds-cuon {
+  max-height: 280px;
+}
+
+.kh-hop .hdb-the.mo {
+  opacity: 0.62;
+  cursor: not-allowed;
+  background: var(--soft);
+}
+
+.kh-hop .hdb-the.mo:hover {
+  border-color: var(--line);
+}
+
+.kh-hop .btn.danger {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--white);
+}
+
+.kh-hop .btn.danger:hover:not(:disabled) {
+  background: #a82b21;
+  border-color: #a82b21;
+}
+
+.kh-hop .hdb-chan-phai {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tb.tb-kq {
+  width: 720px;
+  max-width: calc(100vw - 32px);
+}
+
+.tb-kq .tb-than {
+  padding: 16px 32px 0 32px;
+  gap: 14px;
+}
+
+.tb.tb-canh-bao {
+  --tb-m: var(--amber);
+  --tb-n: var(--amber-t);
+}
+
+.kq-tbl-wrap {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.kq-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.kq-tbl th {
+  background: var(--th);
+  color: var(--ink);
+  font-weight: 700;
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--luoi-vien);
+  white-space: nowrap;
+}
+
+.kq-tbl td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line-2);
+  color: var(--body);
+}
+
+.kq-tbl tr:last-child td {
+  border-bottom: 0;
+}
+
+.kq-tbl tr.kq-sum td {
+  background: var(--hdb-chan);
+  font-weight: 700;
+  color: var(--ink);
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+
+.kq-tbl th.num,
+.kq-tbl td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kq-tbl td.kq-nowrap {
+  white-space: nowrap;
+}
+
+.kq-ma-loi {
+  font-weight: 600;
+  color: var(--blue-d);
+}
+
+.kq-loi-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--amber);
+}
+
+.kq-loi-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
