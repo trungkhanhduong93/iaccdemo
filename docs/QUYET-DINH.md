@@ -1565,3 +1565,5 @@ Trum chốt 25/12/2026, việc T1140. Thay ý "gói Plus có Đối soát với 
 - Bàn làm việc bỏ ô Đối soát, dòng việc "dòng lệch đối soát", bước "Đối soát doanh thu với sổ".
 - Tổng quan và màn Cảnh báo bỏ dòng "Doanh thu lệch hoá đơn", vì không còn màn để xử lý.
 - Mở lại 3.2.2: thêm mã vào `MO_IFASTER` trong `src/modules/bao-cao/danh-sach.ts`. Mở lại 11.7: bỏ `goi: []` trong `src/modules/tien-ich/index.ts`.
+
+## QD148. Gói thuê bao bán theo cửa hàng (đang soạn)
