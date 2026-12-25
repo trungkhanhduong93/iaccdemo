@@ -93,10 +93,10 @@ export const GOI_CU_MAU: Record<string, { goi: GoiTraPhi; ngay: number }> = {
   gv: { goi: 'PL', ngay: 120 }, hk: { goi: 'PR', ngay: 200 }, cg: { goi: 'PL', ngay: -20 },
 }
 
-/** Tài khoản nhận tiền thuê bao. Số mẫu, thay bằng tài khoản thật khi phát hành */
-export const TK_NHAN = { nganHang: 'Ngân hàng mẫu', chuTk: 'Công ty CP iPOS.vn', soTk: '0000 0000 0000' }
-/** Nội dung chuyển khoản, trùng với nội dung nằm trong mã QR */
-export const noiDungCK = (mst: string) => `IACC ${mst} ${congNgay(0).replace(/\//g, '')}`
+/** Tài khoản thật nhận tiền thuê bao. bin: mã ngân hàng trong VietQR (970407 là Techcombank) */
+export const TK_NHAN = { nganHang: 'Techcombank chi nhánh Đông Đô, Hà Nội', bin: '970407', chuTk: 'Công ty Cổ phần iPOS.vn', soTk: '11722990944013' }
+/** Nội dung chuyển khoản, không dấu, trùng với nội dung nằm trong mã QR. Mã đơn mẫu: 4 số cuối MST và ngày */
+export const noiDungCK = (mst: string) => `Thanh toan don hang DH${mst.slice(-4)}${congNgay(0).replace(/(\d\d)\/(\d\d)\/\d\d(\d\d)/, '$1$2$3')}`
 
 export const TEN_DAY_DU: Record<Goi, string> = { S: 'iPOS Accounting Standard', PL: 'iPOS Accounting Plus', PR: 'iPOS Accounting Pro' }
 export const LINK_SO_SANH = 'https://iposvni.gitbook.io/accounting/tra-cuu/so-sanh-goi'

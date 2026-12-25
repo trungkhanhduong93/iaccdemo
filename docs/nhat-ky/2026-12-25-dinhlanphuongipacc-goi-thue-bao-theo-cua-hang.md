@@ -35,6 +35,11 @@
 - Chờ xác nhận: đơn vị Standard thêm miễn phí cửa hàng không còn hạn.
 - Đã bấm thử: mua thêm 4 cửa hàng ở gói Pro tới thanh toán; cảnh báo ở gói Standard.
 
+## Thông tin thanh toán
+
+- Tài khoản nhận tiền thật của iPOS.vn (Techcombank 11722990944013) ở `TK_NHAN`. Mã VietQR vẽ tại máy ở `src/ui/MaVietQr.tsx`, không thêm thư viện.
+- Quét mã trên bản mẫu là chuyển tiền thật.
+
 ## Dở dang, việc tiếp theo
 
 - Điện thoại (`MGoiThueBao.tsx`) mới đổi giá, còn nút đổi gói kiểu cũ, chưa có hạn theo cửa hàng và luồng mua.

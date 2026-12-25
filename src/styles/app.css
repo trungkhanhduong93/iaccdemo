@@ -57397,6 +57397,7 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 
 /* ── Gói thuê bao: thông tin thanh toán (T1143) ── */
 .tbao-tt-ten { font-size: 15px; color: var(--ink); }
+.tbao-qr-ma { width: 232px; height: 232px; border: 1px solid var(--line); border-radius: 10px; }
 .tbao-tk { margin: 0; width: 100%; max-width: 420px; text-align: left; }
 .tbao-tk > div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .tbao-tk dt { color: var(--muted); }

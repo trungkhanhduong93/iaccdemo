@@ -4,6 +4,7 @@ import { DIEM_NOI_BAT, GOIS, type Goi } from '../../app/plan'
 import { CAU_HOI, GIA, LINK_SO_SANH, PHI_BUOI, PHI_NGAY, TEN_DAY_DU, TK_NHAN, VOUCHER, noiDungCK, tinhDon, vnd } from '../../app/thue-bao'
 import { GoiLogo } from '../../ui/GoiLogo'
 import { Icon } from '../../ui/Icon'
+import { MaVietQr, chuoiVietQr } from '../../ui/MaVietQr'
 
 type KetQua = ReturnType<typeof tinhDon>
 export interface MaDaAp { v1: string; v2: string }
@@ -182,7 +183,7 @@ function ThongTinThanhToan({ tien, noiDung }: { tien: number; noiDung: string })
   return (
     <>
       <b className="tbao-tt-ten">Thông tin thanh toán</b>
-      <div className="tbao-qr-o">Mã QR chuyển khoản<small>(chỗ đặt mã, bản mẫu)</small></div>
+      <MaVietQr chuoi={chuoiVietQr(TK_NHAN.bin, TK_NHAN.soTk, tien, noiDung)} nhan={`Mã VietQR chuyển ${vnd(tien)}`} />
       <dl className="tbao-tk">{dong.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       <p className="muted">Vui lòng chuyển đúng số tiền và nội dung để hệ thống tự xác nhận. Đơn hàng được giữ trong 24 giờ.</p>
     </>
