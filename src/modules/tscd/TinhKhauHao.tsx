@@ -75,7 +75,7 @@ function tomTatThang(k: KyTs, chsXem: CuaHang[]): DongThang | null {
   const xong: CuaHang[] = []
   const chua: CuaHang[] = []
   let coTheNao = false
-  let tongThe = 0
+  const theDaTinh = new Set<string>()   // thẻ điều chuyển giữa tháng nằm ở hai cửa hàng, chỉ đếm một
   let soThieu = 0
   let soSot = 0
   let moiNhatLuc = ''
@@ -91,7 +91,7 @@ function tomTatThang(k: KyTs, chsXem: CuaHang[]): DongThang | null {
     if (du.length > 0) canTinh.push(c)
     if (lt) {
       xong.push(c)
-      tongThe += lt.the.length
+      lt.the.forEach(m => theDaTinh.add(m))
       const moc = mocLuc(lt.luc)
       if (!moiNhatLuc || moc >= moiNhatLuc) {
         moiNhatLuc = moc
@@ -135,7 +135,7 @@ function tomTatThang(k: KyTs, chsXem: CuaHang[]): DongThang | null {
     xong,
     chua,
     daTinh: chua.length === 0 && soSot === 0 && (canTinh.length > 0 || xong.length > 0),
-    tongThe,
+    tongThe: theDaTinh.size,
     soThieu,
     soSot,
     ai,
@@ -645,6 +645,7 @@ function HopKetQua({
 
   const coLoi = kq.thieu.length > 0
   const tongThe = kq.tinh.reduce((a, r) => a + r.soThe, 0)
+  const soTheKhac = new Set(kq.tinh.flatMap(r => lanTinh(kq.k, r.ch)?.the ?? [])).size   // không đếm hai lần thẻ điều chuyển
   const tongTien = kq.tinh.reduce((a, r) => a + r.tien, 0)
 
   return createPortal(
@@ -667,8 +668,8 @@ function HopKetQua({
             <div className="tb-nhan">{coLoi ? 'Tính xong, còn thẻ lỗi' : 'Tính xong'}</div>
             <h2 className="tb-tieu">
               {coLoi
-                ? `Đã tính ${tongThe} thẻ, ${kq.thieu.length} thẻ chưa tính được`
-                : `Đã tính khấu hao ${tongThe} thẻ`}
+                ? `Đã tính ${soTheKhac} thẻ, ${kq.thieu.length} thẻ chưa tính được`
+                : `Đã tính khấu hao ${soTheKhac} thẻ`}
             </h2>
           </div>
           <button type="button" className="tb-x" aria-label="Đóng" onClick={onDong}>
