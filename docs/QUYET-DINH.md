@@ -1570,12 +1570,14 @@ Trum chốt 25/12/2026, việc T1140. Thay ý "gói Plus có Đối soát với 
 
 Người dùng dinhlanphuongipacc duyệt bản đề xuất ngày 25/12/2026. Thay phần màn Gói thuê bao của QD44.
 
-- Một MST một gói. Bán theo cửa hàng, mỗi cửa hàng một hạn, chỉ theo năm, không đồng hạn, không ân hạn. Hết hạn là chỉ xem. Nhắc trước 30 ngày.
-- Giá mỗi cửa hàng mỗi năm: Plus 2.400.000 đ (chuỗi 1.800.000 đ), Pro 4.200.000 đ (chuỗi 3.000.000 đ). Giá chuỗi khi cửa hàng đang hoạt động cộng mua mới từ 3, áp cho cả đơn. Phần mềm không chịu thuế.
-- Triển khai ban đầu 1.500.000 đ một ngày, bắt buộc ở lần mua đầu. Training thêm 1.000.000 đ một buổi (từ 2 cửa hàng); đặt riêng được ở mọi gói.
-- Voucher nhập mã, tách mã thuê bao và mã triển khai.
-- MST chưa mua thì khoá Mua thêm cửa hàng. MST đã mua thì khoá Mua gói. Hộ kinh doanh không mua Pro.
-- Hạ xuống Standard được, mất số ngày còn lại. Pro về Plus quy đổi ngày còn lại theo giá, không hoàn tiền.
+- Một MST một gói. Bán theo cửa hàng, mỗi cửa hàng một hạn, chỉ theo năm, không đồng hạn, không ân hạn. Nhắc trước 30 ngày.
+- Giá mỗi cửa hàng mỗi năm: Plus 2.400.000 đ (chuỗi 1.800.000 đ), Pro 4.200.000 đ (chuỗi 3.000.000 đ). Giá chuỗi khi cửa hàng còn hạn cộng cửa hàng mua trong đơn từ 3, áp cả đơn.
+- Triển khai ban đầu 1.500.000 đ một ngày, bắt buộc ở lần mua đầu. Buổi thêm, training 1.000.000 đ một buổi.
+- Mã giảm giá tách riêng thuê bao và phí triển khai. Mã triển khai chỉ có ở lần mua đầu.
+- Không còn Mua thêm cửa hàng: tích cửa hàng trong danh sách là Mua hàng hoặc Gia hạn.
+- Đổi Plus, Pro: cảnh báo, chọn gói, xác nhận, rồi mua thuê bao gói mới cho mọi cửa hàng còn hạn. Ngày còn lại quy đổi theo giá, hạn mới bằng ngày quy đổi cộng 1 năm.
+- Về Standard được, mất số ngày còn lại, không hoàn tiền.
+- Đơn hàng có thông tin xuất hoá đơn điện tử, điền sẵn theo đơn vị và người đang mua, sửa được.
 - Tên hiển thị ở màn này: iPOS Accounting Standard, Plus, Pro.
 - Gói thuê bao hiện ở mọi gói, cả Standard: tab Hệ thống, menu tài khoản, điện thoại. Thay phần ẩn ở Standard của T472.
 

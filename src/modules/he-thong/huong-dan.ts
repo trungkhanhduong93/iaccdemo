@@ -123,21 +123,21 @@ export const huongDan: Record<string, HuongDanMan> = {
   },
 
   'goi-thue-bao': {
-    muc: 'Theo dõi hạn thuê bao từng cửa hàng, gia hạn, mua gói, mua thêm cửa hàng và đặt training.',
+    muc: 'Theo dõi hạn thuê bao từng cửa hàng, mua hàng, gia hạn, thay đổi gói dịch vụ và đặt training.',
     buoc: [
-      { chu: 'Xem gói đang dùng, mã số thuế và số cửa hàng sắp hết hạn, đã hết hạn.', o: 'hienTai' },
-      { chu: 'Bấm Mua gói, Mua thêm cửa hàng, Đặt training hoặc gia hạn các cửa hàng cần xử lý.', o: 'giaHan' },
-      { chu: 'Chọn cửa hàng cần gia hạn, nhập mã voucher nếu có rồi bấm Thanh toán.', o: 'hanCuaHang' },
-      { chu: 'Xem ba gói, bấm Nâng gói hoặc Hạ gói khi cần đổi.', o: 'cacGoi' },
+      { chu: 'Xem gói đang dùng, mã số thuế, số cửa hàng; bấm Đặt training khi cần.', o: 'hienTai' },
+      { chu: 'Tích cửa hàng trong danh sách.', o: 'hanCuaHang' },
+      { chu: 'Bấm Mua hàng hoặc Gia hạn, nhập mã giảm giá nếu có, kiểm thông tin xuất hoá đơn rồi bấm Thanh toán.', o: 'giaHan' },
+      { chu: 'Đổi gói: bấm Thay đổi gói dịch vụ. Gói Standard chọn gói ở dải ba gói bên dưới.', o: 'giaHan' },
     ],
     luuY: [
-      'Mỗi cửa hàng một hạn. Hết hạn là chỉ xem, không có thời gian ân hạn.',
+      'Mỗi cửa hàng một hạn. Hết hạn thì ngừng hoạt động, không có thời gian ân hạn.',
       'Từ 3 cửa hàng được giá chuỗi.',
     ],
     soDo: [
-      [{ k: 'hienTai', ten: 'Gói đang dùng, mã số thuế, số cửa hàng', rong: 3 }, { k: 'giaHan', ten: 'Mua gói · Mua thêm · Training', kieu: 'nut' }],
-      [{ k: 'hanCuaHang', ten: 'Hạn theo cửa hàng và đơn gia hạn', kieu: 'bang' }],
-      [{ k: 'cacGoi', ten: 'Các gói: Standard · Plus · Pro', kieu: 'bang' }],
+      [{ k: 'hienTai', ten: 'Gói đang dùng, mã số thuế, Đặt training', rong: 3 }],
+      [{ k: 'hanCuaHang', ten: 'Danh sách cửa hàng', kieu: 'bang' }],
+      [{ k: 'giaHan', ten: 'Thay đổi gói dịch vụ · Mua hàng, Gia hạn', kieu: 'nut' }],
     ],
   },
 }

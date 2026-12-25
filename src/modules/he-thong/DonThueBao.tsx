@@ -1,42 +1,79 @@
-// Đơn hàng thuê bao và luồng Mua gói, Mua thêm cửa hàng, Đặt training, Gia hạn (T1143, QD148). Thanh toán giả lập.
+// Thẻ gói, đơn hàng thuê bao, thông tin xuất hoá đơn và luồng Đặt training (T1143, QD148). Thanh toán giả lập.
 import { useState, type ReactNode } from 'react'
 import { DIEM_NOI_BAT, GOIS, type Goi } from '../../app/plan'
-import { GIA, LINK_SO_SANH, PHI_BUOI, PHI_NGAY, TEN_DAY_DU, VOUCHER, tinhDon, vnd, type DauVaoDon, type GoiTraPhi } from '../../app/thue-bao'
+import { CAU_HOI, GIA, LINK_SO_SANH, PHI_BUOI, PHI_NGAY, TEN_DAY_DU, VOUCHER, tinhDon, vnd } from '../../app/thue-bao'
 import { GoiLogo } from '../../ui/GoiLogo'
 import { Icon } from '../../ui/Icon'
 
-export type KieuDon = 'moi' | 'them' | 'train' | 'gia-han'
 type KetQua = ReturnType<typeof tinhDon>
 export interface MaDaAp { v1: string; v2: string }
+export interface HoaDon { mst: string; ten: string; diaChi: string; nguoiMua: string; email: string }
 
-export function LinkSoSanh() {
-  return <a className="tbao-link" href={LINK_SO_SANH} target="_blank" rel="noopener noreferrer">So sánh chi tiết tính năng 3 gói thuê bao iPOS Accounting</a>
+const O_HD: [keyof HoaDon, string][] = [['mst', 'Mã số thuế'], ['ten', 'Tên đơn vị'], ['diaChi', 'Địa chỉ'], ['nguoiMua', 'Họ tên người mua hàng'], ['email', 'Email']]
+export function loiHoaDon(hd: HoaDon) {
+  const thieu = O_HD.filter(([k]) => !hd[k].trim()).map(o => o[1].toLowerCase())
+  if (thieu.length) return `Còn thiếu: ${thieu.join(', ')}.`
+  return /^\S+@\S+\.\S+$/.test(hd.email.trim()) ? '' : 'Email chưa đúng dạng.'
 }
-export function GhiChuChuoi() {
-  return <div className="note"><span><b>Cả 3 gói đều phù hợp mô hình chuỗi F&amp;B:</b> quản lý nhiều cửa hàng trong một đơn vị.</span></div>
-}
-/** Logo, tên, giá, tính năng của một gói; dùng ở dải gói và bước chọn gói */
-export function NoiDungGoi({ g, them }: { g: Goi; them?: ReactNode }) {
+function FormHoaDon({ hd, onDoi }: { hd: HoaDon; onDoi: (hd: HoaDon) => void }) {
   return (
-    <>
-      <span className="tbao-goi-ten"><GoiLogo g={g} size={34} /><b>{TEN_DAY_DU[g]}</b>{them}</span>
-      <span className="muted">{DIEM_NOI_BAT[g].tieuDe}</span>
-      <span className="tbao-gia">{g === 'S' ? 'Miễn phí' : vnd(GIA[g][0])}</span>
-      <span className="muted">{g === 'S' ? 'trọn đời, không giới hạn cửa hàng' : `mỗi cửa hàng mỗi năm · từ 3 cửa hàng: ${vnd(GIA[g][1])}`}</span>
-      <span className="tbao-tn" role="list">{DIEM_NOI_BAT[g].ds.map(d => <span key={d} role="listitem"><Icon n="check" className="ic sm" />{d}</span>)}</span>
-    </>
+    <div className="tbao-hd">
+      <b>Thông tin xuất hoá đơn điện tử</b>
+      <div className="tbao-hd-o">
+        {O_HD.map(([k, ten]) => (
+          <label key={k} className={k}>{ten}
+            <input className="inp" type={k === 'email' ? 'email' : 'text'} value={hd[k]} onChange={e => onDoi({ ...hd, [k]: e.target.value })} />
+          </label>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Dải 3 thẻ gói, dùng ở gói Standard và màn Thay đổi gói dịch vụ. khoa: lý do không chọn được gói đó */
+export function CacGoi({ dangDung, chon, khoa, onChon, ghiChu }: {
+  dangDung: Goi; chon: Goi | null; khoa?: Partial<Record<Goi, string>>; onChon: (g: Goi) => void; ghiChu?: ReactNode
+}) {
+  const [hoi, setHoi] = useState(false)
+  return (
+    <section className="tbao-goi-khu" data-hd="cacGoi">
+      <h3>Các gói iPOS Accounting</h3>
+      <div className="note"><span><b>Cả 3 gói đều phù hợp mô hình chuỗi F&amp;B:</b> quản lý nhiều cửa hàng trong một đơn vị.</span></div>
+      <div className="tbao-cac-goi">
+        {GOIS.map(g => (
+          <div key={g} className={`card tbao-goi${g === dangDung ? ' on' : ''}`}>
+            <span className="tbao-goi-ten"><GoiLogo g={g} size={34} /><b>{TEN_DAY_DU[g]}</b>{g === dangDung && <span className="chip info">Đang dùng</span>}</span>
+            <span className="muted">{g === 'S' ? 'Kế toán rút gọn cho Hộ kinh doanh, doanh nghiệp' : DIEM_NOI_BAT[g].tieuDe}</span>
+            <span className="tbao-gia">{g === 'S' ? 'Miễn phí' : vnd(GIA[g][0])}</span>
+            <span className="muted">{g === 'S' ? 'trọn đời, không giới hạn cửa hàng' : `mỗi cửa hàng mỗi năm · từ 3 cửa hàng: ${vnd(GIA[g][1])}`}</span>
+            <span className="tbao-tn" role="list">{DIEM_NOI_BAT[g].ds.map(d => <span key={d} role="listitem"><Icon n="check" className="ic sm" />{d}</span>)}</span>
+            {g !== dangDung && <>
+              {khoa?.[g] && <span className="muted">{khoa[g]}</span>}
+              <button type="button" className={`btn tbao-chon${chon === g ? '' : ' acc'}`} aria-pressed={chon === g} disabled={!!khoa?.[g]} onClick={() => onChon(g)}>
+                {chon === g ? 'Đã chọn' : 'Chọn gói này'}
+              </button>
+            </>}
+          </div>
+        ))}
+      </div>
+      {ghiChu}
+      <div className="tbao-lienket">
+        <a className="tbao-link" href={LINK_SO_SANH} target="_blank" rel="noopener noreferrer">So sánh chi tiết tính năng 3 gói thuê bao iPOS Accounting</a>
+        <button type="button" className="tbao-lk tbao-link" aria-expanded={hoi} onClick={() => setHoi(!hoi)}>Một số câu hỏi thường gặp</button>
+      </div>
+      {hoi && <div className="card tbao-faq">{CAU_HOI.map(([h, d]) => <details key={h}><summary>{h}</summary><p className="muted">{d}</p></details>)}</div>}
+    </section>
   )
 }
 
 function OMa({ loai, ma, onAp }: { loai: 1 | 2; ma: string; onAp: (m: string) => void }) {
   const [go, setGo] = useState(ma)
   const v = VOUCHER[ma]
-  const ten = loai === 1 ? 'Mã voucher thuê bao' : 'Mã voucher triển khai, training'
-  const bao = !ma ? '' : !v ? `Mã ${ma} không tồn tại.` : v.loai !== loai ? `Mã này dùng cho ${v.loai === 1 ? 'thuê bao' : 'triển khai, training'}.` : `Đã áp dụng: ${v.ten}.`
+  const bao = !ma ? '' : !v ? 'Mã không tồn tại.' : v.loai !== loai ? `Mã này dùng cho ${v.loai === 1 ? 'thuê bao' : 'triển khai'}.` : `Đã áp dụng: ${v.ten}.`
   const ap = () => onAp(go.trim().toUpperCase())
   return (
     <div className="tbao-ma">
-      <label htmlFor={`tbao-v${loai}`}>{ten}</label>
+      <label htmlFor={`tbao-v${loai}`}>{loai === 1 ? 'Mã giảm giá thuê bao' : 'Mã giảm giá phí triển khai'}</label>
       <input id={`tbao-v${loai}`} className="inp" value={go} placeholder="Nhập mã" autoComplete="off"
         onChange={e => { setGo(e.target.value); if (ma) onAp('') }} onKeyDown={e => { if (e.key === 'Enter') ap() }} />
       <button type="button" className="btn sm" onClick={ap}>Áp dụng</button>
@@ -45,172 +82,164 @@ function OMa({ loai, ma, onAp }: { loai: 1 | 2; ma: string; onAp: (m: string) =>
   )
 }
 
-/** Bảng đơn hàng. onMa bỏ trống là chỉ xem (bước thanh toán) */
-export function BangDon({ r, kieu, goi, ma, onMa, buoi }: {
-  r: KetQua; kieu: KieuDon; goi: GoiTraPhi; ma: MaDaAp; onMa?: (m: Partial<MaDaAp>) => void
-  buoi?: ReactNode   // ô nhập số buổi ở đơn gia hạn
-}) {
-  const dongMa = (loai: 1 | 2, giam: number) => (onMa || giam > 0) && (
+/** Dòng dịch vụ của bảng đơn hàng */
+export function Dong({ ten, ghi, sl, dg, tt }: { ten: string; ghi?: string; sl: ReactNode; dg: number; tt: number }) {
+  return (
     <tr>
-      <td colSpan={3}>{onMa ? <OMa loai={loai} ma={loai === 1 ? ma.v1 : ma.v2} onAp={m => onMa(loai === 1 ? { v1: m } : { v2: m })} /> : `Voucher ${loai === 1 ? ma.v1 : ma.v2}`}</td>
+      <td>{ten}{ghi && <span className={`chip tbao-nhan${ghi === 'Bắt buộc' ? ' warn' : ghi.startsWith('Giá') ? ' info' : ''}`}>{ghi}</span>}</td>
+      <td className="num">{sl}</td><td className="num">{vnd(dg)}</td><td className="num">{vnd(tt)}</td>
+    </tr>
+  )
+}
+export function SoO({ ten, dv, v, min, onDoi }: { ten: string; dv: string; v: number; min: number; onDoi: (v: number) => void }) {
+  return (
+    <>
+      <input type="number" className="inp tbao-so" min={min} max={30} value={v} aria-label={ten}
+        onChange={e => onDoi(Math.min(30, Math.max(min, Math.floor(+e.target.value || 0))))} />
+      <span className="tbao-dv">{dv}</span>
+    </>
+  )
+}
+
+/** Đơn hàng kèm thông tin xuất hoá đơn. Bấm Thanh toán thì hiện mã QR, xác nhận đã chuyển khoản mới xong */
+export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma, setMa, hd, setHd, duoiTong, khoaTra, onXong }: {
+  r: KetQua; goi: 'PL' | 'PR'
+  dong: ReactNode          // các dòng thuê bao
+  lanDau: boolean; ngay: number; setNgay: (v: number) => void
+  buoi: number; setBuoi: (v: number) => void
+  ma: MaDaAp; setMa: (m: MaDaAp) => void
+  hd: HoaDon; setHd: (hd: HoaDon) => void
+  duoiTong?: ReactNode; khoaTra?: boolean; onXong: () => void
+}) {
+  const [mo, setMo] = useState({ v1: false, v2: false, buoi: false })
+  const [tra, setTra] = useState(false)
+  const [loi, setLoi] = useState('')
+  const coPhi = lanDau && r.don > 0
+  const hienV1 = mo.v1 || !!ma.v1
+  const hienV2 = coPhi && (mo.v2 || !!ma.v2)
+  const hienBuoi = r.moiTraining && (mo.buoi || buoi > 0)
+  const lk = (chu: string, k: keyof typeof mo) => <button type="button" className="tbao-lk tbao-link" onClick={() => setMo({ ...mo, [k]: true })}>{chu}</button>
+  const dongMa = (loai: 1 | 2, giam: number) => (
+    <tr>
+      <td colSpan={3}>{tra ? `Voucher ${loai === 1 ? ma.v1 : ma.v2}` : <OMa loai={loai} ma={loai === 1 ? ma.v1 : ma.v2} onAp={m => setMa(loai === 1 ? { ...ma, v1: m } : { ...ma, v2: m })} />}</td>
       <td className="num">{giam > 0 ? `− ${vnd(giam)}` : ''}</td>
     </tr>
   )
-  const hang = (ten: string, ghi: string, sl: ReactNode, dg: number, tt: number) => (
-    <tr><td>{ten}{ghi && <span className={`chip tbao-nhan${ghi === 'Bắt buộc' ? ' warn' : ghi.startsWith('Giá') ? ' info' : ''}`}>{ghi}</span>}</td><td className="num">{sl}</td><td className="num">{vnd(dg)}</td><td className="num">{vnd(tt)}</td></tr>
-  )
   const cong = (ten: string, v: number) => <tr className="tbao-cong"><td colSpan={3}>{ten}</td><td className="num">{vnd(v)}</td></tr>
-  const coBuoi = kieu === 'train' || kieu === 'gia-han' || r.moiTraining
+  const bamTra = () => { const l = loiHoaDon(hd); setLoi(l); if (!l) setTra(true) }
+
   return (
-    <div className="tbao-cuon">
-      <table className="tbl tbao-phieu">
-        <thead><tr><th>Nội dung</th><th className="num">Số lượng</th><th className="num">Đơn giá</th><th className="num">Thành tiền</th></tr></thead>
-        <tbody>
-          {r.don > 0 && <>
-            <tr className="grp"><td colSpan={4}>Thuê bao phần mềm</td></tr>
-            {hang(`${kieu === 'gia-han' ? 'Gia hạn' : 'Thuê bao'} ${TEN_DAY_DU[goi]}, 1 năm`, r.chuoi ? 'Giá chuỗi (từ 3 cửa hàng)' : 'Giá lẻ', `${r.don} cửa hàng`, r.donGia, r.tam)}
-            {dongMa(1, r.giam)}
-            {cong('Cộng thuê bao', r.tam - r.giam)}
-          </>}
-          <tr className="grp"><td colSpan={4}>Triển khai, training</td></tr>
-          {r.soNgay > 0 && hang('Triển khai ban đầu', 'Bắt buộc', `${r.soNgay} ngày`, PHI_NGAY, r.soNgay * PHI_NGAY)}
-          {coBuoi && hang(kieu === 'train' ? 'Buổi training' : 'Buổi triển khai thêm', kieu === 'train' ? '' : 'Tuỳ chọn', buoi ?? `${r.soBuoi} buổi`, PHI_BUOI, r.soBuoi * PHI_BUOI)}
-          {dongMa(2, r.giam2)}
-          {cong('Cộng triển khai', r.phi - r.giam2)}
-          <tr className="tbao-tong"><td colSpan={3}>Tổng phải trả</td><td className="num" aria-live="polite">{vnd(r.tra)}</td></tr>
-        </tbody>
-      </table>
-      {onMa && <small className="muted">Mã để thử: TB10, TB500 (thuê bao) · TK20, TK500 (triển khai).</small>}
+    <div className="card tbao-the tbao-don">
+      <div className="row tbao-dau">
+        <b><Icon n="receipt" className="ic sm" /> Đơn hàng</b>
+        {!tra && (
+          <span className="tbao-lks">
+            {!hienV1 && lk('Nhập mã giảm giá phí thuê bao', 'v1')}
+            {r.moiTraining && !hienBuoi && lk('+ Buổi triển khai thêm', 'buoi')}
+            {coPhi && !hienV2 && lk('Nhập mã giảm giá phí triển khai', 'v2')}
+          </span>
+        )}
+      </div>
+      <div className="tbao-cuon">
+        <table className="tbl tbao-phieu">
+          <thead><tr><th>Nội dung</th><th className="num">Số lượng</th><th className="num">Đơn giá</th><th className="num">Thành tiền</th></tr></thead>
+          <tbody>
+            {dong}
+            {hienV1 && dongMa(1, r.giam)}
+            {r.giam > 0 && cong('Cộng thuê bao', r.tam - r.giam)}
+            {r.soNgay > 0 && <Dong ten="Triển khai ban đầu" ghi="Bắt buộc" sl={tra ? `${r.soNgay} ngày` : <SoO ten="Số ngày" dv="ngày" v={ngay} min={1} onDoi={setNgay} />} dg={PHI_NGAY} tt={r.soNgay * PHI_NGAY} />}
+            {hienBuoi && <Dong ten="Buổi triển khai thêm" ghi="Tuỳ chọn" sl={tra ? `${r.soBuoi} buổi` : <SoO ten="Số buổi" dv="buổi" v={buoi} min={0} onDoi={setBuoi} />} dg={PHI_BUOI} tt={r.soBuoi * PHI_BUOI} />}
+            {hienV2 && dongMa(2, r.giam2)}
+            {(r.soBuoi > 0 || r.giam2 > 0) && cong('Cộng triển khai', r.phi - r.giam2)}
+            <tr className="tbao-tong"><td colSpan={3}>Tổng phải trả</td><td className="num" aria-live="polite">{vnd(r.tra)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      {duoiTong}
+      {tra ? (
+        <div className="tbao-qr">
+          <div className="tbao-qr-o">Mã QR chuyển khoản<small>(chỗ đặt mã, bản mẫu)</small></div>
+          <p>Số tiền <b>{vnd(r.tra)}</b> ({TEN_DAY_DU[goi]})<br /><span className="muted">Đơn giữ 24 giờ. Nhận đủ tiền thì tự xác nhận.</span></p>
+          <div className="row tbao-chan">
+            <button type="button" className="btn" onClick={() => setTra(false)}>Quay lại</button>
+            <button type="button" className="btn acc tbao-phai" onClick={onXong}>Tôi đã chuyển khoản (giả lập)</button>
+          </div>
+        </div>
+      ) : <>
+        <small className="muted">Mã để thử: TB10, TB500 (thuê bao){coPhi && ' · TK20, TK500 (triển khai)'}.</small>
+        <FormHoaDon hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
+        <div className="row">
+          <span className="muted" role="status">{loi}</span>
+          <button type="button" className="btn acc tbao-phai" disabled={khoaTra} onClick={bamTra}><Icon n="bank" className="ic sm" /> Thanh toán</button>
+        </div>
+      </>}
     </div>
   )
 }
 
-function Dem({ ten, v, min, onDoi }: { ten: string; v: number; min: number; onDoi: (v: number) => void }) {
-  return (
-    <div className="row tbao-dem">
-      <span>{ten}</span>
-      <button type="button" className="btn sm" disabled={v <= min} aria-label={`Bớt ${ten}`} onClick={() => onDoi(v - 1)}>−</button>
-      <b>{v}</b>
-      <button type="button" className="btn sm" aria-label={`Thêm ${ten}`} onClick={() => onDoi(v + 1)}>+</button>
-    </div>
-  )
-}
+const BUOC = ['Chọn buổi training', 'Đơn hàng, voucher', 'Thanh toán']
 
-const BUOC = { goi: 'Chọn gói', sl: 'Số cửa hàng', train: 'Training, triển khai', buoi: 'Chọn buổi training', don: 'Đơn hàng, voucher', tra: 'Thanh toán' }
-const CAC_BUOC: Record<KieuDon, (keyof typeof BUOC)[]> = {
-  moi: ['goi', 'train', 'don', 'tra'], them: ['sl', 'train', 'don', 'tra'], train: ['buoi', 'don', 'tra'], 'gia-han': ['tra'],
-}
-const TEN_KIEU: Record<KieuDon, string> = { moi: 'Mua gói', them: 'Mua thêm cửa hàng', train: 'Đặt training', 'gia-han': 'Gia hạn thuê bao' }
-
-export interface DonXong { kieu: KieuDon; goi: Goi; n: number; buoi: number; lich: string; tien: number }
-
-export function LuongMua({ kieu, goiDau, co, lanDau, giaHan, donVi, hkd, onXong, onDong }: {
-  kieu: KieuDon; goiDau: Goi; co: number; lanDau: boolean
-  giaHan?: { don: number; them: number; buoi: number; ma: MaDaAp }   // đơn gia hạn đã chọn ở bảng cửa hàng
-  donVi: { ten: string; mst: string }
-  hkd: boolean   // hộ kinh doanh không mua Pro
-  onXong: (d: DonXong) => void; onDong: () => void
-}) {
+export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (buoi: number, tien: number) => void; onDong: () => void }) {
   const [b, setB] = useState(0)
-  const [goi, setGoi] = useState<Goi>(hkd && goiDau === 'PR' ? 'PL' : goiDau)
-  const [n, setN] = useState(kieu === 'moi' ? 2 : 1)
-  const [ngay, setNgay] = useState(1)
-  const [buoi, setBuoi] = useState(kieu === 'train' ? 1 : giaHan?.buoi ?? 0)
+  const [buoi, setBuoi] = useState(1)
   const [lich, setLich] = useState('')
-  const [ma, setMa] = useState<MaDaAp>(giaHan?.ma ?? { v1: '', v2: '' })
-
-  const mienPhi = kieu === 'moi' && goi === 'S'
-  const ds = mienPhi ? (['goi'] as const) : CAC_BUOC[kieu]
-  const x = ds[Math.min(b, ds.length - 1)]
-  const goiTra: GoiTraPhi = goi === 'PL' ? 'PL' : 'PR'
-  const dauVao: DauVaoDon = {
-    goi: goiTra, co, lanDau: kieu === 'moi' && lanDau, ngay, buoi, ...ma,
-    don: kieu === 'train' ? 0 : giaHan ? giaHan.don : n,
-    them: kieu === 'train' ? 0 : giaHan ? giaHan.them : n,
+  const [hd, setHd] = useState(hdDau)
+  const [v2, setV2] = useState('')
+  const [moMa, setMoMa] = useState(false)
+  const [loi, setLoi] = useState('')
+  const r = tinhDon({ goi: 'PL', co: 0, don: 0, them: 0, lanDau: false, ngay: 0, buoi, v1: '', v2 })
+  const tiep = () => {
+    if (b === 1) { const l = loiHoaDon(hd); setLoi(l); if (l) return }
+    if (b === 2) onXong(buoi, r.tra)
+    else setB(b + 1)
   }
-  const r = tinhDon(dauVao)
-  const cuoi = b >= ds.length - 1
-  const tiep = () => cuoi ? onXong({ kieu, goi, n: r.don, buoi: r.soBuoi, lich, tien: r.tra }) : setB(b + 1)
-
-  const goiY = () => {
-    if (r.chuoi) return <div className="note ok"><span>Đang hưởng giá chuỗi, rẻ hơn giá lẻ {vnd(r.don * (GIA[goiTra][0] - GIA[goiTra][1]))}.</span></div>
-    const can = 3 - co - n
-    const chenh = (n + can) * GIA[goiTra][1] - n * GIA[goiTra][0]
-    return <div className="note"><span>Thêm {can} cửa hàng để được giá chuỗi {vnd(GIA[goiTra][1])}/cửa hàng{chenh > 0 ? `, trả thêm ${vnd(chenh)}` : ''}.</span></div>
-  }
-
   return (
     <div className="tbao-luong">
       <div className="row tbao-dau">
-        <button type="button" className="btn sm" onClick={onDong}>Quay lại Gói thuê bao</button>
-        <h2>{TEN_KIEU[kieu]}</h2>
+        <button type="button" className="btn sm" onClick={onDong}>← Danh sách cửa hàng</button>
+        <h2>Đặt training</h2>
       </div>
-      {ds.length > 1 && (
-        <ol className="tbao-buoc">
-          {ds.map((k, i) => <li key={k} className={i === b ? 'on' : i < b ? 'qua' : ''} aria-current={i === b ? 'step' : undefined}><i>{i + 1}</i>{BUOC[k]}</li>)}
-        </ol>
-      )}
-
-      {x === 'goi' && <>
-        <GhiChuChuoi />
-        <div className="tbao-cac-goi">
-          {GOIS.map(g => (
-            <button type="button" key={g} className={`card tbao-goi chon${goi === g ? ' on' : ''}`} aria-pressed={goi === g} disabled={hkd && g === 'PR'} onClick={() => setGoi(g)}>
-              <NoiDungGoi g={g} />
-              <span className="tbao-chon">{hkd && g === 'PR' ? 'Hộ kinh doanh lên doanh nghiệp thì tạo đơn vị theo MST mới' : goi === g ? '✓ Đã chọn' : 'Chọn gói này'}</span>
-            </button>
-          ))}
-        </div>
-        <LinkSoSanh />
-        {mienPhi
-          ? <div className="note"><span>Gói Standard miễn phí, không cần thanh toán. Bấm Dùng miễn phí là dùng được ngay.</span></div>
-          : <><Dem ten="Số cửa hàng" v={n} min={1} onDoi={setN} />{goiY()}</>}
-      </>}
-      {x === 'sl' && <>
-        <p className="muted">Cửa hàng mới dùng gói {TEN_DAY_DU[goi]} như cả đơn vị.</p>
-        <Dem ten="Số cửa hàng" v={n} min={1} onDoi={setN} />{goiY()}
-      </>}
-      {x === 'train' && <>
-        {r.soNgay > 0 && (
-          <div className="card tbao-the"><b>Triển khai ban đầu</b> <span className="chip warn">Bắt buộc</span>
-            <p className="muted">Cài đặt và hướng dẫn lần đầu, {vnd(PHI_NGAY)} mỗi ngày.</p><Dem ten="Số ngày" v={ngay} min={1} onDoi={setNgay} /></div>
-        )}
-        {r.moiTraining
-          ? <div className="card tbao-the"><b>Training thêm</b> <span className="chip">Tuỳ chọn</span>
-              <p className="muted">{vnd(PHI_BUOI)} mỗi buổi. Không cần thì để 0.</p><Dem ten="Số buổi" v={buoi} min={0} onDoi={setBuoi} /></div>
-          : <p className="muted">Mua từ 2 cửa hàng thì chọn thêm được buổi training.</p>}
-      </>}
-      {x === 'buoi' && (
+      <ol className="tbao-buoc">
+        {BUOC.map((t, i) => <li key={t} className={i === b ? 'on' : i < b ? 'qua' : ''} aria-current={i === b ? 'step' : undefined}><i>{i + 1}</i>{t}</li>)}
+      </ol>
+      {b === 0 && (
         <div className="card tbao-the"><b>Training</b>
-          <p className="muted">{vnd(PHI_BUOI)} mỗi buổi.</p>
-          <Dem ten="Số buổi" v={buoi} min={1} onDoi={setBuoi} />
+          <p className="muted">{vnd(PHI_BUOI)} mỗi buổi, mọi gói đều đặt được.</p>
+          <div className="row">Số buổi <SoO ten="Số buổi" dv="buổi" v={buoi} min={1} onDoi={setBuoi} /></div>
           <div className="f tbao-lich"><label htmlFor="tbao-lich">Ngày muốn học</label>
             <input id="tbao-lich" type="date" className="inp" value={lich} onChange={e => setLich(e.target.value)} />
             <small className="muted">iPOS gọi lại để chốt giờ học.</small></div>
         </div>
       )}
-      {x === 'don' && (
-        <div className="card tbao-the"><b>Thông tin hoá đơn</b>
-          <p className="muted">{donVi.ten} · MST {donVi.mst}. Hoá đơn điện tử gửi tới email nhận hoá đơn của đơn vị.</p></div>
-      )}
-      {x === 'tra' && (
+      {b === 1 && <div className="card tbao-the tbao-don"><FormHoaDon hd={hd} onDoi={v => { setHd(v); setLoi('') }} />{loi && <p className="muted" role="status">{loi}</p>}</div>}
+      {b === 2 && (
         <div className="card tbao-the tbao-qr">
           <div className="tbao-qr-o">Mã QR chuyển khoản<small>(chỗ đặt mã, bản mẫu)</small></div>
           <p>Số tiền <b>{vnd(r.tra)}</b><br /><span className="muted">Đơn giữ 24 giờ. Nhận đủ tiền thì tự xác nhận.</span></p>
         </div>
       )}
-
-      {!mienPhi && (
-        <div className="card tbao-the"><b>Đơn hàng</b>
-          <BangDon r={r} kieu={kieu} goi={goiTra} ma={ma} onMa={x === 'tra' ? undefined : m => setMa(cu => ({ ...cu, ...m }))} />
+      <div className="card tbao-the tbao-don">
+        <div className="row tbao-dau">
+          <b><Icon n="receipt" className="ic sm" /> Đơn hàng</b>
+          {b < 2 && !moMa && !v2 && <span className="tbao-lks"><button type="button" className="tbao-lk tbao-link" onClick={() => setMoMa(true)}>Nhập mã giảm giá phí triển khai</button></span>}
         </div>
-      )}
-
+        <div className="tbao-cuon">
+          <table className="tbl tbao-phieu">
+            <thead><tr><th>Nội dung</th><th className="num">Số lượng</th><th className="num">Đơn giá</th><th className="num">Thành tiền</th></tr></thead>
+            <tbody>
+              <Dong ten="Buổi training" sl={`${buoi} buổi`} dg={PHI_BUOI} tt={r.phi} />
+              {((b < 2 && moMa) || v2) && (
+                <tr><td colSpan={3}>{b < 2 ? <OMa loai={2} ma={v2} onAp={setV2} /> : `Voucher ${v2}`}</td><td className="num">{r.giam2 > 0 ? `− ${vnd(r.giam2)}` : ''}</td></tr>
+              )}
+              <tr className="tbao-tong"><td colSpan={3}>Tổng phải trả</td><td className="num" aria-live="polite">{vnd(r.tra)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        {b < 2 && <small className="muted">Mã để thử: TK20, TK500.</small>}
+      </div>
       <div className="row tbao-chan">
         {b > 0 && <button type="button" className="btn" onClick={() => setB(b - 1)}>Quay lại</button>}
-        <button type="button" className="btn acc tbao-phai" onClick={tiep}>
-          {mienPhi ? 'Dùng miễn phí' : cuoi ? 'Tôi đã chuyển khoản (giả lập)' : 'Tiếp tục'}
-        </button>
+        <button type="button" className="btn acc tbao-phai" onClick={tiep}>{b === 2 ? 'Tôi đã chuyển khoản (giả lập)' : 'Tiếp tục'}</button>
       </div>
     </div>
   )

@@ -12,7 +12,8 @@ export const NHAC_TRUOC = 30         // ngày
 
 export interface DonTB { ngay: string; nd: string; tien: number }
 /** han: mã cửa hàng (hoặc 'moiN' là suất chưa gắn cửa hàng) → ngày hết hạn dd/mm/yyyy */
-export interface ThueBao { han: Record<string, string>; don: DonTB[] }
+/** thu: cửa hàng còn đang dùng thử sau khi đơn vị đã mua cửa hàng khác → ngày hết dùng thử */
+export interface ThueBao { han: Record<string, string>; don: DonTB[]; thu?: Record<string, string> }
 
 export const vnd = (n: number) => n.toLocaleString('vi-VN') + ' đ'
 
@@ -55,22 +56,37 @@ export interface DauVaoDon {
   lanDau: boolean // lần mua đầu của MST: bắt buộc triển khai ban đầu
   ngay: number
   buoi: number
+  coBuoi?: boolean  // đơn đổi gói luôn cho chọn buổi triển khai thêm
   v1: string      // mã voucher thuê bao đã áp
   v2: string      // mã voucher triển khai đã áp
 }
-export function tinhDon({ goi, co, don, them, lanDau, ngay, buoi, v1, v2 }: DauVaoDon) {
+export function tinhDon({ goi, co, don, them, lanDau, ngay, buoi, coBuoi, v1, v2 }: DauVaoDon) {
   const tong = co + them
   const chuoi = tong >= CHUOI_TU
   const donGia = GIA[goi][chuoi ? 1 : 0]
   const tam = don * donGia
   const giam = soGiam(tam, v1, 1)
   const soNgay = lanDau && don ? Math.max(1, ngay) : 0
-  const moiTraining = !don || tong >= 2   // mua 1 cửa hàng đầu tiên thì chỉ có triển khai ban đầu
+  const moiTraining = !!coBuoi || !don || tong >= 2   // mua 1 cửa hàng đầu tiên thì chỉ có triển khai ban đầu
   const soBuoi = moiTraining ? buoi : 0
   const phi = soNgay * PHI_NGAY + soBuoi * PHI_BUOI
   const giam2 = soGiam(phi, v2, 2)
   return { don, chuoi, donGia, tam, giam, soNgay, soBuoi, moiTraining, phi, giam2, tra: tam - giam + phi - giam2 }
 }
+
+/** Đổi gói Plus, Pro: số ngày còn lại của gói cũ quy đổi theo giá sang ngày của gói mới */
+export const quyDoi = (ngay: number, cu: GoiTraPhi, moi: GoiTraPhi, chuoi: boolean) => Math.round(ngay * GIA[cu][chuoi ? 1 : 0] / GIA[moi][chuoi ? 1 : 0])
+/** Hạn mới sau đổi gói: hôm nay + ngày quy đổi + 1 năm mua trong đơn */
+export const hanDoiGoi = (ngay: number) => hanMoi(congNgay(ngay))
+
+export const CAU_HOI: [string, string][] = [
+  ['Mua lần đầu thì trả những gì?', `Phí thuê bao 1 năm cho từng cửa hàng và phí triển khai ban đầu ${vnd(PHI_NGAY)} mỗi ngày (bắt buộc, tối thiểu 1 ngày).`],
+  ['Khi nào được giá chuỗi?', `Khi số cửa hàng đang còn hạn cộng số cửa hàng mua trong đơn từ ${CHUOI_TU} trở lên. Giá chuỗi áp cho cả đơn.`],
+  ['Mua thêm cho cửa hàng khác sau này thế nào?', 'Tích cửa hàng trong danh sách rồi mua. Mỗi cửa hàng có hạn riêng, tính từ ngày mua.'],
+  ['Cần thêm buổi triển khai hoặc training?', `Chọn thêm buổi trong đơn hàng, hoặc bấm "Đặt training". Giá ${vnd(PHI_BUOI)} mỗi buổi.`],
+  ['Đang dùng Plus muốn lên Pro, hoặc ngược lại?', 'Mua thuê bao gói mới theo năm. Số ngày còn lại của gói cũ được quy đổi sang ngày của gói mới.'],
+  ['Hết hạn thì sao?', `Phần mềm nhắc trước ${NHAC_TRUOC} ngày, không có ân hạn. Gia hạn để tiếp tục dùng gói trả phí.`],
+]
 
 export const TEN_DAY_DU: Record<Goi, string> = { S: 'iPOS Accounting Standard', PL: 'iPOS Accounting Plus', PR: 'iPOS Accounting Pro' }
 export const LINK_SO_SANH = 'https://iposvni.gitbook.io/accounting/tra-cuu/so-sanh-goi'

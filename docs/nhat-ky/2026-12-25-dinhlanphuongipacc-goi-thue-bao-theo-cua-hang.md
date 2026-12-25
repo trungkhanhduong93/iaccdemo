@@ -21,6 +21,14 @@
 - Bấm thử trên cổng 5180: gia hạn kèm mã TB10, mua thêm cửa hàng, mở luồng Mua gói ở gói Standard.
 - Chưa bấm thử: đặt training, nâng gói, hạ gói, đơn vị dùng thử, hộ kinh doanh.
 
+## Sửa lần 2 theo bản đề xuất đã chỉnh
+
+- Gộp 12 commit mới, đổi mã việc sang T1143, QD148 vì trùng.
+- Viết lại `GoiThueBao.tsx`, `DonThueBao.tsx`: danh sách cửa hàng, Mua hàng và Gia hạn, Thay đổi gói dịch vụ, đơn hàng kèm thông tin xuất hoá đơn, câu hỏi thường gặp.
+- Đã kiểm: typecheck, build, `kiem_tra.py --nhanh`. Bấm thử gia hạn, Pro sang Plus, về Standard, mở đơn mua mới.
+- Chưa bấm thử: đặt training, Plus lên Pro, đơn vị dùng thử, hộ kinh doanh.
+- Chưa làm mới file xlsx vì máy thiếu module `build_present`.
+
 ## Dở dang, việc tiếp theo
 
 - Điện thoại (`MGoiThueBao.tsx`) mới đổi giá, còn nút đổi gói kiểu cũ, chưa có hạn theo cửa hàng và luồng mua.
