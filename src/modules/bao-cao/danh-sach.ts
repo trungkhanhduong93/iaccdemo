@@ -24,6 +24,9 @@ const cnCua = (id?: string) => CUA_HANG.filter(c => !id || c.id === id)
 export const tenQuyTm = (ngan: string) => `Quỹ tiền mặt ${ngan}`
 export const tenTkNh = (t: { so: string; nh: string }) => `${t.nh.split(',')[0]} ${t.so}`
 
+/** Ô Tài khoản của sổ tiền: chỉ tài khoản tiền mặt (111) hoặc tiền gửi (112), gồm cả tổng hợp và chi tiết; chọn tổng hợp là lấy mọi tài khoản con (T1135, T1137) */
+const locTkTien = (dau: '111' | '112'): LocBC => ({ k: 'locTk', nhan: 'Tài khoản', kieu: 'chonNhieu', cheDo: ['TT133', 'TT99'],
+  ds: () => heThongTk('TT133').filter(t => t.so.startsWith(dau)).map(t => `${t.so} - ${t.ten}`) })
 
 /** Cách tính thuế của hộ kinh doanh, quyết định bộ sổ TT152 (T179): nhóm 1 (S1a), TNCN theo % doanh thu (S2a), theo lợi nhuận (S2b đến S2e) */
 export type CachHkd = 'n1' | 'doanhThu' | 'loiNhuan'
@@ -70,12 +73,12 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
     // Xem tất cả cửa hàng thì có ô Cửa hàng ghi đủ tên gốc, thay ô tự sinh từ cột Cửa hàng (tên ngắn, mất khi chọn 1 quỹ) (T576)
     loc: [{ k: 'cuaHang', nhan: 'Cửa hàng', kieu: 'chonNhieu', ds: () => CUA_HANG.map(c => c.ten), tatCaCh: true },
       { k: 'locQuy', nhan: 'Quỹ tiền', kieu: 'chon', ds: id => cnCua(id).map(c => tenQuyTm(c.ngan)) },
-      // Chỉ tài khoản tiền mặt, gồm cả tổng hợp và chi tiết; chọn tổng hợp là lấy mọi tài khoản con (T1135)
-      { k: 'locTk', nhan: 'Tài khoản', kieu: 'chonNhieu', cheDo: ['TT133', 'TT99'], ds: () => heThongTk('TT133').filter(t => t.so.startsWith('111')).map(t => `${t.so} - ${t.ten}`) }],
+      locTkTien('111')],
     boTuSinh: ['Cửa hàng', 'Tài khoản'] },   // không tự sinh ô Tài khoản từ cột TK đối ứng
   '2.2.2': { loai: 'so', kho: 'ngang', anTam: ALL, kyHieu: { TT133: 'S19-DNN', TT99: 'S38-DN' }, ten: { TT133: 'Sổ chi tiết các tài khoản', TT99: 'Sổ chi tiết các tài khoản' }, congCot: ['no', 'co'] },
   '2.2.3': { loai: 'so', kho: 'doc', kyHieu: { TT133: 'S05-DNN', TT99: 'S08-DN' }, ten: { TT133: 'Sổ tiền gửi ngân hàng', TT99: 'Sổ tiền gửi ngân hàng' }, congCot: ['no', 'co'],
-    loc: [{ k: 'locQuy', nhan: 'Quỹ tiền', kieu: 'chon', ds: () => TK_NGAN_HANG.map(tenTkNh) }] },
+    loc: [{ k: 'locQuy', nhan: 'Quỹ tiền', kieu: 'chon', ds: () => TK_NGAN_HANG.map(tenTkNh) }, locTkTien('112')],
+    boTuSinh: ['Tài khoản'] },
   '2.2.4': { loai: 'so', kho: 'ngang', anTam: ALL, kyHieu: { TT133: 'S03a-DNN', TT99: 'S03a-DN' }, ten: { TT133: 'Sổ nhật ký chung', TT99: 'Sổ nhật ký chung' }, congCot: ['no', 'co'] },
   '2.2.5': { loai: 'so', kho: 'ngang', anTam: ['TT133', 'TT99'], kyHieu: { TT58: 'S4a-DNSN', TT133: 'S12-DNN', TT99: 'S31-DN' }, anKhongPS: true,
     loc: [{ k: 'ten', nhan: 'Đối tượng', kieu: 'chonNhieu' }] },

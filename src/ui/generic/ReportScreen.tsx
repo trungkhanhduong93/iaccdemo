@@ -10,6 +10,7 @@ import { canCu, type CheDo } from '../../app/che-do'
 import { K_CUA_HANG, cachHkd, chonCuaHang, cauHinhBC, kyHieuBC, laDauBcMoi, laHkd, motCuaHang, phienMotCh, tenBC, tenTkNh, type LoaiBC } from '../../modules/bao-cao/danh-sach'
 import * as HKD from '../../modules/bao-cao/tt152'
 import { dsTkTheoCheDo } from '../../modules/tong-hop/so-cai'
+import { tkQuyCua } from '../../modules/tien/dinh-khoan-pro'
 import { CUA_HANG, HANG, HOM_NAY, KHACH, NCC, NVL, TK_NGAN_HANG } from '../../data/mock'
 import { Icon } from '../Icon'
 import { PageHead } from '../Page'
@@ -1288,6 +1289,20 @@ export function gopSo(phan: { cn: string; mo: number; rows: Row[]; tn: number; t
 }
 
 export function renderReport(cfg: ReportCfg, seed: string, thang: number, cd: CheDo, cn?: string, loc: Record<string, string[]> = {}, session?: Session): ReactNode {
+/** Chứng từ ngân hàng có thuế GTGT 8% ghi hai dòng hạch toán: tiền hàng hoặc chi phí, rồi thuế (T1137) */
+const TK_DONG_NH: Record<string, [tk: string, tkThue: string]> = {
+  'Thu tiền bán hàng ngày': ['5111', '33311'], 'Chi mua nguyên vật liệu': ['152', '1331'],
+  'Chi tiền điện tháng': ['6422', '1331'], 'Chi phí vận chuyển': ['6421', '1331'],
+}
+function tachDongNganHang(rows: Row[]): Row[] {
+  return rows.flatMap((x): Row[] => {
+    const tk = TK_DONG_NH[String(x.dienGiai)]
+    if (!tk) return [x]
+    const ben = x.no ? 'no' : 'co', thue = x[ben] - k(x[ben] / 1.08)
+    return [{ ...x, tk: tk[0], [ben]: x[ben] - thue }, { ...x, tk: tk[1], [ben]: thue, dienGiai: `Thuế GTGT: ${String(x.dienGiai).toLowerCase()}` }]
+  })
+}
+
   if (cd === 'TT58') {
     const th = thTT58(session?.ppGtgt, session?.ppTndn)
     if (seed === '3.2.5') {
@@ -1324,9 +1339,11 @@ export function renderReport(cfg: ReportCfg, seed: string, thang: number, cd: Ch
   const chonQuy = loc.locQuy?.[0]
   const chonCh = cn ? [] : chonCuaHang(loc)   // ô Cửa hàng khi xem tất cả cửa hàng, tính lại theo cửa hàng chọn (T576)
   const dsCn = cfg.theoCn ? CUA_HANG.filter(c => (!cn || c.id === cn) && (!chonCh.length || chonCh.includes(c.ten))) : []
-  const dsTk = cfg.theoTk ? TK_NGAN_HANG.filter(t => !chonQuy || tenTkNh(t) === chonQuy) : []
+  // Ô Tài khoản của Sổ ngân hàng (T1137): quỹ có tài khoản bắt đầu bằng số đã chọn
+  const chonTk = (loc.locTk ?? []).map(v => v.split(' ')[0])
+  const dsTk = cfg.theoTk ? TK_NGAN_HANG.filter(t => (!chonQuy || tenTkNh(t) === chonQuy) && (!chonTk.length || chonTk.some(x => tkQuyCua(tenTkNh(t)).startsWith(x)))) : []
   // Dòng mang giá trị đang lọc để khung lọc chung (bienDoiBang) giữ lại
-  const gan = (x: Row): Row => ({ ...x, locQuy: chonQuy })
+  const gan = (x: Row): Row => ({ ...x, locQuy: chonQuy, locTk: loc.locTk?.[0] })
   if (cfg.kieu === 'so') {
     const chia = (cfg.theoCn ? 3 : 1) * (cfg.theoTk ? TK_NGAN_HANG.length : 1)
     const soMot = (hat: string) => soChiTiet(hat, k(between(rng(hat + thang), 80e6, 260e6) / chia), ['Thu tiền bán hàng ngày', 'Chi mua nguyên vật liệu', 'Chi tiền điện tháng', 'Thu tiền khách công ty',
@@ -1336,13 +1353,13 @@ export function renderReport(cfg: ReportCfg, seed: string, thang: number, cd: Ch
     // Sổ ngân hàng ở chế độ không dùng tài khoản (gói Free): bỏ cột TK đối ứng, ghi Thu, Chi, Tồn như Sổ quỹ (T25)
     const khongTk = Boolean(cfg.theoTk) && kieuGhiSo(cd) !== 'noco'
     const phan = cfg.theoTk
-      ? dsCn.flatMap(c => dsTk.map((tk, i) => { const x = soMot(seed + c.id + (i || '')); return { cn: c.ngan, ...x, rows: x.rows.map(y => ({ ...y, quy: tenTkNh(tk) })) } }))
+      ? dsCn.flatMap(c => dsTk.map((tk, i) => { const x = soMot(seed + c.id + (i || '')); return { cn: c.ngan, ...x, rows: (khongTk ? x.rows : tachDongNganHang(x.rows)).map(y => ({ ...y, quy: tenTkNh(tk), tkTien: tkQuyCua(tenTkNh(tk)) })) } }))
       : dsCn.map(c => ({ cn: c.ngan, ...soMot(seed + c.id) }))
     const so0 = cfg.theoCn ? gopSo(phan) : soMot(seed)
     const so = { ...so0, rows: so0.rows.map(gan) }
     const cols: Col[] = [{ k: 'ngay', t: 'Ngày', w: 92 }, { k: 'so', t: 'Số chứng từ', cls: 'code', w: 130 }, ...(gop ? [{ k: 'cn', t: 'Cửa hàng', w: 110 } as Col] : []),
       ...(gopTk ? [{ k: 'quy', t: 'Quỹ tiền', w: 190 } as Col] : []), { k: 'dienGiai', t: 'Diễn giải' },
-      ...(khongTk ? [] : [{ k: 'tk', t: 'TK đối ứng', c: true, w: 90 } as Col]),
+      ...(khongTk ? [] : [...(cfg.theoTk ? [{ k: 'tkTien', t: 'Tài khoản', c: true, w: 90 } as Col] : []), { k: 'tk', t: 'TK đối ứng', c: true, w: 90 } as Col]),
       { k: 'no', t: khongTk ? 'Thu' : 'Phát sinh Nợ', num: true }, { k: 'co', t: khongTk ? 'Chi' : 'Phát sinh Có', num: true }, { k: 'du', t: khongTk ? 'Tồn' : 'Số dư', num: true }]
     return <RptTable cols={cols} rows={[{ dienGiai: 'Số dư đầu kỳ', du: so.mo, _b: 1 }, ...so.rows.map(x => ({ ...x, tk: dsTkTheoCheDo(x.tk, cd) })), { dienGiai: 'Cộng phát sinh', no: so.tn, co: so.tc, _t: 1 }, { dienGiai: 'Số dư cuối kỳ', du: so.cuoi, _t: 1 }]} />
   }
