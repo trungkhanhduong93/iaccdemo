@@ -5,6 +5,7 @@ import type { Kho } from '../../ui/bao-cao/ToGiay'
 import { CUA_HANG, LY_CHI_PHI, LY_PHAN_BO_TEN, TK_NGAN_HANG } from '../../data/mock'
 import { cuaHangHienTai, dsDonVi, loaiHinhDv, type Session } from '../../app/session'
 import { DON_VI } from '../../data/mock'
+import { heThongTk } from '../danh-muc/he-thong-tk'
 import { thTT58 } from './tt58'
 import { DS_HANG_S2D, DS_NHOM_HANG_S2D, DS_QUY_S2E, KENH_BAN, KENH_NOI_BO } from './tt152'
 import { KHOA_LOC_NGUON, khoCuaCn, LOC_BAN, LOC_KENH, LOC_KHO_BC, LOC_KHO_BC_MOT, LOC_MUA } from './loc-nguon'
@@ -68,8 +69,10 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
   '2.2.1': { loai: 'so', kho: 'doc', kyHieu: { TT133: 'S04a-DNN', TT99: 'S07-DN' }, congCot: ['no', 'co'],
     // Xem tất cả cửa hàng thì có ô Cửa hàng ghi đủ tên gốc, thay ô tự sinh từ cột Cửa hàng (tên ngắn, mất khi chọn 1 quỹ) (T576)
     loc: [{ k: 'cuaHang', nhan: 'Cửa hàng', kieu: 'chonNhieu', ds: () => CUA_HANG.map(c => c.ten), tatCaCh: true },
-      { k: 'locQuy', nhan: 'Quỹ tiền', kieu: 'chon', ds: id => cnCua(id).map(c => tenQuyTm(c.ngan)) }],
-    boTuSinh: ['Cửa hàng'] },
+      { k: 'locQuy', nhan: 'Quỹ tiền', kieu: 'chon', ds: id => cnCua(id).map(c => tenQuyTm(c.ngan)) },
+      // Chỉ tài khoản tiền mặt, gồm cả tổng hợp và chi tiết; chọn tổng hợp là lấy mọi tài khoản con (T1135)
+      { k: 'locTk', nhan: 'Tài khoản', kieu: 'chonNhieu', cheDo: ['TT133', 'TT99'], ds: () => heThongTk('TT133').filter(t => t.so.startsWith('111')).map(t => `${t.so} - ${t.ten}`) }],
+    boTuSinh: ['Cửa hàng', 'Tài khoản'] },   // không tự sinh ô Tài khoản từ cột TK đối ứng
   '2.2.2': { loai: 'so', kho: 'ngang', anTam: ALL, kyHieu: { TT133: 'S19-DNN', TT99: 'S38-DN' }, ten: { TT133: 'Sổ chi tiết các tài khoản', TT99: 'Sổ chi tiết các tài khoản' }, congCot: ['no', 'co'] },
   '2.2.3': { loai: 'so', kho: 'doc', kyHieu: { TT133: 'S05-DNN', TT99: 'S08-DN' }, ten: { TT133: 'Sổ tiền gửi ngân hàng', TT99: 'Sổ tiền gửi ngân hàng' }, congCot: ['no', 'co'],
     loc: [{ k: 'locQuy', nhan: 'Quỹ tiền', kieu: 'chon', ds: () => TK_NGAN_HANG.map(tenTkNh) }] },

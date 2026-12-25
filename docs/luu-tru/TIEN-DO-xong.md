@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1135 | Sổ quỹ tiền mặt ghi từng dòng hạch toán, thêm cột Tài khoản, ô lọc Tài khoản tiền mặt (chọn 111 gồm mọi tài khoản con) | dinhlanphuongipacc | Xong | `2026-12-25-dinhlanphuongipacc-so-quy-dong-hach-toan.md` |
 | T1134 | Gói Standard: nút Đồng bộ IVT ở Mua hàng (nhập mua, thanh toán công nợ) và ở Kiểm kê; phiếu đồng bộ về xoá được, kể cả thu chi FABi | Trum | 25/12/2026 | `2026-12-25-trum-dong-bo-ivt.md`, QD146 |
 | T1133 | Bản mẫu màn soạn Thuyết minh BCTC (10.2.5) TT99, TT133 theo khối | dinhlanphuongipacc | Xong | Commit trên máy, chưa push. typecheck, build, kiem_tra --nhanh (Không có lỗi), xem tay cổng 5180. Số chi tiết, tăng giảm là số mẫu, chờ kế toán đối chiếu mẫu B09 |
 | T1125 | Bảng cân đối số phát sinh (10.2.1, TT99, TT133) xem dạng lưới, thêm dòng tài khoản chi tiết, tiêu đề 2 cấp, lọc tài khoản và cửa hàng, đường dẫn đúng nhóm sổ sách | dinhlanphuongipacc | Xong | Kiểm typecheck, build, kiem_tra --nhanh, xem tay gói Pro TT99; chưa xem TT133, điện thoại. Đã đổi tiếp 10.2.2 đến 10.2.6 và sửa chữ tiêu đề bị cắt khi cột kéo giãn. Còn báo cáo tự tạo chưa đổi |

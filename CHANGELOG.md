@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 25/12/2026
 
+- T1135: Sổ quỹ tiền mặt (TT133, TT99) ghi từng dòng hạch toán, tách cột Tài khoản và TK đối ứng, lọc được theo tài khoản tiền mặt.
 - T1134: Gói Standard có nút Đồng bộ IVT ở Mua hàng, lấy phiếu nhập mua và phiếu thanh toán công nợ (thành phiếu chi). Ở Kiểm kê, nút này lấy tồn thực tế rồi sinh phiếu điều chỉnh.
 - T1134: Phiếu IVT thuộc kỳ đã khoá sổ hiện trong hộp cảnh báo, kèm nhãn vàng trên danh sách. Mở khoá sổ rồi bấm Đồng bộ lại.
 - T1134: Phiếu thu chi FABi xoá được, không sửa được. Muốn lấy lại phiếu đã xoá thì tích "Đồng bộ lại phiếu đã có".
