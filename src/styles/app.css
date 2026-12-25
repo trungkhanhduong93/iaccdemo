@@ -57327,7 +57327,11 @@ body:has(.tm-chon-ky) .pop { z-index: 1300; }   /* danh sách kỳ nổi trên h
 .tbao-goi.on { border-color: var(--blue); }
 .tbao-goi.chon { cursor: pointer; font: inherit; color: inherit; }
 .tbao-goi-ten { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink); }
-.tbao-gia { font-size: 22px; font-weight: 700; color: var(--ink); margin-top: 4px; }
+.tbao-gia-dong { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
+.tbao-gia { font-size: 24px; font-weight: 700; color: var(--blue); }
+.tbao-uu-dai, .tbao-uu-dai-trong { padding: 2px 10px; border-radius: 999px; }
+.tbao-uu-dai { background: color-mix(in srgb, var(--orange, #f58220) 14%, #fff); color: var(--ink); }
+.tbao-uu-dai-trong { padding-left: 0; }
 .tbao-tn { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
 .tbao-tn > span { display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; }
 .tbao-tn .ic { color: var(--blue); }

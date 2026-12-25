@@ -45,8 +45,10 @@ export function CacGoi({ dangDung, chon, khoa, onChon, ghiChu }: {
           <div key={g} className={`card tbao-goi${g === dangDung ? ' on' : ''}`}>
             <span className="tbao-goi-ten"><GoiLogo g={g} size={34} /><b>{TEN_DAY_DU[g]}</b>{g === dangDung && <span className="chip info">Đang dùng</span>}</span>
             <span className="muted">{g === 'S' ? 'Kế toán rút gọn cho Hộ kinh doanh, doanh nghiệp' : DIEM_NOI_BAT[g].tieuDe}</span>
-            <span className="tbao-gia">{g === 'S' ? 'Miễn phí' : vnd(GIA[g][0])}</span>
-            <span className="muted">{g === 'S' ? 'trọn đời, không giới hạn cửa hàng' : `mỗi cửa hàng mỗi năm · từ 3 cửa hàng: ${vnd(GIA[g][1])}`}</span>
+            <span className="tbao-gia-dong"><span className="tbao-gia">{g === 'S' ? 'Miễn phí' : vnd(GIA[g][0])}</span>
+              {g !== 'S' && <span className="muted">Đvt: cửa hàng/năm</span>}</span>
+            {g === 'S' ? <span className="muted tbao-uu-dai-trong">trọn đời, không giới hạn cửa hàng</span>
+              : <span className="tbao-uu-dai">Ưu đãi chuỗi từ 3 cửa hàng: <b>{vnd(GIA[g][1])}</b></span>}
             <span className="tbao-tn" role="list">{DIEM_NOI_BAT[g].ds.map(d => <span key={d} role="listitem"><Icon n="check" className="ic sm" />{d}</span>)}</span>
             {g !== dangDung && <>
               {khoa?.[g] && <span className="muted">{khoa[g]}</span>}
