@@ -57472,3 +57472,7 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-gt-bao { color: #c62828; }
 .tbao-canh-bao { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; }
 .tbao-canh-bao .ic { width: 24px; height: 24px; flex: none; color: var(--orange); }
+.tbao-ht { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.tbao-ht > .f { margin: 0; }
+.tbao-ht .tbao-ghichu { flex: 1 1 100%; max-width: none; }
+.tbao-sobuoi { display: flex; align-items: center; gap: 8px; min-height: 36px; white-space: nowrap; }

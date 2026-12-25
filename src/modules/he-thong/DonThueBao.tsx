@@ -311,83 +311,69 @@ function ThongTinThanhToan({ tien, noiDung }: { tien: number; noiDung: string })
   )
 }
 
-const BUOC = ['Chọn buổi hỗ trợ', 'Đơn hàng', 'Thanh toán']
-
 export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (buoi: number, tien: number) => void; onDong: () => void }) {
-  const [b, setB] = useState(0)
   const [buoi, setBuoi] = useState(1)
   const [lich, setLich] = useState('')
   const [gio, setGio] = useState('Buổi sáng')
   const [ghiChu, setGhiChu] = useState('')
-  const [lienHe, setLienHe] = useState(hdDau.nguoiMua)
-  const [sdt, setSdt] = useState('')
+  const [tra, setTra] = useState(false)
   const [dongY, setDongY] = useState(false)
   const [hd, setHd] = useState(hdDau)
   const [loi, setLoi] = useState('')
   const r = tinhDon({ goi: 'PL', co: 0, don: 0, them: 0, lanDau: false, ngay: 0, buoi, v1: '', v2: '' })
-  const tiep = () => {
-    if (b === 0) {
-      const l = !lich ? 'Chọn ngày muốn hỗ trợ.' : !lienHe.trim() ? 'Nhập người liên hệ.' : !/^0\d{9}$/.test(sdt) ? 'Số điện thoại gồm 10 số, bắt đầu bằng 0.' : ''
-      setLoi(l); if (l) return
-    }
-    if (b === 1) { const l = loiHoaDon(hd); setLoi(l); if (l) return }
-    if (b === 2) onXong(buoi, r.tra)
-    else setB(b + 1)
-  }
+  const bamTra = () => { const l = loiHoaDon(hd, true); setLoi(l); if (!l) setTra(true) }
+  const sao = <span className="tbao-sao" aria-hidden="true"> *</span>
+  // Cùng bố cục với đơn mua phần mềm: đơn hàng bên trái, người mua và hoá đơn hoặc mã QR bên phải (T1143)
   return (
     <div className="tbao-luong">
       <div className="row tbao-dau">
         <button type="button" className="btn sm" onClick={onDong}>← Danh sách cửa hàng</button>
         <h2>Mua phí hỗ trợ thêm</h2>
       </div>
-      <ol className="tbao-buoc">
-        {BUOC.map((t, i) => <li key={t} className={i === b ? 'on' : i < b ? 'qua' : ''} aria-current={i === b ? 'step' : undefined}><i>{i + 1}</i>{t}</li>)}
-      </ol>
-      {b === 0 && (
-        <div className="card tbao-the tbao-don"><b>Hỗ trợ thêm</b>
-          <div className="row"><span>Số buổi<span className="tbao-sao" aria-hidden="true"> *</span></span> <SoO ten="Số buổi" dv="buổi" v={buoi} min={1} onDoi={setBuoi} /></div>
-          <div className="row tbao-lich">
-            <div className="f"><label htmlFor="tbao-lich">Ngày muốn hỗ trợ<span className="tbao-sao" aria-hidden="true"> *</span></label>
-              <input id="tbao-lich" type="date" className="inp" required value={lich} onChange={e => { setLich(e.target.value); setLoi('') }} /></div>
-            <div className="f"><label htmlFor="tbao-gio">Chọn buổi<span className="tbao-sao" aria-hidden="true"> *</span></label>
+      <div className="card tbao-hai">
+        <div className="tbao-the tbao-don">
+          <div className="row tbao-dau"><b><Icon n="receipt" className="ic sm" /> Đơn hàng</b></div>
+          <fieldset className="tbao-ht" disabled={tra}>
+            <div className="f"><span className="muted">Số buổi{sao}</span><span className="tbao-sobuoi"><SoO ten="Số buổi" dv="buổi" v={buoi} min={1} onDoi={setBuoi} /></span></div>
+            <div className="f"><label htmlFor="tbao-lich">Ngày muốn hỗ trợ{sao}</label>
+              <input id="tbao-lich" type="date" className="inp" required value={lich} onChange={e => setLich(e.target.value)} /></div>
+            <div className="f"><label htmlFor="tbao-gio">Chọn buổi{sao}</label>
               <select id="tbao-gio" className="inp" value={gio} onChange={e => setGio(e.target.value)}><option>Buổi sáng</option><option>Buổi chiều</option></select></div>
+            <div className="f tbao-ghichu"><label htmlFor="tbao-ghichu">Ghi chú</label>
+              <textarea id="tbao-ghichu" className="inp" rows={2} placeholder="Nội dung cần hỗ trợ" value={ghiChu} onChange={e => setGhiChu(e.target.value)} />
+              <small className="muted">Chúng tôi sẽ liên hệ để xác nhận lại lịch hỗ trợ.</small></div>
+          </fieldset>
+          <div className="tbao-cuon">
+            <table className="tbl tbao-phieu">
+              <thead><tr><th>Nội dung</th><th className="num">Số lượng</th><th className="num">Đơn giá</th><th className="num">Thành tiền</th></tr></thead>
+              <tbody>
+                <Dong ten="Buổi hỗ trợ thêm" sl={`${buoi} buổi`} dg={PHI_BUOI} tt={r.phi} />
+                <tr className="tbao-tong"><td colSpan={3}>Tổng phải trả</td><td className="num" aria-live="polite">{vnd(r.tra)}</td></tr>
+              </tbody>
+            </table>
           </div>
-          <div className="f tbao-ghichu"><label htmlFor="tbao-ghichu">Ghi chú</label>
-            <textarea id="tbao-ghichu" className="inp" rows={3} placeholder="Nội dung cần hỗ trợ" value={ghiChu} onChange={e => setGhiChu(e.target.value)} />
-            <small className="muted">Chúng tôi sẽ liên hệ để xác nhận lại lịch hỗ trợ.</small></div>
-          <div className="row tbao-lich">
-            <div className="f"><label htmlFor="tbao-lienhe">Người liên hệ<span className="tbao-sao" aria-hidden="true"> *</span></label>
-              <input id="tbao-lienhe" className="inp" required value={lienHe} onChange={e => { setLienHe(e.target.value); setLoi('') }} /></div>
-            <div className="f"><label htmlFor="tbao-sdt">Số điện thoại<span className="tbao-sao" aria-hidden="true"> *</span></label>
-              <input id="tbao-sdt" type="tel" inputMode="numeric" maxLength={10} className="inp" required value={sdt} onChange={e => { setSdt(e.target.value.replace(/\D/g, '')); setLoi('') }} /></div>
-          </div>
-          <label className="row"><input type="checkbox" checked={dongY} onChange={e => setDongY(e.target.checked)} /> <span>Đồng ý chia sẻ dữ liệu cá nhân<span className="tbao-sao" aria-hidden="true"> *</span></span></label>
-          {loi && <p className="muted" role="status">{loi}</p>}
-          <div className="row"><button type="button" className="btn acc tbao-phai" disabled={!dongY || !lich || !lienHe.trim() || !sdt} onClick={tiep}>Tiếp tục</button></div>
+          {!tra && <NguoiGioiThieu />}
         </div>
-      )}
-      {b === 2 ? (
-        <div className="card tbao-the tbao-qr">
-          <ThongTinThanhToan tien={r.tra} noiDung={noiDungCK(hdDau.mst)} />
+        <div className="tbao-the tbao-don tbao-cot">
+          {tra ? (
+            <div className="tbao-qr">
+              <ThongTinThanhToan tien={r.tra} noiDung={noiDungCK(hdDau.mst)} />
+              <div className="row tbao-chan">
+                <button type="button" className="btn" onClick={() => setTra(false)}>Quay lại</button>
+                <button type="button" className="btn acc tbao-phai" onClick={() => onXong(buoi, r.tra)}>Tôi đã chuyển khoản (giả lập)</button>
+              </div>
+            </div>
+          ) : <>
+            <FormNguoiMua hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
+            <FormHoaDon hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
+            <label className="row"><input type="checkbox" checked={dongY} onChange={e => setDongY(e.target.checked)} /> <span>Đồng ý chia sẻ dữ liệu cá nhân{sao}</span></label>
+            <div className="row">
+              <span className="muted" role="status">{loi}</span>
+              <button type="button" className="btn acc tbao-phai" disabled={!dongY || !lich || thieuO(hd, O_NGUOI).length > 0} onClick={bamTra}><Icon n="bank" className="ic sm" /> Thanh toán</button>
+            </div>
+          </>}
         </div>
-      ) : null}
-      <div className="card tbao-the tbao-don">
-        <b><Icon n="receipt" className="ic sm" /> Đơn hàng</b>
-        <div className="tbao-cuon">
-          <table className="tbl tbao-phieu">
-            <thead><tr><th>Nội dung</th><th className="num">Số lượng</th><th className="num">Đơn giá</th><th className="num">Thành tiền</th></tr></thead>
-            <tbody>
-              <Dong ten="Buổi hỗ trợ thêm" sl={`${buoi} buổi`} dg={PHI_BUOI} tt={r.phi} />
-              <tr className="tbao-tong"><td colSpan={3}>Tổng phải trả</td><td className="num" aria-live="polite">{vnd(r.tra)}</td></tr>
-            </tbody>
-          </table>
-        </div>
-        {b === 1 && <><FormHoaDon hd={hd} onDoi={v => { setHd(v); setLoi('') }} />{loi && <p className="muted" role="status">{loi}</p>}</>}
       </div>
-      {b > 0 && <div className="row tbao-chan">
-        <button type="button" className="btn" onClick={() => setB(b - 1)}>Quay lại</button>
-        <button type="button" className="btn acc tbao-phai" onClick={tiep}>{b === 2 ? 'Tôi đã chuyển khoản (giả lập)' : 'Tiếp tục'}</button>
-      </div>}
     </div>
   )
 }
