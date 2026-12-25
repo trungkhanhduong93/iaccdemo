@@ -820,7 +820,7 @@ export function TheTaiSan({ ma, hop, onDong }: { ma?: string; hop?: 'dg' | 'dc' 
       )}
 
       {hopXoaDuoc && tsGoc && (
-        <ThongBao loai="xoa" tieuDe={`Xoá thẻ ${tsGoc.ma}?`}
+        <ThongBao loai="xoa" nhan="Xoá thẻ tài sản" tieuDe={`Xoá thẻ ${tsGoc.ma}?`}
           moTa={tsGoc.hoaDon
             ? `Xoá thẻ thì phiếu ghi tăng mất theo. Hoá đơn mua ${tsGoc.hoaDon.split('·')[0].trim()} giữ nguyên.`
             : 'Xoá thẻ thì phiếu ghi tăng mất theo.'}
