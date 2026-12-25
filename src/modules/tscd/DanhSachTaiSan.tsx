@@ -102,8 +102,11 @@ export function DanhSachTaiSan({ sc: _sc, mod: _mod }: ScreenProps) {
   const coThe = Boolean(id && !laMoi && taiSan.some(t => t.ma === id))
   const maLa = Boolean(id && !laMoi && !coThe)
 
+  const daBaoMaLa = useRef('')   // toast đổi sau mỗi lần vẽ, chỉ báo một lần cho mỗi mã
   useEffect(() => {
-    if (!maLa || !id) return
+    if (!maLa || !id) { daBaoMaLa.current = ''; return }
+    if (daBaoMaLa.current === id) return
+    daBaoMaLa.current = id
     toast(`Không tìm thấy tài sản ${id}.`)
     nav('/app/tscd/7-1-1', { replace: true })
   }, [maLa, id, toast, nav])
