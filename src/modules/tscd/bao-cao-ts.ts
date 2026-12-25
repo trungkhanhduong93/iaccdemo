@@ -1,15 +1,13 @@
 // Ba báo cáo TSCĐ (7.2.1, 7.2.2, 7.2.5) tính từ kho phiếu và công thức khấu hao (T1131).
 import type { Col, ReportCfg, Row } from '../types'
+import type { CheDo } from '../../app/che-do'
+import type { Goi } from '../../app/plan'
 import { CUA_HANG } from '../../data/mock'
-import { khauHaoThang, tinhTrang, type BienDong, type KyTs, type TaiSan } from '../../data/tai-san'
+import { tinhTrang, type BienDong, type KyTs, type TaiSan } from '../../data/tai-san'
 import { money } from '../../ui/format'
 import { chonCuaHang } from '../bao-cao/danh-sach'
-import { dsBienDong, dsPhieuTs, dsTaiSan, thangDaTinh } from './kho-ts'
-
-const TEN_LOAI: Record<string, string> = {
-  MMTB: 'Máy móc thiết bị',
-  PTVT: 'Phương tiện vận tải',
-}
+import { dsBienDong, dsPhieuTs, dsTaiSan, khDaTinh, soDaTinh, thangTinhMoiNhat } from './kho-ts'
+import { LOAI_MAU, loaiTheoMa, tkCuaThe } from './loai-ts'
 
 const TK_CHI_PHI = ['6421', '6422', '6424', '6427', '6428', '641', '6414', '6417', '627', '6274', '154']
 
@@ -39,18 +37,20 @@ function chIdCua(cn?: string): string | undefined {
   return CUA_HANG.find(c => c.ten === cn || c.id === cn)?.id ?? cn
 }
 
-function khTheoCh(ts: TaiSan, bd: BienDong[], k: KyTs, chId?: string): number {
-  const kh = khauHaoThang(ts, bd, k)
-  if (!chId) return kh.tien
-  return kh.theoCh.find(x => x.ch === chId)?.tien ?? 0
+function khTheoCh(ts: TaiSan, k: KyTs, chId?: string): number {
+  return khDaTinh(ts, k, chId)
 }
 
 function dsLoaiTheoThuTu(ds: TaiSan[]): string[] {
-  const thuTu = ['MMTB', 'PTVT']
+  const thuTu = LOAI_MAU.map(l => l.ma)
   for (const ts of ds) {
     if (!thuTu.includes(ts.loai)) thuTu.push(ts.loai)
   }
   return thuTu
+}
+
+function tenLoaiTs(ma: string, cheDo: CheDo): string {
+  return loaiTheoMa(ma, cheDo)?.ten ?? LOAI_MAU.find(l => l.ma === ma)?.ten ?? ma
 }
 
 function soThangHieuLuc(ts: TaiSan, bd: BienDong[], ngayCuoiSo: number): number {
@@ -83,13 +83,19 @@ const cols721: Col[] = [
   { k: 'conLai', t: 'Còn lại', num: true, w: 115 },
 ]
 
-function rows721(thang: number, cn?: string, loc?: Record<string, string[]>): Row[] {
-  const daTinh = thangDaTinh()
-  const kyXem: KyTs = { thang, nam: daTinh.nam }
-  const chuaTinh = kySo(kyXem) > kySo(daTinh)
-  const kyHm = chuaTinh ? daTinh : kyXem
+function rows721(
+  thang: number,
+  cn?: string,
+  loc?: Record<string, string[]>,
+  _tyLe?: boolean,
+  _goi?: Goi,
+  cheDo: CheDo = 'TT133',
+): Row[] {
+  const moiNhat = thangTinhMoiNhat()
+  const kyXem: KyTs = { thang, nam: moiNhat.nam || 2026 }
+  const chuaTinh = kySo(kyXem) > kySo(moiNhat)
+  const kyHm = chuaTinh ? moiNhat : kyXem
   const ngayCuoiXem = ngayCuoiThang(kyXem.thang, kyXem.nam)
-  const ngayCuoiHm = ngayCuoiThang(kyHm.thang, kyHm.nam)
   const ngayDauXemSo = kyXem.nam * 10000 + kyXem.thang * 100 + 1
   const ngayCuoiXemSo = ngayThanhSo(ngayCuoiXem)
   const chId = chIdCua(cn)
@@ -120,13 +126,16 @@ function rows721(thang: number, cn?: string, loc?: Record<string, string[]>): Ro
       if (tl && ngayThanhSo(tl.ngay) < ngayDauXemSo) continue
 
       const ttCuoi = tinhTrang(ts, bd, ngayCuoiXem)
-      const ttHm = tinhTrang(ts, bd, ngayCuoiHm)
-      const mucKh = chuaTinh ? 0 : khTheoCh(ts, bd, kyXem, chId)
+      const mucKh = chuaTinh ? 0 : khTheoCh(ts, kyXem, chId)
       const oCuoi = !chId || ttCuoi.ch === chId
       if (!oCuoi && mucKh === 0) continue
 
       const nguyenGia = oCuoi ? ttCuoi.nguyenGia : 0
-      const luyKe = oCuoi ? ttHm.haoMon : 0
+      const tlTrongKy = Boolean(tl && trongKy(tl.ngay, kyXem))
+      const luyKeTinh = tlTrongKy
+        ? (chuaTinh ? soDaTinh(ts, kyHm).haoMon : soDaTinh(ts, kyTruoc(kyXem)).haoMon + khDaTinh(ts, kyXem))
+        : soDaTinh(ts, kyHm).haoMon
+      const luyKe = oCuoi ? luyKeTinh : 0
       const conLai = nguyenGia - luyKe
       const phieuTang = phieuTs.find(r => r._ts?.ma === ts.ma)
       const tlKy = tl && trongKy(tl.ngay, kyXem) && oCuoi ? tl : undefined
@@ -140,7 +149,7 @@ function rows721(thang: number, cn?: string, loc?: Record<string, string[]>): Ro
         soTang: phieuTang?.so ?? '',
         ngayTang: phieuTang?.ngay ?? ts.ngayTang,
         ten: ts.ten,
-        nuocSx: '',
+        nuocSx: ts.nuocSx ?? '',
         thangSd: ts.ngayKh.slice(3),
         soHieu: ts.ma,
         nguyenGia,
@@ -157,7 +166,7 @@ function rows721(thang: number, cn?: string, loc?: Record<string, string[]>): Ro
 
     if (!nhieuCh && dongNhom.length === 0) continue
 
-    const tenLoai = TEN_LOAI[loai] ?? loai
+    const tenLoai = tenLoaiTs(loai, cheDo)
     rows.push({ ten: tenLoai, _b: 1, _nhom: 1 })
     rows.push(...dongNhom)
     rows.push({
@@ -201,17 +210,25 @@ const cols722: Col[] = [
   { k: 'conLai', t: 'Còn lại cuối kỳ', num: true, w: 115 },
 ]
 
-function rows722(thang: number, cn?: string): Row[] {
-  const daTinh = thangDaTinh()
-  const kyXem: KyTs = { thang, nam: daTinh.nam }
-  const chuaTinh = kySo(kyXem) > kySo(daTinh)
+function rows722(
+  thang: number,
+  cn?: string,
+  _loc?: Record<string, string[]>,
+  _tyLe?: boolean,
+  _goi?: Goi,
+  cheDo: CheDo = 'TT133',
+): Row[] {
+  const moiNhat = thangTinhMoiNhat()
+  const kyXem: KyTs = { thang, nam: moiNhat.nam || 2026 }
+  const chuaTinh = kySo(kyXem) > kySo(moiNhat)
   const kyTruocXem = kyTruoc(kyXem)
   const ngayDauXemSo = kyXem.nam * 10000 + kyXem.thang * 100 + 1
   const ngayCuoiTruoc = ngayCuoiThang(kyTruocXem.thang, kyTruocXem.nam)
   const ngayCuoiXem = ngayCuoiThang(kyXem.thang, kyXem.nam)
   const ngayCuoiXemSo = ngayThanhSo(ngayCuoiXem)
-  const ngayHmTruoc = kySo(kyTruocXem) > kySo(daTinh) ? ngayCuoiThang(daTinh.thang, daTinh.nam) : ngayCuoiTruoc
-  const ngayHmCuoi = chuaTinh ? ngayCuoiThang(daTinh.thang, daTinh.nam) : ngayCuoiXem
+  const kyHmTruoc = kySo(kyTruocXem) > kySo(moiNhat) ? moiNhat : kyTruocXem
+  const ngayHmTruoc = kySo(kyTruocXem) > kySo(moiNhat) ? ngayCuoiThang(moiNhat.thang, moiNhat.nam) : ngayCuoiTruoc
+  const kyHmCuoi = chuaTinh ? moiNhat : kyXem
   const chId = chIdCua(cn)
   const taiSan = dsTaiSan()
   const bd = dsBienDong()
@@ -231,19 +248,20 @@ function rows722(thang: number, cn?: string): Row[] {
       hmDau: 0, hmTang: 0, hmGiam: 0, hmCuoi: 0,
       conLai: 0,
     }
+    let coTs = false
 
     for (const ts of taiSan) {
       if (ts.loai !== loai) continue
       if (ngayThanhSo(ts.ngayTang) > ngayCuoiXemSo) continue
       const tl = bd.find(b => b.ma === ts.ma && b.kieu === 'tl')
       if (tl && ngayThanhSo(tl.ngay) < ngayDauXemSo) continue
+      coTs = true
 
       const coDauKy = ngayThanhSo(ts.ngayTang) < ngayDauXemSo
       const ttDau = coDauKy ? tinhTrang(ts, bd, ngayHmTruoc) : undefined
       const ttCuoi = tinhTrang(ts, bd, ngayCuoiXem)
-      const ttHmCuoi = tinhTrang(ts, bd, ngayHmCuoi)
       const tlKy = Boolean(tl && trongKy(tl.ngay, kyXem))
-      const kh = chuaTinh ? 0 : khTheoCh(ts, bd, kyXem, chId)
+      const kh = chuaTinh ? 0 : khTheoCh(ts, kyXem, chId)
 
       let ngDau = 0
       let ngTang = 0
@@ -267,10 +285,10 @@ function rows722(thang: number, cn?: string): Row[] {
           ngTang = deltaNg > 0 ? deltaNg : 0
           ngGiam = deltaNg < 0 ? -deltaNg : 0
         }
-        hmDau = coDauKy && ttDau ? ttDau.haoMon : 0
+        hmDau = coDauKy ? soDaTinh(ts, kyHmTruoc).haoMon : 0
         hmTang = kh
-        hmGiam = tlKy ? ttHmCuoi.haoMon : 0
-        hmCuoi = tlKy ? 0 : ttHmCuoi.haoMon
+        hmGiam = tlKy ? hmDau + hmTang : 0
+        hmCuoi = tlKy ? 0 : soDaTinh(ts, kyHmCuoi).haoMon
       } else {
         const oDau = Boolean(coDauKy && ttDau && ttDau.ch === chId)
         const oCuoi = !tlKy && ttCuoi.ch === chId
@@ -280,8 +298,8 @@ function rows722(thang: number, cn?: string): Row[] {
         ngTang = deltaNg > 0 ? deltaNg : 0
         ngGiam = deltaNg < 0 ? -deltaNg : 0
 
-        hmDau = oDau && ttDau ? ttDau.haoMon : 0
-        hmCuoi = oCuoi ? ttHmCuoi.haoMon : 0
+        hmDau = oDau ? soDaTinh(ts, kyHmTruoc).haoMon : 0
+        hmCuoi = oCuoi ? soDaTinh(ts, kyHmCuoi).haoMon : 0
         // Chuyển tới, chuyển đi, thanh lý trong tháng: cột Giảm lấy phần còn lại để đầu + tăng - giảm = cuối
         hmTang = oCuoi ? Math.max(kh, hmCuoi - hmDau) : kh
         hmGiam = hmDau + hmTang - hmCuoi
@@ -299,8 +317,9 @@ function rows722(thang: number, cn?: string): Row[] {
       r.conLai += conLai
     }
 
+    if (!coTs) continue
     for (const k of Object.keys(tong)) tong[k] += r[k]
-    rows.push({ loai: TEN_LOAI[loai] ?? loai, ...r })
+    rows.push({ loai: tenLoaiTs(loai, cheDo), ...r })
   }
 
   rows.push({ loai: 'Tổng cộng', ...tong, _t: 1 })
@@ -326,12 +345,19 @@ function congTk(dich: Record<string, number>, tk: string, tien: number) {
   dich[tk] = (dich[tk] ?? 0) + tien
 }
 
-function rows725(thang: number, cn?: string): Row[] {
-  const daTinh = thangDaTinh()
-  const kyXem: KyTs = { thang, nam: daTinh.nam }
-  const chuaTinh = kySo(kyXem) > kySo(daTinh)
+function rows725(
+  thang: number,
+  cn?: string,
+  _loc?: Record<string, string[]>,
+  _tyLe?: boolean,
+  _goi?: Goi,
+  cheDo: CheDo = 'TT133',
+): Row[] {
+  const moiNhat = thangTinhMoiNhat()
+  const kyXem: KyTs = { thang, nam: moiNhat.nam || 2026 }
+  const chuaTinh = kySo(kyXem) > kySo(moiNhat)
   const kyTruocXem = kyTruoc(kyXem)
-  const truocChuaTinh = kySo(kyTruocXem) > kySo(daTinh)
+  const truocChuaTinh = kySo(kyTruocXem) > kySo(moiNhat)
   const ngayCuoiXem = ngayCuoiThang(kyXem.thang, kyXem.nam)
   const ngayDauXemSo = kyXem.nam * 10000 + kyXem.thang * 100 + 1
   const ngayCuoiXemSo = ngayThanhSo(ngayCuoiXem)
@@ -355,9 +381,9 @@ function rows725(thang: number, cn?: string): Row[] {
     const tl = bd.find(b => b.ma === ts.ma && b.kieu === 'tl')
     if (tl && ngayThanhSo(tl.ngay) < ngayDauXemSo) continue
 
-    const tk = ts.tkCp || '6422'
-    const khTruoc = truocChuaTinh ? 0 : khTheoCh(ts, bd, kyTruocXem, chId)
-    const khNay = chuaTinh ? 0 : khTheoCh(ts, bd, kyXem, chId)
+    const tk = tkCuaThe(ts, cheDo).cp || '6422'
+    const khTruoc = truocChuaTinh ? 0 : khTheoCh(ts, kyTruocXem, chId)
+    const khNay = chuaTinh ? 0 : khTheoCh(ts, kyXem, chId)
 
     tongTruoc += khTruoc
     congTk(tkTruoc, tk, khTruoc)
@@ -413,7 +439,7 @@ function rows725(thang: number, cn?: string): Row[] {
 }
 
 export const BC_TS: Record<'7.2.1' | '7.2.2' | '7.2.5', ReportCfg> = {
-  '7.2.1': { kieu: 'bangke', theoCn: true, cols: cols721, rows: (thang, cn, loc) => rows721(thang, cn, loc) },
-  '7.2.2': { kieu: 'bangke', theoCn: true, cols: cols722, rows: (thang, cn) => rows722(thang, cn) },
-  '7.2.5': { kieu: 'bangke', theoCn: true, cols: cols725, rows: (thang, cn) => rows725(thang, cn) },
+  '7.2.1': { kieu: 'bangke', theoCn: true, cols: cols721, rows: (thang, cn, loc, tyLe, goi, cheDo) => rows721(thang, cn, loc, tyLe, goi, cheDo) },
+  '7.2.2': { kieu: 'bangke', theoCn: true, cols: cols722, rows: (thang, cn, loc, tyLe, goi, cheDo) => rows722(thang, cn, loc, tyLe, goi, cheDo) },
+  '7.2.5': { kieu: 'bangke', theoCn: true, cols: cols725, rows: (thang, cn, loc, tyLe, goi, cheDo) => rows725(thang, cn, loc, tyLe, goi, cheDo) },
 }

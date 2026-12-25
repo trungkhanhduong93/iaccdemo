@@ -1,5 +1,6 @@
 // Sổ bổ sung theo thông tư (T47, kế hoạch mục 7.1, 7.3). Số liệu đọc từ nguồn có sẵn.
 import type { Col, ReportCfg, Row } from '../types'
+import type { CheDo } from '../../app/che-do'
 import type { Goi } from '../../app/plan'
 import { soCai } from '../tong-hop/so-cai'
 import { createElement } from 'react'
@@ -10,7 +11,8 @@ import { datLocDaXem } from '../../ui/bao-cao/tuyChinhBC'
 import { chonCuaHang, tenQuyTm, tenTkNh } from './danh-sach'
 import { between, pad, rng } from '../../ui/format'
 import { tinhTrang } from '../../data/tai-san'
-import { dsBienDong, dsPhieuTs, dsTaiSan, thangDaTinh } from '../tscd/kho-ts'
+import { dsBienDong, dsPhieuTs, dsTaiSan, khDaTinh, soDaTinh, thangTinhMoiNhat } from '../tscd/kho-ts'
+import { loaiTheoMa } from '../tscd/loai-ts'
 import { hoaDonMuaChiPhiThang } from '../mua-hang/hoa-don-mua'
 
 // ── 2.2.6 Sổ chi tiết tiền vay (TK 341) ──
@@ -361,7 +363,14 @@ const parseNgayTs = (s: string) => {
 const cuoiThangTs = (thang: number, nam: number) =>
   `${pad(new Date(nam, thang, 0).getDate())}/${pad(thang)}/${nam}`
 
-function rows723(thang: number, _cn?: string, loc?: Record<string, string[]>): Row[] {
+function rows723(
+  thang: number,
+  _cn?: string,
+  loc?: Record<string, string[]>,
+  _tyLe?: boolean,
+  _goi?: Goi,
+  cheDo: CheDo = 'TT133',
+): Row[] {
   const dsTs = dsTaiSan()
   if (!dsTs.length) return []
   const maChon = loc?.ts?.[0]?.split(' - ')[0].trim()
@@ -370,13 +379,14 @@ function rows723(thang: number, _cn?: string, loc?: Record<string, string[]>): R
   const phieuTang = dsPhieuTs().find(p => p._ts?.ma === ts.ma)
   const soTang = String(phieuTang?.so ?? `TS${ts.ma.slice(2)}`)
 
-  const daTinh = thangDaTinh()
-  const kyXem = 2026 * 12 + thang
-  const kyTinh = daTinh.nam * 12 + daTinh.thang
+  const moiNhat = thangTinhMoiNhat()
+  const namXem = moiNhat.nam || 2026
+  const kyXem = namXem * 12 + thang
+  const kyTinh = moiNhat.nam * 12 + moiNhat.thang
   const chuaTinh = kyXem > kyTinh
-  const kyDen = chuaTinh ? daTinh : { thang, nam: 2026 }
-  const denNgay = cuoiThangTs(kyDen.thang, kyDen.nam)
-  const xemDenNgay = cuoiThangTs(thang, 2026)
+  const kyDen = chuaTinh ? moiNhat : { thang, nam: namXem }
+  const denNgay = kyDen.nam > 0 ? cuoiThangTs(kyDen.thang, kyDen.nam) : '01/01/2026'
+  const xemDenNgay = cuoiThangTs(thang, namXem)
   const denNgaySo = parseNgayTs(denNgay).so
   const xemDenSo = parseNgayTs(xemDenNgay).so
 
@@ -404,27 +414,32 @@ function rows723(thang: number, _cn?: string, loc?: Record<string, string[]>): R
   const ngayTl = bdTs.find(b => b.kieu === 'tl')?.ngay
   const ngayDung = ngayTl && parseNgayTs(ngayTl).so < denNgaySo ? ngayTl : denNgay
   const dung = parseNgayTs(ngayDung)
-  for (let nam = ngayKh.y; nam <= dung.y; nam++) {
-    const mStart = nam === ngayKh.y ? ngayKh.m : 1
-    const mEnd = nam === dung.y ? dung.m : 12
-    if (mEnd < mStart) continue
-    const ngayMoc = nam < dung.y ? `31/12/${nam}` : ngayDung
-    const hmTruoc = nam === ngayKh.y ? 0 : tinhTrang(ts, bdTs, `31/12/${nam - 1}`).haoMon
-    const hmDen = tinhTrang(ts, bdTs, ngayMoc).haoMon
-    const hmNam = hmDen - hmTruoc
-    if (hmNam > 0) {
-      suKien.push({
-        soNgay: parseNgayTs(ngayMoc).so,
-        thuTu: 2,
-        row: {
-          so: `KH${String(nam).slice(-2)}${pad(mEnd)}-0001`,
-          ngay: ngayMoc,
-          dienGiai: `Trích khấu hao năm ${nam} (${mEnd - mStart + 1} tháng)`,
-          nam: String(nam),
-          haoMon: hmNam,
-          congDon: hmDen,
-        },
-      })
+  let congDonNam = 0
+  if (kyDen.nam > 0) {
+    for (let nam = ngayKh.y; nam <= dung.y; nam++) {
+      const mStart = nam === ngayKh.y ? ngayKh.m : 1
+      const mEnd = nam === dung.y ? dung.m : 12
+      if (mEnd < mStart) continue
+      const ngayMoc = nam < dung.y ? `31/12/${nam}` : ngayDung
+      let hmNam = nam === ngayKh.y ? (ts.haoMonDau ?? 0) : 0
+      for (let m = mStart; m <= mEnd; m++) {
+        hmNam += khDaTinh(ts, { thang: m, nam })
+      }
+      congDonNam += hmNam
+      if (hmNam > 0) {
+        suKien.push({
+          soNgay: parseNgayTs(ngayMoc).so,
+          thuTu: 2,
+          row: {
+            so: `KH${String(nam).slice(-2)}${pad(mEnd)}-0001`,
+            ngay: ngayMoc,
+            dienGiai: `Trích khấu hao năm ${nam} (${mEnd - mStart + 1} tháng)`,
+            nam: String(nam),
+            haoMon: hmNam,
+            congDon: congDonNam,
+          },
+        })
+      }
     }
   }
 
@@ -433,7 +448,12 @@ function rows723(thang: number, _cn?: string, loc?: Record<string, string[]>): R
     const nb = parseNgayTs(b.ngay)
     if (nb.so > xemDenSo) continue
     const tr = tinhTrang(ts, bdTs, b.ngay)
-    const hmDen = nb.so <= denNgaySo ? tr.haoMon : tinhTrang(ts, bdTs, denNgay).haoMon
+    let hmDen = congDonNam
+    if (nb.so <= denNgaySo) {
+      if (b.kieu === 'dg') {
+        hmDen = soDaTinh(ts, { thang: nb.m, nam: nb.y }).haoMon
+      }
+    }
     suKien.push({
       soNgay: nb.so,
       thuTu: b.kieu === 'dg' ? 1 : 3,
@@ -451,14 +471,15 @@ function rows723(thang: number, _cn?: string, loc?: Record<string, string[]>): R
 
   suKien.sort((a, b) => a.soNgay - b.soNgay || a.thuTu - b.thuTu)
 
-  const cuoi = tinhTrang(ts, bdTs, denNgay)
+  const cuoi = soDaTinh(ts, kyDen)
   const daTl = bdTs.some(b => b.kieu === 'tl' && parseNgayTs(b.ngay).so <= xemDenSo)
+  const tenLoai = loaiTheoMa(ts.loai, cheDo)?.ten ?? ts.loai
   const rows: Row[] = [
-    { dienGiai: `Tên: ${ts.ten} · Số hiệu: ${ts.ma} · Nhóm: ${ts.loai} · Ngày đưa vào sử dụng: ${ts.ngayTang}`, _b: 1 },
+    { dienGiai: `Tên: ${ts.ten} · Số hiệu: ${ts.ma} · Nhóm: ${tenLoai} · Ngày đưa vào sử dụng: ${ts.ngayTang}`, _b: 1 },
     ...suKien.map(x => x.row),
   ]
   if (chuaTinh) {
-    rows.push({ dienGiai: `Tháng ${pad(thang)}/2026 chưa tính khấu hao.` })
+    rows.push({ dienGiai: `Tháng ${pad(thang)}/${namXem} chưa tính khấu hao.` })
   }
   rows.push({ dienGiai: 'Giá trị còn lại', nguyenGia: daTl ? 0 : cuoi.conLai, _t: 1 })
   return rows

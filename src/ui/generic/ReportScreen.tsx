@@ -1380,8 +1380,8 @@ function tachDongNganHang(rows: Row[]): Row[] {
         .filter(c => !c.goi || !session || c.goi.includes(session.goi))   // cột theo gói (T502)
       // Ô Cửa hàng (xem tất cả cửa hàng): tính riêng từng cửa hàng chọn rồi cộng lại, để tổng hợp, số dư đúng theo lựa chọn (T576)
       const rows = cfg.theoCn && chonCh.length
-        ? gopTheoCuaHang(cfg.cols, chonCh.map(ten => cfg.rows!(thang, ten, loc, tyLe, session?.goi)))
-        : cfg.rows(thang, CUA_HANG.find(c => c.id === cn)?.ten, loc, tyLe, session?.goi)
+        ? gopTheoCuaHang(cfg.cols, chonCh.map(ten => cfg.rows!(thang, ten, loc, tyLe, session?.goi, session?.cheDo)))
+        : cfg.rows(thang, CUA_HANG.find(c => c.id === cn)?.ten, loc, tyLe, session?.goi, session?.cheDo)
       return <RptTable cols={cols.filter(c => !c.anTrong || rows.some(x => Number(x[c.k])))} rows={ganLocNguon(rows, loc)} />
     }
     const rows = chungTu({ prefix: 'HD', doiTuong: 'ncc', dienGiai: ['Mua hàng'], tien: [2e6, 40e6], dong: 'nvl' }, seed).filter(x => x.thang === thang || thang === 8)
