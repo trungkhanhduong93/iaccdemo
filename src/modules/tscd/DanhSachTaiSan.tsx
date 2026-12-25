@@ -6,6 +6,9 @@ import { CUA_HANG } from '../../data/mock'
 import { mucThang, ngayHetKh, tinhTrang, type KyTs } from '../../data/tai-san'
 import { LY_DO_KH, soDaTinh, thangTinhMoiNhat, thieuThongTin, tinhTrangThe, useTaiSan } from './kho-ts'
 import { dsLoaiTs, loaiTheoMa, tkCuaThe } from './loai-ts'
+import { HopNhapExcel, type BoHamNhap } from '../../ui/generic/HopNhapExcel'
+import { useLaMobile } from '../../ui/mobile/useLaMobile'
+import { ghiNhapThe, kiemFileThe, taiDuLieuThe, taiFileLoiThe, taiMauThe, xuatDanhSachThe } from './excel-the'
 import { TheTaiSan } from './TheTaiSan'
 import { Table, useDoRongCot } from '../../ui/Table'
 import { dangLoc, dsGiaTri, khopLoc, type GiaTriLoc, type KieuLoc, type LocCot } from '../../ui/LocCot'
@@ -94,7 +97,9 @@ export function DanhSachTaiSan({ sc: _sc, mod: _mod }: ScreenProps) {
   const [sp] = useSearchParams()
   const nav = useNavigate()
   const { s, toast } = useSession()
+  const laMobile = useLaMobile()
   const { taiSan, bienDong } = useTaiSan()
+  const [moNhapExcel, setMoNhapExcel] = useState(false)
 
   const hop = chonViec(sp.get('hop'))
   const viec = chonViec(sp.get('viec'))
@@ -371,6 +376,18 @@ export function DanhSachTaiSan({ sc: _sc, mod: _mod }: ScreenProps) {
     setTrang(1)
   }
 
+  const boHamNhap: BoHamNhap = useMemo(() => ({
+    tieuDe: 'Nhập thẻ TSCĐ từ Excel',
+    tenNgan: 'Thẻ TSCĐ',
+    tenThuong: 'thẻ TSCĐ',
+    taiMau: () => taiMauThe(s),
+    taiDuLieu: () => taiDuLieuThe(s),
+    kiemFile: f => kiemFileThe(f, s),
+    ghi: (kq, bao) => ghiNhapThe(kq, s, bao),
+    taiLoi: kq => taiFileLoiThe(s, kq),
+    thongBaoXong: k => `Đã nhập ${k.moi.length} thẻ TSCĐ.`,
+  }), [s])
+
   if (laMoi) return <TheTaiSan hop={hop} onDong={() => nav('/app/tscd/7-1-1')} />
   if (coThe && id) return <TheTaiSan ma={id} hop={hop} onDong={() => nav('/app/tscd/7-1-1')} />
 
@@ -456,8 +473,8 @@ export function DanhSachTaiSan({ sc: _sc, mod: _mod }: ScreenProps) {
               <div className="ds-toolbar-phai ds-cong-cu-h2">
                 <span className="muted tscd-so-dong">{rowsLoc.length}/{baseRows.length} dòng</span>
                 <NutExcel
-                  onNhap={() => toast('Nhập danh sách thẻ TSCĐ từ Excel sẽ nối ở G11.')}
-                  onXuat={() => toast('Xuất danh sách thẻ TSCĐ ra Excel sẽ nối ở G11.')}
+                  onNhap={laMobile ? undefined : () => setMoNhapExcel(true)}
+                  onXuat={() => void xuatDanhSachThe(cot.colsHien, rowsLoc, dongCong)}
                 />
                 <button
                   type="button"
@@ -533,6 +550,9 @@ export function DanhSachTaiSan({ sc: _sc, mod: _mod }: ScreenProps) {
           )}
         </section>
       </div>
+      {moNhapExcel && !laMobile && (
+        <HopNhapExcel boHam={boHamNhap} onDong={() => setMoNhapExcel(false)} />
+      )}
     </div>
   )
 }

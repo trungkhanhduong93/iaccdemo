@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import type { CheDo } from '../../app/che-do'
 import { donViHienTai, ngayLamViec, useSession } from '../../app/session'
-import { CUA_HANG, daKhoaSo, khoaSoDenCua } from '../../data/mock'
+import { CUA_HANG } from '../../data/mock'
 import { doanSuDung, lichKhauHao, type KyTs, type TaiSan } from '../../data/tai-san'
 import { heThongTk, locTkChiTiet } from '../danh-muc/he-thong-tk'
 import { ONgay } from '../../ui/ChonNgay'
@@ -13,63 +13,22 @@ import { Icon } from '../../ui/Icon'
 import { ThKeo, useDoRongCot } from '../../ui/Table'
 import { ThongBao } from '../../ui/ThongBao'
 import { money } from '../../ui/format'
-import { bayGio, ghiNhatKy, suaPhieu, themPhieu, xoaPhieu } from '../../ui/generic/daXoa'
+import { bayGio, xoaPhieu } from '../../ui/generic/daXoa'
 import { HopBienDong, HopHuyBienDong } from './HopBienDong'
 import { HopPhieuTs } from './HopPhieuTs'
 import { LichKhauHao } from './LichKhauHao'
-import { LY_DO_KH, MAN_TS, dsPhieuTs, dsTaiSan, lanTinh, soDaTinh, soPhieuKe, thangTinhCua, thangTinhMoiNhat, thieuThongTin, tinhTrangThe, useTaiSan } from './kho-ts'
+import { chuanNgay, fmtKy, kiemTraFormThe, kySo, kySomNhatCuaCh, luuTheTaiSan, ngayCuoiThang, parseNgay, taoTaiSanTuForm, tenChThe as tenCh, type FormThe } from './kiem-the'
+import { LY_DO_KH, MAN_TS, dsPhieuTs, dsTaiSan, lanTinh, soDaTinh, soPhieuKe, thangTinhCua, tinhTrangThe, useTaiSan } from './kho-ts'
 import { dsLoaiTs, loaiTheoMa, tkCuaThe } from './loai-ts'
 import '../../styles/tscd-the.css'
-
-interface FormThe {
-  ma: string; ten: string; loai: string; soHieu: string
-  ngayMua: string; ngayKh: string; hoaDon: string; dienGiai: string
-  tkNg: string; tkHm: string; lyDo: string; tkCp: string
-  boPhan: string; nguoiDung: string; dvt: string; soLuong: string; nuocSx: string; namSx: string
-  ch: string; nguyenGia: number; haoMonDau: number; soThang: number
-}
 
 const TEN_NV: Record<string, string> = {
   tang: 'Ghi tăng', dg: 'Đánh giá lại', dc: 'Điều chuyển', ngung: 'Ngừng khấu hao', lai: 'Khấu hao lại', tl: 'Thanh lý',
 }
-const pad2 = (n: number) => String(n).padStart(2, '0')
-const fmtKy = (k: KyTs) => `${pad2(k.thang)}/${k.nam}`
-const kySo = (k: KyTs) => k.nam * 12 + k.thang
-const kyTiep = (k: KyTs): KyTs => (k.thang === 12 ? { thang: 1, nam: k.nam + 1 } : { thang: k.thang + 1, nam: k.nam })
-const tenCh = (id: string) => CUA_HANG.find(c => c.id === id)?.ten ?? id
 const tenNganCh = (id: string) => CUA_HANG.find(c => c.id === id)?.ngan ?? id
 const parseSo = (s: string) => Number(s.replace(/\D/g, '')) || 0
 
-function parseNgay(s: string): { d: number; m: number; y: number } | null {
-  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s.trim())
-  if (!m) return null
-  const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3])
-  if (y < 1900 || y > 2100 || mo < 1 || mo > 12) return null
-  const maxD = new Date(y, mo, 0).getDate()
-  return d >= 1 && d <= maxD ? { d, m: mo, y } : null
-}
-
 const ngaySo = (s: string) => { const p = parseNgay(s); return p ? p.y * 10000 + p.m * 100 + p.d : 0 }
-const chuanNgay = (s: string) => { const p = parseNgay(s); return p ? `${pad2(p.d)}/${pad2(p.m)}/${p.y}` : s.trim() }
-const ngayCuoiThang = (k: KyTs) => `${pad2(new Date(k.nam, k.thang, 0).getDate())}/${pad2(k.thang)}/${k.nam}`
-
-/** Tháng sớm nhất được phép chọn Ngày tính KH của một cửa hàng (0.4) */
-function kySomNhatCuaCh(ch: string): KyTs {
-  const maxKy = thangTinhMoiNhat()
-  let kyTinhCuoi: KyTs | undefined
-  if (maxKy.nam > 0) {
-    let cur = maxKy
-    while (kySo(cur) >= 2024 * 12 + 4) {
-      if (lanTinh(cur, ch)) { kyTinhCuoi = cur; break }
-      cur = cur.thang === 1 ? { thang: 12, nam: cur.nam - 1 } : { thang: cur.thang - 1, nam: cur.nam }
-    }
-  }
-  const tuTinh = kyTinhCuoi ? (daKhoaSo(ngayCuoiThang(kyTinhCuoi), ch) ? kyTiep(kyTinhCuoi) : kyTinhCuoi) : undefined
-  const khoa = khoaSoDenCua(ch)
-  const tuKhoa = kyTiep(khoa)
-  if (!tuTinh) return tuKhoa
-  return kySo(tuTinh) >= kySo(tuKhoa) ? tuTinh : tuKhoa
-}
 
 function maTiepTheo(ds: TaiSan[]): string {
   const max = ds.reduce((m, t) => {
@@ -299,89 +258,23 @@ export function TheTaiSan({ ma, hop, onDong }: { ma?: string; hop?: 'dg' | 'dc' 
   }, [doan, dongLich, tsGoc, ban])
 
   const luu = useCallback((vaThem: boolean, dongSau = false): boolean => {
+    const errs = kiemTraFormThe(form, { tsGoc, daKhauHao })
+    if (errs.length > 0) {
+      const dau = errs[0]
+      toast(dau.loi, { loai: 'loi' })
+      if (dau.truong === 'ma') maRef.current?.focus()
+      else if (dau.truong === 'ten') tenRef.current?.focus()
+      else if (dau.truong === 'ngayKh') ngayKhWrapRef.current?.querySelector('input')?.focus()
+      else if (dau.truong === 'ch') chWrapRef.current?.querySelector('button')?.focus()
+      else if (dau.truong === 'nguyenGia') ngRef.current?.focus()
+      else if (dau.truong === 'haoMonDau') hmdRef.current?.focus()
+      return false
+    }
+
     const maTrim = form.ma.trim()
-    if (!maTrim) { toast('Nhập Mã tài sản.', { loai: 'loi' }); maRef.current?.focus(); return false }
-    if (!form.ten.trim()) { toast('Nhập Tên tài sản.', { loai: 'loi' }); tenRef.current?.focus(); return false }
-    if (!parseNgay(form.ngayKh)) {
-      toast('Nhập Ngày tính KH.', { loai: 'loi' })
-      ngayKhWrapRef.current?.querySelector('input')?.focus()
-      return false
-    }
-    if (!form.ch) {
-      toast('Nhập Cửa hàng.', { loai: 'loi' })
-      chWrapRef.current?.querySelector('button')?.focus()
-      return false
-    }
-    if (!(form.nguyenGia > 0)) { toast('Nhập Nguyên giá.', { loai: 'loi' }); ngRef.current?.focus(); return false }
+    const tsLuu = taoTaiSanTuForm(form, s.cheDo, tsGoc)
+    const { thieu } = luuTheTaiSan(tsLuu, s.ten, phieuGoc)
 
-    const trung = dsTaiSan().some(x => x.ma.toUpperCase() === maTrim.toUpperCase() && (!tsGoc || x.ma !== tsGoc.ma))
-    if (trung) { toast(`Mã tài sản ${maTrim} đã có.`, { loai: 'loi' }); maRef.current?.focus(); return false }
-
-    if (form.haoMonDau >= form.nguyenGia) {
-      toast('Hao mòn đầu phải nhỏ hơn nguyên giá.', { loai: 'loi' })
-      hmdRef.current?.focus()
-      return false
-    }
-
-    const ngayKhChuan = chuanNgay(form.ngayKh)
-    if (!daKhauHao && (!tsGoc || form.ch !== tsGoc.ch || ngayKhChuan !== tsGoc.ngayKh)) {
-      const p = parseNgay(ngayKhChuan)!
-      const minKy = kySomNhatCuaCh(form.ch)
-      if (kySo({ thang: p.m, nam: p.y }) < kySo(minKy)) {
-        toast(`Ngày tính KH phải từ 01/${fmtKy(minKy)}. Thẻ dùng từ trước thì nhập Hao mòn đầu và số tháng còn lại.`, { loai: 'loi' })
-        ngayKhWrapRef.current?.querySelector('input')?.focus()
-        return false
-      }
-    }
-
-    const loaiDef = form.loai ? loaiTheoMa(form.loai, s.cheDo) : undefined
-    const giuTkMacDinh = (val: string, mac?: string, goc?: string) => (goc === undefined && mac !== undefined && val === mac ? undefined : val)
-    const tsLuu: TaiSan = {
-      ma: maTrim,
-      ten: form.ten.trim(),
-      loai: form.loai,
-      dvt: form.dvt.trim(),
-      soLuong: Number(form.soLuong) || 1,
-      ngayTang: ngayKhChuan,
-      ngayKh: ngayKhChuan,
-      nguyenGia: form.nguyenGia,
-      soThang: form.soThang,
-      ch: form.ch,
-      tkNg: giuTkMacDinh(form.tkNg, loaiDef?.tkNg, tsGoc?.tkNg),
-      tkHm: giuTkMacDinh(form.tkHm, loaiDef?.tkHm, tsGoc?.tkHm),
-      tkCp: giuTkMacDinh(form.tkCp, loaiDef?.tkCp, tsGoc?.tkCp),
-      ...(form.haoMonDau > 0 || tsGoc?.haoMonDau !== undefined ? { haoMonDau: form.haoMonDau } : {}),
-      lyDo: form.lyDo,
-      soHieu: form.soHieu.trim() || undefined,
-      nguoiDung: form.nguoiDung.trim() || undefined,
-      boPhan: form.boPhan.trim() || undefined,
-      ngayMua: form.ngayMua.trim() ? chuanNgay(form.ngayMua) : undefined,
-      hoaDon: form.hoaDon.trim() || undefined,
-      dienGiai: form.dienGiai.trim() || undefined,
-      nuocSx: form.nuocSx.trim() || undefined,
-      namSx: form.namSx.trim() || undefined,
-    }
-
-    const thang = Number(ngayKhChuan.split('/')[1]) || 10
-    const dgPhieu = tsLuu.dienGiai || `Ghi tăng ${tsLuu.ten}`
-    if (phieuGoc) {
-      suaPhieu(MAN_TS, String(phieuGoc.id), {
-        ngay: ngayKhChuan, thang, cn: tenCh(tsLuu.ch), dienGiai: dgPhieu,
-        tien: tsLuu.nguyenGia, tong: tsLuu.nguyenGia, _ts: tsLuu,
-      })
-      ghiNhatKy(MAN_TS, String(phieuGoc.id), String(phieuGoc.so), s.ten, `Sửa thẻ tài sản ${maTrim}`)
-    } else {
-      const id = `ts-${maTrim}-${Date.now()}`
-      const so = soPhieuKe('TS', ngayKhChuan)
-      themPhieu(MAN_TS, {
-        id, so, ngay: ngayKhChuan, gio: '23:59', thang, doiTuong: '', maDt: '',
-        cn: tenCh(tsLuu.ch), dienGiai: dgPhieu, loai: 'tang',
-        tien: tsLuu.nguyenGia, thue: 0, tong: tsLuu.nguyenGia, nguon: 'tay', tt: 'ghi', _ts: tsLuu,
-      }, s.ten)
-      ghiNhatKy(MAN_TS, id, so, s.ten, `Ghi tăng tài sản ${maTrim}`)
-    }
-
-    const thieu = thieuThongTin(tsLuu)
     toast(thieu.length > 0 ? `Đã lưu thẻ ${maTrim}, còn thiếu: ${thieu.join(', ')}.` : `Đã lưu thẻ ${maTrim}.`, {
       loai: thieu.length > 0 ? 'canhBao' : 'xong',
     })
