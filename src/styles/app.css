@@ -57394,3 +57394,10 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-lienket { justify-content: space-between; column-gap: 24px; }
 .tbao-lienket button { margin-left: auto; }
 @media (max-width: 600px) { .tbao-hd-o { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── Gói thuê bao: thông tin thanh toán (T1143) ── */
+.tbao-tt-ten { font-size: 15px; color: var(--ink); }
+.tbao-tk { margin: 0; width: 100%; max-width: 420px; text-align: left; }
+.tbao-tk > div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.tbao-tk dt { color: var(--muted); }
+.tbao-tk dd { margin: 0; font-weight: 600; text-align: right; }

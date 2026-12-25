@@ -5,7 +5,7 @@ import { useSession, donViHienTai, cheDoHienTai, dsCuaHang, dungThuDv, loaiHinhD
 import { DON_VI } from '../../data/mock'
 import { chuyenCuaHang, cuaHangChuaDung } from '../onboarding/cua-hang-fabi'
 import { GOIS, GOI, type Goi } from '../../app/plan'
-import { CHUOI_TU, GOI_CU_MAU, NHAC_TRUOC, TEN_DAY_DU, congNgay, conNgay, hanDoiGoi, hanMoi, quyDoi, thueBaoMau, tinhDon, type GoiTraPhi, type ThueBao } from '../../app/thue-bao'
+import { CHUOI_TU, GOI_CU_MAU, NHAC_TRUOC, TEN_DAY_DU, congNgay, conNgay, hanDoiGoi, hanMoi, quyDoi, thueBaoMau, noiDungCK, tinhDon, type GoiTraPhi, type ThueBao } from '../../app/thue-bao'
 import { Icon } from '../../ui/Icon'
 import { GoiLogo } from '../../ui/GoiLogo'
 import { CacGoi, DonHang, Dong, Training, type HoaDon, type MaDaAp } from './DonThueBao'
@@ -181,7 +181,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
           {(free || doi) && <button type="button" className="btn sm" onClick={() => setMan({ v: 'goi', them: muaMoi })}>{free ? 'Chọn gói khác' : 'Xem lại 3 gói'}</button>}
         </div>
         <DonHang r={r} goi={goi} lanDau={!doi && !daMua} ngay={ngay} setNgay={setNgay} buoi={buoi} setBuoi={setBuoi} ma={ma} setMa={setMa}
-          hd={hd} setHd={setHd} khoaTra={!r.don} onXong={xong}
+          hd={hd} setHd={setHd} khoaTra={!r.don} noiDung={noiDungCK(dv.mst)} onXong={xong}
           dong={doi ? hang('Thuê bao', r.don) : muaMoi ? hang('Mua mới', r.don) : <>
             {soMua > 0 && hang('Mua mới', soMua)}
             {soGiaHan > 0 && hang('Gia hạn', soGiaHan)}

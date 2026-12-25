@@ -1,7 +1,7 @@
 // Thẻ gói, đơn hàng thuê bao, thông tin xuất hoá đơn và luồng Đặt training (T1143, QD148). Thanh toán giả lập.
 import { useState, type ReactNode } from 'react'
 import { DIEM_NOI_BAT, GOIS, type Goi } from '../../app/plan'
-import { CAU_HOI, GIA, LINK_SO_SANH, PHI_BUOI, PHI_NGAY, TEN_DAY_DU, VOUCHER, tinhDon, vnd } from '../../app/thue-bao'
+import { CAU_HOI, GIA, LINK_SO_SANH, PHI_BUOI, PHI_NGAY, TEN_DAY_DU, TK_NHAN, VOUCHER, noiDungCK, tinhDon, vnd } from '../../app/thue-bao'
 import { GoiLogo } from '../../ui/GoiLogo'
 import { Icon } from '../../ui/Icon'
 
@@ -102,14 +102,14 @@ export function SoO({ ten, dv, v, min, onDoi }: { ten: string; dv: string; v: nu
 }
 
 /** Đơn hàng kèm thông tin xuất hoá đơn. Bấm Thanh toán thì hiện mã QR, xác nhận đã chuyển khoản mới xong */
-export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma, setMa, hd, setHd, duoiTong, khoaTra, onXong }: {
+export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma, setMa, hd, setHd, duoiTong, khoaTra, noiDung, onXong }: {
   r: KetQua; goi: 'PL' | 'PR'
   dong: ReactNode          // các dòng thuê bao
   lanDau: boolean; ngay: number; setNgay: (v: number) => void
   buoi: number; setBuoi: (v: number) => void
   ma: MaDaAp; setMa: (m: MaDaAp) => void
   hd: HoaDon; setHd: (hd: HoaDon) => void
-  duoiTong?: ReactNode; khoaTra?: boolean; onXong: () => void
+  duoiTong?: ReactNode; khoaTra?: boolean; noiDung: string; onXong: () => void
 }) {
   const [mo, setMo] = useState({ v1: false, v2: false, buoi: false })
   const [tra, setTra] = useState(false)
@@ -158,8 +158,7 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
       {duoiTong}
       {tra ? (
         <div className="tbao-qr">
-          <div className="tbao-qr-o">Mã QR chuyển khoản<small>(chỗ đặt mã, bản mẫu)</small></div>
-          <p>Số tiền <b>{vnd(r.tra)}</b> ({TEN_DAY_DU[goi]})<br /><span className="muted">Đơn giữ 24 giờ. Nhận đủ tiền thì tự xác nhận.</span></p>
+          <ThongTinThanhToan tien={r.tra} noiDung={noiDung} />
           <div className="row tbao-chan">
             <button type="button" className="btn" onClick={() => setTra(false)}>Quay lại</button>
             <button type="button" className="btn acc tbao-phai" onClick={onXong}>Tôi đã chuyển khoản (giả lập)</button>
@@ -174,6 +173,19 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
         </div>
       </>}
     </div>
+  )
+}
+
+/** Mã QR, tài khoản nhận và nội dung chuyển khoản */
+function ThongTinThanhToan({ tien, noiDung }: { tien: number; noiDung: string }) {
+  const dong: [string, string][] = [['Ngân hàng', TK_NHAN.nganHang], ['Chủ tài khoản', TK_NHAN.chuTk], ['Số tài khoản', TK_NHAN.soTk], ['Số tiền', vnd(tien)], ['Nội dung chuyển khoản', noiDung]]
+  return (
+    <>
+      <b className="tbao-tt-ten">Thông tin thanh toán</b>
+      <div className="tbao-qr-o">Mã QR chuyển khoản<small>(chỗ đặt mã, bản mẫu)</small></div>
+      <dl className="tbao-tk">{dong.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <p className="muted">Vui lòng chuyển đúng số tiền và nội dung để hệ thống tự xác nhận. Đơn hàng được giữ trong 24 giờ.</p>
+    </>
   )
 }
 
@@ -214,8 +226,7 @@ export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (bu
       {b === 1 && <div className="card tbao-the tbao-don"><FormHoaDon hd={hd} onDoi={v => { setHd(v); setLoi('') }} />{loi && <p className="muted" role="status">{loi}</p>}</div>}
       {b === 2 && (
         <div className="card tbao-the tbao-qr">
-          <div className="tbao-qr-o">Mã QR chuyển khoản<small>(chỗ đặt mã, bản mẫu)</small></div>
-          <p>Số tiền <b>{vnd(r.tra)}</b><br /><span className="muted">Đơn giữ 24 giờ. Nhận đủ tiền thì tự xác nhận.</span></p>
+          <ThongTinThanhToan tien={r.tra} noiDung={noiDungCK(hdDau.mst)} />
         </div>
       )}
       <div className="card tbao-the tbao-don">

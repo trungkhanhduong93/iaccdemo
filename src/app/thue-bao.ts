@@ -93,5 +93,10 @@ export const GOI_CU_MAU: Record<string, { goi: GoiTraPhi; ngay: number }> = {
   gv: { goi: 'PL', ngay: 120 }, hk: { goi: 'PR', ngay: 200 }, cg: { goi: 'PL', ngay: -20 },
 }
 
+/** Tài khoản nhận tiền thuê bao. Số mẫu, thay bằng tài khoản thật khi phát hành */
+export const TK_NHAN = { nganHang: 'Ngân hàng mẫu', chuTk: 'Công ty CP iPOS.vn', soTk: '0000 0000 0000' }
+/** Nội dung chuyển khoản, trùng với nội dung nằm trong mã QR */
+export const noiDungCK = (mst: string) => `IACC ${mst} ${congNgay(0).replace(/\//g, '')}`
+
 export const TEN_DAY_DU: Record<Goi, string> = { S: 'iPOS Accounting Standard', PL: 'iPOS Accounting Plus', PR: 'iPOS Accounting Pro' }
 export const LINK_SO_SANH = 'https://iposvni.gitbook.io/accounting/tra-cuu/so-sanh-goi'
