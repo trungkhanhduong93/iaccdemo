@@ -198,10 +198,14 @@ export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (bu
   const [lich, setLich] = useState('')
   const [gio, setGio] = useState('Buổi sáng')
   const [ghiChu, setGhiChu] = useState('')
+  const [lienHe, setLienHe] = useState(hdDau.nguoiMua)
+  const [sdt, setSdt] = useState('')
+  const [dongY, setDongY] = useState(false)
   const [hd, setHd] = useState(hdDau)
   const [loi, setLoi] = useState('')
   const r = tinhDon({ goi: 'PL', co: 0, don: 0, them: 0, lanDau: false, ngay: 0, buoi, v1: '', v2: '' })
   const tiep = () => {
+    if (b === 0) { const l = !lienHe.trim() || !sdt.trim() ? 'Nhập người liên hệ và số điện thoại.' : ''; setLoi(l); if (l) return }
     if (b === 1) { const l = loiHoaDon(hd); setLoi(l); if (l) return }
     if (b === 2) onXong(buoi, r.tra)
     else setB(b + 1)
@@ -216,8 +220,7 @@ export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (bu
         {BUOC.map((t, i) => <li key={t} className={i === b ? 'on' : i < b ? 'qua' : ''} aria-current={i === b ? 'step' : undefined}><i>{i + 1}</i>{t}</li>)}
       </ol>
       {b === 0 && (
-        <div className="card tbao-the"><b>Hỗ trợ thêm</b>
-          <p className="muted">{vnd(PHI_BUOI)} mỗi buổi, gói nào cũng mua được.</p>
+        <div className="card tbao-the tbao-don"><b>Hỗ trợ thêm</b>
           <div className="row">Số buổi <SoO ten="Số buổi" dv="buổi" v={buoi} min={1} onDoi={setBuoi} /></div>
           <div className="row tbao-lich">
             <div className="f"><label htmlFor="tbao-lich">Ngày muốn hỗ trợ</label>
@@ -227,7 +230,16 @@ export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (bu
           </div>
           <div className="f tbao-ghichu"><label htmlFor="tbao-ghichu">Ghi chú</label>
             <textarea id="tbao-ghichu" className="inp" rows={3} placeholder="Nội dung cần hỗ trợ" value={ghiChu} onChange={e => setGhiChu(e.target.value)} />
-            <small className="muted">iPOS gọi lại để chốt giờ hỗ trợ.</small></div>
+            <small className="muted">Chúng tôi sẽ liên hệ để xác nhận lại lịch hỗ trợ.</small></div>
+          <div className="row tbao-lich">
+            <div className="f"><label htmlFor="tbao-lienhe">Người liên hệ</label>
+              <input id="tbao-lienhe" className="inp" value={lienHe} onChange={e => { setLienHe(e.target.value); setLoi('') }} /></div>
+            <div className="f"><label htmlFor="tbao-sdt">Số điện thoại</label>
+              <input id="tbao-sdt" type="tel" className="inp" value={sdt} onChange={e => { setSdt(e.target.value); setLoi('') }} /></div>
+          </div>
+          <label className="row"><input type="checkbox" checked={dongY} onChange={e => setDongY(e.target.checked)} /> Đồng ý chia sẻ dữ liệu cá nhân</label>
+          {loi && <p className="muted" role="status">{loi}</p>}
+          {dongY && <div className="row"><button type="button" className="btn acc tbao-phai" onClick={tiep}>Tiếp tục</button></div>}
         </div>
       )}
       {b === 2 ? (
@@ -248,10 +260,10 @@ export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (bu
         </div>
         {b === 1 && <><FormHoaDon hd={hd} onDoi={v => { setHd(v); setLoi('') }} />{loi && <p className="muted" role="status">{loi}</p>}</>}
       </div>
-      <div className="row tbao-chan">
-        {b > 0 && <button type="button" className="btn" onClick={() => setB(b - 1)}>Quay lại</button>}
+      {b > 0 && <div className="row tbao-chan">
+        <button type="button" className="btn" onClick={() => setB(b - 1)}>Quay lại</button>
         <button type="button" className="btn acc tbao-phai" onClick={tiep}>{b === 2 ? 'Tôi đã chuyển khoản (giả lập)' : 'Tiếp tục'}</button>
-      </div>
+      </div>}
     </div>
   )
 }

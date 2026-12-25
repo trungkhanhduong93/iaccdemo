@@ -34,7 +34,7 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
   const { s, set, toast } = useSession()
   const nav = useNavigate()
   const [q] = useSearchParams()
-  const [mo, setMo] = useState(q.get('them') === '1')
+  const [mo, setMo] = useState(s.goi === 'S' && q.get('them') === '1')
   const [xem, setXem] = useState<Row | null>(null)   // hộp chi tiết cửa hàng (T285)
   const [doiCty, setDoiCty] = useState<{ cn: string; ten: string; cty: string } | null>(null)   // chọn lại công ty, chờ xác nhận (T711)
   const dv = donViHienTai(s)   // cửa hàng thuộc công ty của đơn vị đang mở (T285)
@@ -183,7 +183,8 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
           />
         }
       >
-        <NutDongBo ten="FABi" onDongBo={() => setMo(true)} />
+        {/* Plus, Pro thêm cửa hàng bằng cách mua ở màn Gói thuê bao (QD148) */}
+        {s.goi === 'S' && <NutDongBo ten="FABi" onDongBo={() => setMo(true)} />}
         {/* Tuỳ chỉnh cột cùng hàng nút Đồng bộ lại, bỏ hàng trống bên dưới (T946) */}
         <NutTuyChinhCot cols={cot.colsDu} an={cot.an} coDinh={COT_CO_DINH} macDinh={cot.macDinh} dongBang={cot.dongBang}
           onLuu={cot.luu} onDoRongTuDong={cot.datDoRongTuDong} />

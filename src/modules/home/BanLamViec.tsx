@@ -21,7 +21,7 @@ export function BanLamViec({ sc }: ScreenProps) {
   const chMoi = cuaHangChuaDung(s)   // cửa hàng FABi mới chưa lên sổ ở đơn vị nào (T142)
 
   const viec: { k: string; ic: string; b: string; sub: string; nut: string; to: string; ma?: string; pro?: boolean }[] = [
-    ...(chMoi.length ? [{ k: 'info', ic: 'chinhanh', b: `FABi có ${chMoi.length} cửa hàng mới chưa lên sổ kế toán`, sub: chMoi.map(c => c.ten).join(', '), nut: 'Lên sổ', to: '/app/danh-muc/cua-hang?them=1' }] : []),
+    ...(chMoi.length ? [{ k: 'info', ic: 'chinhanh', b: `FABi có ${chMoi.length} cửa hàng mới chưa lên sổ kế toán`, sub: chMoi.map(c => c.ten).join(', '), nut: s.goi === 'S' ? 'Lên sổ' : 'Mua thêm', to: s.goi === 'S' ? '/app/danh-muc/cua-hang?them=1' : '/app/he-thong/goi-thue-bao' }] : []),
     { k: 'err', ic: 'alert', b: `${loi} đơn POS chưa vào sổ`, sub: noco ? 'Nhóm món "Món mới tháng 10" chưa gắn tài khoản doanh thu' : 'Đơn huỷ sau khi chốt ca, chờ xác nhận', nut: noco ? 'Gắn tài khoản' : 'Xem đơn', to: noco ? '/app/danh-muc/1-2' : '/app/ban-hang/3-1-1' },
     { k: 'warn', ic: 'filein', b: '18 hoá đơn đầu vào chờ hạch toán, 5 hoá đơn lỗi', sub: 'Tải từ iPOS Invoice lúc 09:12 hôm nay', nut: 'Hạch toán', to: '/app/tien-ich/11-4', ma: '11.4', pro: true },   // gói Plus ẩn phân hệ Tiện ích (T721)
     { k: 'warn', ic: 'wallet', b: 'Công nợ quá hạn: 4 khách, 86.400.000 đ', sub: 'Quá hạn nhiều nhất 47 ngày: Công ty CP Du lịch Biển Xanh', nut: 'Xem công nợ', to: '/app/tien/2-2-5', ma: '2.2.5' },

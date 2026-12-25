@@ -72,7 +72,8 @@ export const MCuaHang: FC<ScreenProps> = () => {
           return fold(text).includes(fold(q))
         }}
         // Như web: một nút Đồng bộ FABi mở màn chọn cửa hàng FABi chưa dùng kế toán để lên sổ (T749); màn đó mở thì ẩn nút, khỏi đè nút Lên sổ
-        nutTrai={moThem ? undefined :
+        nutTrai={moThem || s.goi !== 'S' ? undefined :   // Plus, Pro mua cửa hàng ở màn Gói thuê bao (QD148)
+         
           <button
             type="button"
             className="m-nut-fabi-fab"

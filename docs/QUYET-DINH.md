@@ -1576,6 +1576,8 @@ Người dùng dinhlanphuongipacc duyệt bản đề xuất ngày 25/12/2026. T
 - Mã giảm giá tách riêng thuê bao và phí triển khai. Mã triển khai chỉ có ở lần mua đầu.
 - Trong danh sách cửa hàng của đơn vị, tích cửa hàng là Mua hàng hoặc Gia hạn.
 - Ô thông tin đơn vị có nút Thay đổi gói dịch vụ, Mua thêm cửa hàng (Plus, Pro) hoặc Thêm cửa hàng (Standard), Mua phí hỗ trợ thêm. Thêm cửa hàng mở danh sách cửa hàng chưa thuộc MST nào.
+- Nút Đồng bộ lại ở Danh mục Cửa hàng chỉ có ở gói Standard. Gói Plus, Pro muốn thêm cửa hàng phải mua ở màn Gói thuê bao.
+- Mua phí hỗ trợ thêm: nhập người liên hệ, số điện thoại; tích Đồng ý chia sẻ dữ liệu cá nhân mới hiện nút Tiếp tục.
 - Cửa hàng còn hạn gói cũ: hỏi trước khi mua. Khác gói thì quy đổi theo giá sang gói của đơn vị, cùng gói thì cộng tiếp ngày còn lại.
 - Đơn vị Standard thêm được miễn phí cửa hàng không còn hạn (agent đề xuất, chờ người dùng xác nhận).
 - Đổi Plus, Pro: cảnh báo, chọn gói, xác nhận, rồi mua thuê bao gói mới cho mọi cửa hàng còn hạn. Ngày còn lại quy đổi theo giá, hạn mới bằng ngày quy đổi cộng 1 năm.
