@@ -238,7 +238,7 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
           <tbody>
             {dong}
             {hienV1 && dongMa(1, r.giam)}
-            {r.giam > 0 && cong('Cộng thuê bao', r.tam - r.giam)}
+            {r.don > 0 && <tr className="tbao-cong"><td>Cộng thuê bao</td><td colSpan={4}>{r.don} cửa hàng × {nam} năm</td><td className="num">{vnd(r.tam - r.giam)}</td></tr>}
             {r.soNgay > 0 && <Dong rong={3} ten="Triển khai ban đầu" ghi="Bắt buộc" sl={tra ? `${r.soNgay} ngày` : <SoO ten="Số ngày" dv="ngày" v={ngay} min={1} onDoi={setNgay} />} dg={PHI_NGAY} tt={r.soNgay * PHI_NGAY} />}
             {hienBuoi && <Dong rong={3} ten="Buổi triển khai thêm" ghi="Tuỳ chọn" sl={tra ? `${r.soBuoi} buổi` : <SoO ten="Số buổi" dv="buổi" v={buoi} min={0} onDoi={setBuoi} />} dg={PHI_BUOI} tt={r.soBuoi * PHI_BUOI} />}
             {hienV2 && dongMa(2, r.giam2)}
@@ -249,7 +249,6 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
       </div>
       {duoiTong}
       {!tra && <small className="muted">Mã để thử: TB10, TB500 (thuê bao){coPhi && ' · TK20, TK500 (triển khai)'} · DT001 (người giới thiệu).</small>}
-      {!tra && <NguoiGioiThieu />}
     </div>
     <div className="tbao-the tbao-don tbao-cot">
       {tra ? (
@@ -263,6 +262,7 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
       ) : <>
         <FormNguoiMua hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
         <FormHoaDon hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
+        <NguoiGioiThieu />
         <label className="row"><input type="checkbox" checked={dongY} onChange={e => setDongY(e.target.checked)} /> <span>Đồng ý chia sẻ dữ liệu cá nhân<span className="tbao-sao" aria-hidden="true"> *</span></span></label>
         <div className="row">
           <span className="muted" role="status">{loi}</span>
@@ -352,7 +352,6 @@ export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (bu
               </tbody>
             </table>
           </div>
-          {!tra && <NguoiGioiThieu />}
         </div>
         <div className="tbao-the tbao-don tbao-cot">
           {tra ? (
@@ -366,6 +365,7 @@ export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (bu
           ) : <>
             <FormNguoiMua hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
             <FormHoaDon hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
+            <NguoiGioiThieu />
             <label className="row"><input type="checkbox" checked={dongY} onChange={e => setDongY(e.target.checked)} /> <span>Đồng ý chia sẻ dữ liệu cá nhân{sao}</span></label>
             <div className="row">
               <span className="muted" role="status">{loi}</span>
