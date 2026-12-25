@@ -57347,10 +57347,12 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-nhan { margin-left: 8px; height: 19px; vertical-align: middle; }
 .tbao-phieu .tbao-cong td { font-weight: 600; }
 .tbao-phieu .tbao-tong td { font-size: 16px; font-weight: 700; color: var(--ink); border-top: 2px solid var(--ink); }
-.tbao-ma { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.tbao-ma label { font-size: 12.5px; color: var(--muted); min-width: 200px; }
-.tbao-ma .inp { width: 130px; height: 28px; text-transform: uppercase; }
-.tbao-ma small:empty { display: none; }
+.tbao-ma { display: flex; align-items: center; gap: 8px; }
+.tbao-ma label { flex: none; font-size: 12.5px; color: var(--muted); width: 160px; white-space: normal; }
+.tbao-ma .inp { flex: 1; width: 0; min-width: 90px; height: 28px; text-transform: uppercase; }
+.tbao-ma .btn { flex: none; }
+.tbao-phieu td.tbao-ma-bao { font-size: 12.5px; color: #c62828; }
+.tbao-phieu td.tbao-ma-bao.dung { color: #1b7f4b; }
 .tbao-lich { max-width: 420px; gap: 12px; align-items: flex-start; }
 .tbao-lich .f { flex: 1; }
 .tbao-so { width: 64px; height: 28px; text-align: right; }
@@ -57413,8 +57415,8 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-han label { display: flex; flex-wrap: wrap; align-content: start; align-items: center; gap: 2px 6px; padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; }
 .tbao-han label.on { border-color: var(--orange); background: var(--orange-t); }
 .tbao-han input { accent-color: var(--orange); }
-.tbao-han .tbao-uu-dai { margin-left: auto; padding: 0 8px; font-size: 12px; }
-.tbao-han small { flex-basis: 100%; padding-left: 19px; }
+.tbao-han .tbao-uu-dai { margin-left: auto; padding: 1px 10px; font-size: 12px; font-weight: 700; color: #fff; background: linear-gradient(90deg, #e53935, var(--orange)); }
+.tbao-han small { flex-basis: 100%; margin-top: 6px; padding-left: 19px; }
 .tbao-hd-o.nguoi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 600px) { .tbao-hd-o.nguoi { grid-template-columns: minmax(0, 1fr); } }
 .tbao-mst-loi { color: #c62828; font-weight: 400; }

@@ -144,7 +144,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
       goi, co: conHan.length, don: doi ? soDoi : trongDon, them, lanDau: !doi && !daMua,
       ngay, buoi, coBuoi: doi, nam, ...ma,
     })
-    const ghiGia = r.chuoi ? 'Ưu đãi đơn vị (từ 3 cửa hàng)' : 'Giá lẻ'
+    const ghiGia = r.chuoi ? 'Ưu đãi đơn vị (từ 3 cửa hàng)' : undefined
     const hang = (ten: string, n: number) => <Dong ten={`${ten} ${TEN_DAY_DU[goi]}, ${nam} năm${THANG_TANG[nam] ? ` (tặng ${THANG_TANG[nam]} tháng)` : ''}`} ghi={ghiGia} sl={`${n} cửa hàng`} dg={r.donGia} tt={n * r.donGia} />
     const hanSauDoi = muaMoi
       ? themChon.map(d => ({ ...d, goiCu: d.cu, moiDoi: d.cu && d.con ? quyDoi(d.con, d.cu, goi, r.chuoi) : 0 }))

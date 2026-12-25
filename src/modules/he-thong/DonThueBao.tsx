@@ -142,22 +142,24 @@ function OMa({ loai, ma, onAp }: { loai: 1 | 2; ma: string; onAp: (m: string) =>
   const v = VOUCHER[ma]
   const bao = !ma ? '' : !v ? 'Mã không tồn tại.' : v.loai !== loai ? `Mã này dùng cho ${v.loai === 1 ? 'thuê bao' : 'triển khai'}.` : `Đã áp dụng: ${v.ten}.`
   const ap = () => onAp(go.trim().toUpperCase())
-  return (
-    <div className="tbao-ma">
+  const dung = !!v && v.loai === loai
+  // trả về hai ô: ô nhập nằm trong cột Nội dung, ghi chú nằm ở hai cột Số lượng, Đơn giá
+  return (<>
+    <td><div className="tbao-ma">
       <label htmlFor={`tbao-v${loai}`}>{loai === 1 ? 'Mã giảm giá thuê bao' : 'Mã giảm giá phí triển khai'}</label>
       <input id={`tbao-v${loai}`} className="inp" value={go} placeholder="Nhập mã" autoComplete="off"
         onChange={e => { setGo(e.target.value); if (ma) onAp('') }} onKeyDown={e => { if (e.key === 'Enter') ap() }} />
       <button type="button" className="btn sm" onClick={ap}>Áp dụng</button>
-      <small role="status">{bao}</small>
-    </div>
-  )
+    </div></td>
+    <td colSpan={2} className={`tbao-ma-bao${dung ? ' dung' : ''}`} role="status">{bao}</td>
+  </>)
 }
 
 /** Dòng dịch vụ của bảng đơn hàng */
 export function Dong({ ten, ghi, sl, dg, tt }: { ten: string; ghi?: string; sl: ReactNode; dg: number; tt: number }) {
   return (
     <tr>
-      <td>{ten}{ghi && <span className={`chip tbao-nhan${ghi === 'Bắt buộc' ? ' warn' : ghi.startsWith('Giá') ? ' info' : ''}`}>{ghi}</span>}</td>
+      <td>{ten}{ghi && <span className={`chip tbao-nhan${ghi === 'Bắt buộc' ? ' warn' : ghi.startsWith('Ưu') ? ' info' : ''}`}>{ghi}</span>}</td>
       <td className="num">{sl}</td><td className="num">{vnd(dg)}</td><td className="num">{vnd(tt)}</td>
     </tr>
   )
@@ -193,7 +195,7 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
   const lk = (chu: string, k: keyof typeof mo) => <button type="button" className="tbao-lk tbao-link" onClick={() => setMo({ ...mo, [k]: true })}>{chu}</button>
   const dongMa = (loai: 1 | 2, giam: number) => (
     <tr>
-      <td colSpan={3}>{tra ? `Voucher ${loai === 1 ? ma.v1 : ma.v2}` : <OMa loai={loai} ma={loai === 1 ? ma.v1 : ma.v2} onAp={m => setMa(loai === 1 ? { ...ma, v1: m } : { ...ma, v2: m })} />}</td>
+      {tra ? <td colSpan={3}>Voucher {loai === 1 ? ma.v1 : ma.v2}</td> : <OMa loai={loai} ma={loai === 1 ? ma.v1 : ma.v2} onAp={m => setMa(loai === 1 ? { ...ma, v1: m } : { ...ma, v2: m })} />}
       <td className="num">{giam > 0 ? `− ${vnd(giam)}` : ''}</td>
     </tr>
   )
