@@ -1,7 +1,7 @@
 // Danh mục loại tài sản cố định và định khoản mặc định theo TT133 / TT99 (T1128).
 import type { CheDo } from '../../app/che-do'
 import type { TaiSan } from '../../data/tai-san'
-import { getAllCatalogRows } from '../../ui/generic/danhMucStore'
+import { baoDoiDanhMuc, getAllCatalogRows } from '../../ui/generic/danhMucStore'
 
 export interface LoaiTs {
   ma: string
@@ -19,36 +19,71 @@ export const LOAI_MAU: LoaiTs[] = [
   { ma: 'VOHINH', ten: 'Tài sản cố định vô hình', soThang: 36, tk133: ['2113', '2143', '6422'], tk99: ['2135', '2143', '6424'] },
 ]
 
+const suaMau = new Map<string, Record<string, unknown>>()
+
+/** Lưu thay đổi một dòng loại TSCĐ mẫu khi người dùng sửa qua form 1.13 */
+export function luuLoaiMau(val: Record<string, unknown>): void {
+  const ma = String(val.ma ?? '').trim()
+  if (!ma || !LOAI_MAU.some(l => l.ma === ma)) return
+  suaMau.set(ma, { ...val })
+  baoDoiDanhMuc()
+}
+
 function tkTheoCheDo(r: Record<string, unknown>, cheDo: CheDo): { tkNg: string; tkHm: string; tkCp: string } {
+  const mau = LOAI_MAU.find(x => x.ma === r.ma)
+  const macDinh = mau ? (cheDo === 'TT99' ? mau.tk99 : mau.tk133) : undefined
+  if (typeof r.tkNg === 'string' || typeof r.tkHm === 'string' || typeof r.tkCp === 'string') {
+    return {
+      tkNg: String(r.tkNg ?? macDinh?.[0] ?? ''),
+      tkHm: String(r.tkHm ?? macDinh?.[1] ?? ''),
+      tkCp: String(r.tkCp ?? macDinh?.[2] ?? ''),
+    }
+  }
   const cap = cheDo === 'TT99' ? r.tk99 : r.tk133
   if (Array.isArray(cap) && cap.length >= 3) {
     return { tkNg: String(cap[0] ?? ''), tkHm: String(cap[1] ?? ''), tkCp: String(cap[2] ?? '') }
   }
-  if (typeof r.tkNg === 'string' || typeof r.tkHm === 'string' || typeof r.tkCp === 'string') {
-    return { tkNg: String(r.tkNg ?? ''), tkHm: String(r.tkHm ?? ''), tkCp: String(r.tkCp ?? '') }
-  }
-  const mau = LOAI_MAU.find(x => x.ma === r.ma)
-  const macDinh = mau ? (cheDo === 'TT99' ? mau.tk99 : mau.tk133) : ['', '', '']
-  return { tkNg: macDinh[0], tkHm: macDinh[1], tkCp: macDinh[2] }
+  return { tkNg: macDinh?.[0] ?? '', tkHm: macDinh?.[1] ?? '', tkCp: macDinh?.[2] ?? '' }
 }
 
-/** Danh sách loại TSCĐ theo chế độ kế toán, đọc từ danh mục 1.13 và rơi về LOAI_MAU khi chưa có cấu hình */
-export function dsLoaiTs(cheDo: CheDo): { ma: string; ten: string; soThang: number; tkNg: string; tkHm: string; tkCp: string }[] {
-  const dm113 = getAllCatalogRows('1.13')
-  const nguon = dm113.length > 0 ? dm113 : getAllCatalogRows('tscd/1-13')
-  const hopLe = nguon.filter(r => String(r.ma ?? '').trim() !== '' && Number(r.soThang) > 0)
-  if (hopLe.length > 0) {
-    return hopLe.map(r => ({
-      ma: String(r.ma),
-      ten: String(r.ten ?? r.ma),
-      soThang: Number(r.soThang),
-      ...tkTheoCheDo(r, cheDo),
-    }))
-  }
+/** Danh sách 5 loại TSCĐ mẫu đã áp các chỉnh sửa trong phiên theo chế độ kế toán */
+export function dsLoaiMau(
+  cheDo: CheDo,
+): { ma: string; ten: string; soThang: number; tkNg: string; tkHm: string; tkCp: string; _tt?: number }[] {
   return LOAI_MAU.map(l => {
+    const sua = suaMau.get(l.ma)
+    if (sua) {
+      return {
+        ma: l.ma,
+        ten: String(sua.ten ?? l.ten),
+        soThang: Number(sua.soThang) > 0 ? Number(sua.soThang) : l.soThang,
+        ...tkTheoCheDo(sua, cheDo),
+        ...(sua._tt !== undefined ? { _tt: Number(sua._tt) } : {}),
+      }
+    }
     const [tkNg, tkHm, tkCp] = cheDo === 'TT99' ? l.tk99 : l.tk133
     return { ma: l.ma, ten: l.ten, soThang: l.soThang, tkNg, tkHm, tkCp }
   })
+}
+
+/** Danh sách loại TSCĐ theo chế độ kế toán, gộp dòng mẫu đã sửa và dòng thêm mới từ 1.13 */
+export function dsLoaiTs(cheDo: CheDo): { ma: string; ten: string; soThang: number; tkNg: string; tkHm: string; tkCp: string }[] {
+  const gop = new Map<string, { ma: string; ten: string; soThang: number; tkNg: string; tkHm: string; tkCp: string }>()
+  for (const l of dsLoaiMau(cheDo)) {
+    gop.set(l.ma, { ma: l.ma, ten: l.ten, soThang: l.soThang, tkNg: l.tkNg, tkHm: l.tkHm, tkCp: l.tkCp })
+  }
+  for (const r of getAllCatalogRows('1.13')) {
+    const ma = String(r.ma ?? '').trim()
+    const soThang = Number(r.soThang)
+    if (!ma || !(soThang > 0)) continue
+    gop.set(ma, {
+      ma,
+      ten: String(r.ten ?? ma),
+      soThang,
+      ...tkTheoCheDo(r, cheDo),
+    })
+  }
+  return [...gop.values()]
 }
 
 /** Tra thông tin loại TSCĐ theo mã và chế độ */

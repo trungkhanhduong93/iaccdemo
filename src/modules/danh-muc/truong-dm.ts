@@ -12,6 +12,7 @@ import { DS_GT_THUE_SUAT, nhanThueSuat } from './thue-suat'
 import { KhoiQuyDoi } from './QuyDoiDvt'
 import { KhoiPtttQuy } from './QuyPttt'
 import { chiaTheoForm, loiChiaSoDu } from './ChiaSoDuQuy'
+import { dsTaiSan } from '../tscd/kho-ts'
 
 import { createElement, type ReactNode } from 'react'
 import type { Col, Row } from '../types'
@@ -663,52 +664,32 @@ export const TRUONG_DM: Record<string, CauHinhDM> = {
       : k === '_suaCn' && Object.keys(v._suaCn ?? {}).length ? { soDu: Object.values(chiaTheoForm(v) ?? {}).reduce((a, x) => a + x, 0) } : {},
   },
 
-  // 1.13 Tài sản (ASSET)
+  // 1.13 Loại tài sản cố định (T1128)
   '1.13': {
+    tienIch: {
+      xoa: () => true,
+      chanXoa: v => {
+        const ma = String(v.ma ?? '').trim()
+        const n = dsTaiSan().filter(ts => ts.loai === ma).length
+        return n > 0 ? `Loại ${ma} đang có ${n} tài sản, không xoá được.` : null
+      },
+    },
     khoi: [
       {
         ten: 'Thông tin chung',
         truong: [
-          { k: 'ma', nhan: 'Mã tài sản', kieu: 'chu', batBuoc: true, cot: 'ASSET_ID' },
-          { k: 'soTheTs', nhan: 'Số thẻ tài sản', kieu: 'chu', cot: 'ASSET_NO' },
-          { k: 'ten', nhan: 'Tên tài sản', kieu: 'chu', batBuoc: true, caHang: true, cot: 'DESCRIPTION' },
-          { k: 'loai', nhan: 'Loại tài sản', kieu: 'chon', ds: ['Máy móc thiết bị', 'Phương tiện vận tải', 'Nhà cửa vật kiến trúc', 'Thiết bị truyền dẫn', 'Tài sản vô hình'], cot: 'FA_CLASS_ID' },
-          { k: 'dvt', nhan: 'Đơn vị tính', kieu: 'chon', ds: TEN_DVT, cot: 'UNIT' },
-          { k: 'soLuong', nhan: 'Số lượng', kieu: 'so', cot: 'QUANTITY' },
-          { k: 'nuocSx', nhan: 'Nước sản xuất', kieu: 'chu', cot: 'MANU_COUNTRY' },
-          { k: 'namSx', nhan: 'Năm sản xuất', kieu: 'chu', cot: 'MANU_YEAR' },
-        ],
-      },
-      {
-        ten: 'Nguyên giá và khấu hao',
-        truong: [
-          { k: 'ngay', nhan: 'Ngày ghi tăng', kieu: 'ngay', cot: 'USE_DATE' },
-          { k: 'ngayMua', nhan: 'Ngày mua', kieu: 'ngay', cot: 'PURCHASE_DATE' },
-          { k: 'ng', nhan: 'Nguyên giá', kieu: 'tien', batBuoc: true, cot: 'ORIG_TRAN_ID' },
-          { k: 'ppKh', nhan: 'Phương pháp khấu hao', kieu: 'chon', ds: ['Đường thẳng', 'Số dư giảm dần có điều chỉnh', 'Theo sản lượng'], cot: 'DEP_METHOD_ID' },
-          { k: 'kh', nhan: 'Số tháng khấu hao', kieu: 'so', batBuoc: true, cot: 'DEP_LENGTH' },
-        ],
-      },
-      {
-        ten: 'Bộ phận sử dụng',
-        truong: [
-          { k: 'bpSuDung', nhan: 'Bộ phận / Cửa hàng', kieu: 'chon', ds: ['Bếp Lê Lợi', 'Bar Lê Lợi', 'Bếp Thảo Điền', 'Văn phòng', 'Kho tổng'], cot: 'ORGANIZATION_ID' },
-          { k: 'nguoiSuDung', nhan: 'Người sử dụng', kieu: 'chu', cot: 'PR_DETAIL_ID' },
-        ],
-      },
-      {
-        ten: 'Tài khoản hạch toán',
-        cheDo: ['TT133', 'TT99'],
-        truong: [
-          { k: 'tkTs', nhan: 'TK tài sản', kieu: 'chon', cot: 'FA_ACCOUNT_ID' },
-          { k: 'tkHm', nhan: 'TK hao mòn', kieu: 'chon', cot: 'DEP_ACCOUNT_ID' },
-          { k: 'tkCp', nhan: 'TK chi phí khấu hao', kieu: 'chon', cot: 'EXPENSE_ACCOUNT_ID' },
+          { k: 'ma', nhan: 'Mã loại', kieu: 'chu', batBuoc: true },
+          { k: 'ten', nhan: 'Tên loại', kieu: 'chu', batBuoc: true, caHang: true },
+          { k: 'soThang', nhan: 'Số tháng KH', kieu: 'so', batBuoc: true },
+          { k: 'tkNg', nhan: 'TK nguyên giá', kieu: 'chon', batBuoc: true },
+          { k: 'tkHm', nhan: 'TK hao mòn', kieu: 'chon', batBuoc: true },
+          { k: 'tkCp', nhan: 'TK chi phí', kieu: 'chon', batBuoc: true },
         ],
       },
       {
         ten: 'Trạng thái',
         truong: [
-          { k: '_tt', nhan: 'Đang sử dụng', kieu: 'tich', caHang: true, cot: 'ACTIVE' },
+          { k: '_tt', nhan: 'Đang sử dụng', kieu: 'tich', caHang: true },
         ],
       },
     ],
