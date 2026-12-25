@@ -8,6 +8,10 @@ import {
   loiBienDong,
   loiTinhKhauHao,
   loiXoaKhauHao,
+  lichKhauHao,
+  doanSuDung,
+  mucThang,
+  ngayHetKh,
 } from '../src/data/tai-san.ts'
 
 function kiem(ten, ra, dung) {
@@ -230,5 +234,125 @@ kiem('dgGiuaThang 10/2026', khauHaoThang(theoMa('TS001'), bdDgGiua, { thang: 10,
 const ttDgGiua = tinhTrang(theoMa('TS001'), bdDgGiua, '31/10/2026')
 kiem('dgGiuaThang nguyenGia', ttDgGiua.nguyenGia, 507_899_194)
 kiem('dgGiuaThang conLai', ttDgGiua.conLai, 335_322_581)
+
+// 10. G1 (1): haoMonDau và soThang = 0
+const tsHmDau = {
+  ma: 'TS_HMDAU',
+  ten: 'Máy dùng trước',
+  loai: 'MMTB',
+  dvt: 'cái',
+  soLuong: 1,
+  ngayTang: '01/10/2026',
+  ngayKh: '01/10/2026',
+  nguyenGia: 100_000_000,
+  haoMonDau: 40_000_000,
+  soThang: 20,
+  ch: 'q1',
+}
+kiem('haoMonDau 10/2026', khauHaoThang(tsHmDau, [], { thang: 10, nam: 2026 }).tien, 3_000_000)
+const ttHmDau = tinhTrang(tsHmDau, [], '31/10/2026')
+kiem('haoMonDau tinhTrang haoMon', ttHmDau.haoMon, 43_000_000)
+kiem('haoMonDau tinhTrang conLai', ttHmDau.conLai, 57_000_000)
+
+const tsKhongKh = { ...tsHmDau, ma: 'TS_0THANG', soThang: 0 }
+kiem('soThang 0 khauHao', khauHaoThang(tsKhongKh, [], { thang: 10, nam: 2026 }).tien, 0)
+kiem('soThang 0 lich', lichKhauHao(tsKhongKh, []), [])
+kiem('soThang 0 mucThang', mucThang(tsKhongKh, [], '31/10/2026'), { muc: 0, soThang: 0 })
+kiem('soThang 0 ngayHetKh', ngayHetKh(tsKhongKh, []), '')
+
+// 11. G1 (2): lichKhauHao
+const lichTs1 = lichKhauHao(ts1, [])
+kiem('lich TS001 soDong', lichTs1.length, 48)
+kiem('lich TS001 dongCuoi k', lichTs1[47].k, { thang: 5, nam: 2029 })
+kiem('lich TS001 dongCuoi cuoiKy', lichTs1[47].cuoiKy, 0)
+
+const lichTsMoi = lichKhauHao(tsMoi, [])
+kiem('lich tsMoi soDong', lichTsMoi.length, 37)
+kiem('lich tsMoi dongDau', lichTsMoi[0].tien, 1_720_430)
+kiem('lich tsMoi dongCuoi k', lichTsMoi[36].k, { thang: 10, nam: 2029 })
+kiem('lich tsMoi dongCuoi tien', lichTsMoi[36].tien, 1_612_915)
+kiem(
+  'lich tsMoi tongTien',
+  lichTsMoi.reduce((s, d) => s + d.tien, 0),
+  120_000_000,
+)
+
+const bdDgDc = [
+  { kieu: 'dg', ma: 'TS001', so: 'DGL2611-0001', ngay: '01/11/2026', conLaiMoi: 341_000_000, soThangMoi: 31 },
+  { kieu: 'dc', ma: 'TS001', so: 'DCTS2612-0001', ngay: '10/12/2026', chMoi: 'q5' },
+]
+const lichDgDc = lichKhauHao(ts1, bdDgDc)
+const dong12 = lichDgDc.filter((d) => d.k.thang === 12 && d.k.nam === 2026)
+kiem('lich dg+dc 12/2026 soDong', dong12.length, 2)
+kiem('lich dg+dc 12/2026 q1', { ch: dong12[0].ch, tien: dong12[0].tien }, { ch: 'q1', tien: 3_193_548 })
+kiem('lich dg+dc 12/2026 q5', { ch: dong12[1].ch, tien: dong12[1].tien }, { ch: 'q5', tien: 7_806_452 })
+kiem('lich dg+dc 12/2026 noiSoDu', dong12[1].dauKy, dong12[0].cuoiKy)
+
+// Điều chuyển đúng ngày 01 chỉ ra 1 dòng
+const bdDcNgay1 = [{ kieu: 'dc', ma: 'TS001', so: 'DCTS2612-0002', ngay: '01/12/2026', chMoi: 'q5' }]
+const dongDc1 = lichKhauHao(ts1, bdDcNgay1).filter((d) => d.k.thang === 12 && d.k.nam === 2026)
+kiem('lich dc ngay 01 soDong', dongDc1.length, 1)
+kiem('lich dc ngay 01 ch', dongDc1[0].ch, 'q5')
+
+// Ngừng có ngày lại: bỏ tháng tiền 0, nối lại từ tháng có ngayLai
+const lichNgungLai = lichKhauHao(theoMa('TS004'), bdNgungCoLai)
+kiem(
+  'lich ngung coLai bo thang 11/2026',
+  lichNgungLai.some((d) => d.k.thang === 11 && d.k.nam === 2026),
+  false,
+)
+
+// 12. G1 (3): doanSuDung
+const doan = doanSuDung(ts1, bdDgDc, 'TS2506-0001')
+kiem('doanSuDung soDoan', doan.length, 3)
+kiem(
+  'doanSuDung kieu',
+  doan.map((d) => d.kieu),
+  ['tang', 'dg', 'dc'],
+)
+kiem(
+  'doanSuDung muc',
+  doan.map((d) => d.muc),
+  [10_125_000, 11_000_000, 11_000_000],
+)
+kiem(
+  'doanSuDung ngay',
+  doan.map((d) => [d.tuNgay, d.denNgay]),
+  [
+    ['01/06/2025', '31/10/2026'],
+    ['01/11/2026', '09/12/2026'],
+    ['10/12/2026', ''],
+  ],
+)
+
+const doanTl = doanSuDung(theoMa('TS002'), bdTl, 'TS2404-0001')
+kiem('doanSuDung tl cuoi', doanTl[doanTl.length - 1].tuNgay, '15/10/2026')
+kiem('doanSuDung tl denNgay', doanTl[doanTl.length - 1].denNgay, '15/10/2026')
+
+const doanNgungLai = doanSuDung(theoMa('TS004'), bdNgungCoLai, 'TS2606-0001')
+kiem(
+  'doanSuDung ngung+lai kieu',
+  doanNgungLai.map((d) => d.kieu),
+  ['tang', 'ngung', 'lai'],
+)
+
+// 13. G1 (4): mucThang
+kiem('mucThang TS004 30/09/2026', mucThang(theoMa('TS004'), [], '30/09/2026'), { muc: 3_600_000, soThang: 60 })
+kiem('mucThang TS001 sau dg', mucThang(ts1, bdDgDc, '30/11/2026'), { muc: 11_000_000, soThang: 31 })
+
+// 14. G1 (5): ngayHetKh
+const hetKhMau = {
+  TS001: '31/05/2029',
+  TS002: '10/04/2027',
+  TS003: '31/07/2028',
+  TS004: '02/06/2031',
+  TS005: '07/04/2031',
+}
+for (const [ma, dung] of Object.entries(hetKhMau)) {
+  kiem(`ngayHetKh ${ma}`, ngayHetKh(theoMa(ma), []), dung)
+}
+kiem('ngayHetKh TS004 ngung', ngayHetKh(theoMa('TS004'), bdNgungKhongLai), '')
+kiem('ngayHetKh TS002 tl', ngayHetKh(theoMa('TS002'), bdTl), '15/10/2026')
+kiem('ngayHetKh TS004 ngung+lai', ngayHetKh(theoMa('TS004'), bdNgungCoLai), '23/07/2031')
 
 console.log('Không có lỗi.')

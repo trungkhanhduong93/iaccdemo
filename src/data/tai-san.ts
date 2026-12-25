@@ -52,6 +52,8 @@ export const TAI_SAN_MAU: TaiSan[] = [
     nguyenGia: 486_000_000,
     soThang: 48,
     ch: 'q1',
+    soHieu: 'BPL-2501',
+    nguoiDung: 'Nguyễn Minh Tuấn',
   },
   {
     ma: 'TS002',
@@ -64,6 +66,8 @@ export const TAI_SAN_MAU: TaiSan[] = [
     nguyenGia: 90_500_000,
     soThang: 36,
     ch: 'q1',
+    soHieu: 'TD-1500',
+    nguoiDung: 'Nguyễn Minh Tuấn',
   },
   {
     ma: 'TS003',
@@ -76,6 +80,8 @@ export const TAI_SAN_MAU: TaiSan[] = [
     nguyenGia: 267_000_000,
     soThang: 36,
     ch: 'q5',
+    soHieu: 'LM-2AV',
+    nguoiDung: 'Lê Thị Hoa',
   },
   {
     ma: 'TS004',
@@ -88,6 +94,8 @@ export const TAI_SAN_MAU: TaiSan[] = [
     nguyenGia: 216_000_000,
     soThang: 60,
     ch: 'td',
+    soHieu: 'DH-VRV4',
+    nguoiDung: 'Phạm Quốc Bảo',
   },
   {
     ma: 'TS005',
@@ -100,6 +108,8 @@ export const TAI_SAN_MAU: TaiSan[] = [
     nguyenGia: 546_800_000,
     soThang: 72,
     ch: 'td',
+    soHieu: '51D-268.15',
+    nguoiDung: 'Phạm Quốc Bảo',
   },
 ]
 
@@ -113,6 +123,8 @@ interface SuKienNgay {
   ngaySo: number
   thuTu: number
   loai: 'dc' | 'dg' | 'ngung' | 'lai' | 'tl'
+  ngay: string
+  so: string
   chMoi?: string
   conLaiMoi?: number
   soThangMoi?: number
@@ -160,6 +172,23 @@ function kyTiep(k: KyTs): KyTs {
   return { thang: k.thang + 1, nam: k.nam }
 }
 
+function fmtNgayUtc(dt: Date): string {
+  const d = dt.getUTCDate()
+  const m = dt.getUTCMonth() + 1
+  const y = dt.getUTCFullYear()
+  return `${d < 10 ? `0${d}` : d}/${m < 10 ? `0${m}` : m}/${y}`
+}
+
+function ngayTruoc(s: string): string {
+  const n = parseNgay(s)
+  return fmtNgayUtc(new Date(Date.UTC(n.y, n.m - 1, n.d - 1)))
+}
+
+function ngayThanhMs(s: string): number {
+  const n = parseNgay(s)
+  return Date.UTC(n.y, n.m - 1, n.d)
+}
+
 function fmtKy(k: KyTs): string {
   const mm = k.thang < 10 ? `0${k.thang}` : `${k.thang}`
   return `${mm}/${k.nam}`
@@ -179,26 +208,30 @@ function taoSuKien(ma: string, bd: BienDong[]): SuKienNgay[] {
     if (b.ma !== ma) continue
     const ngaySo = ngayThanhSo(parseNgay(b.ngay))
     if (b.kieu === 'dc') {
-      ds.push({ ngaySo, thuTu: thuTuSuKien('dc'), loai: 'dc', chMoi: b.chMoi })
+      ds.push({ ngaySo, thuTu: thuTuSuKien('dc'), loai: 'dc', ngay: b.ngay, so: b.so, chMoi: b.chMoi })
     } else if (b.kieu === 'dg') {
       ds.push({
         ngaySo,
         thuTu: thuTuSuKien('dg'),
         loai: 'dg',
+        ngay: b.ngay,
+        so: b.so,
         conLaiMoi: b.conLaiMoi,
         soThangMoi: b.soThangMoi,
       })
     } else if (b.kieu === 'ngung') {
-      ds.push({ ngaySo, thuTu: thuTuSuKien('ngung'), loai: 'ngung' })
+      ds.push({ ngaySo, thuTu: thuTuSuKien('ngung'), loai: 'ngung', ngay: b.ngay, so: b.so })
       if (b.ngayLai && b.ngayLai.trim() !== '') {
         ds.push({
           ngaySo: ngayThanhSo(parseNgay(b.ngayLai)),
           thuTu: thuTuSuKien('lai'),
           loai: 'lai',
+          ngay: b.ngayLai,
+          so: b.so,
         })
       }
     } else if (b.kieu === 'tl') {
-      ds.push({ ngaySo, thuTu: thuTuSuKien('tl'), loai: 'tl' })
+      ds.push({ ngaySo, thuTu: thuTuSuKien('tl'), loai: 'tl', ngay: b.ngay, so: b.so })
     }
   }
   ds.sort((a, b) => a.ngaySo - b.ngaySo || a.thuTu - b.thuTu)
@@ -368,27 +401,31 @@ function tinhMotThang(
   return { tien: tongThang, theoCh }
 }
 
-function chayDenNgay(
+function khoiTaoTrangThai(ts: TaiSan): TrangThaiChay {
+  const hmDau = Math.max(0, ts.haoMonDau ?? 0)
+  const giaTinh = Math.max(0, ts.nguyenGia - hmDau)
+  return {
+    nguyenGia: ts.nguyenGia,
+    gia: giaTinh,
+    soThang: ts.soThang,
+    haoMon: hmDau,
+    conLai: giaTinh,
+    ch: ts.ch,
+    dangNgung: false,
+    daTl: false,
+  }
+}
+
+function chayTheoSuKien(
   ts: TaiSan,
-  bd: BienDong[],
+  suKien: SuKienNgay[],
   den: Ngay,
 ): { st: TrangThaiChay; thangCuoi: { tien: number; theoCh: { ch: string; tien: number }[] } } {
   const ngayKh = parseNgay(ts.ngayKh)
   const ngayKhSo = ngayThanhSo(ngayKh)
   const denSo = ngayThanhSo(den)
 
-  const st: TrangThaiChay = {
-    nguyenGia: ts.nguyenGia,
-    gia: ts.nguyenGia,
-    soThang: ts.soThang,
-    haoMon: 0,
-    conLai: ts.nguyenGia,
-    ch: ts.ch,
-    dangNgung: false,
-    daTl: false,
-  }
-
-  const suKien = taoSuKien(ts.ma, bd)
+  const st = khoiTaoTrangThai(ts)
   const idxRef = { idx: 0 }
 
   let kyBatDau: KyTs = { thang: ngayKh.m, nam: ngayKh.y }
@@ -418,6 +455,14 @@ function chayDenNgay(
   }
 
   return { st, thangCuoi }
+}
+
+function chayDenNgay(
+  ts: TaiSan,
+  bd: BienDong[],
+  den: Ngay,
+): { st: TrangThaiChay; thangCuoi: { tien: number; theoCh: { ch: string; tien: number }[] } } {
+  return chayTheoSuKien(ts, taoSuKien(ts.ma, bd), den)
 }
 
 export function khauHaoThang(ts: TaiSan, bd: BienDong[], k: KyTs): KhThang {
@@ -510,4 +555,169 @@ export function loiXoaKhauHao(k: KyTs, daTinh: KyTs): string | undefined {
     return `Xoá khấu hao tháng ${fmtKy(daTinh)} trước.`
   }
   return undefined
+}
+
+export interface DongLich {
+  k: KyTs
+  ch: string
+  dauKy: number
+  tien: number
+  luyKe: number
+  cuoiKy: number
+}
+
+/** Sinh lịch khấu hao từng tháng từ tháng bắt đầu tới khi hết, thanh lý hoặc ngừng hẳn. */
+export function lichKhauHao(ts: TaiSan, bd: BienDong[]): DongLich[] {
+  if (ts.soThang <= 0) return []
+  const st = khoiTaoTrangThai(ts)
+  if (st.conLai <= 0) return []
+
+  const ngayKh = parseNgay(ts.ngayKh)
+  const ngayKhSo = ngayThanhSo(ngayKh)
+  const suKien = taoSuKien(ts.ma, bd)
+  const idxRef = { idx: 0 }
+
+  let cur: KyTs = { thang: ngayKh.m, nam: ngayKh.y }
+  if (suKien.length > 0) {
+    const skDau = suKien[0].ngaySo
+    const kySk: KyTs = { thang: Math.floor((skDau % 10000) / 100), nam: Math.floor(skDau / 10000) }
+    if (kyThanhSo(kySk) < kyThanhSo(cur)) cur = kySk
+  }
+
+  const ds: DongLich[] = []
+  for (let buoc = 0; buoc < 2400; buoc++) {
+    const kq = tinhMotThang(st, suKien, idxRef, ngayKhSo, cur.thang, cur.nam, soNgayTrongThang(cur.thang, cur.nam))
+    if (kq.tien > 0) {
+      let chayConLai = st.conLai + kq.tien
+      let chayLuyKe = st.haoMon - kq.tien
+      for (const item of kq.theoCh) {
+        if (item.tien <= 0) continue
+        const dauKy = chayConLai
+        const luyKe = chayLuyKe + item.tien
+        const cuoiKy = chayConLai - item.tien
+        ds.push({ k: { thang: cur.thang, nam: cur.nam }, ch: item.ch, dauKy, tien: item.tien, luyKe, cuoiKy })
+        chayConLai = cuoiKy
+        chayLuyKe = luyKe
+      }
+    }
+
+    if (st.conLai <= 0 || st.daTl) break
+    if (st.dangNgung && !suKien.slice(idxRef.idx).some((s) => s.loai === 'lai')) break
+    if (st.soThang <= 0 && !suKien.slice(idxRef.idx).some((s) => s.loai === 'dg' && (s.soThangMoi ?? 0) > 0)) break
+    cur = kyTiep(cur)
+  }
+
+  return ds
+}
+
+export interface DoanSuDung {
+  kieu: 'tang' | 'dg' | 'dc' | 'ngung' | 'lai' | 'tl'
+  so: string
+  tuNgay: string
+  denNgay: string
+  ch: string
+  nguyenGia: number
+  haoMonDau: number
+  conLaiDau: number
+  soThang: number
+  muc: number
+}
+
+/** Tách quá trình sử dụng tài sản thành từng đoạn từ ghi tăng qua các biến động. */
+export function doanSuDung(ts: TaiSan, bd: BienDong[], soTang: string): DoanSuDung[] {
+  const stDau = khoiTaoTrangThai(ts)
+  const ds: DoanSuDung[] = [
+    {
+      kieu: 'tang',
+      so: soTang,
+      tuNgay: ts.ngayKh,
+      denNgay: '',
+      ch: stDau.ch,
+      nguyenGia: stDau.nguyenGia,
+      haoMonDau: stDau.haoMon,
+      conLaiDau: stDau.conLai,
+      soThang: stDau.soThang,
+      muc: stDau.soThang > 0 ? Math.round(stDau.gia / stDau.soThang) : 0,
+    },
+  ]
+
+  const evs = taoSuKien(ts.ma, bd)
+  for (let i = 0; i < evs.length; i++) {
+    const ev = evs[i]
+    const truoc = ngayTruoc(ev.ngay)
+    const { st } = chayTheoSuKien(ts, evs.slice(0, i), parseNgay(truoc))
+    for (let j = 0; j < i; j++) {
+      if (evs[j].ngaySo === ev.ngaySo) apSuKienDauNgay(st, evs[j])
+    }
+    if (ev.loai === 'tl') st.daTl = true
+    else apSuKienDauNgay(st, ev)
+
+    ds[ds.length - 1].denNgay = truoc
+    const dungKh = ev.loai === 'ngung' || ev.loai === 'tl'
+    ds.push({
+      kieu: ev.loai,
+      so: ev.so,
+      tuNgay: ev.ngay,
+      denNgay: ev.loai === 'tl' ? ev.ngay : '',
+      ch: st.ch,
+      nguyenGia: st.nguyenGia,
+      haoMonDau: st.haoMon,
+      conLaiDau: st.conLai,
+      soThang: ev.loai === 'tl' ? 0 : st.soThang,
+      muc: !dungKh && st.soThang > 0 ? Math.round(st.gia / st.soThang) : 0,
+    })
+
+    if (ev.loai === 'tl') break
+  }
+
+  return ds
+}
+
+/** Lấy giá tính khấu hao và số tháng đang hiệu lực tới hết ngày chỉ định. */
+export function mucThang(ts: TaiSan, bd: BienDong[], ngay: string): { muc: number; soThang: number } {
+  const { st } = chayDenNgay(ts, bd, parseNgay(ngay))
+  if (st.daTl || st.conLai <= 0 || st.gia <= 0 || st.soThang <= 0) {
+    return { muc: 0, soThang: 0 }
+  }
+  return { muc: Math.round(st.gia / st.soThang), soThang: st.soThang }
+}
+
+/** Tính ngày hết khấu hao theo đoạn hiện hành và các quãng ngừng có khấu hao lại. */
+export function ngayHetKh(ts: TaiSan, bd: BienDong[]): string {
+  const bdTs = bd
+    .filter((b) => b.ma === ts.ma)
+    .sort((a, b) => ngayThanhSo(parseNgay(a.ngay)) - ngayThanhSo(parseNgay(b.ngay)))
+
+  const tl = bdTs.find((b) => b.kieu === 'tl')
+  if (tl) return tl.ngay
+
+  const ngungs = bdTs.filter((b): b is Extract<BienDong, { kieu: 'ngung' }> => b.kieu === 'ngung')
+  const ngungCuoi = ngungs[ngungs.length - 1]
+  if (ngungCuoi && (!ngungCuoi.ngayLai || ngungCuoi.ngayLai.trim() === '')) {
+    return ''
+  }
+
+  const dgs = bdTs.filter((b): b is Extract<BienDong, { kieu: 'dg' }> => b.kieu === 'dg')
+  const dgCuoi = dgs[dgs.length - 1]
+  const ngayGoc = dgCuoi ? dgCuoi.ngay : ts.ngayKh
+  const soThang = dgCuoi ? dgCuoi.soThangMoi : ts.soThang
+  if (soThang <= 0) return ''
+
+  const gocMs = ngayThanhMs(ngayGoc)
+  let ngayNgung = 0
+  for (const ng of ngungs) {
+    if (!ng.ngayLai || ng.ngayLai.trim() === '') continue
+    const tuMs = Math.max(gocMs, ngayThanhMs(ng.ngay))
+    const denMs = ngayThanhMs(ng.ngayLai)
+    if (denMs > tuMs) {
+      ngayNgung += Math.round((denMs - tuMs) / 86_400_000)
+    }
+  }
+
+  const n = parseNgay(ngayGoc)
+  const tongThang = n.y * 12 + (n.m - 1) + soThang
+  const ny = Math.floor(tongThang / 12)
+  const nm = (tongThang % 12) + 1
+  const nd = Math.min(n.d, soNgayTrongThang(nm, ny))
+  return fmtNgayUtc(new Date(Date.UTC(ny, nm - 1, nd - 1 + ngayNgung)))
 }

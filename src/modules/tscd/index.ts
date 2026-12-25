@@ -6,6 +6,7 @@ import { SO_BO_SUNG } from '../bao-cao/so-bo-sung'
 import { BC_TS } from './bao-cao-ts'
 import { tinhTrang } from '../../data/tai-san'
 import { dsBienDong, dsTaiSan, thangDaTinh } from './kho-ts'
+import './sinh-kh'   // nạp sẵn chứng từ khấu hao tháng 08, 09/2026
 
 const TEN_LOAI: Record<string, string> = {
   MMTB: 'Máy móc thiết bị',
