@@ -57404,9 +57404,13 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 
 /* ── Gói thuê bao: thông tin thanh toán (T1143) ── */
 .tbao-tt-ten { font-size: 15px; color: var(--ink); }
-.tbao-hai { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px; }
-.tbao-hai > .card { flex: 1 1 560px; min-width: 0; }
-.tbao-hai > .card.tbao-cot { flex: 1 1 380px; max-width: 852px; }
+.gtb-page.tbao:has(.tbao-hai) { max-width: none; width: 100%; }
+.tbao-luong:has(> .tbao-hai) { max-width: none; }
+.tbao-hai { display: flex; flex-wrap: wrap; align-items: stretch; }
+.tbao-hai > .tbao-the.tbao-don { flex: 3 1 600px; min-width: 0; max-width: none; }
+.tbao-hai > .tbao-the.tbao-don.tbao-cot { flex: 2 1 380px; border-left: 1px solid var(--line); }
+.tbao-hai .tbao-phieu th:first-child { width: 54%; }
+.tbao-hai .tbao-ma label { width: 170px; }
 .tbao-cot .tbao-hd-o { grid-template-columns: minmax(0, 200px) minmax(0, 1fr); }
 .tbao-cot .tbao-hd-o.nguoi { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 @media (max-width: 600px) { .tbao-cot .tbao-hd-o { grid-template-columns: minmax(0, 1fr); } }
@@ -57426,8 +57430,9 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-hd-o.nguoi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 600px) { .tbao-hd-o.nguoi { grid-template-columns: minmax(0, 1fr); } }
 .tbao-mst-loi { color: #c62828; font-weight: 400; }
-.tbao-mst { display: flex; align-items: center; gap: 4px; }
-.tbao-mst .inp { flex: 1; min-width: 0; }
+.tbao-mst { position: relative; display: flex; }
+.tbao-mst .inp { flex: 1; min-width: 0; padding-right: 34px; }
+.tbao-mst .icon-btn { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; }
 .tbao-ghichu { max-width: 420px; }
 .tbao-ghichu textarea { height: auto; padding-top: 8px; resize: vertical; }
 .tbao-qr-ma { width: 232px; height: 232px; border: 1px solid var(--line); border-radius: 10px; }

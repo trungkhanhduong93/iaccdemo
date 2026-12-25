@@ -203,8 +203,8 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
   const bamTra = () => { const l = loiHoaDon(hd, true); setLoi(l); if (!l) setTra(true) }
 
   return (
-    <div className="tbao-hai">
-    <div className="card tbao-the tbao-don">
+    <div className="card tbao-hai">
+    <div className="tbao-the tbao-don">
       <div className="row tbao-dau">
         <b><Icon n="receipt" className="ic sm" /> Đơn hàng</b>
         {!tra && (
@@ -246,7 +246,7 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
       {duoiTong}
       {!tra && <small className="muted">Mã để thử: TB10, TB500 (thuê bao){coPhi && ' · TK20, TK500 (triển khai)'}.</small>}
     </div>
-    <div className="card tbao-the tbao-don tbao-cot">
+    <div className="tbao-the tbao-don tbao-cot">
       {tra ? (
         <div className="tbao-qr">
           <ThongTinThanhToan tien={r.tra} noiDung={noiDung} />
