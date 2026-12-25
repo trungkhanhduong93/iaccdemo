@@ -5,7 +5,6 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 ## 25/12/2026
 
 - T1141: Điện thoại gói Pro, xem phiếu chuyển quỹ có thẻ Hạch toán giống Nhập mua, thay cho thẻ Đính kèm.
-- T1140: Ẩn màn Đối soát bán hàng với POS ở cả ba gói. Bàn làm việc gói Plus bỏ dòng việc và bước khoá sổ dẫn tới màn này.
 - T1140: Ẩn màn Đối soát bán hàng với POS và Đối soát tự động giữa các hệ thống ở cả ba gói. Bàn làm việc, Tổng quan, Cảnh báo bỏ các dòng dẫn tới hai màn này.
 - T1139: Báo cáo bán hàng chọn được Cửa hàng, Kho hàng. Đổi Doanh thu thành Thành tiền, thêm cột Giảm giá, Chiết khấu, Phí dịch vụ, Doanh thu trước thuế, Tiền thuế, Tổng tiền sau thuế, Giá vốn, Tiền vốn, Lãi gộp. Cột Cửa hàng, Kho hàng, TK kho bật ở nút Tuỳ chỉnh.
 - T1138: Điện thoại gói Pro, phiếu chuyển quỹ hiện hạch toán theo quỹ, vd tiền mặt sang ngân hàng là Nợ 1121, Có 1111. Gói Plus bỏ dòng Nợ, Có khi lập phiếu thu, chi, chuyển quỹ.
