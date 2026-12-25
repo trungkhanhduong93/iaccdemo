@@ -6,26 +6,56 @@ import { Icon } from '../../ui/Icon'
 import { Logo } from '../../ui/Logo'
 import { Pk } from '../../ui/Page'
 import { dsDonVi, useSession } from '../../app/session'
-import { locMst, traCuuMstDm } from '../danh-muc/tra-mst'
+import { locCccd, locMst, traCuuMstDm } from '../danh-muc/tra-mst'
 import { MaVietQr, chuoiVietQr } from '../../ui/MaVietQr'
 
 type KetQua = ReturnType<typeof tinhDon>
 export interface MaDaAp { v1: string; v2: string }
-export interface HoaDon { mst: string; ten: string; diaChi: string; nguoiMua: string; email: string }
+export interface HoaDon { mst: string; ten: string; diaChi: string; nguoiMua: string; email: string; sdt: string; cccd: string; khongLay?: boolean }
 
-const O_HD: [keyof HoaDon, string][] = [['mst', 'Mã số thuế'], ['ten', 'Tên đơn vị'], ['diaChi', 'Địa chỉ'], ['nguoiMua', 'Họ tên người mua hàng'], ['email', 'Email']]
+type OHd = 'mst' | 'ten' | 'diaChi' | 'email' | 'nguoiMua' | 'sdt' | 'cccd'
+const O_HD: [OHd, string][] = [['mst', 'Mã số thuế'], ['ten', 'Tên đơn vị'], ['diaChi', 'Địa chỉ'], ['email', 'Email']]
+const O_NGUOI: [OHd, string][] = [['nguoiMua', 'Tên người mua hàng'], ['sdt', 'Số điện thoại'], ['cccd', 'Số CCCD']]
 const LOI_MST = 'Mã số thuế gồm 10 số, 12 số, hoặc 14 ký tự dạng 0123456789-001'
 const mstDung = (mst: string) => /^(\d{10}|\d{12}|\d{10}-\d{3})$/.test(mst)
+const thieuO = (hd: HoaDon, ds: [OHd, string][]) => ds.filter(([k]) => !hd[k].trim()).map(o => o[1].charAt(0).toLowerCase() + o[1].slice(1))
 
-export function loiHoaDon(hd: HoaDon) {
+/** coNguoi: đơn mua thuê bao bắt buộc đủ người liên hệ mua hàng. Không lấy hoá đơn thì bỏ qua thông tin xuất hoá đơn */
+export function loiHoaDon(hd: HoaDon, coNguoi = false) {
+  if (coNguoi) {
+    const thieu = thieuO(hd, O_NGUOI)
+    if (thieu.length) return `Còn thiếu: ${thieu.join(', ')}.`
+    if (!/^0\d{9}$/.test(hd.sdt)) return 'Số điện thoại gồm 10 số, bắt đầu bằng 0.'
+    if (!/^\d{12}$/.test(hd.cccd)) return 'Số CCCD gồm 12 số.'
+  }
+  if (hd.khongLay) return ''
   if (hd.mst.trim() && !mstDung(hd.mst.trim())) return LOI_MST
-  const thieu = O_HD.filter(([k]) => !hd[k].trim()).map(o => o[1].toLowerCase())
+  const thieu = thieuO(hd, O_HD)
   if (thieu.length) return `Còn thiếu: ${thieu.join(', ')}.`
   return /^\S+@\S+\.\S+$/.test(hd.email.trim()) ? '' : 'Email chưa đúng dạng.'
 }
+
+/** Thông tin người liên hệ mua hàng, mọi ô bắt buộc */
+function FormNguoiMua({ hd, onDoi }: { hd: HoaDon; onDoi: (hd: HoaDon) => void }) {
+  const loc: Partial<Record<OHd, (v: string) => string>> = { sdt: v => v.replace(/\D/g, '').slice(0, 10), cccd: locCccd }
+  return (
+    <div className="tbao-hd">
+      <b>Thông tin người liên hệ mua hàng</b>
+      <div className="tbao-hd-o nguoi">
+        {O_NGUOI.map(([k, ten]) => (
+          <label key={k}><span>{ten}<span className="tbao-sao" aria-hidden="true"> *</span></span>
+            <input className="inp" required inputMode={k === 'nguoiMua' ? 'text' : 'numeric'} value={hd[k]} onChange={e => onDoi({ ...hd, [k]: loc[k]?.(e.target.value) ?? e.target.value })} />
+          </label>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function FormHoaDon({ hd, onDoi }: { hd: HoaDon; onDoi: (hd: HoaDon) => void }) {
   const { s } = useSession()
   const [loiTra, setLoiTra] = useState('')
+  const [tenCu, setTenCu] = useState('')   // trả lại tên đơn vị khi chọn lại Có lấy hoá đơn
   // Kính lúp cuối ô Mã số thuế: MST của đơn vị trong tài khoản lấy đúng đơn vị đó, MST khác tra như màn xuất hoá đơn (giả lập)
   const tra = () => {
     const so = hd.mst.trim()
@@ -37,7 +67,13 @@ function FormHoaDon({ hd, onDoi }: { hd: HoaDon; onDoi: (hd: HoaDon) => void }) 
   }
   return (
     <div className="tbao-hd">
-      <b>Thông tin xuất hoá đơn điện tử</b>
+      <div className="row tbao-dau">
+        <b>Thông tin xuất hoá đơn điện tử</b>
+        <div className="seg tbao-phai">
+          <button type="button" className={hd.khongLay ? '' : 'on'} aria-pressed={!hd.khongLay} onClick={() => { if (hd.khongLay) onDoi({ ...hd, khongLay: false, ten: hd.ten || tenCu }) }}>Có lấy hoá đơn</button>
+          <button type="button" className={hd.khongLay ? 'on' : ''} aria-pressed={!!hd.khongLay} onClick={() => { if (!hd.khongLay) { setTenCu(hd.ten); setLoiTra(''); onDoi({ ...hd, khongLay: true, ten: '' }) } }}>Không lấy hoá đơn</button>
+        </div>
+      </div>
       <div className="tbao-hd-o">
         {O_HD.map(([k, ten]) => (
           <label key={k} className={k}>{ten}
@@ -59,6 +95,9 @@ const CHE_DO_GOI: Record<Goi, string[]> = {
   PR: ['TT133/2016/TT-BTC', 'TT99/2025/TT-BTC'],
 }
 
+// số thông tư đã nằm ở khung Chế độ kế toán nên dòng tính năng không nhắc lại
+const KEM_THONG_TU = / theo TT[\d/A-Z-]+( hoặc TT[\d/A-Z-]+)?/
+
 /** Dải 3 thẻ gói, dùng ở gói Standard và màn Thay đổi gói dịch vụ. khoa: lý do không chọn được gói đó */
 export function CacGoi({ dangDung, chon, khoa, onChon, ghiChu }: {
   dangDung: Goi; chon: Goi | null; khoa?: Partial<Record<Goi, string>>; onChon: (g: Goi) => void; ghiChu?: ReactNode
@@ -78,7 +117,7 @@ export function CacGoi({ dangDung, chon, khoa, onChon, ghiChu }: {
             {g === 'S' ? <span className="muted tbao-uu-dai-trong">trọn đời, không giới hạn cửa hàng</span>
               : <span className="tbao-uu-dai">Ưu đãi đơn vị từ 3 cửa hàng: <b>{vnd(GIA[g][1])}</b></span>}
             <span className="tbao-cd"><span className="muted">Chế độ kế toán</span><span>{CHE_DO_GOI[g].map(t => <b key={t}>{t}</b>)}</span></span>
-            <span className="tbao-tn" role="list">{DIEM_NOI_BAT[g].ds.map(d => <span key={d} role="listitem"><Icon n="check" className="ic sm" />{d}</span>)}</span>
+            <span className="tbao-tn" role="list">{DIEM_NOI_BAT[g].ds.map(d => d.replace(KEM_THONG_TU, '')).map(d => <span key={d} role="listitem"><Icon n="check" className="ic sm" />{d}</span>)}</span>
             {g !== dangDung && <>
               {khoa?.[g] && <span className="muted">{khoa[g]}</span>}
               <button type="button" className={`btn tbao-chon${chon === g ? '' : ' acc'}`} aria-pressed={chon === g} disabled={!!khoa?.[g]} onClick={() => onChon(g)}>
@@ -145,6 +184,7 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
 }) {
   const [mo, setMo] = useState({ v1: false, v2: false, buoi: false })
   const [tra, setTra] = useState(false)
+  const [dongY, setDongY] = useState(false)
   const [loi, setLoi] = useState('')
   const coPhi = lanDau && r.don > 0
   const hienV1 = mo.v1 || !!ma.v1
@@ -158,7 +198,7 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
     </tr>
   )
   const cong = (ten: string, v: number) => <tr className="tbao-cong"><td colSpan={3}>{ten}</td><td className="num">{vnd(v)}</td></tr>
-  const bamTra = () => { const l = loiHoaDon(hd); setLoi(l); if (!l) setTra(true) }
+  const bamTra = () => { const l = loiHoaDon(hd, true); setLoi(l); if (!l) setTra(true) }
 
   return (
     <div className="card tbao-the tbao-don">
@@ -180,7 +220,7 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
               <input type="radio" name="tbao-han" checked={n === nam} onChange={() => setNam(n)} />
               <b>{n} năm</b>
               {THANG_TANG[n] > 0 && <span className="tbao-uu-dai">Tặng {THANG_TANG[n]} tháng sử dụng</span>}
-              <small className="muted">Dùng {n * 12 + THANG_TANG[n]} tháng</small>
+              <small className="muted">Thời gian sử dụng: {n * 12 + THANG_TANG[n]} tháng</small>
             </label>
           ))}
         </fieldset>
@@ -211,10 +251,12 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
         </div>
       ) : <>
         <small className="muted">Mã để thử: TB10, TB500 (thuê bao){coPhi && ' · TK20, TK500 (triển khai)'}.</small>
+        <FormNguoiMua hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
         <FormHoaDon hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
+        <label className="row"><input type="checkbox" checked={dongY} onChange={e => setDongY(e.target.checked)} /> <span>Đồng ý chia sẻ dữ liệu cá nhân<span className="tbao-sao" aria-hidden="true"> *</span></span></label>
         <div className="row">
           <span className="muted" role="status">{loi}</span>
-          <button type="button" className="btn acc tbao-phai" disabled={khoaTra} onClick={bamTra}><Icon n="bank" className="ic sm" /> Thanh toán</button>
+          <button type="button" className="btn acc tbao-phai" disabled={khoaTra || !dongY} onClick={bamTra}><Icon n="bank" className="ic sm" /> Thanh toán</button>
         </div>
       </>}
     </div>

@@ -54,7 +54,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
   const [buoi, setBuoi] = useState(0)
   const [nam, setNam] = useState<SoNam>(1)
   const [ma, setMa] = useState<MaDaAp>({ v1: '', v2: '' })
-  const hdMacDinh: HoaDon = { mst: dv.mst, ten: dv.ten, diaChi: dv.diaChi, nguoiMua: s.ten, email: s.email }
+  const hdMacDinh: HoaDon = { mst: dv.mst, ten: dv.ten, diaChi: dv.diaChi, nguoiMua: s.ten, email: s.email, sdt: '', cccd: '' }
   const [hd, setHd] = useState(hdMacDinh)
   const [xemHan, setXemHan] = useState(false)
   const [chonThem, setChonThem] = useState<string[]>([])

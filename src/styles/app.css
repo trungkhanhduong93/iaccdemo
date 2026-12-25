@@ -57408,12 +57408,15 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-hien-ten { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .tbao-cd { align-self: stretch; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--blue) 6%, #fff); }
 .tbao-cd > span:last-child { display: flex; flex-direction: column; align-items: flex-end; color: var(--ink); }
-.tbao-han { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; }
-.tbao-han legend { padding: 0; margin-bottom: 6px; font-weight: 700; color: var(--ink); }
-.tbao-han label { display: grid; grid-template-columns: auto 1fr; justify-items: start; align-content: start; align-items: center; gap: 4px 8px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }
+.tbao-han { display: grid; grid-template-columns: repeat(2, minmax(0, 250px)); gap: 10px; margin: 0; padding: 0; border: 0; }
+.tbao-han legend { padding: 0; margin-bottom: 4px; font-weight: 700; color: var(--ink); }
+.tbao-han label { display: flex; flex-wrap: wrap; align-content: start; align-items: center; gap: 2px 6px; padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; }
 .tbao-han label.on { border-color: var(--orange); background: var(--orange-t); }
 .tbao-han input { accent-color: var(--orange); }
-.tbao-han label > span, .tbao-han label > small { grid-column: 2; }
+.tbao-han .tbao-uu-dai { margin-left: auto; padding: 0 8px; font-size: 12px; }
+.tbao-han small { flex-basis: 100%; padding-left: 19px; }
+.tbao-hd-o.nguoi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 600px) { .tbao-hd-o.nguoi { grid-template-columns: minmax(0, 1fr); } }
 .tbao-mst-loi { color: #c62828; font-weight: 400; }
 .tbao-mst { display: flex; align-items: center; gap: 4px; }
 .tbao-mst .inp { flex: 1; min-width: 0; }
