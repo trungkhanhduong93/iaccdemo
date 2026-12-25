@@ -90,23 +90,56 @@ export function duLieuIn(
   const ngay = !laKk ? ngayGoc.split(' ')[0] : ngayGoc.includes(' ') || !row.gio ? ngayGoc : `${ngayGoc} ${row.gio}`
   const ngayChu = dinhDangNgayChu(ngay.split(' ')[0])
 
+  const laTs = Boolean(row._ts || row._in)
+  const tsObj = row._ts as {
+    ma?: string; ten?: string; soHieu?: string; nuocSx?: string; namSx?: string
+    ngayKh?: string; hoaDon?: string; nguoiDung?: string; dienGiai?: string
+    nguyenGia?: number; haoMonDau?: number; soThang?: number
+  } | undefined
+  const inObj = row._in as {
+    ma?: string; ten?: string; soHieu?: string; nuocSx?: string; namSx?: string; namSd?: string
+    nguyenGia?: number; haoMon?: number; conLai?: number
+    chCu?: string; chMoi?: string; giao?: string; nhan?: string; lyDo?: string
+  } | undefined
+  const tsNguyenGia = Number(inObj?.nguyenGia ?? tsObj?.nguyenGia ?? row.tong ?? 0)
+  const tsHaoMon = Number(inObj?.haoMon ?? tsObj?.haoMonDau ?? 0)
+  const tsConLai = Number(inObj?.conLai ?? Math.max(0, tsNguyenGia - tsHaoMon))
+
   const idSeed = `${seedPrefix ?? cfg.prefix ?? 'ct'}-${row.id ?? '0'}`
   // Dòng chi tiết: dòng đã lưu của phiếu nếu có, không thì sinh theo cùng hạt giống với form chứng từ
   const dsGoc = Array.isArray(row._dong) ? row._dong as Dong[] : dongCua(cfg, idSeed)
   const cong = (k: string) => (dongThay ?? []).reduce((a, d) => a + (Number(d[k]) || 0), 0)
-  const td = dongThay ? { tien: cong('tien'), thue: cong('thue'), tong: cong('tien') + cong('thue') } : tongDong(dsGoc)
+  let td = dongThay ? { tien: cong('tien'), thue: cong('thue'), tong: cong('tien') + cong('thue') } : tongDong(dsGoc)
   const thueSuat = Number(dongThay?.[0]?.ts ?? dsGoc[0]?.ts ?? cfg.thue ?? 0)
   // Một nguồn cho số tiền in trên phiếu: mẫu có bảng lấy đúng tổng các dòng in ra (cột Thành tiền, hoặc Tổng thanh toán khi mẫu có dòng tổng),
   // mẫu không bảng (phiếu thu, chi) lấy tổng của phiếu. Số tiền, số bằng chữ, dòng tổng cùng đọc từ đây
   const coBang = !!mau.bang && mau.id !== 'bien-ban-doi-chieu'
+  if (laTs && mau.id === 'bb-giao-nhan-tscd' && !dongThay) {
+    td = { tien: tsNguyenGia, thue: 0, tong: tsNguyenGia }
+  } else if (laTs && mau.id === 'phieu-ke-toan' && !dongThay && !Array.isArray(row._dong)) {
+    td = { tien: 0, thue: 0, tong: 0 }
+  }
   let tongSoTien = coBang
     ? (mau.tongCong?.some(t => t.k === 'tong') ? td.tong : td.tien)
     : row.tong != null ? Number(row.tong) : td.tong
+  if (laTs && mau.id === 'phieu-ke-toan' && !dongThay && !Array.isArray(row._dong)) {
+    tongSoTien = row.tong != null ? Number(row.tong) : 0
+  }
 
   // Bút toán Nợ / Có
   const noCoList = loai?.noCo ?? cfg.noCo ?? []
   const capTien = noCoList[0] ?? ['1111', '131']
   let { no, co } = noCoCuaMau(mau.id, noCoList)
+  if (laTs) {
+    if (Array.isArray(row._dong) && row._dong.length > 0) {
+      const dongBt = row._dong as { tkNo?: string; tkCo?: string }[]
+      no = duyNhat(dongBt.map(d => String(d.tkNo ?? '')))
+      co = duyNhat(dongBt.map(d => String(d.tkCo ?? '')))
+    } else {
+      no = []
+      co = []
+    }
+  }
   // Phiếu mua hàng, hoá đơn mua: Tk kho theo từng hàng, Có theo Tk thanh toán (quỹ tiền nếu trả ngay, ngược lại giữ TK công nợ của mẫu)
   if ((cfg.prefix === 'MH' || cfg.prefix === 'MDV') && mau.id === 'phieu-nhap-kho') {
     if (dsGoc.length) no = duyNhat(dsGoc.map(d => tkKhoCua(d, cfg.khongKho)))
@@ -141,6 +174,40 @@ export function duLieuIn(
     })
   } else if (dongThay) {
     dong = dongThay
+  } else if (laTs && mau.id === 'bb-giao-nhan-tscd') {
+    const maTs = String(inObj?.ma ?? tsObj?.ma ?? '')
+    const tenTs = String(inObj?.ten ?? tsObj?.ten ?? row.dienGiai ?? '')
+    const soHieuTs = String(inObj?.soHieu ?? tsObj?.soHieu ?? '')
+    const nuocSx = String(inObj?.nuocSx ?? tsObj?.nuocSx ?? '')
+    const namSx = String(inObj?.namSx ?? tsObj?.namSx ?? '')
+    const namSd = String(inObj?.namSd ?? (tsObj?.ngayKh ? tsObj.ngayKh.split('/')[2] ?? '' : ''))
+    const soThang = Number(tsObj?.soThang ?? 0)
+    const tyLeHm = soThang > 0 ? String(Math.round((12 / soThang) * 1000) / 10) : ''
+    dong = [{
+      stt: 1,
+      ten: tenTs,
+      ma: soHieuTs || maTs,
+      nuocSx,
+      namSx,
+      namSd,
+      congSuat: '',
+      giaMua: tsNguyenGia,
+      cpVc: 0,
+      cpChayThu: 0,
+      tien: tsNguyenGia,
+      tyLeHm,
+      taiLieu: String(tsObj?.hoaDon ?? ''),
+    }]
+  } else if (laTs && mau.id === 'phieu-ke-toan') {
+    dong = Array.isArray(row._dong)
+      ? (row._dong as Record<string, unknown>[]).map((d, i) => ({
+          stt: i + 1,
+          dienGiai: String(d.dienGiai ?? d.ten ?? ''),
+          tkNo: String(d.tkNo ?? ''),
+          tkCo: String(d.tkCo ?? ''),
+          tien: Number(d.tien ?? 0),
+        }))
+      : []
   } else if (mau.bang) {
     dong = dsGoc.map((d, i) => ({
       stt: i + 1,
@@ -236,7 +303,7 @@ export function duLieuIn(
     lenhDieuDong: 'LĐĐ-2026/09/28',
     banThanhLy: 'Hội đồng thanh lý theo QĐ 26/QĐ-TGĐ',
     ten: String(row.dienGiai ?? 'Tài sản cố định'),
-    soHieuTs: 'TS0012',
+    soHieuTs: String(row.so ?? ''),
     soThe: '12',
     nuocSx: 'Việt Nam',
     namSx: '2023',
@@ -255,6 +322,44 @@ export function duLieuIn(
 
   // Nhập kho thêm tay (T818): người giao là Người thực hiện, kho nhập ở đầu phiếu, địa điểm là cửa hàng; không có hoá đơn nên Theo chứng từ để trống
   const deTrong = new Set<string>()
+  if (laTs) {
+    const maTs = String(inObj?.ma ?? tsObj?.ma ?? '')
+    const tenTs = String(inObj?.ten ?? tsObj?.ten ?? row.dienGiai ?? '')
+    const soHieuTs = String(inObj?.soHieu ?? tsObj?.soHieu ?? '')
+    const nuocSx = String(inObj?.nuocSx ?? tsObj?.nuocSx ?? '')
+    const namSx = String(inObj?.namSx ?? tsObj?.namSx ?? '')
+    const namSd = String(inObj?.namSd ?? (tsObj?.ngayKh ? tsObj.ngayKh.split('/')[2] ?? '' : ''))
+    const lyDoTs = String(inObj?.lyDo ?? tsObj?.dienGiai ?? row.dienGiai ?? '')
+    tt.ten = tenTs
+    tt.soHieuTs = soHieuTs
+    tt.soThe = maTs
+    tt.nuocSx = nuocSx
+    tt.namSx = namSx
+    tt.namSd = namSd
+    tt.nguyenGia = money(tsNguyenGia) + ' đ'
+    tt.haoMon = money(tsHaoMon) + ' đ'
+    tt.conLai = money(tsConLai) + ' đ'
+    tt.ngayGhiGiam = ngay
+    tt.lyDo = lyDoTs
+    tt.ketLuan = lyDoTs
+    tt.canCu = ''
+    tt.banThanhLy = ''
+    tt.chiPhiTl = ''
+    tt.thuHoi = ''
+    tt.benGiao = inObj?.giao
+      ? (inObj.chCu ? `${inObj.giao} (${inObj.chCu})` : inObj.giao)
+      : (inObj?.chCu ?? String(row.doiTuong ?? ''))
+    tt.benNhan = inObj?.nhan
+      ? (inObj.chMoi ? `${inObj.nhan} (${inObj.chMoi})` : inObj.nhan)
+      : (inObj?.chMoi ?? (tsObj?.nguoiDung ? `${tsObj.nguoiDung}${row.cn ? ` (${row.cn})` : ''}` : String(row.cn ?? '')))
+    tt.diaDiem = String(row.cn ?? '')
+    for (const kTrong of [
+      'canCu', 'banThanhLy', 'soHieuTs', 'soThe', 'nuocSx', 'namSx', 'namSd',
+      'ketLuan', 'chiPhiTl', 'thuHoi', 'benGiao', 'benNhan', 'diaDiem', 'ngayGhiGiam', 'lyDo',
+    ]) {
+      deTrong.add(kTrong)
+    }
+  }
   if (seedPrefix === '5.1.1') {
     tt.nguoi = String(row._nhanVien ?? nguoiTaoMau(row.so))
     tt.kho = String(row._kho || dsGoc.find(d => d.kho)?.kho || CUA_HANG.find(c => c.ten === row.cn)?.kho[0] || 'Kho tổng')

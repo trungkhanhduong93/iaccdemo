@@ -1004,7 +1004,7 @@ export function mauCuaChungTu(code: string, loai?: string, cd?: CheDo, goi?: Goi
       case '7.1.2':
         if (loai === 'tang' || loai === 'dc') return ['bb-giao-nhan-tscd']
         if (loai === 'tl') return ['bb-thanh-ly-tscd']
-        if (loai === 'ngung') return ['phieu-ke-toan']
+        if (loai === 'dg' || loai === 'ngung') return ['phieu-ke-toan']
         return ['bb-giao-nhan-tscd']
       case '8.1.2':
         if (loai === 'tang') return ['phieu-xuat-kho']
