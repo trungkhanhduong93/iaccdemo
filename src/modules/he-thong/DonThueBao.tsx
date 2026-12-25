@@ -55,7 +55,7 @@ function FormNguoiMua({ hd, onDoi }: { hd: HoaDon; onDoi: (hd: HoaDon) => void }
 function FormHoaDon({ hd, onDoi }: { hd: HoaDon; onDoi: (hd: HoaDon) => void }) {
   const { s } = useSession()
   const [loiTra, setLoiTra] = useState('')
-  const [tenCu, setTenCu] = useState('')   // trả lại tên đơn vị khi chọn lại Có lấy hoá đơn
+  const [cu, setCu] = useState({ mst: '', ten: '', diaChi: '', email: '' })   // điền lại khi chọn lại Có lấy hoá đơn
   // Kính lúp cuối ô Mã số thuế: MST của đơn vị trong tài khoản lấy đúng đơn vị đó, MST khác tra như màn xuất hoá đơn (giả lập)
   const tra = () => {
     const so = hd.mst.trim()
@@ -70,8 +70,8 @@ function FormHoaDon({ hd, onDoi }: { hd: HoaDon; onDoi: (hd: HoaDon) => void }) 
       <div className="row tbao-dau">
         <b>Thông tin xuất hoá đơn điện tử</b>
         <div className="seg tbao-phai">
-          <button type="button" className={hd.khongLay ? '' : 'on'} aria-pressed={!hd.khongLay} onClick={() => { if (hd.khongLay) onDoi({ ...hd, khongLay: false, ten: hd.ten || tenCu }) }}>Có lấy hoá đơn</button>
-          <button type="button" className={hd.khongLay ? 'on' : ''} aria-pressed={!!hd.khongLay} onClick={() => { if (!hd.khongLay) { setTenCu(hd.ten); setLoiTra(''); onDoi({ ...hd, khongLay: true, ten: '' }) } }}>Không lấy hoá đơn</button>
+          <button type="button" className={hd.khongLay ? '' : 'on'} aria-pressed={!hd.khongLay} onClick={() => { if (hd.khongLay) onDoi({ ...hd, khongLay: false, mst: hd.mst || cu.mst, ten: hd.ten || cu.ten, diaChi: hd.diaChi || cu.diaChi, email: hd.email || cu.email }) }}>Có lấy hoá đơn</button>
+          <button type="button" className={hd.khongLay ? 'on' : ''} aria-pressed={!!hd.khongLay} onClick={() => { if (!hd.khongLay) { setCu({ mst: hd.mst, ten: hd.ten, diaChi: hd.diaChi, email: hd.email }); setLoiTra(''); onDoi({ ...hd, khongLay: true, mst: '', ten: '', diaChi: '', email: '' }) } }}>Không lấy hoá đơn</button>
         </div>
       </div>
       <div className="tbao-hd-o">
@@ -203,6 +203,7 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
   const bamTra = () => { const l = loiHoaDon(hd, true); setLoi(l); if (!l) setTra(true) }
 
   return (
+    <div className="tbao-hai">
     <div className="card tbao-the tbao-don">
       <div className="row tbao-dau">
         <b><Icon n="receipt" className="ic sm" /> Đơn hàng</b>
@@ -243,6 +244,9 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
         </table>
       </div>
       {duoiTong}
+      {!tra && <small className="muted">Mã để thử: TB10, TB500 (thuê bao){coPhi && ' · TK20, TK500 (triển khai)'}.</small>}
+    </div>
+    <div className="card tbao-the tbao-don tbao-cot">
       {tra ? (
         <div className="tbao-qr">
           <ThongTinThanhToan tien={r.tra} noiDung={noiDung} />
@@ -252,7 +256,6 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
           </div>
         </div>
       ) : <>
-        <small className="muted">Mã để thử: TB10, TB500 (thuê bao){coPhi && ' · TK20, TK500 (triển khai)'}.</small>
         <FormNguoiMua hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
         <FormHoaDon hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
         <label className="row"><input type="checkbox" checked={dongY} onChange={e => setDongY(e.target.checked)} /> <span>Đồng ý chia sẻ dữ liệu cá nhân<span className="tbao-sao" aria-hidden="true"> *</span></span></label>
@@ -261,6 +264,7 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
           <button type="button" className="btn acc tbao-phai" disabled={khoaTra || !dongY} onClick={bamTra}><Icon n="bank" className="ic sm" /> Thanh toán</button>
         </div>
       </>}
+    </div>
     </div>
   )
 }
