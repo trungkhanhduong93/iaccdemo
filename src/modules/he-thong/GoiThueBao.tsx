@@ -5,7 +5,7 @@ import { useSession, donViHienTai, cheDoHienTai, dsCuaHang, dungThuDv, loaiHinhD
 import { DON_VI } from '../../data/mock'
 import { chuyenCuaHang, cuaHangChuaDung } from '../onboarding/cua-hang-fabi'
 import { GOIS, GOI, type Goi } from '../../app/plan'
-import { CHUOI_TU, GOI_CU_MAU, NHAC_TRUOC, TEN_DAY_DU, congNgay, conNgay, hanDoiGoi, hanMoi, quyDoi, thueBaoMau, noiDungCK, tinhDon, THANG_TANG, type SoNam, type GoiTraPhi, type ThueBao } from '../../app/thue-bao'
+import { CHUOI_TU, GOI_CU_MAU, NHAC_TRUOC, TEN_DAY_DU, congNgay, conNgay, hanDoiGoi, hanMoi, quyDoi, thueBaoMau, noiDungCK, tinhDon, vnd, THANG_TANG, type SoNam, type GoiTraPhi, type ThueBao } from '../../app/thue-bao'
 import { Icon } from '../../ui/Icon'
 import { Logo } from '../../ui/Logo'
 import { Pk } from '../../ui/Page'
@@ -144,8 +144,9 @@ export function GoiThueBao({ sc }: ScreenProps) {
       goi, co: conHan.length, don: doi ? soDoi : trongDon, them, lanDau: !doi && !daMua,
       ngay, buoi, coBuoi: doi, nam, ...ma,
     })
-    const ghiGia = r.chuoi ? 'Ưu đãi đơn vị (từ 3 cửa hàng)' : undefined
-    const hang = (ten: string, n: number) => <Dong ten={`${ten} ${TEN_DAY_DU[goi]}, ${nam} năm${THANG_TANG[nam] ? ` (tặng ${THANG_TANG[nam]} tháng)` : ''}`} ghi={ghiGia} sl={`${n} cửa hàng`} dg={r.donGia} tt={n * r.donGia} />
+    // Mỗi cửa hàng một dòng để đồng bộ sang Hermes theo cửa hàng (T1143)
+    const cacDong = doi ? conHan : muaMoi ? themChon : daChon
+    const thoiHan = `${nam} năm${THANG_TANG[nam] ? ` + ${THANG_TANG[nam]} tháng` : ''}`
     const hanSauDoi = muaMoi
       ? themChon.map(d => ({ ...d, goiCu: d.cu, moiDoi: d.cu && d.con ? quyDoi(d.con, d.cu, goi, r.chuoi) : 0 }))
       : conHan.map(d => ({ ...d, goiCu: cu, moiDoi: cu ? quyDoi(d.con, cu, goi, chuoiDoi) : 0 }))
@@ -187,12 +188,18 @@ export function GoiThueBao({ sc }: ScreenProps) {
         </div>
         <DonHang r={r} goi={goi} lanDau={!doi && !daMua} ngay={ngay} setNgay={setNgay} buoi={buoi} setBuoi={setBuoi} ma={ma} setMa={setMa}
           hd={hd} setHd={setHd} nam={nam} setNam={setNam} khoaTra={!r.don} noiDung={noiDungCK(dv.mst)} onXong={xong}
-          dong={doi ? hang('Thuê bao', r.don) : muaMoi ? hang('Mua mới', r.don) : <>
-            {soMua > 0 && hang('Mua mới', soMua)}
-            {soGiaHan > 0 && hang('Gia hạn', soGiaHan)}
-          </>}
-          duoiTong={(cu || mang.length > 0) && <>
-            <p className="muted tbao-quydoi">
+          dong={cacDong.map(d => (
+            <tr key={d.id}>
+              <td>{d.ten}</td>
+              <td>{!doi && !muaMoi && 'mua' in d && d.mua ? 'Gia hạn' : 'Mua mới'}</td>
+              <td>{GOI[goi].ten}</td>
+              <td>{thoiHan}</td>
+              <td className="num">{vnd(r.donGia)}</td><td className="num">{vnd(r.donGia)}</td>
+            </tr>
+          ))}
+          duoiTong={(r.chuoi || cu || mang.length > 0) && <>
+            {r.chuoi && <p className="muted tbao-quydoi">Đơn giá đã áp ưu đãi đơn vị (từ {CHUOI_TU} cửa hàng).</p>}
+            {(cu || mang.length > 0) && <><p className="muted tbao-quydoi">
               {cu ? `Số ngày của gói ${TEN_DAY_DU[cu]} còn lại của ${soDoi}` : `Số ngày còn lại của ${mang.length}`} cửa hàng ({mang.reduce((t, d) => t + d.con, 0).toLocaleString('vi-VN')} ngày) được quy đổi thành {mang.reduce((t, d) => t + d.moiDoi, 0).toLocaleString('vi-VN')} ngày của gói {TEN_DAY_DU[goi]}.
             </p>
             <button type="button" className="tbao-lk tbao-link" aria-expanded={xemHan} onClick={() => setXemHan(!xemHan)}>{xemHan ? 'Ẩn bảng thời hạn mới' : 'Xem bảng thời hạn mới các cửa hàng'}</button>
@@ -203,7 +210,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
                   <tbody>{hanSauDoi.map(d => <tr key={d.id}><td>{d.ten}</td><td className="num">{d.con} ngày{!cu && d.con > 0 && d.goiCu && ` ${GOI[d.goiCu].ten}`}</td><td className="num">{d.moiDoi} ngày</td><td><b>{hanDoiGoi(d.moiDoi, nam)}</b></td></tr>)}</tbody>
                 </table>
               </div>
-            )}
+            )}</>}
           </>} />
       </div>
     )

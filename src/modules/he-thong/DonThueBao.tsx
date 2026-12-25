@@ -149,7 +149,7 @@ function OMa({ loai, ma, onAp }: { loai: 1 | 2; ma: string; onAp: (m: string) =>
   const dung = !!v && v.loai === loai
   // trả về hai ô: ô nhập nằm trong cột Nội dung, ghi chú nằm ở hai cột Số lượng, Đơn giá
   return (<>
-    <td><div className="tbao-ma">
+    <td colSpan={3}><div className="tbao-ma">
       <label htmlFor={`tbao-v${loai}`}>{loai === 1 ? 'Mã giảm giá thuê bao' : 'Mã giảm giá phí triển khai'}</label>
       <input id={`tbao-v${loai}`} className="inp" value={go} placeholder="Nhập mã" autoComplete="off"
         onChange={e => { setGo(e.target.value); if (ma) onAp('') }} onKeyDown={e => { if (e.key === 'Enter') ap() }} />
@@ -160,11 +160,11 @@ function OMa({ loai, ma, onAp }: { loai: 1 | 2; ma: string; onAp: (m: string) =>
 }
 
 /** Dòng dịch vụ của bảng đơn hàng */
-export function Dong({ ten, ghi, sl, dg, tt }: { ten: string; ghi?: string; sl: ReactNode; dg: number; tt: number }) {
+export function Dong({ ten, ghi, sl, dg, tt, rong }: { ten: string; ghi?: string; sl: ReactNode; dg: number; tt: number; rong?: number }) {
   return (
     <tr>
       <td>{ten}{ghi && <span className={`chip tbao-nhan${ghi === 'Bắt buộc' ? ' warn' : ghi.startsWith('Ưu') ? ' info' : ''}`}>{ghi}</span>}</td>
-      <td className="num">{sl}</td><td className="num">{vnd(dg)}</td><td className="num">{vnd(tt)}</td>
+      <td className="num" colSpan={rong}>{sl}</td><td className="num">{vnd(dg)}</td><td className="num">{vnd(tt)}</td>
     </tr>
   )
 }
@@ -199,11 +199,11 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
   const lk = (chu: string, k: keyof typeof mo) => <button type="button" className="tbao-lk tbao-link" onClick={() => setMo({ ...mo, [k]: true })}>{chu}</button>
   const dongMa = (loai: 1 | 2, giam: number) => (
     <tr>
-      {tra ? <td colSpan={3}>Voucher {loai === 1 ? ma.v1 : ma.v2}</td> : <OMa loai={loai} ma={loai === 1 ? ma.v1 : ma.v2} onAp={m => setMa(loai === 1 ? { ...ma, v1: m } : { ...ma, v2: m })} />}
+      {tra ? <td colSpan={5}>Voucher {loai === 1 ? ma.v1 : ma.v2}</td> : <OMa loai={loai} ma={loai === 1 ? ma.v1 : ma.v2} onAp={m => setMa(loai === 1 ? { ...ma, v1: m } : { ...ma, v2: m })} />}
       <td className="num">{giam > 0 ? `− ${vnd(giam)}` : ''}</td>
     </tr>
   )
-  const cong = (ten: string, v: number) => <tr className="tbao-cong"><td colSpan={3}>{ten}</td><td className="num">{vnd(v)}</td></tr>
+  const cong = (ten: string, v: number) => <tr className="tbao-cong"><td colSpan={5}>{ten}</td><td className="num">{vnd(v)}</td></tr>
   const bamTra = () => { const l = loiHoaDon(hd, true); setLoi(l); if (!l) setTra(true) }
 
   return (
@@ -233,17 +233,17 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
         </fieldset>
       )}
       <div className="tbao-cuon">
-        <table className="tbl tbao-phieu">
-          <thead><tr><th>Nội dung</th><th className="num">Số lượng</th><th className="num">Đơn giá</th><th className="num">Thành tiền</th></tr></thead>
+        <table className="tbl tbao-phieu tbao-theo-ch">
+          <thead><tr><th>Nội dung</th><th>Loại thuê bao</th><th>Gói thuê bao</th><th>Thời hạn</th><th className="num">Đơn giá</th><th className="num">Thành tiền</th></tr></thead>
           <tbody>
             {dong}
             {hienV1 && dongMa(1, r.giam)}
             {r.giam > 0 && cong('Cộng thuê bao', r.tam - r.giam)}
-            {r.soNgay > 0 && <Dong ten="Triển khai ban đầu" ghi="Bắt buộc" sl={tra ? `${r.soNgay} ngày` : <SoO ten="Số ngày" dv="ngày" v={ngay} min={1} onDoi={setNgay} />} dg={PHI_NGAY} tt={r.soNgay * PHI_NGAY} />}
-            {hienBuoi && <Dong ten="Buổi triển khai thêm" ghi="Tuỳ chọn" sl={tra ? `${r.soBuoi} buổi` : <SoO ten="Số buổi" dv="buổi" v={buoi} min={0} onDoi={setBuoi} />} dg={PHI_BUOI} tt={r.soBuoi * PHI_BUOI} />}
+            {r.soNgay > 0 && <Dong rong={3} ten="Triển khai ban đầu" ghi="Bắt buộc" sl={tra ? `${r.soNgay} ngày` : <SoO ten="Số ngày" dv="ngày" v={ngay} min={1} onDoi={setNgay} />} dg={PHI_NGAY} tt={r.soNgay * PHI_NGAY} />}
+            {hienBuoi && <Dong rong={3} ten="Buổi triển khai thêm" ghi="Tuỳ chọn" sl={tra ? `${r.soBuoi} buổi` : <SoO ten="Số buổi" dv="buổi" v={buoi} min={0} onDoi={setBuoi} />} dg={PHI_BUOI} tt={r.soBuoi * PHI_BUOI} />}
             {hienV2 && dongMa(2, r.giam2)}
             {(r.soBuoi > 0 || r.giam2 > 0) && cong('Cộng triển khai', r.phi - r.giam2)}
-            <tr className="tbao-tong"><td colSpan={3}>Tổng phải trả</td><td className="num" aria-live="polite">{vnd(r.tra)}</td></tr>
+            <tr className="tbao-tong"><td colSpan={5}>Tổng phải trả</td><td className="num" aria-live="polite">{vnd(r.tra)}</td></tr>
           </tbody>
         </table>
       </div>
