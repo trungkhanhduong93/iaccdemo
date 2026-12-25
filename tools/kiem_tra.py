@@ -5879,6 +5879,27 @@ def kiem_tra_t1132_tscd():
     return loi
 
 
+def kiem_tra_t1138_chuyen_quy():
+    """Điện thoại, phiếu chuyển quỹ tiền mặt sang ngân hàng: Pro có Nợ 1121, Có 1111; Plus không hạch toán (QD81)."""
+    loi = []
+    print('Kiểm tra T1138: hạch toán phiếu chuyển quỹ trên điện thoại')
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel='chrome')
+        pg = b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+        pg.goto(URL)
+        for goi in ('PR', 'PL'):
+            pg.evaluate(f"localStorage.setItem('iacc-cloud-session', {json.dumps(phien(goi))})")
+            pg.goto(URL + f'?goi={goi}#/app/tien/2-1-1/cq-1')
+            pg.wait_for_selector('.m-tc-card-chi-tiet', timeout=15000)
+            chu = ' '.join(pg.locator('.m-xp-the-ht').all_inner_texts())
+            if goi == 'PR' and not ('Nợ 1121' in chu and 'Có 1111' in chu):
+                loi.append(f'T1138: phiếu chuyển quỹ Pro thiếu Nợ 1121, Có 1111 (thấy: {chu})')
+            if goi == 'PL' and chu:
+                loi.append(f'T1138: phiếu chuyển quỹ Plus không được hiện hạch toán (thấy: {chu})')
+        b.close()
+    return loi
+
+
 def main():
     if DIEN_THOAI:
         kiem_tra_cac_khung_dt()
@@ -6050,6 +6071,7 @@ def main():
     loi += kiem_tra_t675_tour_dien_thoai()
     loi += kiem_tra_t870_the_kho()
     loi += kiem_tra_t1132_tscd()
+    loi += kiem_tra_t1138_chuyen_quy()
     if loi:
         print(f'{len(loi)} LỖI:')
         for x in loi:

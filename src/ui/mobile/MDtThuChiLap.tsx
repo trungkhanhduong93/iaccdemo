@@ -4,6 +4,8 @@ import { quayLaiMobile } from './quayLai'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { Row, ScreenProps } from '../../modules/types'
 import { duongDan } from '../../app/registry'
+import { kieuGhiSoDv } from '../../app/plan'
+import { tkQuyCua } from '../../modules/tien/dinh-khoan-pro'
 import { cuaHangHienTai, useSession } from '../../app/session'
 import { docSoTien, money } from '../format'
 import { goSoVN, docSoVN } from '../OSoGo'
@@ -884,15 +886,16 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
           )}
 
           {/* Khối hạch toán cho kiểm tra test 17A */}
-          {s.goi !== 'S' && (
+          {kieuGhiSoDv(s) !== 'khong' && (   // gói Standard, Plus không hạch toán (QD81)
             <div className="m-tc-ht-test m-xp-the-ht">
               <div
                 className="m-lp-the-ht-tieu m-lp-hang-tk"
-                onClick={() => setMoChonTk(true)}
-                style={{ cursor: 'pointer' }}
+                onClick={isCq ? undefined : () => setMoChonTk(true)}
+                style={isCq ? undefined : { cursor: 'pointer' }}
               >
-                <span>Nợ {dsDong[0]?.tkNo || (lyDo.includes('lương') ? '334' : '242')}</span>
-                <span>Có {dsDong[0]?.tkCo || '1111'}</span>
+                {/* Chuyển quỹ: Nợ theo Đến quỹ, Có theo Từ quỹ như bản web (T1138) */}
+                <span>Nợ {isCq ? (denQuy ? tkQuyCua(denQuy) : '...') : dsDong[0]?.tkNo || (lyDo.includes('lương') ? '334' : '242')}</span>
+                <span>Có {isCq ? (quy ? tkQuyCua(quy) : '...') : dsDong[0]?.tkCo || '1111'}</span>
               </div>
             </div>
           )}

@@ -14,6 +14,7 @@ import { tinhButToan } from './butToan'
 import { CUA_HANG, khoaSoDenCua } from '../../data/mock'
 import { laLyChiPhi } from '../generic/danhMucStore'
 import { tcNhuStandard } from '../../app/plan'
+import { tkQuyCua } from '../../modules/tien/dinh-khoan-pro'
 
 export interface MDtThuChiXemProps extends ScreenProps {
   row: Row
@@ -106,7 +107,8 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
     if (tcNhuStandard(s.goi)) return []   // gói Plus như Standard, không hiện bút toán (T733)
     return tinhButToan(
       cfg,
-      dsDong,
+      // Chuyển quỹ: một cặp cho cả phiếu, Nợ theo Đến quỹ, Có theo Từ quỹ như bản web (T1138)
+      isCq ? [{ ...dsDong[0], tkNo: tkQuyCua(denQuy), tkCo: tkQuyCua(tuQuy), tien: tongSoTien }] : dsDong,
       tongSoTien,
       0,
       0,
@@ -116,7 +118,24 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
       isChi ? 'chi' : isThu ? 'thu' : 'cq',
       row.loai === 'chi' || row.loai === 'thu' ? 'tienmat' : 'chuyenkhoan',
     )
-  }, [s.goi, cfg, dsDong, tongSoTien, row, s.cheDo, isChi, isThu])
+  }, [s.goi, cfg, dsDong, tongSoTien, row, s.cheDo, isChi, isThu, isCq, tuQuy, denQuy])
+
+  // Chuyển quỹ hiện trên phần Chi tiết để mở phiếu là thấy (T1138), phiếu thu, chi hiện dưới Chi tiết
+  const theHachToan = dsButToan.length > 0 && (
+    <div className="m-xp-the-ht" style={{ margin: '0 16px 16px' }}>
+      <div className="m-tc-nhom-chu" style={{ margin: '8px 0 4px' }}>HẠCH TOÁN</div>
+      <div className="m-tc-card-thong-tin" style={{ padding: '8px 12px' }}>
+        {dsButToan.map((bt, idx) => (
+          <div key={idx} className="m-xp-ht-dong m-ht-dong" style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}>
+            <span className="m-ht-tk" style={{ fontSize: '13px', color: '#1f2225' }}>
+              {bt.kieu === 'no' ? 'Nợ' : 'Có'} {bt.so} <i style={{ color: '#6b7280', fontStyle: 'normal' }}>({bt.ten})</i>
+            </span>
+            <span className="m-ht-so" style={{ fontSize: '13px', fontWeight: 600 }}>{money(bt.tien)} đ</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
 
   const tieuDeNav = `${isChi ? 'Phiếu chi' : isThu ? 'Phiếu thu' : 'Phiếu chuyển quỹ'} ${soCt}`
 
@@ -302,6 +321,8 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
               )}
             </div>
 
+            {isCq && theHachToan}
+
             {/* Nhóm Chi tiết */}
             <div className="m-tc-nhom-chu">
               CHI TIẾT ({dsDong.length} DÒNG)
@@ -322,22 +343,7 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
               )}
             </div>
 
-            {/* Bút toán hạch toán nếu gói Plus/Pro (phục vụ test 15A/16A/17A) */}
-            {s.goi !== 'S' && dsButToan.length > 0 && (
-              <div className="m-xp-the-ht" style={{ margin: '0 16px 16px' }}>
-                <div className="m-tc-nhom-chu" style={{ margin: '8px 0 4px' }}>HẠCH TOÁN</div>
-                <div className="m-tc-card-thong-tin" style={{ padding: '8px 12px' }}>
-                  {dsButToan.map((bt, idx) => (
-                    <div key={idx} className="m-xp-ht-dong m-ht-dong" style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}>
-                      <span className="m-ht-tk" style={{ fontSize: '13px', color: '#1f2225' }}>
-                        {bt.kieu === 'no' ? 'Nợ' : 'Có'} {bt.so} <i style={{ color: '#6b7280', fontStyle: 'normal' }}>({bt.ten})</i>
-                      </span>
-                      <span className="m-ht-so" style={{ fontSize: '13px', fontWeight: 600 }}>{money(bt.tien)} đ</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+            {!isCq && theHachToan}
           </>
         )}
 
