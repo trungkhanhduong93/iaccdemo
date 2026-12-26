@@ -3367,8 +3367,10 @@ body.tkmi-dang-keo, body.tkmi-dang-keo * {
 
 /* ── Màn xem báo cáo gọn: thanh chọn báo cáo cùng khung 1 trang nhìn, bỏ dòng tiêu đề trùng (T55) ── */
 .main:has(.page-report) { display: flex; flex-direction: column; }
-.main:has(.page-report) > .bc-chon { flex: none; padding: 8px 14px 0; gap: 8px; }
-.main:has(.page-report) > .page-report { flex: 1; min-height: 0; height: auto; }
+.main:has(.page-report) > .bc-chon,
+.main:has(.page-report) > :where(.tn-boc) > .bc-chon { flex: none; padding: 8px 14px 0; gap: 8px; }
+.main:has(.page-report) > .page-report,
+.main:has(.page-report) > :where(.tn-boc) > .page-report { flex: 1; min-height: 0; height: auto; }
 /* Tiêu đề đã nằm ở ô chọn báo cáo nên ẩn dòng tiêu đề của trang */
 .bc-chon + .page-report > .ph { display: none; }
 .bc-chon .sel { min-width: 0; width: auto; height: 34px; padding: 0 10px; border-color: transparent; background: transparent; font-size: 18px; font-weight: 800; color: var(--ink); }
@@ -3549,14 +3551,16 @@ body.tkmi-dang-keo, body.tkmi-dang-keo * {
   flex-direction: column;
   overflow: hidden !important; /* Thắng overflow: auto mặc định của .main (T50) */
 }
-.main:has(.bc-chon) > .bc-chon {
+.main:has(.bc-chon) > .bc-chon,
+.main:has(.bc-chon) > :where(.tn-boc) > .bc-chon {
   flex: none;
   padding: 8px 14px 0;
   gap: 8px;
   flex-wrap: nowrap;
   white-space: nowrap;
 }
-.main:has(.bc-chon) > .page {
+.main:has(.bc-chon) > .page,
+.main:has(.bc-chon) > :where(.tn-boc) > .page {
   flex: 1;
   min-height: 0;
   height: auto;
@@ -38524,7 +38528,8 @@ body:has(.m-app) .m-thanh-duoi .m-tab.on .m-tab-ic .ic .l2 {
 .m-pos-ct-mon-the .m-pos-mon-ct-b, .m-pos-ct-mon-the .m-pos-mon-ct2-b { grid-column: 1 / -1; text-align: right; }
 
 /* ── Phần đầu báo cáo mới: đường dẫn, tên kèm sao ghim, dòng thông số lọc, nút cùng hàng tên, thanh lọc khung riêng (T576) ── */
-.main:has(.bc-chon) > .bc-chon.bc-dau-moi { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 10px 16px 0; }
+.main:has(.bc-chon) > .bc-chon.bc-dau-moi,
+.main:has(.bc-chon) > :where(.tn-boc) > .bc-chon.bc-dau-moi { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 10px 16px 0; }
 .bc-dau-trai { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
 .bc-duong { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .bc-duong a, .bc-duong button { display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: none; color: var(--blue-d); font: inherit; cursor: pointer; text-decoration: none; }
@@ -38541,7 +38546,8 @@ body:has(.m-app) .m-thanh-duoi .m-tab.on .m-tab-ic .ic .l2 {
 .bc-dau-nut { flex: none; display: flex; align-items: center; gap: 8px; padding-bottom: 2px; }
 .bc-dau-nut .btn svg { flex: none; }
 .bc-dau-nut .bc-nut-xuat { width: 32px; padding: 0; justify-content: center; }
-.main:has(.bc-dau-moi) > .page { padding-top: 8px; }
+.main:has(.bc-dau-moi) > .page,
+.main:has(.bc-dau-moi) > :where(.tn-boc) > .page { padding-top: 8px; }
 .main:has(.bc-dau-moi) .report { border: 0; background: transparent; box-shadow: none; gap: 8px; }
 /* Thanh lọc khung riêng cao vừa như thanh lọc báo cáo cũ */
 .bc-loc-khung.thanh-loc { flex: none; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--white); overflow: visible; }

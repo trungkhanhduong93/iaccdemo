@@ -105,8 +105,6 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 | T619 | Web, phiếu sản xuất và điều chuyển kho (`BangSanXuat.tsx`, `BangDieuChuyen.tsx`, tiêu đề 2 tầng): kéo giãn độ rộng cột như chi tiết chứng từ khác (T618) |  | Chờ | Dùng `ThKeo`, `useDoRongCot` trong `Table.tsx` |
 | T1156 | Danh mục cửa hàng: công tắc Trạng thái theo cửa hàng | dinhlanphuongipacc | Dở dang | Đã đẩy lên main. Mới lưu trạng thái, chưa ẩn cửa hàng ở nơi khác. `DanhMucCuaHang.tsx`, `session.tsx` |
 | T1152 | Danh mục cửa hàng gói Plus, Pro: công tắc Đồng bộ tiền bán hàng theo cửa hàng | dinhlanphuongipacc | Dở dang | Mới có công tắc và lưu trạng thái, chưa đổi luồng chứng từ. Đã push. `DanhMucCuaHang.tsx`, `dong-bo-fabi.ts`, `session.tsx` |
-| T1154 | Màn báo cáo khi trải nghiệm gói: cuộn được Thuyết minh báo cáo tài chính, cụm nút đầu trang về đúng bên phải | Trum | Đang làm | Sửa 6 luật bố cục báo cáo trong `app.css` (dòng 3370 đến 3559, 38527, 38544) |
-| T1155 | Nút Trải nghiệm gói hiện đúng gói đang xem sau khi chọn | Trum | Đang làm | Sửa `Topbar.tsx` |
 
 ## Đã xong
 

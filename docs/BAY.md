@@ -146,3 +146,9 @@ Lỗi đã từng làm mất thời gian, kèm cách tránh. Đọc trước khi
 - Hiện tượng: Hướng dẫn nhanh ở Thu chi, Kiểm kê không khoanh được danh sách cửa hàng, không lưu được phiếu mẫu. `kiem_tra.py` lúc báo lỗi, lúc báo đúng.
 - Nguyên nhân: T889 chuyển hộp chọn cửa hàng sang `ThongBao`, lớp `.ccht-m-hop`, `.ccht-m-dong` mất nhưng `MHuongDanNhanh.tsx` vẫn tìm hai lớp đó. Form kiểm kê vẽ khung riêng, không gắn `ganForm`, `data-hd`, `baoDaLuu`.
 - Cách tránh: đổi lớp CSS hay khung của hộp dùng chung thì tìm tên lớp cũ trong cả `src/` và `tools/`. Form mới có hướng dẫn thì gắn đủ `ganForm`, `data-hd="chi-tiet"`, `data-hd="luu"`, `baoDaLuu`.
+
+## Lớp bọc `display: contents` làm vỡ bố cục báo cáo (T1154)
+
+- Hiện tượng: trải nghiệm gói Pro, màn Thuyết minh báo cáo tài chính không cuộn được, cụm nút đầu màn dồn về giữa. Dùng gói Pro thật thì bình thường.
+- Nguyên nhân: `ManMau` bọc màn trong `.tn-boc`. Lớp này để `display: contents` nên không tạo khung, nhưng `.main > .page` không còn khớp vì `.page` hết là con trực tiếp của `.main`.
+- Cách tránh: thêm lớp bọc quanh màn thì tìm `.main` kèm `>` trong `app.css`, thêm bộ chọn `.main > :where(.lop-boc) > .page`. Dùng `:where` để không tăng độ ưu tiên.

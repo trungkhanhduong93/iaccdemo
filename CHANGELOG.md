@@ -4,6 +4,8 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 26/12/2026
 
+- T1154: Trải nghiệm gói Pro cuộn được màn Thuyết minh báo cáo tài chính. Các nút đầu màn báo cáo nằm đúng bên phải.
+- T1155: Nút Trải nghiệm gói hiện đúng gói đang xem.
 - T1156: Danh mục cửa hàng thêm cột Trạng thái có công tắc bật tắt hoạt động từng cửa hàng.
 - T1149: Rê chuột vào phân hệ ở thanh bên hiện danh sách tab của phân hệ, gồm cả các tab trong mục Khác. Bấm là mở thẳng.
 - T1149: Nhãn Plus, Pro ở thanh bên và thanh tab to hơn, chữ không còn dính viền.

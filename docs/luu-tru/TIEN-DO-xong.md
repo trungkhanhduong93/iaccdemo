@@ -4,6 +4,8 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1155 | Nút Trải nghiệm gói hiện đúng gói đang xem sau khi chọn | Trum | 26/12/2026 | `2026-12-26-trum-man-bao-cao-trai-nghiem.md` |
+| T1154 | Màn báo cáo khi trải nghiệm gói: cuộn được Thuyết minh báo cáo tài chính, cụm nút đầu trang về đúng bên phải | Trum | 26/12/2026 | `2026-12-26-trum-man-bao-cao-trai-nghiem.md` |
 | T1153 | Trang chủ gói Plus, Pro: dải cảnh báo cửa hàng sắp hết hạn, đã hết hạn, nút Gia hạn mở danh sách cửa hàng để chọn (QD151) | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-gia-han-cua-hang.md` |
 | T1151 | Danh mục cửa hàng gói Plus, Pro: cột Hạn dùng, dải cảnh báo hạn sử dụng có nút Gia hạn ngay | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-gia-han-cua-hang.md` |
 | T1150 | Gói thuê bao: danh sách cửa hàng thêm Mã cửa hàng, POS ID, Địa chỉ; Danh mục cửa hàng thêm Địa chỉ | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-gia-han-cua-hang.md` |

@@ -93,7 +93,7 @@ export function Topbar({ onSearch }: { onSearch?: () => void }) {
         <Icon n="swap" className="ic sm" /><span>Quay về gói <b>{GOI[goc.goi].ten}</b></span></button>}
       {/* chỉ gợi ý gói cao hơn gói đang dùng thật; về gói thật bằng nút Quay về (T1143) */}
       {goiCao.length > 0 && <Dropdown btnClass="demo" align="end" width={330} title="Bấm để trải nghiệm giao diện các gói khác"
-        label={<><Icon n="sparkle" className="ic sm" /><span>Trải nghiệm gói</span><Pk g={goiGoiY} /><Icon n="chevd" className="ic sm" /></>}>
+        label={<><Icon n="sparkle" className="ic sm" /><span>Trải nghiệm gói</span><Pk g={goc ? s.goi : goiGoiY} /><Icon n="chevd" className="ic sm" /></>}>
         {dong => <>
           <MenuHead right={<span className="chip warn">Bản mẫu</span>}>Trải nghiệm gói</MenuHead>
           {goiCao.map(g => {
