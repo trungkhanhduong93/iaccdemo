@@ -123,7 +123,6 @@ const thamChieuKho: ScreenDef = {
       { k: 'khoXuat', t: 'Kho xuất' },
     ],
     rows: () => THAM_CHIEU_KHO_MAU,
-    note: () => createElement(Note, { kind: 'gray', icon: 'info', children: 'Khi đồng bộ chứng từ bán hàng từ POS về, món thuộc nhóm hàng nào xuất từ kho khai ở đây; nguyên vật liệu theo công thức chế biến ở phiếu Xuất kho bán hàng cũng xuất từ kho đó. Nhóm hàng không khai báo thì xuất ở Kho chung của cửa hàng.' }),
   },
 }
 

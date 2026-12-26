@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 26/12/2026
 
+- T1147: Danh mục tham chiếu kho bỏ khung ghi chú phía trên bảng.
 - T1146: Gói thuê bao gắn nhãn Khuyên dùng khi đang dùng Standard; bấm Nâng cấp thì gói được chọn sẵn để mua. Đơn vị mẫu Phố Mây thành hộ kinh doanh.
 - T1146: Trải nghiệm gói có dải thông báo ở Trang chủ với nút Dùng thử 15 ngày, Nâng cấp; tính năng mới của gói có nhãn Plus, Pro; màn gói đang dùng không có hiện chữ Số liệu mẫu và không lưu được.
 - T1145: Nút Trải nghiệm gói gợi ý gói Plus khi đơn vị chưa có mã số thuế hoặc mã số thuế 12 số, còn lại gợi ý Pro. Ô Mã số thuế ở Thông tin đơn vị có kính lúp tra cứu tên đơn vị, địa chỉ.
