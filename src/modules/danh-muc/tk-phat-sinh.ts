@@ -3,18 +3,20 @@
 import { MODULES, tenMan } from '../../app/registry'
 import { daKhoaSo } from '../../data/mock'
 import { phieuPosKeToan } from '../ban-hang/ChungTuBanHang'
+import { theoDoiTonKho } from '../ban-hang/xuat-kho-ban'
 import { chungTu, dongCua, type Dong } from '../../ui/generic/gen'
 
 const BAN = ['3.1.1', '3.1.7', '3.1.2', '3.1.3']
+const BAN_CO_VON = BAN.filter(m => m !== '3.1.1')   // Bán hàng POS không ghi giá vốn, kho (QD154)
 const TRA_BAN = ['3.1.4']
 const XUAT = ['5.1.2', '5.1.2-2', '5.1.2-3', '5.1.2-4', '4.1.4']
 const NHAP = ['4.1.1', '4.1.3', '5.1.1']
 
 /** Tài khoản của hàng hoá: tên gọi trong thông báo và các màn chứng từ có ghi vào tài khoản đó */
 const TK_HANG: { k: string; ten: string; man: string[] }[] = [
-  { k: 'tkKho', ten: 'kho', man: [...NHAP, ...XUAT, ...BAN, ...TRA_BAN] },
+  { k: 'tkKho', ten: 'kho', man: [...NHAP, ...XUAT, ...BAN_CO_VON, ...TRA_BAN] },
   { k: 'tkDt', ten: 'doanh thu', man: BAN },
-  { k: 'tkGv', ten: 'giá vốn', man: [...XUAT.filter(m => m !== '4.1.4'), ...BAN, ...TRA_BAN] },
+  { k: 'tkGv', ten: 'giá vốn', man: [...XUAT.filter(m => m !== '4.1.4'), ...BAN_CO_VON, ...TRA_BAN] },
   { k: 'tkTraLai', ten: 'hàng bán trả lại', man: TRA_BAN },
   { k: 'tkGiamGia', ten: 'giảm giá', man: BAN },
   { k: 'tkChietKhau', ten: 'chiết khấu', man: BAN },
@@ -34,9 +36,11 @@ function phieuCoHang(man: string, ma: string): { ngay: string; cn: string; loai:
     .map(r => ({ ngay: String(r.ngay), cn: String(r.cn ?? ''), loai: String(r.tenLoai) }))
   const cfg = sc?.voucher
   if (!sc || !cfg) return []
-  return (cfg.rowsMau?.() ?? chungTu(cfg, man))
+  // Hàng theo dõi tồn kho bán ở POS: kho, giá vốn ghi ở phiếu Xuất kho bán hàng của đơn đó (QD154)
+  const tuPos = man === '5.1.2' && theoDoiTonKho(ma) ? phieuCoHang('3.1.1', ma).map(x => ({ ...x, loai: tenMan(sc) })) : []
+  return [...tuPos, ...(cfg.rowsMau?.() ?? chungTu(cfg, man))
     .filter(r => ((r._dong as Dong[] | undefined) ?? dongCua(cfg, `${man}-${r.id}`)).some(d => d.ma === ma))
-    .map(r => ({ ngay: String(r.ngay), cn: String(r.cn ?? ''), loai: tenMan(sc) }))
+    .map(r => ({ ngay: String(r.ngay), cn: String(r.cn ?? ''), loai: tenMan(sc) }))]
 }
 
 /** Tài khoản bị đổi đã có phát sinh: câu cảnh báo nêu tài khoản, mặt hàng, loại chứng từ, ngày phát sinh xa nhất; có phiếu nằm trong kỳ đã khoá sổ không.

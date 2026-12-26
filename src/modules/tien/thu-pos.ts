@@ -5,7 +5,7 @@ import type { Row } from '../types'
 import { CUA_HANG, DAILY, cnTen } from '../../data/mock'
 import { dmy, pad } from '../../ui/format'
 import { DS_QUY_TIEN_112 } from '../danh-muc/data'
-import { xuatTheoDinhLuong } from '../ban-hang/xuat-kho-ban'
+import { posXuatKho } from '../ban-hang/xuat-kho-ban'
 import { phienGiamVat } from '../ban-hang/giam-thue'
 import { lanDoiDanhMuc } from '../../ui/generic/danhMucStore'
 import { donChuaThu, donPosCua, dongCuaPhieu, giamThuePhieu, khachBillCua, soFabi, soXb, theoDon, type XPos } from '../ban-hang/ChungTuBanHang'
@@ -69,7 +69,7 @@ export function phieuThuPos(tyLe: boolean, coXdl = true): Row[] {   // Standard 
   const laXdl = (ma?: string) => {
     const k = ma ?? ''
     let v = xdlMa.get(k)
-    if (v === undefined) { v = xuatTheoDinhLuong(ma); xdlMa.set(k, v) }
+    if (v === undefined) { v = posXuatKho(ma); xdlMa.set(k, v) }
     return v
   }
   const ra = [...tinh().values()].map(({ id, so, loai, idx, p }) => {

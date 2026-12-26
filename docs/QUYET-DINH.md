@@ -1633,4 +1633,9 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - Pro xuống Plus giữ như cũ: chỉ tính cửa hàng còn hạn, quy đổi số ngày còn lại.
 - Đơn vị chưa trả tiền lần nào mà thêm cửa hàng mới rồi mua: đơn gồm cả cửa hàng cũ lẫn mới (agent đề xuất, đã báo Trum).
 
-## QD154. Giá vốn hàng bán POS hạch toán ở Xuất kho bán hàng (đang soạn)
+## QD154. Giá vốn hàng bán POS hạch toán ở Xuất kho bán hàng (26/12/2026)
+
+- Trum chốt 26/12/2026 (T1161): chứng từ Bán hàng POS chỉ ghi doanh thu và thuế. Giá vốn (Nợ 632, Có 156 hoặc 152) ghi ở phiếu Xuất kho bán hàng.
+- Gói Plus, Pro: hàng theo dõi tồn kho của đơn POS (nước suối, bia) cũng vào phiếu Xuất kho bán hàng, cùng món có công thức chế biến.
+- Tháng chưa tính giá vốn thì phiếu ghi giá vốn 0, rê chuột vào ô Giá vốn thấy lý do, không lấy giá bán thay (agent đề xuất, đã làm).
+- Chứng từ Bán hàng lập tay giữ như cũ: hàng theo dõi tồn kho ghi giá vốn ngay ở chứng từ.

@@ -33,7 +33,6 @@ import {
   BoLoc, ChipTrangThai, NutTuyChinhCot, cotChon, useCauHinhLoc, useCotDs, useLocNhap, type Chip, type OLocDef,
 } from '../../ui/LocNangCao'
 import { HopInChungTu, type PhieuIn } from '../../ui/bao-cao/InChungTu'
-import { giaVonBq, tienVon, useGiaVonBq } from '../kho/tinh-gia-von/giaVonBq'
 import { NGUON, tomTatTenHang, type Dong } from '../../ui/generic/gen'
 import { ChungTuForm, HopThanhToan, TEN_CT_TT, TIEN_TO_CT_TT } from '../../ui/generic/ChungTuForm'
 import { cauHinhCtCua, khoaCt } from '../../app/cau-hinh-ct'
@@ -410,8 +409,8 @@ dkNguonKk('6.1.2', tyLe => {
 
 const KE_TOAN_POS = new Map<boolean, Row[]>()
 /** Chứng từ Bán hàng POS dạng phiếu để Tổng hợp (10.1.1) sinh bút toán theo từng dòng hàng như chứng từ Bán hàng lập tay (butToanBan):
- *  Nợ 131 / Có doanh thu (kèm phí dịch vụ), Nợ giảm giá, chiết khấu / Có 131, Nợ 131 / Có thuế GTGT đầu ra, Nợ giá vốn / Có kho (hàng theo dõi tồn kho).
- *  Khoản bằng 0 không có bút toán, trừ giá vốn. id trùng id chứng từ ở màn 3.1.1 */
+ *  Nợ 131 / Có doanh thu (kèm phí dịch vụ), Nợ giảm giá, chiết khấu / Có 131, Nợ 131 / Có thuế GTGT đầu ra. Giá vốn không ghi ở đây, ghi ở phiếu Xuất kho bán hàng (QD154).
+ *  Khoản bằng 0 không có bút toán. id trùng id chứng từ ở màn 3.1.1 */
 export function phieuPosKeToan(tyLe: boolean): Row[] {
   let ds = KE_TOAN_POS.get(tyLe)
   if (!ds) {
@@ -933,7 +932,7 @@ function DanhSach({ sc, mod, rows, tay, dsXdl }: ScreenProps & { rows: Row[]; ta
               {!tay && s.goi !== 'S' && <NutDongBo ten="máy POS" tip="Đồng bộ dữ liệu bán hàng từ máy POS" onDongBo={() => setMoHopDongBo(true)} phu />}
               {!tay && !chuaDb && (
                 <button type="button" className="btn pri sm ds-nut-dong-bo" data-hd="xkbh"
-                  title={plus ? 'Xuất kho các món có công thức chế biến của đơn POS' : 'Xuất kho hàng theo dõi tồn kho của đơn POS'}
+                  title={plus ? 'Xuất kho hàng theo dõi tồn kho và món có công thức chế biến của đơn POS' : 'Xuất kho hàng theo dõi tồn kho của đơn POS'}
                   onClick={() => setMoTaoXk(true)}>
                   <Icon n="khohang" className="ic sm" />Tạo xuất kho BH
                 </button>
@@ -1100,17 +1099,13 @@ function tkMacDinhPos(s: { goi: string; donVi: string }, cn: unknown, doiTuong?:
 
 function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hienLoc = false, cvTp, khoXuat }: { x: (typeof DAILY)[number]; tab: string; kieu: ReturnType<typeof kieuGhiSo>; an?: string[]; tyLe?: boolean; hienLoc?: boolean; cvTp?: string; khoXuat?: string }) {
   const { s } = useSession()
-  const coPlus = laPlus(s.goi)
   const an = anTheoLoai(an0, tyLe)
   const tkMd = tkMacDinhPos(s, x.cn, donPosCua(x as XPos).khach?.ten)
-  useGiaVonBq()
-  // Giá vốn bình quân của tháng bán, áp từ Tính giá vốn (5.1.7); tháng chưa tính thì trống
-  const dong0 = dongCuaPhieu(x).map(d => { const giaVon = giaVonBq(d.ma, x.date); return { ...d, giaVon, tienVon: tienVon(giaVon, d.sl) } })
+  const dong0 = dongCuaPhieu(x)
   const doRong = useDoRongCot(`xuat-ban-pos:${tab}`)   // kéo giãn cột, nhớ riêng từng tab (T618)
   // GTGT theo % doanh thu: giảm thuế GTGT theo từng món đúng QD97 (T780)
   const dong1 = tyLe ? dong0.map(d => ({ ...d, giamThue: giamThueHang(d.dtTruocThue, d.ma) })) : dong0
   const dong = dong1.map(d => ({ ...d, tongTien: Math.max(0, tyLe ? d.dtTruocThue - d.giamThue : d.dtTruocThue + d.thue) }))
-  // Giá vốn hạch toán = tổng Tiền vốn các món (giá vốn bình quân × số lượng); gói Standard không có giá vốn và bút toán 632 (T986)
   // Tách bút toán theo từng món như chứng từ bán hàng lập tay: mỗi phương thức thanh toán, mỗi món một dòng Doanh thu (Có 5111) và một dòng Thuế GTGT đầu ra (Có 33311)
   const trongSo = dong.map(d => Math.max(0, tyLe ? d.dtTruocThue - d.giamThue : d.dtTruocThue + d.thue))
   const tachMon = (no: string, tien: number) => {
@@ -1126,11 +1121,9 @@ function NoiDungTab({ x, tab, kieu, an: an0 = AN_POS_MAC_DINH, tyLe = false, hie
       ].filter(r => r.tien > 0)
     })
   }
-  const ht = [
-    ...tachMon(tkMd.congNo, x.tm + x.ck + x.the + x.app),   // mọi phương thức đều Nợ Tk công nợ, phần thu ngay có phiếu thu riêng (Nợ quỹ, Có Tk công nợ)
-    // Giá vốn theo từng món: Nợ Tk giá vốn theo danh mục hàng (mặc định 632) / Có 152; tháng chưa tính giá vốn vẫn hiện dòng, tiền 0, như chứng từ lập tay
-    ...(coPlus ? dong0.map(d => ({ dg: d.ten, no: tkHangBan(d.ma).gv || '632', co: '152', tien: d.tienVon ?? 0 })) : []),
-  ]
+  // Không có dòng giá vốn: giá vốn hạch toán ở phiếu Xuất kho bán hàng (QD154)
+  // Mọi phương thức đều Nợ Tk công nợ, phần thu ngay có phiếu thu riêng (Nợ quỹ, Có Tk công nợ)
+  const ht = tachMon(tkMd.congNo, x.tm + x.ck + x.the + x.app)
   const rowsSo = [
     { so: 'Sổ doanh thu bán hàng hoá, dịch vụ', tien: x.dt },
     { so: 'Sổ theo dõi thuế GTGT', tien: x.vat },

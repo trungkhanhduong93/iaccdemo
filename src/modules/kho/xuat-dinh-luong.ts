@@ -3,7 +3,7 @@
 // File dữ liệu: không import index.ts (BAY.md, vòng import)
 import { useMemo, useSyncExternalStore } from 'react'
 import { DAILY, cnTen } from '../../data/mock'
-import { theoDoiTonKho, xuatTheoDinhLuong } from '../ban-hang/xuat-kho-ban'
+import { posXuatKho, theoDoiTonKho, xuatTheoDinhLuong } from '../ban-hang/xuat-kho-ban'
 import { dmy, pad } from '../../ui/format'
 import { docNgay } from '../../ui/ChonNgay'
 import { MAN_BAN, donPosCua, dongCuaPhieu, mauTay, soFabi, soXb, theoDon } from '../ban-hang/ChungTuBanHang'
@@ -95,7 +95,7 @@ const khoa = (id: string, ma: string) => `${id}|${ma}`
 
 export interface MonThieuXdl { ma: string; ten: string; dvt: string; cn: string[]; soPhieu: number; coCongThuc: boolean; loai: LyDoXdl['loai']; lyDo: string }
 
-/** Hàng chuyển bán có theo dõi tồn kho đã xuất kho ngay tại phiếu bán hàng, không cảnh báo thiếu xuất kho bán hàng */
+/** Hàng theo dõi tồn kho xuất thẳng theo số lượng bán, không cần công thức nên không cảnh báo thiếu */
 const theoDoiTon = (ma: string) => theoDoiTonKho(ma)
 
 /** Món chưa tạo xuất kho bán hàng (lý do 1 đến 4, cộng món vừa có công thức chờ xuất bổ sung), gộp theo mã món.
@@ -137,7 +137,7 @@ export function lyDoChuaXuatBh(p: PhieuXdl): string {
 
 /** Xuất kho bán hàng các đơn POS đã chọn (T1001): đơn có ít nhất một món xuất được thì ghi nhận; đơn mọi món đều thiếu công thức, ĐVT hay mã hàng thì giữ chưa xuất kèm lý do.
  *  Đơn đã xuất kho thì tạo lại phiếu, giữ số phiếu cũ, đếm vào da (T1009).
- *  Standard xuất hàng theo dõi tồn kho, Plus và Pro xuất món có công thức chế biến. */
+ *  Standard xuất hàng theo dõi tồn kho, Plus và Pro xuất thêm món có công thức chế biến (QD154). */
 export function xuatKhoBh(rows: PhieuXdl[], posIds: string[]): { ok: number; da: number; loi: { so: string; lyDo: string }[] } {
   const r = { ok: 0, da: 0, loi: [] as { so: string; lyDo: string }[] }
   for (const id of posIds) {
@@ -184,9 +184,10 @@ export function taoLaiXdl(rows: PhieuXdl[], maMon: string[], tatCa = false): num
 }
 
 /** Tính một món bán ra NVL theo công thức chế biến: dùng cho đơn POS và chứng từ bán hàng lập tay */
-/** Gói Standard: hàng theo dõi tồn kho xuất thẳng theo số lượng bán, không qua công thức chế biến (T1001) */
-function monTon(m: { ma: string; ten: string; dvt: string; sl: number; gia: number; tien: number }, date: Date): DongMonXdl {
-  const gia = giaVonBq(m.ma, date) ?? hangCua(m.ma)?.gia ?? 0
+/** Hàng theo dõi tồn kho xuất thẳng theo số lượng bán, không qua công thức chế biến (T1001, QD154).
+ *  Plus, Pro có cột Giá vốn: tháng chưa tính giá vốn thì ghi 0 kèm lý do, không lấy giá bán thay */
+function monTon(m: { ma: string; ten: string; dvt: string; sl: number; gia: number; tien: number }, date: Date, std: boolean): DongMonXdl {
+  const gia = giaVonBq(m.ma, date) ?? (std ? hangCua(m.ma)?.gia : 0) ?? 0
   const tien = Math.round(gia * m.sl)
   const nvl: DongNvlXdl = { ma: m.ma, ten: m.ten, dvt: m.dvt, dinhLuong: 1, sl: m.sl, gia, tien, lyDo: gia ? undefined : { loai: 5, text: 'Hàng chưa có giá vốn, tiền vốn tạm ghi 0' } }
   return { ma: m.ma, ten: m.ten, dvt: m.dvt, sl: m.sl, gia: m.gia, tien: m.tien, coCongThuc: true, tienVon: tien, nvl: [nvl] }
@@ -246,8 +247,8 @@ export function useDsPhieuXdl(): PhieuXdl[] {
 
       const cn = cnTen(p.cn)
       const dong: DongMonXdl[] = std
-        ? dongCuaPhieu(p).filter(m => theoDoiTon(m.ma)).map(m => monTon(m, p.date))   // Standard: hàng theo dõi tồn kho (T1001)
-        : dongCuaPhieu(p).filter(m => xuatTheoDinhLuong(m.ma)).map(m => monXdl(m, p.date, cn))   // chỉ thành phẩm không theo dõi tồn kho; hàng theo dõi tồn đã xuất kho tại phiếu bán
+        ? dongCuaPhieu(p).filter(m => theoDoiTon(m.ma)).map(m => monTon(m, p.date, std))   // Standard: hàng theo dõi tồn kho (T1001)
+        : dongCuaPhieu(p).filter(m => posXuatKho(m.ma)).map(m => theoDoiTon(m.ma) ? monTon(m, p.date, std) : monXdl(m, p.date, cn))   // Plus, Pro: thêm thành phẩm có công thức (QD154)
 
       const tong = dong.reduce((sum, m) => sum + m.tienVon, 0)
 
@@ -258,7 +259,7 @@ export function useDsPhieuXdl(): PhieuXdl[] {
         date: p.date,
         thang: p.date.getMonth() + 1,
         cn,
-        ghiChu: std ? 'Xuất kho hàng bán thẳng' : 'Xuất kho theo định lượng món bán',
+        ghiChu: dong.every(m => theoDoiTon(m.ma)) ? 'Xuất kho hàng bán thẳng' : 'Xuất kho theo định lượng món bán',
         posSo,
         posId,
         maHd: soFabi(`fabi-${p.seed}`),   // cùng mã hoá đơn với phiếu Bán hàng POS (QD114)
@@ -296,7 +297,7 @@ export function useDsPhieuXdl(): PhieuXdl[] {
         lichSu: [{ t: p.ngayTao, nguoi: p.nguoiTao, nd: `Tạo mới phiếu xuất kho bán hàng từ ${p.posSo}` }, ...(kho.ls.get(p.id) ?? [])],
       }
     })
-    if (!plus) return pos.filter(p => p.dong.length)   // phiếu bán chỉ có hàng theo dõi tồn kho không sinh xuất kho bán hàng
+    if (!plus) return pos.filter(p => p.dong.length)   // phiếu bán không có hàng cần xuất kho thì không sinh xuất kho bán hàng
 
     // Chứng từ bán hàng lập tay: có số phiếu (_xdlSo) là đã xuất định lượng, chưa có thì chỉ tính vào món thiếu
     const tay = apKhoPhieu(MAN_BAN, mauTay()).filter(canXdlBanTay).map((r): PhieuXdl => {

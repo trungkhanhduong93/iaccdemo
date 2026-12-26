@@ -4,6 +4,9 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 26/12/2026
 
+- T1161: Phiếu Bán hàng POS không còn dòng giá vốn ở tab Hạch toán. Giá vốn ghi ở phiếu Xuất kho bán hàng.
+- T1161: Gói Plus, Pro: nước suối, bia và hàng theo dõi tồn kho khác bán qua POS có trong phiếu Xuất kho bán hàng.
+- T1162: Phiếu Bán hàng POS trên điện thoại hiện khách theo bill, thêm Thông tin VAT và dòng Tham chiếu bấm mở phiếu thu, phiếu xuất kho. Gói Standard chỉ hiện số hoá đơn.
 - T1157: Nâng cấp lên Plus, Pro ra thẳng đơn tính cho mọi cửa hàng của đơn vị, kể cả cửa hàng đã hết hạn. Không phải tích từng cửa hàng.
 - T1157: Mua gói xong, đổi sang đơn vị khác rồi quay lại vẫn giữ gói. Gia hạn giữ nguyên thông tư đang dùng. Thoát trải nghiệm giữ nguyên cách tính thuế.
 - T1157: Cửa hàng đã xoá hoặc chuyển sang công ty khác không còn trong màn Gói thuê bao và dải nhắc gia hạn.

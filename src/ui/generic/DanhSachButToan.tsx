@@ -194,7 +194,7 @@ export function gomButToan(s: SPhien): DongButToan[] {
       const tay = banTayCongNo(mod.key, cfgR, r)   // bán lập tay: luôn Tk công nợ, mọi bút toán ghi cho chứng từ bán; phiếu thu tự sinh có bút toán riêng
       const tkCn = tay ? tkCongNoBanTay(s, r, cfgR.prefix, tkSua.tt) : tkSua.tt || (httt === 'congno' ? '131' : tkThanhToan(httt, String(r._quy ?? '')))
       const laBnb = cfgR.prefix === 'BNB'   // bán nội bộ: Tk doanh thu là cột Tk có của dòng, dòng nào cũng ghi giá vốn như form
-      const bt = butToanBan(laBnb ? ds.map(d => ({ ...d, ...(d.tkCo ? { tkDt: d.tkCo } : {}) })) : ds, { giaVonMoiDong: laBnb, tkCn, tkThue: tkSua.thue || '33311', soCt: goc.so, coThue: !gtgtTyLe(s as never), ngay: goc.ngay, khongXuatKho: cfgR.khongXuatKho, traLai: sc.code === '3.1.4', soTt: !tay && httt !== 'congno' ? ctTt?.so || goc.so : undefined })
+      const bt = butToanBan(laBnb ? ds.map(d => ({ ...d, ...(d.tkCo ? { tkDt: d.tkCo } : {}) })) : ds, { giaVonMoiDong: laBnb, tkCn, tkThue: tkSua.thue || '33311', soCt: goc.so, coThue: !gtgtTyLe(s as never), ngay: goc.ngay, khongXuatKho: cfgR.khongXuatKho || Boolean(r._posBan), traLai: sc.code === '3.1.4', soTt: !tay && httt !== 'congno' ? ctTt?.so || goc.so : undefined })
       const tt = ctTt?.id ? thongTinTt.get(ctTt.id) : undefined
       const gocTt = tt ? { ngay: tt.ngay, loaiCt: tt.loaiCt, dienGiai: tt.dienGiai, ghiChu: tt.ghiChu, to: tt.to } : {}
       bt.forEach((b, i) => {

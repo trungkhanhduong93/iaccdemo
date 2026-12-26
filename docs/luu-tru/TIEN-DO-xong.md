@@ -4,6 +4,8 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1162 | Điện thoại, Bán hàng POS: khách theo bill, Thông tin VAT, dòng Tham chiếu; gói Standard bỏ nút xem hoá đơn | Trum | 26/12/2026 | `2026-12-26-trum-gia-von-ban-hang-pos.md` |
+| T1161 | Bán hàng POS không ghi giá vốn; hàng theo dõi tồn kho của đơn POS ở gói Plus, Pro vào phiếu Xuất kho bán hàng (QD154) | Trum | 26/12/2026 | `2026-12-26-trum-gia-von-ban-hang-pos.md` |
 | T1159 | Gói thuê bao, 5 điểm: đổi đơn vị giữ thông tư, mỗi gói dùng thử một lần, màn trải nghiệm chặn mọi nút ghi dữ liệu, thông báo gia hạn theo cửa hàng, nút Mua thêm ở Bàn làm việc mở thẳng danh sách cửa hàng | Trum | 26/12/2026 | `2026-12-26-trum-nang-cap-goi-ca-don-vi.md` |
 | T1158 | Điện thoại, Gói thuê bao: nâng cấp, gia hạn qua đơn hàng như web, không đổi gói miễn phí; màn Khác chỉ mời trải nghiệm gói cao hơn | Trum | 26/12/2026 | `2026-12-26-trum-nang-cap-goi-ca-don-vi.md` |
 | T1157 | Gói thuê bao: nâng cấp Plus, Pro là mua cho cả đơn vị; mua xong giữ đúng gói khi đổi đơn vị, giữ thông tư khi gia hạn, giữ cách tính thuế khi thoát trải nghiệm (QD153) | Trum | 26/12/2026 | `2026-12-26-trum-nang-cap-goi-ca-don-vi.md` |

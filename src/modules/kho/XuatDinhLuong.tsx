@@ -22,6 +22,7 @@ import { CUA_HANG, LY_DO as LY_DO_DM } from '../../data/mock'
 import { congViecCuaKho } from './cong-viec-cua-kho'
 import { tkChiPhiCuaLy } from '../tien/dinh-khoan-pro'
 import { hangCua } from './san-xuat'
+import { tkKhoBan } from '../ban-hang/tk-hang-ban'
 import { DaiTong, HachToan, LichSu } from '../../ui/generic/ChungTuForm'
 import { Dropdown, MenuItem } from '../../ui/Dropdown'
 
@@ -288,7 +289,7 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
     const mon = { _mon: i, maCt: m.maCt ?? '', _ctId: m.ctId, tenMon: m.ten, maMon: m.maFabi ? `FABi: ${m.maFabi}` : m.ma, slMon: m.sl }   // Pro: Thành phẩm là mã món bán
     const khoXuat = khoCua(m.ten)
     const congViec = congViecCuaKho(khoXuat)   // Công việc ngầm định của kho xuất (danh mục Kho)
-    return m.nvl.map((n, j) => ({ ...mon, id: `${i}-${j}`, tenNvl: n.ten, maNvl: n.ma, dvtNvl: n.dvt, slNvl: n.sl, giaNvl: n.gia, tienNvl: n.tien, khoXuat, congViec, tkKho: hangCua(n.ma)?.tkKho || '152', _lyDo: n.lyDo }))
+    return m.nvl.map((n, j) => ({ ...mon, id: `${i}-${j}`, tenNvl: n.ten, maNvl: n.ma, dvtNvl: n.dvt, slNvl: n.sl, giaNvl: n.gia, tienNvl: n.tien, khoXuat, congViec, tkKho: hangCua(n.ma)?.tkKho || tkKhoBan(n.ma), _lyDo: n.lyDo }))
   }), [row, s.goi])   // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!row) {
@@ -508,7 +509,7 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
                 thue={0}
                 dt=""
                 cn={row.cn}
-                dongHt={dongLuoi.filter(r => Number(r.tienNvl ?? 0) > 0).map(r => ({ dg: `Giá vốn xuất bán theo định lượng - ${String(r.tenNvl)}`, no: tkCp, co: String(r.tkKho), tien: Number(r.tienNvl ?? 0) })) as never}
+                dongHt={dongLuoi.filter(r => Number(r.tienNvl ?? 0) > 0).map(r => ({ dg: `${r.maCt ? 'Giá vốn xuất bán theo định lượng' : 'Giá vốn hàng bán'} - ${String(r.tenNvl)}`, no: tkCp, co: String(r.tkKho), tien: Number(r.tienNvl ?? 0) })) as never}
               />
             </div>
           )}

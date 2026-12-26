@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FC, type ReactNode } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { Row, ScreenProps } from '../../modules/types'
 import { cuaHangHienTai, gtgtTyLe, useSession } from '../../app/session'
 import { kieuGhiSoDv } from '../../app/plan'
@@ -15,6 +15,7 @@ import {
   donPosCua,
   giamThuePhieu,
   hdFabi,
+  khachBillCua,
   ptttCua,
   soFabi,
   soXb,
@@ -29,9 +30,10 @@ import {
 } from '../../modules/ban-hang/ChungTuBanHang'
 import { MChungTu } from './MChungTu'
 import { giamThueHang } from '../../modules/ban-hang/giam-thue'
-import { HopXemHd, type HdDaXuat } from '../../modules/ban-hang/hddt'
+import { HopXemHd, cauHinhHddt, type HdDaXuat } from '../../modules/ban-hang/hddt'
+import { thuPosCua } from '../../modules/tien/thu-pos'
 import { useDaXoa } from '../generic/daXoa'
-import { MDsChungTuChuan, MDsDongPhieu, HangTabsBanHang, layMaKh } from './MDsChungTuChuan'
+import { MDsChungTuChuan, MDsDongPhieu, HangTabsBanHang } from './MDsChungTuChuan'
 import { quayLaiMobile } from './quayLai'
 import { MBanHangTay, layVeTabTay } from './MBanHangTay'
 import { trangThaiXuatPos, useTaoXkbh } from '../../modules/ban-hang/taoXkbh'
@@ -123,7 +125,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
             x.loai === 'don'
               ? `Hoá đơn FABi ${x.kenh.toLowerCase()} ${x.gio} ngày ${dmy(x.date).slice(0, 5)}`
               : `Doanh thu ${x.kenh.toLowerCase()} ${x.don} đơn POS ngày ${dmy(x.date).slice(0, 5)}`,
-          doiTuong: 'Khách lẻ POS',
+          doiTuong: khachBillCua(x, i),   // khách trên bill POS như web, đơn vị lấy hoá đơn ở Thông tin VAT (T1162)
           tien: x.dt,
           thue: tyLe ? 0 : x.vat,
           giamThue: tyLe ? giamThuePhieu(x) : 0,
@@ -341,6 +343,10 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
   // Chứng từ kèm hoá đơn FABi như dòng danh sách web (hdFabi): mở được hộp Xem hoá đơn của web
   const ctHd = useMemo(() => (donDangXem?.x ? { ...donDangXem, ...hdFabi(donDangXem.x as XPos, tyLe) } : null), [donDangXem, tyLe])
   const hdPos = ctHd?._hdPos as HdDaXuat | undefined
+  const coXemHd = s.goi !== 'S' && Boolean(hdPos) && cauHinhHddt(s).bat   // như web: Standard chỉ hiện số (T1162)
+  // Tham chiếu như web: phiếu Xuất kho bán hàng, phiếu thu tự sinh của đơn đã thu (T1162)
+  const soXdlDon = dsXdl.find(p => !p.btId && p.posId === donDangXem?.id)?.so
+  const thuDon = donDangXem && Number(donDangXem.id) >= 3 ? thuPosCua(String(donDangXem.id)) : undefined
   const chepMa = (ma: string) => {
     navigator.clipboard?.writeText(ma).then(() => toast('Đã chép mã tra cứu'), () => toast('Trình duyệt chặn sao chép, chọn mã rồi chép tay'))
     setDaChep(true)
@@ -354,7 +360,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
   const listDong = useMemo(() => {
     return list.map(r => {
       const dp = r.x ? donPosCua(r.x as XPos) : null
-      const khach = dp?.khach?.ten ?? layMaKh(r.doiTuong)
+      const khach = r.doiTuong
       return {
         ...r,
         phieu: r,
@@ -635,13 +641,21 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
                 <O nhan="Ghi chú" full>{donDangXem.dienGiai}</O>
                 <O nhan="Kênh bán hàng">{donDangXem.kenh}</O>
                 <O nhan="Thanh toán">{ptttTen}</O>
+                {(soXdlDon || thuDon) && (
+                  <O nhan="Tham chiếu" full>
+                    {soXdlDon && <Link className="code" style={{ color: 'var(--blue)', textDecoration: 'none' }} to={`${DI_XDL}/${donDangXem.id}`}>{soXdlDon}</Link>}
+                    {soXdlDon && thuDon && ', '}
+                    {thuDon && <Link className="code" style={{ color: 'var(--blue)', textDecoration: 'none' }} to={`/app/tien/2-1-1/${thuDon.id}`}>{thuDon.so}</Link>}
+                  </O>
+                )}
               </div>
             </section>
 
             <section className="m-xb651-the">
               <div className="m-xb651-dau"><h3>Khách hàng</h3></div>
               <div className="m-xb651-luoi">
-                <O nhan="Tên khách hàng" full>{dp?.khach?.ten ?? 'Khách lẻ POS'}</O>
+                <O nhan="Tên khách hàng" full>{donDangXem.doiTuong}</O>
+                <O nhan="Thông tin VAT" full>{(ctHd?._khachHd as { tenDv?: string } | undefined)?.tenDv}</O>
                 <O nhan="Mã số thuế" ma>{dp?.khach?.mst}</O>
                 <O nhan="Người mua hàng">{dp?.khach?.nguoiMua}</O>
                 <O nhan="Địa chỉ" full>{dp?.khach?.diaChi}</O>
@@ -656,7 +670,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
               <div className="m-xb651-luoi">
                 {dp?.hoaDon && (
                   <>
-                    <O nhan="Số hoá đơn" ma>{hdPos ? <button type="button" className="m-t835-so-hd" onClick={() => setXemHd(true)}>{dp.hoaDon.so}<Icon n="chevr" className="ic sm" /></button> : dp.hoaDon.so}</O>
+                    <O nhan="Số hoá đơn" ma>{coXemHd ? <button type="button" className="m-t835-so-hd" onClick={() => setXemHd(true)}>{dp.hoaDon.so}<Icon n="chevr" className="ic sm" /></button> : dp.hoaDon.so}</O>
                     <O nhan="Ký hiệu" ma>{dp.hoaDon.kyHieu}</O>
                     <O nhan="Ngày hoá đơn">{dp.hoaDon.ngay}</O>
                     <O nhan="Mã hoá đơn" ma>{donDangXem.maHd ?? donDangXem.so}</O>
