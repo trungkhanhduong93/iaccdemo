@@ -5,7 +5,7 @@ import {
   DIEM_NOI_BAT,
   GIA_GOI_NAM,
   GOI,
-  GOIS,
+  GOIS, goiKhuyenDung,
   demTheoGoi,
   type Goi,
 } from '../../app/plan'
@@ -62,7 +62,7 @@ export const MGoiThueBao: FC<ScreenProps> = () => {
         {GOIS.map(g => {
           const n = demTheoGoi(g)
           const dangDung = g === s.goi
-          const laKhuyenDung = g === 'PL'
+          const laKhuyenDung = s.goi === 'S' && g === goiKhuyenDung(donViHienTai(s).mst, s.goi)
           const thongTinGia = bangGia[g]
           const highlights = DIEM_NOI_BAT[g]
           const cd = cheDoCuaGoi(g)
@@ -80,7 +80,7 @@ export const MGoiThueBao: FC<ScreenProps> = () => {
                     {dangDung ? (
                       <span className="chip ok" style={{ marginLeft: 6 }}>Đang dùng</span>
                     ) : laKhuyenDung ? (
-                      <span className="chip info" style={{ marginLeft: 6 }}>Khuyên dùng</span>
+                      <span className="chip tbao-khuyen" style={{ marginLeft: 6 }}>★ Khuyên dùng</span>
                     ) : null}
                   </div>
                   <div className="m-gtb-the-mota">{highlights.tieuDe}</div>

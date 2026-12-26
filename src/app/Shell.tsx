@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { useSession } from './session'
+import { useSession, goiChinhGanNhan } from './session'
 import { CUA_HANG } from '../data/mock'
 import { MODULES, duongDan, hienPhanHe, manDau, phanHeKhoa, tenPhanHe } from './registry'
 import { GOI, GOIS, type Goi } from './plan'
@@ -196,7 +196,8 @@ function Sidebar({ mod, onSearch, onXemMoi }: { mod: ModuleDef; onSearch: () => 
   // Menu phụ khi rê chuột vào phân hệ tạm tắt, PhuongXT chốt 14/10/2026 (T227); bật lại thì đổi thành true
   const coMenuPhu = false
   const navGoi = useNavigate()
-
+
+  const chinhXem = goiChinhGanNhan(s)   // phân hệ gói chính thức không có thì gắn nhãn lúc trải nghiệm (T1146)
   return (
     <nav ref={sbRef} className="sidebar" aria-label="Phân hệ">
       <div className="sb-toggle-strip">
@@ -259,7 +260,7 @@ function Sidebar({ mod, onSearch, onXemMoi }: { mod: ModuleDef; onSearch: () => 
                   onMouseEnter={coMenuPhu ? e => onEnterItem(m, e.currentTarget) : undefined}
                   onMouseLeave={coMenuPhu ? onLeaveItem : undefined}
                 >
-                  <FigmaDuotoneIcon name={m.key} size={18} /><span>{tenPhanHe(m, s.goi).ngan}</span>{khoa && <Pk g={minGoiPhanHe(m)} />}
+                  <FigmaDuotoneIcon name={m.key} size={18} /><span>{tenPhanHe(m, s.goi).ngan}</span>{khoa && <Pk g={minGoiPhanHe(m)} />}{chinhXem && (!hienPhanHe(m, chinhXem) || (m.key === 'thue' && s.goi === 'PR' && chinhXem !== 'PR')) && <Pk g={s.goi} />}
                 </Link>
               )}
             </Fragment>

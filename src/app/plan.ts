@@ -4,6 +4,11 @@ import data from './features.json'
 
 export type Goi = 'S' | 'PL' | 'PR'
 export const GOIS: Goi[] = ['S', 'PL', 'PR']
+/** Gói nên gợi ý: MST 12 số hoặc chưa có MST thì Plus, còn lại Pro; đang dùng từ Plus thì chỉ còn Pro (T1145) */
+export const goiKhuyenDung = (mst: string | undefined, goiThat: Goi): Goi => {
+  const so = (mst ?? '').replace(/\s/g, '')
+  return goiThat === 'S' && (!so || /^\d{12}$/.test(so)) ? 'PL' : 'PR'
+}
 /** Gói đang mở bán: khởi tạo chỉ cho chọn các gói này, Gói thuê bao gắn nhãn Sắp ra mắt cho gói khác (T663). Mở bán thêm gói thì thêm vào đây */
 export const GOI_MO: Goi[] = ['S']
 

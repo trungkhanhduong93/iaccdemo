@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { ModuleDef } from '../modules/types'
-import { useSession } from './session'
+import { useSession, goiChinhGanNhan } from './session'
+import { goiMoi } from './trai-nghiem'
 import { hienMan, maKhoa, moDuoc, timMan } from './registry'
 import { GOI, minGoi } from './plan'
 import { Icon } from '../ui/Icon'
@@ -417,6 +418,7 @@ export function SidebarFlyout({
   if (!data) return null
 
   // Lọc theo quyền gói
+  const chinh = goiChinhGanNhan(s)
   const locItems = (items: FlyoutItem[]) => {
     return items
       .map(it => {
@@ -428,9 +430,10 @@ export function SidebarFlyout({
           if ((!it.hienDu && sc.anTab?.includes(s.goi)) || !hienMan(sc, s.goi, s.cheDo, s)) return null
           const khoa = !moDuoc(sc, s.goi)
           const ma = maKhoa(sc)
-          return { ...it, khoa, ma }
+          const moi = chinh && mod ? goiMoi(timMan(modK, slug).mod!, sc, chinh, new URLSearchParams(it.di.split('?')[1]).get(sc.chiaTab?.q ?? '') ?? undefined) : null   // nhãn gói lúc trải nghiệm (T1146)
+          return { ...it, khoa, ma, moi }
         }
-        return { ...it, khoa: false }
+        return { ...it, khoa: false, moi: null }
       })
       .filter((it): it is NonNullable<typeof it> => it !== null)
   }
@@ -460,6 +463,7 @@ export function SidebarFlyout({
               >
                 <span>{it.ten}</span>
                 {it.khoa && it.ma && <Pk g={minGoi(it.ma)} />}
+                {it.moi && <Pk g={s.goi} />}
               </Link>
             ))}
           </div>
@@ -476,6 +480,7 @@ export function SidebarFlyout({
               >
                 <span>{it.ten}</span>
                 {it.khoa && it.ma && <Pk g={minGoi(it.ma)} />}
+                {it.moi && <Pk g={s.goi} />}
               </Link>
             ))}
           </div>

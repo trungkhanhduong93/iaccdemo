@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
-import { useSession } from '../../app/session'
+import { useSession, goiChinhGanNhan } from '../../app/session'
+import { goiMoi } from '../../app/trai-nghiem'
 import { MODULES, duongDan, hienMan, hienPhanHe, moDuoc, nhanTab, phanHeKhoa, tabCua, tenPhanHe } from '../../app/registry'
 import { GOI, anNgoaiGoi, minGoi, type Goi } from '../../app/plan'
 import type { ModuleDef, ScreenDef } from '../../modules/types'
@@ -205,6 +206,12 @@ export function MNghiepVu() {
                         <Icon n={cn.icon} kieu="khoi" className="ic" />
                       </div>
                       <span className="m-t498-nv-item-ten">{cn.ten}</span>
+                      {(() => {   // nhãn gói lúc trải nghiệm (T1146)
+                        const chinh = goiChinhGanNhan(s)
+                        const sc = mod.screens.find(x => x.slug === cn.slug)
+                        const g = chinh && sc && goiMoi(mod, sc, chinh)
+                        return g ? <Pk g={s.goi} /> : null
+                      })()}
                       {cn.khoa && cn.goiMin && (
                         <span className="m-t498-nv-khoa">
                           <Pk g={cn.goiMin} o />

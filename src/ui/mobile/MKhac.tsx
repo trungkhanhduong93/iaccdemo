@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { dsDonVi, useSession } from '../../app/session'
+import { dsDonVi, traiNghiemGoi, useSession } from '../../app/session'
 import { ROLE } from '../../data/mock'
 import { GOI, GOIS, anNgoaiGoi, minGoi } from '../../app/plan'
 import { MODULES, duongDan, hienMan, maKhoa, moDuoc, tabCua, tenMan, timMan } from '../../app/registry'
@@ -320,7 +320,7 @@ export function MKhac() {
                   key={g}
                   type="button"
                   className={`m-khac-dong-btn${on ? ' on' : ''}`}
-                  onClick={() => set({ goi: g })}
+                  onClick={() => set(traiNghiemGoi(s, g))}
                 >
                   <div className="m-khac-dong-trai">
                     <span className="m-khac-dong-ic goi">

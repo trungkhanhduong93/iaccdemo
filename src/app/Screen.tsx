@@ -1,7 +1,8 @@
 // Mở màn theo đường dẫn /app/:mod/:slug. Màn ngoài gói ra trang Nâng cấp.
 import type { ComponentType } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
-import { useSession, cheDoHienTai } from './session'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
+import { useSession, cheDoHienTai, goiChinhKhiXem } from './session'
+import { DaiTraiNghiem, ManMau, goiMoi } from './trai-nghiem'
 import { cheDoCuaGoi } from './che-do'
 import { MODULES, anPhanHeGoi, duongDan, hienMan, hienPhanHe, laBaoCao, maKhoa, manDau, moDuoc, tenMan, timMan, vaoBaoCao } from './registry'
 import { FEATURE, FEATURES, GOI, GOIS, anNgoaiGoi, minGoi, type Goi } from './plan'
@@ -27,7 +28,19 @@ const GENERIC: Record<string, ComponentType<ScreenProps>> = {
   catalog: CatalogScreen, voucher: VoucherScreen, report: ReportScreen, tool: ToolScreen, quytrinh: QuyTrinhScreen, baocao: BaoCaoScreen,
 }
 
+/** Trang chủ thêm dải trải nghiệm; màn ngoài gói chính thức lúc chỉ xem thử thì bọc Số liệu mẫu (T1146) */
 export function ScreenRoute() {
+  const { s } = useSession()
+  const { mod: mk, slug } = useParams()
+  const { mod, sc } = timMan(mk, slug)
+  const chinh = goiChinhKhiXem(s)
+  const [thamSo] = useSearchParams()
+  const man = <ManTheoDuongDan />
+  if (mk === 'trang-chu' && slug === 'tong-quan') return <><DaiTraiNghiem />{man}</>
+  return chinh && mod && sc && goiMoi(mod, sc, chinh, sc.chiaTab && (thamSo.get(sc.chiaTab.q) ?? sc.chiaTab.macDinh)) ? <ManMau key={mk + '/' + slug}>{man}</ManMau> : man
+}
+
+function ManTheoDuongDan() {
   const laMobile = useLaMobile()
   const { s } = useSession()
   const { mod: mk, slug } = useParams()
@@ -143,7 +156,7 @@ export function Locked({ code, ten, crumb, quayLai }: { code: string; ten: strin
         <h1>{ten} có ở gói {goiCo.map(g => GOI[g].ten).join(', ')}</h1>
         <p>Đơn vị đang dùng gói {GOI[s.goi].ten} ({cheDoHienTai(s).soHieu}). Lên gói {GOI[can].ten} mở thêm {moi.length} tính năng, dùng {cheDoCuaGoi(can).soHieu}.</p>
         <div className="row" style={{ justifyContent: 'center', marginTop: 20, gap: 10 }}>
-          <Link className="btn acc lg" to="/app/he-thong/goi-thue-bao"><Icon n="layers" /> Nâng cấp lên {GOI[can].ten}</Link>
+          <Link className="btn acc lg" to={`/app/he-thong/goi-thue-bao?mua=${can}`}><Icon n="layers" /> Nâng cấp lên {GOI[can].ten}</Link>
           <button className="btn lg" onClick={() => set({ goi: can })}>Xem thử gói {GOI[can].ten}</button>
         </div>
         <div style={{ textAlign: 'left', marginTop: 26 }}>

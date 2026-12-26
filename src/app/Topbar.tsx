@@ -1,9 +1,9 @@
 // Thanh trên: đơn vị kế toán, cửa hàng làm việc, nút "Trải nghiệm gói" đổi gói, tài khoản. Vai trò lấy theo tài khoản đăng nhập.
 // Tìm nhanh nằm ở sidebar; kỳ chọn ở bộ lọc từng màn.
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { donViHienTai, dsCuaHang, dsDonVi, dungThuDv, loaiHinhDv, useSession, cheDoHienTai, denBoMst, goiGoc, traiNghiemGoi } from './session'
 import { cheDoCuaGoi } from './che-do'
-import { GOI, GOIS, demTheoGoi } from './plan'
+import { GOI, GOIS, demTheoGoi, goiKhuyenDung } from './plan'
 import { NutThanhTren } from './thong-bao/ThanhTren'
 import { ROLE } from '../data/mock'
 import { Icon } from '../ui/Icon'
@@ -16,15 +16,14 @@ import { useThemDonVi } from '../modules/onboarding/OnboardFabi'
 export function Topbar({ onSearch }: { onSearch?: () => void }) {
   const { s, set } = useSession()
   const nav = useNavigate()
+  const coDaiDuoi = useLocation().pathname === '/app/trang-chu/tong-quan'   // Trang chủ đã có nút Quay về ở dải trải nghiệm
   const dv = donViHienTai(s)
   const dt = dungThuDv(s)
   const themDv = useThemDonVi()
   const goc = goiGoc(s)
   const goiThat = goc?.goi ?? s.goi
   const goiCao = GOIS.slice(GOIS.indexOf(goiThat) + 1)
-  // gói gợi ý trên nút Trải nghiệm: MST 12 số hoặc chưa có MST thì Plus, còn lại Pro; đang dùng từ Plus thì chỉ còn Pro
-  const mst = (dv.mst ?? '').replace(/\s/g, '')
-  const goiGoiY = (!mst || /^\d{12}$/.test(mst)) && goiCao.includes('PL') ? 'PL' : 'PR'
+  const goiGoiY = goiKhuyenDung(dv.mst, goiThat)
   const dsCn = dsCuaHang(s)
   const cn = dsCn.find(c => c.id === s.cuaHang)
   const ten = s.ten.split(' ').slice(-2).map(x => x[0]).join('')
@@ -47,7 +46,7 @@ export function Topbar({ onSearch }: { onSearch?: () => void }) {
           <MenuHead right={<small className="mh-n">{dsDonVi(s).length} đơn vị</small>}>Đơn vị kế toán</MenuHead>
           {dsDonVi(s).map(d => (
             <MenuItem key={d.id} on={d.id === s.donVi} icon={<span className="dv-av">{d.viettat}</span>}
-              desc={<>{d.mst ? `MST ${d.mst}` : 'Chưa khai MST'} · {cheDoCuaGoi(d.goi).ngan} · {d.diem} điểm bán</>} right={<Pk g={d.goi} />}
+              desc={<>{d.mst ? `MST ${d.mst}` : 'Chưa khai MST'} · {d.goi !== 'PR' && loaiHinhDv(s, d) === 'hkd' ? 'TT152' : cheDoCuaGoi(d.goi).ngan} · {d.diem} điểm bán</>} right={<Pk g={d.goi} />}
               onClick={() => { set({ donVi: d.id, goi: d.goi, cuaHang: 'all' }); dong(); nav('/app') }}>{d.ten}</MenuItem>
           ))}
           <MenuSep />
@@ -90,7 +89,7 @@ export function Topbar({ onSearch }: { onSearch?: () => void }) {
       {/* đơn vị đang dùng thử: còn bao nhiêu ngày, bấm mở Gói thuê bao để mua (T158) */}
       {dt && <button type="button" className={`tb-dung-thu${dt.con <= 7 ? ' gan-het' : ''}`} title={`Dùng thử đến ${dt.den}. Bấm để chọn gói`} onClick={() => nav('/app/he-thong/goi-thue-bao')}>
         <Icon n="clock" className="ic sm" /><span>Dùng thử · còn <b>{dt.con}</b> ngày</span></button>}
-      {goc && <button type="button" className="tb-dung-thu" title={`Đang trải nghiệm gói ${GOI[s.goi].ten}`} onClick={() => set(traiNghiemGoi(s, goc.goi))}>
+      {goc && !coDaiDuoi && <button type="button" className="tb-dung-thu" title={`Đang trải nghiệm gói ${GOI[s.goi].ten}`} onClick={() => set(traiNghiemGoi(s, goc.goi))}>
         <Icon n="swap" className="ic sm" /><span>Quay về gói <b>{GOI[goc.goi].ten}</b></span></button>}
       {/* chỉ gợi ý gói cao hơn gói đang dùng thật; về gói thật bằng nút Quay về (T1143) */}
       {goiCao.length > 0 && <Dropdown btnClass="demo" align="end" width={330} title="Bấm để trải nghiệm giao diện các gói khác"

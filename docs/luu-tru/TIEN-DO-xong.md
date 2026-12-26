@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1146 | Trải nghiệm, dùng thử gói: dải thông báo ở Trang chủ, nút Nâng cấp, nhãn gói, chữ Số liệu mẫu và chặn lưu (QD149) | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-trai-nghiem-dung-thu-goi.md` |
 | T1145 | Nút Trải nghiệm gói gợi ý Plus khi MST 12 số hoặc chưa có MST, còn lại Pro; ô Mã số thuế ở Thông tin đơn vị có kính lúp tra cứu (giả lập) | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-goi-y-goi-tra-mst.md` |
 | T1144 | Gói gửi dev bản 26/12/2026: xuất lại mẫu gốc B03 gián tiếp theo mã mới của T1125, dựng lại bản chạy, mã nguồn, ghi chú thay đổi từ 22/12 | Trum | 26/12/2026 | `2026-12-26-trum-goi-gui-dev.md` |
 | T1143 | Gói thuê bao bán theo cửa hàng: hạn từng cửa hàng, mua gói, mua thêm, đặt training, voucher, nâng hạ gói, lịch sử đơn (QD148) | dinhlanphuongipacc | Xong | Xong phần web, commit trên máy, chưa push. Điện thoại mới đổi giá; khoá "chỉ xem", chuyển cửa hàng, đơn chờ chưa làm. Xem nhật ký 25/12 |

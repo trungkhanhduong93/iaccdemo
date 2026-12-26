@@ -1,11 +1,11 @@
 // Thẻ gói, đơn hàng thuê bao, thông tin xuất hoá đơn và luồng Mua phí hỗ trợ thêm (T1143, QD148). Thanh toán giả lập.
 import { useState, type ReactNode } from 'react'
-import { DIEM_NOI_BAT, GOIS, type Goi } from '../../app/plan'
+import { DIEM_NOI_BAT, GOIS, goiKhuyenDung, type Goi } from '../../app/plan'
 import { CAU_HOI, GIA, LINK_SO_SANH, PHI_BUOI, PHI_NGAY, TEN_DAY_DU, THANG_TANG, TK_NHAN, VOUCHER, noiDungCK, tinhDon, vnd, type SoNam } from '../../app/thue-bao'
 import { Icon } from '../../ui/Icon'
 import { Logo } from '../../ui/Logo'
 import { Pk } from '../../ui/Page'
-import { dsDonVi, useSession } from '../../app/session'
+import { donViHienTai, dsDonVi, useSession } from '../../app/session'
 import { locCccd, locMst, traCuuMstDm } from '../danh-muc/tra-mst'
 import { MaVietQr, chuoiVietQr } from '../../ui/MaVietQr'
 
@@ -122,6 +122,8 @@ export function CacGoi({ dangDung, chon, khoa, onChon, ghiChu, anTieuDe }: {
   anTieuDe?: boolean; dangDung: Goi; chon: Goi | null; khoa?: Partial<Record<Goi, string>>; onChon: (g: Goi) => void; ghiChu?: ReactNode
 }) {
   const [hoi, setHoi] = useState(false)
+  const { s } = useSession()
+  const khuyen = dangDung === 'S' ? goiKhuyenDung(donViHienTai(s).mst, dangDung) : null   // chỉ gợi ý khi đang dùng Standard
   return (
     <section className="tbao-goi-khu" data-hd="cacGoi">
       {!anTieuDe && <h3>Chọn gói iPOS Accounting phù hợp với mô hình kinh doanh của bạn</h3>}
@@ -129,8 +131,8 @@ export function CacGoi({ dangDung, chon, khoa, onChon, ghiChu, anTieuDe }: {
         <a className="tbao-link" href={LINK_SO_SANH} target="_blank" rel="noopener noreferrer">So sánh chi tiết tính năng 3 gói thuê bao iPOS Accounting</a></div>
       <div className="tbao-cac-goi">
         {GOIS.map(g => (
-          <div key={g} className={`card tbao-goi${g === dangDung ? ' on' : ''}`}>
-            <span className="tbao-goi-ten"><Logo cao={28} /><Pk g={g} />{g === dangDung && <span className="chip info tbao-dang-dung">Đang dùng</span>}</span>
+          <div key={g} className={`card tbao-goi${g === dangDung ? ' on' : g === khuyen ? ' khuyen' : ''}`}>
+            <span className="tbao-goi-ten"><Logo cao={28} /><Pk g={g} />{g === dangDung && <span className="chip info tbao-dang-dung">Đang dùng</span>}{g === khuyen && g !== dangDung && <span className="chip tbao-khuyen tbao-dang-dung">★ Khuyên dùng</span>}</span>
             <span className="muted">{g === 'S' ? 'Kế toán rút gọn cho Hộ kinh doanh, doanh nghiệp' : DIEM_NOI_BAT[g].tieuDe}</span>
             <span className="tbao-gia-dong"><span className="tbao-gia">{g === 'S' ? vnd(0) : vnd(GIA[g][0] / 12)}</span>
               {g !== 'S' && <span className="muted">/cửa hàng/tháng</span>}</span>

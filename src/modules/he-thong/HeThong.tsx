@@ -927,7 +927,9 @@ export function ThongTinDonVi({ sc }: ScreenProps) {
   const traMst = () => {
     const so = f.mst.trim()
     const d = dsDonVi(s).find(x => x.mst === so)
-    const kq = d ? { ten: d.ten, diaChi: d.diaChi } : traCuuMstDm(so)
+    const la = d ? null : traCuuMstDm(so)
+    // MST 12 số là hộ kinh doanh, 10 hoặc 14 ký tự là công ty
+    const kq = d ? { ten: d.ten, diaChi: d.diaChi } : la && /^\d{12}$/.test(so) ? { ...la, ten: `Hộ kinh doanh ${so.slice(-3)}` } : la
     if (!so || !kq) { setLoiTra(so ? `Không tìm thấy mã số thuế ${so}` : 'Nhập mã số thuế để tra cứu'); return }
     setLoiTra('')
     sua({ ten: kq.ten, diaChi: kq.diaChi })

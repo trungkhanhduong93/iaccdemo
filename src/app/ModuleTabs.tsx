@@ -2,7 +2,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import { useSession } from './session'
+import { useSession, goiChinhGanNhan } from './session'
+import { goiMoi } from './trai-nghiem'
 import { duongDan, hienMan, laBaoCao, maKhoa, moDuoc, nhanTab, nhomDangMo, tabCua } from './registry'
 import { GOI, minGoi } from './plan'
 import type { ModuleDef, ScreenDef } from '../modules/types'
@@ -45,7 +46,7 @@ export function ModuleTabs({ mod }: { mod: ModuleDef }) {
     ro.observe(el)
     document.fonts?.ready.then(tinh)
     return () => ro.disconnect()
-  }, [tabs, s.goi])
+  }, [tabs, s.goi, goiChinhGanNhan(s)])
 
   // Mở từ trang chủ gói Free: nút về Trang chủ đứng đầu thanh tab (T232)
   const ve = mod.key !== 'trang-chu' && laTuTrangChu(loc.state)
@@ -73,6 +74,9 @@ export function ModuleTabs({ mod }: { mod: ModuleDef }) {
   }
   const khac = giua.filter(t => !hien.includes(t))
 
+  const chinh = goiChinhGanNhan(s)
+  const nhanMoi = (sc: ScreenDef) => { const g = chinh && goiMoi(mod, sc, chinh); return g ? <Pk g={s.goi} /> : null }   // nhãn theo gói đang trải nghiệm, không trộn Plus với Pro   // nhãn gói lúc trải nghiệm (T1146)
+
   const tab = (sc: ScreenDef) => {
     const ok = moDuoc(sc, s.goi)
     const ma = maKhoa(sc)
@@ -82,6 +86,7 @@ export function ModuleTabs({ mod }: { mod: ModuleDef }) {
         {sc.kind === 'quytrinh' && <Icon n="flow" className="ic sm" />}
         {nhanTab(sc, s.goi)}
         {!ok && ma && <Pk g={minGoi(ma)} o />}
+        {nhanMoi(sc)}
       </Link>
     )
   }
@@ -99,7 +104,7 @@ export function ModuleTabs({ mod }: { mod: ModuleDef }) {
               const iconName = sc.icon ?? (sc.kind === 'voucher' ? 'doc' : sc.kind === 'catalog' ? 'folder' : sc.kind === 'tool' ? 'play' : mod.icon)
               return (
                 <MenuItem key={sc.slug} to={duongDan(mod, sc)} icon={<ONen n={iconName} kieu="nhat" co="sm" />}
-                  lock={!ok} right={!ok && ma ? <Pk g={minGoi(ma)} o /> : undefined}>{nhanTab(sc, s.goi)}</MenuItem>
+                  lock={!ok} right={!ok && ma ? <Pk g={minGoi(ma)} o /> : nhanMoi(sc) ?? undefined}>{nhanTab(sc, s.goi)}</MenuItem>
               )
             })}
           </Dropdown>
@@ -113,7 +118,7 @@ export function ModuleTabs({ mod }: { mod: ModuleDef }) {
         {[...giua, ...(bc ? [bc] : [])].map(sc => {
           const ma = maKhoa(sc)
           return (
-            <span key={sc.slug}>{sc.kind === 'quytrinh' && <Icon n="flow" className="ic sm" />}{nhanTab(sc, s.goi)}{!moDuoc(sc, s.goi) && ma && <Pk g={minGoi(ma)} o />}</span>
+            <span key={sc.slug}>{sc.kind === 'quytrinh' && <Icon n="flow" className="ic sm" />}{nhanTab(sc, s.goi)}{!moDuoc(sc, s.goi) && ma && <Pk g={minGoi(ma)} o />}{nhanMoi(sc)}</span>
           )
         })}
       </div>

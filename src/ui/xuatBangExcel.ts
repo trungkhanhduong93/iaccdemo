@@ -19,6 +19,7 @@ export function taiFile(blob: Blob, tenFile: string) {
 }
 
 export async function xuatBangExcel(tieuDe: string, phu: string, cot: CotXuat[], dong: ODuLieu[][], tong?: ODuLieu[]) {
+  if (document.body.dataset.soLieuMau) phu = `SỐ LIỆU MẪU. ${phu}`   // đang trải nghiệm gói (T1146)
   const ExcelJS = await import('exceljs')
   const Workbook = ExcelJS.Workbook ?? ExcelJS.default?.Workbook
   const wb = new Workbook()

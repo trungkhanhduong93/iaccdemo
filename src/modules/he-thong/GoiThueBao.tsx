@@ -1,5 +1,6 @@
 // Màn hình Gói thuê bao (T119), bán theo cửa hàng (T1143, QD148): danh sách cửa hàng, mua hàng, gia hạn, thay đổi gói, training
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import type { ScreenProps } from '../types'
 import { useSession, donViHienTai, cheDoHienTai, dsCuaHang, dungThuDv, loaiHinhDv, ngayLamViecDv, goiGoc, traiNghiemGoi } from '../../app/session'
 import { DON_VI } from '../../data/mock'
@@ -48,7 +49,9 @@ export function GoiThueBao({ sc }: ScreenProps) {
   const [chon, setChon] = useState<string[]>([])
   const [loc, setLoc] = useState<Loc>('all')
   const [het, setHet] = useState(false)   // đã bấm Xem tất cả
-  const [xem, setXem] = useState<Goi | null>(null)
+  // bấm nút Nâng cấp thì mang theo ?mua=PL|PR: tích cửa hàng, bấm Mua hàng là sang thẳng đơn thanh toán
+  const muaSan = useSearchParams()[0].get('mua') as Goi | null
+  const [xem, setXem] = useState<Goi | null>(muaSan)
   const [hoi, setHoi] = useState(false)
   const [ngay, setNgay] = useState(1)
   const [buoi, setBuoi] = useState(0)
@@ -86,7 +89,10 @@ export function GoiThueBao({ sc }: ScreenProps) {
   const nhanNut = soGiaHan && soMua ? 'Mua hàng và Gia hạn' : soGiaHan ? 'Gia hạn' : 'Mua hàng'
   const khoaPro: Partial<Record<Goi, string>> = loaiHinhDv(s, dv) === 'hkd' ? { PR: 'Hộ kinh doanh lên doanh nghiệp thì tạo đơn vị theo MST mới' } : {}
 
-  const moDs = () => { setMan({ v: 'ds' }); setXem(null) }
+  const moDs = () => { setMan({ v: 'ds' }); setXem(muaSan) }
+  useEffect(() => { if (muaSan) { setMan({ v: 'ds' }); setXem(muaSan) } }, [muaSan])
+  // gói đã chọn sẵn để mua: cao hơn gói đang dùng thật và không bị khoá
+  const chonSan = (xem === 'PL' || xem === 'PR') && GOIS.indexOf(xem) > GOIS.indexOf(s.goi) && !khoaPro[xem] ? xem : null
   const moDon = (goi: GoiTraPhi, cu?: GoiTraPhi, them?: boolean) => {
     setNgay(1); setBuoi(0); setNam(1); setMa({ v1: '', v2: '' }); setHd(hdMacDinh); setXemHan(false)
     setMan({ v: 'don', goi, cu, them })
@@ -350,14 +356,15 @@ export function GoiThueBao({ sc }: ScreenProps) {
           </div>
           <div className="row tbao-dau tbao-mua" data-hd="giaHan">
             <span className="muted">{chon.length ? `Đã chọn ${chon.length} cửa hàng`
-              : free && xem && xem !== 'S' ? `Tích cửa hàng để mua ${TEN_DAY_DU[xem]}`
+              : chonSan ? `Tích cửa hàng để mua ${TEN_DAY_DU[chonSan]}`
               : `Tích cửa hàng để mua${free ? '' : ' hoặc gia hạn'}`}</span>
             <div className="tbao-nut tbao-phai">
               {canXuLy.length > 0 && <button type="button" className="btn" onClick={() => { setChon(canXuLy.map(d => d.id)); setLoc('all'); setHet(true) }}><Icon n="clock" className="ic sm" /> Chọn {canXuLy.length} cửa hàng cần gia hạn</button>}
               <button type="button" className={`btn${chon.length ? ' acc' : ''}`} disabled={!chon.length} onClick={() => {
-                if (s.goi === 'S') setMan({ v: 'goi' })
+                if (chonSan) moDon(chonSan, s.goi !== 'S' && conHan.length ? s.goi : undefined)
+                else if (s.goi === 'S') setMan({ v: 'goi' })
                 else moDon(s.goi)
-              }}>{nhanNut}</button>
+              }}>{chonSan ? 'Mua hàng' : nhanNut}</button>
             </div>
           </div>
         </section>

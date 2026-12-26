@@ -1595,3 +1595,12 @@ Người dùng dinhlanphuongipacc duyệt bản đề xuất ngày 25/12/2026. T
 - Gói thuê bao hiện ở mọi gói, cả Standard: tab Hệ thống, menu tài khoản, điện thoại. Thay phần ẩn ở Standard của T472.
 
 Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có chịu thuế không.
+
+## QD149. Trải nghiệm và dùng thử gói (26/12/2026)
+
+- Người dùng chốt trong phiên của dinhlanphuongipacc (T1146). Nút mua ghi "Nâng cấp Plus" hoặc "Nâng cấp Pro".
+- Trải nghiệm chỉ để xem. Màn mà gói đang dùng thật không có thì hiện chữ "Số liệu mẫu" lớn, xám nhạt, chìm giữa màn, và không lưu được.
+- Tính năng mới của gói đang trải nghiệm gắn nhãn Plus, Pro.
+- Trang chủ có dải: Đang trải nghiệm gói, Đang dùng thử gói (còn N ngày), Đã hết hạn dùng thử gói.
+- Dùng thử 15 ngày làm trên số liệu thật, mỗi đơn vị thử mỗi gói một lần (agent đề xuất, người dùng chưa nói khác).
+- Trong hạn dùng thử vẫn giữ nhãn Plus, Pro (người dùng chốt), không có chữ Số liệu mẫu.
