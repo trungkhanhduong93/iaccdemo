@@ -18,6 +18,7 @@ interface ChucNang {
   slug?: string
   khoa?: boolean
   goiMin?: Goi
+  banTay?: boolean   // mục Bán hàng lập tay: trên web là tab con của 3.1.1, nhãn gói tính theo tab đó
 }
 
 export function MNghiepVu() {
@@ -89,6 +90,7 @@ export function MNghiepVu() {
         code: sc.code,
         slug: sc.slug,
         khoa: false,
+        banTay: true,
       } : {
         ten: nhanTab(sc),
         to: duongDan(m, sc),
@@ -97,6 +99,7 @@ export function MNghiepVu() {
         slug: sc.slug,
         khoa: !anNgoaiGoi(s.goi) && !moDuoc(sc, s.goi),
         goiMin: sc.code ? minGoi(sc.code) : undefined,
+        banTay: sc.code === '3.1.7',
       })
     }
 
@@ -208,8 +211,8 @@ export function MNghiepVu() {
                       <span className="m-t498-nv-item-ten">{cn.ten}</span>
                       {(() => {   // nhãn gói lúc trải nghiệm (T1146)
                         const chinh = goiChinhGanNhan(s)
-                        const sc = mod.screens.find(x => x.slug === cn.slug)
-                        const g = chinh && sc && goiMoi(mod, sc, chinh)
+                        const sc = mod.screens.find(x => cn.banTay ? x.code === '3.1.1' : x.slug === cn.slug)
+                        const g = chinh && sc && goiMoi(mod, sc, chinh, cn.banTay ? 'tay' : undefined)
                         return g ? <Pk g={s.goi} /> : null
                       })()}
                       {cn.khoa && cn.goiMin && (
