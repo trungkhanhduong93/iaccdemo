@@ -48,7 +48,7 @@ export const MTimKiem: FC<MTimKiemProps> = ({ mo, onDong }) => {
     const dsPhanHe = MODULES.filter(
       m =>
         hienPhanHe(m, s.goi) &&
-      !(s.goi === 'PL' && m.key === 'tien-ich') &&   // Tiện ích gói Plus chỉ có trên web (T1013)
+      m.key !== 'tien-ich' &&   // tạm ẩn Tiện ích trên điện thoại ở mọi gói, bỏ dòng này để mở lại (T1166; trước chỉ ẩn gói Plus, T1013)
         m.key !== 'trang-chu' &&
         m.key !== 'bao-cao' &&
         m.key !== 'danh-muc' &&

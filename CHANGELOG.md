@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 26/12/2026
 
+- T1166: Trên điện thoại, màn Nghiệp vụ và ô tìm kiếm tạm ẩn nhóm Tiện ích bổ sung.
 - T1164: Đang trải nghiệm gói cao hơn, bấm Nâng cấp thì có hộp thoại xác nhận gói cũ, gói mới trước khi ra đơn hàng.
 - T1164: Đơn hàng gói thuê bao thêm thời hạn 3 năm, tặng 6 tháng sử dụng.
 - T1164: Hộp Dùng thử, hộp Thay đổi gói dịch vụ trình bày lại, ghi rõ gói đang dùng, hạn dùng thử.
