@@ -11,7 +11,6 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| T1149 | Bật lại menu phụ khi rê chuột vào phân hệ ở thanh bên, hiện đúng các tab của phân hệ, gồm cả tab dồn trong "Khác" | Trum | Đang làm | Sửa `Shell.tsx`, `SidebarFlyout.tsx`, `ModuleTabs.tsx`, cuối `app.css`. Thay T227 |
 | T1058 | Công thức báo cáo gói Pro: nối tab Báo cáo vào Cấu hình kế toán, quyền mới, BCTC Pro tính theo cấu hình | Trum | Chờ | Sau T1025 (dinhlanphuongipacc giữ `HeThong.tsx`, `BaoCaoTaiChinh.tsx`). T1057 đã xong, màn tạm ở Hệ thống › Công thức báo cáo chờ dời vào tab Báo cáo |
 | T1142 | `kiem_tra.py` ca đợt 13A báo đỏ: danh sách màn chưa có bản điện thoại chỉ cho 11.11, nay còn thêm 5.1.7, 10.1.5, 11.3, ba màn Hoá đơn điện tử | | Chờ | Gặp ngày 25/12/2026 khi làm T1140, có từ trước. Xem `kiem_tra_dot_13_a` trong `tools/kiem_tra.py` |
 | T1039 | `kiem_tra.py --nhanh` ca "Quy trình tiền → Thu tiền mặt" chập chờn: bấm ô xong chỉ chờ 150 ms, form phiếu thu tải lần đầu chậm hơn nên báo "không mở form" hoặc "Esc không quay về Quy trình" | | Chờ | Gặp 2 trong 4 lần chạy ngày 09/12/2026 (T1035, T1038). Chạy tay chờ 1 giây thì đúng. Bộ kiểm ở `tools/kiem_tra.py:5822-5832`, đổi `wait_for_timeout(150)` thành chờ `.fsf h1` |

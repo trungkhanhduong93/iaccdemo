@@ -5935,6 +5935,14 @@ def main():
                 pg.wait_for_timeout(80)
                 tabs = hrefs('.mtabs-in a, .pop-khac a')       # gồm cả tab dồn trong "Khác" (menu ẩn vẫn có trong DOM)
                 links += tabs
+                # Rê chuột vào phân hệ: menu phụ có đúng các tab, không tràn màn hình (T1149)
+                pg.mouse.move(900, 500)
+                pg.locator(f'.sb-nav a[href="{r}"]').hover()
+                phu = hrefs('.sb-flyout-tab a')
+                if (len(tabs) > 1 or phu) and sorted(phu) != sorted(tabs):
+                    loi.append(f'[{goi}] {r}: menu phụ ở thanh bên lệch thanh tab: {sorted(set(phu) ^ set(tabs))}')
+                if phu and pg.evaluate("(() => { const b = document.querySelector('.sb-flyout-tab').getBoundingClientRect(); return b.bottom > innerHeight || b.top < 0 })()"):
+                    loi.append(f'[{goi}] {r}: menu phụ ở thanh bên tràn màn hình')
                 if pg.locator('.qt-n').count():
                     nut += hrefs('a.qt-n')                       # ô trên sơ đồ Quy trình
                 else:

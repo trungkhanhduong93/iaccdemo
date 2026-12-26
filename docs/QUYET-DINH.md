@@ -1605,4 +1605,10 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - Dùng thử 15 ngày làm trên số liệu thật, mỗi đơn vị thử mỗi gói một lần (agent đề xuất, người dùng chưa nói khác).
 - Trong hạn dùng thử vẫn giữ nhãn Plus, Pro (người dùng chốt), không có chữ Số liệu mẫu.
 
-## QD150. Menu phụ ở thanh bên hiện đúng các tab của phân hệ (đang soạn)
+## QD150. Menu phụ ở thanh bên hiện đúng các tab của phân hệ (26/12/2026)
+
+- Trum chốt 26/12/2026 (T1149), thay việc tắt menu phụ ngày 14/10/2026 (T227).
+- Rê chuột vào phân hệ thì hiện đủ tab như thanh trên, gồm cả tab đang dồn trong "Khác", theo đúng thứ tự và nhãn gói.
+- Hai nơi đọc chung hàm `tabThanh` trong `src/app/ModuleTabs.tsx`. Thêm, ẩn tab ở `index.ts` của phân hệ là menu phụ đổi theo, không khai báo riêng.
+- Bỏ hai cột Nghiệp vụ, Tiện ích khai tay. `FLYOUT_CONFIG` chỉ còn phần Danh mục cho màn Khác trên điện thoại.
+- Phân hệ có dưới 2 tab thì không hiện menu phụ, vd Báo cáo.

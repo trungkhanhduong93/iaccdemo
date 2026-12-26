@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1149 | Bật lại menu phụ khi rê chuột vào phân hệ ở thanh bên, hiện đúng các tab, gồm cả tab trong "Khác" (QD150, thay T227) | Trum | 26/12/2026 | `2026-12-26-trum-menu-phu-thanh-ben.md` |
 | T1147 | Danh mục tham chiếu kho: bỏ khung ghi chú phía trên bảng | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-bo-ghi-chu-tham-chieu-kho.md` |
 | T1146 | Trải nghiệm, dùng thử gói: dải thông báo ở Trang chủ, nút Nâng cấp, nhãn gói, chữ Số liệu mẫu và chặn lưu (QD149) | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-trai-nghiem-dung-thu-goi.md` |
 | T1145 | Nút Trải nghiệm gói gợi ý Plus khi MST 12 số hoặc chưa có MST, còn lại Pro; ô Mã số thuế ở Thông tin đơn vị có kính lúp tra cứu (giả lập) | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-goi-y-goi-tra-mst.md` |

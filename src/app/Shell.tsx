@@ -193,8 +193,6 @@ function Sidebar({ mod, onSearch, onXemMoi }: { mod: ModuleDef; onSearch: () => 
     }
   }
 
-  // Menu phụ khi rê chuột vào phân hệ tạm tắt, PhuongXT chốt 14/10/2026 (T227); bật lại thì đổi thành true
-  const coMenuPhu = false
   const navGoi = useNavigate()
 
   const chinhXem = goiChinhGanNhan(s)   // phân hệ gói chính thức không có thì gắn nhãn lúc trải nghiệm (T1146)
@@ -257,8 +255,8 @@ function Sidebar({ mod, onSearch, onXemMoi }: { mod: ModuleDef; onSearch: () => 
                 <Link to={duongDan(m, manDau(m, s.goi))}
                   className={`${m.key === mod.key ? 'on' : ''} ${khoa ? 'lock' : ''}`}
                   title={khoa ? `${tenPhanHe(m, s.goi).ten}: chưa có trong gói ${GOI[s.goi].ten}` : tenPhanHe(m, s.goi).ten}
-                  onMouseEnter={coMenuPhu ? e => onEnterItem(m, e.currentTarget) : undefined}
-                  onMouseLeave={coMenuPhu ? onLeaveItem : undefined}
+                  onMouseEnter={e => onEnterItem(m, e.currentTarget)}
+                  onMouseLeave={onLeaveItem}
                 >
                   <FigmaDuotoneIcon name={m.key} size={18} /><span>{tenPhanHe(m, s.goi).ngan}</span>{khoa && <Pk g={minGoiPhanHe(m)} />}{chinhXem && (!hienPhanHe(m, chinhXem) || tenPhanHe(m, s.goi).ngan !== tenPhanHe(m, chinhXem).ngan) && <Pk g={s.goi} />}
                 </Link>
@@ -276,7 +274,7 @@ function Sidebar({ mod, onSearch, onXemMoi }: { mod: ModuleDef; onSearch: () => 
           <span>{__PHIEN_BAN__}</span>
         </button>
       </div>
-      {coMenuPhu && hovered && (
+      {hovered && (
         <SidebarFlyout
           mod={hovered.mod}
           top={hovered.top}

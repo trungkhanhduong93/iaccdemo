@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import { useSession, goiChinhGanNhan } from './session'
+import { useSession, goiChinhGanNhan, type Session } from './session'
 import { goiMoi } from './trai-nghiem'
 import { duongDan, hienMan, laBaoCao, maKhoa, moDuoc, nhanTab, nhomDangMo, tabCua } from './registry'
 import { GOI, minGoi } from './plan'
@@ -17,15 +17,21 @@ import { DongBoThuChiFabi } from '../modules/tien/DongBoThuChiFabi'
 
 const KHAC = 110  // chỗ cho nút "Khác" kèm số tab bên trong
 
+/** Các tab của phân hệ theo gói đang dùng, Báo cáo đứng cuối. Thanh tab và menu phụ ở thanh bên dùng chung (T1149) */
+export function tabThanh(mod: ModuleDef, s: Session): ScreenDef[] {
+  const tabs = tabCua(mod, s.goi).filter(sc => !sc.tabCha && !sc.tabChaGoi?.[s.goi] && !sc.anTab?.includes(s.goi) && hienMan(sc, s.goi, s.cheDo, s))
+  // Màn chia nhóm loại phiếu (Thu chi: Tiền mặt, Ngân hàng, Chuyển quỹ, T386) thành mỗi nhóm một tab, cùng màn, khác ?nhom=
+  const tachNhom = (ds: ScreenDef[]) => ds.flatMap(sc => sc.voucher?.nhomLoai?.map(n => ({ ...sc, slug: `${sc.slug}?nhom=${n.k}`, ngan: n.ten, ten: n.ten }))
+    ?? (sc.chiaTab?.goi.includes(s.goi) ? sc.chiaTab.ds.map(n => ({ ...sc, slug: `${sc.slug}?${sc.chiaTab!.q}=${n.k}`, ngan: n.ten, ten: n.ten, nganGoi: undefined })) : [sc]))
+  return [...tachNhom(tabs.filter(t => t.kind !== 'baocao')), ...tabs.filter(t => t.kind === 'baocao')]
+}
+
 export function ModuleTabs({ mod }: { mod: ModuleDef }) {
   const { s } = useSession()
   const loc = useLocation()
   const [thamSo] = useSearchParams()
-  const tabs = useMemo(() => tabCua(mod, s.goi).filter(sc => !sc.tabCha && !sc.tabChaGoi?.[s.goi] && !sc.anTab?.includes(s.goi) && hienMan(sc, s.goi, s.cheDo, s)), [mod, s.goi, s.cheDo, s.ppGtgt, s.ppTndn])
-  // Màn chia nhóm loại phiếu (Thu chi: Tiền mặt, Ngân hàng, Chuyển quỹ, T386) thành mỗi nhóm một tab, cùng màn, khác ?nhom=
-  const tachNhom = (ds: ScreenDef[]) => ds.flatMap(sc => sc.voucher?.nhomLoai?.map(n => ({ ...sc, slug: `${sc.slug}?nhom=${n.k}`, ngan: n.ten, ten: n.ten }))
-    ?? (sc.chiaTab?.goi.includes(s.goi) ? sc.chiaTab.ds.map(n => ({ ...sc, slug: `${sc.slug}?${sc.chiaTab!.q}=${n.k}`, ngan: n.ten, ten: n.ten, nganGoi: undefined })) : [sc]))
-  const giua = tachNhom(tabs.filter(t => t.kind !== 'baocao'))
+  const tabs = useMemo(() => tabThanh(mod, s), [mod, s.goi, s.cheDo, s.ppGtgt, s.ppTndn])
+  const giua = tabs.filter(t => t.kind !== 'baocao')
   const bc = tabs.find(t => t.kind === 'baocao')
   const slug = loc.pathname.split('/')[3]
   const cur = mod.screens.find(sc => sc.slug === slug)

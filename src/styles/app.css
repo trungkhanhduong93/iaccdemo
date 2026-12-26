@@ -57529,3 +57529,9 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .mtabs a > .pk, .sb-item-btn > .pk, .sb-nav a > .pk { align-self: flex-start; position: relative; top: -3px; height: 13px; margin: 0 0 0 1px; padding: 0 4px; font-size: 8.5px; line-height: 13px; }
 .mtabs a > .pk.o, .sb-item-btn > .pk.o, .sb-nav a > .pk.o { line-height: 10px; }
 .mtabs a > .pk { align-self: center; top: -7px; }
+
+/* ── Menu phụ ở thanh bên theo tab phân hệ (T1149) ── */
+.sb-flyout-tab { width: 250px; }
+.sb-flyout-tab.hai-cot { width: 480px; }
+.sb-flyout-tab.hai-cot .sb-flyout-list { display: block; columns: 2; column-gap: 22px; }
+.sb-flyout-tab.hai-cot .sb-flyout-item { break-inside: avoid; margin-bottom: 2px; }
