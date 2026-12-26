@@ -1632,3 +1632,5 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - Đã mua gói rồi thì mua thêm, gia hạn cùng gói vẫn tích từng cửa hàng.
 - Pro xuống Plus giữ như cũ: chỉ tính cửa hàng còn hạn, quy đổi số ngày còn lại.
 - Đơn vị chưa trả tiền lần nào mà thêm cửa hàng mới rồi mua: đơn gồm cả cửa hàng cũ lẫn mới (agent đề xuất, đã báo Trum).
+
+## QD154. Giá vốn hàng bán POS hạch toán ở Xuất kho bán hàng (đang soạn)
