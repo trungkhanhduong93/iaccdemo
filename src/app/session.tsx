@@ -31,11 +31,12 @@ export interface Session {
   role: Role
   donVi: string          // id đơn vị kế toán
   goi: Goi               // gói của đơn vị; thanh "Xem thử" đổi được để xem khoá theo gói
-  traiNghiem?: { donVi: string; goi: Goi; cheDo: CheDo }   // gói, chế độ đang dùng thật khi bấm Trải nghiệm gói khác (T1143)
+  traiNghiem?: { donVi: string; goi: Goi; cheDo: CheDo; ppGtgt?: PpGtgt; ppTndn?: PpTndn }   // gói, chế độ đang dùng thật khi bấm Trải nghiệm gói khác (T1143)
   dungThuGoi?: Record<string, string>   // ngày bấm Dùng thử gói (dd/mm/yyyy), khoá 'đơn vị:gói', mỗi gói thử một lần (T1146, QD149)
   mauBan?: number   // đời dữ liệu đơn vị mẫu đã lưu (T1146)
   goiBan?: number        // phiên bản mã gói (T642): 2 = bộ 3 gói S/PL/PR mới
   cheDo: CheDo           // chế độ kế toán của đơn vị, chọn ở Cấu hình hệ thống; đổi gói thì về chế độ mặc định của gói
+  cheDoDv?: Record<string, CheDo>   // chế độ kế toán của đơn vị lúc rời đi, quay lại thì lấy lại (T1157)
   cuaHang: string       // cửa hàng đang làm việc chọn trên thanh trên; 'all' là xem gộp mọi cửa hàng
   khoiTao: boolean       // đã chạy xong khởi tạo
   thuGon?: boolean       // sidebar thu gọn còn biểu tượng
@@ -182,7 +183,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   // Đổi gói mà không chỉ định chế độ: hộ kinh doanh lấy TT152 nếu gói cho phép, còn lại lấy mặc định của gói (T179)
   const cheDoKhiDoiGoi = (n: Session, g: Goi): CheDo =>
     loaiHinhDv(n, donViHienTai(n)) === 'hkd' && CHE_DO_HOP_LE[g].includes('TT152') ? 'TT152' : CHE_DO_MAC_DINH[g]
-  const set = (p: Partial<Session>) => setS(x => { const n = { ...x, ...p, goiBan: 2 }; if (p.goi && !p.cheDo) n.cheDo = cheDoKhiDoiGoi(n, p.goi); if (p.goi === 'S' && x.goi !== 'S') Object.assign(n, { ppGtgt: p.ppGtgt ?? 'tyLe', ppTndn: p.ppTndn ?? 'tyLe' }); n.cheDo = chuanHoaCheDo(n.goi, n.cheDo); return chuanHoaStandard(n) })
+  // Đổi đơn vị: cất chế độ gói thật của đơn vị cũ, trả chế độ đã cất của đơn vị mới (T1157)
+  const nhoCheDo = (x: Session, n: Session) => {
+    if (n.donVi === x.donVi) return undefined
+    n.cheDoDv = { ...x.cheDoDv, [x.donVi]: goiGoc(x)?.cheDo ?? x.cheDo }
+    return n.cheDoDv[n.donVi]
+  }
+  const set = (p: Partial<Session>) => setS(x => { const n = { ...x, ...p, goiBan: 2 }; const nho = nhoCheDo(x, n); if (p.goi && !p.cheDo) n.cheDo = nho && CHE_DO_HOP_LE[p.goi].includes(nho) ? nho : cheDoKhiDoiGoi(n, p.goi); if (p.goi === 'S' && x.goi !== 'S') Object.assign(n, { ppGtgt: p.ppGtgt ?? 'tyLe', ppTndn: p.ppTndn ?? 'tyLe' }); n.cheDo = chuanHoaCheDo(n.goi, n.cheDo); return chuanHoaStandard(n) })
   // Kiểu chữ số của đơn vị đặt trước khi vẽ; đổi kiểu thì vẽ lại toàn bộ để mọi số hiện theo kiểu mới (T710)
   const kieu = s.kieuSo?.[s.donVi] ?? 'vn'
   datKieuSo(kieu)
@@ -215,7 +222,8 @@ export function useSession() {
 }
 
 /** Các đơn vị của tài khoản: 3 đơn vị mẫu, thêm đơn vị mới tạo từ FABi nếu có */
-export const dsDonVi = (s: Pick<Session, 'dvMoi' | 'ttDv'>): DonVi[] => (s.dvMoi ? [...DON_VI, s.dvMoi] : DON_VI).map(d => {
+export const dsDonVi = (s: Pick<Session, 'dvMoi' | 'ttDv' | 'thueBao'>): DonVi[] => (s.dvMoi ? [...DON_VI, s.dvMoi] : DON_VI).map(d0 => {
+  const d = { ...d0, goi: s.thueBao?.[d0.id]?.goi ?? d0.goi }   // gói đã mua, đã đổi thay gói mẫu (T1157)
   const t = s.ttDv?.[d.id]   // tên, MST, địa chỉ sửa ở Thông tin đơn vị (T145)
   return t ? { ...d, ...(t.ten !== undefined && { ten: t.ten }), ...(t.mst !== undefined && { mst: t.mst }), ...(t.diaChi !== undefined && { diaChi: t.diaChi }) } : d
 })
@@ -226,19 +234,19 @@ export const SO_NGAY_DUNG_THU = 15
 export const batDauDungThu = () => dmy(HOM_NAY)
 /** Đơn vị đang dùng thử: còn bao nhiêu ngày, đến ngày nào; null là không dùng thử (3 đơn vị mẫu đã mua).
  *  Gói Standard miễn phí nên tạm không hiện dùng thử ở mọi màn (PhuongXT 28/10/2026, T138) */
-export function dungThuDv(s: Pick<Session, 'dungThu' | 'donVi' | 'goi'>): { con: number; den: string } | null {
+export function dungThuDv(s: Pick<Session, 'dungThu' | 'donVi' | 'goi' | 'traiNghiem'>): { con: number; den: string } | null {
   const tu = s.dungThu?.[s.donVi]
-  if (!tu || s.goi === 'S') return null
+  if (!tu || s.goi === 'S' || goiGoc(s)) return null   // đang trải nghiệm gói khác thì tính theo dungThuGoi (T1157)
   const [d, m, y] = tu.split('/').map(Number)
   const den = new Date(y, m - 1, d + SO_NGAY_DUNG_THU)
   const con = Math.max(0, Math.ceil((+den - +HOM_NAY) / 86400000))
   return { con, den: dmy(den) }
 }
 /** Đang trải nghiệm gói khác: trả gói thật để có đường quay về, không thì null */
-export const goiGoc = (s: Session) => s.traiNghiem?.donVi === s.donVi && s.traiNghiem.goi !== s.goi ? s.traiNghiem : null
+export const goiGoc = (s: Pick<Session, 'traiNghiem' | 'donVi' | 'goi'>) => s.traiNghiem?.donVi === s.donVi && s.traiNghiem.goi !== s.goi ? s.traiNghiem : null
 export const traiNghiemGoi = (s: Session, g: Goi): Partial<Session> => {
-  const goc = s.traiNghiem?.donVi === s.donVi ? s.traiNghiem : { donVi: s.donVi, goi: s.goi, cheDo: s.cheDo }
-  return g === goc.goi ? { goi: g, cheDo: goc.cheDo, traiNghiem: undefined } : { goi: g, traiNghiem: goc }
+  const goc = s.traiNghiem?.donVi === s.donVi ? s.traiNghiem : { donVi: s.donVi, goi: s.goi, cheDo: s.cheDo, ppGtgt: s.ppGtgt, ppTndn: s.ppTndn }
+  return g === goc.goi ? { goi: g, cheDo: goc.cheDo, ppGtgt: goc.ppGtgt ?? s.ppGtgt, ppTndn: goc.ppTndn ?? s.ppTndn, traiNghiem: undefined } : { goi: g, traiNghiem: goc }
 }
 /** Dùng thử gói đang trải nghiệm (T1146): null là chưa bấm Dùng thử, con = 0 là đã hết hạn */
 export function thuGoi(s: Pick<Session, 'dungThuGoi' | 'donVi' | 'goi'>): { con: number; den: string } | null {
@@ -247,6 +255,12 @@ export function thuGoi(s: Pick<Session, 'dungThuGoi' | 'donVi' | 'goi'>): { con:
   const [d, m, y] = tu.split('/').map(Number)
   const den = new Date(y, m - 1, d + SO_NGAY_DUNG_THU)
   return { con: Math.max(0, Math.ceil((+den - +HOM_NAY) / 86400000)), den: dmy(den) }
+}
+/** Mua gói hoặc về Standard: bỏ hạn dùng thử của đơn vị, ghi lại gói đã thử để không thử lần hai (T1157). s theo gói đang dùng thật */
+export const boThu = (s: Session): Partial<Session> => {
+  const tu = s.dungThu?.[s.donVi]
+  const k = `${s.donVi}:${s.goi}`
+  return { dungThu: { ...s.dungThu, [s.donVi]: '' }, ...(tu && s.goi !== 'S' && { dungThuGoi: { ...s.dungThuGoi, [k]: s.dungThuGoi?.[k] ?? tu } }) }
 }
 /** Gói chính thức để gắn nhãn màn ngoài gói: cả lúc trải nghiệm lẫn dùng thử (T1146) */
 export const goiChinhGanNhan = (s: Session): Goi | null => goiGoc(s)?.goi ?? null
@@ -275,6 +289,10 @@ export const dsCuaHang = (s: Pick<Session, 'donVi' | 'cnThem' | 'cnBo'>): { id: 
   ...(DON_VI.some(d => d.id === s.donVi) ? CUA_HANG.filter(c => !s.cnBo?.[s.donVi]?.includes(c.id)).map(c => ({ id: c.id, ten: c.ten })) : []),   // bớt ở Danh sách đơn vị thì ẩn (T904)
   ...(s.cnThem?.[s.donVi] ?? []).map(c => ({ id: c.id, ten: c.ten })),
 ]
+/** Cửa hàng đã xoá khỏi công ty hoặc chuyển sang công ty khác ở Danh mục cửa hàng */
+export const daRoiCty = (s: Session, cn: string) => { const v = s.cnCongTy?.[s.donVi]?.[cn]; return v !== undefined && v !== s.donVi }
+/** Cửa hàng tính thuê bao: bỏ cửa hàng đã rời công ty (T1157) */
+export const cuaHangThueBao = (s: Session) => dsCuaHang(s).filter(c => !daRoiCty(s, c.id))
 
 
 /** Năm tài chính của đơn vị đang làm việc; chưa khai thì năm hiện tại */

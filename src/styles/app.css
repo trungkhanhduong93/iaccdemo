@@ -57567,3 +57567,30 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .overlay.ds-hop-nen > .ds-hop.dmcn-hop-ct { max-height: 94vh; }
 .dmcn-hop-ct > .ds-hop-dau, .dmcn-hop-ct > .ds-chan { flex: none; }
 .dmcn-hop-ct > .dmcn-ct { flex: 1; min-height: 0; overflow-y: auto; }
+
+/* ── Điện thoại: đơn mua gói thuê bao (T1158) ── */
+.m-than .tbao-hai { flex-direction: column; max-width: 100%; }
+.m-than .tbao-hai > .tbao-the.tbao-don,
+.m-than .tbao-hai > .tbao-the.tbao-don.tbao-cot { flex: none; width: 100%; min-width: 0; max-width: 100%; border-left: 0; }
+.m-than .tbao-hai > .tbao-the.tbao-don.tbao-cot { border-top: 1px solid var(--line); }
+.m-than .tbao-the { padding: 12px; min-width: 0; max-width: 100%; }
+.m-than .tbao-dau { flex-wrap: wrap; gap: 8px; }
+.m-than .tbao-lks, .m-than .tbao-dau .seg.tbao-phai { margin-left: 0; justify-content: flex-start; }
+.m-than .tbao-han { grid-template-columns: minmax(0, 1fr); }
+.m-than .tbao-cuon { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.m-than .tbao-hd-o,
+.m-than .tbao-cot .tbao-hd-o,
+.m-than .tbao-hd-o.nguoi { grid-template-columns: minmax(0, 1fr); }
+.m-than .tbao-hd-o .inp,
+.m-than .tbao-hopdong .inp,
+.m-than .tbao-gt .inp { min-width: 0; max-width: 100%; }
+.m-than .tbao-gt > div { flex-wrap: wrap; }
+.m-than .tbao-gt > div > span { flex: 1 1 200px; }
+.m-than .tbao-hai .tbao-ma { flex-wrap: wrap; gap: 6px; }
+.m-than .tbao-hai .tbao-ma label { width: auto; }
+.m-than .tbao-qr-ma { width: min(232px, 100%); height: auto; aspect-ratio: 1; }
+.m-than .tbao-tk > div { flex-wrap: wrap; gap: 4px 12px; }
+.m-than .tbao-tk dd { min-width: 0; overflow-wrap: anywhere; }
+.m-than .tbao-chan-day,
+.m-than .tbao-day { position: static; padding: 12px 14px; }
+.m-than .tbao-chan-day .tbao-phai { margin-left: 0; }

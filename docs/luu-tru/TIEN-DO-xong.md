@@ -4,6 +4,9 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1159 | Gói thuê bao, 5 điểm: đổi đơn vị giữ thông tư, mỗi gói dùng thử một lần, màn trải nghiệm chặn mọi nút ghi dữ liệu, thông báo gia hạn theo cửa hàng, nút Mua thêm ở Bàn làm việc mở thẳng danh sách cửa hàng | Trum | 26/12/2026 | `2026-12-26-trum-nang-cap-goi-ca-don-vi.md` |
+| T1158 | Điện thoại, Gói thuê bao: nâng cấp, gia hạn qua đơn hàng như web, không đổi gói miễn phí; màn Khác chỉ mời trải nghiệm gói cao hơn | Trum | 26/12/2026 | `2026-12-26-trum-nang-cap-goi-ca-don-vi.md` |
+| T1157 | Gói thuê bao: nâng cấp Plus, Pro là mua cho cả đơn vị; mua xong giữ đúng gói khi đổi đơn vị, giữ thông tư khi gia hạn, giữ cách tính thuế khi thoát trải nghiệm (QD153) | Trum | 26/12/2026 | `2026-12-26-trum-nang-cap-goi-ca-don-vi.md` |
 | T1155 | Nút Trải nghiệm gói hiện đúng gói đang xem sau khi chọn | Trum | 26/12/2026 | `2026-12-26-trum-man-bao-cao-trai-nghiem.md` |
 | T1154 | Màn báo cáo khi trải nghiệm gói: cuộn được Thuyết minh báo cáo tài chính, cụm nút đầu trang về đúng bên phải | Trum | 26/12/2026 | `2026-12-26-trum-man-bao-cao-trai-nghiem.md` |
 | T1153 | Trang chủ gói Plus, Pro: dải cảnh báo cửa hàng sắp hết hạn, đã hết hạn, nút Gia hạn mở danh sách cửa hàng để chọn (QD151) | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-gia-han-cua-hang.md` |

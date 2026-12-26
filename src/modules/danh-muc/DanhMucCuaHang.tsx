@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import type { Col, Row, ScreenProps } from '../types'
 import { tenMan } from '../../app/registry'
-import { congTyCn, donViHienTai, dsDonVi, goiGoc, ngayDauNam, useSession, type CnThem, type Session } from '../../app/session'
+import { congTyCn, daRoiCty, donViHienTai, dsDonVi, goiGoc, ngayDauNam, useSession, type CnThem, type Session } from '../../app/session'
 import { CUA_HANG, DON_VI, khoaSoDenCua, type KyKhoa } from '../../data/mock'
 import { DaiGiaHan, thueBaoDv } from '../../app/trai-nghiem'
 import { NHAC_TRUOC, conNgay } from '../../app/thue-bao'
@@ -252,9 +252,6 @@ function CongTacTienBan({ cn, ten }: { cn: string; ten: string }) {
     </span>
   )
 }
-
-/** Cửa hàng đã xoá khỏi công ty (lưu '') hoặc chuyển sang công ty khác: không còn trong danh mục của đơn vị đang mở (T946) */
-const daRoiCty = (s: Session, cn: string) => { const v = s.cnCongTy?.[s.donVi]?.[cn]; return v !== undefined && v !== s.donVi }
 
 /** Cửa hàng mẫu đã khoá sổ kỳ nào từ ngày bắt đầu năm tài chính thì chưa xoá, chuyển được (T946).
  *  Cửa hàng mới lên sổ chưa có kỳ khoá */

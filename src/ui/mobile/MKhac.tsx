@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { dsDonVi, traiNghiemGoi, useSession } from '../../app/session'
+import { dsDonVi, goiGoc, traiNghiemGoi, useSession } from '../../app/session'
 import { ROLE } from '../../data/mock'
 import { GOI, GOIS, anNgoaiGoi, minGoi } from '../../app/plan'
 import { MODULES, duongDan, hienMan, maKhoa, moDuoc, tabCua, tenMan, timMan } from '../../app/registry'
@@ -309,38 +309,44 @@ export function MKhac() {
       </section>
 
       {/* 5. Nhóm Trải nghiệm gói */}
-      <section className="m-khac-nhom-wrap">
-        <h3 className="m-khac-nhom-tieu">TRẢI NGHIỆM GÓI</h3>
-        <div className="m-khac-the">
-          <div className="m-khac-ds">
-            {GOIS.map(g => {
-              const on = s.goi === g
-              return (
-                <button
-                  key={g}
-                  type="button"
-                  className={`m-khac-dong-btn${on ? ' on' : ''}`}
-                  onClick={() => set(traiNghiemGoi(s, g))}
-                >
-                  <div className="m-khac-dong-trai">
-                    <span className="m-khac-dong-ic goi">
-                      <Icon n="layers" className="ic sm" />
-                    </span>
-                    <div className="m-khac-dong-nd">
-                      <span className="m-khac-dong-ten">{GOI[g].ten}</span>
-                      <span className="m-khac-dong-phu">{GOI[g].mota}</span>
-                    </div>
-                  </div>
-                  <div className="m-khac-dong-phai">
-                    <Pk g={g} />
-                    {on && <Icon n="check" className="ic sm m-khac-tich" />}
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      </section>
+      {(() => {
+        const goiThat = goiGoc(s)?.goi ?? s.goi
+        const goiCao = GOIS.slice(GOIS.indexOf(goiThat) + 1)
+        return goiCao.length > 0 && (
+          <section className="m-khac-nhom-wrap">
+            <h3 className="m-khac-nhom-tieu">TRẢI NGHIỆM GÓI</h3>
+            <div className="m-khac-the">
+              <div className="m-khac-ds">
+                {goiCao.map(g => {
+                  const on = s.goi === g
+                  return (
+                    <button
+                      key={g}
+                      type="button"
+                      className={`m-khac-dong-btn${on ? ' on' : ''}`}
+                      onClick={() => set(traiNghiemGoi(s, g))}
+                    >
+                      <div className="m-khac-dong-trai">
+                        <span className="m-khac-dong-ic goi">
+                          <Icon n="layers" className="ic sm" />
+                        </span>
+                        <div className="m-khac-dong-nd">
+                          <span className="m-khac-dong-ten">{GOI[g].ten}</span>
+                          <span className="m-khac-dong-phu">{GOI[g].mota}</span>
+                        </div>
+                      </div>
+                      <div className="m-khac-dong-phai">
+                        <Pk g={g} />
+                        {on && <Icon n="check" className="ic sm m-khac-tich" />}
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          </section>
+        )
+      })()}
 
       {/* 6. Nút Đăng xuất riêng */}
       <section className="m-khac-nhom-logout">

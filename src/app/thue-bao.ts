@@ -88,9 +88,9 @@ export const hanDoiGoi = (ngay: number, nam: SoNam = 1) => hanMoi(congNgay(ngay)
 export const CAU_HOI: [string, string][] = [
   ['Mua lần đầu thì trả những gì?', `Phí thuê bao 1 hoặc 2 năm cho từng cửa hàng (mua 2 năm được tặng 2 tháng) và phí triển khai ban đầu ${vnd(PHI_NGAY)} mỗi ngày (bắt buộc, tối thiểu 1 ngày).`],
   ['Khi nào được ưu đãi đơn vị?', `Khi số cửa hàng đang còn hạn cộng số cửa hàng mua trong đơn từ ${CHUOI_TU} trở lên. Giá ưu đãi áp cho cả đơn.`],
-  ['Mua thêm cho cửa hàng khác sau này thế nào?', 'Tích cửa hàng trong danh sách rồi mua. Mỗi cửa hàng có hạn riêng, tính từ ngày mua.'],
+  ['Mua thêm cho cửa hàng khác sau này thế nào?', 'Khi đã dùng gói trả phí, tích cửa hàng trong danh sách hoặc vào mục Mua thêm cửa hàng để mua. Mỗi cửa hàng có hạn riêng, tính từ ngày mua.'],
   ['Cần thêm buổi triển khai hoặc hỗ trợ?', `Chọn thêm buổi trong đơn hàng, hoặc bấm "Mua phí hỗ trợ thêm". Giá ${vnd(PHI_BUOI)} mỗi buổi.`],
-  ['Đang dùng Plus muốn lên Pro, hoặc ngược lại?', 'Mua thuê bao gói mới theo năm. Số ngày còn lại của gói cũ được quy đổi sang ngày của gói mới.'],
+  ['Đang dùng Plus muốn lên Pro, hoặc ngược lại?', 'Mua thuê bao gói mới theo năm. Số ngày còn lại của gói cũ được quy đổi sang ngày của gói mới. Nâng cấp tính cho mọi cửa hàng của đơn vị, kể cả cửa hàng đã hết hạn.'],
   ['Hết hạn thì sao?', `Phần mềm nhắc trước ${NHAC_TRUOC} ngày, không có ân hạn. Gia hạn để tiếp tục dùng gói trả phí.`],
 ]
 

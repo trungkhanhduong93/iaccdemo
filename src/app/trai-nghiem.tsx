@@ -1,7 +1,7 @@
 // Trải nghiệm, dùng thử gói (T1146, QD149): dải thông báo ở Trang chủ, chữ Số liệu mẫu và chặn lưu ở màn ngoài gói chính thức.
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { SO_NGAY_DUNG_THU, batDauDungThu, donViHienTai, dsCuaHang, dungThuDv, goiGoc, thuGoi, traiNghiemGoi, useSession, type Session } from './session'
+import { SO_NGAY_DUNG_THU, batDauDungThu, cuaHangThueBao, donViHienTai, dsCuaHang, dungThuDv, goiGoc, thuGoi, traiNghiemGoi, useSession, type Session } from './session'
 import { NHAC_TRUOC, conNgay, thueBaoMau, type ThueBao } from './thue-bao'
 import { GOI, GOIS, goiKhuyenDung, type Goi } from './plan'
 import { anPhanHeGoi, hienMan, hienPhanHe, moDuoc } from './registry'
@@ -89,12 +89,12 @@ export function DaiTraiNghiem() {
 
 /** Thuê bao của đơn vị (s theo gói đang dùng thật) và các cửa hàng đã mua sắp hết hạn hoặc đã hết hạn */
 export function thueBaoDv(s: Session) {
-  const cuaHang = dsCuaHang(s)
+  const cuaHang = cuaHangThueBao(s)
   const thu = dungThuDv(s)
   const luu = s.thueBao?.[s.donVi]
   // MST đã từng mua: có đơn đã lưu, hoặc đơn vị mẫu đang ở gói trả phí và không dùng thử
   const daMua = luu ? luu.don.length > 0 : s.goi !== 'S' && !thu
-  const tb: ThueBao = luu ?? (daMua && s.goi !== 'S' ? thueBaoMau(cuaHang, s.goi) : { han: {}, don: [] })
+  const tb: ThueBao = luu ?? (daMua && s.goi !== 'S' ? thueBaoMau(dsCuaHang(s), s.goi) : { han: {}, don: [] })
   const canGiaHan = s.goi === 'S' ? [] : cuaHang.filter(c => tb.han[c.id] && conNgay(tb.han[c.id]) <= NHAC_TRUOC)
   return { daMua, tb, canGiaHan }
 }
@@ -122,9 +122,18 @@ export function DaiGiaHan({ nhat }: { nhat?: boolean }) {
   )
 }
 
-const NUT_LUU = /^(Lưu|Ghi sổ|Cất)/
+const NUT_BO_QUA = /^(?:Xoá|Xóa)\s+(?:bộ lọc|lọc|lựa chọn|từ tìm)(?:\s|$)/i
+const NUT_LUU = /^(?:Lưu|Ghi sổ|Cất|Xoá|Xóa|Khoá sổ|Khóa sổ|Mở khoá|Mở khóa|Chạy|Duyệt|Trả lại|Hạch toán|Phân bổ|Tính khấu hao|Tính giá thành|Tính lại|Khôi phục|Đồng bộ lại|Tải sao kê|Tải từ iPOS Invoice|Lập tờ khai|Nộp tờ khai|Gửi CQT|Xác nhận|Thực hiện)/i
 
-/** Bọc màn ngoài gói chính thức: chữ Số liệu mẫu chìm giữa màn, bấm Lưu thì báo không được lưu */
+const laNutChan = (el: HTMLElement) => {
+  const txt = (el.textContent ?? '').replace(/\s+/g, ' ').trim()
+  const ds = txt
+    ? [txt]
+    : [el.getAttribute('aria-label') ?? '', el.getAttribute('title') ?? ''].map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean)
+  return ds.some(x => !NUT_BO_QUA.test(x) && NUT_LUU.test(x))
+}
+
+/** Bọc màn ngoài gói chính thức: chữ Số liệu mẫu chìm giữa màn, bấm nút ghi dữ liệu thì báo không được lưu */
 export function ManMau({ children }: { children: ReactNode }) {
   const { s } = useSession()
   const [chan, setChan] = useState(false)
@@ -146,8 +155,8 @@ export function ManMau({ children }: { children: ReactNode }) {
     }
   }, [])
   const chanBam = (e: MouseEvent) => {
-    const nut = (e.target as HTMLElement).closest('button')
-    if (!nut || nut.closest('.tn-nen') || !NUT_LUU.test((nut.textContent ?? '').trim())) return
+    const nut = (e.target as HTMLElement).closest<HTMLElement>('button, [role="menuitem"]')
+    if (!nut || nut.closest('.tn-nen') || !laNutChan(nut)) return
     e.preventDefault()
     e.stopPropagation()
     setChan(true)

@@ -1624,4 +1624,11 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - Người dùng dinhlanphuongipacc chốt (T1148): mã số thuế, loại hình đơn vị chỉ là căn cứ gắn nhãn Khuyên dùng, không khoá gói nào.
 - Hộ kinh doanh vẫn mua được Pro. Mua xong khách tự đổi Thông tin đơn vị.
 
-## QD153. Nâng cấp gói là mua cho cả đơn vị (đang soạn)
+## QD153. Nâng cấp gói là mua cho cả đơn vị (26/12/2026)
+
+- Trum chốt 26/12/2026 (T1157, T1158). Lên gói cao hơn thì đơn tính mọi cửa hàng của đơn vị. Cửa hàng hết hạn cũng tính tiền, không bỏ ra được.
+- Đơn vị đang dùng Standard hoặc đang dùng thử mà mua gói thì cũng mua cho cả đơn vị.
+- Điện thoại mua gói qua đơn hàng như web. Không còn nút đổi gói mà không trả tiền.
+- Đã mua gói rồi thì mua thêm, gia hạn cùng gói vẫn tích từng cửa hàng.
+- Pro xuống Plus giữ như cũ: chỉ tính cửa hàng còn hạn, quy đổi số ngày còn lại.
+- Đơn vị chưa trả tiền lần nào mà thêm cửa hàng mới rồi mua: đơn gồm cả cửa hàng cũ lẫn mới (agent đề xuất, đã báo Trum).

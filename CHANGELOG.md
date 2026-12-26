@@ -4,6 +4,13 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 26/12/2026
 
+- T1157: Nâng cấp lên Plus, Pro ra thẳng đơn tính cho mọi cửa hàng của đơn vị, kể cả cửa hàng đã hết hạn. Không phải tích từng cửa hàng.
+- T1157: Mua gói xong, đổi sang đơn vị khác rồi quay lại vẫn giữ gói. Gia hạn giữ nguyên thông tư đang dùng. Thoát trải nghiệm giữ nguyên cách tính thuế.
+- T1157: Cửa hàng đã xoá hoặc chuyển sang công ty khác không còn trong màn Gói thuê bao và dải nhắc gia hạn.
+- T1158: Trên điện thoại, nâng cấp và gia hạn gói qua đơn hàng như web. Màn Khác chỉ mời trải nghiệm gói cao hơn gói đang dùng.
+- T1159: Màn có chữ Số liệu mẫu chặn cả nút xoá, duyệt, khoá sổ, hạch toán, tính giá thành, không chỉ nút Lưu.
+- T1159: Đổi đơn vị giữ thông tư riêng của từng đơn vị. Mỗi đơn vị dùng thử mỗi gói một lần.
+- T1159: Thông báo gia hạn ghi số cửa hàng, bấm mở danh sách cửa hàng tới hạn. Nút Mua thêm ở Bàn làm việc mở thẳng màn thêm cửa hàng.
 - T1154: Trải nghiệm gói Pro cuộn được màn Thuyết minh báo cáo tài chính. Các nút đầu màn báo cáo nằm đúng bên phải.
 - T1155: Nút Trải nghiệm gói hiện đúng gói đang xem.
 - T1156: Danh mục cửa hàng thêm cột Trạng thái có công tắc bật tắt hoạt động từng cửa hàng.

@@ -1,38 +1,38 @@
-import { useState, type FC } from 'react'
+import { type FC } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { GoiThueBao } from '../../modules/he-thong/GoiThueBao'
 import type { ScreenProps } from '../../modules/types'
-import { cheDoHienTai, donViHienTai, useSession } from '../../app/session'
+import { cheDoHienTai, donViHienTai, goiGoc, useSession } from '../../app/session'
 import {
   DIEM_NOI_BAT,
   GIA_GOI_NAM,
   GOI,
   GOIS, goiKhuyenDung,
   demTheoGoi,
-  type Goi,
 } from '../../app/plan'
 import { cheDoCuaGoi, CHE_DO, CHE_DO_HOP_LE } from '../../app/che-do'
+import { thueBaoDv } from '../../app/trai-nghiem'
 import { GoiLogo } from '../GoiLogo'
 import { Icon } from '../Icon'
 
-/** Bấm Gia hạn ở Trang chủ (?giahan) thì dùng danh sách cửa hàng của web, màn điện thoại chưa có (T1153) */
-export const MGoiThueBao: FC<ScreenProps> = p => useSearchParams()[0].has('giahan') ? <GoiThueBao {...p} /> : <MTheGoi />
+const THAM_SO_DON = ['giahan', 'mua', 'doi', 'them'] as const
+
+/** Mở đơn hàng hoặc quản lý cửa hàng khi đường dẫn có tham số đơn; còn lại hiện thẻ gói điện thoại (T1153, T1158) */
+export const MGoiThueBao: FC<ScreenProps> = p => {
+  const [sp] = useSearchParams()
+  return THAM_SO_DON.some(k => sp.has(k)) ? <GoiThueBao {...p} /> : <MTheGoi />
+}
 
 const MTheGoi: FC = () => {
-  const { s, set, toast } = useSession()
+  const { s: phien } = useSession()
+  const [, setSp] = useSearchParams()
+  // đang trải nghiệm gói khác thì màn này vẫn theo gói và thông tư thật
+  const goc = goiGoc(phien)
+  const s = goc ? { ...phien, goi: goc.goi, cheDo: goc.cheDo } : phien
   const dv = donViHienTai(s)
-
-  const [ky, setKy] = useState<'nam' | 'thang'>('nam')
-  const [dangChuyen, setDangChuyen] = useState<Goi | null>(null)
+  const { daMua } = thueBaoDv(s)
 
   const bangGia = GIA_GOI_NAM
-
-  const thucHienDoiGoi = (g: Goi) => {
-    const cdMoi = cheDoCuaGoi(g)
-    set({ goi: g, cheDo: cdMoi.ma })
-    toast(`Đã chuyển đơn vị ${dv.viettat} sang gói ${GOI[g].ten} (${cdMoi.soHieu})`)
-    setDangChuyen(null)
-  }
 
   return (
     <div className="m-gtb-khung">
@@ -49,13 +49,15 @@ const MTheGoi: FC = () => {
           Chế độ kế toán: <b>{cheDoHienTai(s).soHieu}</b> ({cheDoHienTai(s).ten}) · MST: {dv.mst} · {dv.diem} điểm bán
         </p>
         <div className="m-gtb-hero-chan">
-          <button
-            type="button"
-            className="btn pri sm"
-            onClick={() => toast('Yêu cầu gia hạn đã được gửi tới chuyên viên hỗ trợ iPOS')}
-          >
-            Gia hạn 1 năm
-          </button>
+          {s.goi !== 'S' && daMua && (
+            <button
+              type="button"
+              className="btn pri sm"
+              onClick={() => setSp({ giahan: '1' })}
+            >
+              Gia hạn
+            </button>
+          )}
           <a type="button" className="btn sm" href="tel:19004766">
             <Icon n="help" className="ic sm" /> 1900 4766
           </a>
@@ -107,60 +109,24 @@ const MTheGoi: FC = () => {
                   <button type="button" className="btn sm" disabled style={{ width: '100%' }}>
                     <Icon n="check" className="ic sm" /> Gói đang dùng
                   </button>
-                ) : (
-                  <button
-                    type="button"
-                    className={`btn sm ${g === 'PL' || g === 'PR' ? 'acc' : 'pri'}`}
-                    style={{ width: '100%' }}
-                    onClick={() => setDangChuyen(g)}
-                  >
-                    {GOIS.indexOf(g) > GOIS.indexOf(s.goi)
-                      ? `Nâng cấp lên ${GOI[g].ten}`
-                      : `Chuyển về ${GOI[g].ten}`}
-                  </button>
-                )}
+                ) : (() => {
+                  const nangCap = GOIS.indexOf(g) > GOIS.indexOf(s.goi)
+                  return (
+                    <button
+                      type="button"
+                      className={`btn sm ${g === 'PL' || g === 'PR' ? 'acc' : 'pri'}`}
+                      style={{ width: '100%' }}
+                      onClick={() => setSp({ [nangCap ? 'mua' : 'doi']: g })}
+                    >
+                      {nangCap ? `Nâng cấp lên ${GOI[g].ten}` : `Chuyển về ${GOI[g].ten}`}
+                    </button>
+                  )
+                })()}
               </div>
             </div>
           )
         })}
       </div>
-
-      {/* Modal xác nhận chuyển gói */}
-      {dangChuyen && (
-        <div className="gtb-overlay" onClick={() => setDangChuyen(null)}>
-          <div className="card gtb-dialog" onClick={e => e.stopPropagation()}>
-            <div className="gtb-dialog-header">
-              <GoiLogo g={dangChuyen} size={40} glow />
-              <div>
-                <h3 style={{ margin: 0, fontSize: 16 }}>Chuyển sang gói {GOI[dangChuyen].ten}</h3>
-                <span className="muted" style={{ fontSize: 12 }}>
-                  Áp dụng cho {dv.ten}
-                </span>
-              </div>
-            </div>
-
-            <div className="gtb-dialog-body" style={{ margin: '14px 0', fontSize: 13, lineHeight: 1.5 }}>
-              <p>
-                Chế độ kế toán sẽ đổi sang <b>{cheDoCuaGoi(dangChuyen).soHieu}</b>.
-              </p>
-              <div style={{ background: 'var(--soft)', padding: 10, borderRadius: 8, marginTop: 8 }}>
-                ✓ Mở khoá {demTheoGoi(dangChuyen).co} tính năng nghiệp vụ.
-                <br />
-                ✓ Dữ liệu kế toán hiện tại được lưu giữ an toàn.
-              </div>
-            </div>
-
-            <div className="row" style={{ justifyContent: 'flex-end', gap: 8 }}>
-              <button type="button" className="btn sm" onClick={() => setDangChuyen(null)}>
-                Huỷ bỏ
-              </button>
-              <button type="button" className="btn sm acc" onClick={() => thucHienDoiGoi(dangChuyen)}>
-                Xác nhận chuyển gói
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }
