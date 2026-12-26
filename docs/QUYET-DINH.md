@@ -1604,3 +1604,5 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - Trang chủ có dải: Đang trải nghiệm gói, Đang dùng thử gói (còn N ngày), Đã hết hạn dùng thử gói.
 - Dùng thử 15 ngày làm trên số liệu thật, mỗi đơn vị thử mỗi gói một lần (agent đề xuất, người dùng chưa nói khác).
 - Trong hạn dùng thử vẫn giữ nhãn Plus, Pro (người dùng chốt), không có chữ Số liệu mẫu.
+
+## QD150. Menu phụ ở thanh bên hiện đúng các tab của phân hệ (đang soạn)
