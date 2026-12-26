@@ -5,6 +5,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 ## 26/12/2026
 
 - T1149: Rê chuột vào phân hệ ở thanh bên hiện danh sách tab của phân hệ, gồm cả các tab trong mục Khác. Bấm là mở thẳng.
+- T1149: Nhãn Plus, Pro ở thanh bên và thanh tab to hơn, chữ không còn dính viền.
 - T1147: Danh mục tham chiếu kho bỏ khung ghi chú phía trên bảng.
 - T1146: Gói thuê bao gắn nhãn Khuyên dùng khi đang dùng Standard; bấm Nâng cấp thì gói được chọn sẵn để mua. Đơn vị mẫu Phố Mây thành hộ kinh doanh.
 - T1146: Trải nghiệm gói có dải thông báo ở Trang chủ với nút Dùng thử 15 ngày, Nâng cấp; tính năng mới của gói có nhãn Plus, Pro; màn gói đang dùng không có hiện chữ Số liệu mẫu và không lưu được.

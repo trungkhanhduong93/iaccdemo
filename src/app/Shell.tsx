@@ -10,7 +10,7 @@ import { FigmaChevThuGonIcon, FigmaDuotoneIcon, FigmaLogoAccounting, FigmaSearch
 import { Logo, DauLogo } from '../ui/Logo'
 import { Pk } from '../ui/Page'
 import { Topbar } from './Topbar'
-import { ModuleTabs } from './ModuleTabs'
+import { ModuleTabs, tabThanh } from './ModuleTabs'
 import { CommandPalette, ghiGanDay } from './CommandPalette'
 import { SidebarFlyout, ThaoTacNhanhFlyout } from './SidebarFlyout'
 import { heSoZoom } from '../ui/zoom'
@@ -254,7 +254,8 @@ function Sidebar({ mod, onSearch, onXemMoi }: { mod: ModuleDef; onSearch: () => 
               ) : (
                 <Link to={duongDan(m, manDau(m, s.goi))}
                   className={`${m.key === mod.key ? 'on' : ''} ${khoa ? 'lock' : ''}`}
-                  title={khoa ? `${tenPhanHe(m, s.goi).ten}: chưa có trong gói ${GOI[s.goi].ten}` : tenPhanHe(m, s.goi).ten}
+                  title={khoa ? `${tenPhanHe(m, s.goi).ten}: chưa có trong gói ${GOI[s.goi].ten}` : tabThanh(m, s).length < 2 ? tenPhanHe(m, s.goi).ten : undefined}   // có menu phụ thì tên nằm ở đầu menu, khỏi đè hai lớp
+                  aria-label={tenPhanHe(m, s.goi).ten}
                   onMouseEnter={e => onEnterItem(m, e.currentTarget)}
                   onMouseLeave={onLeaveItem}
                 >
