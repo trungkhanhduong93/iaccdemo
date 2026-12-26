@@ -1,6 +1,7 @@
 // Chọn đơn vị kế toán: một tài khoản làm cho nhiều mã số thuế (tính năng 11.13)
 import { Navigate, useNavigate } from 'react-router-dom'
-import { dsDonVi, useSession } from '../../app/session'
+import { doiDonViApp, dsDonVi, useSession } from '../../app/session'
+import { useLaMobile } from '../../ui/mobile/useLaMobile'
 import { cheDoCuaGoi } from '../../app/che-do'
 import { KY_MO } from '../../data/mock'
 import { Icon } from '../../ui/Icon'
@@ -10,6 +11,7 @@ import { useThemDonVi } from '../onboarding/OnboardFabi'
 
 export function ChonDonVi() {
   const { s, set } = useSession()
+  const laMobile = useLaMobile()
   const nav = useNavigate()
   const themDv = useThemDonVi()
   if (!s.loggedIn) return <Navigate to="/dang-nhap" replace />
@@ -21,7 +23,7 @@ export function ChonDonVi() {
         <p className="muted" style={{ margin: '6px 0 20px' }}>Tài khoản {s.email} làm việc ở {dsDonVi(s).length} đơn vị. Mỗi đơn vị có sổ sách, gói thuê bao riêng.</p>
         <div className="stack" style={{ gap: 10 }}>
           {dsDonVi(s).map(d => (
-            <button key={d.id} className="dv-card" onClick={() => { set({ donVi: d.id, goi: d.goi }); nav('/app') }}>
+            <button key={d.id} className="dv-card" onClick={() => { set(laMobile ? doiDonViApp(s, d) : { donVi: d.id, goi: d.goi }); nav('/app') }}>
               <span className="dv-av">{d.viettat}</span>
               <span className="grow">
                 <b style={{ color: 'var(--ink)', fontSize: 15 }}>{d.ten}</b><br />

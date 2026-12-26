@@ -2,6 +2,15 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 27/12/2026
+
+- T1167: Trang chủ trên điện thoại gói Standard có banner mời xem gói Plus, Pro. Bấm vào thấy giá, chế độ kế toán, lợi ích từng gói.
+- T1167: Trên điện thoại, chọn gói cao hơn là vào trải nghiệm trước. Khách tự bấm Dùng thử hoặc Nâng cấp. Mỗi mã số thuế dùng thử một lần, tính chung Plus và Pro.
+- T1167: Đang trải nghiệm hoặc hết hạn dùng thử, nhãn gói cạnh logo trên điện thoại ghi gói đang dùng thật.
+- T1167: Màn Gói thuê bao trên điện thoại trình bày lại: thông tin công ty, thẻ cửa hàng, ba ô chọn gói kèm giá và lợi ích.
+- T1167: Gia hạn trên điện thoại chọn cửa hàng dạng thẻ. Đơn hàng chia 2 trang, thanh toán xong có màn xác nhận.
+- T1167: Mua phí hỗ trợ thêm trên điện thoại chọn buổi sáng, buổi chiều bằng hai ô bấm.
+
 ## 26/12/2026
 
 - T1166: Trên điện thoại, màn Nghiệp vụ và ô tìm kiếm tạm ẩn nhóm Tiện ích bổ sung.

@@ -7,6 +7,8 @@ const THAO_TAC_SET = new Set<string>(THAO_TAC)
 const P: Record<string, string> = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   x: '<path d="M7 7l10 10M17 7L7 17"/>',
+  // Mũi tên vòng quay về gói đang dùng, ở banner trải nghiệm trên điện thoại
+  'quay-ve': '<path d="M8.5 4.5L4.5 8.5l4 4"/><path d="M4.5 8.5H14a5.5 5.5 0 0 1 0 11H8"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   // Nét gọn cho nút In, menu Xuất báo cáo: printer của Solar nhiều nét, nhìn rối ở 16px (T348)
   'in-gon': '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',

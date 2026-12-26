@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1167 | Điện thoại: banner và tấm giới thiệu gói, trải nghiệm trước rồi mới dùng thử, làm lại màn Gói thuê bao, gia hạn, đơn hàng 2 trang, màn xác nhận thanh toán; nhãn gói ghi gói đang dùng thật | dinhlanphuongipacc | 27/12/2026 | `2026-12-27-dinhlanphuongipacc-trai-nghiem-goi-thue-bao-dien-thoai.md` |
 | T1166 | Điện thoại: tạm ẩn Tiện ích bổ sung khỏi màn Nghiệp vụ và ô tìm kiếm ở mọi gói | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-an-tien-ich-dien-thoai.md` |
 | T1165 | Ghi danh sách ý tưởng tính năng cho tương lai vào `docs/Y-TUONG.md` | Trum | 26/12/2026 | `2026-12-26-trum-y-tuong-tuong-lai.md` |
 | T1164 | Trải nghiệm gói: bấm Nâng cấp hỏi xác nhận rồi mới ra đơn hàng; làm lại hộp Dùng thử, Thay đổi gói dịch vụ; đơn hàng thêm thời hạn 3 năm tặng 6 tháng; gói Plus bấm Trải nghiệm Pro là vào luôn | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-hop-nang-cap-goi.md` |

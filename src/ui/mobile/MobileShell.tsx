@@ -1,3 +1,4 @@
+import { SK_QUAY_LAI } from './quayLai'
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { dsCuaHang, useSession } from '../../app/session'
@@ -226,6 +227,8 @@ export function MobileShell() {
   const currentSc = timMan(parts[1], parts[2])?.sc
 
   const quayLai = () => {
+    // màn nhiều bước (vd Gói thuê bao) tự lùi một bước thì không rời màn
+    if (!window.dispatchEvent(new Event(SK_QUAY_LAI, { cancelable: true }))) return
     if (window.history.state && window.history.state.idx > 0) {
       nav(-1)
     } else if (loc.pathname === '/app/nghiep-vu' && loc.search.includes('m=')) {

@@ -1779,10 +1779,10 @@ def kiem_tra_dot_11_a():
         pg.wait_for_timeout(300)
         if pg.locator('.m-chi-mt').count() > 0:
             loi.append('Gói thuê bao: vẫn ra MChiMayTinh')
-        if pg.locator('.m-gtb-hero').count() == 0:
-            loi.append('Gói thuê bao: thiếu thẻ hiện trạng bản quyền')
-        if pg.locator('.m-gtb-the').count() < 4:
-            loi.append('Gói thuê bao: thiếu 4 thẻ gói dịch vụ dọc')
+        if pg.locator('.tbao-ct').count() == 0:
+            loi.append('Gói thuê bao: thiếu thẻ thông tin công ty')
+        if pg.locator('.tbao-goi-xem .tn-kp-tab button').count() < 3:
+            loi.append('Gói thuê bao: thiếu 3 ô chọn gói dịch vụ')
         kiem_man('Gói thuê bao')
         pg.screenshot(path=str(SHOTS / 'm-11-04-goi-thue-bao.png'))
 

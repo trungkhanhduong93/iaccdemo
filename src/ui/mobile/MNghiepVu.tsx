@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
-import { useSession, goiChinhGanNhan } from '../../app/session'
+import { useSession, goiChinhGanNhan, goiNhanApp } from '../../app/session'
 import { goiMoi } from '../../app/trai-nghiem'
 import { MODULES, duongDan, hienMan, hienPhanHe, moDuoc, nhanTab, phanHeKhoa, tabCua, tenPhanHe } from '../../app/registry'
 import { GOI, anNgoaiGoi, minGoi, type Goi } from '../../app/plan'
@@ -153,7 +153,7 @@ export function MNghiepVu() {
           <div className="m-bc-hdr-tieu-de-hang">
             <h1 className="m-bc-hdr-tieu-de">Nghiệp vụ</h1>
             <span className="m-bc-hdr-chip-goi">
-              {s.goi === 'S' ? 'STANDARD' : GOI[s.goi]?.ten?.toUpperCase() ?? 'STANDARD'}
+              {GOI[goiNhanApp(s)].ten.toUpperCase()}
             </span>
           </div>
           <div className="m-bc-hdr-phu">

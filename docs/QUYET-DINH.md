@@ -1605,6 +1605,12 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - Dùng thử 15 ngày làm trên số liệu thật, mỗi đơn vị thử mỗi gói một lần (agent đề xuất, người dùng chưa nói khác).
 - Trong hạn dùng thử vẫn giữ nhãn Plus, Pro (người dùng chốt), không có chữ Số liệu mẫu.
 - Người dùng dinhlanphuongipacc chốt (T1164): đang trải nghiệm gói cao hơn, bấm Nâng cấp thì hỏi xác nhận trước, đồng ý mới ra đơn hàng. Chỉ còn một gói cao hơn thì nút Trải nghiệm vào thẳng gói đó.
+- Người dùng dinhlanphuongipacc chốt cho điện thoại (T1167, 27/12/2026), web giữ như cũ:
+  - Vào gói khác luôn là trải nghiệm trước. Mỗi mã số thuế dùng thử một lần, tính chung Plus và Pro. Hết lượt thì banner chỉ còn nút Nâng cấp và nút quay về.
+  - Nhãn gói cạnh logo ghi gói đang dùng thật khi trải nghiệm hoặc hết hạn dùng thử. Còn hạn dùng thử thì ghi gói dùng thử. Hàm `goiNhanApp` trong `session.tsx`.
+  - Nút Nâng cấp màu xanh đậm. Riêng banner hết hạn dùng thử nền vàng thì nút màu cam.
+  - Màn Gói thuê bao hiện 3 thẻ cửa hàng, còn lại sau nút Xem tất cả.
+  - Tiêu đề phần ba gói: "Chọn gói phù hợp với bạn".
 
 ## QD150. Menu phụ ở thanh bên hiện đúng các tab của phân hệ (26/12/2026)
 

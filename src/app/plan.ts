@@ -214,6 +214,19 @@ export const DIEM_NOI_BAT: Record<Goi, { tieuDe: string; ds: string[] }> = {
   },
 }
 
+export const CHE_DO_GOI: Record<Goi, string[]> = {
+  S: ['TT152/2025/TT-BTC', 'TT58/2026/TT-BTC'],
+  PL: ['TT152/2025/TT-BTC', 'TT58/2026/TT-BTC'],
+  PR: ['TT133/2016/TT-BTC', 'TT99/2025/TT-BTC'],
+}
+
+// Dòng tính năng trên thẻ gói (T1143). Sổ sách, thông tư đã nằm ở khung Chế độ kế toán nên không nhắc lại
+export const TINH_NANG: Record<Goi, string[]> = {
+  S: ['Quản lý lãi lỗ đơn giản', 'Quản lý thu chi', 'Quản lý mua hàng và công nợ nhà cung cấp', 'Quản lý chi phí phân bổ', 'Kiểm kê hàng hóa', 'Kê khai thuế (phương pháp thuế theo % doanh thu)', 'Miễn phí 100% trọn đời, không giới hạn cửa hàng'],
+  PL: DIEM_NOI_BAT.PL.ds.filter(d => !d.startsWith('Sổ sách')),
+  PR: DIEM_NOI_BAT.PR.ds.filter(d => !d.startsWith('Sổ sách')),
+}
+
 /** Gói thấp nhất có tính năng. */
 export function minGoi(code: string): Goi {
   const f = FEATURE[code]

@@ -1,12 +1,14 @@
 // Trải nghiệm, dùng thử gói (T1146, QD149): dải thông báo ở Trang chủ, chữ Số liệu mẫu và chặn lưu ở màn ngoài gói chính thức.
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { SO_NGAY_DUNG_THU, batDauDungThu, cuaHangThueBao, donViHienTai, dsCuaHang, dungThuDv, goiGoc, thuGoi, traiNghiemGoi, useSession, type Session } from './session'
-import { NHAC_TRUOC, TEN_DAY_DU, congNgay, conNgay, thueBaoMau, type ThueBao } from './thue-bao'
+import { SO_NGAY_DUNG_THU, batDauDungThu, cuaHangThueBao, donViHienTai, dsCuaHang, dungThuDv, daThuMst, goiGoc, thuGoi, traiNghiemApp, traiNghiemGoi, useSession, type Session } from './session'
+import { NHAC_TRUOC, TEN_DAY_DU, congNgay, conNgay, thueBaoMau, type GoiTraPhi, type ThueBao } from './thue-bao'
 import { GOI, GOIS, goiKhuyenDung, type Goi } from './plan'
 import { anPhanHeGoi, hienMan, hienPhanHe, moDuoc } from './registry'
 import type { ModuleDef, ScreenDef } from '../modules/types'
 import { Icon } from '../ui/Icon'
+import { ChiTietGoi, TabGoi } from './gioi-thieu-goi'
 import { useLaMobile } from '../ui/mobile/useLaMobile'
 
 const MAN_GOI = '/app/he-thong/goi-thue-bao'
@@ -25,11 +27,12 @@ export function goiMoi(mod: ModuleDef, sc: ScreenDef, chinh: Goi, tab = sc.slug.
   return co(chinh) ? null : GOIS.find(g => g !== chinh && co(g)) ?? null
 }
 
-/** Hộp xác nhận bắt đầu dùng thử, và nút Dùng thử của gói đang xem */
+/** Hộp xác nhận bắt đầu dùng thử, và nút Dùng thử của gói đang xem. App điện thoại: MST đã dùng thử thì hetLuot, không còn nút Dùng thử */
 function useDungThu() {
   const { s, set, toast } = useSession()
   const [mo, setMo] = useState(false)
   const ten = GOI[s.goi].ten
+  const laMobile = useLaMobile()
   const hop = mo && (
     <div className="tn-nen" onClick={() => setMo(false)}>
       <div className="card tn-hop tn-nc" role="dialog" aria-modal="true" aria-labelledby="tn-thu-td" onClick={e => e.stopPropagation()}>
@@ -39,11 +42,11 @@ function useDungThu() {
           <div><small>Thời gian</small><b>{SO_NGAY_DUNG_THU} ngày, đến {congNgay(SO_NGAY_DUNG_THU)}</b></div>
         </div>
         <p>Bạn làm việc trên số liệu thật của <b>{donViHienTai(s).ten}</b>. Hết hạn dùng thử, bạn cần nâng cấp để tiếp tục sử dụng gói {ten}.</p>
-        <p className="tn-nc-luu"><Icon n="alert" className="ic sm" /><span>Mỗi đơn vị chỉ được dùng thử gói {ten} một lần.</span></p>
+        <p className="tn-nc-luu"><Icon n="alert" className="ic sm" /><span>{laMobile ? `Mỗi MST chỉ được dùng thử một lần, tính chung cho Plus và Pro. Quay về gói ${GOI[goiGoc(s)?.goi ?? s.goi].ten} là kết thúc dùng thử.` : `Mỗi đơn vị chỉ được dùng thử gói ${ten} một lần.`}</span></p>
         <div className="tn-nut">
           <button type="button" className="btn" onClick={() => setMo(false)}>Để sau</button>
           <button type="button" className="btn acc" onClick={() => {
-            set({ dungThuGoi: { ...s.dungThuGoi, [`${s.donVi}:${s.goi}`]: batDauDungThu() } })
+            set({ dungThuGoi: { ...s.dungThuGoi, [`${s.donVi}:${s.goi}`]: batDauDungThu() }, ...(s.traiNghiem?.chiXem && { traiNghiem: { ...s.traiNghiem, chiXem: undefined } }) })
             setMo(false)
             toast(`Đã bắt đầu dùng thử gói ${ten}`)
           }}>Bắt đầu dùng thử</button>
@@ -51,7 +54,7 @@ function useDungThu() {
       </div>
     </div>
   )
-  return { hop, mo: () => setMo(true) }
+  return { hop, mo: () => setMo(true), hetLuot: laMobile && daThuMst(s) }
 }
 
 /** Nút Nâng cấp: đang trải nghiệm gói cao hơn gói thật thì hỏi trước, xác nhận mới ra đơn hàng (T1164) */
@@ -83,26 +86,62 @@ export function useNangCap() {
   return { hop, mo: (g: Goi) => goc && GOIS.indexOf(g) > GOIS.indexOf(goc.goi) ? setGoi(g) : ra(g) }
 }
 
-/** Dải đầu Trang chủ. Điện thoại chưa trải nghiệm thì là nút Nâng cấp */
-export function DaiTraiNghiem() {
+const GOI_CAO: GoiTraPhi[] = ['PL', 'PR']
+
+/** Tấm giới thiệu các gói cao hơn trên điện thoại: xem gói dành cho ai, giá, chế độ kế toán, lợi ích chính rồi vào trải nghiệm */
+function TamKhamPha({ onDong }: { onDong: () => void }) {
   const { s, set } = useSession()
-  const nav = useNavigate()
+  const khuyen = goiKhuyenDung(donViHienTai(s).mst, s.goi)
+  const [g, setG] = useState<GoiTraPhi>(khuyen === 'PR' ? 'PR' : 'PL')
+  return createPortal(
+    <div className="m-tam-overlay" onClick={onDong}>
+      <div className="m-tam-hop tn-kp" role="dialog" aria-modal="true" aria-labelledby="tn-kp-td" onClick={e => e.stopPropagation()}>
+        <div className="m-tam-keo" />
+        <div className="m-tam-dau">
+          <h2 className="m-tam-tieu" id="tn-kp-td">Khám phá gói kế toán chuyên nghiệp hơn</h2>
+          <button type="button" className="m-tam-dong-btn" onClick={onDong} aria-label="Đóng"><Icon n="x" className="ic sm" /></button>
+        </div>
+        <div className="tn-kp-than">
+          <TabGoi ds={GOI_CAO} chon={g} onChon={x => setG(x as GoiTraPhi)} khuyen={khuyen} />
+          <ChiTietGoi g={g} />
+        </div>
+        <div className="tn-kp-day">
+          <button type="button" className="btn acc" onClick={() => { set(traiNghiemApp(s, g)); document.querySelector('.m-than')?.scrollTo(0, 0) }}>Trải nghiệm gói {GOI[g].ten}</button>
+          <small>Xem thử bằng số liệu mẫu, chưa đổi gói đang dùng</small>
+        </div>
+      </div>
+    </div>, document.body)
+}
+
+/** Banner gợi tò mò ở Trang chủ điện thoại gói Standard, bấm vào mở tấm giới thiệu gói cao hơn. Vào trải nghiệm rồi thì chỗ này là dải mời dùng thử, nâng cấp */
+export function ThanhTraiNghiem() {
+  const { s } = useSession()
+  const [mo, setMo] = useState(false)
+  if (goiGoc(s)) return <DaiTraiNghiem trongTrang />
+  if (s.goi !== 'S') return null
+  return <>
+    <button type="button" className="tn-thanh" aria-haspopup="dialog" onClick={() => setMo(true)}>
+      <span className="tn-ic"><Icon n="sparkle" /></span>
+      <span className="tn-thanh-chu"><b>Nguyên liệu hao hụt từ đâu?</b>
+        <small>Trải nghiệm quản lý định lượng với Plus, Pro</small></span>
+      <Icon n="chevr" className="ic sm" />
+    </button>
+    {mo && <TamKhamPha onDong={() => setMo(false)} />}
+  </>
+}
+
+/** Dải ở Trang chủ khi đang trải nghiệm hoặc dùng thử gói khác: web ở đầu trang, điện thoại nằm trong trang (trongTrang), dưới thanh tab Quản trị */
+export function DaiTraiNghiem({ trongTrang }: { trongTrang?: boolean }) {
+  const { s, set } = useSession()
   const laMobile = useLaMobile()
   const dungThu = useDungThu()
   const nangCap = useNangCap()
   const goc = goiGoc(s)
-  if (!goc) {
-    if (!laMobile || s.goi === 'PR') return null
-    const g = goiKhuyenDung(donViHienTai(s).mst, s.goi)
-    return (
-      <div className="tn-dai">
-        <span>Đang dùng gói <b>{GOI[s.goi].ten}</b></span>
-        <button type="button" className="btn sm acc" onClick={() => nav(`${MAN_GOI}?mua=${g}`)}>Nâng cấp {GOI[g].ten}</button>
-      </div>
-    )
-  }
+  if (!goc || (laMobile && !trongTrang)) return null
   const thu = thuGoi(s)
   const ten = GOI[s.goi].ten
+  const coThu = !thu && !dungThu.hetLuot
+  const chuVe = laMobile ? `Quay về ${GOI[goc.goi].ten}` : thu?.con ? `Quay về gói ${GOI[goc.goi].ten}` : 'Thoát trải nghiệm'
   return (
     <div className={`tn-dai${thu && !thu.con ? ' het' : ''}`}>
       <span className="tn-chu">
@@ -113,9 +152,9 @@ export function DaiTraiNghiem() {
           <small>{thu && !thu.con ? 'Nâng cấp để tiếp tục sử dụng' : `Nâng cấp để giữ trọn tính năng của gói ${ten}`}</small></span>
       </span>
       <div className="tn-nut">
-        {!thu && <button type="button" className="btn sm tn-thu" onClick={dungThu.mo}>Dùng thử {SO_NGAY_DUNG_THU} ngày</button>}
-        <button type="button" className="btn sm acc tn-mua" onClick={() => nangCap.mo(s.goi)}><Icon n="sparkle" className="ic sm" />Nâng cấp {ten}</button>
-        <button type="button" className="btn sm ghost" onClick={() => set(traiNghiemGoi(s, goc.goi))}>{thu?.con ? `Quay về gói ${GOI[goc.goi].ten}` : 'Thoát trải nghiệm'}</button>
+        {coThu && <button type="button" className="btn sm tn-thu" onClick={dungThu.mo}>Dùng thử {SO_NGAY_DUNG_THU} ngày</button>}
+        <button type="button" className="btn sm acc tn-mua" onClick={() => nangCap.mo(s.goi)}>{!laMobile && <Icon n="sparkle" className="ic sm" />}Nâng cấp {ten}</button>
+        <button type="button" className={`btn sm ghost${laMobile ? ' tn-ve' : ''}`} {...(laMobile && { 'aria-label': chuVe, title: chuVe })} onClick={() => set(traiNghiemGoi(s, goc.goi))}>{laMobile ? <Icon n="quay-ve" /> : chuVe}</button>
       </div>
       {dungThu.hop}
       {nangCap.hop}
@@ -135,20 +174,32 @@ export function thueBaoDv(s: Session) {
   return { daMua, tb, canGiaHan }
 }
 
-/** Dải gói Plus, Pro: cửa hàng sắp hết hạn, đã hết hạn (T1153). nhat: nền nhạt ở Danh mục cửa hàng (T1151) */
-export function DaiGiaHan({ nhat }: { nhat?: boolean }) {
+/** Dải gói Plus, Pro: cửa hàng sắp hết hạn, đã hết hạn (T1153). nhat: nền nhạt ở Danh mục cửa hàng (T1151).
+ *  Trang chủ điện thoại đặt trong trang (trongTrang), dưới thanh tab Quản trị */
+export function DaiGiaHan({ nhat, trongTrang }: { nhat?: boolean; trongTrang?: boolean }) {
   const { s } = useSession()
+  const laMobile = useLaMobile()
   const nav = useNavigate()
   const goi = goiGoc(s)?.goi ?? s.goi
   const { tb, canGiaHan } = thueBaoDv({ ...s, goi })
-  if (!canGiaHan.length) return null
+  if (!canGiaHan.length || (laMobile && !nhat && !trongTrang)) return null
   const het = canGiaHan.filter(c => conNgay(tb.han[c.id]) < 0).length
   const sap = canGiaHan.length - het
+  const dem = <>{het > 0 && <><b>{het}</b> cửa hàng đã hết hạn</>}{het > 0 && sap > 0 && ', '}{sap > 0 && <><b>{sap}</b> cửa hàng sắp hết hạn</>}</>
+  // điện thoại: cả banner là nút, mở màn chọn cửa hàng dạng thẻ
+  if (trongTrang) return (
+    <button type="button" className="tn-dai tn-dai-nut" onClick={() => nav(`${MAN_GOI}?giahan=1`)}>
+      <span className="tn-chu">
+        <span>{dem}<small>Gia hạn để tiếp tục sử dụng</small></span>
+      </span>
+      <Icon n="chevr" className="ic sm" />
+    </button>
+  )
   return (
     <div className={nhat ? 'dmcn-han' : 'tn-dai'}>
       <span className="tn-chu">
         <span className="tn-ic"><Icon n={nhat ? 'clock' : 'sparkle'} /></span>
-        <span>Gói <b>{GOI[goi].ten}</b>: {het > 0 && <><b>{het}</b> cửa hàng đã hết hạn</>}{het > 0 && sap > 0 && ', '}{sap > 0 && <><b>{sap}</b> cửa hàng sắp hết hạn</>}
+        <span>Gói <b>{GOI[goi].ten}</b>: {dem}
           <small>Gia hạn để tiếp tục sử dụng</small></span>
       </span>
       <div className="tn-nut">
@@ -208,7 +259,7 @@ export function ManMau({ children }: { children: ReactNode }) {
             <p>Số liệu mẫu không được lưu.</p>
             <div className="tn-nut">
               <button type="button" className="btn" onClick={() => setChan(false)}>Đóng</button>
-              {thuGoi(s)
+              {thuGoi(s) || dungThu.hetLuot
                 ? <button type="button" className="btn acc" onClick={() => { setChan(false); nangCap.mo(s.goi) }}>Nâng cấp {GOI[s.goi].ten}</button>
                 : <button type="button" className="btn acc" onClick={() => { setChan(false); dungThu.mo() }}><Icon n="sparkle" className="ic sm" />Dùng thử {SO_NGAY_DUNG_THU} ngày</button>}
             </div>

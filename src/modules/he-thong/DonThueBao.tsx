@@ -1,13 +1,16 @@
 // Thẻ gói, đơn hàng thuê bao, thông tin xuất hoá đơn và luồng Mua phí hỗ trợ thêm (T1143, QD148). Thanh toán giả lập.
-import { useState, type ReactNode } from 'react'
-import { DIEM_NOI_BAT, GOIS, goiKhuyenDung, type Goi } from '../../app/plan'
+import { useEffect, useState, type ReactNode } from 'react'
+import { CHE_DO_GOI, DIEM_NOI_BAT, GOI, GOIS, TINH_NANG, goiKhuyenDung, type Goi } from '../../app/plan'
 import { CAU_HOI, GIA, LINK_SO_SANH, PHI_BUOI, PHI_NGAY, TEN_DAY_DU, THANG_TANG, TK_NHAN, VOUCHER, noiDungCK, tinhDon, vnd, type SoNam } from '../../app/thue-bao'
+import { ChiTietGoi, TabGoi } from '../../app/gioi-thieu-goi'
 import { Icon } from '../../ui/Icon'
 import { Logo } from '../../ui/Logo'
 import { Pk } from '../../ui/Page'
 import { donViHienTai, dsDonVi, useSession } from '../../app/session'
 import { locCccd, locMst, traCuuMstDm } from '../danh-muc/tra-mst'
 import { MaVietQr, chuoiVietQr } from '../../ui/MaVietQr'
+import { useLaMobile } from '../../ui/mobile/useLaMobile'
+import { SK_QUAY_LAI } from '../../ui/mobile/quayLai'
 
 type KetQua = ReturnType<typeof tinhDon>
 export interface MaDaAp { v1: string; v2: string }
@@ -52,10 +55,11 @@ function HopDong({ hd, onDoi, noiDung }: { hd: HoaDon; onDoi: (hd: HoaDon) => vo
 
 /** Thông tin người liên hệ mua hàng, mọi ô bắt buộc */
 function FormNguoiMua({ hd, onDoi }: { hd: HoaDon; onDoi: (hd: HoaDon) => void }) {
+  const laMobile = useLaMobile()
   const loc: Partial<Record<OHd, (v: string) => string>> = { sdt: v => v.replace(/\D/g, '').slice(0, 10), cccd: locCccd }
   return (
     <div className="tbao-hd">
-      <b>Thông tin người liên hệ mua hàng</b>
+      <b>{laMobile ? 'Thông tin mua hàng' : 'Thông tin người liên hệ mua hàng'}</b>
       <div className="tbao-hd-o nguoi">
         {O_NGUOI.map(([k, ten]) => (
           <label key={k}><span>{ten}<span className="tbao-sao" aria-hidden="true"> *</span></span>
@@ -104,32 +108,28 @@ function FormHoaDon({ hd, onDoi }: { hd: HoaDon; onDoi: (hd: HoaDon) => void }) 
   )
 }
 
-const CHE_DO_GOI: Record<Goi, string[]> = {
-  S: ['TT152/2025/TT-BTC', 'TT58/2026/TT-BTC'],
-  PL: ['TT152/2025/TT-BTC', 'TT58/2026/TT-BTC'],
-  PR: ['TT133/2016/TT-BTC', 'TT99/2025/TT-BTC'],
-}
-
-// Dòng tính năng trên thẻ gói (T1143). Sổ sách, thông tư đã nằm ở khung Chế độ kế toán nên không nhắc lại
-const TINH_NANG: Record<Goi, string[]> = {
-  S: ['Quản lý lãi lỗ đơn giản', 'Quản lý thu chi', 'Quản lý mua hàng và công nợ nhà cung cấp', 'Quản lý chi phí phân bổ', 'Kiểm kê hàng hóa', 'Kê khai thuế (phương pháp thuế theo % doanh thu)', 'Miễn phí 100% trọn đời, không giới hạn cửa hàng'],
-  PL: DIEM_NOI_BAT.PL.ds.filter(d => !d.startsWith('Sổ sách')),
-  PR: DIEM_NOI_BAT.PR.ds.filter(d => !d.startsWith('Sổ sách')),
-}
-
 /** Dải 3 thẻ gói, dùng ở gói Standard và màn Thay đổi gói dịch vụ. MST chỉ để gắn nhãn Khuyên dùng, không khoá gói nào */
 export function CacGoi({ dangDung, chon, onChon, ghiChu, anTieuDe }: {
   anTieuDe?: boolean; dangDung: Goi; chon: Goi | null; onChon: (g: Goi) => void; ghiChu?: ReactNode
 }) {
   const [hoi, setHoi] = useState(false)
+  const laMobile = useLaMobile()
   const { s } = useSession()
   const khuyen = dangDung === 'S' ? goiKhuyenDung(donViHienTai(s).mst, dangDung) : null   // chỉ gợi ý khi đang dùng Standard
+  const [xemGoi, setXemGoi] = useState<Goi>(chon ?? khuyen ?? GOIS[GOIS.indexOf(dangDung) + 1] ?? dangDung)   // điện thoại: gói đang xem thông tin
   return (
     <section className="tbao-goi-khu" data-hd="cacGoi">
-      {!anTieuDe && <h3>Chọn gói iPOS Accounting phù hợp với mô hình kinh doanh của bạn</h3>}
-      <div className="note tbao-ca3"><span><b>Cả 3 gói đều phù hợp mô hình chuỗi F&amp;B:</b> quản lý nhiều cửa hàng trong một đơn vị.</span>
-        <a className="tbao-link" href={LINK_SO_SANH} target="_blank" rel="noopener noreferrer">So sánh chi tiết tính năng 3 gói thuê bao iPOS Accounting</a></div>
-      <div className="tbao-cac-goi">
+      {!anTieuDe && <h3>{laMobile ? 'Chọn gói phù hợp với bạn' : 'Chọn gói iPOS Accounting phù hợp với mô hình kinh doanh của bạn'}</h3>}
+      <div className="note tbao-ca3"><span>{laMobile ? 'Cả 3 gói đều quản lý được nhiều cửa hàng.' : <><b>Cả 3 gói đều phù hợp mô hình chuỗi F&amp;B:</b> quản lý nhiều cửa hàng trong một đơn vị.</>}</span>
+        {!laMobile && <a className="tbao-link" href={LINK_SO_SANH} target="_blank" rel="noopener noreferrer">So sánh chi tiết tính năng 3 gói thuê bao iPOS Accounting</a>}</div>
+      {laMobile ? <div className="card tbao-goi-xem">
+        <TabGoi ds={GOIS} chon={xemGoi} onChon={setXemGoi} khuyen={khuyen} dangDung={dangDung} />
+        <ChiTietGoi g={xemGoi} />
+        {xemGoi === dangDung ? <p className="tbao-goi-dang">Bạn đang dùng gói này</p>
+          : <button type="button" className={`btn${GOIS.indexOf(xemGoi) > GOIS.indexOf(dangDung) ? ' acc' : ''}`} onClick={() => onChon(xemGoi)}>
+            {GOIS.indexOf(xemGoi) > GOIS.indexOf(dangDung) ? 'Nâng cấp lên' : 'Chuyển về'} {GOI[xemGoi].ten}
+          </button>}
+      </div> : <div className="tbao-cac-goi">
         {GOIS.map(g => (
           <div key={g} className={`card tbao-goi${g === dangDung ? ' on' : g === khuyen ? ' khuyen' : ''}`}>
             <span className="tbao-goi-ten"><Logo cao={28} /><Pk g={g} />{g === dangDung && <span className="chip info tbao-dang-dung">Đang dùng</span>}{g === khuyen && g !== dangDung && <span className="chip tbao-khuyen tbao-dang-dung">★ Khuyên dùng</span>}</span>
@@ -147,12 +147,20 @@ export function CacGoi({ dangDung, chon, onChon, ghiChu, anTieuDe }: {
             </>}
           </div>
         ))}
-      </div>
+      </div>}
       {ghiChu}
-      <div className="tbao-lienket">
-        <button type="button" className="tbao-lk tbao-link" aria-expanded={hoi} onClick={() => setHoi(!hoi)}>Một số câu hỏi thường gặp</button>
-      </div>
-      {hoi && <div className="card tbao-faq">{CAU_HOI.map(([h, d]) => <details key={h}><summary>{h}</summary><p className="muted">{d}</p></details>)}</div>}
+      {laMobile ? <>
+        <a className="tbao-ss" href={LINK_SO_SANH} target="_blank" rel="noopener noreferrer"><span>Bảng so sánh tính năng chi tiết 3 gói</span><Icon n="chevr" className="ic sm" /></a>
+        <div className="card tbao-hoi">
+          <h3>Một số câu hỏi thường gặp</h3>
+          {CAU_HOI.map(([h, d]) => <details key={h}><summary>{h}<Icon n="chevd" className="ic sm" /></summary><p>{d}</p></details>)}
+        </div>
+      </> : <>
+        <div className="tbao-lienket">
+          <button type="button" className="tbao-lk tbao-link" aria-expanded={hoi} onClick={() => setHoi(!hoi)}>Một số câu hỏi thường gặp</button>
+        </div>
+        {hoi && <div className="card tbao-faq">{CAU_HOI.map(([h, d]) => <details key={h}><summary>{h}</summary><p className="muted">{d}</p></details>)}</div>}
+      </>}
     </section>
   )
 }
@@ -176,10 +184,10 @@ function OMa({ loai, ma, onAp }: { loai: 1 | 2; ma: string; onAp: (m: string) =>
 }
 
 /** Dòng dịch vụ của bảng đơn hàng */
-export function Dong({ ten, ghi, sl, dg, tt, rong }: { ten: string; ghi?: string; sl: ReactNode; dg: number; tt: number; rong?: number }) {
+export function Dong({ ten, ghi, sl, dg, tt, rong, onXoa }: { ten: string; ghi?: string; sl: ReactNode; dg: number; tt: number; rong?: number; onXoa?: () => void }) {
   return (
     <tr>
-      <td>{ten}{ghi && <span className={`chip tbao-nhan${ghi === 'Bắt buộc' ? ' warn' : ghi.startsWith('Ưu') ? ' info' : ''}`}>{ghi}</span>}</td>
+      <td>{ten}{ghi && <span className={`chip tbao-nhan${ghi === 'Bắt buộc' ? ' warn' : ghi.startsWith('Ưu') ? ' info' : ''}`}>{ghi}</span>}{onXoa && <button type="button" className="icon-btn tbao-xoa" title={`Xoá ${ten.toLowerCase()}`} aria-label={`Xoá ${ten.toLowerCase()}`} onClick={onXoa}><Icon n="trash" className="ic sm" /></button>}</td>
       <td className="num" colSpan={rong}>{sl}</td><td className="num">{vnd(dg)}</td><td className="num">{vnd(tt)}</td>
     </tr>
   )
@@ -194,6 +202,23 @@ export function SoO({ ten, dv, v, min, onDoi }: { ten: string; dv: string; v: nu
   )
 }
 
+/** Điện thoại: đơn hàng chia trang. 1 là thời hạn và cửa hàng, 2 là người mua và hoá đơn, 3 là mã QR. Web trả 0, hiện hết một trang */
+function useTrangDon(tra: boolean, setTra: (v: boolean) => void) {
+  const laMobile = useLaMobile()
+  const [sau, setSau] = useState(false)
+  const trang = !laMobile ? 0 : tra ? 3 : sau ? 2 : 1
+  useEffect(() => { if (trang) document.querySelector('.m-than')?.scrollTo(0, 0) }, [trang])
+  useEffect(() => {
+    if (trang < 2) return
+    // màn cha thấy đơn đang ở trang 2, 3 thì nhường, chỉ lùi một trang trong đơn
+    const lui = (e: Event) => { e.preventDefault(); if (trang === 3) setTra(false); else setSau(false) }
+    window.addEventListener(SK_QUAY_LAI, lui)
+    return () => window.removeEventListener(SK_QUAY_LAI, lui)
+  }, [trang])
+  return { trang, sangSau: () => setSau(true) }
+}
+const DauTrangSau = ({ tien }: { tien: number }) => <div className="tbao-dau-sau"><span>Tổng phải trả</span><b>{vnd(tien)}</b></div>
+
 /** Đơn hàng kèm thông tin xuất hoá đơn. Bấm Thanh toán thì hiện mã QR, xác nhận đã chuyển khoản mới xong */
 export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma, setMa, hd, setHd, duoiTong, chanTrai, khoaTra, noiDung, nam, setNam, onXong }: {
   r: KetQua; goi: 'PL' | 'PR'
@@ -206,6 +231,7 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
 }) {
   const [mo, setMo] = useState({ v1: false, v2: false, buoi: false })
   const [tra, setTra] = useState(false)
+  const { trang, sangSau } = useTrangDon(tra, setTra)
   const [dongY, setDongY] = useState(false)
   const [loi, setLoi] = useState('')
   const coPhi = lanDau && r.don > 0
@@ -221,19 +247,39 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
   )
   const cong = (ten: string, v: number) => <tr className="tbao-cong"><td colSpan={5}>{ten}</td><td className="num">{vnd(v)}</td></tr>
   const bamTra = () => { const l = loiHoaDon(hd, true); setLoi(l); if (!l) setTra(true) }
+  const lks = !tra && (
+    <span className="tbao-lks">
+      {!hienV1 && lk('Nhập mã giảm giá phí thuê bao', 'v1')}
+      {r.moiTraining && !hienBuoi && lk('+ Buổi triển khai thêm', 'buoi')}
+      {coPhi && !hienV2 && lk('Nhập mã giảm giá phí triển khai', 'v2')}
+    </span>
+  )
+  const phanCh = <>
+      <div className="tbao-cuon">
+        <table className="tbl tbao-phieu tbao-theo-ch">
+          <thead><tr><th>Nội dung</th><th>Loại thuê bao</th><th>Gói thuê bao</th><th>Thời hạn</th><th className="num">Đơn giá</th><th className="num">Thành tiền</th></tr></thead>
+          <tbody>
+            {dong}
+            {hienV1 && dongMa(1, r.giam)}
+            {!trang && r.don > 0 && <tr className="tbao-cong"><td>Cộng thuê bao</td><td colSpan={4}>{r.don} cửa hàng × {nam} năm</td><td className="num">{vnd(r.tam - r.giam)}</td></tr>}
+            {r.soNgay > 0 && <Dong rong={3} ten="Triển khai ban đầu" ghi="Bắt buộc" sl={tra ? `${r.soNgay} ngày` : <SoO ten="Số ngày" dv="ngày" v={ngay} min={1} onDoi={setNgay} />} dg={PHI_NGAY} tt={r.soNgay * PHI_NGAY} />}
+            {hienBuoi && <Dong rong={3} ten="Buổi triển khai thêm" ghi="Tuỳ chọn" sl={tra ? `${r.soBuoi} buổi` : <SoO ten="Số buổi" dv="buổi" v={buoi} min={0} onDoi={setBuoi} />} dg={PHI_BUOI} tt={r.soBuoi * PHI_BUOI} onXoa={trang ? () => { setBuoi(0); setMo({ ...mo, buoi: false }) } : undefined} />}
+            {hienV2 && dongMa(2, r.giam2)}
+            {!trang && (r.soBuoi > 0 || r.giam2 > 0) && cong('Cộng triển khai', r.phi - r.giam2)}
+            <tr className="tbao-tong"><td colSpan={4}>Tổng phải trả{trang > 0 && r.don > 0 && <small className="tbao-tong-phu">{r.don} cửa hàng × {nam} năm{THANG_TANG[nam] > 0 && ` + ${THANG_TANG[nam]} tháng`}</small>}</td><td colSpan={2} className="num" aria-live="polite">{vnd(r.tra)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      {duoiTong}
+      {!tra && <small className="muted">Mã để thử: TB10, TB500 (thuê bao){coPhi && ' · TK20, TK500 (triển khai)'} · DT001 (người giới thiệu).</small>}
+  </>
 
   return (
-    <div className="card tbao-hai">
+    <div className={`card tbao-hai${trang ? ` tbao-tr${trang}` : ''}`}>
     <div className="tbao-the tbao-don">
       <div className="row tbao-dau">
         <b><Icon n="receipt" className="ic sm" /> Đơn hàng</b>
-        {!tra && (
-          <span className="tbao-lks">
-            {!hienV1 && lk('Nhập mã giảm giá phí thuê bao', 'v1')}
-            {r.moiTraining && !hienBuoi && lk('+ Buổi triển khai thêm', 'buoi')}
-            {coPhi && !hienV2 && lk('Nhập mã giảm giá phí triển khai', 'v2')}
-          </span>
-        )}
+        {!trang && lks}
       </div>
       {!tra && r.don > 0 && (
         <fieldset className="tbao-han">
@@ -248,23 +294,7 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
           ))}
         </fieldset>
       )}
-      <div className="tbao-cuon">
-        <table className="tbl tbao-phieu tbao-theo-ch">
-          <thead><tr><th>Nội dung</th><th>Loại thuê bao</th><th>Gói thuê bao</th><th>Thời hạn</th><th className="num">Đơn giá</th><th className="num">Thành tiền</th></tr></thead>
-          <tbody>
-            {dong}
-            {hienV1 && dongMa(1, r.giam)}
-            {r.don > 0 && <tr className="tbao-cong"><td>Cộng thuê bao</td><td colSpan={4}>{r.don} cửa hàng × {nam} năm</td><td className="num">{vnd(r.tam - r.giam)}</td></tr>}
-            {r.soNgay > 0 && <Dong rong={3} ten="Triển khai ban đầu" ghi="Bắt buộc" sl={tra ? `${r.soNgay} ngày` : <SoO ten="Số ngày" dv="ngày" v={ngay} min={1} onDoi={setNgay} />} dg={PHI_NGAY} tt={r.soNgay * PHI_NGAY} />}
-            {hienBuoi && <Dong rong={3} ten="Buổi triển khai thêm" ghi="Tuỳ chọn" sl={tra ? `${r.soBuoi} buổi` : <SoO ten="Số buổi" dv="buổi" v={buoi} min={0} onDoi={setBuoi} />} dg={PHI_BUOI} tt={r.soBuoi * PHI_BUOI} />}
-            {hienV2 && dongMa(2, r.giam2)}
-            {(r.soBuoi > 0 || r.giam2 > 0) && cong('Cộng triển khai', r.phi - r.giam2)}
-            <tr className="tbao-tong"><td colSpan={4}>Tổng phải trả</td><td colSpan={2} className="num" aria-live="polite">{vnd(r.tra)}</td></tr>
-          </tbody>
-        </table>
-      </div>
-      {duoiTong}
-      {!tra && <small className="muted">Mã để thử: TB10, TB500 (thuê bao){coPhi && ' · TK20, TK500 (triển khai)'} · DT001 (người giới thiệu).</small>}
+      {trang ? <section className="tbao-khoi"><b className="tbao-muc">Cửa hàng trong đơn</b>{phanCh}{lks}</section> : phanCh}
     </div>
     <div className="tbao-the tbao-don tbao-cot">
       {tra ? (
@@ -272,6 +302,7 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
           <ThongTinThanhToan tien={r.tra} noiDung={noiDung} />
         </div>
       ) : <>
+        {trang > 0 && <DauTrangSau tien={r.tra} />}
         <HopDong hd={hd} onDoi={setHd} noiDung={noiDung} />
         <FormNguoiMua hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
         <FormHoaDon hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
@@ -280,12 +311,13 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
       </>}
     </div>
     <div className="tbao-chan-day">
-      {chanTrai}
+      {trang < 2 && chanTrai}
       <span className="muted" role="status">{loi}</span>
       {tra ? <>
         <button type="button" className="btn tbao-phai" onClick={() => setTra(false)}>Quay lại</button>
         <button type="button" className="btn acc" onClick={onXong}>Tôi đã chuyển khoản (giả lập)</button>
-      </> : <button type="button" className="btn acc tbao-phai" disabled={khoaTra || !dongY || thieuO(hd, O_NGUOI).length > 0} onClick={bamTra}><Icon n="bank" className="ic sm" /> Thanh toán</button>}
+      </> : trang === 1 ? <button type="button" className="btn acc" disabled={khoaTra} onClick={sangSau}>Tiếp tục</button>
+        : <button type="button" className="btn acc tbao-phai" disabled={khoaTra || !dongY || thieuO(hd, O_NGUOI).length > 0} onClick={bamTra}><Icon n="bank" className="ic sm" /> Thanh toán</button>}
     </div>
     </div>
   )
@@ -293,6 +325,7 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
 
 /** Người giới thiệu đơn hàng, không bắt buộc. Bản mẫu nhận email @ipos.vn hoặc mã đối tác DTxxx */
 function NguoiGioiThieu() {
+  const laMobile = useLaMobile()
   const [v, setV] = useState('')
   const { toast } = useSession()
   const [sai, setSai] = useState(false)
@@ -303,7 +336,7 @@ function NguoiGioiThieu() {
   }
   return (
     <div className="tbao-gt">
-      <p><label htmlFor="tbao-gt">Người giới thiệu</label> <span className="muted">(email nhân viên iPOS hoặc mã đối tác đã tư vấn)</span></p>
+      <p><label htmlFor="tbao-gt">Người giới thiệu</label> <span className="muted">(email nhân viên iPOS hoặc mã đối tác{laMobile ? '' : ' đã tư vấn'})</span></p>
       <div>
         <span><Icon n="users" className="ic sm" /><input id="tbao-gt" className="inp" placeholder="Người giới thiệu" value={v}
           onChange={e => { setV(e.target.value); setSai(false) }} onKeyDown={e => { if (e.key === 'Enter' && v.trim()) kiem() }} /></span>
@@ -316,23 +349,27 @@ function NguoiGioiThieu() {
 
 /** Mã QR, tài khoản nhận và nội dung chuyển khoản */
 function ThongTinThanhToan({ tien, noiDung }: { tien: number; noiDung: string }) {
+  const laMobile = useLaMobile()
   const dong: [string, string][] = [['Ngân hàng', TK_NHAN.nganHang], ['Chủ tài khoản', TK_NHAN.chuTk], ['Số tài khoản', TK_NHAN.soTk], ['Số tiền', vnd(tien)], ['Nội dung chuyển khoản', noiDung]]
   return (
     <>
       <b className="tbao-tt-ten">Thông tin thanh toán</b>
       <MaVietQr chuoi={chuoiVietQr(TK_NHAN.bin, TK_NHAN.soTk, tien, noiDung)} nhan={`Mã VietQR chuyển ${vnd(tien)}`} />
       <dl className="tbao-tk">{dong.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      <p className="muted">Vui lòng chuyển đúng số tiền và nội dung để hệ thống tự xác nhận. Đơn hàng được giữ trong 24 giờ.</p>
+      {laMobile ? <div className="tbao-luu-y"><Icon n="clock" /><p>Đơn hàng được giữ trong <b>24 giờ</b>.<br />Vui lòng chuyển <b>đúng số tiền và nội dung</b> để hệ thống tự xác nhận.</p></div>
+        : <p className="muted">Vui lòng chuyển đúng số tiền và nội dung để hệ thống tự xác nhận. Đơn hàng được giữ trong 24 giờ.</p>}
     </>
   )
 }
 
-export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (buoi: number, tien: number) => void; onDong: () => void }) {
+export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (buoi: number, tien: number) => void; onDong?: () => void }) {
+  const laMobile = useLaMobile()
   const [buoi, setBuoi] = useState(1)
   const [lich, setLich] = useState('')
   const [gio, setGio] = useState('Buổi sáng')
   const [ghiChu, setGhiChu] = useState('')
   const [tra, setTra] = useState(false)
+  const { trang, sangSau } = useTrangDon(tra, setTra)
   const [dongY, setDongY] = useState(false)
   const [hd, setHd] = useState(hdDau)
   const [loi, setLoi] = useState('')
@@ -343,18 +380,22 @@ export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (bu
   return (
     <div className="tbao-luong">
       <div className="row tbao-dau">
-        <button type="button" className="btn sm" onClick={onDong}>← Danh sách cửa hàng</button>
+        {onDong && <button type="button" className="btn sm" onClick={onDong}>← Danh sách cửa hàng</button>}
         <h2>Mua phí hỗ trợ thêm</h2>
       </div>
-      <div className="card tbao-hai">
+      <div className={`card tbao-hai${trang ? ` tbao-tr${trang}` : ''}`}>
         <div className="tbao-the tbao-don">
           <div className="row tbao-dau"><b><Icon n="receipt" className="ic sm" /> Đơn hàng</b></div>
           <fieldset className="tbao-ht" disabled={tra}>
             <div className="f"><span className="muted">Số buổi{sao}</span><span className="tbao-sobuoi"><SoO ten="Số buổi" dv="buổi" v={buoi} min={1} onDoi={setBuoi} /></span></div>
             <div className="f"><label htmlFor="tbao-lich">Ngày muốn hỗ trợ{sao}</label>
               <input id="tbao-lich" type="date" className="inp" required value={lich} onChange={e => setLich(e.target.value)} /></div>
-            <div className="f"><label htmlFor="tbao-gio">Chọn buổi{sao}</label>
-              <select id="tbao-gio" className="inp" value={gio} onChange={e => setGio(e.target.value)}><option>Buổi sáng</option><option>Buổi chiều</option></select></div>
+            {laMobile ? <div className="f"><span id="tbao-gio-nhan">Chọn buổi{sao}</span>
+              <div className="tbao-buoi" role="radiogroup" aria-labelledby="tbao-gio-nhan" aria-required="true">
+                {['Buổi sáng', 'Buổi chiều'].map(x => <label key={x} className={x === gio ? 'on' : ''}><input type="radio" name="tbao-gio" checked={x === gio} onChange={() => setGio(x)} />{x}</label>)}
+              </div></div>
+              : <div className="f"><label htmlFor="tbao-gio">Chọn buổi{sao}</label>
+                <select id="tbao-gio" className="inp" value={gio} onChange={e => setGio(e.target.value)}><option>Buổi sáng</option><option>Buổi chiều</option></select></div>}
             <div className="f tbao-ghichu"><label htmlFor="tbao-ghichu">Ghi chú</label>
               <textarea id="tbao-ghichu" className="inp" rows={2} placeholder="Nội dung cần hỗ trợ" value={ghiChu} onChange={e => setGhiChu(e.target.value)} />
               <small className="muted">Chúng tôi sẽ liên hệ để xác nhận lại lịch hỗ trợ.</small></div>
@@ -375,6 +416,7 @@ export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (bu
               <ThongTinThanhToan tien={r.tra} noiDung={noiDungCK(hdDau.mst)} />
             </div>
           ) : <>
+            {trang > 0 && <DauTrangSau tien={r.tra} />}
             <HopDong hd={hd} onDoi={setHd} noiDung={noiDungCK(hdDau.mst)} />
             <FormNguoiMua hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
             <FormHoaDon hd={hd} onDoi={v => { setHd(v); setLoi('') }} />
@@ -387,8 +429,39 @@ export function Training({ hdDau, onXong, onDong }: { hdDau: HoaDon; onXong: (bu
           {tra ? <>
             <button type="button" className="btn tbao-phai" onClick={() => setTra(false)}>Quay lại</button>
             <button type="button" className="btn acc" onClick={() => onXong(buoi, r.tra)}>Tôi đã chuyển khoản (giả lập)</button>
-          </> : <button type="button" className="btn acc tbao-phai" disabled={!dongY || !lich || thieuO(hd, O_NGUOI).length > 0} onClick={bamTra}><Icon n="bank" className="ic sm" /> Thanh toán</button>}
+          </> : trang === 1 ? <button type="button" className="btn acc" disabled={!lich} onClick={sangSau}>Tiếp tục</button>
+            : <button type="button" className="btn acc tbao-phai" disabled={!dongY || !lich || thieuO(hd, O_NGUOI).length > 0} onClick={bamTra}><Icon n="bank" className="ic sm" /> Thanh toán</button>}
         </div>
+      </div>
+    </div>
+  )
+}
+
+export interface DonXong { nd: string; tien: number; ck: string; thoiHan?: string; email?: string; ghi?: string; ds?: { id: string; ten: string; han: string }[] }
+
+/** Điện thoại: màn xác nhận sau khi thanh toán xong, thay cho dòng báo nhỏ của web */
+export function XacNhanThanhToan({ don, onGoi, onTrangChu }: { don: DonXong; onGoi: () => void; onTrangChu: () => void }) {
+  useEffect(() => { document.querySelector('.m-than')?.scrollTo(0, 0) }, [])
+  const dong = ([['Nội dung', don.nd], ['Thời hạn mua', don.thoiHan], ['Hình thức', 'Chuyển khoản'], ['Nội dung chuyển khoản', don.ck], ['Email nhận hoá đơn', don.email]] as [string, string | undefined][]).filter(d => d[1])
+  return (
+    <div className="tbao-xong">
+      <div className="tbao-xong-dau" role="status">
+        <span className="tbao-xong-ic"><Icon n="check" /></span>
+        <h2>Thanh toán thành công</h2>
+        <b>{vnd(don.tien)}</b>
+        {don.ghi && <p>{don.ghi}</p>}
+      </div>
+      <section className="tbao-xong-khoi">
+        <h3>Thông tin đơn hàng</h3>
+        <dl>{dong.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </section>
+      {!!don.ds?.length && <section className="tbao-xong-khoi">
+        <h3>Hạn dùng mới</h3>
+        <dl>{don.ds.map(d => <div key={d.id}><dt>{d.ten}</dt><dd>{d.han}</dd></div>)}</dl>
+      </section>}
+      <div className="tbao-xong-chan">
+        <button type="button" className="btn" onClick={onGoi}>Xem gói thuê bao</button>
+        <button type="button" className="btn acc" onClick={onTrangChu}>Về Trang chủ</button>
       </div>
     </div>
   )

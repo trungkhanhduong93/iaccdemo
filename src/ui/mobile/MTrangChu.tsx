@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import type { ScreenProps } from '../../modules/types'
-import { donViHienTai, dsCuaHang, useSession } from '../../app/session'
+import { donViHienTai, dsCuaHang, goiNhanApp, useSession } from '../../app/session'
 import { CUA_HANG, DAILY, KHO, NVL, ROLE, kqkd } from '../../data/mock'
 import { Icon, ONen } from '../Icon'
 import { money, pct } from '../format'
@@ -13,6 +13,7 @@ import { anNgoaiGoi, minGoi } from '../../app/plan'
 import { Pk } from '../Page'
 import { chungTu, dongCua } from '../generic/gen'
 import { mauDieuChinh } from '../../modules/kho/dieu-chinh'
+import { DaiGiaHan, ThanhTraiNghiem } from '../../app/trai-nghiem'
 import { useMoTuTrangChu } from '../../app/tuTrangChu'
 import { useThaoTacNhanh, TOI_DA_THAO_TAC, type ThaoTacMuc } from '../../app/thaoTacNhanh'
 import { fold } from '../format'
@@ -107,7 +108,7 @@ function MTrangChuCoPhi() {
   }, [dsCn])
 
   // Nhãn gói thuê bao (PRO, PLUS, STD, FREE)
-  const nhanGoi = s.goi === 'PR' ? 'PRO' : s.goi === 'PL' ? 'PLUS' : 'STD'
+  const nhanGoi = { S: 'STD', PL: 'PLUS', PR: 'PRO' }[goiNhanApp(s)]
 
   const selCns = useMemo(() => {
     if (!s.cuaHang || s.cuaHang === 'all') {
@@ -590,6 +591,12 @@ function MTrangChuCoPhi() {
               {dsTheoDoi.length > 0 && <span className="m-tc-tab-dem">{dsTheoDoi.length}</span>}
             </button>
           </div>
+        </div>
+
+        {/* Banner gia hạn, trải nghiệm gói: ngay dưới thanh tab, hiện ở cả hai tab */}
+        <div className="tn-cum">
+          <DaiGiaHan trongTrang />
+          <ThanhTraiNghiem />
         </div>
 
         <div className="m-tc-hang-chip">

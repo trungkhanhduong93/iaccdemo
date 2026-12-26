@@ -31,7 +31,7 @@ export interface Session {
   role: Role
   donVi: string          // id đơn vị kế toán
   goi: Goi               // gói của đơn vị; thanh "Xem thử" đổi được để xem khoá theo gói
-  traiNghiem?: { donVi: string; goi: Goi; cheDo: CheDo; ppGtgt?: PpGtgt; ppTndn?: PpTndn }   // gói, chế độ đang dùng thật khi bấm Trải nghiệm gói khác (T1143)
+  traiNghiem?: { donVi: string; goi: Goi; cheDo: CheDo; ppGtgt?: PpGtgt; ppTndn?: PpTndn; chiXem?: boolean }   // gói, chế độ đang dùng thật khi bấm Trải nghiệm gói khác (T1143); chiXem: vào từ app điện thoại, chưa bấm Dùng thử
   dungThuGoi?: Record<string, string>   // ngày bấm Dùng thử gói (dd/mm/yyyy), khoá 'đơn vị:gói', mỗi gói thử một lần (T1146, QD149)
   mauBan?: number   // đời dữ liệu đơn vị mẫu đã lưu (T1146)
   goiBan?: number        // phiên bản mã gói (T642): 2 = bộ 3 gói S/PL/PR mới
@@ -249,12 +249,33 @@ export const traiNghiemGoi = (s: Session, g: Goi): Partial<Session> => {
   return g === goc.goi ? { goi: g, cheDo: goc.cheDo, ppGtgt: goc.ppGtgt ?? s.ppGtgt, ppTndn: goc.ppTndn ?? s.ppTndn, traiNghiem: undefined } : { goi: g, traiNghiem: goc }
 }
 /** Dùng thử gói đang trải nghiệm (T1146): null là chưa bấm Dùng thử, con = 0 là đã hết hạn */
-export function thuGoi(s: Pick<Session, 'dungThuGoi' | 'donVi' | 'goi'>): { con: number; den: string } | null {
+export function thuGoi(s: Pick<Session, 'dungThuGoi' | 'donVi' | 'goi' | 'traiNghiem'>): { con: number; den: string } | null {
+  if (s.traiNghiem?.donVi === s.donVi && s.traiNghiem.chiXem) return null
   const tu = s.dungThuGoi?.[`${s.donVi}:${s.goi}`]
   if (!tu) return null
   const [d, m, y] = tu.split('/').map(Number)
   const den = new Date(y, m - 1, d + SO_NGAY_DUNG_THU)
   return { con: Math.max(0, Math.ceil((+den - +HOM_NAY) / 86400000)), den: dmy(den) }
+}
+/** App điện thoại: vào gói khác luôn là trải nghiệm trước, khách tự chọn Dùng thử hay Nâng cấp. Web dùng traiNghiemGoi */
+export const traiNghiemApp = (s: Session, g: Goi): Partial<Session> => {
+  if (g === s.goi) return {}
+  const p = traiNghiemGoi(s, g)
+  return p.traiNghiem ? { ...p, traiNghiem: { ...p.traiNghiem, chiXem: true } } : p
+}
+/** App điện thoại: mỗi MST dùng thử một lần, chung cho Plus và Pro. Chưa có MST thì tính theo đơn vị */
+export const daThuMst = (s: Session): boolean => {
+  const mstCua = (id: string) => (dsDonVi(s).find(d => d.id === id)?.mst ?? '').replace(/\s/g, '')
+  const mst = mstCua(s.donVi)
+  const cungMst = (id: string) => id === s.donVi || (!!mst && mstCua(id) === mst)
+  return Object.entries(s.dungThuGoi ?? {}).some(([k, ngay]) => !!ngay && cungMst(k.split(':')[0]))
+    || dsDonVi(s).some(d => d.goi !== 'S' && !!s.dungThu?.[d.id] && cungMst(d.id))
+}
+/** App điện thoại: đổi đơn vị rồi quay lại đơn vị đang dùng thử thì vẫn ở gói dùng thử */
+export const doiDonViApp = (s: Session, d: DonVi): Partial<Session> => {
+  const tn = s.traiNghiem
+  const dang = tn?.donVi === d.id && !tn.chiXem && (['PL', 'PR'] as Goi[]).find(g => g !== tn.goi && thuGoi({ ...s, donVi: d.id, goi: g })?.con)
+  return { donVi: d.id, goi: dang || d.goi, cuaHang: 'all' }
 }
 /** Mua gói hoặc về Standard: bỏ hạn dùng thử của đơn vị, ghi lại gói đã thử để không thử lần hai (T1157). s theo gói đang dùng thật */
 export const boThu = (s: Session): Partial<Session> => {
@@ -269,6 +290,8 @@ export const goiChinhKhiXem = (s: Session): Goi | null => {
   const goc = goiGoc(s)
   return goc && !thuGoi(s)?.con ? goc.goi : null
 }
+/** App điện thoại: gói ghi trên nhãn cạnh logo. Chỉ trải nghiệm hoặc hết hạn dùng thử thì ghi gói đang dùng thật. Web ghi gói đang mở */
+export const goiNhanApp = (s: Session): Goi => goiChinhKhiXem(s) ?? s.goi
 export const donViHienTai = (s: Session) => dsDonVi(s).find(d => d.id === s.donVi) ?? DON_VI[0]
 /** Công ty của cửa hàng: công ty đã chọn lại ở Danh mục cửa hàng, chưa chọn là đơn vị đang mở (T711) */
 export const congTyCn = (s: Session, cn: string) => {

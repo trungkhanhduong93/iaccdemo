@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { dsDonVi, goiGoc, traiNghiemGoi, useSession } from '../../app/session'
+import { doiDonViApp, dsDonVi, goiGoc, goiNhanApp, traiNghiemApp, useSession } from '../../app/session'
 import { ROLE } from '../../data/mock'
 import { GOI, GOIS, anNgoaiGoi, minGoi } from '../../app/plan'
 import { MODULES, duongDan, hienMan, maKhoa, moDuoc, tabCua, tenMan, timMan } from '../../app/registry'
@@ -67,7 +67,7 @@ export function MKhac() {
           <div className="m-bc-hdr-tieu-de-hang">
             <h1 className="m-bc-hdr-tieu-de">Khác</h1>
             <span className="m-bc-hdr-chip-goi">
-              {s.goi === 'S' ? 'STANDARD' : GOI[s.goi]?.ten?.toUpperCase() ?? 'STANDARD'}
+              {GOI[goiNhanApp(s)].ten.toUpperCase()}
             </span>
           </div>
           <div className="m-bc-hdr-phu">
@@ -109,7 +109,7 @@ export function MKhac() {
             <div className="m-khac-user-email">{s.email}</div>
             <div className="m-khac-user-tags">
               <span className="m-khac-vai-tro">{ROLE[s.role]}</span>
-              <Pk g={s.goi} />
+              <Pk g={goiNhanApp(s)} />
             </div>
           </div>
         </div>
@@ -286,7 +286,7 @@ export function MKhac() {
                   key={d.id}
                   type="button"
                   className={`m-khac-dong-btn${on ? ' on' : ''}`}
-                  onClick={() => set({ donVi: d.id, goi: d.goi, cuaHang: 'all' })}
+                  onClick={() => set(doiDonViApp(s, d))}
                 >
                   <div className="m-khac-dong-trai">
                     <span className="m-khac-dv-av">{d.viettat}</span>
@@ -324,7 +324,7 @@ export function MKhac() {
                       key={g}
                       type="button"
                       className={`m-khac-dong-btn${on ? ' on' : ''}`}
-                      onClick={() => set(traiNghiemGoi(s, g))}
+                      onClick={() => set(traiNghiemApp(s, g))}
                     >
                       <div className="m-khac-dong-trai">
                         <span className="m-khac-dong-ic goi">

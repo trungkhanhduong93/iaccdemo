@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ScreenDef, ScreenProps } from '../../modules/types'
 import { GOI, anNgoaiGoi } from '../../app/plan'
 import { hienMan, moDuoc, tenMan } from '../../app/registry'
-import { useSession } from '../../app/session'
+import { goiNhanApp, useSession } from '../../app/session'
 import { layNhomBaoCao } from '../../modules/bao-cao/TrungTam'
 import { kyHieuBC, tenBCNgan } from '../../modules/bao-cao/danh-sach'
 import { fold } from '../format'
@@ -247,7 +247,7 @@ export const MBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
           <div className="m-bc-hdr-tieu-de-hang">
             <h1 className="m-bc-hdr-tieu-de">{nhomDangXem ? tenNhom(nhomDangXem.mod) : 'Báo cáo'}</h1>
             <span className="m-bc-hdr-chip-goi">
-              {s.goi === 'S' ? 'STANDARD' : GOI[s.goi]?.ten?.toUpperCase() ?? 'STANDARD'}
+              {GOI[goiNhanApp(s)].ten.toUpperCase()}
             </span>
           </div>
           <div className="m-bc-hdr-phu">

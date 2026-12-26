@@ -9,6 +9,7 @@ import { fold, moneyD, pct, short } from '../format'
 import { type KyBaoCao, tinhToanTongQuan } from '../../modules/home/chiSo'
 import { tonQuyTheoSo } from '../../modules/home/LichSuQuy'
 import { moTaCach, nvlKy } from '../../modules/home/chi-phi-nvl'
+import { ThanhTraiNghiem } from '../../app/trai-nghiem'
 import { useMoTuTrangChu } from '../../app/tuTrangChu'
 import { Select } from '../Dropdown'
 import { datLocDaXem } from '../bao-cao/tuyChinhBC'
@@ -423,6 +424,8 @@ export function MTrangChuStandard(_props?: Partial<ScreenProps>) {
             </div>
           )}
         </div>
+
+        <ThanhTraiNghiem />
 
         {/* Nhắc khoá sổ tháng chưa khoá */}
         {(KHOA_SO_DEN.nam < KY_MO.nam ||

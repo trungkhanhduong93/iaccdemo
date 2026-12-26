@@ -57608,3 +57608,251 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tn-nc .tn-nc-luu { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 20px; padding: 10px 12px; border-radius: 10px; background: var(--amber-t); color: var(--amber); }
 .tn-nc-luu .ic { flex: none; margin-top: 3px; }
 .tn-nc .tn-nut .btn { min-width: 112px; justify-content: center; }
+
+/* ── Thanh chọn gói trải nghiệm ở Trang chủ điện thoại ── */
+.tn-thanh { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 10px 14px; border: 1.5px solid var(--blue); border-radius: 14px; background: linear-gradient(120deg, #cfe3f7, var(--tint) 85%); box-shadow: 0 3px 10px rgba(10, 80, 150, .16); font: inherit; text-align: left; color: var(--ink); cursor: pointer; }
+.tn-thanh .tn-ic { flex: none; background: #fff; box-shadow: 0 1px 4px rgba(10, 80, 150, .2); }
+.tn-thanh > .ic { flex: none; color: var(--blue); }
+.tn-thanh-chu { flex: 1; min-width: 0; }
+.tn-thanh-chu b { display: block; font-size: 15.5px; line-height: 1.35; color: var(--blue); }
+.tn-thanh-chu small { display: block; text-wrap: balance; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--body); }
+/* Tấm Khám phá gói cao hơn */
+.m-tam-hop.tn-kp { max-height: 90vh; padding-bottom: 0; }
+.tn-kp .m-tam-tieu { font-size: clamp(13px, 3.9vw, 17px); white-space: nowrap; }
+.tn-kp-than { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 14px 16px; }
+.tn-kp-tab { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 8px; }
+.tn-kp-tab > button { position: relative; display: flex; align-items: center; justify-content: center; min-height: 58px; padding: 12px 4px 8px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font: inherit; color: var(--ink); cursor: pointer; }
+.tn-kp-tab > button.on { border-color: var(--blue); background: var(--tint); }
+.tn-kp-tab > button > span { display: flex; align-items: center; gap: 6px; }
+.tn-kp-tab small { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); padding: 3px 12px; border-radius: 999px; background: var(--blue); box-shadow: 0 2px 6px rgba(10, 80, 150, .3); font-size: 12.5px; font-weight: 700; line-height: 18px; color: #fff; white-space: nowrap; }
+.tn-kp-tt { margin: 0; padding: 2px 14px; border-radius: 12px; background: var(--soft); }
+.tn-kp-tt > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 13.5px; }
+.tn-kp-tt > div + div { border-top: 1px solid var(--line); }
+.tn-kp-tt dt { flex: none; color: var(--muted); }
+.tn-kp-tt dd { margin: 0; text-align: right; font-weight: 600; color: var(--ink); }
+.tn-kp-tt dd > span, .tn-kp-tt dd > small { display: block; }
+.tn-kp-tt dd > small { margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.tn-kp-gia { font-size: 18px; color: var(--blue); }
+.tn-kp-li h3 { margin: 0; font-size: 15.5px; color: var(--ink); }
+.tn-kp-li > ul { margin: 10px 0 0; padding: 0; list-style: none; }
+.tn-kp-li li { display: flex; align-items: center; gap: 12px; padding: 9px 12px; }
+.tn-kp-li li:first-child { border-radius: 12px; background: var(--tint); }
+.tn-kp-li li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+.tn-kp-li li b { display: block; font-size: 14.5px; line-height: 1.35; color: var(--ink); }
+.tn-kp-li li small { display: block; margin-top: 1px; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.tn-kp-ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--tint); color: var(--blue); }
+.tn-kp-li li:first-child .tn-kp-ic { background: #fff; }
+.tn-kp-ic .ic { width: 22px; height: 22px; }
+.tn-kp-li > p { margin: 4px 0 0; padding: 10px 12px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.45; color: var(--muted); }
+.tn-kp-day { flex: none; padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); text-align: center; }
+.tn-kp-day .btn { width: 100%; min-height: 46px; font-weight: 700; }
+.tn-kp-day small { display: block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.tn-cum { display: flex; flex-direction: column; gap: 10px; }
+.tn-cum:empty { display: none; }
+.tn-cum > .tn-dai { margin: 0; }
+/* banner trải nghiệm, gia hạn trên điện thoại: nền nhạt theo tone Trang chủ, web giữ nền xanh đậm */
+.tn-cum > .tn-dai:not(.het) { border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(120deg, var(--tint), #fff 80%); box-shadow: 0 1px 3px rgba(0, 0, 0, .04); color: var(--ink); }
+.tn-cum > .tn-dai:not(.het) .tn-chu b { color: var(--orange-d); }
+.tn-cum > .tn-dai:not(.het) .tn-chu small { color: var(--muted); opacity: 1; }
+.tn-cum > .tn-dai:not(.het) .tn-ic { background: #fff; box-shadow: 0 1px 4px rgba(10, 80, 150, .12); }
+.tn-cum > .tn-dai:not(.het) .tn-nut .tn-mua { box-shadow: none; }
+.tn-cum > .tn-dai:not(.het) .tn-nut .tn-thu { background: #fff; color: var(--blue); border-color: var(--blue); }
+.tn-cum > .tn-dai:not(.het) .tn-nut .ghost { color: var(--blue); }
+.tn-cum > .tn-dai:not(.het) .tn-nut:has(.tn-ve) { flex-wrap: nowrap; width: 100%; }
+.tn-cum > .tn-dai:not(.het) .tn-nut:has(.tn-ve) .btn:not(.tn-ve) { flex: 1 1 0; min-width: 0; padding: 0 8px; justify-content: center; white-space: nowrap; }
+.tn-cum > .tn-dai:not(.het) .tn-nut .tn-ve { flex: none; width: 40px; padding: 0; justify-content: center; border-color: var(--line); background: #fff; }
+.tn-cum > .tn-dai-nut { flex-wrap: nowrap; width: 100%; font: inherit; text-align: left; cursor: pointer; }
+.tn-dai-nut > .ic { flex: none; color: var(--muted); }
+
+/* ── Điện thoại: chọn cửa hàng gia hạn dạng thẻ ── */
+.tbao-gh-dau { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; color: var(--ink); }
+.tbao-gh-dau .tbao-link { min-height: 44px; font-size: 14px; }
+.tbao-gh-ds { display: flex; flex-direction: column; gap: 10px; }
+.tbao-gh-the { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; cursor: pointer; }
+.tbao-gh-the.on { border-color: var(--blue); background: var(--tint); }
+.tbao-gh-the input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; }
+.tbao-gh-nd { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
+.tbao-gh-nd b { font-size: 15px; color: var(--ink); }
+.tbao-gh-nd small { font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.tbao-gh-han { display: flex; flex-flow: row-reverse wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-top: 4px; }
+.tbao-gh-chan .btn { min-width: 132px; min-height: 44px; justify-content: center; font-weight: 700; }
+.m-app .m-than > .page.tbao.tbao-gh { flex: 1 0 auto; width: 100%; max-width: none; margin: 0; padding: 8px 12px 0; background: #fff; }
+.m-app .m-than:has(> .tbao-gh) { padding-bottom: 0 !important; }
+.m-than > .tbao.tbao-gh > .tbao-gh-chan { position: sticky; bottom: 0; z-index: 5; max-width: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: auto -12px 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: #fff; font-size: 14px; }
+/* banner gia hạn ở Trang chủ điện thoại: nền cam nhạt kiểu cảnh báo, tách khỏi thanh Trải nghiệm gói */
+.tn-cum > .tn-dai.tn-dai-nut:not(.het) { border: 1.5px solid var(--orange); background: var(--orange-t); box-shadow: 0 3px 10px rgba(245, 124, 0, .16); }
+.tn-cum > .tn-dai.tn-dai-nut:not(.het) .tn-chu b { font-size: 17px; }
+.tn-cum > .tn-dai.tn-dai-nut:not(.het) .tn-chu small { color: var(--body); }
+.tn-cum > .tn-dai-nut > .ic { color: var(--orange-d); }
+
+/* ── Điện thoại: bảng đơn hàng thuê bao thành thẻ, mỗi cửa hàng một thẻ, tổng tiền luôn hiện đủ ── */
+.m-than .tbao-cuon:has(> .tbao-phieu) { overflow: visible; border: 0; }
+.m-than .tbl.tbao-phieu, .m-than .tbl.tbao-phieu tbody { display: block; width: 100%; min-width: 0; border: 0; background: none; }
+.m-than .tbl.tbao-phieu thead { display: none; }
+.m-than .tbl.tbao-phieu tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; height: auto; margin: 0 0 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.m-than .tbl.tbao-phieu tbody tr td { display: block; width: auto; min-width: 0; max-width: none; height: auto; padding: 0 !important; border: 0 !important; background: none !important; white-space: normal; overflow: visible; }
+.m-than .tbl.tbao-phieu tbody tr td:first-child { font-weight: 600; color: var(--ink); }
+.m-than .tbl.tbao-phieu tbody tr td:last-child { justify-self: end; font-weight: 700; color: var(--ink); white-space: nowrap; }
+/* dòng cửa hàng: 6 ô; đơn giá trùng thành tiền nên ẩn */
+.m-than .tbl.tbao-phieu tbody tr:has(> td:nth-child(6)) { grid-template-columns: auto auto auto minmax(0, 1fr); gap: 4px 0; }
+.m-than .tbl.tbao-phieu tbody tr:has(> td:nth-child(6)) > td:first-child { grid-column: 1 / -1; font-size: 15px; }
+.m-than .tbl.tbao-phieu tbody tr:has(> td:nth-child(6)) > td:nth-child(n+2):nth-child(-n+4) { font-size: 13px; color: var(--muted); }
+.m-than .tbl.tbao-phieu tbody tr:has(> td:nth-child(6)) > td:nth-child(n+3):nth-child(-n+4)::before { content: '·'; margin: 0 6px; }
+.m-than .tbl.tbao-phieu tbody tr:has(> td:nth-child(6)) > td:nth-child(5) { display: none; }
+/* dòng dịch vụ: tên, số lượng, đơn giá, thành tiền */
+.m-than .tbl.tbao-phieu tbody tr:has(> td:nth-child(4)):not(:has(> td:nth-child(5))) { grid-template-columns: auto auto minmax(0, 1fr); }
+.m-than .tbl.tbao-phieu tbody tr:has(> td:nth-child(4)):not(:has(> td:nth-child(5))) > td:first-child { grid-column: 1 / -1; }
+.m-than .tbl.tbao-phieu tbody tr:has(> td:nth-child(4)):not(:has(> td:nth-child(5))) > td:nth-child(3) { font-size: 13px; color: var(--muted); }
+.m-than .tbl.tbao-phieu tbody tr:has(> td:nth-child(4)):not(:has(> td:nth-child(5))) > td:nth-child(3)::before { content: '× '; }
+/* dòng mã giảm giá */
+.m-than .tbl.tbao-phieu tbody tr:has(.tbao-ma) > td:first-child { grid-column: 1 / -1; }
+/* dòng tổng */
+.m-than .tbl.tbao-phieu tbody tr.tbao-tong { margin: 8px 0 0; border-color: var(--blue); background: var(--tint); }
+.m-than .tbl.tbao-phieu tbody tr.tbao-tong > td { font-size: 17px; }
+.m-than .tbl.tbao-phieu .tbao-ma label { flex: 1 0 100%; }
+/* thanh nút Thanh toán: trước đây nhảy sang cột thứ hai, nằm ngoài mép phải màn hình */
+.m-than .tbao-hai { flex-wrap: nowrap; }
+.m-than .tbao-hai > .tbao-chan-day { flex: none; width: 100%; padding: 10px 14px; }
+.m-than .tbao-hai > .tbao-chan-day > .btn { flex: 1; min-height: 44px; justify-content: center; }
+.m-than .tbao-hai > .tbao-chan-day > [role="status"]:empty { display: none; }
+.m-than .tbao-hai > .tbao-chan-day > [role="status"] { flex: 1 0 100%; }
+.m-than .tbao-luong > .tbao-dau:empty, .m-than .tbao-dau-goi:empty { display: none; }
+
+/* ── Điện thoại: đơn thuê bao chia trang, thời hạn và cửa hàng là hai khối riêng ── */
+.m-than .tbao-tr1 > .tbao-cot, .m-than .tbao-tr2 > .tbao-don:not(.tbao-cot), .m-than .tbao-tr3 > .tbao-don:not(.tbao-cot) { display: none; }
+.m-than .tbao-hai.tbao-tr2 > .tbao-cot, .m-than .tbao-hai.tbao-tr3 > .tbao-cot { border-top: 0; }
+.m-than .tbao-hai.tbao-tr1:has(.tbao-khoi) { border: 0; background: none; box-shadow: none; }
+.m-than .tbao-tr1 > .tbao-don:has(.tbao-khoi) { gap: 12px; padding: 0; }
+.m-than .tbao-tr1 .tbao-don:has(.tbao-khoi) > .tbao-dau { display: none; }
+.m-than .tbao-tr1 .tbao-khoi, .m-than .tbao-tr1 .tbao-han { padding: 14px 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.m-than .tbao-tr1 .tbao-han legend { float: left; width: 100%; margin: 0; font-size: 16px; }
+.m-than .tbao-tr1 .tbao-khoi { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.m-than .tbao-khoi > .tbao-muc { font-size: 16px; color: var(--ink); }
+.m-than .tbao-khoi > .tbao-lks { font-size: 13.5px; }
+.m-than .tbao-khoi > .tbao-lks .tbao-link { min-height: 36px; }
+.m-than .tbao-dau-sau { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.m-than .tbao-dau-sau > b { font-size: 17px; color: var(--blue); }
+/* nút Tiếp tục, Thanh toán nằm ở đáy màn hình như màn chọn cửa hàng */
+.m-app .m-than:has(.tbao-tr1, .tbao-tr2, .tbao-tr3) { padding-bottom: 0 !important; }
+.m-app .m-than > .page.tbao:has(.tbao-tr1, .tbao-tr2, .tbao-tr3) { flex: 1 0 auto; width: 100%; max-width: none; margin: 0; padding: 8px 8px 0; }
+.m-than .tbao-luong:has(> .tbao-tr1, > .tbao-tr2, > .tbao-tr3), .m-than .tbao-luong > :is(.tbao-tr1, .tbao-tr2, .tbao-tr3) { flex: 1 0 auto; }
+.m-than .tbao-luong > .tbao-hai:is(.tbao-tr2, .tbao-tr3) { border: 0; border-radius: 0; margin: 0 -8px; width: calc(100% + 16px); max-width: none; background: #fff; box-shadow: none; }
+.m-than .tbao-hai:is(.tbao-tr1, .tbao-tr2, .tbao-tr3) > .tbao-chan-day { position: sticky; bottom: 0; margin-top: auto; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
+.m-than .tbao-hai.tbao-tr1:has(.tbao-khoi) > .tbao-don { margin-bottom: 12px; }
+.m-than .tbao-hai.tbao-tr1:has(.tbao-khoi) > .tbao-chan-day { margin-inline: -8px; width: calc(100% + 16px); }
+.m-than .tbl.tbao-phieu tbody tr.tbao-tong:has(.tbao-tong-phu) { align-items: start; }
+.tbao-tong-phu { display: block; white-space: nowrap; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--body); }
+.m-than .tbao-gt > p > .muted { font-size: 11.5px; }
+
+/* ── Điện thoại: màn xác nhận thanh toán gói thuê bao ── */
+.m-app .m-than:has(> .tbao > .tbao-xong) { padding-bottom: 0 !important; }
+.m-app .m-than > .page.tbao:has(> .tbao-xong) { flex: 1 0 auto; width: 100%; max-width: none; margin: 0; padding: 8px 8px 0; }
+.tbao-xong { flex: 1 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.tbao-xong-dau { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px 12px 14px; text-align: center; }
+.tbao-xong-ic { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 6px; border-radius: 50%; background: #1b7f4b; color: #fff; }
+.tbao-xong-ic .ic, .tbao-xong-ic svg { width: 34px; height: 34px; }
+.tbao-xong-dau h2 { margin: 0; font-size: 20px; color: var(--ink); }
+.tbao-xong-dau > b { font-size: 26px; color: var(--blue); }
+.tbao-xong-dau > p { margin: 0; color: var(--body); }
+.tbao-xong-khoi { padding: 14px 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.tbao-xong-khoi h3 { margin: 0 0 6px; font-size: 16px; color: var(--ink); }
+.tbao-xong-khoi dl { margin: 0; }
+.tbao-xong-khoi dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; font-size: 14px; }
+.tbao-xong-khoi dl > div + div { border-top: 1px solid var(--line); }
+.tbao-xong-khoi dt { flex: none; max-width: 55%; color: var(--muted); }
+.tbao-xong-khoi dd { margin: 0; min-width: 0; overflow-wrap: anywhere; text-align: right; font-weight: 600; color: var(--ink); }
+.m-than > .tbao > .tbao-xong > .tbao-xong-chan { position: sticky; bottom: 0; display: flex; gap: 10px; max-width: none; margin: auto -8px 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: #fff; }
+.tbao-xong-chan > .btn { flex: 1; min-height: 44px; justify-content: center; font-weight: 700; }
+/* nút xoá buổi triển khai thêm trong thẻ, chỉ có trên app */
+.m-than .tbl.tbao-phieu tbody tr:has(.tbao-xoa) { position: relative; }
+.m-than .tbl.tbao-phieu tbody tr:has(.tbao-xoa) > td:first-child { padding-right: 40px !important; }
+.m-than .tbao-phieu .tbao-xoa { position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); }
+/* trang mã QR: giãn dòng, chữ to hơn, nút xếp cạnh nhau ở đáy */
+.m-than .tbao-tr3 .tbao-qr { gap: 14px; padding: 4px 4px 4px; }
+.m-than .tbao-tr3 .tbao-tt-ten { font-size: 17px; }
+.m-than .tbao-tr3 .tbao-tk > div { gap: 4px 16px; padding: 11px 0; font-size: 14.5px; }
+.m-than .tbao-tr3 .tbao-qr > p { margin: 0; line-height: 1.6; }
+.m-than .tbao-tr3 > .tbao-chan-day { flex-wrap: nowrap; gap: 10px; }
+.m-than .tbao-tr3 > .tbao-chan-day > .btn { flex: 0 1 auto; }
+.m-than .tbao-tr3 > .tbao-chan-day > .btn.acc { flex: 1 1 auto; }
+.m-than .tbao-tr3 .tbao-tk dd { margin-left: auto; }
+.tbao-luu-y { display: flex; align-items: flex-start; gap: 10px; align-self: stretch; padding: 12px; border: 1.5px solid var(--orange); border-radius: 12px; background: var(--orange-t); text-align: left; }
+.tbao-luu-y > .ic { flex: none; width: 22px; height: 22px; color: var(--orange-d); }
+.tbao-luu-y > p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.tbao-luu-y b { color: var(--orange-d); }
+
+/* ── Điện thoại: màn Gói thuê bao gồm thẻ công ty, thẻ cửa hàng, ba gói ── */
+.m-app .m-than > .page.tbao:has(> .tbao-ct) { width: 100%; max-width: none; margin: 0; padding: 10px 12px 16px; gap: 18px; }
+.m-app .m-than:has(> .tbao > .tbao-ct) { padding-bottom: 0 !important; }
+.tbao-ct { display: flex; flex-direction: column; gap: 10px; padding: 16px 14px 14px; }
+.tbao-ct-logo { display: flex; align-items: center; gap: 10px; }
+.tbao-ct-ten { font-size: 17px; line-height: 1.35; color: var(--ink); }
+.tbao-ct dl { margin: 0; }
+.tbao-ct dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.tbao-ct dt { color: var(--muted); }
+.tbao-ct dd { margin: 0; font-weight: 600; color: var(--ink); text-align: right; }
+.tbao-ct-nut { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.tbao-ct-nut > button { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 76px; padding: 10px 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--tint); font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.3; color: var(--ink); text-align: center; cursor: pointer; }
+.tbao-ct-nut > button .ic { flex: none; width: 24px; height: 24px; color: var(--blue); }
+.tbao-ch { display: flex; flex-direction: column; gap: 10px; }
+.tbao-ch-them { justify-content: center; min-height: 44px; }
+.tbao-gh-the.tinh { cursor: default; }
+.m-than > .tbao .tbao-ch > .tbao-gh-chan { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 -12px; padding: 10px 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fff; font-size: 14px; }
+.tbao-ch > .tbao-gh-chan > .btn:only-child { flex: 1; }
+.tbao-ls-the { list-style: none; margin: 8px 0 0; padding: 0; }
+.tbao-ls-the > li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink); }
+.tbao-ls-the small { display: block; margin-top: 2px; color: var(--muted); }
+.tbao-ls-the b { white-space: nowrap; }
+.tbao-goi-dien { justify-content: center; min-height: 44px; }
+.tbao-them-phu { margin: -6px 0 0; }
+.tbao-gh > .tbao-gh-chan > .btn:only-child, .tbao-gh > .tbao-gh-chan > .btn + .btn, .tbao-gh > .tbao-gh-chan > .btn:has(+ .btn) { flex: 1; min-width: 0; }
+.m-than .tbao-doi { gap: 14px; padding: 4px 0 0; border: 0; box-shadow: none; }
+.m-than .tbao-doi > b { font-size: 16px; }
+.m-than .tbao-doi > .note { font-size: 14px; line-height: 1.55; }
+.m-than .tbao-khoi > .tbao-han-nut { align-self: flex-start; min-height: 36px; }
+.m-app .m-than > .page.tbao:has(> .tbao-goi-khu) { width: 100%; max-width: none; margin: 0; padding: 10px 12px 16px; }
+/* Dưới ba thẻ gói: link so sánh, câu hỏi thường gặp */
+.tbao-hoi { padding: 14px 14px 4px; }
+.tbao-hoi h3 { margin: 0; font-size: 15.5px; color: var(--ink); }
+.tbao-ss { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 8px 14px; border: 1px solid var(--blue); border-radius: 12px; background: #fff; font-size: 14px; font-weight: 600; color: var(--blue); text-decoration: none; }
+.tbao-ss .ic { flex: none; }
+.tbao-hoi details { border-top: 1px solid var(--line); }
+.tbao-hoi h3 + details { margin-top: 8px; }
+.tbao-hoi summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 8px 0; font-size: 14px; line-height: 1.4; color: var(--ink); list-style: none; cursor: pointer; }
+.tbao-hoi summary::-webkit-details-marker { display: none; }
+.tbao-hoi summary .ic { flex: none; color: var(--muted); }
+.tbao-hoi details[open] summary { font-weight: 600; }
+.tbao-hoi details[open] summary .ic { transform: rotate(180deg); }
+.tbao-hoi p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; color: var(--body); }
+/* Cụm nút ở dải trải nghiệm, dùng thử trên điện thoại: một hàng, cùng chiều cao */
+.m-than .tn-cum > .tn-dai .tn-nut { display: flex; flex-wrap: nowrap; gap: 8px; width: 100%; margin-top: 4px; }
+.m-than .tn-cum > .tn-dai .tn-nut .btn { height: 40px; min-height: 40px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+.m-than .tn-cum > .tn-dai .tn-nut .btn:not(.tn-ve) { flex: 1 1 auto; min-width: 0; padding: 0 8px; gap: 5px; justify-content: center; white-space: nowrap; }
+.m-than .tn-cum > .tn-dai .tn-nut .btn.ghost { border: 1px solid var(--line); background: #fff; color: var(--blue); }
+.m-than .tn-cum > .tn-dai .tn-nut .btn.tn-ve { flex: none; width: 44px; }
+.m-than .tn-cum > .tn-dai:not(.het) .tn-nut .btn.tn-mua { border: 0; background: linear-gradient(100deg, var(--blue), #1f7fd1); box-shadow: 0 4px 12px rgba(10, 80, 150, .32); color: #fff; font-size: 14px; font-weight: 700; }
+/* Màn Gói thuê bao: ba ô chọn gói, thông tin gói đang chọn ngay bên dưới */
+.tbao-goi-xem { display: flex; flex-direction: column; gap: 14px; padding: 14px; }
+.tn-kp-tab.ba { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tn-kp-tab.ba > button { min-height: 80px; padding: 20px 4px 10px; }
+.tn-kp-tab.ba > button > span { flex-direction: column; gap: 8px; }
+.tn-kp-tab.ba small { padding: 2px 8px; font-size: 11.5px; }
+.tn-kp-tab small.dang { background: #fff; border: 1px solid var(--blue); box-shadow: none; color: var(--blue); }
+.tbao-goi-xem > .btn { width: 100%; min-height: 46px; justify-content: center; font-weight: 700; }
+.tbao-goi-xem > .btn.acc { border: 0; background: linear-gradient(100deg, var(--blue), #1f7fd1); box-shadow: 0 4px 12px rgba(10, 80, 150, .32); color: #fff; }
+.tbao-goi-dang { margin: 0; padding: 12px; border-radius: 10px; background: var(--tint); font-weight: 600; text-align: center; color: var(--blue); }
+/* Thêm cửa hàng ở gói Standard: thẻ cửa hàng mới, nút kiểm tra cấu hình */
+.tbao-moi { margin-left: 8px; vertical-align: 1px; }
+.tbao-kt { min-height: 32px; padding: 0; font-size: 13.5px; font-weight: 600; text-align: left; }
+.tbao-them-luu .tbao-link { display: block; margin-top: 8px; padding: 0; font-weight: 600; text-align: left; }
+/* Chi tiết cửa hàng trên điện thoại: ô Công ty giãn tới mép phải, tên dài xuống dòng */
+.m-cn-the-ct .m-cn-dong-nvl .m-xp-tri { min-width: 0; }
+.m-cn-the-ct .m-cn-dong-nvl .sel.dmcn-nvl { width: 100%; min-width: 0; max-width: none; height: auto; min-height: 44px; padding-block: 8px; }
+.m-cn-the-ct .m-cn-dong-nvl .sel-v { overflow: visible; white-space: normal; line-height: 1.35; text-align: left; }
+/* Mua phí hỗ trợ thêm trên điện thoại: hai ô chọn buổi */
+.m-than .tbao-ht > .f:has(> .tbao-buoi) { flex: 1 1 100%; max-width: none; }
+#tbao-gio-nhan { font-size: 12px; font-weight: 600; color: var(--muted); }
+.tbao-buoi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.m-than .tbao-buoi > label { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; }
+.m-than .tbao-buoi > label.on { border-color: var(--blue); background: var(--tint); font-weight: 600; color: var(--blue); }
+.tbao-buoi input { flex: none; margin: 0; accent-color: var(--blue); }
