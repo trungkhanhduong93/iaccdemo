@@ -3,7 +3,7 @@
  "ten": "Báo cáo lưu chuyển tiền tệ (phương pháp gián tiếp)",
  "kyHieu": "B03-DNN",
  "loai": "bctc",
- "phienBanGoc": 1,
+ "phienBanGoc": 2,
  "cot": [
   {
    "id": "C01",
@@ -216,22 +216,24 @@
    "phapDinh": true
   },
   {
-   "id": "DC",
+   "id": "02",
+   "ma": "02",
    "ten": "2. Điều chỉnh cho các khoản",
    "cap": 1,
-   "kieu": "tieuDe",
+   "kieu": "tong",
+   "bieuThuc": "[03]+[04]+[05]+[06]+[07]+[08]",
    "dam": true,
    "phapDinh": true
   },
   {
-   "id": "02",
-   "ma": "02",
+   "id": "03",
+   "ma": "03",
    "ten": "- Khấu hao TSCĐ và BĐSĐT",
    "cap": 2,
    "kieu": "chiTiet",
    "thanhPhan": [
     {
-     "id": "02-1",
+     "id": "03-1",
      "cot": "C01",
      "dau": 1,
      "nguon": {
@@ -244,7 +246,7 @@
      ]
     },
     {
-     "id": "02-1-2",
+     "id": "03-1-2",
      "cot": "C02",
      "dau": 1,
      "nguon": {
@@ -260,14 +262,14 @@
    "phapDinh": true
   },
   {
-   "id": "03",
-   "ma": "03",
+   "id": "04",
+   "ma": "04",
    "ten": "- Các khoản dự phòng",
    "cap": 2,
    "kieu": "chiTiet",
    "thanhPhan": [
     {
-     "id": "03a",
+     "id": "04a",
      "cot": "C01",
      "dau": -1,
      "nguon": {
@@ -281,7 +283,7 @@
      ]
     },
     {
-     "id": "03a-2",
+     "id": "04a-2",
      "cot": "C02",
      "dau": -1,
      "nguon": {
@@ -295,7 +297,7 @@
      ]
     },
     {
-     "id": "03b",
+     "id": "04b",
      "cot": "C01",
      "dau": 1,
      "nguon": {
@@ -309,7 +311,7 @@
      ]
     },
     {
-     "id": "03b-2",
+     "id": "04b-2",
      "cot": "C02",
      "dau": 1,
      "nguon": {
@@ -326,190 +328,27 @@
    "phapDinh": true
   },
   {
-   "id": "04",
-   "ma": "04",
-   "ten": "- Lãi, lỗ chênh lệch tỷ giá hối đoái do đánh giá lại các khoản mục tiền tệ có gốc ngoại tệ",
-   "cap": 2,
-   "kieu": "chiTiet",
-   "thanhPhan": [
-    {
-     "id": "04-1",
-     "cot": "C01",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "no",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "635"
-     ],
-     "doiUng": {
-      "kieu": "chi",
-      "tk": [
-       "413"
-      ]
-     }
-    },
-    {
-     "id": "04-1-2",
-     "cot": "C02",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "no",
-      "khoang": "kyTruoc"
-     },
-     "tk": [
-      "635"
-     ],
-     "doiUng": {
-      "kieu": "chi",
-      "tk": [
-       "413"
-      ]
-     }
-    },
-    {
-     "id": "04-2",
-     "cot": "C01",
-     "dau": -1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "co",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "635"
-     ],
-     "doiUng": {
-      "kieu": "chi",
-      "tk": [
-       "413"
-      ]
-     }
-    },
-    {
-     "id": "04-2-2",
-     "cot": "C02",
-     "dau": -1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "co",
-      "khoang": "kyTruoc"
-     },
-     "tk": [
-      "635"
-     ],
-     "doiUng": {
-      "kieu": "chi",
-      "tk": [
-       "413"
-      ]
-     }
-    },
-    {
-     "id": "04-3",
-     "cot": "C01",
-     "dau": -1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "co",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "515"
-     ],
-     "doiUng": {
-      "kieu": "chi",
-      "tk": [
-       "413"
-      ]
-     }
-    },
-    {
-     "id": "04-3-2",
-     "cot": "C02",
-     "dau": -1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "co",
-      "khoang": "kyTruoc"
-     },
-     "tk": [
-      "515"
-     ],
-     "doiUng": {
-      "kieu": "chi",
-      "tk": [
-       "413"
-      ]
-     }
-    },
-    {
-     "id": "04-4",
-     "cot": "C01",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "no",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "515"
-     ],
-     "doiUng": {
-      "kieu": "chi",
-      "tk": [
-       "413"
-      ]
-     }
-    },
-    {
-     "id": "04-4-2",
-     "cot": "C02",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "no",
-      "khoang": "kyTruoc"
-     },
-     "tk": [
-      "515"
-     ],
-     "doiUng": {
-      "kieu": "chi",
-      "tk": [
-       "413"
-      ]
-     }
-    }
-   ],
-   "phapDinh": true
-  },
-  {
    "id": "05",
    "ma": "05",
-   "ten": "- Lãi, lỗ từ hoạt động đầu tư",
+   "ten": "- Lãi, lỗ chênh lệch tỷ giá hối đoái do đánh giá lại các khoản mục tiền tệ có gốc ngoại tệ",
    "cap": 2,
    "kieu": "chiTiet",
    "thanhPhan": [
     {
      "id": "05-1",
      "cot": "C01",
-     "dau": -1,
+     "dau": 1,
      "nguon": {
       "loai": "phatSinh",
-      "ben": "co",
+      "ben": "no",
       "khoang": "trongKy"
      },
      "tk": [
-      "515"
+      "635"
      ],
      "doiUng": {
-      "kieu": "tru",
+      "kieu": "chi",
       "tk": [
-       "911",
        "413"
       ]
      }
@@ -517,19 +356,18 @@
     {
      "id": "05-1-2",
      "cot": "C02",
-     "dau": -1,
+     "dau": 1,
      "nguon": {
       "loai": "phatSinh",
-      "ben": "co",
+      "ben": "no",
       "khoang": "kyTruoc"
      },
      "tk": [
-      "515"
+      "635"
      ],
      "doiUng": {
-      "kieu": "tru",
+      "kieu": "chi",
       "tk": [
-       "911",
        "413"
       ]
      }
@@ -537,19 +375,18 @@
     {
      "id": "05-2",
      "cot": "C01",
-     "dau": 1,
+     "dau": -1,
      "nguon": {
       "loai": "phatSinh",
-      "ben": "no",
+      "ben": "co",
       "khoang": "trongKy"
      },
      "tk": [
-      "515"
+      "635"
      ],
      "doiUng": {
-      "kieu": "tru",
+      "kieu": "chi",
       "tk": [
-       "911",
        "413"
       ]
      }
@@ -557,19 +394,18 @@
     {
      "id": "05-2-2",
      "cot": "C02",
-     "dau": 1,
+     "dau": -1,
      "nguon": {
       "loai": "phatSinh",
-      "ben": "no",
+      "ben": "co",
       "khoang": "kyTruoc"
      },
      "tk": [
-      "515"
+      "635"
      ],
      "doiUng": {
-      "kieu": "tru",
+      "kieu": "chi",
       "tk": [
-       "911",
        "413"
       ]
      }
@@ -584,12 +420,12 @@
       "khoang": "trongKy"
      },
      "tk": [
-      "711"
+      "515"
      ],
      "doiUng": {
-      "kieu": "tru",
+      "kieu": "chi",
       "tk": [
-       "911"
+       "413"
       ]
      }
     },
@@ -603,12 +439,12 @@
       "khoang": "kyTruoc"
      },
      "tk": [
-      "711"
+      "515"
      ],
      "doiUng": {
-      "kieu": "tru",
+      "kieu": "chi",
       "tk": [
-       "911"
+       "413"
       ]
      }
     },
@@ -622,12 +458,12 @@
       "khoang": "trongKy"
      },
      "tk": [
-      "711"
+      "515"
      ],
      "doiUng": {
-      "kieu": "tru",
+      "kieu": "chi",
       "tk": [
-       "911"
+       "413"
       ]
      }
     },
@@ -641,6 +477,115 @@
       "khoang": "kyTruoc"
      },
      "tk": [
+      "515"
+     ],
+     "doiUng": {
+      "kieu": "chi",
+      "tk": [
+       "413"
+      ]
+     }
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "06",
+   "ma": "06",
+   "ten": "- Lãi, lỗ từ hoạt động đầu tư",
+   "cap": 2,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "06-1",
+     "cot": "C01",
+     "dau": -1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "515"
+     ],
+     "doiUng": {
+      "kieu": "tru",
+      "tk": [
+       "911",
+       "413"
+      ]
+     }
+    },
+    {
+     "id": "06-1-2",
+     "cot": "C02",
+     "dau": -1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "kyTruoc"
+     },
+     "tk": [
+      "515"
+     ],
+     "doiUng": {
+      "kieu": "tru",
+      "tk": [
+       "911",
+       "413"
+      ]
+     }
+    },
+    {
+     "id": "06-2",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "515"
+     ],
+     "doiUng": {
+      "kieu": "tru",
+      "tk": [
+       "911",
+       "413"
+      ]
+     }
+    },
+    {
+     "id": "06-2-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "kyTruoc"
+     },
+     "tk": [
+      "515"
+     ],
+     "doiUng": {
+      "kieu": "tru",
+      "tk": [
+       "911",
+       "413"
+      ]
+     }
+    },
+    {
+     "id": "06-3",
+     "cot": "C01",
+     "dau": -1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
       "711"
      ],
      "doiUng": {
@@ -651,7 +596,64 @@
      }
     },
     {
-     "id": "05-5",
+     "id": "06-3-2",
+     "cot": "C02",
+     "dau": -1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "kyTruoc"
+     },
+     "tk": [
+      "711"
+     ],
+     "doiUng": {
+      "kieu": "tru",
+      "tk": [
+       "911"
+      ]
+     }
+    },
+    {
+     "id": "06-4",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "711"
+     ],
+     "doiUng": {
+      "kieu": "tru",
+      "tk": [
+       "911"
+      ]
+     }
+    },
+    {
+     "id": "06-4-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "kyTruoc"
+     },
+     "tk": [
+      "711"
+     ],
+     "doiUng": {
+      "kieu": "tru",
+      "tk": [
+       "911"
+      ]
+     }
+    },
+    {
+     "id": "06-5",
      "cot": "C01",
      "dau": 1,
      "nguon": {
@@ -672,7 +674,7 @@
      }
     },
     {
-     "id": "05-5-2",
+     "id": "06-5-2",
      "cot": "C02",
      "dau": 1,
      "nguon": {
@@ -693,7 +695,7 @@
      }
     },
     {
-     "id": "05-6",
+     "id": "06-6",
      "cot": "C01",
      "dau": -1,
      "nguon": {
@@ -714,7 +716,7 @@
      }
     },
     {
-     "id": "05-6-2",
+     "id": "06-6-2",
      "cot": "C02",
      "dau": -1,
      "nguon": {
@@ -735,7 +737,7 @@
      }
     },
     {
-     "id": "05-7",
+     "id": "06-7",
      "cot": "C01",
      "dau": 1,
      "nguon": {
@@ -755,7 +757,7 @@
      }
     },
     {
-     "id": "05-7-2",
+     "id": "06-7-2",
      "cot": "C02",
      "dau": 1,
      "nguon": {
@@ -775,7 +777,7 @@
      }
     },
     {
-     "id": "05-8",
+     "id": "06-8",
      "cot": "C01",
      "dau": -1,
      "nguon": {
@@ -795,7 +797,7 @@
      }
     },
     {
-     "id": "05-8-2",
+     "id": "06-8-2",
      "cot": "C02",
      "dau": -1,
      "nguon": {
@@ -811,60 +813,6 @@
       "tk": [
        "211",
        "217"
-      ]
-     }
-    }
-   ],
-   "phapDinh": true
-  },
-  {
-   "id": "06",
-   "ma": "06",
-   "ten": "- Chi phí lãi vay",
-   "cap": 2,
-   "kieu": "chiTiet",
-   "thanhPhan": [
-    {
-     "id": "06-1",
-     "cot": "C01",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "no",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "635"
-     ],
-     "doiUng": {
-      "kieu": "chi",
-      "tk": [
-       "335",
-       "341",
-       "111",
-       "112"
-      ]
-     }
-    },
-    {
-     "id": "06-1-2",
-     "cot": "C02",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "no",
-      "khoang": "kyTruoc"
-     },
-     "tk": [
-      "635"
-     ],
-     "doiUng": {
-      "kieu": "chi",
-      "tk": [
-       "335",
-       "341",
-       "111",
-       "112"
       ]
      }
     }
@@ -874,12 +822,66 @@
   {
    "id": "07",
    "ma": "07",
-   "ten": "- Các khoản điều chỉnh khác",
+   "ten": "- Chi phí lãi vay",
    "cap": 2,
    "kieu": "chiTiet",
    "thanhPhan": [
     {
      "id": "07-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "635"
+     ],
+     "doiUng": {
+      "kieu": "chi",
+      "tk": [
+       "335",
+       "341",
+       "111",
+       "112"
+      ]
+     }
+    },
+    {
+     "id": "07-1-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "kyTruoc"
+     },
+     "tk": [
+      "635"
+     ],
+     "doiUng": {
+      "kieu": "chi",
+      "tk": [
+       "335",
+       "341",
+       "111",
+       "112"
+      ]
+     }
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "08",
+   "ma": "08",
+   "ten": "- Các khoản điều chỉnh khác",
+   "cap": 2,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "08-1",
      "cot": "C01",
      "dau": 1,
      "nguon": {
@@ -898,7 +900,7 @@
      }
     },
     {
-     "id": "07-1-2",
+     "id": "08-1-2",
      "cot": "C02",
      "dau": 1,
      "nguon": {
@@ -920,105 +922,19 @@
    "phapDinh": true
   },
   {
-   "id": "08",
-   "ma": "08",
+   "id": "09",
+   "ma": "09",
    "ten": "3. Lợi nhuận từ hoạt động kinh doanh trước thay đổi vốn lưu động",
    "cap": 1,
    "kieu": "tong",
-   "bieuThuc": "[01]+[02]+[03]+[04]+[05]+[06]+[07]",
+   "bieuThuc": "[01]+[02]",
    "dam": true,
-   "phapDinh": true
-  },
-  {
-   "id": "09",
-   "ma": "09",
-   "ten": "- Tăng, giảm các khoản phải thu",
-   "cap": 1,
-   "kieu": "chiTiet",
-   "thanhPhan": [
-    {
-     "id": "09a",
-     "cot": "C01",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "dauKy"
-     },
-     "tk": [
-      "131",
-      "133",
-      "1368",
-      "138",
-      "141",
-      "331",
-      "338"
-     ]
-    },
-    {
-     "id": "09a-2",
-     "cot": "C02",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "dauKyTruoc"
-     },
-     "tk": [
-      "131",
-      "133",
-      "1368",
-      "138",
-      "141",
-      "331",
-      "338"
-     ]
-    },
-    {
-     "id": "09b",
-     "cot": "C01",
-     "dau": -1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "cuoiKy"
-     },
-     "tk": [
-      "131",
-      "133",
-      "1368",
-      "138",
-      "141",
-      "331",
-      "338"
-     ]
-    },
-    {
-     "id": "09b-2",
-     "cot": "C02",
-     "dau": -1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "cuoiKyTruoc"
-     },
-     "tk": [
-      "131",
-      "133",
-      "1368",
-      "138",
-      "141",
-      "331",
-      "338"
-     ]
-    }
-   ],
    "phapDinh": true
   },
   {
    "id": "10",
    "ma": "10",
-   "ten": "- Tăng, giảm hàng tồn kho",
+   "ten": "- Tăng, giảm các khoản phải thu",
    "cap": 1,
    "kieu": "chiTiet",
    "thanhPhan": [
@@ -1032,13 +948,13 @@
       "moc": "dauKy"
      },
      "tk": [
-      "151",
-      "152",
-      "153",
-      "154",
-      "155",
-      "156",
-      "157"
+      "131",
+      "133",
+      "1368",
+      "138",
+      "141",
+      "331",
+      "338"
      ]
     },
     {
@@ -1051,13 +967,13 @@
       "moc": "dauKyTruoc"
      },
      "tk": [
-      "151",
-      "152",
-      "153",
-      "154",
-      "155",
-      "156",
-      "157"
+      "131",
+      "133",
+      "1368",
+      "138",
+      "141",
+      "331",
+      "338"
      ]
     },
     {
@@ -1070,13 +986,13 @@
       "moc": "cuoiKy"
      },
      "tk": [
-      "151",
-      "152",
-      "153",
-      "154",
-      "155",
-      "156",
-      "157"
+      "131",
+      "133",
+      "1368",
+      "138",
+      "141",
+      "331",
+      "338"
      ]
     },
     {
@@ -1089,6 +1005,92 @@
       "moc": "cuoiKyTruoc"
      },
      "tk": [
+      "131",
+      "133",
+      "1368",
+      "138",
+      "141",
+      "331",
+      "338"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "11",
+   "ma": "11",
+   "ten": "- Tăng, giảm hàng tồn kho",
+   "cap": 1,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "11a",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "151",
+      "152",
+      "153",
+      "154",
+      "155",
+      "156",
+      "157"
+     ]
+    },
+    {
+     "id": "11a-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKyTruoc"
+     },
+     "tk": [
+      "151",
+      "152",
+      "153",
+      "154",
+      "155",
+      "156",
+      "157"
+     ]
+    },
+    {
+     "id": "11b",
+     "cot": "C01",
+     "dau": -1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "151",
+      "152",
+      "153",
+      "154",
+      "155",
+      "156",
+      "157"
+     ]
+    },
+    {
+     "id": "11b-2",
+     "cot": "C02",
+     "dau": -1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKyTruoc"
+     },
+     "tk": [
       "151",
       "152",
       "153",
@@ -1102,213 +1104,111 @@
    "phapDinh": true
   },
   {
-   "id": "11",
-   "ma": "11",
-   "ten": "- Tăng, giảm các khoản phải trả (Không kể lãi vay phải trả, thuế thu nhập doanh nghiệp phải nộp)",
-   "cap": 1,
-   "kieu": "chiTiet",
-   "thanhPhan": [
-    {
-     "id": "11a",
-     "cot": "C01",
-     "dau": -1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "co",
-      "moc": "dauKy"
-     },
-     "tk": [
-      "331",
-      "131",
-      "3331",
-      "3332",
-      "3333",
-      "3335",
-      "3336",
-      "3337",
-      "3338",
-      "3339",
-      "334",
-      "3368",
-      "338"
-     ]
-    },
-    {
-     "id": "11a-2",
-     "cot": "C02",
-     "dau": -1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "co",
-      "moc": "dauKyTruoc"
-     },
-     "tk": [
-      "331",
-      "131",
-      "3331",
-      "3332",
-      "3333",
-      "3335",
-      "3336",
-      "3337",
-      "3338",
-      "3339",
-      "334",
-      "3368",
-      "338"
-     ]
-    },
-    {
-     "id": "11b",
-     "cot": "C01",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "co",
-      "moc": "cuoiKy"
-     },
-     "tk": [
-      "331",
-      "131",
-      "3331",
-      "3332",
-      "3333",
-      "3335",
-      "3336",
-      "3337",
-      "3338",
-      "3339",
-      "334",
-      "3368",
-      "338"
-     ]
-    },
-    {
-     "id": "11b-2",
-     "cot": "C02",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "co",
-      "moc": "cuoiKyTruoc"
-     },
-     "tk": [
-      "331",
-      "131",
-      "3331",
-      "3332",
-      "3333",
-      "3335",
-      "3336",
-      "3337",
-      "3338",
-      "3339",
-      "334",
-      "3368",
-      "338"
-     ]
-    }
-   ],
-   "phapDinh": true
-  },
-  {
    "id": "12",
    "ma": "12",
-   "ten": "- Tăng, giảm chi phí trả trước",
+   "ten": "- Tăng, giảm các khoản phải trả (Không kể lãi vay phải trả, thuế thu nhập doanh nghiệp phải nộp)",
    "cap": 1,
    "kieu": "chiTiet",
    "thanhPhan": [
     {
      "id": "12a",
      "cot": "C01",
-     "dau": 1,
+     "dau": -1,
      "nguon": {
       "loai": "soDu",
-      "ben": "no",
+      "ben": "co",
       "moc": "dauKy"
      },
      "tk": [
-      "242"
+      "331",
+      "131",
+      "3331",
+      "3332",
+      "3333",
+      "3335",
+      "3336",
+      "3337",
+      "3338",
+      "3339",
+      "334",
+      "3368",
+      "338"
      ]
     },
     {
      "id": "12a-2",
      "cot": "C02",
-     "dau": 1,
+     "dau": -1,
      "nguon": {
       "loai": "soDu",
-      "ben": "no",
+      "ben": "co",
       "moc": "dauKyTruoc"
      },
      "tk": [
-      "242"
+      "331",
+      "131",
+      "3331",
+      "3332",
+      "3333",
+      "3335",
+      "3336",
+      "3337",
+      "3338",
+      "3339",
+      "334",
+      "3368",
+      "338"
      ]
     },
     {
      "id": "12b",
      "cot": "C01",
-     "dau": -1,
+     "dau": 1,
      "nguon": {
       "loai": "soDu",
-      "ben": "no",
+      "ben": "co",
       "moc": "cuoiKy"
      },
      "tk": [
-      "242"
+      "331",
+      "131",
+      "3331",
+      "3332",
+      "3333",
+      "3335",
+      "3336",
+      "3337",
+      "3338",
+      "3339",
+      "334",
+      "3368",
+      "338"
      ]
     },
     {
      "id": "12b-2",
      "cot": "C02",
-     "dau": -1,
+     "dau": 1,
      "nguon": {
       "loai": "soDu",
-      "ben": "no",
+      "ben": "co",
       "moc": "cuoiKyTruoc"
      },
      "tk": [
-      "242"
+      "331",
+      "131",
+      "3331",
+      "3332",
+      "3333",
+      "3335",
+      "3336",
+      "3337",
+      "3338",
+      "3339",
+      "334",
+      "3368",
+      "338"
      ]
-    },
-    {
-     "id": "12-tien",
-     "cot": "C01",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "no",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "242"
-     ],
-     "doiUng": {
-      "kieu": "chi",
-      "tk": [
-       "111",
-       "112"
-      ]
-     }
-    },
-    {
-     "id": "12-tien-2",
-     "cot": "C02",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "no",
-      "khoang": "kyTruoc"
-     },
-     "tk": [
-      "242"
-     ],
-     "doiUng": {
-      "kieu": "chi",
-      "tk": [
-       "111",
-       "112"
-      ]
-     }
     }
    ],
    "phapDinh": true
@@ -1316,7 +1216,7 @@
   {
    "id": "13",
    "ma": "13",
-   "ten": "- Tăng, giảm chứng khoán kinh doanh",
+   "ten": "- Tăng, giảm chi phí trả trước",
    "cap": 1,
    "kieu": "chiTiet",
    "thanhPhan": [
@@ -1330,7 +1230,7 @@
       "moc": "dauKy"
      },
      "tk": [
-      "121"
+      "242"
      ]
     },
     {
@@ -1343,7 +1243,7 @@
       "moc": "dauKyTruoc"
      },
      "tk": [
-      "121"
+      "242"
      ]
     },
     {
@@ -1356,11 +1256,113 @@
       "moc": "cuoiKy"
      },
      "tk": [
-      "121"
+      "242"
      ]
     },
     {
      "id": "13b-2",
+     "cot": "C02",
+     "dau": -1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKyTruoc"
+     },
+     "tk": [
+      "242"
+     ]
+    },
+    {
+     "id": "13-tien",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "242"
+     ],
+     "doiUng": {
+      "kieu": "chi",
+      "tk": [
+       "111",
+       "112"
+      ]
+     }
+    },
+    {
+     "id": "13-tien-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "kyTruoc"
+     },
+     "tk": [
+      "242"
+     ],
+     "doiUng": {
+      "kieu": "chi",
+      "tk": [
+       "111",
+       "112"
+      ]
+     }
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "14",
+   "ma": "14",
+   "ten": "- Tăng, giảm chứng khoán kinh doanh",
+   "cap": 1,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "14a",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "121"
+     ]
+    },
+    {
+     "id": "14a-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKyTruoc"
+     },
+     "tk": [
+      "121"
+     ]
+    },
+    {
+     "id": "14b",
+     "cot": "C01",
+     "dau": -1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "121"
+     ]
+    },
+    {
+     "id": "14b-2",
      "cot": "C02",
      "dau": -1,
      "nguon": {
@@ -1376,61 +1378,9 @@
    "phapDinh": true
   },
   {
-   "id": "14",
-   "ma": "14",
-   "ten": "- Tiền lãi vay đã trả",
-   "cap": 1,
-   "kieu": "chiTiet",
-   "thanhPhan": [
-    {
-     "id": "14-1",
-     "cot": "C01",
-     "dau": -1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "co",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "111",
-      "112"
-     ],
-     "doiUng": {
-      "kieu": "chi",
-      "tk": [
-       "635",
-       "335"
-      ]
-     }
-    },
-    {
-     "id": "14-2",
-     "cot": "C02",
-     "dau": -1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "co",
-      "khoang": "kyTruoc"
-     },
-     "tk": [
-      "111",
-      "112"
-     ],
-     "doiUng": {
-      "kieu": "chi",
-      "tk": [
-       "635",
-       "335"
-      ]
-     }
-    }
-   ],
-   "phapDinh": true
-  },
-  {
    "id": "15",
    "ma": "15",
-   "ten": "- Thuế thu nhập doanh nghiệp đã nộp",
+   "ten": "- Tiền lãi vay đã trả",
    "cap": 1,
    "kieu": "chiTiet",
    "thanhPhan": [
@@ -1450,7 +1400,8 @@
      "doiUng": {
       "kieu": "chi",
       "tk": [
-       "3334"
+       "635",
+       "335"
       ]
      }
     },
@@ -1470,7 +1421,8 @@
      "doiUng": {
       "kieu": "chi",
       "tk": [
-       "3334"
+       "635",
+       "335"
       ]
      }
     }
@@ -1480,12 +1432,62 @@
   {
    "id": "16",
    "ma": "16",
-   "ten": "- Tiền thu khác từ hoạt động kinh doanh",
+   "ten": "- Thuế thu nhập doanh nghiệp đã nộp",
    "cap": 1,
    "kieu": "chiTiet",
    "thanhPhan": [
     {
      "id": "16-1",
+     "cot": "C01",
+     "dau": -1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "111",
+      "112"
+     ],
+     "doiUng": {
+      "kieu": "chi",
+      "tk": [
+       "3334"
+      ]
+     }
+    },
+    {
+     "id": "16-2",
+     "cot": "C02",
+     "dau": -1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "kyTruoc"
+     },
+     "tk": [
+      "111",
+      "112"
+     ],
+     "doiUng": {
+      "kieu": "chi",
+      "tk": [
+       "3334"
+      ]
+     }
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "17",
+   "ma": "17",
+   "ten": "- Tiền thu khác từ hoạt động kinh doanh",
+   "cap": 1,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "17-1",
      "cot": "C01",
      "dau": 1,
      "nguon": {
@@ -1506,7 +1508,7 @@
      }
     },
     {
-     "id": "16-1-2",
+     "id": "17-1-2",
      "cot": "C02",
      "dau": 1,
      "nguon": {
@@ -1530,14 +1532,14 @@
    "phapDinh": true
   },
   {
-   "id": "17",
-   "ma": "17",
+   "id": "18",
+   "ma": "18",
    "ten": "- Tiền chi khác cho hoạt động kinh doanh",
    "cap": 1,
    "kieu": "chiTiet",
    "thanhPhan": [
     {
-     "id": "17-1",
+     "id": "18-1",
      "cot": "C01",
      "dau": -1,
      "nguon": {
@@ -1558,7 +1560,7 @@
      }
     },
     {
-     "id": "17-1-2",
+     "id": "18-1-2",
      "cot": "C02",
      "dau": -1,
      "nguon": {
@@ -1587,7 +1589,7 @@
    "ten": "Lưu chuyển tiền thuần từ hoạt động kinh doanh",
    "cap": 0,
    "kieu": "tong",
-   "bieuThuc": "[08]+[09]+[10]+[11]+[12]+[13]+[14]+[15]+[16]+[17]",
+   "bieuThuc": "[09]+[10]+[11]+[12]+[13]+[14]+[15]+[16]+[17]+[18]",
    "dam": true,
    "phapDinh": true
   },

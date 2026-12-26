@@ -5,6 +5,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
 | T1145 | Nút Trải nghiệm gói gợi ý Plus khi MST 12 số hoặc chưa có MST, còn lại Pro; ô Mã số thuế ở Thông tin đơn vị có kính lúp tra cứu (giả lập) | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-goi-y-goi-tra-mst.md` |
+| T1144 | Gói gửi dev bản 26/12/2026: xuất lại mẫu gốc B03 gián tiếp theo mã mới của T1125, dựng lại bản chạy, mã nguồn, ghi chú thay đổi từ 22/12 | Trum | 26/12/2026 | `2026-12-26-trum-goi-gui-dev.md` |
 | T1143 | Gói thuê bao bán theo cửa hàng: hạn từng cửa hàng, mua gói, mua thêm, đặt training, voucher, nâng hạ gói, lịch sử đơn (QD148) | dinhlanphuongipacc | Xong | Xong phần web, commit trên máy, chưa push. Điện thoại mới đổi giá; khoá "chỉ xem", chuyển cửa hàng, đơn chờ chưa làm. Xem nhật ký 25/12 |
 | T1141 | Điện thoại gói Pro, xem phiếu chuyển quỹ: thay thẻ Đính kèm bằng thẻ Hạch toán như Nhập mua | Trum | 25/12/2026 | `2026-12-25-trum-the-hach-toan-chuyen-quy.md` |
 | T1140 | Ẩn màn Đối soát bán hàng với POS (3.2.2), Đối soát tự động (11.7) ở mọi gói | Trum | 25/12/2026 | `2026-12-25-trum-an-doi-soat-pos.md`, QD147 |

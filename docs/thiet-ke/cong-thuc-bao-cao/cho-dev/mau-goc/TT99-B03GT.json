@@ -3,7 +3,7 @@
  "ten": "Báo cáo lưu chuyển tiền tệ (phương pháp gián tiếp)",
  "kyHieu": "B03-DN",
  "loai": "bctc",
- "phienBanGoc": 1,
+ "phienBanGoc": 2,
  "cot": [
   {
    "id": "C01",
@@ -234,7 +234,7 @@
   {
    "id": "02",
    "ma": "02",
-   "ten": "- Khấu hao tài sản cố định và bất động sản đầu tư",
+   "ten": "- Khấu hao TSCĐ và BĐSĐT",
    "cap": 2,
    "kieu": "chiTiet",
    "thanhPhan": [
@@ -498,7 +498,7 @@
   {
    "id": "05",
    "ma": "05",
-   "ten": "- Lãi, lỗ từ hoạt động đầu tư",
+   "ten": "- Lãi, lỗ từ hoạt động đầu tư, tài chính",
    "cap": 2,
    "kieu": "chiTiet",
    "thanhPhan": [
@@ -1128,7 +1128,7 @@
   {
    "id": "11",
    "ma": "11",
-   "ten": "- Tăng, giảm các khoản phải trả (Không kể chi phí đi vay phải trả, thuế thu nhập doanh nghiệp phải nộp)",
+   "ten": "- Tăng, giảm các khoản phải trả (Không kể lãi vay phải trả, thuế thu nhập doanh nghiệp phải nộp)",
    "cap": 1,
    "kieu": "chiTiet",
    "thanhPhan": [
@@ -1246,7 +1246,7 @@
   {
    "id": "12",
    "ma": "12",
-   "ten": "- Tăng, giảm chi phí trả trước",
+   "ten": "- Tăng, giảm chi phí chờ phân bổ",
    "cap": 1,
    "kieu": "chiTiet",
    "thanhPhan": [

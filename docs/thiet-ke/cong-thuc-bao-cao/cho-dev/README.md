@@ -24,6 +24,12 @@ Bản mẫu bấm thử: https://iaccdemo.pages.dev, chọn gói Pro, vào Hệ 
 | `tham-khao/so-lech-trungdemo.md` | So công thức iPOS cũ với mẫu gốc |
 | `tham-khao/ma-nguon/` | Mã TypeScript của bản mẫu, chỉ để tra |
 
+Gói ngày 26/12/2026 thay gói 24/12/2026 ở một chỗ: hai mẫu B03 gián tiếp (`TT99-B03GT.json`, `TT133-B03GT.json`) lên `phienBanGoc` 2.
+
+- TT133: "Điều chỉnh cho các khoản" có mã 02, các dòng sau dời từ 02–17 thành 03–18. Id dòng giữ nguyên.
+- TT99: sửa tên các dòng 02, 05, 11, 12 theo Công báo số 1577+1578. Mã không đổi.
+- Đã nạp mẫu bản 1 vào accdev thì nạp lại hai file này.
+
 Tài liệu và mã của bản mẫu khác nhau ở đâu thì theo tài liệu này. Các chỗ khác đã biết nằm ở mục 15.
 
 ## 1. Ai dùng, quyền
@@ -490,6 +496,8 @@ Kiểm thêm ở mọi đợt:
 |---|---|---|
 | Công nợ bù trừ theo từng cặp (tài khoản, đối tượng), hay gộp mọi tài khoản cùng dòng của một đối tượng như iPOS cũ, vd 1385 với 3388? | Kế toán trưởng | Từng cặp |
 | Cột "Năm trước" của B02, B03 khi in theo tháng: kỳ liền trước hay cùng kỳ năm trước? Mẫu gốc đang theo iPOS cũ, là kỳ liền trước | Kế toán trưởng | Kỳ liền trước |
+| B03 gián tiếp TT133, mã 09: hướng dẫn của thông tư ghi bằng tổng mã 10 đến 18, trái với tên dòng. Lấy công thức nào? | Kế toán trưởng | 09 = 01 + 02 |
+| B03 gián tiếp TT133: mẫu in trên Công báo không có dòng 40, 50. Có in hai dòng này không? | Kế toán trưởng | Vẫn in |
 | Khách ở gói nào được xem báo cáo tự tạo? | Trum | Gói Pro |
 | Máy chủ accdev đã có bảng bút toán, sổ cái chưa? Nhìn từ giao diện thì chưa thấy API nào (mục 16) | Dev | Chưa có, phải làm đợt 0 |
 | accdev có loại tài khoản nội bộ IACC tách khỏi tài khoản khách chưa? Tab hiện tại chưa phân biệt (mục 16) | Dev | Chưa biết |
