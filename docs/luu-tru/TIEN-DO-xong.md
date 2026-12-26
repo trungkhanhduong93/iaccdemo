@@ -5,6 +5,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
 | T1170 | Điện thoại: mục Bán hàng ở màn Nghiệp vụ gắn nhãn gói như web, màn Bán hàng hiện Số liệu mẫu và chặn lưu đúng theo gói đang dùng | dinhlanphuongipacc | 27/12/2026 | `2026-12-27-dinhlanphuongipacc-nhan-goi-ban-hang-dien-thoai.md` |
+| T1169 | Điện thoại, Danh mục cửa hàng: banner cảnh báo hạn chung cho cả đơn vị, hạn dùng từng cửa hàng, đủ trường chi tiết như web theo từng gói; dùng thử là hạn chung của cả MST, không theo cửa hàng | dinhlanphuongipacc | 27/12/2026 | `2026-12-27-dinhlanphuongipacc-cua-hang-dien-thoai-han-dung.md` |
 | T1168 | Điện thoại: banner Trang chủ cảnh báo sắp hết hạn (từ 7 ngày) và đã hết hạn dùng thử, rộng hết khung; Gói thuê bao: nút chọn nhanh cửa hàng cần gia hạn tính cả cửa hàng dùng thử | dinhlanphuongipacc | 27/12/2026 | `2026-12-27-dinhlanphuongipacc-canh-bao-het-han-dung-thu.md` |
 | T1167 | Điện thoại: banner và tấm giới thiệu gói, trải nghiệm trước rồi mới dùng thử, làm lại màn Gói thuê bao, gia hạn, đơn hàng 2 trang, màn xác nhận thanh toán; nhãn gói ghi gói đang dùng thật | dinhlanphuongipacc | 27/12/2026 | `2026-12-27-dinhlanphuongipacc-trai-nghiem-goi-thue-bao-dien-thoai.md` |
 | T1166 | Điện thoại: tạm ẩn Tiện ích bổ sung khỏi màn Nghiệp vụ và ô tìm kiếm ở mọi gói | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-an-tien-ich-dien-thoai.md` |
