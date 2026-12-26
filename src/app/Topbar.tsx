@@ -22,6 +22,9 @@ export function Topbar({ onSearch }: { onSearch?: () => void }) {
   const goc = goiGoc(s)
   const goiThat = goc?.goi ?? s.goi
   const goiCao = GOIS.slice(GOIS.indexOf(goiThat) + 1)
+  // gói gợi ý trên nút Trải nghiệm: MST 12 số hoặc chưa có MST thì Plus, còn lại Pro; đang dùng từ Plus thì chỉ còn Pro
+  const mst = (dv.mst ?? '').replace(/\s/g, '')
+  const goiGoiY = (!mst || /^\d{12}$/.test(mst)) && goiCao.includes('PL') ? 'PL' : 'PR'
   const dsCn = dsCuaHang(s)
   const cn = dsCn.find(c => c.id === s.cuaHang)
   const ten = s.ten.split(' ').slice(-2).map(x => x[0]).join('')
@@ -91,7 +94,7 @@ export function Topbar({ onSearch }: { onSearch?: () => void }) {
         <Icon n="swap" className="ic sm" /><span>Quay về gói <b>{GOI[goc.goi].ten}</b></span></button>}
       {/* chỉ gợi ý gói cao hơn gói đang dùng thật; về gói thật bằng nút Quay về (T1143) */}
       {goiCao.length > 0 && <Dropdown btnClass="demo" align="end" width={330} title="Bấm để trải nghiệm giao diện các gói khác"
-        label={<><Icon n="sparkle" className="ic sm" /><span>Trải nghiệm gói</span><Pk g={s.goi} /><Icon n="chevd" className="ic sm" /></>}>
+        label={<><Icon n="sparkle" className="ic sm" /><span>Trải nghiệm gói</span><Pk g={goiGoiY} /><Icon n="chevd" className="ic sm" /></>}>
         {dong => <>
           <MenuHead right={<span className="chip warn">Bản mẫu</span>}>Trải nghiệm gói</MenuHead>
           {goiCao.map(g => {

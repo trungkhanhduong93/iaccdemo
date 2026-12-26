@@ -2,6 +2,10 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 26/12/2026
+
+- T1145: Nút Trải nghiệm gói gợi ý gói Plus khi đơn vị chưa có mã số thuế hoặc mã số thuế 12 số, còn lại gợi ý Pro. Ô Mã số thuế ở Thông tin đơn vị có kính lúp tra cứu tên đơn vị, địa chỉ.
+
 ## 25/12/2026
 
 - T1143: Gói thuê bao bán theo cửa hàng, chỉ theo năm. Tích cửa hàng để mua hàng hoặc gia hạn; đổi gói quy đổi ngày còn lại; đơn hàng có mã giảm giá và thông tin xuất hoá đơn điện tử; mua phí hỗ trợ thêm; dùng thử 15 ngày; mua 2 năm tặng 2 tháng; trải nghiệm gói khác có nút quay về gói đang dùng; tra mã số thuế khi xuất hoá đơn; gói Plus, Pro thêm cửa hàng bằng cách mua; thêm cửa hàng chưa thuộc mã số thuế nào, quy đổi hoặc cộng ngày còn lại. Giá Plus 2.400.000 đ, Pro 4.200.000 đ mỗi cửa hàng mỗi năm. Thanh toán giả lập. Gói Standard cũng thấy Gói thuê bao. Thẻ gói hiện giá theo tháng; đơn hàng và thông tin người mua nằm chung một khung, có ô Người giới thiệu; hộp Thay đổi gói dịch vụ có dấu cảnh báo. Đơn hàng mỗi cửa hàng một dòng, có Số hợp đồng, ô Lấy hợp đồng giấy, ghim nút Thanh toán dưới cùng; Mua phí hỗ trợ thêm cùng bố cục với đơn mua phần mềm.

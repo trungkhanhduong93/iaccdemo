@@ -35,6 +35,7 @@ import { DS_TIEN_TE, TIEN_TE_MAC_DINH } from '../danh-muc/tien-te'
 import { TheHddt, cauHinhHddt, loiHddt, type CauHinhHddt } from '../ban-hang/hddt'
 import { CACH_NVL, DS_CACH_NVL, cachNvlHienTai, datCachNvl, type CachNvl } from '../home/chi-phi-nvl'
 import { NGHI_QUYET_GIAM_VAT, cauHinhGiamVat, coCauHinhGiamVat, coGiamThue, type CauHinhGiamVat, type DongGiamVat } from '../ban-hang/giam-thue'
+import { traCuuMstDm } from '../danh-muc/tra-mst'
 
 export const VAI_TRO = ['Chủ doanh nghiệp', 'Kế toán trưởng', 'Kế toán viên', 'Quản lý cửa hàng', 'Thủ kho']
 const PHAM_VI_DS = ['Tất cả cửa hàng', ...CUA_HANG.map(c => c.ten)]
@@ -921,6 +922,16 @@ export function ThongTinDonVi({ sc }: ScreenProps) {
     cachNvl: cachNvlHienTai(s) as CachNvl,   // cách tính chi phí NVL trang chủ gói Standard, chung cả công ty (T767)
   }))
   const sua = (p: Partial<typeof f>) => setF(x => ({ ...x, ...p }))
+  // Kính lúp cuối ô Mã số thuế: tra cứu giả lập, điền tên đơn vị, địa chỉ; bấm Lưu mới áp dụng
+  const [loiTra, setLoiTra] = useState('')
+  const traMst = () => {
+    const so = f.mst.trim()
+    const d = dsDonVi(s).find(x => x.mst === so)
+    const kq = d ? { ten: d.ten, diaChi: d.diaChi } : traCuuMstDm(so)
+    if (!so || !kq) { setLoiTra(so ? `Không tìm thấy mã số thuế ${so}` : 'Nhập mã số thuế để tra cứu'); return }
+    setLoiTra('')
+    sua({ ten: kq.ten, diaChi: kq.diaChi })
+  }
   const dnCoDinh = s.goi === 'PR'   // doanh nghiệp gói Pro: GTGT khấu trừ, TNDN theo lợi nhuận, không chọn
   const ppCoDinh = NHOM_HKD[f.nhom - 1]?.pp ?? null
   const tndnCoDinh = f.loai === 'dn' && dnCoDinh   // doanh nghiệp gói Standard chọn TNDN kể cả khi GTGT khấu trừ (T174)
@@ -968,7 +979,11 @@ export function ThongTinDonVi({ sc }: ScreenProps) {
           <div className="form-grid" data-hd="chungTu">
             <div className="f c2"><label>Tên đơn vị</label><input className="inp" value={f.ten} onChange={e => sua({ ten: e.target.value })} /></div>
             <div className="f"><label>Mã số thuế</label>
-              <input className="inp" value={f.mst} placeholder="Chưa khai mã số thuế" onChange={e => sua({ mst: e.target.value })} />
+              <span className="tbao-mst">
+                <input className="inp" value={f.mst} placeholder="Chưa khai mã số thuế" aria-invalid={!!loiTra} onChange={e => { setLoiTra(''); sua({ mst: e.target.value }) }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); traMst() } }} />
+                <button type="button" className="icon-btn" title="Tra cứu mã số thuế, lấy tên đơn vị, địa chỉ" aria-label="Tra cứu mã số thuế" onClick={traMst}><Icon n="search" className="ic sm" /></button>
+              </span>
+              {loiTra && <small className="tbao-mst-loi" role="alert" style={{ display: 'block', marginTop: 4, fontSize: 12 }}>{loiTra}</small>}
               {mstGoc && f.mst !== mstGoc && <small style={{ display: 'block', marginTop: 4, fontSize: 12, color: '#a86a0c' }}>MST khác với MST đã khai. Kiểm tra lại trước khi lưu.</small>}</div>
             <div className="f"><label>Số điểm bán</label><input className="inp" readOnly value={dsCn.length} /></div>
             <div className="f c4"><label>Địa chỉ</label><input className="inp" value={f.diaChi} onChange={e => sua({ diaChi: e.target.value })} /></div>
