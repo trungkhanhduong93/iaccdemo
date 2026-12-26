@@ -7,9 +7,10 @@ import { ThongBao } from '../ThongBao'
 import { Select } from '../Dropdown'
 import type { Col, ModuleDef, Row, ScreenDef, ScreenProps } from '../../modules/types'
 import { MODULES, tenMan } from '../../app/registry'
-import { gtgtTyLe, useSession } from '../../app/session'
+import { gtgtTyLe, useSession, type Session } from '../../app/session'
 import { butToanBan } from '../../modules/ban-hang/tk-hang-ban'
 import { NGOAI_POS, phieuPosKeToan } from '../../modules/ban-hang/ChungTuBanHang'
+import { butToanXdl, useDsPhieuXdl, type PhieuXdl } from '../../modules/kho/xuat-dinh-luong'
 import { bosungDinhKhoan, tkChiPhiCuaLy, tkCongNoDoiTuong } from '../../modules/tien/dinh-khoan-pro'
 import { macDinhCuaHang } from './giaTriMacDinh'
 import { CUA_HANG } from '../../data/mock'
@@ -73,7 +74,7 @@ function duyetPhieu(s: SPhien, cb: (p: PhieuGoc) => void) {
     apKhoPhieu(`${mod.key}/${sc.slug}`, [...(cfg.phieuThem?.(s as never) ?? []), ...(cfg.rowsMau ? cfg.rowsMau() : cfg.loai ? gopLoai(cfg, ma) : chungTu(cfg, ma))])
   for (const mod of MODULES) for (const sc of mod.screens) {
     const cfg = sc.voucher
-    if (!cfg || cfg.kiemKe || cfg.dieuChinh) continue
+    if (!cfg || cfg.kiemKe || cfg.dieuChinh || sc.code === '5.1.2') continue   // Xuất kho bán hàng sinh từ đơn bán: butToanXkbh đọc phiếu thật (T1163)
     const ma = sc.code ?? sc.slug
     const rows: Row[] = layRows(mod, sc, cfg, ma)   // gồm phiếu lập trong phiên, bỏ phiếu đã xoá, áp phần đã sửa
     for (const r of rows) {
@@ -152,8 +153,19 @@ function butToanPhanBoThe(): DongButToan[] {
   return out
 }
 
+/** Bút toán giá vốn của phiếu Xuất kho bán hàng 5.1.2 đã tạo từ đơn POS và chứng từ bán hàng lập tay (T1163, QD154) */
+function butToanXkbh(ds: PhieuXdl[], s: Session): DongButToan[] {
+  const butToan = butToanXdl(s)
+  return ds.filter(p => !p.chuaTao).flatMap(p => butToan(p).flatMap((b, i) => {
+    const no = tkTheoCheDo(b.no, s.cheDo).so, co = tkTheoCheDo(b.co, s.cheDo).so
+    const ctNo = chiTietTheoTk(no), ctCo = chiTietTheoTk(co)
+    return capDong({ to: `/app/ban-hang/5-1-2/${p.id}`, ngay: p.ngay, so: p.so, loaiCt: 'Xuất kho bán hàng', doiTuong: '', dienGiai: b.dg, ghiChu: `${p.ghiChu} ${p.posSo}` },
+      `xkbh-${p.id}-${i}`, no, co, b.tien, { ...TRONG, cvNo: ctNo.cv ? b.cv : '', tpNo: ctNo.tp ? b.tp : '', vtCo: ctCo.vt ? b.vt : '' })
+  }))
+}
+
 /** Gom bút toán của mọi chứng từ ở mọi phân hệ */
-export function gomButToan(s: SPhien): DongButToan[] {
+export function gomButToan(s: Session, dsXkbh: PhieuXdl[]): DongButToan[] {
   let out: DongButToan[] = []
   const daDung = new Set<string>()   // phiếu thu, chi đã ghi gộp vào chứng từ gốc (mua phụ, trả lại hàng...), không liệt kê lần nữa
   const bufTien = new Map<string, DongButToan[]>()   // bút toán của phiếu thu, chi, giữ lại tới khi biết có chứng từ gốc ghi gộp hay không
@@ -234,8 +246,10 @@ export function gomButToan(s: SPhien): DongButToan[] {
   })
   for (const [id, buf] of bufTien) if (!daDung.has(id)) out.push(...buf)
   out.push(...butToanPhanBoThe())
+  out = out.concat(butToanXkbh(dsXkbh, s))   // nhiều dòng: concat thay push(...) để không tràn ngăn xếp
   // Ngày mới nhất lên đầu; sort ổn định nên cặp Nợ, Có và thứ tự phân hệ trong cùng ngày giữ nguyên
-  const ms = (d: DongButToan) => docNgay(d.ngay.split(' ')[0])?.getTime() ?? 0
+  const msNgay = new Map<string, number>()
+  const ms = (d: DongButToan) => msNgay.get(d.ngay) ?? msNgay.set(d.ngay, docNgay(d.ngay.split(' ')[0])?.getTime() ?? 0).get(d.ngay)!
   return apQuyTac(out.sort((a, b) => ms(b) - ms(a)))
 }
 
@@ -293,7 +307,8 @@ export function DanhSachButToan({ sc, mod }: ScreenProps) {
   const { s, toast } = useSession()
   const [phienBan, setPhienBan] = useState(0)   // tăng sau khi Chuyển mã tài khoản để dựng lại danh sách
   const path = `/app/${mod.key}/${sc.slug}`
-  const tatCa = useMemo(() => gomButToan(s), [s.donVi, s.cheDo, s.goi, s.dongBoThuChi, s.mapPttt, phienBan])   // eslint-disable-line react-hooks/exhaustive-deps
+  const dsXkbh = useDsPhieuXdl()
+  const tatCa = useMemo(() => gomButToan(s, dsXkbh), [dsXkbh, s.donVi, s.cheDo, s.goi, s.dongBoThuChi, s.mapPttt, phienBan])   // eslint-disable-line react-hooks/exhaustive-deps
   const loc0 = useLocNhap(locMacDinh, `ds:${path}`)
   const { nhap, dat, ap } = loc0
   const giu = GIU.get(path)

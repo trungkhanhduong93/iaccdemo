@@ -1,5 +1,7 @@
 // Tài khoản hạch toán theo hàng hoá của chứng từ thuộc menu Bán hàng: lấy từ danh mục hàng hoá (1.2), hàng chưa khai thì dùng mặc định
 import { dsDanhMucHang } from './hang-ban'
+import { lanDoiDanhMuc } from '../../ui/generic/danhMucStore'
+import type { Row } from '../types'
 import type { Dong } from '../../ui/generic/gen'
 import type { DongButToan } from '../../ui/generic/tk-mua'
 import { giaVonBq, tienVon } from '../kho/tinh-gia-von/giaVonBq'
@@ -19,7 +21,16 @@ export interface TkHangBan {
 /** Mặc định khi danh mục hàng hoá chưa khai: 5111, 5212, 632, 5213, 5211 */
 export const TK_HANG_BAN_MAC_DINH: TkHangBan = { dt: '5111', hbtl: '5212', gv: '632', giam: '5213', ck: '5211' }
 
-const dongDanhMuc = (ma?: string) => (ma ? dsDanhMucHang().find(x => String(x.ma ?? '') === ma) : undefined)
+// Danh sách bút toán 10.1.1 tra hàng trăm nghìn lần một lượt: nhớ bảng mã trong lượt chạy đó, bỏ khi danh mục đổi hoặc hết lượt (T1163)
+let nho: { ver: number; hang: Map<string, Row> } | null = null
+function dongDanhMuc(ma?: string): Row | undefined {
+  if (!ma) return undefined
+  if (nho?.ver !== lanDoiDanhMuc()) {
+    nho = { ver: lanDoiDanhMuc(), hang: new Map(dsDanhMucHang().reverse().map(r => [String(r.ma ?? ''), r])) }   // đảo để mã trùng lấy dòng đầu
+    setTimeout(() => { nho = null })
+  }
+  return nho!.hang.get(ma)
+}
 
 /** Tk kho đã khai ở danh mục hàng hoá (1.2); chưa khai thì rỗng */
 export function tkKhoDanhMuc(ma?: string): string {

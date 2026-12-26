@@ -2,18 +2,21 @@
 // kéo nguyên vật liệu theo công thức chế biến và giá vốn bình quân.
 // File dữ liệu: không import index.ts (BAY.md, vòng import)
 import { useMemo, useSyncExternalStore } from 'react'
-import { DAILY, cnTen } from '../../data/mock'
+import { CUA_HANG, DAILY, LY_DO, cnTen } from '../../data/mock'
 import { posXuatKho, theoDoiTonKho, xuatTheoDinhLuong } from '../ban-hang/xuat-kho-ban'
 import { dmy, pad } from '../../ui/format'
 import { docNgay } from '../../ui/ChonNgay'
 import { MAN_BAN, donPosCua, dongCuaPhieu, mauTay, soFabi, soXb, theoDon } from '../ban-hang/ChungTuBanHang'
 import { canXdlBanTay, taoXdlBanTay } from '../ban-hang/xdl-ban-tay'
 import { apKhoPhieu, ctTtCon, dsTtCon, useBanPhieu } from '../../ui/generic/daXoa'
-import { useSession } from '../../app/session'
+import { useSession, type Session } from '../../app/session'
 import type { Dong } from '../../ui/generic/gen'
 import type { Row } from '../types'
 import { CONG_THUC_CB, hangCua, tron3 } from './san-xuat'
 import { giaVonBq, useGiaVonBq } from './tinh-gia-von/giaVonBq'
+import { congViecCuaKho } from './cong-viec-cua-kho'
+import { tkChiPhiCuaLy } from '../tien/dinh-khoan-pro'
+import { tkKhoBan } from '../ban-hang/tk-hang-ban'
 
 export interface DongNvlXdl {
   ma: string
@@ -166,6 +169,36 @@ export const rowTuPhieuXdl = (p: PhieuXdl): Row => ({
   _loi: p.dong.filter(m => m.lyDo).map(m => ({ ma: m.ma, ten: m.ten, sl: m.sl, lyDo: m.lyDo!.text })),
   _dong: p.dong.flatMap(m => m.nvl).map(n => ({ ma: n.ma, ten: n.ten, dvt: n.dvt, sl: n.sl, gia: n.gia, tien: n.tien, ts: 0, thue: 0 })),
 })
+
+// Món đồ uống do quầy bar pha, gói Pro xuất NVL từ kho bar (T915)
+const DO_UONG = /cà phê|cafe|trà|sinh tố|nước|bia|soda|sữa|latte|cacao|matcha|đá xay|cocktail|rượu/i
+
+/** Kho xuất (T915): Standard, Plus một kho chính theo cửa hàng; Pro tách kho bar cho đồ uống, kho bếp cho món còn lại */
+export function khoXuatXdl(tenMon: string, cn: string, goi: Session['goi']): string {
+  const ch = CUA_HANG.find(c => c.ten === cn)
+  if (goi !== 'PR') return `Kho ${ch?.ngan ?? cn}`
+  const bar = DO_UONG.test(tenMon) ? ch?.kho.find(k => k.startsWith('Kho bar')) : undefined
+  return bar ?? ch?.kho[0] ?? ''
+}
+
+export const tkKhoXdl = (ma: string): string => hangCua(ma)?.tkKho || tkKhoBan(ma)
+/** Tk chi phí của lý do Xuất kho bán hàng: mặc định 632, sửa ở danh mục Lý do nghiệp vụ */
+export const tkCpXdl = (s: Session): string => tkChiPhiCuaLy(LY_DO.find(x => x.ma === 'XK03')!.ten, s)
+
+/** Bút toán phiếu Xuất kho bán hàng, gói Pro: mỗi dòng NVL một cặp Nợ Tk chi phí, Có Tk kho theo tiền vốn. Dùng chung cho tab Hạch toán và danh sách bút toán 10.1.1 */
+export function butToanXdl(s: Session) {
+  const no = tkCpXdl(s)
+  // Tra danh mục mỗi mã một lần: 10.1.1 dựng hàng nghìn phiếu một lượt
+  const nho = (f: (k: string) => string) => { const da = new Map<string, string>(); return (k: string) => da.get(k) ?? da.set(k, f(k)).get(k)! }
+  const tkKho = nho(tkKhoXdl), congViec = nho(congViecCuaKho)
+  return (p: PhieuXdl) => p.dong.flatMap(m => {
+    const cv = m.nvl.length ? congViec(khoXuatXdl(m.ten, p.cn, s.goi)) : ''
+    return m.nvl.filter(n => n.tien > 0).map(n => ({
+      dg: `${m.maCt ? 'Giá vốn xuất bán theo định lượng' : 'Giá vốn hàng bán'} - ${n.ten}`,
+      no, co: tkKho(n.ma), tien: n.tien, cv, tp: m.ma, vt: n.ma,
+    }))
+  })
+}
 
 /** Phiếu bị xoá và tạo lại: phiếu trong phạm vi có chứa một trong các món đã chọn */
 export const phieuTaoLaiXdl = (rows: PhieuXdl[], maMon: string[], tatCa = false) => (tatCa ? rows : rows.filter(p => p.dong.some(m => maMon.includes(m.ma)))).filter(p => !p.chuaTao)

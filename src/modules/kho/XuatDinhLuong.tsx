@@ -16,18 +16,13 @@ import { dangLoc, dsGiaTri, khopLoc, type GiaTriLoc, type KieuLoc } from '../../
 import { IconFigmaSearch } from '../../ui/IconFigma'
 import { NutExcel } from '../../ui/CongCuDs'
 import { Select } from '../../ui/Dropdown'
-import { monThieuXdl, useDsPhieuXdl, type LyDoXdl, type PhieuXdl } from './xuat-dinh-luong'
+import { butToanXdl, khoXuatXdl, monThieuXdl, tkCpXdl, tkKhoXdl, useDsPhieuXdl, type LyDoXdl, type PhieuXdl } from './xuat-dinh-luong'
 import { HopMonThieu, HopTaoXdl, type ViecTaoXdl } from './HopXuatDinhLuong'
-import { CUA_HANG, LY_DO as LY_DO_DM } from '../../data/mock'
+import { LY_DO as LY_DO_DM } from '../../data/mock'
 import { congViecCuaKho } from './cong-viec-cua-kho'
-import { tkChiPhiCuaLy } from '../tien/dinh-khoan-pro'
-import { hangCua } from './san-xuat'
-import { tkKhoBan } from '../ban-hang/tk-hang-ban'
 import { DaiTong, HachToan, LichSu } from '../../ui/generic/ChungTuForm'
 import { Dropdown, MenuItem } from '../../ui/Dropdown'
 
-// Món đồ uống do quầy bar pha, gói Pro xuất NVL từ kho bar (T915)
-const DO_UONG = /cà phê|cafe|trà|sinh tố|nước|bia|soda|sữa|latte|cacao|matcha|đá xay|cocktail|rượu/i
 
 export function XuatDinhLuong({ sc, mod }: ScreenProps) {
   const { id } = useParams()
@@ -277,19 +272,12 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
   const doRongLoi = useDoRongCot('xuat-dinh-luong-loi')
 
   // Tab Xuất kho: mỗi dòng một NVL của một món, phần Món bán lặp lại để lọc từng cột đúng
-  // Kho xuất (T915): Standard, Plus một kho chính theo cửa hàng; Pro tách kho bar cho đồ uống, kho bếp cho món còn lại
-  const ch = CUA_HANG.find(c => c.ten === row?.cn)
-  const khoCua = (tenMon: string) => {
-    if (s.goi !== 'PR') return `Kho ${ch?.ngan ?? row?.cn ?? ''}`
-    const bar = DO_UONG.test(tenMon) ? ch?.kho.find(k => k.startsWith('Kho bar')) : undefined
-    return bar ?? ch?.kho[0] ?? ''
-  }
   const dongLuoi = useMemo<Row[]>(() => (row?.dong ?? []).flatMap((m, i) => {
     if (!m.nvl.length) return []   // món lỗi sang tab Lỗi
     const mon = { _mon: i, maCt: m.maCt ?? '', _ctId: m.ctId, tenMon: m.ten, maMon: m.maFabi ? `FABi: ${m.maFabi}` : m.ma, slMon: m.sl }   // Pro: Thành phẩm là mã món bán
-    const khoXuat = khoCua(m.ten)
+    const khoXuat = khoXuatXdl(m.ten, row?.cn ?? '', s.goi)
     const congViec = congViecCuaKho(khoXuat)   // Công việc ngầm định của kho xuất (danh mục Kho)
-    return m.nvl.map((n, j) => ({ ...mon, id: `${i}-${j}`, tenNvl: n.ten, maNvl: n.ma, dvtNvl: n.dvt, slNvl: n.sl, giaNvl: n.gia, tienNvl: n.tien, khoXuat, congViec, tkKho: hangCua(n.ma)?.tkKho || tkKhoBan(n.ma), _lyDo: n.lyDo }))
+    return m.nvl.map((n, j) => ({ ...mon, id: `${i}-${j}`, tenNvl: n.ten, maNvl: n.ma, dvtNvl: n.dvt, slNvl: n.sl, giaNvl: n.gia, tienNvl: n.tien, khoXuat, congViec, tkKho: tkKhoXdl(n.ma), _lyDo: n.lyDo }))
   }), [row, s.goi])   // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!row) {
@@ -302,7 +290,7 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
 
   const isPro = s.goi === 'PR'
   const lyDo = LY_DO_DM.find(x => x.ma === 'XK03')!.ten   // lý do hệ thống, không xoá, không đổi tên
-  const tkCp = tkChiPhiCuaLy(lyDo, s)   // mặc định 632, sửa ở danh mục Lý do nghiệp vụ
+  const tkCp = tkCpXdl(s)
   const ghiChu = `${row.ghiChu} ${row.posSo}`   // ghép số chứng từ bán hàng, Bán hàng POS (số bill POS) vào ghi chú (T983)
   const congThuc = s.goi === 'PL' ? '/app/danh-muc/cong-thuc-che-bien' : '/app/kho/9-1-3'   // gói Plus xem công thức ở Danh mục (T719)
   const diSua: Record<LyDoXdl['loai'], string> = { 1: congThuc, 2: '/app/danh-muc/1-2', 3: '/app/danh-muc/1-4', 4: congThuc, 5: '/app/kho/5-1-7' }
@@ -509,7 +497,7 @@ function ChiTietXuatDinhLuong({ sc, mod, row }: ScreenProps & { row?: PhieuXdl }
                 thue={0}
                 dt=""
                 cn={row.cn}
-                dongHt={dongLuoi.filter(r => Number(r.tienNvl ?? 0) > 0).map(r => ({ dg: `${r.maCt ? 'Giá vốn xuất bán theo định lượng' : 'Giá vốn hàng bán'} - ${String(r.tenNvl)}`, no: tkCp, co: String(r.tkKho), tien: Number(r.tienNvl ?? 0) })) as never}
+                dongHt={butToanXdl(s)(row) as never}
               />
             </div>
           )}

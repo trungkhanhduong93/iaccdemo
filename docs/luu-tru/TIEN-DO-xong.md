@@ -5,6 +5,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
 | T1164 | Trải nghiệm gói: bấm Nâng cấp hỏi xác nhận rồi mới ra đơn hàng; làm lại hộp Dùng thử, Thay đổi gói dịch vụ; đơn hàng thêm thời hạn 3 năm tặng 6 tháng; gói Plus bấm Trải nghiệm Pro là vào luôn | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-hop-nang-cap-goi.md` |
+| T1163 | Tổng hợp 10.1.1 đọc phiếu Xuất kho bán hàng sinh từ đơn POS, đủ bút toán giá vốn | Trum | 26/12/2026 | `2026-12-26-trum-but-toan-xuat-kho-ban-hang.md` |
 | T1162 | Điện thoại, Bán hàng POS: khách theo bill, Thông tin VAT, dòng Tham chiếu; gói Standard bỏ nút xem hoá đơn | Trum | 26/12/2026 | `2026-12-26-trum-gia-von-ban-hang-pos.md` |
 | T1161 | Bán hàng POS không ghi giá vốn; hàng theo dõi tồn kho của đơn POS ở gói Plus, Pro vào phiếu Xuất kho bán hàng (QD154) | Trum | 26/12/2026 | `2026-12-26-trum-gia-von-ban-hang-pos.md` |
 | T1159 | Gói thuê bao, 5 điểm: đổi đơn vị giữ thông tư, mỗi gói dùng thử một lần, màn trải nghiệm chặn mọi nút ghi dữ liệu, thông báo gia hạn theo cửa hàng, nút Mua thêm ở Bàn làm việc mở thẳng danh sách cửa hàng | Trum | 26/12/2026 | `2026-12-26-trum-nang-cap-goi-ca-don-vi.md` |
