@@ -73,7 +73,6 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
       {r.moi && <span className="chip info" style={{ marginLeft: 8 }}>Mới lên sổ</span>}</> },
     { k: 'diaChi', t: 'Địa chỉ', w: 300 },
     ...(goiThat !== 'S' ? [{ k: 'han', t: 'Hạn dùng', w: 230, r: oHan }] : []),
-    ...(s.goi !== 'S' ? [{ k: 'dongBoBan', t: 'Đồng bộ tiền bán hàng', w: 210, r: (r: Row) => <CongTacTienBan cn={String(r.id)} ten={String(r.ten)} /> }] : []),
     // Công ty của cửa hàng: tên, MST của đơn vị đang mở (T285), hoặc công ty chọn lại ở hộp chi tiết (T711)
     { k: 'cty', t: 'Công ty', w: 300, r: (r: Row) => {
       const c = congTyCn(s, String(r.id)); return <span className="dmcn-cty"><span>{c.ten}</span>{c.mst && <small>MST {c.mst}</small>}</span> } },
@@ -87,6 +86,7 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
       { k: 'dmNvl', t: 'Định mức chi phí NVL (%)', w: 190, r: (r: Row) => <ODinhMuc cn={String(r.id)} ten={String(r.ten)} k="nvl" /> },
       { k: 'dmHaoHut', t: 'Định mức hao hụt (%)', w: 170, r: (r: Row) => <ODinhMuc cn={String(r.id)} ten={String(r.ten)} k="haoHut" /> },
     ] : []),
+    ...(s.goi !== 'S' ? [{ k: 'dongBoBan', t: 'Đồng bộ tiền bán hàng', w: 210, r: (r: Row) => <CongTacTienBan cn={String(r.id)} ten={String(r.ten)} /> }] : []),
     // Mọi gói: bật, tắt tự động đồng bộ phiếu thu, chi lập trên FABi theo cửa hàng, (T264)
     { k: 'dongBo', t: 'Đồng bộ thu chi FABi', w: 210, r: (r: Row) => {
       const bat = batDongBoThuChi(s, String(r.id))
@@ -98,6 +98,7 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
         </span>
       )
     } },
+    { k: 'active', t: 'Trạng thái', w: 110, r: (r: Row) => <CongTacActive cn={String(r.id)} ten={String(r.ten)} /> },
   ], [standard, s, dv])   // eslint-disable-line react-hooks/exhaustive-deps
   // Phiếu thu, chi FABi của cửa hàng đang bật mà PTTT chưa gán quỹ: chờ, không vào sổ (T264)
   const cho = phieuThuChiFabi(s).cho
@@ -224,6 +225,18 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
       {xem && <HopChiTietCn r={xem} hanO={goiThat !== 'S' ? oHan(xem) : undefined} onDong={() => setXem(null)} onDoiCty={(cn, ten, cty) => setDoiCty({ cn, ten, cty })} />}
       {doiCty && <HopDoiCty x={doiCty} onDong={() => setDoiCty(null)} onXong={() => { setDoiCty(null); setXem(null) }} />}
     </div>
+  )
+}
+
+/** Công tắc Trạng thái của một cửa hàng, dùng ở bảng và hộp chi tiết (T1156) */
+function CongTacActive({ cn, ten }: { cn: string; ten: string }) {
+  const { s, set, toast } = useSession()
+  const bat = s.cnActive?.[s.donVi]?.[cn] ?? true
+  return (
+    <span className="dmcn-db">
+      <button type="button" role="switch" aria-checked={bat} aria-label={`Trạng thái ${ten}`} title={bat ? 'Đang hoạt động' : 'Ngừng hoạt động'} className={`ds-ct${bat ? ' on' : ''}`}
+        onClick={e => { e.stopPropagation(); set({ cnActive: { ...s.cnActive, [s.donVi]: { ...s.cnActive?.[s.donVi], [cn]: !bat } } }); toast(`${bat ? 'Đã chuyển sang ngừng hoạt động' : 'Đã bật hoạt động'}: ${ten}`) }}><i /></button>
+    </span>
   )
 }
 
@@ -359,6 +372,7 @@ function HopChiTietCn({ r, hanO, onDong, onDoiCty }: { r: Row; hanO?: React.Reac
         <small>{bat ? 'Tự động' : 'Không đồng bộ'}</small>
       </span>
     )],
+    ['Trạng thái', <CongTacActive cn={id} ten={String(r.ten)} />],
   ]
   return createPortal(
     <div className="overlay ds-hop-nen" onMouseDown={e => { if (e.target === e.currentTarget) onDong() }}>

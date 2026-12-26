@@ -57,6 +57,7 @@ export interface Session {
   cnBo?: Record<string, string[]>   // mã cửa hàng FABi có sẵn của đơn vị mẫu đã bớt khỏi đơn vị ở màn Danh sách đơn vị, về lại cửa hàng FABi chưa gán (T904)
   cnCongTy?: Record<string, Record<string, string>>   // công ty chọn lại cho cửa hàng ở Danh mục cửa hàng theo đơn vị; khoá mã cửa hàng, giá trị mã đơn vị; chưa đặt là đơn vị đang mở (T711)
   cachNvlDv?: Record<string, LichCachNvl[]>   // cách tính chi phí NVL gói Free theo đơn vị, chung mọi cửa hàng; mỗi lần đổi áp dụng từ kỳ đầu chưa khoá sổ (T767)
+  cnActive?: Record<string, Record<string, boolean>>   // cửa hàng Active ở Danh mục cửa hàng theo đơn vị; chưa đặt là bật (T1156)
   dongBoTienBan?: Record<string, Record<string, boolean>>   // đồng bộ tiền bán hàng từ FABi theo đơn vị, từng cửa hàng; chưa đặt là bật (T1152)
   dongBoThuChi?: Record<string, Record<string, boolean>>   // tự động đồng bộ phiếu thu, chi lập trên FABi theo đơn vị, từng cửa hàng (mã cửa hàng); chưa đặt là bật (T264)
   dinhMucCh?: Record<string, Record<string, { nvl?: number; haoHut?: number }>>   // định mức chi phí NVL (% doanh thu), định mức hao hụt (%) theo đơn vị, từng cửa hàng; chưa đặt là chưa có định mức (T938)
