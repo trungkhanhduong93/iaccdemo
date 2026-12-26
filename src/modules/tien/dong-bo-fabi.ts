@@ -21,6 +21,10 @@ export const batDongBoThuChi = (s: SDongBo, cn: string) => s.dongBoThuChi?.[s.do
 /** Bật, tắt đồng bộ một cửa hàng */
 export const datDongBoThuChi = (s: SDongBo, cn: string, bat: boolean): Partial<Session> =>
   ({ dongBoThuChi: { ...s.dongBoThuChi, [s.donVi]: { ...s.dongBoThuChi?.[s.donVi], [cn]: bat } } })
+/** Đồng bộ tiền bán hàng theo cửa hàng, gói Plus, Pro (T1152) */
+export const batDongBoTienBan = (s: Pick<Session, 'donVi' | 'dongBoTienBan'>, cn: string) => s.dongBoTienBan?.[s.donVi]?.[cn] ?? true
+export const datDongBoTienBan = (s: Pick<Session, 'donVi' | 'dongBoTienBan'>, cn: string, bat: boolean): Partial<Session> =>
+  ({ dongBoTienBan: { ...s.dongBoTienBan, [s.donVi]: { ...s.dongBoTienBan?.[s.donVi], [cn]: bat } } })
 export const mapPtttCua = (s: SDongBo) => s.mapPttt?.[s.donVi] ?? MAP_MAC_DINH
 
 /** Các khoá 'cửa hàng|PTTT' đang map về quỹ này */

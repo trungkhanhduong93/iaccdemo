@@ -6,6 +6,7 @@ import { CUA_HANG, DON_VI } from '../../data/mock'
 import { MThemCuaHangFabi } from './MThemCuaHangFabi'
 import { MDanhSach } from './MDanhSach'
 import { Icon } from '../Icon'
+import { thongTinCh } from '../../modules/onboarding/cua-hang-fabi'
 import { Select } from '../Dropdown'
 import { ThongBao } from '../ThongBao'
 import { fold } from '../format'
@@ -34,6 +35,7 @@ export const MCuaHang: FC<ScreenProps> = () => {
           ma: c.id.toUpperCase(),
           posId: c.posId,
           ten: c.ten,
+          diaChi: c.diaChi,
           kv: 'TP.HCM',
           kho: kho(c.id, c.ten),
           nguon: 'FABi',
@@ -43,8 +45,9 @@ export const MCuaHang: FC<ScreenProps> = () => {
     ...them.map((c, i) => ({
       id: c.id,
       ma: c.id.toUpperCase(),
-      posId: `2000${i + 1}`,
+      posId: thongTinCh(c.id).posId || `2000${i + 1}`,
       ten: c.ten,
+      diaChi: thongTinCh(c.id).diaChi,
       kv: c.khuVuc,
       kho: kho(c.id, c.ten),
       nguon: 'FABi',
@@ -68,7 +71,7 @@ export const MCuaHang: FC<ScreenProps> = () => {
         rows={rows}
         timPlaceholder="Nhập từ khóa"
         timTheo={(r, q) => {
-          const text = `${r.ten} ${r.ma} ${r.posId} ${r.kho}`
+          const text = `${r.ten} ${r.ma} ${r.posId} ${r.diaChi} ${r.kho}`
           return fold(text).includes(fold(q))
         }}
         // Như web: một nút Đồng bộ FABi mở màn chọn cửa hàng FABi chưa dùng kế toán để lên sổ (T749); màn đó mở thì ẩn nút, khỏi đè nút Lên sổ
@@ -157,7 +160,7 @@ export const MCuaHang: FC<ScreenProps> = () => {
                 </div>
                 <div className="m-xp-dong-tt">
                   <span className="m-xp-nhan">Địa chỉ:</span>
-                  <span className="m-xp-tri">{dv.diaChi || '—'}</span>
+                  <span className="m-xp-tri">{xem.diaChi || '—'}</span>
                 </div>
                 <div className="m-xp-dong-tt">
                   <span className="m-xp-nhan">Mã số thuế:</span>

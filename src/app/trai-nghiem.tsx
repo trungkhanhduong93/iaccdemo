@@ -1,7 +1,8 @@
 // Trải nghiệm, dùng thử gói (T1146, QD149): dải thông báo ở Trang chủ, chữ Số liệu mẫu và chặn lưu ở màn ngoài gói chính thức.
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { SO_NGAY_DUNG_THU, batDauDungThu, donViHienTai, goiGoc, thuGoi, traiNghiemGoi, useSession } from './session'
+import { SO_NGAY_DUNG_THU, batDauDungThu, donViHienTai, dsCuaHang, dungThuDv, goiGoc, thuGoi, traiNghiemGoi, useSession, type Session } from './session'
+import { NHAC_TRUOC, conNgay, thueBaoMau, type ThueBao } from './thue-bao'
 import { GOI, GOIS, goiKhuyenDung, type Goi } from './plan'
 import { anPhanHeGoi, hienMan, hienPhanHe, moDuoc } from './registry'
 import type { ModuleDef, ScreenDef } from '../modules/types'
@@ -82,6 +83,41 @@ export function DaiTraiNghiem() {
         <button type="button" className="btn sm ghost" onClick={() => set(traiNghiemGoi(s, goc.goi))}>{thu?.con ? `Quay về gói ${GOI[goc.goi].ten}` : 'Thoát trải nghiệm'}</button>
       </div>
       {dungThu.hop}
+    </div>
+  )
+}
+
+/** Thuê bao của đơn vị (s theo gói đang dùng thật) và các cửa hàng đã mua sắp hết hạn hoặc đã hết hạn */
+export function thueBaoDv(s: Session) {
+  const cuaHang = dsCuaHang(s)
+  const thu = dungThuDv(s)
+  const luu = s.thueBao?.[s.donVi]
+  // MST đã từng mua: có đơn đã lưu, hoặc đơn vị mẫu đang ở gói trả phí và không dùng thử
+  const daMua = luu ? luu.don.length > 0 : s.goi !== 'S' && !thu
+  const tb: ThueBao = luu ?? (daMua && s.goi !== 'S' ? thueBaoMau(cuaHang, s.goi) : { han: {}, don: [] })
+  const canGiaHan = s.goi === 'S' ? [] : cuaHang.filter(c => tb.han[c.id] && conNgay(tb.han[c.id]) <= NHAC_TRUOC)
+  return { daMua, tb, canGiaHan }
+}
+
+/** Dải gói Plus, Pro: cửa hàng sắp hết hạn, đã hết hạn (T1153). nhat: nền nhạt ở Danh mục cửa hàng (T1151) */
+export function DaiGiaHan({ nhat }: { nhat?: boolean }) {
+  const { s } = useSession()
+  const nav = useNavigate()
+  const goi = goiGoc(s)?.goi ?? s.goi
+  const { tb, canGiaHan } = thueBaoDv({ ...s, goi })
+  if (!canGiaHan.length) return null
+  const het = canGiaHan.filter(c => conNgay(tb.han[c.id]) < 0).length
+  const sap = canGiaHan.length - het
+  return (
+    <div className={nhat ? 'dmcn-han' : 'tn-dai'}>
+      <span className="tn-chu">
+        <span className="tn-ic"><Icon n={nhat ? 'clock' : 'sparkle'} /></span>
+        <span>Gói <b>{GOI[goi].ten}</b>: {het > 0 && <><b>{het}</b> cửa hàng đã hết hạn</>}{het > 0 && sap > 0 && ', '}{sap > 0 && <><b>{sap}</b> cửa hàng sắp hết hạn</>}
+          <small>Gia hạn để tiếp tục sử dụng</small></span>
+      </span>
+      <div className="tn-nut">
+        <button type="button" className="btn sm acc tn-mua tn-giahan" onClick={() => nav(`${MAN_GOI}?giahan=1`)}><Icon n="sparkle" className="ic sm" />Gia hạn ngay</button>
+      </div>
     </div>
   )
 }

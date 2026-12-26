@@ -1612,3 +1612,14 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - Hai nơi đọc chung hàm `tabThanh` trong `src/app/ModuleTabs.tsx`. Thêm, ẩn tab ở `index.ts` của phân hệ là menu phụ đổi theo, không khai báo riêng.
 - Bỏ hai cột Nghiệp vụ, Tiện ích khai tay. `FLYOUT_CONFIG` chỉ còn phần Danh mục cho màn Khác trên điện thoại.
 - Phân hệ có dưới 2 tab thì không hiện menu phụ, vd Báo cáo.
+
+## QD151. Dải gia hạn ở Trang chủ (26/12/2026)
+
+- Người dùng dinhlanphuongipacc yêu cầu (T1153). Gói đang dùng thật là Plus, Pro và có cửa hàng đã mua còn 30 ngày trở xuống hoặc đã hết hạn thì Trang chủ có dải cảnh báo, kiểu như dải dùng thử, nút Gia hạn ngay.
+- Bấm Gia hạn ngay mở danh sách cửa hàng ở màn Gói thuê bao, tích sẵn các cửa hàng tới hạn, người dùng bỏ hoặc thêm tích (agent đề xuất).
+- Người dùng yêu cầu: màn Gói thuê bao cũng cảnh báo, kể thêm cửa hàng sắp hết hạn dùng thử, chỉ bằng một dòng chữ, không nút.
+
+## QD152. Mã số thuế chỉ để khuyên gói, không khoá gói (26/12/2026)
+
+- Người dùng dinhlanphuongipacc chốt (T1148): mã số thuế, loại hình đơn vị chỉ là căn cứ gắn nhãn Khuyên dùng, không khoá gói nào.
+- Hộ kinh doanh vẫn mua được Pro. Mua xong khách tự đổi Thông tin đơn vị.

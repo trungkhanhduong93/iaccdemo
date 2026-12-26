@@ -2,7 +2,7 @@
 import type { ComponentType } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useSession, cheDoHienTai, goiChinhKhiXem } from './session'
-import { DaiTraiNghiem, ManMau, goiMoi } from './trai-nghiem'
+import { DaiGiaHan, DaiTraiNghiem, ManMau, goiMoi } from './trai-nghiem'
 import { cheDoCuaGoi } from './che-do'
 import { MODULES, anPhanHeGoi, duongDan, hienMan, hienPhanHe, laBaoCao, maKhoa, manDau, moDuoc, tenMan, timMan, vaoBaoCao } from './registry'
 import { FEATURE, FEATURES, GOI, GOIS, anNgoaiGoi, minGoi, type Goi } from './plan'
@@ -28,7 +28,7 @@ const GENERIC: Record<string, ComponentType<ScreenProps>> = {
   catalog: CatalogScreen, voucher: VoucherScreen, report: ReportScreen, tool: ToolScreen, quytrinh: QuyTrinhScreen, baocao: BaoCaoScreen,
 }
 
-/** Trang chủ thêm dải trải nghiệm; màn ngoài gói chính thức lúc chỉ xem thử thì bọc Số liệu mẫu (T1146) */
+/** Trang chủ thêm dải gia hạn, dải trải nghiệm; màn ngoài gói chính thức lúc chỉ xem thử thì bọc Số liệu mẫu (T1146) */
 export function ScreenRoute() {
   const { s } = useSession()
   const { mod: mk, slug } = useParams()
@@ -36,7 +36,7 @@ export function ScreenRoute() {
   const chinh = goiChinhKhiXem(s)
   const [thamSo] = useSearchParams()
   const man = <ManTheoDuongDan />
-  if (mk === 'trang-chu' && slug === 'tong-quan') return <><DaiTraiNghiem />{man}</>
+  if (mk === 'trang-chu' && slug === 'tong-quan') return <><DaiGiaHan /><DaiTraiNghiem />{man}</>
   return chinh && mod && sc && goiMoi(mod, sc, chinh, sc.chiaTab && (thamSo.get(sc.chiaTab.q) ?? sc.chiaTab.macDinh)) ? <ManMau key={mk + '/' + slug}>{man}</ManMau> : man
 }
 

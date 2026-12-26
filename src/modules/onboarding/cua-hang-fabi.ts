@@ -4,20 +4,26 @@ import { CUA_HANG } from '../../data/mock'
 import type { CnThem, Session } from '../../app/session'
 import { demPhieuMoiCuaHang } from '../../ui/generic/daXoa'
 
-export type CuaHangFabi = { id: string; ten: string; khuVuc: string; donVi?: string; posId?: string }   // posId: mã cửa hàng trên POS FABi, cửa hàng nào cũng có (T906)
+export type CuaHangFabi = { id: string; ten: string; khuVuc: string; donVi?: string; posId?: string; diaChi?: string }   // posId: mã cửa hàng trên POS FABi, cửa hàng nào cũng có (T906)
 
 export const CUA_HANG_FABI: CuaHangFabi[] = [
-  ...CUA_HANG.map(c => ({ id: c.id, ten: c.ten, khuVuc: 'TP.HCM', donVi: 'pm', posId: c.posId })),
-  { id: 'gn1', ten: 'Cà phê Góc Nhỏ Tân Định', khuVuc: 'TP.HCM', donVi: 'gn', posId: '30001' },
+  ...CUA_HANG.map(c => ({ id: c.id, ten: c.ten, khuVuc: 'TP.HCM', donVi: 'pm', posId: c.posId, diaChi: c.diaChi })),
+  { id: 'gn1', ten: 'Cà phê Góc Nhỏ Tân Định', khuVuc: 'TP.HCM', donVi: 'gn', posId: '30001', diaChi: '5 Hẻm 42 Trần Quang Khải, phường Tân Định, TP.HCM' },
   // Chuỗi Trà Lá: vài cửa hàng mẫu cho màn Danh sách đơn vị (T904), chưa có số liệu chứng từ
-  { id: 'tl1', ten: 'Trà Lá Nguyễn Văn Linh', khuVuc: 'TP.HCM', donVi: 'tl', posId: '20001' },
-  { id: 'tl2', ten: 'Trà Lá Phú Mỹ Hưng', khuVuc: 'TP.HCM', donVi: 'tl', posId: '20002' },
-  { id: 'tl3', ten: 'Trà Lá Thủ Đức', khuVuc: 'TP.HCM', donVi: 'tl', posId: '20003' },
-  { id: 'q7', ten: 'Phố Mây Quận 7', khuVuc: 'TP.HCM', posId: '10004' },
-  { id: 'gv', ten: 'Phố Mây Gò Vấp', khuVuc: 'TP.HCM', posId: '10005' },
-  { id: 'hk', ten: 'Phố Mây Hoàn Kiếm', khuVuc: 'Hà Nội', posId: '10006' },
-  { id: 'cg', ten: 'Phố Mây Cầu Giấy', khuVuc: 'Hà Nội', posId: '10007' },
+  { id: 'tl1', ten: 'Trà Lá Nguyễn Văn Linh', khuVuc: 'TP.HCM', donVi: 'tl', posId: '20001', diaChi: '12 Nguyễn Văn Linh, phường Tân Hưng, TP.HCM' },
+  { id: 'tl2', ten: 'Trà Lá Phú Mỹ Hưng', khuVuc: 'TP.HCM', donVi: 'tl', posId: '20002', diaChi: '105 Tôn Dật Tiên, phường Tân Mỹ, TP.HCM' },
+  { id: 'tl3', ten: 'Trà Lá Thủ Đức', khuVuc: 'TP.HCM', donVi: 'tl', posId: '20003', diaChi: '216 Võ Văn Ngân, phường Thủ Đức, TP.HCM' },
+  { id: 'q7', ten: 'Phố Mây Quận 7', khuVuc: 'TP.HCM', posId: '10004', diaChi: '48 Nguyễn Thị Thập, phường Tân Thuận, TP.HCM' },
+  { id: 'gv', ten: 'Phố Mây Gò Vấp', khuVuc: 'TP.HCM', posId: '10005', diaChi: '390 Quang Trung, phường Gò Vấp, TP.HCM' },
+  { id: 'hk', ten: 'Phố Mây Hoàn Kiếm', khuVuc: 'Hà Nội', posId: '10006', diaChi: '18 Hàng Bài, phường Cửa Nam, Hà Nội' },
+  { id: 'cg', ten: 'Phố Mây Cầu Giấy', khuVuc: 'Hà Nội', posId: '10007', diaChi: '96 Trần Thái Tông, phường Cầu Giấy, Hà Nội' },
 ]
+
+/** Mã, POS ID, địa chỉ của một cửa hàng, dùng chung cho Danh mục cửa hàng và Gói thuê bao (T1150) */
+export const thongTinCh = (id: string) => {
+  const c = CUA_HANG_FABI.find(x => x.id === id)
+  return { ma: id.toUpperCase(), posId: c?.posId ?? '', diaChi: c?.diaChi ?? '' }
+}
 
 /** Cửa hàng FABi chưa dùng kế toán ở đơn vị nào, kể cả cửa hàng đã lên sổ thêm trong phiên.
  *  Đơn vị dùng thử từ FABi (fabi) là tài khoản FABi khác: chỉ có các cửa hàng Phố Mây, chưa dùng là cửa hàng bỏ tích lúc dùng thử */

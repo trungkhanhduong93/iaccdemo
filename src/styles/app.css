@@ -34883,7 +34883,7 @@ a.tx-item:hover {
   display: none !important;
 }
 
-/* ==================================================
+/* ===========================================
    1. MB03: DANH SÁCH THU CHI
    ========================================================= */
 .m-tc-man {
@@ -35355,7 +35355,7 @@ a.tx-item:hover {
   transform: scale(0.97);
 }
 
-/* =========================================================
+/* ==================================================
    2. MB04: CHI TIẾT PHIẾU CHI / THU
    ========================================================= */
 .m-tc-xem-man {
@@ -35692,7 +35692,7 @@ a.tx-item:hover {
   background: #044e87;
 }
 
-/* =========================================================
+/* ==================================================
    3. MB05: SỬA / LẬP PHIẾU THU CHI
    ========================================================= */
 .m-tc-lap-man {
@@ -36167,7 +36167,7 @@ a.tx-item:hover {
   background: #044e87;
 }
 
-/* =========================================================
+/* ==================================================
    4. BOTTOM SHEETS CHUNG
    ========================================================= */
 .m-tc-sheet-overlay {
@@ -57535,3 +57535,29 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .sb-flyout-tab.hai-cot { width: 520px; }
 .sb-flyout-tab.hai-cot .sb-flyout-list { display: block; columns: 2; column-gap: 22px; }
 .sb-flyout-tab.hai-cot .sb-flyout-item { break-inside: avoid; margin-bottom: 2px; }
+
+/* ── Điện thoại: danh sách cửa hàng gia hạn không tràn ngang (T1153) ── */
+.m-than > .tbao { min-width: 0; max-width: 100%; }
+.m-than > .tbao > *, .m-than .tbao-luong, .m-than .tbao-luong > * { min-width: 0; max-width: 100%; }
+.m-than .tbao .seg { max-width: 100%; overflow-x: auto; margin-left: 0; }
+
+/* ── Gói thuê bao: cột địa chỉ cửa hàng được xuống dòng (T1150) ── */
+.tbao .tbl td.tbao-dia-chi { min-width: 220px; white-space: normal; }
+
+/* ── Nút Gia hạn ngay không viền (T1153) ── */
+.tn-nut .tn-mua.tn-giahan { border: 0; box-shadow: none; }
+.tbao .tbao-canh { display: flex; align-items: center; gap: 7px; color: var(--amber); font-size: 13px; }
+.tbao .tbl th.tbao-hep { width: 1%; white-space: nowrap; }
+.tbao .tbl th.tbao-ten { width: 26%; min-width: 200px; }
+
+/* ── Danh mục cửa hàng: cột Hạn dùng, dải gia hạn nền nhạt (T1151) ── */
+.dmcn-han { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--tint); color: var(--blue-d); }
+.dmcn-han .tn-chu { font-size: 13px; }
+.dmcn-han .tn-chu b { color: inherit; }
+.dmcn-han .tn-ic { width: 30px; height: 30px; background: #fff; color: var(--blue); }
+.dmcn-han-o { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+
+/* ── Hộp chi tiết cửa hàng: phần thông tin cuộn được, nút Đóng, Lưu luôn thấy (T1151) ── */
+.overlay.ds-hop-nen > .ds-hop.dmcn-hop-ct { max-height: 94vh; }
+.dmcn-hop-ct > .ds-hop-dau, .dmcn-hop-ct > .ds-chan { flex: none; }
+.dmcn-hop-ct > .dmcn-ct { flex: 1; min-height: 0; overflow-y: auto; }

@@ -5,8 +5,10 @@ import { createPortal } from 'react-dom'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import type { Col, Row, ScreenProps } from '../types'
 import { tenMan } from '../../app/registry'
-import { congTyCn, donViHienTai, dsDonVi, ngayDauNam, useSession, type CnThem, type Session } from '../../app/session'
+import { congTyCn, donViHienTai, dsDonVi, goiGoc, ngayDauNam, useSession, type CnThem, type Session } from '../../app/session'
 import { CUA_HANG, DON_VI, khoaSoDenCua, type KyKhoa } from '../../data/mock'
+import { DaiGiaHan, thueBaoDv } from '../../app/trai-nghiem'
+import { NHAC_TRUOC, conNgay } from '../../app/thue-bao'
 import { Icon } from '../../ui/Icon'
 import { Note, PageHead } from '../../ui/Page'
 import { Table } from '../../ui/Table'
@@ -15,14 +17,14 @@ import { NutTuyChinhCot, useCotDs, BoLoc, useLocNhap, useCauHinhLoc, type OLocDe
 import { NutDongBo } from '../../ui/CongCuDs'
 import { IconFigmaSearch } from '../../ui/IconFigma'
 import { fold } from '../../ui/format'
-import { cuaHangChuaDung } from '../onboarding/cua-hang-fabi'
+import { cuaHangChuaDung, thongTinCh } from '../onboarding/cua-hang-fabi'
 import { DsCuaHang } from '../onboarding/OnboardFabi'
 import { Select } from '../../ui/Dropdown'
 import { useDongEsc } from '../../ui/LocNangCao'
 import { ThongBao } from '../../ui/ThongBao'
 import { HopKetQuaDongBo, type KetQuaHop } from '../../ui/HopKetQuaDongBo'
 import { useGiuManDongBo } from '../../ui/giuManDongBo'
-import { batDongBoThuChi, datDongBoThuChi, phieuThuChiFabi } from '../tien/dong-bo-fabi'
+import { batDongBoThuChi, datDongBoThuChi, batDongBoTienBan, datDongBoTienBan, phieuThuChiFabi } from '../tien/dong-bo-fabi'
 import { DI_DOI_CACH_NVL } from '../home/chi-phi-nvl'
 import { dongBoDoiTuongCuaHang } from './doi-tuong-cua-hang'
 import { ODinhMuc, dinhMucCh, datDinhMucCh } from './dinh-muc-cua-hang'
@@ -46,9 +48,22 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
   const khoCua = (id: string, ten: string) => CUA_HANG.find(c => c.id === id)?.kho ?? [`Kho ${ten.replace(/^Phố Mây /, '')}`]
   const kho = (id: string, ten: string) => standard ? khoCua(id, ten)[0] : khoCua(id, ten).join(', ')
   const rows: Row[] = useMemo(() => [
-    ...(coSan ? CUA_HANG.map(c => ({ id: c.id, ma: c.id.toUpperCase(), posId: c.posId, ten: c.ten, kv: 'TP.HCM', kho: kho(c.id, c.ten), nguon: 'FABi' })) : []),
-    ...them.map((c, i) => ({ id: c.id, ma: c.id.toUpperCase(), posId: `2000${i + 1}`, ten: c.ten, kv: c.khuVuc, kho: kho(c.id, c.ten), nguon: 'FABi', moi: !c.banDau })),
+    ...(coSan ? CUA_HANG.map(c => ({ id: c.id, ma: c.id.toUpperCase(), posId: c.posId, ten: c.ten, diaChi: c.diaChi, kv: 'TP.HCM', kho: kho(c.id, c.ten), nguon: 'FABi' })) : []),
+    ...them.map((c, i) => ({ id: c.id, ma: c.id.toUpperCase(), posId: thongTinCh(c.id).posId || `2000${i + 1}`, ten: c.ten, diaChi: thongTinCh(c.id).diaChi, kv: c.khuVuc, kho: kho(c.id, c.ten), nguon: 'FABi', moi: !c.banDau })),
   ].filter(r => !daRoiCty(s, String(r.id))), [coSan, them, standard, s.cnCongTy, s.donVi])   // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Hạn dùng thuê bao từng cửa hàng, theo gói đang dùng thật, chỉ Plus, Pro (T1151)
+  const goiThat = goiGoc(s)?.goi ?? s.goi
+  const tb = thueBaoDv({ ...s, goi: goiThat }).tb
+  const oHan = (r: Row) => {
+    const thu = !tb.han[String(r.id)]
+    const han = tb.han[String(r.id)] ?? tb.thu?.[String(r.id)]
+    if (!han) return <span className="muted">Chưa mua</span>
+    const con = conNgay(han)
+    return <span className="dmcn-han-o">{han}
+      {con < 0 ? <span className="chip err">{thu ? 'Hết dùng thử' : 'Đã hết hạn'}</span>
+        : (thu || con <= NHAC_TRUOC) && <span className="chip warn">{thu ? `Dùng thử còn ${con} ngày` : `Còn ${con} ngày`}</span>}</span>
+  }
 
   const colsGoc: Col[] = useMemo(() => [
     { k: 'ma', t: 'Mã', cls: 'code', w: 100 },
@@ -56,6 +71,9 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
     { k: 'ten', t: 'Tên cửa hàng', w: 220, r: r => <>
       <button type="button" className="ds-link-so" title="Xem chi tiết cửa hàng" onClick={e => { e.stopPropagation(); setXem(r) }}>{r.ten}</button>
       {r.moi && <span className="chip info" style={{ marginLeft: 8 }}>Mới lên sổ</span>}</> },
+    { k: 'diaChi', t: 'Địa chỉ', w: 300 },
+    ...(goiThat !== 'S' ? [{ k: 'han', t: 'Hạn dùng', w: 230, r: oHan }] : []),
+    ...(s.goi !== 'S' ? [{ k: 'dongBoBan', t: 'Đồng bộ tiền bán hàng', w: 210, r: (r: Row) => <CongTacTienBan cn={String(r.id)} ten={String(r.ten)} /> }] : []),
     // Công ty của cửa hàng: tên, MST của đơn vị đang mở (T285), hoặc công ty chọn lại ở hộp chi tiết (T711)
     { k: 'cty', t: 'Công ty', w: 300, r: (r: Row) => {
       const c = congTyCn(s, String(r.id)); return <span className="dmcn-cty"><span>{c.ten}</span>{c.mst && <small>MST {c.mst}</small>}</span> } },
@@ -128,7 +146,7 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
 
   const rowsLoc = useMemo(() => {
     return rows.filter(r => {
-      if (ap.tim.trim() && !fold(`${r.ma} ${r.posId} ${r.ten} ${r.kho} ${r.kv}`).includes(fold(ap.tim.trim()))) return false
+      if (ap.tim.trim() && !fold(`${r.ma} ${r.posId} ${r.ten} ${r.diaChi} ${r.kho} ${r.kv}`).includes(fold(ap.tim.trim()))) return false
       if (ap.kv && r.kv !== ap.kv) return false
       if (ap.nguon && r.nguon !== ap.nguon) return false
       return true
@@ -189,6 +207,7 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
         <NutTuyChinhCot cols={cot.colsDu} an={cot.an} coDinh={COT_CO_DINH} macDinh={cot.macDinh} dongBang={cot.dongBang}
           onLuu={cot.luu} onDoRongTuDong={cot.datDoRongTuDong} />
       </PageHead>
+      <DaiGiaHan nhat />
       {/* Thông báo gọn: chữ ngắn, khoảng cách hẹp; chi tiết phiếu chờ để ở chữ rê chuột (T946) */}
       {(s.goi === 'S' || cho.length > 0) && <div className="dmcn-tb">
         {s.goi === 'S' && <Note kind="gon" icon="info">Gói Standard: mỗi cửa hàng có sẵn một kho mặc định. Cách tính chi phí NVL dùng chung cả công ty,
@@ -202,9 +221,22 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
           onTrang={setTrang} onCoTrang={ct => { setCoTrang(ct); setTrang(1) }} />
       </section>
       {mo && <HopThemCuaHang onDong={() => setMo(false)} onLenSo={lenSo} />}
-      {xem && <HopChiTietCn r={xem} onDong={() => setXem(null)} onDoiCty={(cn, ten, cty) => setDoiCty({ cn, ten, cty })} />}
+      {xem && <HopChiTietCn r={xem} hanO={goiThat !== 'S' ? oHan(xem) : undefined} onDong={() => setXem(null)} onDoiCty={(cn, ten, cty) => setDoiCty({ cn, ten, cty })} />}
       {doiCty && <HopDoiCty x={doiCty} onDong={() => setDoiCty(null)} onXong={() => { setDoiCty(null); setXem(null) }} />}
     </div>
+  )
+}
+
+/** Công tắc Đồng bộ tiền bán hàng của một cửa hàng, dùng ở bảng và hộp chi tiết (T1152) */
+function CongTacTienBan({ cn, ten }: { cn: string; ten: string }) {
+  const { s, set, toast } = useSession()
+  const bat = batDongBoTienBan(s, cn)
+  return (
+    <span className="dmcn-db">
+      <button type="button" role="switch" aria-checked={bat} aria-label={`Đồng bộ tiền bán hàng ${ten}`} className={`ds-ct${bat ? ' on' : ''}`}
+        onClick={e => { e.stopPropagation(); set(datDongBoTienBan(s, cn, !bat)); toast(`${bat ? 'Đã tắt' : 'Đã bật'} đồng bộ tiền bán hàng của ${ten}`) }}><i /></button>
+      <small>{bat ? 'Tự động' : 'Không đồng bộ'}</small>
+    </span>
   )
 }
 
@@ -263,7 +295,7 @@ function HopDoiCty({ x, onDong, onXong }: { x: { cn: string; ten: string; cty: s
 /** Hộp chi tiết một cửa hàng, gồm công ty (tên, MST) của đơn vị đang mở (T285).
  *  Đồng bộ thu chi FABi sửa ngay trong hộp như cột của bảng (T321).
  *  Công ty chọn lại được; chọn công ty khác thì hỏi xác nhận vì số liệu cả cửa hàng chuyển theo (T711) */
-function HopChiTietCn({ r, onDong, onDoiCty }: { r: Row; onDong: () => void; onDoiCty: (cn: string, ten: string, cty: string) => void }) {
+function HopChiTietCn({ r, hanO, onDong, onDoiCty }: { r: Row; hanO?: React.ReactNode; onDong: () => void; onDoiCty: (cn: string, ten: string, cty: string) => void }) {
   const { s, set, toast } = useSession()
   useDongEsc(onDong)
   const id = String(r.id)
@@ -297,6 +329,8 @@ function HopChiTietCn({ r, onDong, onDoiCty }: { r: Row; onDong: () => void; onD
     ['Mã', <span className="code">{r.ma}</span>],
     ['POS ID', <span className="code">{r.posId}</span>],
     ['Tên cửa hàng', r.ten],
+    ['Địa chỉ', r.diaChi || '—'],
+    ...(hanO ? [['Hạn dùng', hanO] as [string, React.ReactNode]] : []),
     // Nút X bỏ trống công ty, chọn công ty khác là chuyển. Chỉ là nháp, bấm Lưu mới hỏi xác nhận ở HopDoiCty (T946).
     ['Công ty', (
       <span className="dmcn-cty-o">
@@ -317,6 +351,7 @@ function HopChiTietCn({ r, onDong, onDoiCty }: { r: Row; onDong: () => void; onD
       ['Định mức hao hụt', <span className="dmcn-dm"><input className="inp" inputMode="decimal" placeholder="Chưa đặt" aria-label="Định mức hao hụt (%)"
         value={dm.haoHut} onChange={e => setDm(x => ({ ...x, haoHut: e.target.value }))} /><small>%</small></span>],
     ] as [string, React.ReactNode][] : []),
+    ...(coDm ? [['Đồng bộ tiền bán hàng', <CongTacTienBan cn={id} ten={String(r.ten)} />] as [string, React.ReactNode]] : []),
     ['Đồng bộ thu chi FABi', (
       <span className="dmcn-db">
         <button type="button" role="switch" aria-checked={bat} aria-label={`Tự động đồng bộ thu chi FABi ${r.ten}`} className={`ds-ct${bat ? ' on' : ''}`}

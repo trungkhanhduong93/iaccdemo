@@ -117,9 +117,9 @@ const TINH_NANG: Record<Goi, string[]> = {
   PR: DIEM_NOI_BAT.PR.ds.filter(d => !d.startsWith('Sổ sách')),
 }
 
-/** Dải 3 thẻ gói, dùng ở gói Standard và màn Thay đổi gói dịch vụ. khoa: lý do không chọn được gói đó */
-export function CacGoi({ dangDung, chon, khoa, onChon, ghiChu, anTieuDe }: {
-  anTieuDe?: boolean; dangDung: Goi; chon: Goi | null; khoa?: Partial<Record<Goi, string>>; onChon: (g: Goi) => void; ghiChu?: ReactNode
+/** Dải 3 thẻ gói, dùng ở gói Standard và màn Thay đổi gói dịch vụ. MST chỉ để gắn nhãn Khuyên dùng, không khoá gói nào */
+export function CacGoi({ dangDung, chon, onChon, ghiChu, anTieuDe }: {
+  anTieuDe?: boolean; dangDung: Goi; chon: Goi | null; onChon: (g: Goi) => void; ghiChu?: ReactNode
 }) {
   const [hoi, setHoi] = useState(false)
   const { s } = useSession()
@@ -141,8 +141,7 @@ export function CacGoi({ dangDung, chon, khoa, onChon, ghiChu, anTieuDe }: {
             <span className="tbao-cd"><span className="muted">Chế độ kế toán</span><span>{CHE_DO_GOI[g].map(t => <b key={t}>{t}</b>)}</span></span>
             <span className="tbao-tn" role="list">{TINH_NANG[g].map(d => <span key={d} role="listitem"><Icon n="check" className="ic sm" />{d}</span>)}</span>
             {g !== dangDung && <>
-              {khoa?.[g] && <span className="muted">{khoa[g]}</span>}
-              <button type="button" className={`btn tbao-chon${chon === g ? '' : ' acc'}`} aria-pressed={chon === g} disabled={!!khoa?.[g]} onClick={() => onChon(g)}>
+              <button type="button" className={`btn tbao-chon${chon === g ? '' : ' acc'}`} aria-pressed={chon === g} onClick={() => onChon(g)}>
                 {chon === g ? 'Đã chọn' : 'Chọn gói này'}
               </button>
             </>}

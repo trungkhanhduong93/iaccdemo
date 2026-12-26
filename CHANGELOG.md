@@ -6,6 +6,12 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 - T1149: Rê chuột vào phân hệ ở thanh bên hiện danh sách tab của phân hệ, gồm cả các tab trong mục Khác. Bấm là mở thẳng.
 - T1149: Nhãn Plus, Pro ở thanh bên và thanh tab to hơn, chữ không còn dính viền.
+- T1148: Hộ kinh doanh chọn mua được gói Pro. Mã số thuế chỉ dùng để gắn nhãn Khuyên dùng.
+- T1152: Danh mục cửa hàng gói Plus, Pro thêm công tắc Đồng bộ tiền bán hàng theo từng cửa hàng.
+- T1151: Danh mục cửa hàng gói Plus, Pro thêm cột Hạn dùng và dải cảnh báo hạn sử dụng có nút Gia hạn ngay.
+- T1153: Màn Gói thuê bao có dòng cảnh báo cửa hàng đã hết hạn, sắp hết hạn, sắp hết hạn dùng thử.
+- T1150: Danh sách cửa hàng ở Gói thuê bao thêm Mã cửa hàng, POS ID, Địa chỉ. Danh mục cửa hàng thêm Địa chỉ.
+- T1153: Trang chủ gói Plus, Pro có dải báo cửa hàng đã hết hạn, sắp hết hạn; nút Gia hạn ngay mở danh sách cửa hàng đã tích sẵn các cửa hàng tới hạn.
 - T1147: Danh mục tham chiếu kho bỏ khung ghi chú phía trên bảng.
 - T1146: Gói thuê bao gắn nhãn Khuyên dùng khi đang dùng Standard; bấm Nâng cấp thì gói được chọn sẵn để mua. Đơn vị mẫu Phố Mây thành hộ kinh doanh.
 - T1146: Trải nghiệm gói có dải thông báo ở Trang chủ với nút Dùng thử 15 ngày, Nâng cấp; tính năng mới của gói có nhãn Plus, Pro; màn gói đang dùng không có hiện chữ Số liệu mẫu và không lưu được.

@@ -4,6 +4,10 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1153 | Trang chủ gói Plus, Pro: dải cảnh báo cửa hàng sắp hết hạn, đã hết hạn, nút Gia hạn mở danh sách cửa hàng để chọn (QD151) | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-gia-han-cua-hang.md` |
+| T1151 | Danh mục cửa hàng gói Plus, Pro: cột Hạn dùng, dải cảnh báo hạn sử dụng có nút Gia hạn ngay | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-gia-han-cua-hang.md` |
+| T1150 | Gói thuê bao: danh sách cửa hàng thêm Mã cửa hàng, POS ID, Địa chỉ; Danh mục cửa hàng thêm Địa chỉ | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-gia-han-cua-hang.md` |
+| T1148 | Hộ kinh doanh mua được gói Pro, mã số thuế chỉ để gắn nhãn Khuyên dùng (QD152) | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-gia-han-cua-hang.md` |
 | T1149 | Bật lại menu phụ khi rê chuột vào phân hệ ở thanh bên, hiện đúng các tab, gồm cả tab trong "Khác" (QD150, thay T227) | Trum | 26/12/2026 | `2026-12-26-trum-menu-phu-thanh-ben.md` |
 | T1147 | Danh mục tham chiếu kho: bỏ khung ghi chú phía trên bảng | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-bo-ghi-chu-tham-chieu-kho.md` |
 | T1146 | Trải nghiệm, dùng thử gói: dải thông báo ở Trang chủ, nút Nâng cấp, nhãn gói, chữ Số liệu mẫu và chặn lưu (QD149) | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-trai-nghiem-dung-thu-goi.md` |

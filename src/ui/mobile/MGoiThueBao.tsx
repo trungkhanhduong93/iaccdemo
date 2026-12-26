@@ -1,4 +1,6 @@
 import { useState, type FC } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { GoiThueBao } from '../../modules/he-thong/GoiThueBao'
 import type { ScreenProps } from '../../modules/types'
 import { cheDoHienTai, donViHienTai, useSession } from '../../app/session'
 import {
@@ -13,7 +15,10 @@ import { cheDoCuaGoi, CHE_DO, CHE_DO_HOP_LE } from '../../app/che-do'
 import { GoiLogo } from '../GoiLogo'
 import { Icon } from '../Icon'
 
-export const MGoiThueBao: FC<ScreenProps> = () => {
+/** Bấm Gia hạn ở Trang chủ (?giahan) thì dùng danh sách cửa hàng của web, màn điện thoại chưa có (T1153) */
+export const MGoiThueBao: FC<ScreenProps> = p => useSearchParams()[0].has('giahan') ? <GoiThueBao {...p} /> : <MTheGoi />
+
+const MTheGoi: FC = () => {
   const { s, set, toast } = useSession()
   const dv = donViHienTai(s)
 
