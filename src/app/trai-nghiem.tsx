@@ -12,6 +12,7 @@ import { ChiTietGoi, TabGoi } from './gioi-thieu-goi'
 import { useLaMobile } from '../ui/mobile/useLaMobile'
 
 const MAN_GOI = '/app/he-thong/goi-thue-bao'
+const NHAC_DUNG_THU = 7   // app điện thoại: còn từ 7 ngày dùng thử trở xuống thì dải đổi sang cảnh báo, cùng mốc với nút trên thanh trên của web
 
 /** Nhãn gói cho màn mà gói chính thức không có; null là màn gói chính thức đã có */
 export function goiMoi(mod: ModuleDef, sc: ScreenDef, chinh: Goi, tab = sc.slug.split('=')[1]): Goi | null {
@@ -116,8 +117,20 @@ function TamKhamPha({ onDong }: { onDong: () => void }) {
 /** Banner gợi tò mò ở Trang chủ điện thoại gói Standard, bấm vào mở tấm giới thiệu gói cao hơn. Vào trải nghiệm rồi thì chỗ này là dải mời dùng thử, nâng cấp */
 export function ThanhTraiNghiem() {
   const { s } = useSession()
+  const nav = useNavigate()
   const [mo, setMo] = useState(false)
   if (goiGoc(s)) return <DaiTraiNghiem trongTrang />
+  // đơn vị tạo mới đã chọn thẳng Plus, Pro để dùng thử: không có gói cũ để quay về, cả banner là nút như banner gia hạn
+  const dt = dungThuDv(s)
+  if (dt && dt.con <= NHAC_DUNG_THU) return (
+    <button type="button" className={`tn-dai tn-dai-nut${dt.con ? '' : ' het'}`} onClick={() => nav(`${MAN_GOI}?mua=${s.goi}`)}>
+      <span className="tn-chu">
+        <span>{dt.con > 0 ? <>Còn <b>{dt.con}</b> ngày dùng thử gói {GOI[s.goi].ten}</> : <>Đã hết hạn dùng thử gói <b>{GOI[s.goi].ten}</b></>}
+          <small>Nâng cấp để tiếp tục sử dụng</small></span>
+      </span>
+      <Icon n="chevr" className="ic sm" />
+    </button>
+  )
   if (s.goi !== 'S') return null
   return <>
     <button type="button" className="tn-thanh" aria-haspopup="dialog" onClick={() => setMo(true)}>
@@ -141,15 +154,17 @@ export function DaiTraiNghiem({ trongTrang }: { trongTrang?: boolean }) {
   const thu = thuGoi(s)
   const ten = GOI[s.goi].ten
   const coThu = !thu && !dungThu.hetLuot
+  const sapHet = laMobile && !!thu && thu.con > 0 && thu.con <= NHAC_DUNG_THU
   const chuVe = laMobile ? `Quay về ${GOI[goc.goi].ten}` : thu?.con ? `Quay về gói ${GOI[goc.goi].ten}` : 'Thoát trải nghiệm'
   return (
-    <div className={`tn-dai${thu && !thu.con ? ' het' : ''}`}>
+    <div className={`tn-dai${thu && !thu.con ? ' het' : ''}${sapHet ? ' sap' : ''}`}>
       <span className="tn-chu">
         <span className="tn-ic"><Icon n="sparkle" /></span>
         <span>{!thu ? <>Bạn đang trải nghiệm gói <b>{ten}</b></>
+          : sapHet ? <>Còn <b>{thu.con}</b> ngày dùng thử gói <b>{ten}</b></>
           : thu.con ? <>Bạn đang dùng thử gói <b>{ten}</b> · còn <b>{thu.con}</b> ngày</>
           : <>Đã hết hạn dùng thử gói <b>{ten}</b></>}
-          <small>{thu && !thu.con ? 'Nâng cấp để tiếp tục sử dụng' : `Nâng cấp để giữ trọn tính năng của gói ${ten}`}</small></span>
+          <small>{sapHet ? `Hết hạn ngày ${thu.den}. Nâng cấp để tiếp tục sử dụng` : thu && !thu.con ? 'Nâng cấp để tiếp tục sử dụng' : `Nâng cấp để giữ trọn tính năng của gói ${ten}`}</small></span>
       </span>
       <div className="tn-nut">
         {coThu && <button type="button" className="btn sm tn-thu" onClick={dungThu.mo}>Dùng thử {SO_NGAY_DUNG_THU} ngày</button>}

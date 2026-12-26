@@ -57666,7 +57666,8 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 
 /* ── Điện thoại: chọn cửa hàng gia hạn dạng thẻ ── */
 .tbao-gh-dau { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; color: var(--ink); }
-.tbao-gh-dau .tbao-link { min-height: 44px; font-size: 14px; }
+.tbao-gh-dau .tbao-link { min-height: 44px; font-size: 14px; white-space: nowrap; }
+@media (max-width: 374px) { .tbao-gh-dau { gap: 6px; font-size: 15px; } .tbao-gh-dau .tbao-link { padding-inline: 0; font-size: 13px; } }
 .tbao-gh-ds { display: flex; flex-direction: column; gap: 10px; }
 .tbao-gh-the { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; cursor: pointer; }
 .tbao-gh-the.on { border-color: var(--blue); background: var(--tint); }
@@ -57856,3 +57857,17 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .m-than .tbao-buoi > label { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; }
 .m-than .tbao-buoi > label.on { border-color: var(--blue); background: var(--tint); font-weight: 600; color: var(--blue); }
 .tbao-buoi input { flex: none; margin: 0; accent-color: var(--blue); }
+
+/* ── App điện thoại: dải dùng thử lúc sắp hết hạn, cùng màu banner gia hạn (T1168) ── */
+.m-than .tn-cum > .tn-dai.sap:not(.het) { border: 1.5px solid var(--orange); background: var(--orange-t); box-shadow: 0 3px 10px rgba(245, 124, 0, .16); }
+.m-than .tn-cum > .tn-dai.sap:not(.het) .tn-chu small { color: var(--body); }
+.m-than .tn-cum > .tn-dai.sap:not(.het) .tn-ic { color: var(--orange-d); }
+/* hết hạn dùng thử: cùng khung với lúc sắp hết hạn, đổi sang màu đỏ */
+.m-than .tn-cum > .tn-dai.het { border: 1.5px solid var(--red); border-radius: 14px; padding: 12px 16px; background: var(--red-t); box-shadow: 0 3px 10px rgba(194, 54, 43, .12); color: var(--ink); }
+.m-than .tn-cum > .tn-dai.het .tn-chu b, .m-than .tn-cum > .tn-dai.het .tn-ic { color: var(--red); }
+.m-than .tn-cum > .tn-dai.het .tn-chu small { color: var(--body); opacity: 1; }
+.m-than .tn-cum > .tn-dai.het .tn-ic { background: #fff; box-shadow: 0 1px 4px rgba(194, 54, 43, .14); }
+.m-than .tn-cum > .tn-dai.het .tn-nut .btn.tn-mua { border: 0; background: linear-gradient(100deg, var(--blue), #1f7fd1); box-shadow: 0 4px 12px rgba(10, 80, 150, .32); color: #fff; font-size: 14px; font-weight: 700; }
+.m-than .tn-cum > .tn-dai-nut.het > .ic { color: var(--red); }
+/* khung cha căn giữa nên cụm banner co theo chữ: kéo rộng bằng hàng chọn cửa hàng */
+.m-than .tn-cum { align-self: stretch; }

@@ -4,6 +4,9 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 27/12/2026
 
+- T1168: Trên điện thoại, dùng thử còn từ 7 ngày trở xuống thì banner Trang chủ đổi sang màu cam, ghi số ngày còn lại và ngày hết hạn. Hết hạn thì banner màu đỏ.
+- T1168: Màn Gói thuê bao, nút chọn nhanh cửa hàng cần gia hạn tính cả cửa hàng dùng thử sắp hết hạn, đã hết hạn.
+- T1168: Đơn vị mới tạo chọn dùng thử thẳng Plus, Pro cũng có banner nhắc này trên điện thoại.
 - T1167: Trang chủ trên điện thoại gói Standard có banner mời xem gói Plus, Pro. Bấm vào thấy giá, chế độ kế toán, lợi ích từng gói.
 - T1167: Trên điện thoại, chọn gói cao hơn là vào trải nghiệm trước. Khách tự bấm Dùng thử hoặc Nâng cấp. Mỗi mã số thuế dùng thử một lần, tính chung Plus và Pro.
 - T1167: Đang trải nghiệm hoặc hết hạn dùng thử, nhãn gói cạnh logo trên điện thoại ghi gói đang dùng thật.

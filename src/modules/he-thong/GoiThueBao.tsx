@@ -43,6 +43,8 @@ export function GoiThueBao({ sc }: ScreenProps) {
     return { ...c, han, con, tt, mua, sap: mua && con >= 0 && con <= NHAC_TRUOC }
   })
   const conHan = dong.filter(d => d.mua && d.con >= 0)
+  // nút chọn nhanh: mọi cửa hàng tới hạn, gồm cả cửa hàng đang dùng thử hoặc đã hết dùng thử
+  const toiHan = dong.filter(d => d.han && d.con <= NHAC_TRUOC)
 
   // dải cảnh báo đầu danh sách (T1153): cửa hàng đã mua hết hạn, sắp hết hạn; cửa hàng dùng thử chưa mua
   const dsThu = free ? [] : dong.filter(d => !d.mua && d.han)
@@ -502,7 +504,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
         <section className="tbao-ch">
           <div className="tbao-gh-dau">
             <b>Danh sách cửa hàng ({dong.length})</b>
-            {daMua && canGiaHan.length > 0 && <button type="button" className="tbao-lk tbao-link" onClick={() => { setChon(canGiaHan.map(d => d.id)); if (canGiaHan.length > SO_THE) setHet(true) }}>Chọn {canGiaHan.length} cần gia hạn</button>}
+            {daMua && toiHan.length > 0 && <button type="button" className="tbao-lk tbao-link" onClick={() => { setChon(toiHan.map(d => d.id)); if (toiHan.length > SO_THE) setHet(true) }}>Chọn {toiHan.length} cần gia hạn</button>}
           </div>
           <div className="tbao-gh-ds" data-hd="hanCuaHang">{dongHien.map(d => theCuaHang(d, daMua))}</div>
           {dong.length > SO_THE && <button type="button" className="btn tbao-ch-them" aria-expanded={het} onClick={() => setHet(!het)}>{het ? 'Thu gọn' : `Xem tất cả ${dong.length} cửa hàng`}</button>}
@@ -590,7 +592,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
             ) : <>
               <span className="muted">{chon.length ? `Đã chọn ${chon.length} cửa hàng` : 'Tích cửa hàng để mua hoặc gia hạn'}</span>
               <div className="tbao-nut tbao-phai">
-                {canGiaHan.length > 0 && <button type="button" className="btn" onClick={() => { setChon(canGiaHan.map(d => d.id)); setLoc('all'); setHet(true) }}><Icon n="clock" className="ic sm" /> Chọn {canGiaHan.length} cửa hàng cần gia hạn</button>}
+                {toiHan.length > 0 && <button type="button" className="btn" onClick={() => { setChon(toiHan.map(d => d.id)); setLoc('all'); setHet(true) }}><Icon n="clock" className="ic sm" /> Chọn {toiHan.length} cửa hàng cần gia hạn</button>}
                 <button type="button" className={`btn${chon.length ? ' acc' : ''}`} disabled={!chon.length} onClick={() => moDon(s.goi as GoiTraPhi)}>{nhanNut}</button>
               </div>
             </>}

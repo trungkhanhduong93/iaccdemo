@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1168 | Điện thoại: banner Trang chủ cảnh báo sắp hết hạn (từ 7 ngày) và đã hết hạn dùng thử, rộng hết khung; Gói thuê bao: nút chọn nhanh cửa hàng cần gia hạn tính cả cửa hàng dùng thử | dinhlanphuongipacc | 27/12/2026 | `2026-12-27-dinhlanphuongipacc-canh-bao-het-han-dung-thu.md` |
 | T1167 | Điện thoại: banner và tấm giới thiệu gói, trải nghiệm trước rồi mới dùng thử, làm lại màn Gói thuê bao, gia hạn, đơn hàng 2 trang, màn xác nhận thanh toán; nhãn gói ghi gói đang dùng thật | dinhlanphuongipacc | 27/12/2026 | `2026-12-27-dinhlanphuongipacc-trai-nghiem-goi-thue-bao-dien-thoai.md` |
 | T1166 | Điện thoại: tạm ẩn Tiện ích bổ sung khỏi màn Nghiệp vụ và ô tìm kiếm ở mọi gói | dinhlanphuongipacc | 26/12/2026 | `2026-12-26-dinhlanphuongipacc-an-tien-ich-dien-thoai.md` |
 | T1165 | Ghi danh sách ý tưởng tính năng cho tương lai vào `docs/Y-TUONG.md` | Trum | 26/12/2026 | `2026-12-26-trum-y-tuong-tuong-lai.md` |
