@@ -1611,6 +1611,7 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
   - Nút Nâng cấp màu xanh đậm. Banner dùng thử còn từ 7 ngày trở xuống nền cam, hết hạn nền đỏ, nút vẫn xanh đậm (T1168, thay nền vàng nút cam của T1167).
   - Màn Gói thuê bao hiện 3 thẻ cửa hàng, còn lại sau nút Xem tất cả.
   - Tiêu đề phần ba gói: "Chọn gói phù hợp với bạn".
+- Người dùng dinhlanphuongipacc chốt (T1169, 27/12/2026), cả web và điện thoại: hạn dùng thử chung cho cả MST, không có hạn dùng thử riêng từng cửa hàng. Cửa hàng chỉ có hạn thuê bao đã mua, dùng khi gia hạn. Cảnh báo trên điện thoại là banner chung cho cả đơn vị.
 
 ## QD150. Menu phụ ở thanh bên hiện đúng các tab của phân hệ (26/12/2026)
 

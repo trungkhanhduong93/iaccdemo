@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState, type FC } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { Row, ScreenProps } from '../../modules/types'
-import { congTyCn, dsDonVi, useSession, type CnThem, type Session } from '../../app/session'
+import { congTyCn, cuaHangMauHan, dsDonVi, goiGoc, useSession, type CnThem, type Session } from '../../app/session'
+import { DaiGiaHan, ThanhTraiNghiem, thueBaoDv } from '../../app/trai-nghiem'
+import { hanCuaHang } from '../../app/thue-bao'
 import { CUA_HANG, DON_VI } from '../../data/mock'
 import { MThemCuaHangFabi } from './MThemCuaHangFabi'
 import { MDanhSach } from './MDanhSach'
@@ -11,6 +13,8 @@ import { Select } from '../Dropdown'
 import { ThongBao } from '../ThongBao'
 import { fold } from '../format'
 import { quayLaiMobile } from './quayLai'
+import { CongTacActive, CongTacTienBan } from '../../modules/danh-muc/DanhMucCuaHang'
+import { ODinhMuc } from '../../modules/danh-muc/dinh-muc-cua-hang'
 import { batDongBoThuChi, datDongBoThuChi } from '../../modules/tien/dong-bo-fabi'
 
 export const MCuaHang: FC<ScreenProps> = () => {
@@ -24,6 +28,16 @@ export const MCuaHang: FC<ScreenProps> = () => {
   const them = s.cnThem?.[s.donVi] ?? []
   const coSan = DON_VI.some(d => d.id === s.donVi)
   const standard = s.goi === 'S' || s.goi === 'PL'
+
+  // Hạn dùng từng cửa hàng theo gói đang dùng thật, chỉ Plus, Pro, như web (T1169)
+  const goiThat = goiGoc(s)?.goi ?? s.goi
+  const coHan = goiThat !== 'S'
+  const tb = thueBaoDv({ ...s, goi: goiThat }).tb
+  const oHan = (r: Row) => {
+    const h = hanCuaHang(tb, String(r.id))
+    if (!h) return <span className="muted">Chưa mua</span>
+    return <>{h.han}{h.nhan && <span className={`chip ${h.het ? 'err' : 'warn'}`}>{h.nhan}</span>}</>
+  }
 
   const khoCua = (id: string, ten: string) =>
     CUA_HANG.find(c => c.id === id)?.kho ?? [`Kho ${ten.replace(/^Phố Mây /, '')}`]
@@ -43,6 +57,7 @@ export const MCuaHang: FC<ScreenProps> = () => {
           moi: false,
         }))
       : []),
+    ...cuaHangMauHan(s).map(c => ({ ...c, ma: c.id.toUpperCase(), kv: 'TP.HCM', kho: kho(c.id, c.ten), nguon: 'FABi', moi: false })),
     ...them.map((c, i) => ({
       id: c.id,
       ma: c.id.toUpperCase(),
@@ -54,7 +69,7 @@ export const MCuaHang: FC<ScreenProps> = () => {
       nguon: 'FABi',
       moi: !c.banDau,
     })),
-  ], [coSan, them, standard]) // eslint-disable-line react-hooks/exhaustive-deps
+  ], [coSan, them, standard, s.donVi, s.goi, s.traiNghiem, s.thueBao, s.cnBo]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ?mo=<id>: mở thẳng chi tiết một cửa hàng, vd từ thẻ cửa hàng mới ở Gói thuê bao; đóng thì về màn trước
   const mo = useSearchParams()[0].get('mo')
@@ -76,6 +91,7 @@ export const MCuaHang: FC<ScreenProps> = () => {
         kieuDanhMuc={true}
         rows={rows}
         timPlaceholder="Nhập từ khóa"
+        truocDs={<div className="tn-cum m-cn-giahan"><DaiGiaHan trongTrang />{s.goi !== 'S' && <ThanhTraiNghiem />}</div>}
         timTheo={(r, q) => {
           const text = `${r.ten} ${r.ma} ${r.posId} ${r.diaChi} ${r.kho}`
           return fold(text).includes(fold(q))
@@ -94,7 +110,9 @@ export const MCuaHang: FC<ScreenProps> = () => {
             <span>Đồng bộ FABi</span>
           </button>
         }
-        the={(r, i) => (
+        the={(r, i) => {
+          const ngung = s.cnActive?.[s.donVi]?.[String(r.id)] === false
+          return (
           <div
             key={`${String(r.ma)}_${i}`}
             className="m-cn-the"
@@ -107,13 +125,15 @@ export const MCuaHang: FC<ScreenProps> = () => {
               <span className="m-cn-ma">
                 Mã: {r.ma} · POS: {r.posId} · {r.kho}
               </span>
+              {coHan && <span className="m-cn-han">Hạn dùng: {hanCuaHang(tb, String(r.id))?.han ?? 'Chưa mua'}</span>}
             </div>
             <div className="m-cn-phai">
               {r.moi ? <span className="m-cn-moi">Mới</span> : null}
-              <span className="m-cn-cham" title="Đang sử dụng" />
+              <span className={`m-cn-cham${ngung ? ' ngung' : ''}`} title={ngung ? 'Ngừng hoạt động' : 'Đang sử dụng'} />
             </div>
           </div>
-        )}
+          )
+        }}
       />
 
       {moThem && <MThemCuaHangFabi onDong={() => setMoThem(false)} onLenSo={lenSo} />}
@@ -150,6 +170,10 @@ export const MCuaHang: FC<ScreenProps> = () => {
                   <span className="m-xp-nhan">Tên cửa hàng:</span>
                   <span className="m-xp-tri dam">{xem.ten}</span>
                 </div>
+                {coHan && <div className="m-xp-dong-tt">
+                  <span className="m-xp-nhan">Hạn dùng:</span>
+                  <span className="m-xp-tri m-cn-han-ct">{oHan(xem)}</span>
+                </div>}
                 <div className="m-xp-dong-tt m-cn-dong-nvl">
                   <span className="m-xp-nhan">Công ty:</span>
                   <span className="m-xp-tri">
@@ -187,6 +211,21 @@ export const MCuaHang: FC<ScreenProps> = () => {
                   <span className="m-xp-nhan">Nguồn:</span>
                   <span className="m-xp-tri">{xem.nguon}</span>
                 </div>
+                {/* Định mức, đồng bộ tiền bán hàng chỉ gói Plus, Pro như web; ô định mức lưu khi rời ô (T1169) */}
+                {s.goi !== 'S' && <>
+                  <div className="m-xp-dong-tt m-cn-dong-dm">
+                    <span className="m-xp-nhan">Định mức chi phí NVL:</span>
+                    <span className="m-xp-tri"><ODinhMuc cn={String(xem.id)} ten={String(xem.ten)} k="nvl" /></span>
+                  </div>
+                  <div className="m-xp-dong-tt m-cn-dong-dm">
+                    <span className="m-xp-nhan">Định mức hao hụt:</span>
+                    <span className="m-xp-tri"><ODinhMuc cn={String(xem.id)} ten={String(xem.ten)} k="haoHut" /></span>
+                  </div>
+                  <div className="m-xp-dong-tt m-cn-dong-db">
+                    <span className="m-xp-nhan">Đồng bộ tiền bán hàng:</span>
+                    <span className="m-xp-tri"><CongTacTienBan cn={String(xem.id)} ten={String(xem.ten)} /></span>
+                  </div>
+                </>}
                 <div className="m-xp-dong-tt m-cn-dong-db">
                   <span className="m-xp-nhan">Đồng bộ thu chi FABi:</span>
                   <span className="m-xp-tri dmcn-db">
@@ -206,6 +245,10 @@ export const MCuaHang: FC<ScreenProps> = () => {
                     </button>
                     <small>{batDongBoThuChi(s, String(xem.id)) ? 'Tự động' : 'Không đồng bộ'}</small>
                   </span>
+                </div>
+                <div className="m-xp-dong-tt m-cn-dong-db">
+                  <span className="m-xp-nhan">Trạng thái:</span>
+                  <span className="m-xp-tri"><CongTacActive cn={String(xem.id)} ten={String(xem.ten)} /></span>
                 </div>
               </div>
             </div>

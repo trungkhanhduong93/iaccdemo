@@ -57871,3 +57871,11 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .m-than .tn-cum > .tn-dai-nut.het > .ic { color: var(--red); }
 /* khung cha căn giữa nên cụm banner co theo chữ: kéo rộng bằng hàng chọn cửa hàng */
 .m-than .tn-cum { align-self: stretch; }
+
+/* ── Điện thoại, Danh mục cửa hàng: hạn dùng từng cửa hàng, banner gia hạn (T1169) ── */
+.m-cn-giahan { padding: 10px 16px 0; }
+.m-ds-khung:has(> .m-cn-giahan) > .m-ds-danh-sach { flex: none; }   /* danh sách dài thì cuộn, không ép thẻ mất lề */
+.m-cn-han { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; font-size: 12px; color: var(--body); }
+.m-cn-han-ct { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; }
+.m-cn-cham.ngung { background: var(--muted); }
+.m-cn-dong-dm .dmcn-dm .inp { height: 40px; font-size: 16px; }

@@ -33,23 +33,22 @@ export function GoiThueBao({ sc }: ScreenProps) {
   const traPhi = daMua && s.goi !== 'S'
   const free = s.goi === 'S'
 
+  // dùng thử là hạn chung của cả MST; cửa hàng chỉ có hạn thuê bao đã mua (T1169)
+  const hanThuDv = !free && !daMua ? thu?.den : undefined
+  const conThu = !free && !daMua && !!thu?.con
   const dong = cuaHang.map(c => {
-    const hanMua = free ? undefined : tb.han[c.id]
-    const hanThu = free || hanMua ? undefined : !daMua && thu ? thu.den : tb.thu?.[c.id]
-    const han = hanMua ?? hanThu
+    const han = free ? undefined : tb.han[c.id]
     const con = han ? conNgay(han) : -1
-    const tt: keyof typeof TT = free ? (tb.thu?.[c.id] ? 'thu' : 'hd') : con < 0 ? 'ngung' : hanThu ? 'thu' : 'hd'
-    const mua = !!hanMua   // đã trả tiền: tích vào là gia hạn
+    const tt: keyof typeof TT = free || con >= 0 ? 'hd' : conThu ? 'thu' : 'ngung'
+    const mua = !!han   // đã trả tiền: tích vào là gia hạn
     return { ...c, han, con, tt, mua, sap: mua && con >= 0 && con <= NHAC_TRUOC }
   })
   const conHan = dong.filter(d => d.mua && d.con >= 0)
-  // nút chọn nhanh: mọi cửa hàng tới hạn, gồm cả cửa hàng đang dùng thử hoặc đã hết dùng thử
+  // nút chọn nhanh: mọi cửa hàng tới hạn thuê bao
   const toiHan = dong.filter(d => d.han && d.con <= NHAC_TRUOC)
 
-  // dải cảnh báo đầu danh sách (T1153): cửa hàng đã mua hết hạn, sắp hết hạn; cửa hàng dùng thử chưa mua
-  const dsThu = free ? [] : dong.filter(d => !d.mua && d.han)
-  const canhBaoHan = ([[dong.filter(d => d.mua && d.con < 0), 'đã hết hạn'], [dong.filter(d => d.sap), 'sắp hết hạn'],
-    [dsThu.filter(d => d.con >= 0), 'sắp hết hạn dùng thử'], [dsThu.filter(d => d.con < 0), 'đã hết hạn dùng thử']] as const).filter(([ds]) => ds.length)
+  // dải cảnh báo đầu danh sách (T1153): cửa hàng đã mua hết hạn, sắp hết hạn
+  const canhBaoHan = ([[dong.filter(d => d.mua && d.con < 0), 'đã hết hạn'], [dong.filter(d => d.sap), 'sắp hết hạn']] as const).filter(([ds]) => ds.length)
   const [man, setMan] = useState<Man>({ v: 'ds' })
   const [thamSo, setThamSo] = useSearchParams()
   const nav = useNavigate()
@@ -214,7 +213,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
           ...(caDv ? dong.map(d => {
             const goiCu = d.mua && d.con >= 0 && s.goi !== 'S' ? s.goi as GoiTraPhi : undefined
             const moiDoi = goiCu ? quyDoi(d.con, goiCu, goi, r.chuoi) : 0
-            return { id: d.id, ten: d.ten, goiCu, con: goiCu ? d.con : 0, moiDoi, hanSau: goiCu ? hanDoiGoi(moiDoi, nam) : hanMoi(d.han, nam) }
+            return { id: d.id, ten: d.ten, goiCu, con: goiCu ? d.con : 0, moiDoi, hanSau: goiCu ? hanDoiGoi(moiDoi, nam) : hanMoi(d.han ?? hanThuDv, nam) }
           }) : []),
           ...(muaMoi ? themChon.map(d => {
             const moiDoi = d.cu && d.con ? quyDoi(d.con, d.cu, goi, r.chuoi) : 0
@@ -222,22 +221,17 @@ export function GoiThueBao({ sc }: ScreenProps) {
           }) : []),
         ]
     const mang = hanSauDoi.filter(d => d.con > 0 && d.goiCu)   // cửa hàng có ngày cũ mang sang
-    const coHetHan = !free && dong.some(d => d.con < 0)
+    const coHetHan = !free && !conThu && dong.some(d => d.con < 0)
 
     const xong = () => {
       const han = { ...tb.han }
-      const thuCon = { ...tb.thu }
-      if (doi || caDv || muaMoi) for (const d of hanSauDoi) { han[d.id] = d.hanSau; delete thuCon[d.id] }
-      else {
-        // cửa hàng không nằm trong đơn vẫn dùng thử tiếp đến hết hạn thử
-        for (const d of dong) if (d.tt === 'thu') thuCon[d.id] = d.han!
-        for (const d of daChon) { han[d.id] = hanMoi(d.han, nam); delete thuCon[d.id] }
-      }
+      if (doi || caDv || muaMoi) for (const d of hanSauDoi) han[d.id] = d.hanSau
+      else for (const d of daChon) han[d.id] = hanMoi(d.han ?? hanThuDv, nam)
       const nd = doi ? `Đổi sang ${TEN_DAY_DU[goi]}, ${r.don} cửa hàng`
         : caDv ? `${s.goi !== 'S' && daMua ? 'Nâng cấp sang' : 'Mua mới'} ${TEN_DAY_DU[goi]}, ${r.don} cửa hàng`
         : muaMoi ? `Mua thêm ${r.don} cửa hàng ${TEN_DAY_DU[goi]}`
         : `${soGiaHan && soMua ? 'Mua hàng và gia hạn' : soGiaHan ? 'Gia hạn' : 'Mua mới'} ${r.don} cửa hàng ${TEN_DAY_DU[goi]}`
-      const thueBao = luuTb({ goi, han, thu: thuCon, don: [{ ngay: congNgay(0), nd: nam > 1 ? `${nd}, ${nam} năm` : nd, tien: r.tra }, ...tb.don] })
+      const thueBao = luuTb({ goi, han, don: [{ ngay: congNgay(0), nd: nam > 1 ? `${nd}, ${nam} năm` : nd, tien: r.tra }, ...tb.don] })
       let gan: Parameters<typeof chuyenCuaHang>[0] = { cnThem: s.cnThem, cnBo: s.cnBo }
       if (muaMoi) for (const c of themChon) {
         gan = chuyenCuaHang(gan, c, undefined, s.donVi, ngayLamViecDv(s, s.donVi))
@@ -311,9 +305,8 @@ export function GoiThueBao({ sc }: ScreenProps) {
   const theCuaHang = (d: typeof dong[number], coTich: boolean) => {
     const c = coTich && chon.includes(d.id)
     const { diaChi } = thongTinCh(d.id)
-    const thuDong = !d.mua && !!d.han
-    const nhan = free ? 'Vô thời hạn' : !d.han ? 'Chưa mua' : d.con < 0 ? (thuDong ? 'Hết hạn dùng thử' : 'Đã hết hạn') : `${thuDong ? 'Dùng thử còn' : 'Còn'} ${d.con} ngày`
-    const mau = free ? 'ok' : !d.han || d.con < 0 ? 'err' : d.con <= NHAC_TRUOC ? 'warn' : thuDong ? 'info' : 'ok'
+    const nhan = free ? 'Vô thời hạn' : !d.han ? 'Chưa mua' : d.con < 0 ? 'Đã hết hạn' : `Còn ${d.con} ngày`
+    const mau = free ? 'ok' : !d.han || d.con < 0 ? 'err' : d.con <= NHAC_TRUOC ? 'warn' : 'ok'
     const nd = <span className="tbao-gh-nd">
       <b>{d.ten}{chMoi(d.id) && <span className="chip info tbao-moi">Mới</span>}</b>
       {diaChi && <small>{diaChi}</small>}
@@ -569,7 +562,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
                       <td className="tbao-dia-chi">{tt.diaChi || <span className="muted">–</span>}</td>
                       <td><span className={`chip ${TT[d.tt][1]}`}>{TT[d.tt][0]}</span></td>
                       <td>{free ? 'Vô thời hạn' : !d.han ? 'Chưa mua' : d.con < 0 ? <span className="chip err">Đã hết hạn</span>
-                        : <span className={d.con <= NHAC_TRUOC ? 'chip warn' : ''}>Còn {d.con} ngày{d.tt === 'thu' && ' dùng thử'}</span>}</td>
+                        : <span className={d.con <= NHAC_TRUOC ? 'chip warn' : ''}>Còn {d.con} ngày</span>}</td>
                       <td>{d.han ?? <span className="muted">–</span>}</td>
                     </tr>
                   )

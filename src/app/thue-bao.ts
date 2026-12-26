@@ -12,7 +12,7 @@ export const NHAC_TRUOC = 30         // ngày
 
 export interface DonTB { ngay: string; nd: string; tien: number }
 /** han: mã cửa hàng (hoặc 'moiN' là suất chưa gắn cửa hàng) → ngày hết hạn dd/mm/yyyy */
-/** thu: cửa hàng còn đang dùng thử sau khi đơn vị đã mua cửa hàng khác → ngày hết dùng thử */
+/** thu: phiên cũ còn lưu, không dùng để tính hạn. Dùng thử là hạn chung của cả MST (dungThuDv, thuGoi), cửa hàng chỉ có hạn thuê bao (T1169) */
 export interface ThueBao { han: Record<string, string>; don: DonTB[]; thu?: Record<string, string>; goi?: Goi }
 
 export const vnd = (n: number) => n.toLocaleString('vi-VN') + ' đ'
@@ -30,13 +30,26 @@ export function hanMoi(han?: string, nam: SoNam = 1) {
   return chuoiNgay(new Date(goc.getFullYear() + nam, goc.getMonth() + THANG_TANG[nam], goc.getDate()))
 }
 
+/** Hạn thuê bao của một cửa hàng và nhãn cảnh báo, chung cho Danh mục cửa hàng web và điện thoại. null: chưa mua */
+export function hanCuaHang(tb: ThueBao, id: string): { han: string; nhan?: string; het: boolean } | null {
+  const han = tb.han[id]
+  if (!han) return null
+  const con = conNgay(han)
+  return con < 0 ? { han, het: true, nhan: 'Đã hết hạn' } : { han, het: false, nhan: con <= NHAC_TRUOC ? `Còn ${con} ngày` : undefined }
+}
+
+/** Thêm hạn mẫu cho cửa hàng mẫu T1169 chưa có hạn: bt đã hết hạn, tb sắp hết hạn, pn còn hạn dài */
+export function themHanMau(tb: ThueBao, mau: { id: string }[]): ThueBao {
+  const NGAY: Record<string, number> = { bt: -3, tb: 25, pn: 285 }
+  return { ...tb, han: { ...Object.fromEntries(mau.filter(c => c.id in NGAY).map(c => [c.id, congNgay(NGAY[c.id])])), ...tb.han } }
+}
+
 /** Dữ liệu mẫu cho đơn vị đã mua: cửa hàng đầu đã hết hạn, cửa hàng thứ hai sắp hết hạn */
 export function thueBaoMau(cuaHang: { id: string }[], goi: GoiTraPhi): ThueBao {
-  // cửa hàng thứ ba của đơn vị mẫu đang dùng thử, chưa mua
-  const thu = cuaHang[2] ? { [cuaHang[2].id]: congNgay(9) } : {}
-  const han = Object.fromEntries(cuaHang.filter(c => !(c.id in thu)).map((c, i) => [c.id, congNgay([-15, 14][i] ?? 285)]))
+  // cửa hàng thứ ba của đơn vị mẫu chưa mua
+  const han = Object.fromEntries(cuaHang.filter((_, i) => i !== 2).map((c, i) => [c.id, congNgay([-15, 14][i] ?? 285)]))
   const n = Object.keys(han).length
-  return { han, thu, don: [{ ngay: congNgay(-80), nd: `Mua mới ${n} cửa hàng`, tien: n * GIA[goi][n >= CHUOI_TU ? 1 : 0] + PHI_NGAY }] }
+  return { han, don: [{ ngay: congNgay(-80), nd: `Mua mới ${n} cửa hàng`, tien: n * GIA[goi][n >= CHUOI_TU ? 1 : 0] + PHI_NGAY }] }
 }
 
 export interface Voucher { loai: 1 | 2; kieu: 'pt' | 'tien'; muc: number; ten: string }

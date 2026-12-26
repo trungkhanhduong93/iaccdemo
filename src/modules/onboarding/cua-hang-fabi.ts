@@ -1,6 +1,6 @@
 // Cửa hàng trên tài khoản FABi (dữ liệu mẫu, T138, T142): donVi là đơn vị kế toán đang dùng cửa hàng; chưa có là chưa dùng kế toán.
 // Cửa hàng lên sổ thêm sau (Thêm cửa hàng từ FABi, Thêm đơn vị kế toán) lưu ở phiên: s.cnThem.
-import { CUA_HANG } from '../../data/mock'
+import { CUA_HANG, CUA_HANG_MAU_HAN } from '../../data/mock'
 import type { CnThem, Session } from '../../app/session'
 import { demPhieuMoiCuaHang } from '../../ui/generic/daXoa'
 
@@ -8,6 +8,7 @@ export type CuaHangFabi = { id: string; ten: string; khuVuc: string; donVi?: str
 
 export const CUA_HANG_FABI: CuaHangFabi[] = [
   ...CUA_HANG.map(c => ({ id: c.id, ten: c.ten, khuVuc: 'TP.HCM', donVi: 'pm', posId: c.posId, diaChi: c.diaChi })),
+  ...CUA_HANG_MAU_HAN.map(c => ({ ...c, khuVuc: 'TP.HCM', donVi: 'pm' })),
   { id: 'gn1', ten: 'Cà phê Góc Nhỏ Tân Định', khuVuc: 'TP.HCM', donVi: 'gn', posId: '30001', diaChi: '5 Hẻm 42 Trần Quang Khải, phường Tân Định, TP.HCM' },
   // Chuỗi Trà Lá: vài cửa hàng mẫu cho màn Danh sách đơn vị (T904), chưa có số liệu chứng từ
   { id: 'tl1', ten: 'Trà Lá Nguyễn Văn Linh', khuVuc: 'TP.HCM', donVi: 'tl', posId: '20001', diaChi: '12 Nguyễn Văn Linh, phường Tân Hưng, TP.HCM' },

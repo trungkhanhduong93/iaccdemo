@@ -77,6 +77,12 @@ export const CUA_HANG: CuaHang[] = [
   { id: 'q5', posId: '10002', diaChi: '152 Nguyễn Trãi, phường Bến Thành, TP.HCM', ten: 'Phố Mây Nguyễn Trãi', ngan: 'Nguyễn Trãi', base: 24_800_000, kho: ['Kho bếp Nguyễn Trãi'] },
   { id: 'td', posId: '10003', diaChi: '24 Xuân Thuỷ, phường An Khánh, TP.HCM', ten: 'Phố Mây Thảo Điền', ngan: 'Thảo Điền', base: 28_600_000, kho: ['Kho bếp Thảo Điền', 'Kho bar Thảo Điền'] },
 ]
+/** Cửa hàng mẫu cho thấy đủ tình trạng hạn dùng ở Danh mục cửa hàng, Gói thuê bao (T1169). Chưa có số liệu chứng từ nên không nằm trong CUA_HANG, không hiện ở ô chọn cửa hàng, báo cáo */
+export const CUA_HANG_MAU_HAN = [
+  { id: 'bt', posId: '10008', diaChi: '215 Điện Biên Phủ, phường Gia Định, TP.HCM', ten: 'Phố Mây Bình Thạnh' },
+  { id: 'pn', posId: '10009', diaChi: '170 Phan Xích Long, phường Cầu Kiệu, TP.HCM', ten: 'Phố Mây Phú Nhuận' },
+  { id: 'tb', posId: '10010', diaChi: '32 Cộng Hoà, phường Tân Sơn Nhất, TP.HCM', ten: 'Phố Mây Tân Bình' },
+]
 export const KHO = ['Kho tổng', ...CUA_HANG.flatMap(c => c.kho)]
 // Mốc khoá từng cửa hàng (T19): mặc định theo mốc chung; bản lưu cũ chỉ có mốc chung (den) thì áp cho mọi cửa hàng
 for (const c of CUA_HANG) KHOA_SO_CH[c.id] = { ...KHOA_SO_DEN }

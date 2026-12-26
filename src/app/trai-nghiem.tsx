@@ -2,8 +2,8 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { SO_NGAY_DUNG_THU, batDauDungThu, cuaHangThueBao, donViHienTai, dsCuaHang, dungThuDv, daThuMst, goiGoc, thuGoi, traiNghiemApp, traiNghiemGoi, useSession, type Session } from './session'
-import { NHAC_TRUOC, TEN_DAY_DU, congNgay, conNgay, thueBaoMau, type GoiTraPhi, type ThueBao } from './thue-bao'
+import { SO_NGAY_DUNG_THU, batDauDungThu, cuaHangThueBao, donViHienTai, cuaHangMauHan, dsCuaHang, dungThuDv, daThuMst, goiGoc, thuGoi, traiNghiemApp, traiNghiemGoi, useSession, type Session } from './session'
+import { NHAC_TRUOC, TEN_DAY_DU, congNgay, conNgay, themHanMau, thueBaoMau, type GoiTraPhi, type ThueBao } from './thue-bao'
 import { GOI, GOIS, goiKhuyenDung, type Goi } from './plan'
 import { anPhanHeGoi, hienMan, hienPhanHe, moDuoc } from './registry'
 import type { ModuleDef, ScreenDef } from '../modules/types'
@@ -184,7 +184,9 @@ export function thueBaoDv(s: Session) {
   const luu = s.thueBao?.[s.donVi]
   // MST đã từng mua: có đơn đã lưu, hoặc đơn vị mẫu đang ở gói trả phí và không dùng thử
   const daMua = luu ? luu.don.length > 0 : s.goi !== 'S' && !thu
-  const tb: ThueBao = luu ?? (daMua && s.goi !== 'S' ? thueBaoMau(dsCuaHang(s), s.goi) : { han: {}, don: [] })
+  const goc: ThueBao = luu ?? (daMua && s.goi !== 'S' ? thueBaoMau(dsCuaHang(s), s.goi) : { han: {}, don: [] })
+  const mau = cuaHangMauHan(s)
+  const tb: ThueBao = { ...(mau.length ? themHanMau(goc, mau) : goc), thu: undefined }
   const canGiaHan = s.goi === 'S' ? [] : cuaHang.filter(c => tb.han[c.id] && conNgay(tb.han[c.id]) <= NHAC_TRUOC)
   return { daMua, tb, canGiaHan }
 }
@@ -201,11 +203,11 @@ export function DaiGiaHan({ nhat, trongTrang }: { nhat?: boolean; trongTrang?: b
   const het = canGiaHan.filter(c => conNgay(tb.han[c.id]) < 0).length
   const sap = canGiaHan.length - het
   const dem = <>{het > 0 && <><b>{het}</b> cửa hàng đã hết hạn</>}{het > 0 && sap > 0 && ', '}{sap > 0 && <><b>{sap}</b> cửa hàng sắp hết hạn</>}</>
-  // điện thoại: cả banner là nút, mở màn chọn cửa hàng dạng thẻ
+  // điện thoại: cảnh báo chung cho cả đơn vị (MST), đếm như web; cả banner là nút, mở màn chọn cửa hàng dạng thẻ
   if (trongTrang) return (
     <button type="button" className="tn-dai tn-dai-nut" onClick={() => nav(`${MAN_GOI}?giahan=1`)}>
       <span className="tn-chu">
-        <span>{dem}<small>Gia hạn để tiếp tục sử dụng</small></span>
+        <span>{dem}<small>Đơn vị MST {donViHienTai(s).mst}. Gia hạn để tiếp tục sử dụng</small></span>
       </span>
       <Icon n="chevr" className="ic sm" />
     </button>

@@ -34,6 +34,7 @@ export interface MDanhSachProps<T> {
   tomTat?: ReactNode
   hangTabs?: ReactNode
   hangPhu?: ReactNode
+  truocDs?: ReactNode   // nằm trên danh sách, cuộn theo danh sách, vd banner gia hạn (T1169)
   nhomTheo?: (r: T) => string
   tieuDeNhom?: (khoa: string, ds: T[]) => ReactNode
   kieuDanhMuc?: boolean
@@ -67,6 +68,7 @@ export function MDanhSach<T>({
   nhomTheo,
   tieuDeNhom,
   kieuDanhMuc = false,
+  truocDs,
   nutTrai,
 }: MDanhSachProps<T>) {
   const [qLocal, setQLocal] = useState('')
@@ -258,6 +260,8 @@ export function MDanhSach<T>({
           </div>
         </>
       )}
+
+      {truocDs}
 
       {/* Danh sách thẻ */}
       {filteredRows.length === 0 ? (

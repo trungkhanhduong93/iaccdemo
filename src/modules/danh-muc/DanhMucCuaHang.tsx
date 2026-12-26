@@ -5,10 +5,10 @@ import { createPortal } from 'react-dom'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import type { Col, Row, ScreenProps } from '../types'
 import { tenMan } from '../../app/registry'
-import { congTyCn, daRoiCty, donViHienTai, dsDonVi, goiGoc, ngayDauNam, useSession, type CnThem, type Session } from '../../app/session'
+import { congTyCn, cuaHangMauHan, daRoiCty, donViHienTai, dsDonVi, goiGoc, ngayDauNam, useSession, type CnThem, type Session } from '../../app/session'
 import { CUA_HANG, DON_VI, khoaSoDenCua, type KyKhoa } from '../../data/mock'
 import { DaiGiaHan, thueBaoDv } from '../../app/trai-nghiem'
-import { NHAC_TRUOC, conNgay } from '../../app/thue-bao'
+import { hanCuaHang } from '../../app/thue-bao'
 import { Icon } from '../../ui/Icon'
 import { Note, PageHead } from '../../ui/Page'
 import { Table } from '../../ui/Table'
@@ -49,20 +49,17 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
   const kho = (id: string, ten: string) => standard ? khoCua(id, ten)[0] : khoCua(id, ten).join(', ')
   const rows: Row[] = useMemo(() => [
     ...(coSan ? CUA_HANG.map(c => ({ id: c.id, ma: c.id.toUpperCase(), posId: c.posId, ten: c.ten, diaChi: c.diaChi, kv: 'TP.HCM', kho: kho(c.id, c.ten), nguon: 'FABi' })) : []),
+    ...cuaHangMauHan(s).map(c => ({ ...c, ma: c.id.toUpperCase(), kv: 'TP.HCM', kho: kho(c.id, c.ten), nguon: 'FABi' })),
     ...them.map((c, i) => ({ id: c.id, ma: c.id.toUpperCase(), posId: thongTinCh(c.id).posId || `2000${i + 1}`, ten: c.ten, diaChi: thongTinCh(c.id).diaChi, kv: c.khuVuc, kho: kho(c.id, c.ten), nguon: 'FABi', moi: !c.banDau })),
-  ].filter(r => !daRoiCty(s, String(r.id))), [coSan, them, standard, s.cnCongTy, s.donVi])   // eslint-disable-line react-hooks/exhaustive-deps
+  ].filter(r => !daRoiCty(s, String(r.id))), [coSan, them, standard, s.cnCongTy, s.donVi, s.goi, s.traiNghiem, s.thueBao, s.cnBo])   // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hạn dùng thuê bao từng cửa hàng, theo gói đang dùng thật, chỉ Plus, Pro (T1151)
   const goiThat = goiGoc(s)?.goi ?? s.goi
   const tb = thueBaoDv({ ...s, goi: goiThat }).tb
   const oHan = (r: Row) => {
-    const thu = !tb.han[String(r.id)]
-    const han = tb.han[String(r.id)] ?? tb.thu?.[String(r.id)]
-    if (!han) return <span className="muted">Chưa mua</span>
-    const con = conNgay(han)
-    return <span className="dmcn-han-o">{han}
-      {con < 0 ? <span className="chip err">{thu ? 'Hết dùng thử' : 'Đã hết hạn'}</span>
-        : (thu || con <= NHAC_TRUOC) && <span className="chip warn">{thu ? `Dùng thử còn ${con} ngày` : `Còn ${con} ngày`}</span>}</span>
+    const h = hanCuaHang(tb, String(r.id))
+    if (!h) return <span className="muted">Chưa mua</span>
+    return <span className="dmcn-han-o">{h.han}{h.nhan && <span className={`chip ${h.het ? 'err' : 'warn'}`}>{h.nhan}</span>}</span>
   }
 
   const colsGoc: Col[] = useMemo(() => [
@@ -229,7 +226,7 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
 }
 
 /** Công tắc Trạng thái của một cửa hàng, dùng ở bảng và hộp chi tiết (T1156) */
-function CongTacActive({ cn, ten }: { cn: string; ten: string }) {
+export function CongTacActive({ cn, ten }: { cn: string; ten: string }) {
   const { s, set, toast } = useSession()
   const bat = s.cnActive?.[s.donVi]?.[cn] ?? true
   return (
@@ -241,7 +238,7 @@ function CongTacActive({ cn, ten }: { cn: string; ten: string }) {
 }
 
 /** Công tắc Đồng bộ tiền bán hàng của một cửa hàng, dùng ở bảng và hộp chi tiết (T1152) */
-function CongTacTienBan({ cn, ten }: { cn: string; ten: string }) {
+export function CongTacTienBan({ cn, ten }: { cn: string; ten: string }) {
   const { s, set, toast } = useSession()
   const bat = batDongBoTienBan(s, cn)
   return (

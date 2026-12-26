@@ -4,6 +4,10 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 27/12/2026
 
+- T1169: Danh mục cửa hàng trên điện thoại, gói Plus, Pro có banner cảnh báo chung cho cả đơn vị khi có cửa hàng sắp hết hạn, đã hết hạn thuê bao. Mỗi cửa hàng ghi hạn dùng.
+- T1169: Dùng thử là hạn chung của cả mã số thuế, web và điện thoại. Danh mục cửa hàng, Gói thuê bao chỉ ghi hạn thuê bao đã mua của từng cửa hàng.
+- T1169: Chi tiết cửa hàng trên điện thoại thêm Trạng thái. Gói Plus, Pro thêm Hạn dùng, Định mức chi phí NVL, Định mức hao hụt, Đồng bộ tiền bán hàng.
+- T1169: Đơn vị mẫu gói Plus, Pro thêm 3 cửa hàng Bình Thạnh, Phú Nhuận, Tân Bình ở Danh mục cửa hàng, Gói thuê bao để thấy đủ tình trạng hạn dùng.
 - T1168: Trên điện thoại, dùng thử còn từ 7 ngày trở xuống thì banner Trang chủ đổi sang màu cam, ghi số ngày còn lại và ngày hết hạn. Hết hạn thì banner màu đỏ.
 - T1168: Màn Gói thuê bao, nút chọn nhanh cửa hàng cần gia hạn tính cả cửa hàng dùng thử sắp hết hạn, đã hết hạn.
 - T1168: Đơn vị mới tạo chọn dùng thử thẳng Plus, Pro cũng có banner nhắc này trên điện thoại.

@@ -2,7 +2,7 @@
 import { Fragment, createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Goi } from './plan'
 import { CHE_DO, CHE_DO_DN_STANDARD, CHE_DO_HOP_LE, CHE_DO_MAC_DINH, chuanHoaCheDo, type CheDo } from './che-do'
-import { CUA_HANG, DON_VI, HOM_NAY, type DonVi, type Role } from '../data/mock'
+import { CUA_HANG, CUA_HANG_MAU_HAN, DON_VI, HOM_NAY, type DonVi, type Role } from '../data/mock'
 import type { ThueBao } from './thue-bao'
 import { datKieuSo, dmy, type KieuSo } from '../ui/format'
 import { datLamTron, type LamTronSo } from './lam-tron-so'
@@ -314,8 +314,16 @@ export const dsCuaHang = (s: Pick<Session, 'donVi' | 'cnThem' | 'cnBo'>): { id: 
 ]
 /** Cửa hàng đã xoá khỏi công ty hoặc chuyển sang công ty khác ở Danh mục cửa hàng */
 export const daRoiCty = (s: Session, cn: string) => { const v = s.cnCongTy?.[s.donVi]?.[cn]; return v !== undefined && v !== s.donVi }
+/** Cửa hàng mẫu đủ tình trạng hạn dùng: đơn vị mẫu đang dùng thật Plus, Pro, chưa mua gì trong phiên hoặc đã gia hạn từ dữ liệu mẫu (còn cửa hàng dùng thử mẫu) (T1169) */
+export const cuaHangMauHan = (s: Session) => {
+  const luu = s.thueBao?.[s.donVi]
+  if (!DON_VI.some(d => d.id === s.donVi) || (goiGoc(s)?.goi ?? s.goi) === 'S' || dungThuDv(s)
+    || (luu && !Object.keys(luu.thu ?? {}).length && !CUA_HANG_MAU_HAN.some(c => luu.han[c.id]))) return []
+  const daChuyen = (id: string) => s.cnBo?.[s.donVi]?.includes(id) || Object.values(s.cnThem ?? {}).some(ds => ds.some(c => c.id === id))
+  return CUA_HANG_MAU_HAN.filter(c => !daChuyen(c.id))
+}
 /** Cửa hàng tính thuê bao: bỏ cửa hàng đã rời công ty (T1157) */
-export const cuaHangThueBao = (s: Session) => dsCuaHang(s).filter(c => !daRoiCty(s, c.id))
+export const cuaHangThueBao = (s: Session) => [...dsCuaHang(s), ...cuaHangMauHan(s)].filter(c => !daRoiCty(s, c.id))
 
 
 /** Năm tài chính của đơn vị đang làm việc; chưa khai thì năm hiện tại */
