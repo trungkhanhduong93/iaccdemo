@@ -100,6 +100,7 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 | T243 | `tools/kiem_tra.py` (bước T238) lưu ảnh chụp vào đường dẫn cố định `C:/Users/trung.duong/.gemini/...`, máy khác chạy `--nhanh` báo PermissionError, dừng giữa chừng. Đổi sang thư mục tạm hoặc bỏ chụp | | Chờ | Phát hiện khi PhuongXT kiểm T232 ngày 14/10/2026; đã kiểm bằng bản sao tạm đổi đường dẫn, không lỗi |
 | T249 | Báo cáo bán hàng (`src/modules/ban-hang/bao-cao.ts`, hàm `dongBan`) còn đọc chứng từ Xuất bán POS theo kênh (`theoKenh`), số chứng từ trên báo cáo khác số hoá đơn ở danh sách từ T247; đổi sang `theoDon` để bấm số mở đúng phiếu | | Chờ | Phát hiện khi làm T247 ngày 15/10/2026. Tổng doanh thu không đổi |
 | T619 | Web, phiếu sản xuất và điều chuyển kho (`BangSanXuat.tsx`, `BangDieuChuyen.tsx`, tiêu đề 2 tầng): kéo giãn độ rộng cột như chi tiết chứng từ khác (T618) |  | Chờ | Dùng `ThKeo`, `useDoRongCot` trong `Table.tsx` |
+| T1148 | Hộ kinh doanh bấm Nâng cấp Pro không mua được Pro, đơn vị đang Plus ra đơn Gia hạn Plus | | Chờ | Tìm thấy khi thử T1146. `GoiThueBao.tsx` khoá Pro với hộ kinh doanh, `Topbar.tsx`, `trai-nghiem.tsx` vẫn mời lên Pro. Cần Trum chốt: ẩn lời mời Pro hay dẫn sang tạo đơn vị mới |
 
 ## Đã xong
 

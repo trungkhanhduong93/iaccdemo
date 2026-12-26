@@ -57,6 +57,9 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 22/12/2026
 
+- Cấu hình kế toán gói Plus, Pro có thêm thẻ Giá thành để chọn tài khoản chi phí, tài khoản tính giá thành. Thẻ Tiền tệ có công tắc Sử dụng ngoại tệ. Tính giá xuất kho chuyển vào thẻ Hàng hoá.
+- Phiếu mua hàng lấy Tk kho theo danh mục hàng hoá, không tự về 152.
+- Phiếu Mua hàng qua sơ chế gói Pro hiện cột Tk kho.
 - T1113: Thêm báo cáo 3.2.10 Tổng hợp hàng bán theo phương thức thanh toán. Mỗi ngày, cửa hàng một dòng, so tiền phải thu với tiền đã thu từng phương thức, cột cuối là Chênh lệch.
 - T1112: Đơn Bán hàng POS đã thanh toán ngày nào cũng có phiếu thu tham chiếu ở Thu chi, trước chỉ có ngày 07/10/2026.
 - T1111: Các mẫu báo cáo tài chính TT99, TT133 (10.2.1 tới 10.2.6) cuộn lên xuống được.
