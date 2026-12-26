@@ -2,7 +2,7 @@
 import type { ComponentType } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useSession, cheDoHienTai, goiChinhKhiXem } from './session'
-import { DaiGiaHan, DaiTraiNghiem, ManMau, goiMoi } from './trai-nghiem'
+import { DaiGiaHan, DaiTraiNghiem, ManMau, goiMoi, useNangCap } from './trai-nghiem'
 import { cheDoCuaGoi } from './che-do'
 import { MODULES, anPhanHeGoi, duongDan, hienMan, hienPhanHe, laBaoCao, maKhoa, manDau, moDuoc, tenMan, timMan, vaoBaoCao } from './registry'
 import { FEATURE, FEATURES, GOI, GOIS, anNgoaiGoi, minGoi, type Goi } from './plan'
@@ -142,6 +142,7 @@ export function HomeRedirect() {
 /** quayLai: đường dẫn nút quay lại cạnh tiêu đề, vd báo cáo, nhóm báo cáo chưa có ở gói quay về Tất cả báo cáo (T185) */
 export function Locked({ code, ten, crumb, quayLai }: { code: string; ten: string; crumb: string[]; quayLai?: string }) {
   const { s, set } = useSession()
+  const nangCap = useNangCap()
   const can = minGoi(code)
   const f = FEATURE[code]
   const goiCo = GOIS.filter(g => f?.g.includes(g))
@@ -156,7 +157,8 @@ export function Locked({ code, ten, crumb, quayLai }: { code: string; ten: strin
         <h1>{ten} có ở gói {goiCo.map(g => GOI[g].ten).join(', ')}</h1>
         <p>Đơn vị đang dùng gói {GOI[s.goi].ten} ({cheDoHienTai(s).soHieu}). Lên gói {GOI[can].ten} mở thêm {moi.length} tính năng, dùng {cheDoCuaGoi(can).soHieu}.</p>
         <div className="row" style={{ justifyContent: 'center', marginTop: 20, gap: 10 }}>
-          <Link className="btn acc lg" to={`/app/he-thong/goi-thue-bao?mua=${can}`}><Icon n="layers" /> Nâng cấp lên {GOI[can].ten}</Link>
+          <button type="button" className="btn acc lg" onClick={() => nangCap.mo(can)}><Icon n="layers" /> Nâng cấp lên {GOI[can].ten}</button>
+          {nangCap.hop}
           <button className="btn lg" onClick={() => set({ goi: can })}>Xem thử gói {GOI[can].ten}</button>
         </div>
         <div style={{ textAlign: 'left', marginTop: 26 }}>

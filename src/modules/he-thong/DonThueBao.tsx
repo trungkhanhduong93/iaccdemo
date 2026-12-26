@@ -238,7 +238,7 @@ export function DonHang({ r, goi, dong, lanDau, ngay, setNgay, buoi, setBuoi, ma
       {!tra && r.don > 0 && (
         <fieldset className="tbao-han">
           <legend>Thời hạn</legend>
-          {([1, 2] as SoNam[]).map(n => (
+          {([1, 2, 3] as SoNam[]).map(n => (
             <label key={n} className={n === nam ? 'on' : ''}>
               <input type="radio" name="tbao-han" checked={n === nam} onChange={() => setNam(n)} />
               <b>{n} năm</b>

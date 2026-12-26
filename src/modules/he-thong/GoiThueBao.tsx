@@ -281,7 +281,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
   return (
     <div className="page gtb-page ht-trang tbao">
       <h1 className="sr-only">{sc.ten || 'Gói thuê bao'}</h1>
-      {goc && <div className="note" role="status"><span>Bạn đang trải nghiệm gói {TEN_DAY_DU[phien.goi]}. Màn này vẫn theo gói đang dùng.{' '}
+      {goc && man.v !== 'don' && <div className="note" role="status"><span>Bạn đang trải nghiệm gói {TEN_DAY_DU[phien.goi]}. Màn này vẫn theo gói đang dùng.{' '}
         <button type="button" className="tbao-lk tbao-link" onClick={() => set(traiNghiemGoi(phien, goc.goi))}>Quay về gói {GOI[goc.goi].ten}</button></span></div>}
 
       {man.v === 'train' && (
@@ -453,13 +453,18 @@ export function GoiThueBao({ sc }: ScreenProps) {
       )}
 
       {hoi && (
-        <div className="gtb-overlay" onClick={() => setHoi(false)}>
-          <div className="card gtb-dialog" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
-            <div className="gtb-dialog-header"><h3 className="tbao-canh-bao"><Icon n="alert" className="ic" /> Thay đổi gói dịch vụ</h3></div>
-            <div className="gtb-dialog-body tbao-hoi">
-              <p>Thay đổi gói dịch vụ áp dụng cho toàn bộ cửa hàng của <b>{dv.ten} - MST {dv.mst}</b>. Bạn cần gia hạn thuê bao theo gói mới để được hỗ trợ. Bạn có muốn tiếp tục không?</p>
+        <div className="tn-nen" onClick={() => setHoi(false)}>
+          <div className="card tn-hop tn-nc" role="dialog" aria-modal="true" aria-labelledby="tbao-doi-td" onClick={e => e.stopPropagation()}>
+            <div className="tn-nc-dau"><span className="tn-nc-ic"><Icon n="swap" /></span><h3 id="tbao-doi-td">Thay đổi gói dịch vụ?</h3></div>
+            <div className="tn-nc-goi">
+              <div><small>Gói đang dùng</small><b>{TEN_DAY_DU[s.goi]}</b></div>
+              <Icon n="chevr" />
+              <div className="moi"><small>Gói dịch vụ mới</small><b>Chọn ở bước sau</b></div>
             </div>
-            <div className="row" style={{ justifyContent: 'flex-end', gap: 10 }}>
+            <p>Sau khi thay đổi dịch vụ, toàn bộ cửa hàng của <b>{dv.ten}</b>{dv.mst && ` (MST ${dv.mst})`} sẽ chuyển từ gói <b>{TEN_DAY_DU[s.goi]}</b> sang gói dịch vụ mới.</p>
+            <p>Bạn có thể phải cài đặt lại một số dữ liệu cho phù hợp.</p>
+            <p className="tn-nc-luu"><Icon n="alert" className="ic sm" /><span>Bạn cần gia hạn thuê bao theo gói mới để được hỗ trợ.</span></p>
+            <div className="tn-nut">
               <button type="button" className="btn" onClick={() => setHoi(false)}>Không tiếp tục</button>
               <button type="button" className="btn acc" onClick={() => { setHoi(false); setXem(null); setMan({ v: 'goi' }) }}>Tiếp tục</button>
             </div>

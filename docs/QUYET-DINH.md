@@ -1582,7 +1582,7 @@ Người dùng dinhlanphuongipacc duyệt bản đề xuất ngày 25/12/2026. T
 - Mã số thuế ở thông tin xuất hoá đơn: 10 số, 12 số, hoặc 10 số, dấu - và 3 số. Sai dạng thì báo ngay, không cho thanh toán.
 - Đang ở Standard, Plus: nút Trải nghiệm gói chỉ liệt kê gói cao hơn gói đang dùng; đang dùng Pro thì ẩn nút. Đang trải nghiệm thì thanh trên có nút Quay về gói đang dùng; màn Gói thuê bao vẫn theo gói thật.
 - Đơn thuê bao bắt buộc người liên hệ mua hàng (tên, số điện thoại 10 số, CCCD 12 số) và tích Đồng ý chia sẻ dữ liệu cá nhân mới bấm được Thanh toán. Hoá đơn mặc định Có lấy hoá đơn; chọn Không lấy hoá đơn thì mã số thuế, tên đơn vị, địa chỉ, email để trống, không bắt thông tin xuất hoá đơn.
-- Thuê bao bán 1 năm (mặc định) hoặc 2 năm. Mua 2 năm trả đủ 2 năm, được tặng 2 tháng sử dụng.
+- Thuê bao bán 1 năm (mặc định), 2 năm hoặc 3 năm. Mua 2 năm trả đủ 2 năm, được tặng 2 tháng sử dụng. Mua 3 năm trả đủ 3 năm, được tặng 6 tháng sử dụng (dinhlanphuongipacc yêu cầu, T1164).
 - Plus, Pro dùng thử 15 ngày (thay 30 ngày chốt ở T158). Từ 3 cửa hàng gọi là ưu đãi đơn vị, không gọi giá chuỗi.
 - Nút Đồng bộ lại ở Danh mục Cửa hàng chỉ có ở gói Standard. Gói Plus, Pro muốn thêm cửa hàng phải mua ở màn Gói thuê bao.
 - Mua phí hỗ trợ thêm cùng bố cục với đơn mua phần mềm: người liên hệ mua hàng (tên, số điện thoại, CCCD) và hoá đơn ở cột phải; chưa điền đủ ô bắt buộc hoặc chưa tích Đồng ý chia sẻ dữ liệu cá nhân thì nút Tiếp tục, Thanh toán mờ. Ô bắt buộc có dấu *; số điện thoại 10 số, bắt đầu bằng 0.
@@ -1604,6 +1604,7 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - Trang chủ có dải: Đang trải nghiệm gói, Đang dùng thử gói (còn N ngày), Đã hết hạn dùng thử gói.
 - Dùng thử 15 ngày làm trên số liệu thật, mỗi đơn vị thử mỗi gói một lần (agent đề xuất, người dùng chưa nói khác).
 - Trong hạn dùng thử vẫn giữ nhãn Plus, Pro (người dùng chốt), không có chữ Số liệu mẫu.
+- Người dùng dinhlanphuongipacc chốt (T1164): đang trải nghiệm gói cao hơn, bấm Nâng cấp thì hỏi xác nhận trước, đồng ý mới ra đơn hàng. Chỉ còn một gói cao hơn thì nút Trải nghiệm vào thẳng gói đó.
 
 ## QD150. Menu phụ ở thanh bên hiện đúng các tab của phân hệ (26/12/2026)
 

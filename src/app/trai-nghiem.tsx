@@ -2,7 +2,7 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { SO_NGAY_DUNG_THU, batDauDungThu, cuaHangThueBao, donViHienTai, dsCuaHang, dungThuDv, goiGoc, thuGoi, traiNghiemGoi, useSession, type Session } from './session'
-import { NHAC_TRUOC, conNgay, thueBaoMau, type ThueBao } from './thue-bao'
+import { NHAC_TRUOC, TEN_DAY_DU, congNgay, conNgay, thueBaoMau, type ThueBao } from './thue-bao'
 import { GOI, GOIS, goiKhuyenDung, type Goi } from './plan'
 import { anPhanHeGoi, hienMan, hienPhanHe, moDuoc } from './registry'
 import type { ModuleDef, ScreenDef } from '../modules/types'
@@ -32,9 +32,14 @@ function useDungThu() {
   const ten = GOI[s.goi].ten
   const hop = mo && (
     <div className="tn-nen" onClick={() => setMo(false)}>
-      <div className="card tn-hop" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
-        <h3>Dùng thử gói {ten} {SO_NGAY_DUNG_THU} ngày</h3>
-        <p>Miễn phí. Bạn làm việc trên số liệu thật của cửa hàng.</p>
+      <div className="card tn-hop tn-nc" role="dialog" aria-modal="true" aria-labelledby="tn-thu-td" onClick={e => e.stopPropagation()}>
+        <div className="tn-nc-dau"><span className="tn-nc-ic"><Icon n="sparkle" /></span><h3 id="tn-thu-td">Dùng thử miễn phí gói {ten}</h3></div>
+        <div className="tn-nc-goi hai">
+          <div className="moi"><small>Gói dùng thử</small><b>{TEN_DAY_DU[s.goi]}</b></div>
+          <div><small>Thời gian</small><b>{SO_NGAY_DUNG_THU} ngày, đến {congNgay(SO_NGAY_DUNG_THU)}</b></div>
+        </div>
+        <p>Bạn làm việc trên số liệu thật của <b>{donViHienTai(s).ten}</b>. Hết hạn dùng thử, bạn cần nâng cấp để tiếp tục sử dụng gói {ten}.</p>
+        <p className="tn-nc-luu"><Icon n="alert" className="ic sm" /><span>Mỗi đơn vị chỉ được dùng thử gói {ten} một lần.</span></p>
         <div className="tn-nut">
           <button type="button" className="btn" onClick={() => setMo(false)}>Để sau</button>
           <button type="button" className="btn acc" onClick={() => {
@@ -49,12 +54,42 @@ function useDungThu() {
   return { hop, mo: () => setMo(true) }
 }
 
+/** Nút Nâng cấp: đang trải nghiệm gói cao hơn gói thật thì hỏi trước, xác nhận mới ra đơn hàng (T1164) */
+export function useNangCap() {
+  const { s } = useSession()
+  const nav = useNavigate()
+  const [goi, setGoi] = useState<Goi | null>(null)
+  const goc = goiGoc(s)
+  const dv = donViHienTai(s)
+  const ra = (g: Goi) => nav(`${MAN_GOI}?mua=${g}`)
+  const hop = goc && goi && (
+    <div className="tn-nen" onClick={() => setGoi(null)}>
+      <div className="card tn-hop tn-nc" role="dialog" aria-modal="true" aria-labelledby="tn-nc-td" onClick={e => e.stopPropagation()}>
+        <div className="tn-nc-dau"><span className="tn-nc-ic"><Icon n="sparkle" /></span><h3 id="tn-nc-td">Nâng cấp lên gói {GOI[goi].ten}?</h3></div>
+        <div className="tn-nc-goi" aria-hidden="true">
+          <div><small>Gói đang dùng</small><b>{TEN_DAY_DU[goc.goi]}</b></div>
+          <Icon n="chevr" />
+          <div className="moi"><small>Gói dịch vụ mới</small><b>{TEN_DAY_DU[goi]}</b></div>
+        </div>
+        <p>Sau khi thanh toán, toàn bộ cửa hàng của <b>{dv.ten}</b>{dv.mst && ` (MST ${dv.mst})`} sẽ chuyển từ gói <b>{TEN_DAY_DU[goc.goi]}</b> sang gói <b>{TEN_DAY_DU[goi]}</b>.</p>
+        <p className="tn-nc-luu"><Icon n="alert" className="ic sm" /><span>Bạn có thể phải cài đặt lại một số dữ liệu cho phù hợp với gói mới.</span></p>
+        <div className="tn-nut">
+          <button type="button" className="btn" onClick={() => setGoi(null)}>Huỷ bỏ</button>
+          <button type="button" className="btn acc" onClick={() => { setGoi(null); ra(goi) }}>Xác nhận</button>
+        </div>
+      </div>
+    </div>
+  )
+  return { hop, mo: (g: Goi) => goc && GOIS.indexOf(g) > GOIS.indexOf(goc.goi) ? setGoi(g) : ra(g) }
+}
+
 /** Dải đầu Trang chủ. Điện thoại chưa trải nghiệm thì là nút Nâng cấp */
 export function DaiTraiNghiem() {
   const { s, set } = useSession()
   const nav = useNavigate()
   const laMobile = useLaMobile()
   const dungThu = useDungThu()
+  const nangCap = useNangCap()
   const goc = goiGoc(s)
   if (!goc) {
     if (!laMobile || s.goi === 'PR') return null
@@ -79,10 +114,11 @@ export function DaiTraiNghiem() {
       </span>
       <div className="tn-nut">
         {!thu && <button type="button" className="btn sm tn-thu" onClick={dungThu.mo}>Dùng thử {SO_NGAY_DUNG_THU} ngày</button>}
-        <button type="button" className="btn sm acc tn-mua" onClick={() => nav(`${MAN_GOI}?mua=${s.goi}`)}><Icon n="sparkle" className="ic sm" />Nâng cấp {ten}</button>
+        <button type="button" className="btn sm acc tn-mua" onClick={() => nangCap.mo(s.goi)}><Icon n="sparkle" className="ic sm" />Nâng cấp {ten}</button>
         <button type="button" className="btn sm ghost" onClick={() => set(traiNghiemGoi(s, goc.goi))}>{thu?.con ? `Quay về gói ${GOI[goc.goi].ten}` : 'Thoát trải nghiệm'}</button>
       </div>
       {dungThu.hop}
+      {nangCap.hop}
     </div>
   )
 }
@@ -138,7 +174,7 @@ export function ManMau({ children }: { children: ReactNode }) {
   const { s } = useSession()
   const [chan, setChan] = useState(false)
   const dungThu = useDungThu()
-  const nav = useNavigate()
+  const nangCap = useNangCap()
   useEffect(() => {
     document.body.dataset.soLieuMau = '1'   // xuatBangExcel đọc cờ này
     // chặn Ctrl+S từ cửa sổ, trước phím tắt của form, kể cả khi con trỏ không nằm trong form
@@ -173,13 +209,14 @@ export function ManMau({ children }: { children: ReactNode }) {
             <div className="tn-nut">
               <button type="button" className="btn" onClick={() => setChan(false)}>Đóng</button>
               {thuGoi(s)
-                ? <button type="button" className="btn acc" onClick={() => nav(`${MAN_GOI}?mua=${s.goi}`)}>Nâng cấp {GOI[s.goi].ten}</button>
+                ? <button type="button" className="btn acc" onClick={() => { setChan(false); nangCap.mo(s.goi) }}>Nâng cấp {GOI[s.goi].ten}</button>
                 : <button type="button" className="btn acc" onClick={() => { setChan(false); dungThu.mo() }}><Icon n="sparkle" className="ic sm" />Dùng thử {SO_NGAY_DUNG_THU} ngày</button>}
             </div>
           </div>
         </div>
       )}
       {dungThu.hop}
+      {nangCap.hop}
     </div>
   )
 }

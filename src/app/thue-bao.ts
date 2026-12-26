@@ -22,8 +22,8 @@ export const chuoiNgay = (d: Date) => `${String(d.getDate()).padStart(2, '0')}/$
 export const congNgay = (n: number) => chuoiNgay(new Date(HOM_NAY.getFullYear(), HOM_NAY.getMonth(), HOM_NAY.getDate() + n))
 export const conNgay = (han: string) => Math.round((+sangNgay(han) - +HOM_NAY) / 86_400_000)
 /** Thời hạn bán được (năm) và số tháng tặng thêm */
-export type SoNam = 1 | 2
-export const THANG_TANG: Record<SoNam, number> = { 1: 0, 2: 2 }
+export type SoNam = 1 | 2 | 3
+export const THANG_TANG: Record<SoNam, number> = { 1: 0, 2: 2, 3: 6 }
 /** Gia hạn: còn hạn thì cộng tiếp vào hạn cũ, hết hạn thì tính từ hôm nay (không ân hạn) */
 export function hanMoi(han?: string, nam: SoNam = 1) {
   const goc = han && conNgay(han) >= 0 ? sangNgay(han) : HOM_NAY
@@ -86,7 +86,7 @@ export const quyDoi = (ngay: number, cu: GoiTraPhi, moi: GoiTraPhi, chuoi: boole
 export const hanDoiGoi = (ngay: number, nam: SoNam = 1) => hanMoi(congNgay(ngay), nam)
 
 export const CAU_HOI: [string, string][] = [
-  ['Mua lần đầu thì trả những gì?', `Phí thuê bao 1 hoặc 2 năm cho từng cửa hàng (mua 2 năm được tặng 2 tháng) và phí triển khai ban đầu ${vnd(PHI_NGAY)} mỗi ngày (bắt buộc, tối thiểu 1 ngày).`],
+  ['Mua lần đầu thì trả những gì?', `Phí thuê bao 1, 2 hoặc 3 năm cho từng cửa hàng (mua 2 năm được tặng 2 tháng, mua 3 năm được tặng 6 tháng) và phí triển khai ban đầu ${vnd(PHI_NGAY)} mỗi ngày (bắt buộc, tối thiểu 1 ngày).`],
   ['Khi nào được ưu đãi đơn vị?', `Khi số cửa hàng đang còn hạn cộng số cửa hàng mua trong đơn từ ${CHUOI_TU} trở lên. Giá ưu đãi áp cho cả đơn.`],
   ['Mua thêm cho cửa hàng khác sau này thế nào?', 'Khi đã dùng gói trả phí, tích cửa hàng trong danh sách hoặc vào mục Mua thêm cửa hàng để mua. Mỗi cửa hàng có hạn riêng, tính từ ngày mua.'],
   ['Cần thêm buổi triển khai hoặc hỗ trợ?', `Chọn thêm buổi trong đơn hàng, hoặc bấm "Mua phí hỗ trợ thêm". Giá ${vnd(PHI_BUOI)} mỗi buổi.`],

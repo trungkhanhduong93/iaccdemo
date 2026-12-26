@@ -92,7 +92,10 @@ export function Topbar({ onSearch }: { onSearch?: () => void }) {
       {goc && !coDaiDuoi && <button type="button" className="tb-dung-thu" title={`Đang trải nghiệm gói ${GOI[s.goi].ten}`} onClick={() => set(traiNghiemGoi(s, goc.goi))}>
         <Icon n="swap" className="ic sm" /><span>Quay về gói <b>{GOI[goc.goi].ten}</b></span></button>}
       {/* chỉ gợi ý gói cao hơn gói đang dùng thật; về gói thật bằng nút Quay về (T1143) */}
-      {goiCao.length > 0 && <Dropdown btnClass="demo" align="end" width={330} title="Bấm để trải nghiệm giao diện các gói khác"
+      {/* chỉ còn một gói cao hơn thì bấm là vào luôn, không sổ danh sách; đang trải nghiệm gói đó thì ẩn (T1164) */}
+      {goiCao.length === 1 && !goc && <button type="button" className="demo" title={`Bấm để trải nghiệm giao diện gói ${GOI[goiCao[0]].ten}`} onClick={() => set(traiNghiemGoi(s, goiCao[0]))}>
+        <Icon n="sparkle" className="ic sm" /><span>Trải nghiệm</span><Pk g={goiCao[0]} /></button>}
+      {goiCao.length > 1 && <Dropdown btnClass="demo" align="end" width={330} title="Bấm để trải nghiệm giao diện các gói khác"
         label={<><Icon n="sparkle" className="ic sm" /><span>Trải nghiệm gói</span><Pk g={goc ? s.goi : goiGoiY} /><Icon n="chevd" className="ic sm" /></>}>
         {dong => <>
           <MenuHead right={<span className="chip warn">Bản mẫu</span>}>Trải nghiệm gói</MenuHead>
