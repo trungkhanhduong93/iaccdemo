@@ -260,7 +260,7 @@ function Sidebar({ mod, onSearch, onXemMoi }: { mod: ModuleDef; onSearch: () => 
                   onMouseEnter={coMenuPhu ? e => onEnterItem(m, e.currentTarget) : undefined}
                   onMouseLeave={coMenuPhu ? onLeaveItem : undefined}
                 >
-                  <FigmaDuotoneIcon name={m.key} size={18} /><span>{tenPhanHe(m, s.goi).ngan}</span>{khoa && <Pk g={minGoiPhanHe(m)} />}{chinhXem && (!hienPhanHe(m, chinhXem) || (m.key === 'thue' && s.goi === 'PR' && chinhXem !== 'PR')) && <Pk g={s.goi} />}
+                  <FigmaDuotoneIcon name={m.key} size={18} /><span>{tenPhanHe(m, s.goi).ngan}</span>{khoa && <Pk g={minGoiPhanHe(m)} />}{chinhXem && (!hienPhanHe(m, chinhXem) || tenPhanHe(m, s.goi).ngan !== tenPhanHe(m, chinhXem).ngan) && <Pk g={s.goi} />}
                 </Link>
               )}
             </Fragment>
