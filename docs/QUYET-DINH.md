@@ -1623,3 +1623,5 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 
 - Người dùng dinhlanphuongipacc chốt (T1148): mã số thuế, loại hình đơn vị chỉ là căn cứ gắn nhãn Khuyên dùng, không khoá gói nào.
 - Hộ kinh doanh vẫn mua được Pro. Mua xong khách tự đổi Thông tin đơn vị.
+
+## QD153. Nâng cấp gói là mua cho cả đơn vị (đang soạn)
