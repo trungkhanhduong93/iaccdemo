@@ -13,6 +13,13 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 - T1167: Màn Gói thuê bao trên điện thoại trình bày lại: thông tin công ty, thẻ cửa hàng, ba ô chọn gói kèm giá và lợi ích.
 - T1167: Gia hạn trên điện thoại chọn cửa hàng dạng thẻ. Đơn hàng chia 2 trang, thanh toán xong có màn xác nhận.
 - T1167: Mua phí hỗ trợ thêm trên điện thoại chọn buổi sáng, buổi chiều bằng hai ô bấm.
+- T1167: Trang chủ trên điện thoại gói Plus, Pro có banner nhắc cửa hàng sắp hết hạn, đã hết hạn. Bấm vào là tới màn chọn cửa hàng gia hạn.
+- T1167: Màn Gói thuê bao trên điện thoại hiện 3 cửa hàng đầu, bấm Xem tất cả để xem hết. Cuối màn có nút gọi hỗ trợ, gói trả phí có thêm Lịch sử đơn hàng.
+- T1167: Thêm cửa hàng trên điện thoại chọn dạng thẻ. Đưa cửa hàng còn hạn gói trả phí vào Standard thì có cảnh báo mất số ngày, kèm lối Mua gói trả phí.
+- T1167: Cửa hàng mới thêm ở gói Standard nằm đầu danh sách, có nhãn Mới và nút Kiểm tra cấu hình chi tiết.
+- T1167: Đổi gói trên điện thoại có màn xác nhận, ghi gói đang dùng và gói mới.
+- T1167: Đang dùng thử trên điện thoại, đổi sang đơn vị khác rồi quay lại vẫn ở gói dùng thử.
+- T1167: Mũi tên đầu màn Gói thuê bao trên điện thoại lùi từng bước, không thoát hẳn khỏi màn.
 
 ## 26/12/2026
 
