@@ -7,14 +7,13 @@ import { laPhieuDongBo } from '../../modules/mua-hang/dong-bo-ivt'
 import { fold, money } from '../format'
 import { QUY_TIEN, theCuaPhieu } from '../generic/ChungTuForm'
 import { MLichSu } from './MLichSu'
-import { useDongChungTu } from '../generic/VoucherScreen'
 import { ThongBao } from '../ThongBao'
 import type { Dong } from '../generic/gen'
-import { tenTk, tinhButToan } from './butToan'
+import { heThongTk } from '../../modules/danh-muc/he-thong-tk'
 import { CUA_HANG, khoaSoDenCua } from '../../data/mock'
 import { laLyChiPhi } from '../generic/danhMucStore'
-import { kieuGhiSoDv, tcNhuStandard } from '../../app/plan'
-import { tkQuyCua } from '../../modules/tien/dinh-khoan-pro'
+import { kieuGhiSoDv } from '../../app/plan'
+import { bosungDinhKhoan, COT_CHI_TIET, dsChiTiet } from '../../modules/tien/dinh-khoan-pro'
 
 export interface MDtThuChiXemProps extends ScreenProps {
   row: Row
@@ -101,47 +100,26 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
   const ghiChu = String(row._ghiChu || row.dienGiai || 'Tiền nhà 6 tháng')
   const theCpDs = Array.isArray(row._theCp) ? (row._theCp as string[]) : []
 
-  // Bút toán cho gói Plus, Pro
-  const { cfg } = useDongChungTu(sc, mod)
-  const btMau = useMemo(() => {
-    if (tcNhuStandard(s.goi)) return []   // gói Plus như Standard, không hiện bút toán (T733)
-    return tinhButToan(
-      cfg,
-      dsDong,
-      tongSoTien,
-      0,
-      0,
-      String(row.doiTuong ?? ''),
-      String(row.cn ?? ''),
-      s.cheDo,
-      isChi ? 'chi' : isThu ? 'thu' : 'cq',
-      row.loai === 'chi' || row.loai === 'thu' ? 'tienmat' : 'chuyenkhoan',
-    )
-  }, [s.goi, cfg, dsDong, tongSoTien, row, s.cheDo, isChi, isThu])
-
-  // Chuyển quỹ gói Pro: mỗi dòng một cặp, Nợ theo Đến quỹ, Có theo Từ quỹ như bản web (T1141). Ghi ở Chi tiết như Tiền mặt, Ngân hàng,
-  // không có thẻ Hạch toán riêng, giữ thẻ Đính kèm (T1172)
-  const tk = (so: string) => ({ so, ten: tenTk(so, s.cheDo).ten })
-  const dsButToan = isCq && kieuGhiSoDv(s) !== 'khong'
-    ? dsDong.flatMap(d => [
-        { kieu: 'no' as const, ...tk(tkQuyCua(denQuy)), tien: Number(d.tien) || 0 },
-        { kieu: 'co' as const, ...tk(tkQuyCua(tuQuy)), tien: Number(d.tien) || 0 },
-      ])
-    : btMau
-
-  const theHachToan = dsButToan.length > 0 && (
-    <div className="m-xp-the-ht" style={{ margin: '0 16px 16px' }}>
-      <div className="m-tc-nhom-chu" style={{ margin: '8px 0 4px' }}>HẠCH TOÁN</div>
-      <div className="m-tc-card-thong-tin" style={{ padding: '8px 12px' }}>
-        {dsButToan.map((bt, idx) => (
-          <div key={idx} className="m-xp-ht-dong m-ht-dong" style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}>
-            <span className="m-ht-tk" style={{ fontSize: '13px', color: '#1f2225' }}>
-              {bt.kieu === 'no' ? 'Nợ' : 'Có'} {bt.so} <i style={{ color: '#6b7280', fontStyle: 'normal' }}>({bt.ten})</i>
-            </span>
-            <span className="m-ht-so" style={{ fontSize: '13px', fontWeight: 600 }}>{money(bt.tien)} đ</span>
-          </div>
-        ))}
-      </div>
+  // Gói Pro: TK Nợ, TK Có và chi tiết đi kèm tài khoản nằm ngay trong từng dòng chi tiết (T1177), cùng quy tắc bổ sung với web.
+  // Chuyển quỹ: Nợ theo Đến quỹ, Có theo Từ quỹ (T1141)
+  const coTk = kieuGhiSoDv(s) === 'noco'
+  const dsDongTk = useMemo(
+    () => coTk ? bosungDinhKhoan(dsDong, { ...row, _quy: triQuy, _tuQuy: tuQuy, _denQuy: denQuy }, s) : dsDong,
+    [coTk, dsDong, row, triQuy, tuQuy, denQuy, s],
+  )
+  const taiKhoanDong = (d: Dong) => (
+    <div className="m-xp-the-ht m-t1177-tk">
+      {([['tkNo', 'Nợ'], ['tkCo', 'Có']] as const).map(([k, nhan]) => d[k] && (
+        <div key={k}>
+          <div className="m-xp-ht-dong"><span>{nhan} {d[k]} <i>({heThongTk(s.cheDo).find(t => t.so === d[k])?.ten})</i></span></div>
+          {COT_CHI_TIET.filter(([o, , , tk]) => tk === k && d[o]).map(([o, ten, loai]) => (
+            <div key={o} className="m-t1177-ct">
+              <span>{ten}</span>
+              <span>{dsChiTiet(loai).find(x => x.v === d[o])?.t ?? d[o]}</span>
+            </div>
+          ))}
+        </div>
+      ))}
     </div>
   )
 
@@ -334,11 +312,14 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
               CHI TIẾT ({dsDong.length} DÒNG)
             </div>
             <div className="m-tc-card-chi-tiet">
-              {dsDong.map((d, idx) => (
-                <div key={idx} className="m-tc-dong-muc">
-                  <div className="m-tc-stt-tron">{idx + 1}</div>
-                  <span className="m-tc-muc-ten">{d.ten || d.ly || ghiChu}</span>
-                  <span className="m-tc-muc-tien">{money(d.tien || tongSoTien)}</span>
+              {dsDongTk.map((d, idx) => (
+                <div key={idx} className={coTk ? 'm-t1177-dong' : undefined}>
+                  <div className="m-tc-dong-muc">
+                    <div className="m-tc-stt-tron">{idx + 1}</div>
+                    <span className="m-tc-muc-ten">{d.ten || d.ly || ghiChu}</span>
+                    <span className="m-tc-muc-tien">{money(d.tien || tongSoTien)}</span>
+                  </div>
+                  {coTk && taiKhoanDong(d)}
                 </div>
               ))}
               {dsDong.length > 1 && (
@@ -348,8 +329,6 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
                 </div>
               )}
             </div>
-
-            {theHachToan}
           </>
         )}
 

@@ -11,7 +11,6 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| T1177 | Điện thoại gói Pro, xem phiếu thu, chi, chuyển quỹ: đưa TK Nợ, TK Có và chi tiết đi kèm tài khoản vào từng dòng của thẻ Chi tiết, bỏ khối Hạch toán riêng | dinhlanphuongipacc | Đang làm | `MDtThuChiXem.tsx`, cuối `app.css` |
 | T1173 | Điện thoại, Xuất kho bán hàng: bấm Thêm mở màn lập giống phiếu bán hàng (có Kênh bán, Thanh toán ngay), chưa phải phiếu xuất kho. Gói Plus và Pro đều vậy | | Chờ | Thấy khi làm T1172. `MLapPhieu.tsx`, biến `laBanTay` đúng cả với 5.1.2 |
 | T1174 | `kiem_tra.py --nhanh` báo đỏ gói Plus: thanh tab chỉ có 94 màn. Ngưỡng 110 trong bộ kiểm đã cũ, có từ 13/11/2026 | | Chờ | Sửa ngưỡng ở `tools/kiem_tra.py`, hàm `main`, dòng `30 if goi == 'S' else 110` |
 | T1160 | Cách tính thuế GTGT, TNDN lưu chung cho mọi đơn vị: đổi sang đơn vị khác về Standard rồi quay lại thì đơn vị cũ bị về tính theo tỷ lệ |  | Chờ | Thấy khi làm T1157. Sửa `session.tsx`: nhớ `ppGtgt`, `ppTndn` theo đơn vị như `cheDoDv` |

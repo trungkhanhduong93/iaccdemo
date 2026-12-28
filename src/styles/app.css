@@ -57891,3 +57891,11 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .cshd-trong { margin: 0; padding: 24px 16px; text-align: center; font-size: 14px; color: var(--muted); }
 .cshd-gui { flex: none; height: 48px; margin: 10px 16px 0; border: 0; border-radius: 12px; background: var(--blue); color: var(--white); font-size: 15px; font-weight: 600; }
 .cshd-gui:disabled { background: var(--line); color: var(--muted); }
+
+/* ── Điện thoại, xem phiếu thu, chi, chuyển quỹ gói Pro: TK Nợ, TK Có trong từng dòng chi tiết (T1177) ── */
+.m-t1177-dong + .m-t1177-dong { border-top: 1px solid var(--line); }
+.m-t1177-dong .m-t1177-tk { margin: 0 0 12px 32px; padding: 0; border: 0; border-radius: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--ink); }
+.m-t1177-tk i { font-style: normal; color: var(--muted); }
+.m-t1177-ct { display: flex; justify-content: space-between; gap: 12px; margin-top: 4px; font-size: 12px; }
+.m-t1177-ct > :first-child { flex: none; color: var(--muted); }
+.m-t1177-ct > :last-child { text-align: right; overflow-wrap: anywhere; }

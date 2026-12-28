@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1177 | Điện thoại gói Pro, xem phiếu thu, chi, chuyển quỹ: TK Nợ, TK Có và chi tiết đi kèm tài khoản nằm trong từng dòng của thẻ Chi tiết, bỏ khối Hạch toán riêng | dinhlanphuongipacc | 28/12/2026 | `2026-12-28-dinhlanphuongipacc-tk-no-co-trong-dong-chi-tiet.md` |
 | T1176 | Điện thoại: chi tiết Bán hàng POS giống Bán hàng, thêm Mã đơn POS, Số đơn POS, Thông tin VAT; Lập bán hàng tích Xuất HĐĐT thì hiện khối Thông tin hoá đơn VAT | dinhlanphuongipacc | 28/12/2026 | `2026-12-28-dinhlanphuongipacc-ban-hang-pos-dien-thoai.md` |
 | T1175 | Điện thoại, xem hoá đơn điện tử: bấm Chia sẻ ra tấm chọn người nhận, ứng dụng (Zalo, Messenger, Telegram, WhatsApp, Email) hoặc lưu file PDF | Trum | 28/12/2026 | `2026-12-28-trum-chia-se-hoa-don-dien-thoai.md` |
 | T1172 | Điện thoại gói Pro: menu Nghiệp vụ và giao diện chứng từ giống gói Plus, thêm tab Hạch toán ở các chứng từ trừ Thu chi, bút toán ghi tên hàng hoá | dinhlanphuongipacc | 28/12/2026 | `2026-12-28-dinhlanphuongipacc-dien-thoai-pro-giong-plus.md` |
