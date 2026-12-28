@@ -86,6 +86,7 @@ const BO_SUNG: (Omit<Feature, 'g'> & { g: Goi[] })[] = [
   { c: '4.2.5', m: 3, n: 'Chi tiết nhập', grp: 'Sổ sách, báo cáo', g: ['S', 'PL', 'PR'], gd: 2, ivt: 0 },   // PhuongXT thêm (T63)
   { c: '4.2.6', m: 3, n: 'Mua hàng theo ngày', grp: 'Sổ sách, báo cáo', g: ['PL', 'PR'], gd: 2, ivt: 0 },   // gói Standard ẩn tạm (T251)
   { c: '5.2.8', m: 4, n: 'Sổ chi tiết vật liệu, dụng cụ, sản phẩm, hàng hoá', grp: 'Sổ sách, báo cáo', g: ['PL', 'PR'], gd: 2, ivt: 0 },   // gói Standard bỏ (T52)
+  { c: '5.2.16', m: 4, n: 'Bảng tổng hợp chi tiết vật liệu, dụng cụ, sản phẩm, hàng hoá', grp: 'Sổ sách, báo cáo', g: ['PR'], gd: 2, ivt: 0 },   // TT99 và TT133 (T1191)
   { c: '6.2.4', m: 5, n: 'Sổ theo dõi nghĩa vụ thuế GTGT', grp: 'Báo cáo', g: ['PL', 'PR'], gd: 2, ivt: 0 },
   { c: '6.2.5', m: 5, n: 'Sổ theo dõi nghĩa vụ thuế khác', grp: 'Báo cáo', g: ['S', 'PL', 'PR'], gd: 2, ivt: 0 },
   { c: '7.2.3', m: 6, n: 'Thẻ tài sản cố định', grp: 'Sổ sách, báo cáo', g: ['PR'], gd: 2, ivt: 0 },
@@ -105,7 +106,7 @@ const CHEN_SAU: Record<string, string[]> = {
   '3.2.4': ['3.2.5'],
   '4.1.3': ['4.1.7'],
   '4.2.2': ['4.2.3', '4.2.4', '4.2.5', '4.2.6'],
-  '5.2.7': ['5.2.8'],
+  '5.2.7': ['5.2.8', '5.2.16'],
   '6.2.3': ['6.2.4', '6.2.5'],
   '7.2.2': ['7.2.3', '7.2.4', '7.2.5'],
   '10.3.1': ['10.4.1', '10.4.2', '10.4.3', '10.4.4', '10.4.5'],

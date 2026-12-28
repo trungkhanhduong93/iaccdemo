@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 28/12/2026
 
+- T1191: Web và điện thoại gói Pro, TT99 và TT133: nhóm báo cáo Kho có thêm Bảng tổng hợp chi tiết vật liệu, dụng cụ, sản phẩm, hàng hoá (S11-DN, S07-DNN). Mỗi mặt hàng một dòng, có mã hàng hoá, Tk kho và số tiền tồn đầu, nhập, xuất, tồn cuối. Lọc được theo tài khoản, kho, hàng hoá, nhóm hàng hoá. Số tiền khớp Báo cáo xuất nhập tồn.
 - T1190: Web và điện thoại gói Pro, TT99 và TT133: nhóm báo cáo Kho có thêm Sổ chi tiết vật liệu, dụng cụ, sản phẩm, hàng hoá (S10-DN, S06-DNN). Bắt buộc chọn một hàng hoá, lọc thêm được theo cửa hàng, kho, nhóm hàng hoá. Số khớp Báo cáo xuất nhập tồn. Cuối bảng có cột TK kho. Trên web, Tuỳ chỉnh bật thêm được cột nhóm hàng hoá, kho hàng, đối tượng, ghi chú.
 - T1188: Web và điện thoại gói Pro, TT99 và TT133: nhóm báo cáo Thu chi có thêm Sổ nhật ký thu tiền (S03a1-DN, S03a1-DNN), Sổ nhật ký chi tiền (S03a2-DN, S03a2-DNN). Mỗi tài khoản đối ứng một cột. Lọc được theo tài khoản tiền mặt, và theo cửa hàng khi xem tất cả cửa hàng. Dòng cộng khớp cột Thu, cột Chi của Sổ quỹ tiền mặt.
 - T1189: Web và điện thoại gói Pro, TT99 và TT133: thêm Sổ cái theo hình thức Nhật ký chung (S03b-DN, S03b-DNN) trong nhóm báo cáo Sổ chi tiết mới, ngay trên nhóm Tổng hợp. Lọc được theo cửa hàng và tài khoản, chọn được cả tài khoản tổng hợp (111, 112, 333). Số dư, phát sinh khớp Bảng cân đối số phát sinh.

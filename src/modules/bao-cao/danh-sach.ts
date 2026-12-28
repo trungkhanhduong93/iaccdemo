@@ -154,6 +154,10 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
       { k: KHOA_LOC_NGUON.kho, nhan: 'Kho', kieu: 'chonNhieu', cheDo: ['TT133', 'TT99'], ds: khoCuaCn, ngoai: true },
       { k: KHOA_LOC_NGUON.nhom, nhan: 'Nhóm hàng hoá', kieu: 'chonNhieu', cheDo: ['TT133', 'TT99'], ds: () => [...new Set(HANG_XNT.map(h => h.nhom))], ngoai: true },
     ] },
+  // S11-DN, S07-DNN: chỉ quản lý tiền, lọc theo tài khoản kho, kho, hàng hoá, nhóm hàng hoá (T1191)
+  '5.2.16': { loai: 'so', kho: 'ngang', cheDo: ['TT133', 'TT99'], kyHieu: { TT133: 'S07-DNN', TT99: 'S11-DN' }, ten: { TT133: 'Bảng tổng hợp chi tiết vật liệu, dụng cụ, sản phẩm, hàng hoá', TT99: 'Bảng tổng hợp chi tiết vật liệu, dụng cụ, sản phẩm, hàng hoá' },
+    congCot: ['gt0', 'gtn', 'gtx', 'gt1'], anKhongPS: true, boTuSinh: ['Tài khoản', 'Tk kho'],   // cột Tk kho không sinh thêm ô lọc
+    loc: [{ k: 'tkLoc', nhan: 'Tài khoản', kieu: 'chonNhieu', ds: (_, cd) => heThongTk(cd ?? 'TT99').filter(t => /^15[2356]/.test(t.so)).map(t => `${t.so} - ${t.ten}`) }, ...LOC_KHO_BC] },
   // Tổng hợp, chi tiết nhập kho, xuất kho, hàng trả lại (T157)
   // Bộ lọc kho, hàng hoá, nhóm hàng hoá lọc dòng hàng trước khi cộng (T207)
   '5.2.9': baoCao('ngang', { loc: LOC_KHO_BC, anKhongPS: true }),
@@ -257,8 +261,8 @@ const GIU_TT58 = ['2.2.5', '2.2.7', '3.2.5', '5.2.8', '6.2.4', '6.2.5', '7.2.1',
 const GIU_BCTC_TT = ['10.2.1', '10.2.2', '10.2.3', '10.2.4', '10.2.5', '10.2.6']
 /** Bộ sổ báo cáo TSCĐ theo TT99, TT133: 7.2.1..7.2.5 (T1131) */
 const GIU_TSCD_TT = ['7.2.1', '7.2.2', '7.2.3', '7.2.4', '7.2.5']
-/** Sổ kế toán theo TT99, TT133 (T1183, T1189, T1188, T1190): Sổ nhật ký chung, Sổ cái, Sổ nhật ký thu tiền, chi tiền, Sổ chi tiết vật liệu */
-const GIU_SO_TT = ['2.2.4', '10.4.5', '2.2.10', '2.2.11', '5.2.8']
+/** Sổ kế toán theo TT99, TT133 (T1183, T1189, T1188, T1190): Sổ nhật ký chung, Sổ cái, Sổ nhật ký thu tiền, chi tiền, Sổ chi tiết vật liệu, Bảng tổng hợp chi tiết vật liệu (T1191) */
+const GIU_SO_TT = ['2.2.4', '10.4.5', '2.2.10', '2.2.11', '5.2.8', '5.2.16']
 /** Hộ kinh doanh TT152 (T179): S1a, S2a, S2b-HKD (3.2.5), S2c (10.4.1), S2d (5.2.8), S2e (2.2.7); doanh nghiệp gói Standard chạy TT58 nên không có các sổ này (T632) */
 const GIU_TT152_HKD = ['2.2.7', '3.2.5', '5.2.8', '10.4.1']
 export const giuBC = (code: string | undefined, cheDo: CheDo, hkd = false) =>

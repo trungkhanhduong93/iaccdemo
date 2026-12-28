@@ -7,6 +7,7 @@ import { dinhMucTon, nhapXuat, tonTucThoi } from './data'
 import { TonKhoBanDau } from './TonKhoBanDau'
 import { TheKho } from './TheKho'
 import { SO_CHI_TIET_VAT_LIEU } from './so-chi-tiet-vat-lieu'
+import { TONG_HOP_VAT_LIEU } from './tong-hop-vat-lieu'
 import { MAN_KK, mauDieuChinh, mauKiemKe } from './dieu-chinh'
 import { PhieuSanXuat } from './PhieuSanXuat'
 import { CongThucScreen } from './CongThuc'
@@ -159,6 +160,7 @@ const kho: ModuleDef = {
     '5.2.6': { report: { kieu: 'dinhmuc' } },
     '5.2.7': { report: { kieu: 'dinhmuc' } },
     '5.2.8': { report: SO_CHI_TIET_VAT_LIEU },   // TT58, TT152 vẽ mẫu riêng ở renderReport
+    '5.2.16': { report: TONG_HOP_VAT_LIEU },
   }, NGAN).filter(sc => sc.code !== '5.1.2')))), ...BAO_CAO_MOI])),   // Xuất kho bán hàng 5.1.2 ở Bán hàng (T887)
 }
 export default kho

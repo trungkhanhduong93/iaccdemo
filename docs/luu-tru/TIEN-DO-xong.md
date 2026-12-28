@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1191 | Gói Pro, TT99 và TT133: Bảng tổng hợp chi tiết vật liệu, dụng cụ, sản phẩm, hàng hoá (5.2.16, S11-DN, S07-DNN) ở nhóm báo cáo Kho, chỉ có số tiền, thêm cột Mã hàng hoá, Tk kho | dinhlanphuongipacc | 28/12/2026 | `2026-12-28-dinhlanphuongipacc-bang-tong-hop-vat-lieu.md` |
 | T1190 | Gói Pro, TT99 và TT133: Sổ chi tiết vật liệu, dụng cụ, sản phẩm, hàng hoá (5.2.8, S10-DN, S06-DNN) ở nhóm báo cáo Kho, bắt buộc chọn hàng hoá | dinhlanphuongipacc | 28/12/2026 | `2026-12-28-dinhlanphuongipacc-so-chi-tiet-vat-lieu.md` |
 | T1188 | Gói Pro, TT99 và TT133: Sổ nhật ký thu tiền (2.2.11), Sổ nhật ký chi tiền (2.2.10) ở nhóm báo cáo Thu chi, mỗi tài khoản đối ứng một cột | dinhlanphuongipacc | 28/12/2026 | `2026-12-28-dinhlanphuongipacc-so-nhat-ky-thu-chi-tien.md` |
 | T1189 | Gói Pro, TT99 và TT133: Sổ cái hình thức Nhật ký chung (10.4.5) ở nhóm báo cáo Sổ chi tiết mới; nhóm Báo cáo tài chính chuyển xuống dưới nhóm Tổng hợp | dinhlanphuongipacc | 28/12/2026 | `2026-12-28-dinhlanphuongipacc-so-cai.md` |

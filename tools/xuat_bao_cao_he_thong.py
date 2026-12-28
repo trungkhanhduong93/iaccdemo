@@ -533,6 +533,7 @@ def main():
         ('Báo cáo F&B', '5.2.5', 'Đối chiếu xuất kho thực tế với định lượng POS', 'Kho hàng', 'A4 Ngang', '-', '-', '-', 'PL, PR', 'Đặc thù F&B iPOS'),
         ('Báo cáo F&B', '5.2.6', 'Báo cáo tiêu hao nguyên vật liệu chính', 'Kho hàng', 'A4 Dọc', '-', '-', '-', 'PL, PR', 'Đặc thù F&B iPOS'),
         ('Sổ chi tiết NVL', '5.2.8', 'Sổ chi tiết vật liệu, dụng cụ, sản phẩm, hàng hoá', 'Kho hàng', 'A4 Ngang', 'S2c-DNSN', 'S06-DNN', 'S10-DN', 'PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
+        ('Sổ chi tiết NVL', '5.2.16', 'Bảng tổng hợp chi tiết vật liệu, dụng cụ, sản phẩm, hàng hoá', 'Kho hàng', 'A4 Ngang', '-', 'S07-DNN', 'S11-DN', 'PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
 
         # Thuế GTGT
         ('Bảng kê thuế', '6.2.1', 'Bảng kê hoá đơn hàng hoá dịch vụ mua vào', 'Thuế GTGT', 'A4 Ngang', '01-2/GTGT', '01-2/GTGT', '01-2/GTGT', 'S, PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
