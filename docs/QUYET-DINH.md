@@ -1661,7 +1661,7 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 ## QD156. Điện thoại gói Pro giống gói Plus, thêm tab Hạch toán (28/12/2026)
 
 - dinhlanphuongipacc chốt 28/12/2026 (T1172). Chỉ áp dụng cho điện thoại, web giữ nguyên.
-- Menu và giao diện chứng từ gói Pro lấy gói Plus làm chuẩn. Bán hàng POS không có tab Hoá đơn bán hàng, Bán nội bộ. Mua hàng không có tab Chi phí mua hàng. Chi phí chờ phân bổ không có tab Tăng, giảm CCDC và Kiểm kê CCDC.
+- Menu và giao diện chứng từ gói Pro lấy gói Plus làm chuẩn. Bán hàng POS không có tab Hoá đơn bán hàng, Bán nội bộ; Bán nội bộ là menu riêng của gói Pro. Mua hàng không có tab Chi phí mua hàng. Chi phí chờ phân bổ không có tab Tăng, giảm CCDC và Kiểm kê CCDC.
 - Gói Pro giữ ba menu riêng: Kê khai mua vào, Danh sách TSCĐ, Xuất sản xuất. Kê khai thuế vẫn chỉ có ở gói Plus.
 - Chứng từ gói Pro có tab Hạch toán như Mua hàng. Bút toán của dòng hàng nào thì ghi tên hàng hoá đó, kể cả dòng thuế.
 - Thu chi (Tiền mặt, Ngân hàng, Chuyển quỹ) không có tab Hạch toán. TK Nợ, TK Có nằm ở Chi tiết và màn lập phiếu, có tab Đính kèm.

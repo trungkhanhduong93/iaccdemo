@@ -10,6 +10,7 @@
 - `MXemPhieu.tsx`, `MBanHangTay.tsx`, `MXuatBanPos.tsx`: thêm tab Hạch toán cho chứng từ bán hàng, kho, kiểm kê, tổng hợp. Bỏ Hạn thanh toán.
 - `MDtThuChiXem.tsx`: phiếu chuyển quỹ có tab Đính kèm, Nợ/Có nằm ở Chi tiết, bỏ tab Hạch toán.
 - `MNghiepVu.tsx`, `Screen.tsx`, `MobileShell.tsx`: mục Bán hàng của gói Pro mở `3-1-1?tay=1` như gói Plus, chung dữ liệu với web. Đường dẫn cũ `3-1-7` vẫn mở được.
+- `MNghiepVu.tsx`, `MDsChungTuChuan.tsx`: Bán nội bộ là menu riêng của gói Pro.
 - `MLapPhieu.tsx`: ô Xuất kho BH cho gói Pro, khối Hạch toán ghi tên hàng hoá, bỏ ô Hạn thanh toán.
 - `MDsChungTuChuan.tsx`, `MChungTu.tsx`, `MCcdc.tsx`: bỏ các tab chỉ gói Pro có.
 - `tools/kiem_tra.py`: ca phiếu chuyển quỹ theo thẻ mới.
