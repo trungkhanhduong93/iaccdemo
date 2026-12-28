@@ -1657,3 +1657,5 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - Mua gói khi đang dùng thử: hạn tính từ ngày mua, không cộng ngày dùng thử còn lại.
 - Mỗi mã số thuế dùng thử một lần, tính chung Plus và Pro. Xem gói khác hoặc quay về gói cũ thì ngày dùng thử vẫn tính tiếp.
 - Riêng bản demo: tải lại trang (F5) thì xoá lượt dùng thử để thử lại được (Trum chốt). Bản thật không làm vậy.
+
+## QD156. Điện thoại gói Pro giống gói Plus, thêm tab Hạch toán (đang soạn)
