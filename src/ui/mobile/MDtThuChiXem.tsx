@@ -1,4 +1,4 @@
-import { useMemo, useState, type FC } from 'react'
+import { Fragment, useMemo, useState, type FC } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { Row, ScreenProps } from '../../modules/types'
 import { duongDan } from '../../app/registry'
@@ -9,11 +9,13 @@ import { QUY_TIEN, theCuaPhieu } from '../generic/ChungTuForm'
 import { MLichSu } from './MLichSu'
 import { ThongBao } from '../ThongBao'
 import type { Dong } from '../generic/gen'
+import { DS_LOAI_THUE_DONG } from '../../modules/danh-muc/thue-suat'
+import type { DongKkHd } from '../generic/KeKhaiHoaDon'
 import { heThongTk } from '../../modules/danh-muc/he-thong-tk'
 import { CUA_HANG, khoaSoDenCua } from '../../data/mock'
 import { laLyChiPhi } from '../generic/danhMucStore'
 import { kieuGhiSoDv } from '../../app/plan'
-import { bosungDinhKhoan, COT_CHI_TIET, dsChiTiet } from '../../modules/tien/dinh-khoan-pro'
+import { bosungDinhKhoan, chuanChiTiet, COT_CHI_TIET, dsChiTiet } from '../../modules/tien/dinh-khoan-pro'
 
 export interface MDtThuChiXemProps extends ScreenProps {
   row: Row
@@ -107,6 +109,10 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
     () => coTk ? bosungDinhKhoan(dsDong, { ...row, _quy: triQuy, _tuQuy: tuQuy, _denQuy: denQuy }, s) : dsDong,
     [coTk, dsDong, row, triQuy, tuQuy, denQuy, s],
   )
+  // Phiếu chi có hoá đơn: tổng phiếu gồm tiền thuế ở phần Kê khai hoá đơn, như tab Kê khai hoá đơn của web (T1177)
+  const coHd = isChi && Boolean(row._coHd)
+  const dsKk = coHd ? (row._kkHd as DongKkHd[] | undefined) ?? [] : []
+  const tongDong = coHd ? dsDong.reduce((a, d) => a + (Number(d.tien) || 0), 0) : tongSoTien
   const taiKhoanDong = (d: Dong) => (
     <div className="m-xp-the-ht m-t1177-tk">
       {([['tkNo', 'Nợ'], ['tkCo', 'Có']] as const).map(([k, nhan]) => d[k] && (
@@ -287,6 +293,16 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
                 <span className="tri">{ghiChu}</span>
               </div>
 
+              {coHd && [['Số hoá đơn', row._soHd], ['Ký hiệu hoá đơn', row._kyHieuHd], ['Ngày hoá đơn', row._ngayHd]].map(([nhan, tri]) => (
+                <Fragment key={String(nhan)}>
+                  <div className="m-tc-vach-ngang" />
+                  <div className="m-tc-dong-thong-tin">
+                    <span className="nhan">{String(nhan)}</span>
+                    <span className="tri">{String(tri || '—')}</span>
+                  </div>
+                </Fragment>
+              ))}
+
               {theCpDs.length > 0 && (
                 <>
                   <div className="m-tc-vach-ngang" />
@@ -329,10 +345,36 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
               {dsDong.length > 1 && (
                 <div className="m-tc-dong-tong-muc">
                   <span>Tổng cộng ({dsDong.length} dòng)</span>
-                  <span className="so">{money(tongSoTien)} đ</span>
+                  <span className="so">{money(tongDong)} đ</span>
                 </div>
               )}
             </div>
+
+            {dsKk.length > 0 && (
+              <>
+                <div className="m-tc-nhom-chu">KÊ KHAI HOÁ ĐƠN ({dsKk.length} DÒNG)</div>
+                <div className="m-tc-card-chi-tiet m-t1177-kk">
+                  {dsKk.map((k, i) => (
+                    <div key={i} className="m-t1177-dong">
+                      <div className="m-tc-dong-muc">
+                        <div className="m-tc-stt-tron">{i + 1}</div>
+                        <span className="m-tc-muc-ten">
+                          {k.hhdv}
+                          <small>Thuế suất {DS_LOAI_THUE_DONG.find(t => t.v === k.loaiThue)?.t ?? k.loaiThue} · Trước thuế {money(k.tien)}</small>
+                        </span>
+                        <span className="m-tc-muc-tien">{money(k.thue)}</span>
+                      </div>
+                      {/* Dòng không có tiền thuế thì không sinh bút toán thuế, như danh sách bút toán của web */}
+                      {coTk && k.thue > 0 && taiKhoanDong(chuanChiTiet({ ma: '', ten: k.hhdv, dvt: '', sl: 1, gia: k.thue, tien: k.thue, ts: 0, thue: 0, tkNo: k.tkThue, tkCo: k.tkDu }, String(row.doiTuong ?? '')))}
+                    </div>
+                  ))}
+                  <div className="m-tc-dong-tong-muc">
+                    <span>Tổng tiền thuế</span>
+                    <span className="so">{money(dsKk.reduce((a, k) => a + (k.thue || 0), 0))} đ</span>
+                  </div>
+                </div>
+              </>
+            )}
           </>
         )}
 

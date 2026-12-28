@@ -10,6 +10,7 @@
 - Tài khoản lấy bằng `bosungDinhKhoan` như web. Phiếu chuyển quỹ có dòng đã ghi sẵn tài khoản thì theo dòng đó, trước đây luôn theo Từ quỹ, Đến quỹ ở đầu phiếu.
 - Số tiền không lặp lại ở từng tài khoản vì bằng số tiền của dòng.
 - Trình bày theo cột: nhãn Nợ, Có màu, số tài khoản, tên tài khoản. Chi tiết đi kèm nằm một dòng, nội dung thẳng mép với tên tài khoản.
+- Phiếu chi có hoá đơn: đầu phiếu thêm Số, Ký hiệu, Ngày hoá đơn. Dưới Chi tiết có khối Kê khai hoá đơn: thuế suất, tiền trước thuế, tiền thuế, TK Nợ thuế, TK Có. Phiếu mẫu PC2610-0301 đến PC2610-0304.
 - `src/styles/app.css`: mục T1177 cuối file.
 
 ## Đã kiểm
@@ -20,6 +21,7 @@
 
 ## Dở dang, việc tiếp theo
 
+- Form sửa phiếu trên điện thoại (`MDtThuChiLap.tsx`) chưa có phần hoá đơn. Sửa tiền một dòng thì tổng phiếu tính lại theo dòng, mất phần thuế.
 - Chưa làm mới Excel báo cáo hệ thống: `tools/xuat_bao_cao_he_thong.py` thiếu module `build_present` trên máy này.
 
 ## Bẫy, quyết định mới
