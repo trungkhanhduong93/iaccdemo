@@ -11,6 +11,7 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
+| T1184 | Thu chi, hộp Phiếu thu, chi FABi chưa đồng bộ: nới rộng, gọn cột còn Mã phiếu dạng #ABCDE, Ngày, Cửa hàng, Loại, PTTT, Lý do, Số tiền, Lỗi | Trum | Đang làm | `DongBoThuChiFabi.tsx`, `app.css` |
 | T1183 | Web gói Pro, TT99 và TT133: thêm Sổ nhật ký chung (2.2.4) vào nhóm báo cáo Tổng hợp, số lấy từ sổ cái, theo kiểu báo cáo chung | dinhlanphuongipacc | Đang làm | `danh-sach.ts`, `ReportScreen.tsx`, `tien/index.ts`, `tien/data.ts`, `tien/quy-trinh.ts`, `tong-hop/index.ts`, `tong-hop/quy-trinh.ts`, `tai-khoan-chi-tiet.ts` |
 | T1181 | Web, phiếu thu, chi: ô tài khoản quỹ chỉ hiện TK 111 với phiếu tiền mặt, TK 112 với phiếu ngân hàng; gói Standard bỏ nút Có hoá đơn ở phiếu chi | dinhlanphuongipacc | Đang làm | `ChungTuForm.tsx` |
 | T1179 | Điện thoại gói Plus, Pro: chi tiết Bán hàng, Bán hàng POS đưa nút Thanh toán xuống chân màn, giống phiếu mua hàng | dinhlanphuongipacc | Đang làm | `MBanHangTay.tsx`, `MXuatBanPos.tsx`, `MThanhToanNgay.tsx`, `app.css` |
