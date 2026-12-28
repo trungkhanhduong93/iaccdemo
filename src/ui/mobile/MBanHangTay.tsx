@@ -32,7 +32,6 @@ const LOC_TRONG: Record<KhoaLoc, string> = { cn: '', kh: '', lo: '', hd: '', tt:
 /** Loại chứng từ ghi trên dòng danh sách điện thoại: chứng từ bán ghi "Xuất bán" cho khỏi trùng tên mục Bán hàng (T838) */
 const TEN_LOAI_DS: Record<LoaiCt, string> = { ...TEN_LOAI_CT, XBAN: 'Xuất bán' }
 const LOAI_DS: LoaiCt[] = ['XBAN', 'HUYBAN', 'HDTHAYTHE', 'HDDIEUCHINH']
-export const TEN_HTTT: Record<string, string> = { congno: 'Công nợ', tienmat: 'Tiền mặt', chuyenkhoan: 'Chuyển khoản' }
 
 /** Tab Bán hàng của gói Plus ghi nhớ một lần: lập chứng từ xong bấm Đóng về đúng tab này, không về Bán hàng POS */
 let veTabTay = false
@@ -332,11 +331,11 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
                 </div>
               </div>
 
-              {/* Tình trạng thanh toán như phiếu nhập mua (T655): hình thức, đã thu / tổng, thanh tiến độ */}
+              {/* Tình trạng thanh toán như phiếu nhập mua (T655): đã thu / tổng, thanh tiến độ. Không ghi phương thức vì thu được nhiều lần, xem ở phiếu thu tham chiếu (T1175) */}
               <div className="m-t600-khung-tt">
                 <div className="m-t600-tt-tien-do-khu">
                   <div className="m-t600-tt-tien-do-hang">
-                    <span>Thanh toán · {TEN_HTTT[httt] ?? TEN_HTTT.congno}{httt !== 'congno' && ct._pttt ? ` (${ct._pttt})` : ''}</span>
+                    <span>Thanh toán</span>
                     <span className={`m-t600-chip-tt ${ttThu}`}>{TEN_TT_THU[ttThu]}</span>
                   </div>
                   <div className="m-t600-tt-tien-do-hang">

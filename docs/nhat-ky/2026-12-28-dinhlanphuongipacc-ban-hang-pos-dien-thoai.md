@@ -12,6 +12,7 @@
 - `MLapPhieu.tsx`: Lập bán hàng tích Xuất HĐĐT thì hiện khối Thông tin hoá đơn VAT: Người mua không lấy hoá đơn, Ký hiệu, Thông tin VAT, Email. Bấm Thông tin VAT mở hộp Thông tin hoá đơn của web (`HopNguoiMua`).
 - Danh sách Bán hàng POS, Bán hàng: nhãn trạng thái thanh toán dưới số tiền, thêm ô lọc Trạng thái thanh toán. Bán hàng POS bỏ dòng Thành tiền, ô lọc Thanh toán đổi tên thành Phương thức thanh toán.
 - Nút Thanh toán ngay ở thẻ đầu phiếu Bán hàng POS, Bán hàng khi còn phải thu: mở `MThanhToanNgay` (thêm thuộc tính `thu`), lập phiếu thu, báo có bằng `lapPhieuThuBan`, ghi như Thu tiền ngay trên web. Bán hàng POS gói Standard không có nút, theo T1073.
+- Thẻ đầu phiếu Bán hàng POS, Bán hàng chỉ ghi Thanh toán, không ghi phương thức: một phiếu thu được nhiều lần, phiếu thu đã có ở Tham chiếu.
 - `app.css`: bỏ mục CSS T651 không còn dùng, thêm mục T1175 ở cuối file.
 
 ## Đã kiểm

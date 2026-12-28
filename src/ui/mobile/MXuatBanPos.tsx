@@ -41,7 +41,7 @@ import { quayLaiMobile } from './quayLai'
 import { MButToan } from './MButToan'
 import { capPhieu } from './capButToan'
 import type { Dong } from '../generic/gen'
-import { Dg, DgThamChieu, HangBanXem, MBanHangTay, TEN_HTTT, layVeTabTay } from './MBanHangTay'
+import { Dg, DgThamChieu, HangBanXem, MBanHangTay, layVeTabTay } from './MBanHangTay'
 import { trangThaiXuatPos, useTaoXkbh } from '../../modules/ban-hang/taoXkbh'
 import { useDsPhieuXdl } from '../../modules/kho/xuat-dinh-luong'
 import { DI_XDL } from '../../modules/ban-hang/xdl-ban-tay'
@@ -347,13 +347,6 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
     return CUA_HANG.find(c => c.ten === donDangXem.cn)?.kho[0] ?? 'Kho mặc định'
   }, [donDangXem])
 
-  const ptttTen = useMemo(() => {
-    if (!donDangXem?.x) return ''
-    const x = donDangXem.x
-    const ds = PTTT.filter(([k]) => Number(x[k]) > 0).map(([, t]) => t)
-    return ds.length ? ds.join(', ') : 'Tiền mặt'
-  }, [donDangXem])
-
   // Đơn hàng POS, khách lấy hoá đơn GTGT, hoá đơn điện tử: cùng nguồn với chi tiết web (T651)
   const dp = useMemo(() => (donDangXem?.x ? donPosCua(donDangXem.x as XPos) : null), [donDangXem])
   // Chứng từ kèm hoá đơn FABi như dòng danh sách web (hdFabi): mở được hộp Xem hoá đơn của web
@@ -373,7 +366,6 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
     })
     toast(`Đã lập ${so}, thu ${money(tt.soTien)} đ`)
   }
-  const httt = ttThu !== 'da' ? 'congno' : dsThu[0]?.loai === 'thu' ? 'tienmat' : 'chuyenkhoan'
   // Tham chiếu như phiếu Bán hàng: phiếu thu đứng đầu, rồi phiếu Xuất kho bán hàng
   const soXdlDon = dsXdl.find(p => !p.btId && p.posId === donDangXem?.id)?.so
   const dsThamChieu = [
@@ -655,7 +647,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
               <div className="m-t600-khung-tt">
                 <div className="m-t600-tt-tien-do-khu">
                   <div className="m-t600-tt-tien-do-hang">
-                    <span>Thanh toán · {TEN_HTTT[httt]}{httt !== 'congno' && ptttTen ? ` (${ptttTen})` : ''}</span>
+                    <span>Thanh toán</span>
                     <span className={`m-t600-chip-tt ${ttThu}`}>{TEN_TT_THU[ttThu]}</span>
                   </div>
                   <div className="m-t600-tt-tien-do-hang">
