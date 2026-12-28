@@ -663,7 +663,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
             {kieu === 'noco' && tabCt === 'ht' ? <MButToan cap={capPos} /> : <>
               <div className="m-pb-nhom">THÔNG TIN CHUNG</div>
               <div className="m-pb-the m-pb-the-gon m-t655-gon">
-                <Dg nhan="Mã đơn POS">{donDangXem.maHd}</Dg>
+                <Dg nhan="Mã đơn POS">{donDangXem.maHd ? `#${String(donDangXem.maHd).slice(-5)}` : null}</Dg>
                 <Dg nhan="Số đơn POS">{dp?.soDon}</Dg>
                 <Dg nhan="Khách hàng" dam>{donDangXem.doiTuong}</Dg>
                 <Dg nhan="Ngày chứng từ">{donDangXem.ngay}</Dg>

@@ -6,7 +6,7 @@
 
 ## Đã làm
 
-- `MXuatBanPos.tsx`: chi tiết Bán hàng POS dùng khuôn của chi tiết Bán hàng. Thông tin chung có Mã đơn POS, Số đơn POS trước Khách hàng. Thông tin hoá đơn có Thông tin VAT, lấy tên đơn vị mua như web (T1020).
+- `MXuatBanPos.tsx`: chi tiết Bán hàng POS dùng khuôn của chi tiết Bán hàng. Thông tin chung có Mã đơn POS (dấu # và 5 ký tự cuối, như danh sách), Số đơn POS trước Khách hàng. Thông tin hoá đơn có Thông tin VAT, lấy tên đơn vị mua như web (T1020).
 - `MXuatBanPos.tsx`: thẻ đầu có tình trạng thu tiền, tính cả phiếu thu lập thêm trên web.
 - `MBanHangTay.tsx`: tách `HangBanXem` (hàng hoá, tổng cộng) và `DgThamChieu` để hai màn dùng chung.
 - `MLapPhieu.tsx`: Lập bán hàng tích Xuất HĐĐT thì hiện khối Thông tin hoá đơn VAT: Người mua không lấy hoá đơn, Ký hiệu, Thông tin VAT, Email. Bấm Thông tin VAT mở hộp Thông tin hoá đơn của web (`HopNguoiMua`).
