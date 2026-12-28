@@ -308,7 +308,8 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const [diaChi, setDiaChi] = useState(luuCu('diaChi') ?? traTu?.diaChi ?? nv?.dc ?? '45 Lê Thánh Tôn, Bến Nghé, Quận 1, TP.HCM')
   const [mst, setMst] = useState(luuCu('mst') ?? traTu?.mst ?? nv?.mst ?? '0319880101')
   // Phiếu chi tiền mặt có hoá đơn: tích Có hoá đơn thì đầu phiếu hiện Số hoá đơn, Ký hiệu, Ngày hoá đơn và có tab Kê khai hoá đơn
-  const [coHoaDon, setCoHoaDon] = useState(Boolean(row?._coHd))
+  const [tichHoaDon, setCoHoaDon] = useState(Boolean(row?._coHd))
+  const coHoaDon = tichHoaDon && s.goi === 'PR'   // hoá đơn ở phiếu chi chỉ có gói Pro (T1181)
   const [kkHd, setKkHd] = useState<DongKkHd[]>(() => (row?._kkHd as DongKkHd[] | undefined) ?? [])
   const [soHd, setSoHd] = useState(luuCu('soHd') ?? nv?.soHd ?? '0012345')
   const [ngayHd, setNgayHd] = useState(luuCu('ngayHd') ?? nv?.ngayHd ?? '07/10/2026')
@@ -439,6 +440,12 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const proTk = coTkGoi && laTien && (loaiPhieuTien === 'ctk' || loaiPhieuTien === 'thu' || loaiPhieuTien === 'chi' || loaiPhieuTien === 'bc' || loaiPhieuTien === 'unc' || loaiPhieuTien === 'cq')
   // Chứng từ khác không dùng tài khoản tiền mặt, tiền gửi (111, 112): phát sinh tiền phải lập phiếu thu, phiếu chi
   const dsTkPro = useMemo(() => proTk ? locTkChiTiet(heThongTk(s.cheDo), s.goi).filter(t => !laCtk || !/^11[12]/.test(t.so)).map(t => ({ v: t.so, t: `${t.so} - ${t.ten}` })) : undefined, [proTk, laCtk, s.cheDo, s.goi])
+  // Phía quỹ của phiếu thu (TK Nợ), chi (TK Có): tiền mặt chỉ lấy TK 111, ngân hàng chỉ lấy TK 112, như điện thoại (T1181)
+  const dsTkQuy = useMemo(() => {
+    const o = loaiPhieuTien === 'chi' || loaiPhieuTien === 'unc' ? 'tkCo' as const : loaiPhieuTien === 'thu' || loaiPhieuTien === 'bc' ? 'tkNo' as const : undefined
+    const dau = loaiPhieuTien === 'unc' || loaiPhieuTien === 'bc' ? '112' : '111'
+    return o && dsTkPro ? { o, ds: dsTkPro.filter(t => t.v.startsWith(dau)) } : undefined
+  }, [dsTkPro, loaiPhieuTien])
   const dsTkKho = useMemo(() => cotKhoPhieu ? locTkChiTiet(heThongTk(s.cheDo), s.goi).map(t => ({ v: t.so, t: `${t.so} - ${t.ten}` })) : undefined, [cotKhoPhieu, s.cheDo, s.goi])   // Tk đ/ứ của phiếu kho Pro chọn từ tài khoản chi tiết
   // Tài khoản cấp phiếu mua, bán (T964): Tk công nợ/thanh toán và Tk thuế hiện ở đầu phiếu (cột dưới Ngày chứng từ), gói Pro, user sửa được.
   // Ô trống nghĩa là theo mặc định (đổi theo hình thức thanh toán); lưu vào phiếu ở _tkTt, _tkThue
@@ -2224,7 +2231,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
                 </>
               )}
               {/* Phiếu chi tiền mặt: tích Có hoá đơn thì đầu phiếu hiện thông tin hoá đơn, thêm tab Kê khai hoá đơn */}
-              {nhom === 'chi' && s.goi !== 'PL' && (
+              {nhom === 'chi' && s.goi === 'PR' && (
                 <label className="row" style={{ gap: 6, cursor: dangSua ? 'pointer' : 'default', fontSize: 13, marginTop: 22 }}>
                   <input type="checkbox" className="bat-tat" checked={coHoaDon} disabled={!dangSua}
                     onChange={e => {
@@ -2338,6 +2345,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
               cheDo={dangSua ? 'sua' : 'xem'}
               coTk={coTkGoi && ((hienTk && !laMuaTk && !(muaPhuTk && coTkPhieu) && !cotKhoPhieu) || proTk)}   // phiếu mua dùng 3 cột Tk thanh toán, Tk kho, Tk thuế thay cột TK Nợ/Có chung
               dsTk={dsTkPro}
+              dsTkQuy={dsTkQuy}
               nhanTk={nhanTkDong}
               dienGiaiMoi={cfg.khongKho ? lyDo || undefined : undefined}   // dòng thêm mới ăn theo lý do nghiệp vụ (T964)
               tkMua={(laMuaTk || ((cfg.prefix === 'TLM' || cfg.prefix === 'MSC' || laMnb) && coTkPhieu)) && hienTk ? { khongKho: cfg.khongKho, tkCpGoiY, dsTk: dsTkPhieu } : undefined}   // theo nút Hiện, Ẩn cột tài khoản; Tk thanh toán, Tk thuế ở đầu phiếu (T964)
@@ -2377,7 +2385,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
             />
           )}
 
-          {tab === 'kk' && nhom === 'chi' && coHoaDon && <KeKhaiHoaDon dong={kkHd} onChange={setKkHd} sua={dangSua} doRong={doRongTab} />}
+          {tab === 'kk' && nhom === 'chi' && coHoaDon && <KeKhaiHoaDon dong={kkHd} onChange={setKkHd} sua={dangSua} dsTkDu={dsTkQuy?.ds} doRong={doRongTab} />}
 
           {/* Tab 2: Hoá đơn */}
           {tab === 'hd' && (

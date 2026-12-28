@@ -38,6 +38,7 @@ export interface BangSuaProps {
   onChange?: (ds: Dong[]) => void
   cheDo: 'xem' | 'sua'
   coTk?: boolean
+  dsTkQuy?: { o: 'tkNo' | 'tkCo'; ds: { v: string; t: string }[] }   // phiếu thu, chi: ô tài khoản phía quỹ chỉ chọn TK 111 hoặc 112 (T1181)
   dsTk?: { v: string; t: string }[]   // Pro, phiếu thu chi: ô TK Nợ, TK Có chọn từ danh sách tài khoản chi tiết, kèm cột chi tiết theo tài khoản (đối tượng, công việc, thành phẩm, vật tư hàng hoá)
   nhanTk?: [string, string]
   tkTheoLy?: (ly: string) => { tkNo?: string; tkCo?: string }
@@ -116,6 +117,7 @@ export function BangSua({
   cheDo,
   coTk = false,
   dsTk,
+  dsTkQuy,
   nhanTk = ['TK Nợ', 'TK Có'],
   tkTheoLy,
   tkMua,
@@ -681,10 +683,10 @@ export function BangSua({
                     {dsTk ? (
                       <>
                         {anTkBen !== 'no' && <td data-o={`${i}:tkNo`}>
-                          <ChonDanhMuc dm="taiKhoan" nhan="tài khoản" className="inp sm" chiMa khongThem trong="—" value={d.tkNo ?? ''} onChange={v => capNhat(i, { tkNo: v })} ds={dsTk} />
+                          <ChonDanhMuc dm="taiKhoan" nhan="tài khoản" className="inp sm" chiMa khongThem trong="—" value={d.tkNo ?? ''} onChange={v => capNhat(i, { tkNo: v })} ds={dsTkQuy?.o === 'tkNo' ? dsTkQuy.ds : dsTk} />
                         </td>}
                         {anTkBen !== 'co' && !tkBan && <td data-o={`${i}:tkCo`}>
-                          <ChonDanhMuc dm="taiKhoan" nhan="tài khoản" className="inp sm" chiMa khongThem trong="—" value={d.tkCo ?? ''} onChange={v => capNhat(i, { tkCo: v })} ds={dsTk} />
+                          <ChonDanhMuc dm="taiKhoan" nhan="tài khoản" className="inp sm" chiMa khongThem trong="—" value={d.tkCo ?? ''} onChange={v => capNhat(i, { tkCo: v })} ds={dsTkQuy?.o === 'tkCo' ? dsTkQuy.ds : dsTk} />
                         </td>}
                       </>
                     ) : (

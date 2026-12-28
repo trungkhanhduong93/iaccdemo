@@ -29,7 +29,7 @@ function phieuMau(): Row[] {
     }
   })
 }
-/** Phiếu chi có hoá đơn mẫu, đưa vào danh sách Thu chi */
+/** Phiếu chi có hoá đơn mẫu, đưa vào danh sách Thu chi gói Pro; Standard, Plus không có hoá đơn ở phiếu chi (T1181) */
 export const phieuChiCoHoaDonMau = (): Row[] => phieuMau()
 
 /** Dòng Kê khai mua vào (6.1.1) sinh từ phiếu chi có hoá đơn */

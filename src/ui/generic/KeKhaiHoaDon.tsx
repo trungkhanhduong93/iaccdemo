@@ -55,11 +55,12 @@ export function dongBoKk(cur: DongKkHd[], ct: Dong[], tkCoMd: (d: Dong) => strin
   return [...next, ...cur.filter(r => r.lk === undefined)]
 }
 
-export function KeKhaiHoaDon({ dong, onChange, sua, dsTk, doRong }: {
+export function KeKhaiHoaDon({ dong, onChange, sua, dsTk, dsTkDu, doRong }: {
   dong: DongKkHd[]
   onChange: (d: DongKkHd[]) => void
   sua: boolean
   dsTk?: { v: string; t: string }[]
+  dsTkDu?: { v: string; t: string }[]   // tài khoản quỹ của phiếu: 111 hoặc 112 (T1181)
   doRong?: DoRong   // kéo giãn độ rộng cột, nhớ theo tab
 }) {
   const cap = (i: number, p: Partial<DongKkHd>) => onChange(dong.map((d, k) => (k === i ? { ...d, ...p } : d)))
@@ -93,7 +94,7 @@ export function KeKhaiHoaDon({ dong, onChange, sua, dsTk, doRong }: {
                     ds={dsTk ?? DS_TK_THUE} />
                   : d.tkThue}</td>
                 <td>{sua && d.lk === undefined
-                  ? <ChonDanhMuc dm="taiKhoan" nhan="tài khoản" className="inp sm" chiMa khongThem trong="—" value={d.tkDu} onChange={v => cap(i, { tkDu: v })} ds={DS_TK_DU} />
+                  ? <ChonDanhMuc dm="taiKhoan" nhan="tài khoản" className="inp sm" chiMa khongThem trong="—" value={d.tkDu} onChange={v => cap(i, { tkDu: v })} ds={dsTkDu ?? DS_TK_DU} />
                   : <span className="code">{d.tkDu || '—'}</span>}</td>
                 <td className="num"><OSo val={d.tien} disabled={!sua} onChange={tien => cap(i, { tien, suaTien: true, thue: Math.round(tien * tyLe(d.loaiThue) / 100) })} /></td>
                 <td>{sua
