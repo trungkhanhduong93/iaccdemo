@@ -131,7 +131,7 @@ export interface MDsDongPhieuProps {
   so: string
   soDongHang?: number
   dongPhu?: string
-  dongPhu2?: string   // dòng phụ thứ hai, vd Thành tiền ở Bán hàng POS (T716)
+  dongPhu2?: string   // dòng phụ thứ hai, vd loại chứng từ ở Bán hàng (T838)
   tien?: number
   hienTien?: boolean
   onClick: () => void
@@ -147,7 +147,15 @@ export interface MDsDongPhieuProps {
   phai?: string
   /** Trạng thái xuất kho bán hàng của đơn POS gói Standard (T1027) */
   xuatKho?: 'chua' | 'da' | 'khong'
+  /** Trạng thái thanh toán, nhãn dưới số tiền ở danh sách Bán hàng, Bán hàng POS (T1175) */
+  thanhToan?: TtThu
 }
+
+/** Trạng thái thanh toán của chứng từ bán: đủ, một phần, chưa; dùng chung cho nhãn, ô lọc và thẻ đầu phiếu */
+export type TtThu = 'da' | 'mot' | 'chua'
+export const TEN_TT_THU: Record<TtThu, string> = { da: 'Đã thanh toán', mot: 'Thanh toán một phần', chua: 'Chưa thanh toán' }
+export const DS_TT_THU = (Object.keys(TEN_TT_THU) as TtThu[]).map(k => ({ k, ten: TEN_TT_THU[k] }))
+export const ttThuCua = (daThu: number, tong: number): TtThu => (tong > 0 && daThu >= tong ? 'da' : daThu > 0 ? 'mot' : 'chua')
 
 const NHAN_XUAT_KHO: Record<'chua' | 'da' | 'khong', string> = {
   chua: 'Chưa xuất kho',
@@ -171,6 +179,7 @@ export function MDsDongPhieu({
   duThao,
   phai,
   xuatKho,
+  thanhToan,
 }: MDsDongPhieuProps) {
   const coSl = slProp !== undefined
   return (
@@ -193,6 +202,11 @@ export function MDsDongPhieu({
         <div className="m-the-hang-phai">
           <span className="m-the-hang-sl num">{soLuong(slProp)}{dvt ? ` ${dvt}` : ''}</span>
           {hienTien && <span className="m-mh-dong-tien">{money(Math.abs(tien))} đ</span>}
+        </div>
+      ) : thanhToan ? (
+        <div className="m-t1175-phai">
+          {hienTien && <span className="m-mh-dong-tien">{money(Math.abs(tien))} đ</span>}
+          <span className={`m-t600-chip-tt ${thanhToan}`}>{TEN_TT_THU[thanhToan]}</span>
         </div>
       ) : (
         hienTien ? <span className="m-mh-dong-tien">{money(Math.abs(tien))} đ</span>

@@ -10,6 +10,7 @@
 - `MXuatBanPos.tsx`: thẻ đầu có tình trạng thu tiền, tính cả phiếu thu lập thêm trên web.
 - `MBanHangTay.tsx`: tách `HangBanXem` (hàng hoá, tổng cộng) và `DgThamChieu` để hai màn dùng chung. Thông tin hoá đơn của phiếu Bán hàng cũng có Thông tin VAT, Email.
 - `MLapPhieu.tsx`: Lập bán hàng tích Xuất HĐĐT thì hiện khối Thông tin hoá đơn VAT: Người mua không lấy hoá đơn, Ký hiệu, Thông tin VAT, Email. Bấm Thông tin VAT mở hộp Thông tin hoá đơn của web (`HopNguoiMua`).
+- Danh sách Bán hàng POS, Bán hàng: nhãn trạng thái thanh toán dưới số tiền, thêm ô lọc Trạng thái thanh toán. Bán hàng POS bỏ dòng Thành tiền, ô lọc Thanh toán đổi tên thành Phương thức thanh toán.
 - `app.css`: bỏ mục CSS T651 không còn dùng, thêm mục T1175 ở cuối file.
 
 ## Đã kiểm

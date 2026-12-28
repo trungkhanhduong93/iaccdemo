@@ -35,7 +35,7 @@ import { giamThueHang } from '../../modules/ban-hang/giam-thue'
 import { HopXemHd, cauHinhHddt, type HdDaXuat } from '../../modules/ban-hang/hddt'
 import { thuPosCua } from '../../modules/tien/thu-pos'
 import { ctTtCon, dsTtCon, useDaXoa } from '../generic/daXoa'
-import { MDsChungTuChuan, MDsDongPhieu, HangTabsBanHang } from './MDsChungTuChuan'
+import { DS_TT_THU, MDsChungTuChuan, MDsDongPhieu, HangTabsBanHang, TEN_TT_THU, ttThuCua, type TtThu } from './MDsChungTuChuan'
 import { quayLaiMobile } from './quayLai'
 import { MButToan } from './MButToan'
 import { capPhieu } from './capButToan'
@@ -46,8 +46,17 @@ import { useDsPhieuXdl } from '../../modules/kho/xuat-dinh-luong'
 import { DI_XDL } from '../../modules/ban-hang/xdl-ban-tay'
 import { MTamChonXkbh, MTamChuaXuatXkbh, MTamTienTrinhXkbh } from './MTamXkbh'
 
-type KhoaLoc = 'cn' | 'kh' | 'kenh' | 'pttt' | 'hang' | 'tonKho' | 'trangThai' | 'monBan' | 'nguyenNhan'
-const LOC_TRONG: Record<KhoaLoc, string> = { cn: '', kh: '', kenh: '', pttt: '', hang: '', tonKho: '', trangThai: '', monBan: '', nguyenNhan: '' }
+type KhoaLoc = 'cn' | 'kh' | 'kenh' | 'pttt' | 'hang' | 'tonKho' | 'trangThai' | 'monBan' | 'nguyenNhan' | 'tt'
+const LOC_TRONG: Record<KhoaLoc, string> = { cn: '', kh: '', kenh: '', pttt: '', hang: '', tonKho: '', trangThai: '', monBan: '', nguyenNhan: '', tt: '' }
+
+/** Phiếu thu còn của đơn POS và số đã thu, như phiếu web: phiếu thu tự sinh là thu đủ, phiếu thu lập thêm trên web cộng dồn (T1162, T1175).
+ *  Truyền dòng đã áp phần sửa (apSua) để có phiếu thu lập thêm */
+function thuCuaDon(r: Row) {
+  const tong = Number(r.tong ?? 0)
+  const tuSinh = ctTtCon({ ...r, _ctTt: thuPosCua(String(r.id)) }), them = dsTtCon(r)
+  const daThu = tuSinh ? tong : Math.min(tong, them.reduce((a, c) => a + c.tien, 0))
+  return { ds: [...(tuSinh ? [tuSinh] : []), ...them], daThu, tt: ttThuCua(daThu, tong) }
+}
 
 /** Gói Plus (T831): web gộp chứng từ FABi và lập tay vào màn 3.1.1 Bán hàng (T753). Điện thoại tách 2 mục: Bán hàng POS giữ chứng từ FABi,
  *  mục Bán hàng (?tay=1) mở chứng từ lập tay, nhập Excel của 3.1.1, chung dữ liệu với web.
@@ -146,7 +155,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
       })
   }, [tyLe, xuatPos])
 
-  const rows = useMemo(() => tatCa.filter(r => !laDaXoa(r.id)), [tatCa, ban, laDaXoa])
+  const rows = useMemo(() => tatCa.filter(r => !laDaXoa(r.id)).map(r => ({ ...r, ttThu: thuCuaDon(apSua(r)).tt })), [tatCa, ban])   // eslint-disable-line react-hooks/exhaustive-deps
   const { ttKho, setTtKho, taoXkbh } = useTaoXkbh(rows, dsXdl, r => String(r.x?.cn ?? ''))
 
   const dsChuaXuat = useMemo(() => {
@@ -181,6 +190,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
       if (loc.kh && r.doiTuong !== loc.kh) return false
       if (loc.kenh && r.kenh !== loc.kenh) return false
       if (loc.pttt && !ptttCua(r.x).includes(loc.pttt)) return false
+      if (loc.tt && r.ttThu !== loc.tt) return false
       if (loc.hang && !r.mon.some(m => m.ma === loc.hang)) return false
       if (loc.tonKho && !r.mon.some(m => m.tonKho === (loc.tonKho === 'co'))) return false
       if (q && !fold(`${r.so} ${r.maHd} ${r.dienGiai} ${r.mon.map(m => m.ten).join(' ')}`).includes(q)) return false
@@ -271,7 +281,8 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
       { k: 'monBan', nhan: 'Món bán', tieuDe: 'Chọn món bán', tatCa: 'Tất cả món bán', ds: dsMonBan, tim: true },
       { k: 'kh', nhan: 'Khách hàng', tieuDe: 'Chọn khách hàng', tatCa: 'Tất cả khách hàng', ds: tuDs(rows.map(r => String(r.doiTuong ?? ''))) },
       { k: 'kenh', nhan: 'Kênh', tieuDe: 'Chọn kênh bán hàng', tatCa: 'Tất cả kênh', ds: tuDs(rows.map(r => String(r.kenh ?? ''))) },
-      { k: 'pttt', nhan: 'Thanh toán', tieuDe: 'Chọn phương thức thanh toán', tatCa: 'Tất cả phương thức', ds: PTTT.map(([, t]) => ({ k: t, ten: t })) },
+      { k: 'tt', nhan: 'Trạng thái thanh toán', tieuDe: 'Trạng thái thanh toán', tatCa: 'Tất cả', ds: DS_TT_THU },
+      { k: 'pttt', nhan: 'Phương thức thanh toán', tieuDe: 'Chọn phương thức thanh toán', tatCa: 'Tất cả phương thức', ds: PTTT.map(([, t]) => ({ k: t, ten: t })) },
       { k: 'hang', nhan: 'Hàng hoá', tieuDe: 'Chọn hàng hoá', tatCa: 'Tất cả hàng hoá', ds: HANG.map(h => ({ k: h.ma, ten: `${h.ma} - ${h.ten}` })), tim: true },
       { k: 'tonKho', nhan: 'Tồn kho', tieuDe: 'Theo dõi tồn kho', tatCa: 'Tất cả', ds: [{ k: 'co', ten: 'Có theo dõi tồn kho' }, { k: 'khong', ten: 'Không theo dõi tồn kho' }] },
     ]
@@ -299,7 +310,8 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
     if (loc.nguyenNhan) arr.push(<span key="nguyenNhan" className="m-chip-xem">Lỗi: {loc.nguyenNhan}</span>)
     if (loc.kh) arr.push(<span key="kh" className="m-chip-xem">Khách: {loc.kh}</span>)
     if (loc.kenh) arr.push(<span key="kenh" className="m-chip-xem">Kênh: {loc.kenh}</span>)
-    if (loc.pttt) arr.push(<span key="pttt" className="m-chip-xem">Thanh toán: {loc.pttt}</span>)
+    if (loc.tt) arr.push(<span key="tt" className="m-chip-xem">{TEN_TT_THU[loc.tt as TtThu]}</span>)
+    if (loc.pttt) arr.push(<span key="pttt" className="m-chip-xem">Phương thức: {loc.pttt}</span>)
     if (loc.hang) arr.push(<span key="hang" className="m-chip-xem">Hàng: {loc.hang}</span>)
     if (loc.tonKho) arr.push(<span key="tonKho" className="m-chip-xem">{loc.tonKho === 'co' ? 'Có tồn kho' : 'Không tồn kho'}</span>)
     return arr
@@ -346,15 +358,9 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
   const ctHd = useMemo(() => (donDangXem?.x ? { ...donDangXem, ...hdFabi(donDangXem.x as XPos, tyLe) } : null), [donDangXem, tyLe])
   const hdPos = ctHd?._hdPos as HdDaXuat | undefined
   const coXemHd = s.goi !== 'S' && Boolean(hdPos) && cauHinhHddt(s).bat   // như web: Standard chỉ hiện số (T1162)
-  // Tình trạng thu tiền như phiếu web: phiếu thu tự sinh của đơn là thu đủ, phiếu thu lập thêm trên web cộng dồn (T1162, T1175)
   const tongDon = Number(donDangXem?.tong ?? 0)
-  const thuTuSinh = donDangXem ? ctTtCon({ ...donDangXem, _ctTt: thuPosCua(String(donDangXem.id)) }) : undefined
-  const thuThem = donDangXem ? dsTtCon(apSua(donDangXem)) : []
-  const dsThu = [...(thuTuSinh ? [thuTuSinh] : []), ...thuThem]
-  const daThu = thuTuSinh ? tongDon : Math.min(tongDon, thuThem.reduce((a, c) => a + c.tien, 0))
-  const httt = daThu < tongDon || !dsThu.length ? 'congno' : dsThu[0].loai === 'thu' ? 'tienmat' : 'chuyenkhoan'
-  const ttThu = httt !== 'congno' ? { kieu: 'da', ten: 'Đã thanh toán' }
-    : daThu > 0 ? { kieu: 'mot', ten: 'Thanh toán một phần' } : { kieu: 'chua', ten: 'Chưa thanh toán' }
+  const { ds: dsThu, daThu, tt: ttThu } = thuCuaDon(donDangXem ? apSua(donDangXem) : {} as Row)
+  const httt = ttThu !== 'da' ? 'congno' : dsThu[0]?.loai === 'thu' ? 'tienmat' : 'chuyenkhoan'
   // Tham chiếu như phiếu Bán hàng: phiếu thu đứng đầu, rồi phiếu Xuất kho bán hàng
   const soXdlDon = dsXdl.find(p => !p.btId && p.posId === donDangXem?.id)?.so
   const dsThamChieu = [
@@ -362,7 +368,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
     ...(soXdlDon ? [{ so: soXdlDon, ten: 'Xuất kho bán hàng', mo: () => nav(`${DI_XDL}/${donDangXem!.id}`) }] : []),
   ]
 
-  // T716: mỗi thẻ là một hoá đơn POS: Mã hoá đơn POS, khách hàng · cửa hàng, Thành tiền; Tổng tiền đậm bên phải
+  // T716: mỗi thẻ là một hoá đơn POS: Mã hoá đơn POS, khách hàng · cửa hàng; bên phải Tổng tiền đậm, trạng thái thanh toán (T1175)
   const listDong = useMemo(() => {
     return list.map(r => {
       const dp = r.x ? donPosCua(r.x as XPos) : null
@@ -371,7 +377,6 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
         ...r,
         phieu: r,
         dongPhu: `${khach} · ${r.cn}`,   // ngày đã ở đầu thẻ ngày (T653)
-        dongPhu2: `Thành tiền ${money(Number(r.tien) || 0)} đ`,
         vat: Boolean(dp?.hoaDon),   // đã xuất HĐĐT tại máy POS: nhãn VAT trên số đơn như web (T802)
         laDongMon: false,
       }
@@ -508,9 +513,9 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
               so={r.so}
               tieuDe={r.maHd ? `${r.so} · #${String(r.maHd).slice(-5)}` : String(r.so)}
               dongPhu={r.dongPhu}
-              dongPhu2={r.dongPhu2}
               tien={Number(r.tong ?? 0)}
               hienTien={true}
+              thanhToan={r.ttThu as TtThu}
               vat={Boolean(r.vat)}
               xuatKho={xuatKho}
               onClick={() => xemDon(r.phieu ?? r)}
@@ -640,7 +645,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
                 <div className="m-t600-tt-tien-do-khu">
                   <div className="m-t600-tt-tien-do-hang">
                     <span>Thanh toán · {TEN_HTTT[httt]}{httt !== 'congno' && ptttTen ? ` (${ptttTen})` : ''}</span>
-                    <span className={`m-t600-chip-tt ${ttThu.kieu}`}>{ttThu.ten}</span>
+                    <span className={`m-t600-chip-tt ${ttThu}`}>{TEN_TT_THU[ttThu]}</span>
                   </div>
                   <div className="m-t600-tt-tien-do-hang">
                     <span>Đã thu</span>

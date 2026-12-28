@@ -10,7 +10,7 @@ import { docNgay, thangNay, trongKhoang, type KhoangNgay } from '../ChonNgay'
 import { Icon } from '../Icon'
 import { dmy, fold, money, soLuong } from '../format'
 import { dongCua, ttNghiepVu, type Dong } from '../generic/gen'
-import { ctTtCon, dsTraBanCon, dsTtCon, MAN_TRA_BAN, soDaTra } from '../generic/daXoa'
+import { ctTtCon, dsTraBanCon, dsTtCon, MAN_TRA_BAN, soDaTra, ttTienTheoTra } from '../generic/daXoa'
 import type { TraTu } from '../generic/ChungTuForm'
 import { dtDong } from '../../modules/ban-hang/BangHangBan'
 import { giamThueHang } from '../../modules/ban-hang/giam-thue'
@@ -18,7 +18,7 @@ import { HopXemHd, HopXuatHddt, TEN_LOAI_CT, choXuatHd, dsHdMoiCon, hdCua, hdGoc
 import { DI_XDL } from '../../modules/ban-hang/xdl-ban-tay'
 import { MChon } from './MChon'
 import { MChonKhoangNgay } from './MChonKhoangNgay'
-import { MDsChungTuChuan, MDsDongPhieu, HangTabsBanHang } from './MDsChungTuChuan'
+import { DS_TT_THU, MDsChungTuChuan, MDsDongPhieu, HangTabsBanHang, TEN_TT_THU, type TtThu } from './MDsChungTuChuan'
 import { quayLaiMobile } from './quayLai'
 import { MChungTu } from './MChungTu'
 import { MButToan } from './MButToan'
@@ -26,8 +26,8 @@ import { capPhieu } from './capButToan'
 import { kieuGhiSoDv } from '../../app/plan'
 import { useDongChungTu } from '../generic/VoucherScreen'
 
-type KhoaLoc = 'cn' | 'kh' | 'lo' | 'hd'
-const LOC_TRONG: Record<KhoaLoc, string> = { cn: '', kh: '', lo: '', hd: '' }
+type KhoaLoc = 'cn' | 'kh' | 'lo' | 'hd' | 'tt'
+const LOC_TRONG: Record<KhoaLoc, string> = { cn: '', kh: '', lo: '', hd: '', tt: '' }
 /** Loại chứng từ ghi trên dòng danh sách điện thoại: chứng từ bán ghi "Xuất bán" cho khỏi trùng tên mục Bán hàng (T838) */
 const TEN_LOAI_DS: Record<LoaiCt, string> = { ...TEN_LOAI_CT, XBAN: 'Xuất bán' }
 const LOAI_DS: LoaiCt[] = ['XBAN', 'HUYBAN', 'HDTHAYTHE', 'HDDIEUCHINH']
@@ -86,6 +86,7 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
       if (loc.cn && r.cn !== CUA_HANG.find(c => c.id === loc.cn)?.ten) return false
       if (loc.kh && r.doiTuong !== loc.kh) return false
       if (loc.lo && loaiCtCua(r) !== loc.lo) return false
+      if (loc.tt && ttTienTheoTra(r) !== loc.tt) return false
       if (loc.hd === 'da' && !hdCua(r)) return false
       if (loc.hd === 'chua' && (hdCua(r) || loaiCtCua(r) === 'HUYBAN')) return false
       if (q && !fold(`${r.so} ${r.dienGiai ?? ''} ${r.doiTuong ?? ''} ${r._tenHangDu ?? r.tenHang ?? ''}`).includes(q)) return false
@@ -98,6 +99,7 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
       { k: 'kh', nhan: 'Khách hàng', tieuDe: 'Chọn khách hàng', tatCa: 'Tất cả khách hàng', tim: true,
         ds: [...new Set(rows.map(r => String(r.doiTuong ?? '')).filter(Boolean))].map(v => ({ k: v, ten: v })) },
       { k: 'lo', nhan: 'Loại chứng từ', tieuDe: 'Chọn loại chứng từ', tatCa: 'Tất cả', ds: LOAI_DS.map(k => ({ k, ten: TEN_LOAI_DS[k] })) },
+      { k: 'tt', nhan: 'Trạng thái thanh toán', tieuDe: 'Trạng thái thanh toán', tatCa: 'Tất cả', ds: DS_TT_THU },
       { k: 'hd', nhan: 'Hoá đơn điện tử', tieuDe: 'Trạng thái hoá đơn', tatCa: 'Tất cả', ds: [{ k: 'da', ten: 'Đã xuất HĐĐT' }, { k: 'chua', ten: 'Chưa xuất HĐĐT' }] },
     ]
     if (!cnChon) o.unshift({ k: 'cn', nhan: 'Cửa hàng', tieuDe: 'Chọn cửa hàng', tatCa: 'Tất cả cửa hàng', ds: CUA_HANG.map(c => ({ k: c.id, ten: c.ten })) })
@@ -115,6 +117,7 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
     ...(loc.cn ? [<span key="cn" className="m-chip-xem">{CUA_HANG.find(c => c.id === loc.cn)?.ten}</span>] : []),
     ...(loc.kh ? [<span key="kh" className="m-chip-xem">Khách: {loc.kh}</span>] : []),
     ...(loc.lo ? [<span key="lo" className="m-chip-xem">{TEN_LOAI_DS[loc.lo as LoaiCt]}</span>] : []),
+    ...(loc.tt ? [<span key="tt" className="m-chip-xem">{TEN_TT_THU[loc.tt as TtThu]}</span>] : []),
     ...(loc.hd ? [<span key="hd" className="m-chip-xem">{loc.hd === 'da' ? 'Đã xuất HĐĐT' : 'Chưa xuất HĐĐT'}</span>] : []),
   ]
 
@@ -164,8 +167,7 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
   // Tình trạng thu tiền như phiếu mua: Tiền mặt, Chuyển khoản là thu đủ; Công nợ cộng các phiếu thu đã lập
   const tongCt = Number(ct?.tong ?? 0)
   const daThu = ct ? soDaTra(ct) : 0
-  const ttThu = daThu >= tongCt && tongCt > 0 ? { kieu: 'da', ten: 'Đã thanh toán' }
-    : daThu > 0 ? { kieu: 'mot', ten: 'Thanh toán một phần' } : { kieu: 'chua', ten: 'Chưa thanh toán' }
+  const ttThu = ct ? ttTienTheoTra(ct) : 'chua'
 
   const moTraLai = () => {
     if (!ct) return
@@ -215,6 +217,7 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
             dongPhu2={TEN_LOAI_DS[loaiCtCua(r)]}
             tien={Number(r.tong ?? 0)}
             hienTien
+            thanhToan={ttTienTheoTra(r)}
             vat={Boolean(hdCua(r))}
             duThao={!hdCua(r) && laHdMoiCua(r)}
             onClick={() => setIdXem(String(r.id))}
@@ -323,7 +326,7 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
                 <div className="m-t600-tt-tien-do-khu">
                   <div className="m-t600-tt-tien-do-hang">
                     <span>Thanh toán · {TEN_HTTT[httt] ?? TEN_HTTT.congno}{httt !== 'congno' && ct._pttt ? ` (${ct._pttt})` : ''}</span>
-                    <span className={`m-t600-chip-tt ${ttThu.kieu}`}>{ttThu.ten}</span>
+                    <span className={`m-t600-chip-tt ${ttThu}`}>{TEN_TT_THU[ttThu]}</span>
                   </div>
                   <div className="m-t600-tt-tien-do-hang">
                     <span>Đã thu</span>
