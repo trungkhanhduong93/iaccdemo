@@ -12,6 +12,7 @@ import { chieuTien, dauTien, lopChieu } from './chieuTien'
 import { TT_CT, dongCua, nguoiTaoMau } from '../generic/gen'
 import { ttTienTheoTra } from '../generic/daXoa'
 import { boO, nhomCua, theoLoai, TT_TIEN } from '../generic/nhom'
+import { hdCua } from '../../modules/ban-hang/hddt'
 import { ChungTuForm, lyMacDinh } from '../generic/ChungTuForm'
 import { useDongChungTu } from '../generic/VoucherScreen'
 import { useDsPhieuDcn } from '../../modules/kho/BangDieuChuyen'
@@ -783,7 +784,7 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
     <>
       {dungKhungChuan ? (
         <MDsChungTuChuan
-          tieuDe={sc.code === '5.1.1' ? 'Nhập kho' : laXdl ? 'Xuất kho bán hàng' : cfg.dieuChuyen ? DCN[cfg.dieuChuyen].ten : (mod.key === 'tong-hop' ? (sc.ngan ?? sc.ten ?? 'Chứng từ tổng hợp') : (mod.ngan ?? mod.ten ?? ''))}
+          tieuDe={cfg.prefix === 'BNB' ? 'Bán nội bộ' : sc.code === '5.1.1' ? 'Nhập kho' : laXdl ? 'Xuất kho bán hàng' : cfg.dieuChuyen ? DCN[cfg.dieuChuyen].ten : (mod.key === 'tong-hop' ? (sc.ngan ?? sc.ten ?? 'Chứng từ tổng hợp') : (mod.ngan ?? mod.ten ?? ''))}
           hangTabs={hangTabs}
           onQuayLai={quayLai}
           onMoLoc={() => setLocMo(true)}
@@ -845,6 +846,8 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
                 tien={tien}
                 hienTien={hienTien}
                 lyDo={cfg.khongKho ? String(r.lyDo ?? '') : undefined}
+                thanhToan={cfg.prefix === 'BNB' ? ttTienTheoTra(r) : undefined}   // nhãn dưới số tiền như danh sách Bán hàng (T1180)
+                vat={cfg.prefix === 'BNB' && Boolean(hdCua(r))}
                 phai={xdlStd ? String(r._thamChieu ?? '') : undefined}
                 onClick={() => nav(`${path}/${r.id}`)}
               />

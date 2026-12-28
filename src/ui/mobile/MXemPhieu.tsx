@@ -33,7 +33,10 @@ import { tinhButToan } from './butToan'
 import { MButToan, type CapButToan } from './MButToan'
 import { capPhieu, capXdl } from './capButToan'
 import { MDtThuChiXem } from './MDtThuChiXem'
-import { MThanhToanNgay, lapPhieuChiTraNcc, type ThongTinTt } from './MThanhToanNgay'
+import { MThanhToanNgay, lapPhieuChiTraNcc, lapPhieuThuBan, type ThongTinTt } from './MThanhToanNgay'
+import { Dg, DgThamChieu, HangBanXem } from './MBanHangTay'
+import { choXuatHd, hdCua } from '../../modules/ban-hang/hddt'
+import { MAN_MNB } from '../../modules/ban-hang/noi-bo'
 
 export interface MXemPhieuProps extends ScreenProps {
   id?: string
@@ -111,6 +114,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
   const laCtth = mod.key === 'tong-hop'   // Chứng từ tổng hợp theo khuôn Nhập mua (T930)
   const khoGonXem = khoChuanXem
   const laTraBan = sc.code === '3.1.4'   // Hàng bán trả lại (T830): bỏ diễn giải ở đầu phiếu, Chi tiết đủ ô như web
+  const laBnb = cfg.prefix === 'BNB'   // Bán nội bộ (T1180): thẻ đầu, hàng hoá theo khuôn Bán hàng, Thông tin chung đủ ô như đầu phiếu web
   const sx = cfg.sanXuat
   const laSx = Boolean(sx)
   const sxNhap = sx ? SX[sx].nhap : false
@@ -180,7 +184,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
   // Kho
   // Nhập kho (T824): phiếu mẫu chưa lưu kho thì lấy kho đầu của cửa hàng, như bản in web T818
   // Xuất huỷ cũng vậy, như web (T927)
-  const khoMacDinh = nhomMb === 'mua' || sc.code === '5.1.1' || sc.code === '5.1.2-3' ?(CUA_HANG.find(c => c.ten === cuaHangTen)?.kho[0] ?? 'Kho hàng') : ''
+  const khoMacDinh = nhomMb === 'mua' || laBnb || sc.code === '5.1.1' || sc.code === '5.1.2-3' ?(CUA_HANG.find(c => c.ten === cuaHangTen)?.kho[0] ?? 'Kho hàng') : ''
   const kho = String(
     row._kho ??
       row.kho ??
@@ -289,6 +293,13 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
     })
   }
 
+  // Bán nội bộ (T1180): lập phiếu thu như Thu tiền ngay trên web, như chi tiết Bán hàng
+  const lapThu = (tt: ThongTinTt) => {
+    setMoThanhToan(false)
+    const soMoi = lapPhieuThuBan(tt, s, { man: `${mod.key}/${sc.slug}`, row })
+    toast(`Đã lập ${soMoi}, thu ${money(tt.soTien)} đ`)
+  }
+
   // Tên loại phiếu và số phiếu
   const tenLoai = loai?.ten ?? (row.tenLoai ? String(row.tenLoai) : tenMan(sc))
   const soCt = String(row.so)
@@ -353,7 +364,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
   let nutPhu: { nhan: string; action: () => void } | null = null
   let nutChinh: { nhan: string; laThanhToan?: boolean; action: () => void } | null = null
 
-  if (!chiXem && nhomMb === 'mua') {
+  if (!chiXem && (nhomMb === 'mua' || laBnb)) {   // Bán nội bộ: Ghi sổ, Bỏ ghi sổ nằm trong menu ba chấm (T1180)
     if (coTheSua) {
       nutPhu = {
         nhan: 'Sửa phiếu',
@@ -418,7 +429,8 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
     ? []
     : [
         // Phiếu kiểm kê: Xoá, Sao chép, Sửa nằm ở thanh dưới, không mở menu này (T660)
-        ...(nhomMb !== 'mua' && !laKk ? [{ k: 'sua', ten: 'Sửa chứng từ' }] : []),
+        ...(nhomMb !== 'mua' && !laKk && !laBnb ? [{ k: 'sua', ten: 'Sửa chứng từ' }] : []),
+        ...(laBnb && coNutGhiSo ? [row.tt === 'ghi' ? { k: 'boghi', ten: 'Bỏ ghi sổ' } : { k: 'ghiso', ten: 'Ghi sổ' }] : []),
         ...(!laKk ? [{ k: 'copy', ten: 'Sao chép chứng từ' }] : []),
         ...(coTraHang ? [{ k: 'tra', ten: 'Trả hàng' }] : []),
         { k: 'xoa', ten: 'Xoá chứng từ' },
@@ -429,6 +441,10 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
       setMoLichSuTt(true)
     } else if (k === 'sua') {
       moSua()
+    } else if (k === 'boghi') {
+      setHoiBoGhi(true)
+    } else if (k === 'ghiso') {
+      toast('Đã ghi sổ')
     } else if (k === 'thanhtoan') {
       setMoThanhToan(true)
     } else if (k === 'tra') {
@@ -534,7 +550,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
 
   // Chip trạng thái thẻ tổng quan
   let chipTt: { kieu: string; ten: string } | null = null
-  if (nhomMb === 'mua' || laTraBan) {   // Hàng bán trả lại: tình trạng trả tiền khách như phiếu mua (T841)
+  if (nhomMb === 'mua' || laTraBan || laBnb) {   // Hàng bán trả lại: tình trạng trả tiền khách như phiếu mua (T841)
     if (daTra >= tongGoc && tongGoc > 0) {
       chipTt = { kieu: 'da', ten: 'Đã thanh toán' }
     } else if (daTra > 0 && conLai > 0) {
@@ -720,6 +736,9 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
     </div>
   )
 
+  // Hoá đơn của phiếu bán nội bộ: hoá đơn điện tử đã xuất; đơn vị chưa nối HĐĐT thì hoá đơn ghi trên phiếu (T1180)
+  const hdBnb = laBnb ? hdCua(row) : undefined
+  const choHdBnb = laBnb && choXuatHd(s, sc.code, row.cn)
   const hopChan = chan && <ThongBao loai="chan" {...chan} onDong={() => setChan(null)} />
 
   if (laTien) {
@@ -751,7 +770,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
   }
 
   return (
-    <div className={`m-pb-man${nhomMb === 'mua' ? ' m-xp-mua' : ''}`}>
+    <div className={`m-pb-man${nhomMb === 'mua' ? ' m-xp-mua' : laBnb ? ' m-xp-mua m-t834-ct' : ''}`}>
       {/* ── THANH ĐẦU MÀN HÌNH ── */}
       <header className="m-pb-thanh-dau">
         <button type="button" className="m-pb-btn-back" onClick={quayLai} aria-label="Quay lại">
@@ -764,6 +783,8 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
             ? `Hoá đơn mua hàng ${soCt}`
             : nhomMb === 'mua'
               ? `Phiếu mua hàng ${soCt}`
+              : laBnb
+                ? `Bán nội bộ ${soCt}`
               : laCtth
                 ? `Chứng từ tổng hợp ${soCt}`
                 : khoChuanXem
@@ -777,7 +798,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
       <div className="m-pb-noi-dung">
         {/* 1. THẺ TỔNG QUAN (A2) */}
         {/* Hàng bán trả lại dùng thẻ đầu như phiếu mua: cửa hàng, nguồn, tổng tiền, khung thanh toán (T841) */}
-        {nhomMb === 'mua' || laTraBan ? (
+        {nhomMb === 'mua' || laTraBan || laBnb ? (
           <div className="m-t600-the-dau m-t655-dau">
             {/* Hàng đầu như chi tiết thu chi: cửa hàng bên trái, nguồn bên phải; bỏ chip trạng thái và tên nhà cung cấp (T655) */}
             <div className="m-tc-xem-dong-cn">
@@ -787,15 +808,24 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
               </svg>
               <span>{cuaHangTen}</span>
               <span className="m-tc-badge-nguon m-tc-xem-nguon">
-                {laTraBan ? (NGUON[row.nguon]?.[1] ?? 'Thủ công') : row.nguon === 'excel' ? 'Excel' : row.nguon === 'pos' ? 'POS' : 'Thủ công'}
+                {laTraBan || laBnb ? (NGUON[row.nguon]?.[1] ?? 'Thủ công') : row.nguon === 'excel' ? 'Excel' : row.nguon === 'pos' ? 'POS' : 'Thủ công'}
               </span>
             </div>
 
-            <div>
-              <div className="m-t600-tong-tien-nhan">Tổng tiền</div>
-              <div className={`m-t600-tong-tien-so ${chipTt?.kieu === 'da' ? 'xanh' : 'cam'}`}>
-                {money(tongGoc)} đ
+            <div className={laBnb ? 'm-t834-hang-tong' : undefined}>
+              <div>
+                <div className="m-t600-tong-tien-nhan">Tổng tiền</div>
+                <div className={`m-t600-tong-tien-so ${laBnb || chipTt?.kieu === 'da' ? 'xanh' : 'cam'}`}>
+                  {money(tongGoc)} đ
+                </div>
               </div>
+              {/* Trạng thái hoá đơn điện tử cùng hàng tổng tiền như Bán hàng (T1180) */}
+              {laBnb && (hdBnb || choHdBnb) && (
+                <div className="m-t834-hd">
+                  <span className={`m-t600-chip-tt ${hdBnb ? 'da' : 'chua'}`}>{hdBnb ? 'Đã xuất HĐĐT' : 'Chưa xuất HĐĐT'}</span>
+                  {hdBnb && <small className="m-t834-tra-cuu">Mã tra cứu <b className="code">{hdBnb.traCuu ?? hdBnb.ma}</b></small>}
+                </div>
+              )}
             </div>
 
             <div className="m-t600-khung-tt">
@@ -807,7 +837,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
                   </span>
                 </div>
                 <div className="m-t600-tt-tien-do-hang">
-                  <span>Đã trả</span>
+                  <span>{laBnb ? 'Đã thu' : 'Đã trả'}</span>
                   <b>{money(daTra)} / {money(tongGoc)}</b>
                 </div>
                 <div className="m-t600-thanh-tien-do">
@@ -1382,7 +1412,46 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
                   </div>
                 </div>
               </>
-            ) : laTraBan ? (() => {
+            ) : laBnb ? (() => {
+              // Bán nội bộ (T1180): ô như đầu phiếu web, theo khuôn chi tiết Bán hàng; ẩn Cửa hàng nhận, Địa chỉ, Kênh bán, Lý do nghiệp vụ (dinhlanphuongipacc chốt)
+              const ctTt = ctTtCon(row)
+              const pm = row._phieuMua as { id: string; so: string } | undefined
+              const dsTc = [
+                ...(pm ? [{ so: pm.so, ten: 'Phiếu mua nội bộ', mo: () => nav(`/app/${MAN_MNB}/${pm.id}`) }] : []),
+                ...(ctTt ? [{ so: ctTt.so, ten: 'Chứng từ thu tiền', mo: () => nav(`/app/tien/2-1-1/${ctTt.id}`) }] : []),
+                ...danhSachThamChieu.map(c => ({ so: c.so, ten: 'Chứng từ liên quan', mo: () => nav(c.url) })),
+              ].filter((c, i, ds) => ds.findIndex(x => x.so === c.so) === i)
+              const tyLe = giamGtgtCua(mod, cfg, s)
+              const cnNhan = String(row._cnNhan || row.doiTuong || '')
+              return (
+                <>
+                  <div className="m-pb-nhom">THÔNG TIN CHUNG</div>
+                  <div className="m-pb-the m-pb-the-gon m-t655-gon">
+                    <Dg nhan="Kho xuất">{kho}</Dg>
+                    <Dg nhan="Kho nhận">{String(row._khoNhan || CUA_HANG.find(c => c.ten === cnNhan)?.kho[0] || '')}</Dg>
+                    <Dg nhan="Mã số thuế">{mst}</Dg>
+                    <Dg nhan="Người giao dịch">{String(row._nguoiGiao ?? row._nguoi ?? nv?.nguoi ?? '')}</Dg>
+                    <Dg nhan="Ngày chứng từ">{String(row.ngay ?? '').split(' ')[0]}</Dg>
+                    <Dg nhan="Ghi chú">{String(row._ghiChu ?? row.dienGiai ?? '')}</Dg>
+                    <DgThamChieu ds={dsTc} />
+                  </div>
+                  {(hdBnb || (coHd && !choHdBnb && soHd)) && (
+                    <>
+                      <div className="m-pb-nhom">THÔNG TIN HOÁ ĐƠN</div>
+                      <div className="m-pb-the m-pb-the-gon m-t655-gon">
+                        <Dg nhan="Số hoá đơn">{hdBnb?.so ?? soHd}</Dg>
+                        <Dg nhan="Ký hiệu">{hdBnb ? `${hdBnb.mau}${hdBnb.kyHieu}` : kyHieuHd}</Dg>
+                        <Dg nhan="Ngày hoá đơn">{hdBnb?.ngay ?? ngayHd}</Dg>
+                      </div>
+                    </>
+                  )}
+                  <HangBanXem tyLe={tyLe} tong={tongGoc} dong={dsDong.map(d => {
+                    const dt = dtDong(d)
+                    return { ...d, giam: d.giam ?? 0, ck: d.ck ?? 0, phiDv: d.phiDv ?? 0, dt, giamThue: tyLe ? giamThueHang(dt, d.ma) : 0 }
+                  })} />
+                </>
+              )
+            })() : laTraBan ? (() => {
               // Hàng bán trả lại (T830): ô như đầu phiếu web; trả tiền ngay thì kèm phiếu chi ở Tham chiếu
               const httt = String(row._httt ?? (nv?.ttTien === 'da' ? 'tienmat' : 'congno'))
               const ctTt = ctTtCon(row)
@@ -1554,7 +1623,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
 
           {!khoChuanXem && !laCtth && nutPhu && (
             <button type="button" className="m-pb-btn-phu" onClick={nutPhu.action}>
-              {nhomMb === 'mua' && nutPhu.nhan === 'Sửa phiếu' && (
+              {(nhomMb === 'mua' || laBnb) && nutPhu.nhan === 'Sửa phiếu' && (
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: 6 }}>
                   <path d="M12 20h9" />
                   <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
@@ -1570,7 +1639,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
               className={`m-pb-btn-sua${nutChinh.laThanhToan ? ' tt-nut' : ''}`}
               onClick={nutChinh.action}
             >
-              {nhomMb === 'mua' && nutChinh.nhan === 'Sửa phiếu' && (
+              {(nhomMb === 'mua' || laBnb) && nutChinh.nhan === 'Sửa phiếu' && (
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: 6 }}>
                   <path d="M12 20h9" />
                   <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
@@ -1750,7 +1819,9 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
         nccTen={String(row.doiTuong ?? 'Nhà cung cấp')}
         conNo={conLai}
         cuaHang={cuaHangTen}
-        onLapPhieuChi={handleLapPhieuChi}
+        thu={laBnb}
+        ngayMacDinh={laBnb ? String(row.ngay ?? '').split(' ')[0] : undefined}
+        onLapPhieuChi={laBnb ? lapThu : handleLapPhieuChi}
       />
     </div>
   )

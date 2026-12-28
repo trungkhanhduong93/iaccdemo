@@ -10,9 +10,9 @@ import { cuaHangHienTai, gtgtTyLe, ngayDauNam, truocDauNam, useSession } from '.
 import { giamThueHang } from '../../modules/ban-hang/giam-thue'
 import { taoXdlBanTay } from '../../modules/ban-hang/xdl-ban-tay'
 import { HopNguoiMua, cauHinhHddt, choXuatHd, dsKyHieu, hdCua, khachTheoTen, kyHieuDung, kyHieuTheoCh, laKhachCty, macDinhXuatHd, phatHanhHd, tenKlCua, thieuKhach, type TtKhach } from '../../modules/ban-hang/hddt'
-import { KENH_BAN } from '../../modules/bao-cao/tt152'
+import { KENH_BAN, KENH_NOI_BO } from '../../modules/bao-cao/tt152'
 import { type Goi, kieuGhiSoDv } from '../../app/plan'
-import { CCDC_HANG, CUA_HANG, HANG, HOM_NAY, KHACH, KHO, LY_CAN_DOI_TUONG, LY_DO, NCC, NHAN_VIEN, NVL, MA_LY_CHO_PHAN_BO, TK_NGAN_HANG, dungCho } from '../../data/mock'
+import { CCDC_HANG, CUA_HANG, HANG, HOM_NAY, KHACH, KHO, LY_BAN_NOI_BO, LY_CAN_DOI_TUONG, LY_DO, NCC, NHAN_VIEN, NVL, MA_LY_CHO_PHAN_BO, TK_NGAN_HANG, dungCho } from '../../data/mock'
 import { LY_HD_MUA, boO, nhomCua, theoLoai } from '../generic/nhom'
 import { DS_DOI_TUONG } from '../generic/BangSua'
 import { ctTtCon, ghiNhatKy, soKeTiep, suaPhieu, themPhieu, soDaTra, dsTtCon, ttTienTheoTra, type PhieuTt } from '../generic/daXoa'
@@ -43,6 +43,9 @@ const DS_TK_CHI_TIET = TAI_KHOAN.filter(
 )
 
 const TEN_LY_CHO_PHAN_BO = 'Chi phí chờ phân bổ'
+
+/** Mã số thuế đơn vị mẫu, cùng mặc định với form Bán nội bộ trên web (T1180) */
+const MST_DON_VI = '0319880101'
 
 export interface MLapPhieuProps extends ScreenProps {
   id?: string
@@ -906,23 +909,28 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
   const khuonMua = laTraBan || nhom === 'ban'   // mọi phiếu bán lập tay: thẻ đầu, mặt hàng, chân như phiếu mua (T854)
   // Bán hàng lập tay (T855, như web T785): tích Thanh toán ngay lập phiếu thu, công tắc Phát hành HĐĐT, Kênh bán bắt buộc
   const laBanTay = khuonMua && !laTraBan
+  // Bán nội bộ (T1180, như web T982): bán cho cửa hàng khác theo Kho nhận, luôn ghi công nợ nội bộ nên không có Thanh toán ngay
+  const laBnb = cfg.prefix === 'BNB'
+  const maHd = laBnb ? sc.code : '3.1.7'   // Cấu hình kế toán cho xuất HĐĐT theo loại chứng từ
   const khuonTh = mod.key === 'tong-hop'   // Chứng từ tổng hợp (T931): màn 10.1.1
   const khuonMuaGon = khuonMua || laHuy || sc.code === '5.1.1' || laXk   // chỉ về hình dáng: thẻ mặt hàng, chân ghim như phiếu mua; Xuất huỷ không dính thanh toán, hoá đơn (T931)
   // GTGT theo % doanh thu (T855, như web T450): Bán hàng, Hàng bán trả lại không có ô VAT, thuế 0, trừ Giảm trừ thuế
   const tyLeBan = khuonMua && cfg.thue !== 0 && gtgtTyLe(s)
   const hdDaXuat = laBanTay && row ? hdCua(row) : undefined
-  const [phatChon, setPhatHd] = useState(() => laBanTay && !row && macDinhXuatHd(s, '3.1.7'))
+  const [phatChon, setPhatHd] = useState(() => laBanTay && !row && macDinhXuatHd(s, maHd))
   // Xuất định lượng (gói Plus, gói Pro từ T1172, như web T936): bật thì lưu xong sinh luôn phiếu xuất kho bán hàng, số phiếu hiện ở Tham chiếu
   const coXdl = laBanTay && (s.goi === 'PL' || (s.goi === 'PR' && sc.code === '3.1.1'))
   const xdlDaCo = coXdl && row ? String(row._xdlSo ?? '') : ''
   const [xdl, setXdl] = useState(() => coXdl && !row)
-  const [kenh, setKenh] = useState(() => String(gocData?.kenh ?? (laBanTay && !row ? KENH_BAN[0] : '')))
+  const [kenh, setKenh] = useState(() => String(gocData?.kenh ?? (laBnb ? KENH_NOI_BO : laBanTay && !row ? KENH_BAN[0] : '')))
   const [moChonKenh, setMoChonKenh] = useState(false)
   const cnChon = cuaHangHienTai(s)
   const [cuaHang, setCuaHang] = useState(() => (gocData?.cn ? String(gocData.cn) : cnChon?.ten ?? ''))
   // Chỉ chứng từ, cửa hàng được cấu hình mới xuất hoá đơn điện tử (T1102)
-  const choHd = choXuatHd(s, '3.1.7', cuaHang)
+  const choHd = choXuatHd(s, maHd, cuaHang)
   const phatHd = phatChon && choHd
+  // Bán nội bộ như web (T1180): Cấu hình kế toán cho loại chứng từ này xuất HĐĐT thì có ô Xuất HĐĐT, không thì ô Lập kèm hoá đơn
+  const lapKemBnb = laBnb && !hdDaXuat && !choXuatHd(s, maHd)
   const tenLoai = loai?.ten ?? (gocData?.tenLoai ? String(gocData.tenLoai) : tenMan(sc))
   const man = `${mod.key}/${sc.slug}`
   const soCtDuKien = dangSua ? String(row?.so ?? gocData?.so ?? '') : soKeTiep(man, `${cfg.prefix}2610-`)
@@ -1043,7 +1051,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
   // Đối tượng
   const [doiTuong, setDoiTuong] = useState(() => {
     if (gocData?.doiTuong) return String(gocData.doiTuong)
-    if (laNk) return ''
+    if (laNk || laBnb) return ''   // Bán nội bộ: Cửa hàng nhận theo Kho nhận, chưa chọn thì trống
     return dsDoiTuong[0] ?? ''
   })
 
@@ -1063,6 +1071,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
   // Diễn giải / Ghi chú
   const [ghiChu, setGhiChu] = useState(() => {
     if (khongKho && !gocData) return ''   // hoá đơn mua hàng mới để trống ghi chú, lưu thì diễn giải lấy theo lý do (T826, như web T821)
+    if (laBnb && !gocData) return ''   // gợi ý theo Cửa hàng nhận khi chọn Kho nhận (T1180)
     return String(gocData?._ghiChu ?? gocData?.dienGiai ?? cfg.dienGiai?.[0] ?? '')
   })
 
@@ -1105,15 +1114,29 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
   })
   const [moLichHd, setMoLichHd] = useState(false)
   const [nhanKemHd, setNhanKemHd] = useState(() => {
+    if (laBnb && !row) return false   // Bán nội bộ thêm mới, sao chép: chưa kèm hoá đơn (T1180)
     if (gocData?._nhanKemHd !== undefined) return Boolean(gocData._nhanKemHd)
+    if (laBnb) return nvGoc?.ttHd === 'da'   // phiếu mẫu như form web
     if (gocData?._soHd || nvGoc?.soHd) return true
     return false
   })
 
   // Địa chỉ, MST, Người giao dịch của phiếu mua
   const [diaChi, setDiaChi] = useState(() => String(gocData?._diaChi ?? DIA_CHI_NCC[gocData?.doiTuong ? String(gocData.doiTuong) : ''] ?? nvGoc?.dc ?? ''))
-  const [mst, setMst] = useState(() => String(gocData?._mst ?? NCC.find(x => x.ten === gocData?.doiTuong)?.mst ?? nvGoc?.mst ?? ''))
-  const [nguoiGiaoDich, setNguoiGiaoDich] = useState(() => String(gocData?._nguoiGiao ?? gocData?._nguoi ?? NGUOI_GD_NCC[gocData?.doiTuong ? String(gocData.doiTuong) : ''] ?? nvGoc?.nguoi ?? ''))
+  const [mst, setMst] = useState(() => String(gocData?._mst ?? NCC.find(x => x.ten === gocData?.doiTuong)?.mst ?? nvGoc?.mst ?? (laBnb ? MST_DON_VI : '')))
+  const [nguoiGiaoDich, setNguoiGiaoDich] = useState(() => String(gocData?._nguoiGiao ?? gocData?._nguoi ?? NGUOI_GD_NCC[gocData?.doiTuong ? String(gocData.doiTuong) : ''] ?? nvGoc?.nguoi ?? (laBnb ? NHAN_VIEN[0].ten : '')))
+  // Bán nội bộ (T1180): Kho nhận thuộc cửa hàng khác cửa hàng xuất; chọn kho thì Cửa hàng nhận, Địa chỉ, Ghi chú gợi ý đổi theo
+  const [khoNhan, setKhoNhan] = useState(() => laBnb ? String(gocData?._khoNhan || CUA_HANG.find(c => c.ten === gocData?.doiTuong)?.kho[0] || '') : '')
+  const [moChonKhoNhan, setMoChonKhoNhan] = useState(false)
+  const goiYBnb = (cn: string) => (cn ? `Bán hàng cho ${cn}` : '')
+  const chonKhoNhan = (k: string) => {
+    const cn = CUA_HANG.find(c => c.kho.includes(k))
+    setKhoNhan(k)
+    setDoiTuong(cn?.ten ?? '')
+    setDiaChi(cn?.diaChi ?? '')
+    if (!ghiChu.trim() || ghiChu === goiYBnb(doiTuong)) setGhiChu(goiYBnb(cn?.ten ?? ''))   // người dùng đã tự gõ thì giữ
+    setLoiO(l => { const n = { ...l }; delete n.khoNhan; delete n.doiTuong; return n })
+  }
   // Thông tin hoá đơn VAT khi tích Xuất HĐĐT (T1176, như web T785). Chưa sửa thì theo khách hàng, cửa hàng đang chọn; đổi khách hàng, cửa hàng là lấy lại từ đầu
   const [khachSua, setKhachSua] = useState<{ dt: string; k: TtKhach; khongLay: boolean } | null>(() => (laBanTay && gocData?._khachHd
     ? { dt: doiTuong, k: gocData._khachHd as TtKhach, khongLay: Boolean(gocData._khongLayHd) } : null))
@@ -1122,10 +1145,12 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
   const [ngayHdBan, setNgayHdBan] = useState(() => dmy(HOM_NAY))
   const [moVat, setMoVat] = useState(false)
   const [moKyHieu, setMoKyHieu] = useState(false)
-  const khachHd = khachSua?.dt === doiTuong ? khachSua.k : khachTheoTen(doiTuong, nguoiGiaoDich)
-  const khongLayHd = khachSua?.dt === doiTuong ? khachSua.khongLay : !laKhachCty(doiTuong)
+  const khachGoc = khachSua?.dt === doiTuong ? khachSua.k : khachTheoTen(doiTuong, nguoiGiaoDich)
+  // Bán nội bộ: người mua trên hoá đơn là Cửa hàng nhận, lấy theo đầu phiếu như web (T1180)
+  const khachHd: TtKhach = laBnb ? { ...khachGoc, loai: 'cty', mst: mst.replace(/\s/g, ''), tenDv: doiTuong, tenNm: nguoiGiaoDich, diaChi } : khachGoc
+  const khongLayHd = laBnb ? false : khachSua?.dt === doiTuong ? khachSua.khongLay : !laKhachCty(doiTuong)
   const tenVat = khachHd.loai === 'cty' ? khachHd.tenDv : khachHd.tenNm
-  const kyHieuBan = kyHieuSua?.cn === cuaHang ? kyHieuSua.v : kyHieuTheoCh(s, cuaHang)
+  const kyHieuBan = kyHieuSua?.cn === cuaHang ? kyHieuSua.v : kyHieuTheoCh(s, cuaHang, maHd)
   const datKhachHd = (k: TtKhach, khongLay: boolean) => {
     setKhachSua({ dt: doiTuong, k, khongLay })
     setLoiO(l => { const n = { ...l }; delete n.khachHd; return n })
@@ -1893,7 +1918,10 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
       if (bo.kho && !khoLuu.trim()) {
         loiMoi.kho = 'Vui lòng chọn kho'
       }
-      if (cfg.doiTuong !== 'none' && !doiTuongLuu.trim()) {
+      if (laBnb) {
+        if (!khoNhan) loiMoi.khoNhan = 'Vui lòng chọn kho nhận'
+        else if (doiTuongLuu === cuaHang) loiMoi.khoNhan = 'Kho nhận phải thuộc cửa hàng khác kho xuất'
+      } else if (cfg.doiTuong !== 'none' && !doiTuongLuu.trim()) {
         loiMoi.doiTuong = `Vui lòng chọn ${nhanDoiTuong.toLowerCase()}`
       }
       if (khuonMua && hinhThucTt !== 'congno' && !quy.trim()) {
@@ -1906,7 +1934,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
         if (!kyHieuDung(kyHieuBan)) loiMoi.kyHieuHd = 'Vui lòng chọn ký hiệu hoá đơn'
         if (thieuNm && !loiMoi.doiTuong) loiMoi.khachHd = `${thieuNm} trên hoá đơn, bấm Thông tin VAT để nhập`
       }
-      if (laTraBan && nhanKemHd) {
+      if ((laTraBan || lapKemBnb) && nhanKemHd) {
         if (!soHd.trim()) loiMoi.soHd = 'Vui lòng nhập số hoá đơn'
         if (!kyHieuHd.trim()) loiMoi.kyHieuHd = 'Vui lòng nhập ký hiệu'
         if (!ngayHd.trim()) loiMoi.ngayHd = 'Vui lòng chọn ngày hoá đơn'
@@ -1984,6 +2012,8 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
       ...(laBanTay ? {
         _httt: htttTra, _quy: htttTra === 'congno' ? '' : quy, _hanTt: htttTra === 'congno' ? hanTt : '',
         ...(htttTra !== 'congno' ? { _pttt: htttTra === 'tienmat' ? 'Tiền mặt' : 'Chuyển khoản' } : {}),
+        ...(laBnb ? { _khoNhan: khoNhan, _cnNhan: doiTuongLuu, _cnXuat: cuaHang, _lyDo: LY_BAN_NOI_BO, _diaChi: diaChi, _mst: mst, _nguoiGiao: nguoiGiaoDich, _nguoi: nguoiGiaoDich } : {}),
+        ...(lapKemBnb ? { _nhanKemHd: nhanKemHd, ...(nhanKemHd ? {} : { _soHd: '', _kyHieuHd: '', _ngayHd: '' }) } : {}),
         kenh, _khachHd: khachHd, _khongLayHd: khongLayHd, ...(phatHd && !hdDaXuat ? { _kyHieuHd: kyHieuBan } : {}),
         ...(ctTtTra(idLuu, soCt, ngayChiTiet, doiTuongLuu)),
       } : {}),
@@ -2227,6 +2257,13 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
     setMst('')
     setDiaChi('')
     setNguoiGiaoDich('')
+    setKhoNhan('')
+    if (laBnb) {
+      setMst(MST_DON_VI)
+      setNhanKemHd(false)
+      setNgayHd(thoiGian.slice(0, 10))
+      setNguoiGiaoDich(NHAN_VIEN[0].ten)
+    }
     setKhachSua(null)
     setKyHieuSua(null)
     setNgayHdBan(dmy(HOM_NAY))
@@ -2832,13 +2869,13 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
                 {loiO.cuaHang && <div className="m-lp-loi-o m-t655-loi">{loiO.cuaHang}</div>}
                 <div className="m-t655-ke" />
 
-                <div className="m-t655-hang">
+                {!laBnb && <div className="m-t655-hang">
                   <span className="m-t655-nhan">Khách hàng <em>*</em></span>
                   <button type="button" className="m-t655-o" id="m-lp-o-doiTuong" onClick={() => setMoChonDt(true)}>
                     <span className={doiTuong ? 'chu' : 'goi'}>{doiTuong || 'Chọn khách hàng'}</span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
                   </button>
-                </div>
+                </div>}
                 {loiO.doiTuong && <div className="m-lp-loi-o m-t655-loi">{loiO.doiTuong}</div>}
                 {/* Gọn (T842): ẩn Địa chỉ, Mã số thuế, Người giao dịch; vẫn lưu theo khách hàng, chứng từ gốc */}
                 <div className="m-t655-hang">
@@ -2849,8 +2886,27 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
                   </button>
                 </div>
                 {loiO.kho && <div className="m-lp-loi-o m-t655-loi">{loiO.kho}</div>}
+                {/* Bán nội bộ (T1180): ô như đầu phiếu web, Mã số thuế chỉ xem; Cửa hàng nhận, Địa chỉ, Kênh bán, Lý do nghiệp vụ ẩn, vẫn lưu theo Kho nhận và mặc định Bán nội bộ */}
+                {laBnb && (<>
+                  <div className="m-t655-hang">
+                    <span className="m-t655-nhan">Kho nhận <em>*</em></span>
+                    <button type="button" className="m-t655-o" id="m-lp-o-khoNhan" onClick={() => setMoChonKhoNhan(true)}>
+                      <span className={khoNhan ? 'chu' : 'goi'}>{khoNhan || 'Chọn kho nhận'}</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                    </button>
+                  </div>
+                  {loiO.khoNhan && <div className="m-lp-loi-o m-t655-loi">{loiO.khoNhan}</div>}
+                  <div className="m-t655-hang">
+                    <span className="m-t655-nhan">Mã số thuế</span>
+                    <input type="text" aria-label="Mã số thuế" className="m-t655-o go" value={mst} disabled placeholder="Mã số thuế" />
+                  </div>
+                  <div className="m-t655-hang">
+                    <span className="m-t655-nhan">Người giao dịch</span>
+                    <input type="text" aria-label="Người giao dịch" className="m-t655-o go" value={nguoiGiaoDich} onChange={e => setNguoiGiaoDich(e.target.value)} placeholder="Nhập người giao dịch" />
+                  </div>
+                </>)}
                 {/* Kênh bán trước Ngày chứng từ (T855): Bán hàng bắt buộc như web T785; Hàng bán trả lại không bắt buộc (web không có ô này), lập từ chứng từ bán thì lấy kênh gốc */}
-                {khuonMua && (<>
+                {khuonMua && !laBnb && (<>
                   <div className="m-t655-hang">
                     <span className="m-t655-nhan">Kênh bán{laBanTay && <> <em>*</em></>}</span>
                     <button type="button" className="m-t655-o" id="m-lp-o-kenh" onClick={() => setMoChonKenh(true)}>
@@ -2892,9 +2948,15 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
                       </span>
                       {hdDaXuat ? 'Đã xuất HĐĐT' : 'Xuất HĐĐT'}
                     </button>}
+                    {lapKemBnb && <button type="button" role="checkbox" aria-checked={nhanKemHd} className={`m-t655-tich ${nhanKemHd ? 'on' : ''}`} onClick={() => setNhanKemHd(v => !v)}>
+                      <span className="hop">
+                        {nhanKemHd && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>}
+                      </span>
+                      Lập kèm hoá đơn
+                    </button>}
                   </div>
                 )}
-                <div className="m-t656-tich-hang">
+                {!laBnb && <div className="m-t656-tich-hang">
                   <button
                     type="button"
                     role="checkbox"
@@ -2927,7 +2989,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
                     </span>
                     Lập kèm hoá đơn
                   </button>}
-                </div>
+                </div>}
 
                 {hinhThucTt !== 'congno' ? (
                   <>
@@ -2947,12 +3009,12 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
                   <>
                     <div className="m-t655-ke" />
                     <div className="m-t1176-td">Thông tin hoá đơn VAT</div>
-                    <button type="button" role="checkbox" aria-checked={khongLayHd} className={`m-t655-tich ${khongLayHd ? 'on' : ''}`} onClick={() => datKhachHd(khachHd, !khongLayHd)}>
+                    {!laBnb && <button type="button" role="checkbox" aria-checked={khongLayHd} className={`m-t655-tich ${khongLayHd ? 'on' : ''}`} onClick={() => datKhachHd(khachHd, !khongLayHd)}>
                       <span className="hop">
                         {khongLayHd && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>}
                       </span>
                       Người mua không lấy hoá đơn
-                    </button>
+                    </button>}
                     <div className="m-t655-hang">
                       <span className="m-t655-nhan">Ký hiệu <em>*</em></span>
                       <button type="button" className="m-t655-o" id="m-lp-o-kyHieuHd" onClick={() => setMoKyHieu(true)}>
@@ -2961,7 +3023,8 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
                       </button>
                     </div>
                     {loiO.kyHieuHd && <div className="m-lp-loi-o m-t655-loi">{loiO.kyHieuHd}</div>}
-                    <div className="m-t655-hang">
+                    {/* Bán nội bộ: người mua là Cửa hàng nhận ở đầu phiếu, không có ô đổi riêng như web */}
+                    {!laBnb && <div className="m-t655-hang">
                       <span className="m-t655-nhan">Thông tin VAT{!khongLayHd && <> <em>*</em></>}</span>
                       <button type="button" className="m-t655-o m-t1176-vat" id="m-lp-o-khachHd" onClick={() => setMoVat(true)}>
                         {khongLayHd ? <span className="chu">{tenKlCua(cauHinhHddt(s), cuaHang)}</span> : (
@@ -2973,7 +3036,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
                         )}
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
                       </button>
-                    </div>
+                    </div>}
                     {loiO.khachHd && <div className="m-lp-loi-o m-t655-loi">{loiO.khachHd}</div>}
                     <div className="m-t655-hang">
                       <span className="m-t655-nhan">Email</span>
@@ -2982,7 +3045,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
                     </div>
                   </>
                 )}
-                {laTraBan && nhanKemHd && (
+                {(laTraBan || lapKemBnb) && nhanKemHd && (
                   <>
                     <div className="m-t655-ke" />
                     <div className="m-t655-hang">
@@ -3504,7 +3567,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
         mo={moChonKenh}
         onDong={() => setMoChonKenh(false)}
         tieuDe="Chọn kênh bán"
-        ds={(kenh && !KENH_BAN.includes(kenh) ? [kenh, ...KENH_BAN] : KENH_BAN).map(v => ({ k: v, ten: v }))}
+        ds={(laBnb ? [KENH_NOI_BO, ...KENH_BAN] : kenh && !KENH_BAN.includes(kenh) ? [kenh, ...KENH_BAN] : KENH_BAN).map(v => ({ k: v, ten: v }))}
         chon={kenh}
         onChon={v => {
           setKenh(v)
@@ -3896,11 +3959,22 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
         />
       )}
 
+      {/* ── SHEET CHỌN KHO NHẬN BÁN NỘI BỘ (T1180): kho của cửa hàng khác, như web ── */}
+      {laBnb && <MChon
+        mo={moChonKhoNhan}
+        onDong={() => setMoChonKhoNhan(false)}
+        tieuDe="Chọn kho nhận"
+        ds={CUA_HANG.filter(c => c.ten !== cuaHang).flatMap(c => c.kho.map(k => ({ k, ten: k, moTa: c.ten })))}
+        chon={khoNhan}
+        onChon={chonKhoNhan}
+        tim
+      />}
+
       {/* ── SHEET CHỌN KHO ── */}
       <MChon
         mo={moChonKho}
         onDong={() => setMoChonKho(false)}
-        tieuDe={laHuy ? 'Chọn kho xuất' : 'Chọn kho nhận'}
+        tieuDe={laHuy || laBnb ? 'Chọn kho xuất' : 'Chọn kho nhận'}
         ds={dsKho.map(k => ({ k, ten: k }))}
         chon={kho}
         onChon={v => {
