@@ -142,8 +142,9 @@ export function DongBoThuChiFabi() {
   )
 }
 
-/** Một bảng mọi phiếu chờ, cột Nguyên nhân kèm link xử lý (PhuongXT 30/10/2026: bỏ chia nhóm, lý do để dạng cột).
- *  Cột Mã phiếu FABi, Lý do nghiệp vụ (thu là Thu khác, chi là Chi phí khác như T699) thêm ở T706 */
+/** Một bảng mọi phiếu chờ, cột Lỗi kèm link xử lý (PhuongXT 30/10/2026: bỏ chia nhóm, lý do để dạng cột).
+ *  Cột Mã phiếu, Lý do nghiệp vụ (thu là Thu khác, chi là Chi phí khác như T699) thêm ở T706.
+ *  Mã phiếu rút 5 ký tự cuối như Bán hàng POS, bỏ cột Diễn giải (T1184) */
 function HopPhieuCho({ cho, khoa, goiS, onDong }: { cho: PhieuChoFabi[]; khoa: PhieuChoFabi[]; goiS: boolean; onDong: () => void }) {
   const ds = [...cho, ...khoa]
   const xuLy = { map: { ly: 'Chưa map quỹ', nhan: 'Map quỹ', to: '/app/danh-muc/1-12' }, khoa: { ly: 'Kỳ đã khoá sổ', nhan: 'Mở khoá sổ', to: goiS ? '/app/he-thong/khoa-so' : '/app/tong-hop/10-1-6' } }
@@ -154,16 +155,15 @@ function HopPhieuCho({ cho, khoa, goiS, onDong }: { cho: PhieuChoFabi[]; khoa: P
           <button type="button" className="btn ghost sm" data-hd="hdbDong" title="Đóng" onClick={onDong}><Icon n="x" className="ic sm" /></button></div>
         <div className="dbtc-than" data-hd="hdbLyDo">
           <table className="dbtc-bang">
-            <thead><tr><th>Mã phiếu FABi</th><th>Ngày</th><th>Cửa hàng</th><th>Loại</th><th>PTTT</th><th>Diễn giải</th><th>Lý do</th><th className="r">Số tiền</th><th>Nguyên nhân</th></tr></thead>
+            <thead><tr><th>Mã phiếu</th><th>Ngày</th><th>Cửa hàng</th><th>Loại</th><th>PTTT</th><th>Lý do</th><th className="r">Số tiền</th><th>Lỗi</th></tr></thead>
             <tbody>
               {ds.map((p, i) => (
                 <tr key={i}>
-                  <td className="code">{p.ma}</td>
+                  <td className="code" title={p.ma}>#{p.ma.slice(-5)}</td>
                   <td>{p.ngay} <small className="muted">{p.gio}</small></td>
                   <td>{p.cn}</td>
                   <td><span className={`chip ${p.kieu === 'thu' ? 'ok' : 'warn'}`}>{p.kieu === 'thu' ? 'Thu' : 'Chi'}</span></td>
                   <td>{p.pttt}</td>
-                  <td>{p.dienGiai}</td>
                   <td>{p.kieu === 'thu' ? 'Thu khác' : 'Chi phí khác'}</td>
                   <td className="r">{tien(p.tien)}</td>
                   <td className="dbtc-ly">{xuLy[p.lyDo].ly} <Link to={xuLy[p.lyDo].to}>{xuLy[p.lyDo].nhan}</Link></td>

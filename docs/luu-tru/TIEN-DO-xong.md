@@ -5,6 +5,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
 | T1179 | Điện thoại gói Plus, Pro: chi tiết Bán hàng, Bán hàng POS đưa nút Thanh toán xuống chân màn, giống phiếu mua hàng | dinhlanphuongipacc | 28/12/2026 | `2026-12-28-dinhlanphuongipacc-nut-thanh-toan-ban-hang.md` |
+| T1184 | Thu chi, hộp Phiếu thu, chi FABi chưa đồng bộ: nới rộng, gọn cột còn Mã phiếu dạng #ABCDE, Ngày, Cửa hàng, Loại, PTTT, Lý do, Số tiền, Lỗi | Trum | 28/12/2026 | `2026-12-28-trum-hop-phieu-chua-dong-bo.md` |
 | T1182 | Gói Pro, Thu chi: nhãn báo phiếu thu chi chưa đồng bộ dời từ thanh tab xuống hàng dưới bộ lọc, cùng chỗ với Bán hàng POS | Trum | 28/12/2026 | `2026-12-28-trum-nhan-thu-chi-chua-dong-bo.md` |
 | T1178 | Điện thoại gói Pro, thêm và sửa phiếu thu, chi: TK Nợ, TK Có và chi tiết đi kèm nhập ở từng dòng; phiếu chi có ô tích Có hoá đơn, tích thì nhập thông tin hoá đơn, bút toán thuế nằm dưới từng dòng | dinhlanphuongipacc | 28/12/2026 | `2026-12-28-dinhlanphuongipacc-form-thu-chi-tk-hoa-don.md` |
 | T1177 | Điện thoại gói Pro, xem phiếu thu, chi, chuyển quỹ: TK Nợ, TK Có và chi tiết đi kèm tài khoản nằm trong từng dòng của thẻ Chi tiết, bỏ khối Hạch toán riêng | dinhlanphuongipacc | 28/12/2026 | `2026-12-28-dinhlanphuongipacc-tk-no-co-trong-dong-chi-tiet.md` |

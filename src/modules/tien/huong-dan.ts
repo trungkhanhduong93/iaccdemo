@@ -21,7 +21,7 @@ export const huongDan: Record<string, HuongDanMan> = {
       { chu: 'Tích Đồng bộ lại phiếu đã có để lấy lại phiếu đã vào sổ trong kỳ, không nhân đôi.', o: 'hdbLamLai', bam: 'dongBo', web: true },
       { chu: 'Bấm Đồng bộ ngay để lấy phiếu. Phiếu lấy về có số bắt đầu bằng FBTC.', o: 'hdbNut', bam: 'dongBo', web: true },
       { chu: 'Nhãn cam báo số phiếu thu chi FABi chưa vào sổ. Bấm nhãn để xem lý do từng phiếu.', o: 'chuaDb', web: true },
-      { chu: 'Mã phiếu FABi là số phiếu trên máy POS, dùng để tra lại phiếu. Cột Nguyên nhân cho biết vì sao phiếu chưa vào sổ: chưa map quỹ, hoặc kỳ đã khoá sổ. Bấm Map quỹ hoặc Mở khoá sổ để sửa, rồi bấm Đồng bộ lại.', o: 'hdbLyDo', bam: 'chuaDb', web: true },
+      { chu: 'Mã phiếu là 5 ký tự cuối của số phiếu trên máy POS, rê chuột vào mã để xem đủ. Cột Lỗi cho biết vì sao phiếu chưa vào sổ: chưa map quỹ, hoặc kỳ đã khoá sổ. Bấm Map quỹ hoặc Mở khoá sổ để sửa, rồi bấm Đồng bộ lại.', o: 'hdbLyDo', bam: 'chuaDb', web: true },
     ],
     luuY: [
       'Rút tiền mặt từ Quỹ tiền gửi vào ngân hàng thì lập phiếu ở tab Chuyển quỹ. Không ghi một phiếu chi và một phiếu thu.',
