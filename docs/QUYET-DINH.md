@@ -1670,3 +1670,5 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - Phiếu Xuất, Nhập điều chỉnh sinh từ kiểm kê không có tab Hạch toán, để không ghi hai lần (agent đề xuất, đã làm).
 - Gói Pro chỉ hiện VAT, không hiện Giảm thuế GTGT. Hạn thanh toán bỏ khỏi giao diện, dữ liệu đã lưu vẫn giữ.
 - Gói Pro giữ trạng thái, bộ lọc và nút Ghi sổ theo QD81. dinhlanphuongipacc nói gói Plus cũng có trạng thái này, trái với QD81: chờ Trum chốt, chưa sửa gói Plus.
+
+## QD157. Chia sẻ hoá đơn điện tử trên điện thoại (đang soạn)
