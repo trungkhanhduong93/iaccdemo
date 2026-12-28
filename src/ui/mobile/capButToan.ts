@@ -81,16 +81,17 @@ export function capPhieu({ s, mod, sc, cfg, row, dong }: DauVaoCap): CapButToan[
     const tkCn = tkCongNoBanTay(s, row, cfg.prefix, sua.tt)
     return dong.flatMap(d => {
       const tk = tkHangBan(d.ma, d)
+      const am = (d.tien || 0) < 0, nguoc = traLai || am   // dòng ghi âm: hoá đơn điều chỉnh giảm, huỷ bán (T1179)
       return butToanBan([laBnb && d.tkCo ? { ...d, tkDt: d.tkCo } : d], {
         tkCn, tkThue: sua.thue || '33311', soCt: '', traLai, coThue: !gtgtTyLe(s), ngay: String(row.ngay ?? ''),
         khongXuatKho: cfg.khongXuatKho || Boolean(row._posBan), giaVonMoiDong: laBnb,
       }).map(b => {
-        const dg = b.thue ? (traLai ? 'Giảm thuế GTGT đầu ra' : 'Thuế GTGT đầu ra')
-          : b.giaVon ? `${traLai ? 'Giảm giá vốn hàng bán' : 'Giá vốn hàng bán'}${b.tien ? '' : ' (chưa tính giá vốn)'}`
+        const dg = b.thue ? (nguoc ? 'Giảm thuế GTGT đầu ra' : 'Thuế GTGT đầu ra')
+          : b.giaVon ? `${nguoc ? 'Giảm giá vốn hàng bán' : 'Giá vốn hàng bán'}${b.tien ? '' : ' (chưa tính giá vốn)'}`
           : b.dg.endsWith('(phí dịch vụ)') ? 'Phí dịch vụ'
-          : (traLai ? b.co : b.no) === tk.giam && d.giam ? 'Giảm giá'
-          : (traLai ? b.co : b.no) === tk.ck && d.ck ? 'Chiết khấu'
-          : traLai ? 'Hàng bán trả lại' : 'Doanh thu bán hàng'
+          : (nguoc ? b.co : b.no) === tk.giam && d.giam ? 'Giảm giá'
+          : (nguoc ? b.co : b.no) === tk.ck && d.ck ? 'Chiết khấu'
+          : traLai ? 'Hàng bán trả lại' : am ? 'Giảm doanh thu bán hàng' : 'Doanh thu bán hàng'
         return cap(b.no, b.co, dg, b.tien, tenHang(d))
       })
     })

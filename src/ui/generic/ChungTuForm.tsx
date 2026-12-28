@@ -93,7 +93,8 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const laHuyBan = loaiCt === 'HUYBAN'
   const hdGoc = hdGocCua(r0)
   const [dcLoai, setDcLoai] = useState<'giam' | 'tang'>((r0?._dcLoai as 'giam' | 'tang' | undefined) ?? 'giam')
-  const dauDc: 1 | -1 = loaiCt === 'HDDIEUCHINH' && dcLoai === 'giam' ? -1 : 1
+  const laDcGiam = loaiCt === 'HDDIEUCHINH' && dcLoai === 'giam'
+  const dauDc: 1 | -1 = laDcGiam ? -1 : 1
   const [lyDoHd, setLyDoHd] = useState(String(r0?._lyDoHd ?? ''))
   const [thuLuuHd, setThuLuuHd] = useState(false)
   const [xemGoc, setXemGoc] = useState(false)
@@ -632,6 +633,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const cnNhanBnb = laBnb ? cnTheoKho(khoNhan) : ''
   useEffect(() => { if (laBnb && cnNhanBnb) setDoiTuong(cnNhanBnb) }, [laBnb, cnNhanBnb])
   // Bán nội bộ thêm mới: Ghi chú gợi ý "Bán hàng cho <tên Cửa hàng nhận>", đổi Kho nhận thì gợi ý đổi theo, người dùng đã gõ lại thì giữ
+  useEffect(() => { if (dangSua && laDcGiam && hinhThucTt !== 'congno') setHinhThucTt('congno') }, [dangSua, laDcGiam, hinhThucTt])   // hoá đơn điều chỉnh giảm chỉ ghi chưa thanh toán (T1179)
   useEffect(() => { if (laBnb && moi && hinhThucTt !== 'congno') setHinhThucTt('congno') }, [laBnb, moi, hinhThucTt])   // bán nội bộ luôn chưa thanh toán, đi qua công nợ nội bộ
   // Bán nội bộ: Công việc của dòng tự lên theo Kho xuất (Danh mục kho); đổi kho thì dòng đang giữ công việc cũ của kho đổi theo, dòng người dùng đã chọn khác thì giữ
   // Bán hàng lập tay, hoá đơn bán hàng (dòng hàng kiểu POS) cũng theo Kho xuất như vậy: dòng mới thêm tự lên công việc của kho đang chọn
@@ -1482,6 +1484,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
       <input className="inp" readOnly value={lyDo} />
     </div>
   )
+  const lyCungHang = laHdMoi && Boolean(oLyXemBan)
 
   // Phiếu mua hàng, hoá đơn mua: Tk thanh toán theo quỹ tiền hoặc công nợ, Tk kho theo hàng, Tk thuế mặc định cửa hàng
   const laMuaTk = mod.key === 'mua-hang' && (cfg.prefix === 'MH' || cfg.prefix === 'MDV') && kieu === 'noco'   // chỉ gói Pro có ghi sổ Nợ/Có (QD81): Standard, Plus không hiện cột tài khoản
@@ -1840,6 +1843,8 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
                   />
                   Chưa thanh toán
                 </label>
+                {/* Hoá đơn điều chỉnh giảm ghi ngược bán hàng: không có lựa chọn thanh toán ngay (T1179) */}
+                {!laDcGiam && <>
                 <label className="row" style={{ gap: 6, cursor: 'pointer', fontSize: 13 }}>
                   <input
                     type="radio"
@@ -1862,6 +1867,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
                   />
                   Chuyển khoản ngay
                 </label>
+                </>}
               </div>
 
               {/* Trả tiền ngay: chọn quỹ tiền mặt hoặc quỹ ngân hàng (T78) */}
@@ -1991,7 +1997,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
               {!tcGiua && !laBnb && !laMnb && oDiaChi}
               {laMnb && <div className="f"><label>Mã số thuế</label><input className="inp" readOnly value={mst} /></div>}   {/* mua nội bộ: Mã số thuế cột trái dài bằng Cửa hàng bán, cùng hàng với Địa chỉ cột giữa */}
               {oXuatHd}
-              {!hangBnbPro && oLyXemBan}   {/* bán gói Pro, chế độ xem: Lý do nghiệp vụ dưới Địa chỉ */}
+              {!hangBnbPro && !lyCungHang && oLyXemBan}   {/* bán gói Pro, chế độ xem: Lý do nghiệp vụ dưới Địa chỉ */}
               {lyDuoi && oLyDo}   {/* Hoá đơn mua hàng: Lý do dưới Địa chỉ, trong cột cho đều khoảng cách (T821) */}
               </>)}
             </div>}
@@ -2244,8 +2250,10 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
             </div>
             {keoGc && !lyDuoi && oGhiChu}
             {/* Hàng cuối hoá đơn thay thế, điều chỉnh (T787): Lý do bắt buộc qua hai cột trái; Email nhận hoá đơn qua hai cột phải, sửa được khi lập, sửa */}
+            {/* Xem phiếu gói Pro: Lý do nghiệp vụ cột đầu, lý do thay thế, điều chỉnh cột hai, cùng một hàng (T1179) */}
+            {lyCungHang && oLyXemBan}
             {laHdMoi && (
-              <div className={`f ct-ly-do-hd${thuLuuHd && !lyDoHd.trim() ? ' loi' : ''}`} style={{ gridColumn: '1 / 3', marginTop: 0 }}>
+              <div className={`f ct-ly-do-hd${thuLuuHd && !lyDoHd.trim() ? ' loi' : ''}`} style={{ gridColumn: lyCungHang ? '2 / 3' : '1 / 3', marginTop: 0 }}>
                 <label>Lý do {loaiCt === 'HDTHAYTHE' ? 'thay thế' : 'điều chỉnh'} <em>*</em></label>
                 <input className="inp" readOnly={!dangSua} value={lyDoHd} onChange={e => setLyDoHd(e.target.value)} aria-label="Lý do"
                   placeholder={dangSua ? (loaiCt === 'HDTHAYTHE' ? 'Vd: sai đơn giá, đơn giá đúng theo báo giá ngày 20/10/2026' : 'Vd: giảm giá do phục vụ trễ, theo biên bản ngày 05/11/2026') : ''} />
