@@ -10,7 +10,7 @@ import { PageHead, Pk } from '../../ui/Page'
 import { fold } from '../../ui/format'
 import { ThanhLoc } from '../../ui/ThanhLoc'
 import { NutHuongDan } from '../../ui/HuongDanNhanh'
-import { AN_BC_GOI, AN_NHOM_BC, CHI_MO_TU_BC, CHI_MO_TU_BC_GOI, DAU_NHOM_BC, NHOM_CONG_NO, cauHinhBC, kyHieuBC, laSoSach, tenNhomSoSach } from './danh-sach'
+import { AN_BC_GOI, AN_NHOM_BC, CHI_MO_TU_BC, CHI_MO_TU_BC_GOI, DAU_NHOM_BC, NHOM_CONG_NO, NHOM_SO_CHI_TIET, cauHinhBC, kyHieuBC, laSoSach, tenNhomSoSach } from './danh-sach'
 import { baoCaoCuaPhanHe } from './cuaPhanHe'
 import { docBaoCaoTuTao } from '../tong-hop/cong-thuc/tu-tao'
 import { XemBaoCaoTuTao } from './XemBaoCaoTuTao'
@@ -25,7 +25,7 @@ export function layNhomBaoCao(s: Session): NhomBaoCaoItem[] {
   const phanHeBC = MODULES.find(m => m.key === 'bao-cao')
   const tatCaBC = phanHeBC?.screens.filter(x => x.goc) ?? []
 
-  // Sổ, báo cáo có mẫu của thông tư đang dùng gom vào một nhóm riêng đứng đầu ở Tất cả báo cáo (T171)
+  // Sổ, báo cáo có mẫu của thông tư đang dùng gom vào một nhóm riêng (T171), đứng ngay dưới nhóm Tổng hợp (T1189)
   // TT99: Sổ quỹ S07-DN, sổ ngân hàng S08-DN nằm ở nhóm Thu chi, không gom vào nhóm thông tư (T1101)
   const laSoTT = (x: ScreenDef) => laSoSach(x.code, s.cheDo, s)
   // Xếp theo ký hiệu mẫu như thứ tự trong thông tư: sổ (S...) trước, báo cáo tài chính (B...) sau
@@ -37,6 +37,10 @@ export function layNhomBaoCao(s: Session): NhomBaoCaoItem[] {
   const viTriCongNo = (x: ScreenDef) => NHOM_CONG_NO.ma.indexOf(x.code ?? x.slug.replace(/-/g, '.'))
   const laCongNo = (x: ScreenDef) => viTriCongNo(x) >= 0
   const nhomCongNo: NhomBaoCaoItem = { mod: NHOM_CONG_NO as unknown as ModuleDef, screens: tatCaBC.filter(laCongNo).sort((a, b) => viTriCongNo(a) - viTriCongNo(b)) }
+
+  // Sổ cái gom vào nhóm Sổ chi tiết riêng, đứng ngay trên nhóm Tổng hợp (T1189)
+  const laSoChiTiet = (x: ScreenDef) => NHOM_SO_CHI_TIET.ma.includes(x.code ?? '')
+  const nhomSoChiTiet: NhomBaoCaoItem = { mod: NHOM_SO_CHI_TIET as unknown as ModuleDef, screens: tatCaBC.filter(laSoChiTiet) }
 
   // Gom theo x.goc theo thứ tự phân hệ trong MODULES
   const nhomGoc: NhomBaoCaoItem[] = []
@@ -50,14 +54,17 @@ export function layNhomBaoCao(s: Session): NhomBaoCaoItem[] {
     // Báo cáo khai ở DAU_NHOM_BC lên đầu nhóm, còn lại giữ thứ tự màn (T219)
     const dau = DAU_NHOM_BC[m.key] ?? []
     const viTri = (x: ScreenDef) => { const i = dau.indexOf(x.code ?? x.slug.replace(/-/g, '.')); return i < 0 ? dau.length : i }
-    nhomGoc.push({ mod: m, screens: tatCaBC.filter(x => x.goc === m.key && !laSoTT(x) && !laCongNo(x)).sort((a, b) => viTri(a) - viTri(b)) })
+    nhomGoc.push({ mod: m, screens: tatCaBC.filter(x => x.goc === m.key && !laSoTT(x) && !laCongNo(x) && !laSoChiTiet(x)).sort((a, b) => viTri(a) - viTri(b)) })
   }
   // Nhóm Công nợ chèn ngay sau Mua hàng; gói không có nhóm Mua hàng thì đứng cuối
   const iSau = nhomGoc.findIndex(g => g.mod.key === NHOM_CONG_NO.sau)
   nhomGoc.splice(iSau < 0 ? nhomGoc.length : iSau + 1, 0, nhomCongNo)
 
   const modSoTT = { key: 'so-sach', ten: tenSoTT, ngan: tenNhomSoSach(s.cheDo, true), mota: tenSoTT } as ModuleDef
-  return [{ mod: modSoTT, screens: soTT }, ...nhomGoc]
+  // Sổ chi tiết, Tổng hợp, rồi nhóm theo thông tư; gói không có nhóm Tổng hợp thì hai nhóm này đứng cuối (T1189)
+  const iTh = nhomGoc.findIndex(g => g.mod.key === 'tong-hop')
+  const i = iTh < 0 ? nhomGoc.length : iTh
+  return [...nhomGoc.slice(0, i), nhomSoChiTiet, ...nhomGoc.slice(i, i + 1), { mod: modSoTT, screens: soTT }, ...nhomGoc.slice(i + 1)]
 }
 
 export function docGhim(): string[] {
@@ -116,15 +123,13 @@ export function TrungTamBaoCao({ sc, mod }: ScreenProps) {
   const tatCaBC = phanHeBC?.screens.filter(x => x.goc) ?? []
 
   const nhomTatCa = layNhomBaoCao(s)
-  const [nhomSoTT, ...nhomGoc] = nhomTatCa
-  const soTT = nhomSoTT.screens
-  const tenSoTT = nhomSoTT.mod.ten
+  const tenSoTT = tenNhomSoSach(s.cheDo)
   const coTuTao = s.goi === 'PR' && !trongPhanHe
   const chiSoTT = sc.slug === 'tat-ca' && tham.get('nhom') === 'so-sach'
   const chiTuTao = coTuTao && sc.slug === 'tat-ca' && tham.get('nhom') === 'tu-tao'
 
   // Số báo cáo hiện được ở rail (ẩn màn theo hienMan)
-  const nhomRail = nhomGoc
+  const nhomRail = nhomTatCa
     .map(g => ({
       mod: g.mod,
       hienCount: g.screens.filter(x => hienMan(x, s.goi, s.cheDo, s)).length,
@@ -132,21 +137,18 @@ export function TrungTamBaoCao({ sc, mod }: ScreenProps) {
     .filter(g => g.hienCount > 0)   // nhóm không còn báo cáo hiện được thì ẩn cả nhóm, vd Chi phí phân bổ gói Free (T252)
 
   const tongHienRail = nhomRail.reduce((acc, g) => acc + g.hienCount, 0)
-  const demSoTT = soTT.filter(x => hienMan(x, s.goi, s.cheDo, s)).length
 
   // Lọc theo sc.slug: 'tat-ca' là mọi nhóm; 'nhom-<key>' chỉ nhóm của phân hệ <key>
   const keyHienTai = sc.slug.startsWith('nhom-') ? sc.slug.slice(5) : null
-  // Tất cả: nhóm sổ theo thông tư đứng đầu, rồi các nhóm phân hệ (đã bỏ sổ theo thông tư)
-  const modSoTT = { key: 'so-sach', ten: tenSoTT } as ModuleDef
   const nhomHienThi = trongPhanHe
     ? [{ mod, screens: baoCaoCuaPhanHe(mod, s) }]   // tab Báo cáo của phân hệ: thêm báo cáo sơ đồ Quy trình nhắc tới (T385)
     : chiTuTao
     ? []
     : keyHienTai
-    ? nhomGoc.filter(g => g.mod.key === keyHienTai)
+    ? nhomTatCa.filter(g => g.mod.key === keyHienTai)
     : chiSoTT
-    ? [{ mod: modSoTT, screens: soTT }]
-    : [{ mod: modSoTT, screens: soTT }, ...nhomGoc]
+    ? nhomTatCa.filter(g => g.mod.key === 'so-sach')
+    : nhomTatCa
 
   const modHienTai = keyHienTai ? nhomHienThi[0]?.mod : null
   const title = modHienTai ? `Báo cáo ${modHienTai.ten}` : chiTuTao ? 'Báo cáo tự tạo' : chiSoTT ? tenSoTT : 'Báo cáo'
@@ -238,16 +240,15 @@ export function TrungTamBaoCao({ sc, mod }: ScreenProps) {
             <Link to="/app/bao-cao/tat-ca" className={sc.slug === 'tat-ca' && !chiSoTT && !chiTuTao ? 'on' : ''}>
               <Icon n="chart" />
               <span>Tất cả</span>
-              <span className="bc-dem">{tongHienRail + demSoTT + dsTuTao.length}</span>
+              <span className="bc-dem">{tongHienRail + dsTuTao.length}</span>
             </Link>
-            {demSoTT > 0 && (
-              <Link to="/app/bao-cao/tat-ca?nhom=so-sach" className={chiSoTT ? 'on' : ''} title={tenSoTT}>
+            {nhomRail.map(g => g.mod.key === 'so-sach' ? (
+              <Link key={g.mod.key} to="/app/bao-cao/tat-ca?nhom=so-sach" className={chiSoTT ? 'on' : ''} title={tenSoTT}>
                 <Icon n="book" />
-                <span>{tenNhomSoSach(s.cheDo, true)}</span>
-                <span className="bc-dem">{demSoTT}</span>
+                <span>{g.mod.ngan}</span>
+                <span className="bc-dem">{g.hienCount}</span>
               </Link>
-            )}
-            {nhomRail.map(g => (
+            ) : (
               <Link
                 key={g.mod.key}
                 to={`/app/bao-cao/nhom-${g.mod.key}`}

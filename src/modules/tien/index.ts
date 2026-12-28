@@ -9,6 +9,7 @@ import { phieuChiCoHoaDonMau } from './phieu-chi-hoa-don'
 import { phieuGocThe } from '../ccdc/goc-mau'
 import { phieuTtMau } from './tt-mau'
 import { SO_BO_SUNG } from '../bao-cao/so-bo-sung'
+import { NHAT_KY_CHI_TIEN, NHAT_KY_THU_TIEN } from './nhat-ky-thu-chi'
 import { createElement } from 'react'
 import { Navigate } from 'react-router-dom'
 
@@ -61,6 +62,8 @@ const tien: ModuleDef = {
     '2.2.7': { report: SO_BO_SUNG['2.2.7'] },
     '2.2.8': { report: SO_BO_SUNG['2.2.8'] },
     '2.2.9': { report: SO_BO_SUNG['2.2.9'] },
+    '2.2.10': { report: NHAT_KY_CHI_TIEN },
+    '2.2.11': { report: NHAT_KY_THU_TIEN },
   }, NGAN).filter(sc => sc.code !== '2.2.4'),   // Sổ nhật ký chung nằm ở phân hệ Tổng hợp (T1183)
   // Gói Free khai số dư quỹ ngay ở Danh mục Quỹ tiền (T245): đường dẫn cũ (sơ đồ quy trình, thêm cửa hàng) chuyển sang danh mục, không còn tab riêng
   { slug: 'so-du-ban-dau', ten: 'Số dư ban đầu', icon: 'db', kind: 'custom', comp: () => createElement(Navigate, { to: '/app/danh-muc/1-12', replace: true }), goi: ['S'], tabCha: '2-1-1' }],

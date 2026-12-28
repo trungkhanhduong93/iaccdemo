@@ -32,7 +32,7 @@ export function phanLoaiCot(c: Col): LoaiCot {
   const t = c.t.toLowerCase().trim()
 
   // 1. STT
-  if (k === 'stt' || /^(stt|số\s+tt|số\s+thứ\s+tự)\b/i.test(t)) return 'stt'
+  if (k === 'stt' || k === 'trang' || /^(stt|số\s+tt|số\s+thứ\s+tự)\b/i.test(t)) return 'stt'
 
   // 2. Ngày
   if (!c.num && (k.includes('ngay') || k === 'date' || /\bngày\b/i.test(t))) return 'ngay'

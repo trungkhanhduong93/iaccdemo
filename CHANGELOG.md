@@ -4,6 +4,9 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 28/12/2026
 
+- T1188: Web và điện thoại gói Pro, TT99 và TT133: nhóm báo cáo Thu chi có thêm Sổ nhật ký thu tiền (S03a1-DN, S03a1-DNN), Sổ nhật ký chi tiền (S03a2-DN, S03a2-DNN). Mỗi tài khoản đối ứng một cột. Lọc được theo tài khoản tiền mặt, và theo cửa hàng khi xem tất cả cửa hàng. Dòng cộng khớp cột Thu, cột Chi của Sổ quỹ tiền mặt.
+- T1189: Web và điện thoại gói Pro, TT99 và TT133: thêm Sổ cái theo hình thức Nhật ký chung (S03b-DN, S03b-DNN) trong nhóm báo cáo Sổ chi tiết mới, ngay trên nhóm Tổng hợp. Lọc được theo cửa hàng và tài khoản, chọn được cả tài khoản tổng hợp (111, 112, 333). Số dư, phát sinh khớp Bảng cân đối số phát sinh.
+- T1189: Màn Báo cáo, mọi gói: nhóm Báo cáo tài chính (hoặc Sổ sách kế toán theo thông tư) chuyển xuống ngay dưới nhóm Tổng hợp.
 - T1180: Điện thoại gói Pro: phiếu Bán nội bộ có giao diện giống phiếu Bán hàng, thêm Kho nhận, Người giao dịch, Tham chiếu phiếu mua nội bộ và nút Thanh toán.
 - T1186: Điện thoại gói Pro: lưu phiếu Bán nội bộ thì tự có phiếu Mua nội bộ ở cửa hàng nhận, sửa hoặc xoá phiếu bán thì phiếu mua Chờ nhập đổi theo, như web. Phiếu mua đã nhập kho thì không xoá được phiếu bán.
 - T1180: Điện thoại gói Pro: thêm, sửa phiếu Bán nội bộ có ô Xuất HĐĐT hoặc Lập kèm hoá đơn, tuỳ Cấu hình kế toán của loại chứng từ, như web.

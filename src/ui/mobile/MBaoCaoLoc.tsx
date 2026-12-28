@@ -112,7 +112,7 @@ export const MBaoCaoLoc: FC<MBaoCaoLocProps> = ({ mo, onDong, path, sc, onApDung
       res.push({
         k: l.k,
         nhan: l.nhan,
-        ds: l.ds ? l.ds(draftCn === 'all' ? undefined : draftCn) : undefined,
+        ds: l.ds ? l.ds(draftCn === 'all' ? undefined : draftCn, s.cheDo) : undefined,
         chonMot: l.kieu === 'chon',
       })
     }

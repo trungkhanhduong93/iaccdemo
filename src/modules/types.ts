@@ -129,10 +129,13 @@ export interface ReportCfg {
   kieu: 'so' | 'tonghop' | 'bangke' | 'dinhmuc'
   doiTuong?: 'kh' | 'ncc' | 'hang' | 'nvl' | 'tk' | 'ts' | 'ccdc' | 'cn'
   cols?: Col[]                           // bảng kê tự khai cột
+  colsTheo?: (cheDo: CheDo, rows: Row[], loc?: Record<string, string[]>) => Col[]   // bảng kê có cột đổi theo chế độ, dòng đang xem, bộ lọc; thay cho cols (T1188)
   rows?: (thang: number, cn?: string, loc?: Record<string, string[]>, tyLe?: boolean, goi?: Goi, cheDo?: CheDo) => Row[]   // goi: gói đang dùng (T1028); cheDo: chế độ kế toán (T1132); cn: tên cửa hàng chọn trên thanh trên (T63); loc: bộ lọc đang xem, lọc trên phiếu trước khi cộng (T207); tyLe: GTGT theo % doanh thu (T450)
   theoGtgt?: boolean                     // báo cáo bán hàng (T450): GTGT theo % doanh thu bỏ cột thue, vat, hiện giamThue; khấu trừ thì ngược lại
   taiKhoan?: string                      // sổ theo tài khoản
   theoCn?: boolean                       // số liệu theo cửa hàng chọn trên thanh trên
+  tuGopCh?: boolean                      // rows tự tính theo các cửa hàng chọn ở ô lọc Cửa hàng (loc), không gọi riêng từng cửa hàng rồi cộng (T1189)
+  phuDe?: string                         // dòng ghi thêm dưới tên sổ, vd Dùng cho hình thức kế toán Nhật ký chung (T1189)
   theoTk?: boolean                       // sổ tách theo tài khoản ngân hàng, lọc được theo quỹ tiền (T54)
 }
 

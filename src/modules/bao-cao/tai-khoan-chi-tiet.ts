@@ -15,6 +15,22 @@ export function tkLa(goc: string, cd: CheDo): string {
   return tk?.so ?? so
 }
 
+/** Tài khoản so là chính nó hoặc nằm dưới tài khoản tổng hợp cha */
+export function laThuoc(so: string, cha: string, cd: CheDo): boolean {
+  if (so === cha) return true
+  const tk = heThongTk(cd).find(t => t.so === so)
+  return Boolean(tk?.cha && laThuoc(tk.cha, cha, cd))
+}
+
+/** Tài khoản có số trong sổ cái mẫu, kèm mọi tài khoản tổng hợp cấp trên, ghi "số - tên" (ô lọc Tài khoản của Sổ cái, T1189) */
+export function dsTkCoSo(cd: CheDo = 'TT99'): string[] {
+  const la = [8, 9, 10].flatMap(th => { const sd = soCai(th); return [sd.mo, sd.no, sd.co].flatMap(x => Object.keys(x).filter(t => x[t])) }).map(t => tkLa(t, cd))
+  const co = new Set<string>()
+  const theoSo = new Map(heThongTk(cd).map(t => [t.so, t]))
+  for (const so of la) for (let t = theoSo.get(so); t; t = t.cha ? theoSo.get(t.cha) : undefined) co.add(t.so)
+  return [...co].sort().map(so => `${so} - ${theoSo.get(so)!.ten}`)
+}
+
 /** Chèn dòng tài khoản con có số dưới từng dòng tài khoản. cot: 6 mã cột theo thứ tự dư đầu Nợ, Có, phát sinh Nợ, Có, dư cuối Nợ, Có */
 export function themTkChiTiet(rows: Row[], cot: string[], thang: number, cd: CheDo): Row[] {
   const ds = heThongTk(cd)

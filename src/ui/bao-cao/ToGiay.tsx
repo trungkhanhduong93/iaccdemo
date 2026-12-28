@@ -43,17 +43,20 @@ export const SoTrangCtx = createContext(1)
 const CONG_SAU = 'Cộng chuyển sang trang sau'
 const CONG_TRUOC = 'Số trang trước chuyển sang'
 
-/** Cột cộng chuyển trang có trong bảng này */
-const cotCong = (kh: Khoi, congChuyen?: string[]) => kh.loai === 'bang' && congChuyen ? congChuyen.filter(k => kh.cols.some(c => c.k === k)) : []
+/** Cột cộng chuyển trang có trong bảng này; khoá kết thúc bằng * là mọi cột bắt đầu bằng phần trước đó (T1188) */
+const cotCong = (kh: Khoi, congChuyen?: string[]) => kh.loai === 'bang' && congChuyen ? kh.cols.map(c => c.k).filter(k => congChuyen.some(x => x.endsWith('*') ? k.startsWith(x.slice(0, -1)) : x === k)) : []
 
 // Số trong ô: số giữ nguyên, chữ theo kiểu chữ số ('1.250.000', '7,3' hoặc '1,250,000', '7.3') đổi ra số (T710)
 const soO = (v: unknown) => typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? docSoChu(v) || 0 : 0
 
-/** Dòng cộng luỹ kế các cột cộng chuyển từ đầu bảng tới trước dòng den; bỏ dòng đầu kỳ, dòng tổng */
+/** Dòng cộng luỹ kế các cột cộng chuyển từ đầu bảng tới trước dòng den; bỏ dòng đầu kỳ, dòng tổng.
+ *  Sổ cái nhiều tài khoản: cộng từ dòng mở sổ (_moSo) của tài khoản đang ghi, không cộng lẫn tài khoản trước (T1189) */
 function dongCong(kh: Extract<Khoi, { loai: 'bang' }>, cot: string[], den: number, nhan: string): Row {
   const oChu = kh.cols.find(c => c.k === 'dienGiai' || c.k === 'dg')?.k ?? kh.cols[1]?.k ?? kh.cols[0]?.k ?? ''
   const dong: Row = { [oChu]: nhan, _b: 1 }
-  const ds = kh.rows.slice(0, den).filter(r => !r._t && !r._b)
+  let dau = den
+  while (dau > 0 && !kh.rows[dau]?._moSo) dau--
+  const ds = kh.rows.slice(dau, den).filter(r => !r._t && !r._b)
   for (const k of cot) {
     const chu = ds.some(r => typeof r[k] === 'string')
     const t = Math.round(ds.reduce((a, r) => a + soO(r[k]), 0) * 1000) / 1000

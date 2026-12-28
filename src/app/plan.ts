@@ -76,6 +76,8 @@ const BO_SUNG: (Omit<Feature, 'g'> & { g: Goi[] })[] = [
   { c: '2.2.7', m: 1, n: 'Sổ chi tiết tiền', grp: 'Sổ sách, báo cáo', g: ['PL', 'PR'], gd: 2, ivt: 0 },
   { c: '2.2.8', m: 1, n: 'Tổng hợp quỹ tiền', grp: 'Sổ sách, báo cáo', g: ['PL', 'PR'], gd: 2, ivt: 0 },   // gói Standard ẩn tạm (T251)
   { c: '2.2.9', m: 1, n: 'Báo cáo dòng tiền', grp: 'Sổ sách, báo cáo', g: ['PL', 'PR'], gd: 2, ivt: 0 },   // gói Standard ẩn tạm (T251)
+  { c: '2.2.11', m: 1, n: 'Sổ nhật ký thu tiền', grp: 'Sổ sách, báo cáo', g: ['PR'], gd: 2, ivt: 0 },   // TT99 và TT133, đứng trước sổ chi (T1188)
+  { c: '2.2.10', m: 1, n: 'Sổ nhật ký chi tiền', grp: 'Sổ sách, báo cáo', g: ['PR'], gd: 2, ivt: 0 },   // TT99 và TT133 (T1188)
   { c: '3.2.5', m: 2, n: 'Sổ doanh thu bán hàng', grp: 'Sổ sách, báo cáo', g: ['S', 'PL', 'PR'], gd: 2, ivt: 0 },
   { c: '3.1.7', m: 2, n: 'Bán hàng', grp: 'Chứng từ', g: ['PR'], gd: 2, ivt: 0 },   // bán hàng lập tay ngoài POS, từ gói Pro, PhuongXT thêm (T52)
   { c: '4.1.7', m: 3, n: 'Mua hàng nội bộ', grp: 'Chứng từ', g: ['PR'], gd: 2, ivt: 0 },   // tự sinh từ Bán hàng nội bộ 3.1.3, gói Pro
@@ -93,9 +95,11 @@ const BO_SUNG: (Omit<Feature, 'g'> & { g: Goi[] })[] = [
   { c: '10.4.2', m: 9, n: 'Sổ theo dõi vốn chủ sở hữu', grp: 'Sổ sách, báo cáo', g: ['PL', 'PR'], gd: 2, ivt: 0 },
   { c: '10.4.3', m: 9, n: 'Sổ chi phí', grp: 'Sổ sách, báo cáo', g: ['PL', 'PR'], gd: 2, ivt: 0 },   // gói Standard ẩn tạm (T251)
   { c: '10.4.4', m: 9, n: 'Bảng kê chi phí phân bổ nhiều kỳ', grp: 'Sổ sách, báo cáo', g: ['PL', 'PR'], gd: 2, ivt: 0 },   // mỗi dòng chi tiết thẻ một hàng, lọc kỳ và loại thẻ (T934)
+  { c: '10.4.5', m: 9, n: 'Sổ cái', grp: 'Sổ sách, báo cáo', g: ['PR'], gd: 2, ivt: 0 },   // hình thức Nhật ký chung, TT99 và TT133 (T1189)
 ]
 
 const CHEN_SAU: Record<string, string[]> = {
+  '2.2.3': ['2.2.11', '2.2.10'],
   '2.2.5': ['2.2.6', '2.2.7', '2.2.8', '2.2.9'],
   '3.1.1': ['3.1.7'],
   '3.2.4': ['3.2.5'],
@@ -104,7 +108,7 @@ const CHEN_SAU: Record<string, string[]> = {
   '5.2.7': ['5.2.8'],
   '6.2.3': ['6.2.4', '6.2.5'],
   '7.2.2': ['7.2.3', '7.2.4', '7.2.5'],
-  '10.3.1': ['10.4.1', '10.4.2', '10.4.3', '10.4.4'],
+  '10.3.1': ['10.4.1', '10.4.2', '10.4.3', '10.4.4', '10.4.5'],
 }
 
 /** Màn bỏ hẳn ở mọi gói dù có trong Excel. Trum cập nhật Excel bỏ mã rồi thì xoá dòng ở đây */

@@ -5,6 +5,7 @@ import type { CheDo } from '../../app/che-do'
 import { pad } from '../../ui/format'
 import { heThongTk } from '../danh-muc/he-thong-tk'
 import { tkLa } from '../bao-cao/tai-khoan-chi-tiet'
+import { chonCuaHang } from '../bao-cao/danh-sach'
 import { soCai, theoCuaHang, type BT } from './so-cai'
 
 const cols: Col[] = [
@@ -64,11 +65,15 @@ function chungTu([no, co, , nhom, loc]: BT): [string, number, string] {
   return [tienTo, ngay, dg]
 }
 
-function rows(thang: number, cn?: string, _loc?: Record<string, string[]>, _tyLe?: boolean, _goi?: unknown, cheDo: CheDo = 'TT99'): Row[] {
+/** Cửa hàng đang xem: theo thanh trên, thanh trên xem tất cả thì theo ô lọc Cửa hàng; rỗng là cả công ty */
+export const cuaHangXem = (cn?: string, loc?: Record<string, string[]>) => cn ? [cn] : chonCuaHang(loc ?? {})
+
+/** Các dòng ghi sổ trong tháng theo đúng thứ tự Sổ nhật ký chung; Sổ cái 10.4.5 lấy lại từ đây */
+export function dongNhatKy(thang: number, tenCh: string[], cheDo: CheDo): Row[] {
   const ten = new Map(heThongTk(cheDo).map(t => [t.so, t.ten]))
   const cuoiThang = new Date(2026, thang, 0).getDate()
   const dem: Record<string, number> = {}
-  const ds = theoCuaHang(cn ? [cn] : [], () => soCai(thang).bt)
+  return theoCuaHang(tenCh, () => soCai(thang).bt)
     .map(bt => ({ bt, ct: chungTu(bt) }))
     .sort((a, b) => a.ct[1] - b.ct[1])
     .flatMap(({ bt: [tkNo, tkCo, tien], ct: [tienTo, n, dg] }): Row[] => {
@@ -78,11 +83,15 @@ function rows(thang: number, cn?: string, _loc?: Record<string, string[]>, _tyLe
       const dong = (goc: string, doiUng: string) => { const tk = tkLa(goc, cheDo); return { ...chung, tk, tkDu: tkLa(doiUng, cheDo), tkLoc: `${tk} - ${ten.get(tk) ?? ''}` } }
       return [{ ...dong(tkNo, tkCo), no: tien }, { ...dong(tkCo, tkNo), co: tien }]
     })
+}
+
+function rows(thang: number, cn?: string, loc?: Record<string, string[]>, _tyLe?: boolean, _goi?: unknown, cheDo: CheDo = 'TT99'): Row[] {
+  const ds = dongNhatKy(thang, cuaHangXem(cn, loc), cheDo)
   const tong = (k: 'no' | 'co') => ds.reduce((a, r) => a + Number(r[k] ?? 0), 0)
   return [...ds, { dg: 'Cộng số phát sinh', no: tong('no'), co: tong('co'), _t: 1 }]
 }
 
 export const NHAT_KY_CHUNG: ScreenDef = {
   slug: '2-2-4', code: '2.2.4', ten: 'Sổ nhật ký chung', nhom: 'Sổ sách, báo cáo', kind: 'report',
-  report: { kieu: 'bangke', theoCn: true, cols, rows },
+  report: { kieu: 'bangke', theoCn: true, tuGopCh: true, cols, rows },
 }

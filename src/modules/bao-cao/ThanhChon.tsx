@@ -7,7 +7,7 @@ import { useSession } from '../../app/session'
 import { GOI, minGoi } from '../../app/plan'
 import { Icon } from '../../ui/Icon'
 import { Select } from '../../ui/Dropdown'
-import { kyHieuBC, laDauBcMoi, laSoSach, tenNhomSoSach } from './danh-sach'
+import { NHOM_SO_CHI_TIET, kyHieuBC, laDauBcMoi, laSoSach, tenNhomSoSach } from './danh-sach'
 import { docGhim, luuGhim } from './TrungTam'
 import { baoCaoCuaPhanHe } from './cuaPhanHe'
 import { laTuTrangChu } from '../../app/tuTrangChu'
@@ -73,7 +73,7 @@ export function ThanhChonBaoCao({ sc, trongPhanHe }: { sc: ScreenDef; trongPhanH
     </Select>
   )
   if (laDauBcMoi(sc.slug)) {
-    const nhom = MODULES.find(m => m.key === (trongPhanHe?.key ?? sc.goc))
+    const nhom = !trongPhanHe && NHOM_SO_CHI_TIET.ma.includes(sc.code ?? '') ? NHOM_SO_CHI_TIET : MODULES.find(m => m.key === (trongPhanHe?.key ?? sc.goc))
     const modHd = trongPhanHe ?? bcMod
     const soSach = !trongPhanHe && laSoSach(sc.code, s.cheDo, s)   // đường dẫn ghi đúng nhóm sổ sách ở Trung tâm báo cáo (T1125)
     return (

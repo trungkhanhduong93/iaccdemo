@@ -19,7 +19,7 @@ import tienIch from '../modules/tien-ich'
 import heThong from '../modules/he-thong'
 import thaoTacNhanh from '../modules/thao-tac-nhanh'
 import { TrungTamBaoCao } from '../modules/bao-cao/TrungTam'
-import { AN_BC_GOI, AN_NHOM_BC, CAU_HINH_BC, CHI_MO_TU_BC, CHI_MO_TU_BC_GOI, MO_IFASTER, NHOM_CONG_NO, anSoHkdGoiStandard, anSoTT58GoiStandard, cachHkd, giuBC, laHkd, type PhienBC } from '../modules/bao-cao/danh-sach'
+import { AN_BC_GOI, AN_NHOM_BC, CAU_HINH_BC, CHI_MO_TU_BC, CHI_MO_TU_BC_GOI, MO_IFASTER, NHOM_CONG_NO, NHOM_SO_CHI_TIET, anSoHkdGoiStandard, anSoTT58GoiStandard, cachHkd, giuBC, laHkd, type PhienBC } from '../modules/bao-cao/danh-sach'
 import { thTT58 } from '../modules/bao-cao/tt58'
 import type { Session } from './session'
 
@@ -69,6 +69,7 @@ function phanHeBaoCao(nguon: ModuleDef[]): ModuleDef {
   }
   // Nhóm Công nợ không theo phân hệ, gom công nợ nhà cung cấp, khách hàng (T217)
   nhoms.push({ slug: `nhom-${NHOM_CONG_NO.key}`, ten: `Nhóm báo cáo ${NHOM_CONG_NO.ngan}`, nhom: 'Báo cáo', kind: 'custom', comp: TrungTamBaoCao, tab: false, can: ['4.2.3'] })
+  nhoms.push({ slug: `nhom-${NHOM_SO_CHI_TIET.key}`, ten: `Nhóm báo cáo ${NHOM_SO_CHI_TIET.ngan}`, nhom: 'Báo cáo', kind: 'custom', comp: TrungTamBaoCao, tab: false, can: NHOM_SO_CHI_TIET.ma })   // T1189
   return {
     key: 'bao-cao',
     ten: 'Báo cáo',
@@ -122,8 +123,9 @@ function conBaoCao(sc: ScreenDef, goi: Goi, cheDo?: CheDo, session?: Pick<Sessio
   if (sc.kind !== 'baocao') {
     const key = sc.slug.slice(5)
     if (AN_NHOM_BC[goi]?.includes(key)) return false   // nhóm ẩn hẳn ở gói (T218)
-    if (key === NHOM_CONG_NO.key) return Boolean(MODULES.find(x => x.key === 'bao-cao')?.screens
-      .some(x => NHOM_CONG_NO.ma.includes(x.code ?? x.slug.replace(/-/g, '.')) && hienMan(x, goi, cheDo, session)))
+    const rieng = [NHOM_CONG_NO, NHOM_SO_CHI_TIET].find(n => n.key === key)   // nhóm không theo phân hệ
+    if (rieng) return Boolean(MODULES.find(x => x.key === 'bao-cao')?.screens
+      .some(x => rieng.ma.includes(x.code ?? x.slug.replace(/-/g, '.')) && hienMan(x, goi, cheDo, session)))
     const m = MODULES.find(x => x.key === key)
     if (!m) return false
     if (hienPhanHe(m, goi) && !phanHeKhoa(m, goi)) return true

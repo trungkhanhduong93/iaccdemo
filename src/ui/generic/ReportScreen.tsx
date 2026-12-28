@@ -893,7 +893,7 @@ export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn,
         k: l.k,
         nhan: l.nhan,
         kieu: l.kieu,
-        ds: l.ds ? l.ds(cuaHangHienTai(s)?.id) : undefined,
+        ds: l.ds ? l.ds(cuaHangHienTai(s)?.id, s.cheDo) : undefined,
       })
       daCo.add(l.k)
     }
@@ -984,7 +984,7 @@ export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn,
       if (kh.loai === 'bang') {
         const dongCT = kh.rows.filter(r => (!r._b || r._tk) && !r._t)
         for (const l of cfg?.loc ?? []) {
-          const vals = l.ds ? l.ds(cuaHangHienTai(s)?.id) : [...new Set(dongCT.map(r => String(r[l.k] ?? '')).filter(Boolean))].sort()
+          const vals = l.ds ? l.ds(cuaHangHienTai(s)?.id, s.cheDo) : [...new Set(dongCT.map(r => String(r[l.k] ?? '')).filter(Boolean))].sort()
           datTuyChon(path, l.k, vals)
         }
         if (dongCT.some(r => r.cn !== undefined)) {
@@ -1233,7 +1233,7 @@ export function ReportScreen({ sc, mod }: ScreenProps) {
     ? `Địa điểm kinh doanh: ${diaDiem}${ma === '5.2.8' ? ` · Tên vật liệu, dụng cụ, sản phẩm, hàng hoá: ${matHangSo.ten}` : ''} · ${kyTen(kyDaXem)}`
     : (ma === '5.2.8' && s.cheDo === 'TT58')
     ? `${kyTen(kyDaXem)} · Tên vật liệu, dụng cụ, sản phẩm, hàng hoá: ${NVL[0].ten} · Kho: ${cn ? cn.ten : CUA_HANG[0].ten}`
-    : (cfg.theoCn ? `${kyTen(kyDaXem)} · ${cn ? 'Cửa hàng ' + cn.ten : chonCuaHang(loc).length ? 'Cửa hàng ' + chonCuaHang(loc).join(', ') : 'Tất cả cửa hàng'}${loc.locQuy?.[0] ? ' · ' + loc.locQuy[0] : ''}` : kyTen(kyDaXem))
+    : (cfg.theoCn ? `${kyTen(kyDaXem)} · ${cn ? 'Cửa hàng ' + cn.ten : chonCuaHang(loc).length ? 'Cửa hàng ' + chonCuaHang(loc).join(', ') : 'Tất cả cửa hàng'}${loc.locQuy?.[0] ? ' · ' + loc.locQuy[0] : ''}` : kyTen(kyDaXem)) + (cfg.phuDe ? ` · ${cfg.phuDe}` : '')
   return (
     <div className="page page-report">
       {sc.slug !== 'chung-tu-kho' && <PageHead crumb={[mod.ten, sc.nhom ?? '']} title={ten} code={sc.code} />}   {/* tab Chứng từ kho: bỏ nhãn tiêu đề, tên đã ở thanh tab */}
@@ -1380,13 +1380,17 @@ export function renderReport(cfg: ReportCfg, seed: string, thang: number, cd: Ch
       { k: 'pct', t: 'Tỷ lệ', num: true }, { k: 'gt', t: 'Giá trị chênh lệch', num: true }]} rows={rows} />
   }
   if (cfg.kieu === 'bangke') {
+    if (cfg.colsTheo && cfg.rows) {   // cột tính theo dòng đang xem (T1188)
+      const rows = cfg.rows(thang, CUA_HANG.find(c => c.id === cn)?.ten, loc, false, session?.goi, session?.cheDo)
+      return <RptTable cols={cfg.colsTheo(cd, rows, loc)} rows={ganLocNguon(rows, loc)} />
+    }
     if (cfg.cols && cfg.rows) {
       // Báo cáo bán hàng (T450): GTGT theo % doanh thu bỏ cột thuế GTGT, hiện Giảm thuế GTGT; khấu trừ thì ngược lại
       const tyLe = Boolean(cfg.theoGtgt && session && gtgtTyLe(session))
       const cols = (cfg.theoGtgt ? cfg.cols.filter(c => tyLe ? c.k !== 'thue' && c.k !== 'vat' && (c.k !== 'giamThue' || !session || coGiamThue(session.goi)) : c.k !== 'giamThue') : cfg.cols)
         .filter(c => !c.goi || !session || c.goi.includes(session.goi))   // cột theo gói (T502)
       // Ô Cửa hàng (xem tất cả cửa hàng): tính riêng từng cửa hàng chọn rồi cộng lại, để tổng hợp, số dư đúng theo lựa chọn (T576)
-      const rows = cfg.theoCn && chonCh.length
+      const rows = cfg.theoCn && chonCh.length && !cfg.tuGopCh
         ? gopTheoCuaHang(cfg.cols, chonCh.map(ten => cfg.rows!(thang, ten, loc, tyLe, session?.goi, session?.cheDo)))
         : cfg.rows(thang, CUA_HANG.find(c => c.id === cn)?.ten, loc, tyLe, session?.goi, session?.cheDo)
       return <RptTable cols={cols.filter(c => !c.anTrong || rows.some(x => Number(x[c.k])))} rows={ganLocNguon(rows, loc)} />

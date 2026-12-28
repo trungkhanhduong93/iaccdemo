@@ -1680,3 +1680,9 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - Bản demo dùng tên người giả và không gửi thật. Lưu file PDF thì tải file thật.
 - Bản app thật: app không đọc được danh bạ Zalo, Messenger. Dev gọi bảng chia sẻ có sẵn của iPhone, Android kèm file PDF, máy tự gợi ý tên người và ứng dụng.
 - Web giữ hộp chia sẻ ba tab như cũ (T874).
+
+## QD158. Thứ tự nhóm ở màn Báo cáo (28/12/2026)
+
+- dinhlanphuongipacc chốt 28/12/2026 (T1189).
+- Nhóm Sổ chi tiết đứng ngay trên nhóm Tổng hợp, hiện có Sổ cái.
+- Nhóm theo thông tư (Báo cáo tài chính ở TT99, TT133; Sổ sách kế toán ở TT58, TT152) đứng ngay dưới nhóm Tổng hợp, ở mọi thông tư. Trước đây nhóm này đứng đầu danh sách (T171).

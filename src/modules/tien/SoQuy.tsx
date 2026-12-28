@@ -40,7 +40,7 @@ export function soQuyCn(cn: string, thang: number) {
 }
 
 /** Tách phiếu thu bán hàng thành hai dòng hạch toán doanh thu và thuế GTGT 8%, số dư chạy theo từng dòng (T1135) */
-function tachDongHachToan(rows: Row[]): Row[] {
+export function tachDongHachToan(rows: Row[]): Row[] {
   return rows.flatMap((x): Row[] => {
     if (x.tk !== '5111, 33311') return [x]
     const thue = x.no - k(x.no / 1.08)

@@ -10,6 +10,7 @@ import { kieuGhiSo } from '../../app/plan'
 import { CUA_HANG } from '../../data/mock'
 import { soQuyCn } from '../../modules/tien/SoQuy'
 import { dsTkTheoCheDo } from '../../modules/tong-hop/so-cai'
+import { soCaiTrongKhoang } from '../../modules/tong-hop/so-cai-nkc'
 import { CAU_HINH_BC, kyHieuBC, phienMotCh, tenBC, tenQuyTm } from '../../modules/bao-cao/danh-sach'
 import { layNguonXuat, xuatFile, type NguonXuat } from '../bao-cao/xuat'
 import { fold, money, moneyD, rutGonSo } from '../format'
@@ -306,14 +307,15 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
     const denDate = docNgay(knMobile.den)
     const tuTime = tuDate.getTime()
     const denTime = denDate.getTime()
-    const rowsTheoNgay = initialRows.filter(r => {
+    const maCode = sc.code ?? (sc.slug?.includes('-') ? sc.slug.replace(/-/g, '.') : undefined)
+    // Sổ cái: bỏ phát sinh ngoài khoảng ngày thì số dư đầu, cộng, số dư cuối của từng tài khoản phải tính lại (T1189)
+    const rowsTheoNgay = maCode === '10.4.5' ? soCaiTrongKhoang(initialRows, ngay => { const t = docNgay(ngay).getTime(); return t < tuTime ? -1 : t > denTime ? 1 : 0 }) : initialRows.filter(r => {
       if (r._b || r._t) return true
       if (!r.ngay) return true
       const d = docNgay(String(r.ngay).split(' ')[0])
       if (isNaN(d.getTime())) return true
       return d.getTime() >= tuTime && d.getTime() <= denTime
     })
-    const maCode = sc.code ?? (sc.slug?.includes('-') ? sc.slug.replace(/-/g, '.') : undefined)
     const res = bienDoiBang(rawCols, rowsTheoNgay, { loc, anKhongPS: Boolean(maCode && CAU_HINH_BC[maCode]?.anKhongPS) }, { tinhLaiTong: true })
     return res.rows
   }, [isSoQuy, isSoTienGui, initialRows, rawCols, knMobile, loc])

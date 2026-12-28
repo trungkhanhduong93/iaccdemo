@@ -3,7 +3,7 @@ import { quayLaiMobile } from './quayLai'
 import { useNavigate } from 'react-router-dom'
 import type { ModuleDef, ScreenDef } from '../../modules/types'
 import { useSession } from '../../app/session'
-import { tenBCNgan } from '../../modules/bao-cao/danh-sach'
+import { NHOM_SO_CHI_TIET, tenBCNgan } from '../../modules/bao-cao/danh-sach'
 import { tenMan } from '../../app/registry'
 import { Icon } from '../Icon'
 import { MNutHuongDan } from './MHuongDanNhanh'
@@ -83,7 +83,7 @@ export const MBaoCaoDau: FC<MBaoCaoDauProps> = ({
   const isSoTienGui = sc.code === '2.2.3' || sc.slug === '2-2-3'
   const tieuDe = tieuDeKhac || (isSoQuy ? 'Sổ quỹ tiền mặt' : isSoTienGui ? 'Sổ ngân hàng' : (tenBCNgan(sc.code, s.cheDo, s) || tenMan(sc)))
   const maBc = sc.code ?? (sc.slug?.includes('-') ? sc.slug.replace(/-/g, '.') : sc.slug)
-  const tenPhanHe = mod?.ngan || mod?.ten || 'Báo cáo'
+  const tenPhanHe = NHOM_SO_CHI_TIET.ma.includes(maBc) ? NHOM_SO_CHI_TIET.ngan : mod?.ngan || mod?.ten || 'Báo cáo'   // Sổ cái ở nhóm Sổ chi tiết (T1189)
 
   return (
     <div className="m-t500-dau-dinh">
