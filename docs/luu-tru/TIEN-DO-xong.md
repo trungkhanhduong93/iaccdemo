@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1194 | Web, thẻ chi phí phân bổ: tab Lịch sử hiện đúng thao tác của thẻ, ghi thêm khi lập thẻ, sửa thẻ | Trum | 29/12/2026 | `2026-12-29-trum-lich-su-the-chi-phi.md` |
 | T1187 | Điện thoại: Trang chủ 3 gói và thanh dưới gọn lại theo bố cục, kích thước IVT Pro | Trum | 29/12/2026 | `2026-12-29-trum-trang-chu-dien-thoai-gon.md` |
 | T1193 | Thẻ tài sản cố định: tab Lịch sử ghi thêm, sửa từng ô cũ → mới, lập và huỷ biến động, tính và xoá khấu hao | Trum | 29/12/2026 | `2026-12-29-trum-the-tscd-3-tab.md` |
 | T1192 | Thẻ tài sản cố định (7.1.1): phần dưới chia 3 tab Quá trình sử dụng, Lịch khấu hao, Lịch sử như thẻ chi phí phân bổ; thêm ô Số phiếu ở Thông tin chung | Trum | 29/12/2026 | `2026-12-29-trum-the-tscd-3-tab.md` |

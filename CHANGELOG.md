@@ -10,6 +10,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 - T1187: Điện thoại, mọi gói: dải báo hết hạn, dải trải nghiệm và khung Thao tác nhanh thấp hơn trước, nên số liệu hiện ngay màn đầu.
 - T1187: Điện thoại, mọi gói: thanh dưới đổi sang dạng kính mờ, tab đang chọn là viên kính trong.
 - T1187: Điện thoại, gói Standard: Trang chủ bỏ dải nhắc tháng chưa khoá sổ. Web vẫn còn.
+- T1194: Web, 3 gói, thẻ chi phí phân bổ: tab Lịch sử hiện thao tác của chính thẻ đó, không còn lẫn lịch sử phiếu mua hàng. Lập thẻ, sửa thẻ đều được ghi lại, sửa ô nào thì thấy giá trị cũ và mới.
 
 ## 28/12/2026
 

@@ -11,7 +11,7 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| T1194 | Web, thẻ chi phí phân bổ: tab Lịch sử hiện lịch sử mẫu của phiếu mua hàng MH2610-0022 (Công ty Điện lực Sài Gòn), không phải của thẻ | Trum | Đang làm | Thấy khi làm T1192. `CatalogScreen.tsx:1455` gọi `LichSu` không truyền mẫu và lấy `edit.ma` thay vì số thẻ. Sau T1193 thì `LichSu` đã nhận `mau` |
+| T1195 | Web, thẻ chi phí phân bổ dư đầu kỳ: bấm Lưu thì báo "Đã lưu" nhưng thẻ mới không hiện trong danh sách; số thẻ sinh ra 5 chữ số (TDK2512-00004) trong khi thẻ có sẵn 4 chữ số | | Chờ | Thấy khi làm T1194, bản online trước đó cũng bị. Thử ở gói Plus: `#/app/ccdc/8-1-1?moi=dau`, chọn Phố Mây Lê Lợi, nhập 1 dòng rồi Lưu. Thẻ có trong kho phiên, mở bằng `?mo=<số thẻ>` được, vậy chỗ sai nằm ở phần lọc danh sách của `CatalogScreen.tsx` |
 | T1173 | Điện thoại, Xuất kho bán hàng: bấm Thêm mở màn lập giống phiếu bán hàng (có Kênh bán, Thanh toán ngay), chưa phải phiếu xuất kho. Gói Plus và Pro đều vậy | | Chờ | Thấy khi làm T1172. `MLapPhieu.tsx`, biến `laBanTay` đúng cả với 5.1.2 |
 | T1174 | `kiem_tra.py --nhanh` báo đỏ gói Plus: thanh tab chỉ có 94 màn. Ngưỡng 110 trong bộ kiểm đã cũ, có từ 13/11/2026 | | Chờ | Sửa ngưỡng ở `tools/kiem_tra.py`, hàm `main`, dòng `30 if goi == 'S' else 110` |
 | T1160 | Cách tính thuế GTGT, TNDN lưu chung cho mọi đơn vị: đổi sang đơn vị khác về Standard rồi quay lại thì đơn vị cũ bị về tính theo tỷ lệ |  | Chờ | Thấy khi làm T1157. Sửa `session.tsx`: nhớ `ppGtgt`, `ppTndn` theo đơn vị như `cheDoDv` |
