@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1187 | Điện thoại: Trang chủ 3 gói và thanh dưới gọn lại theo bố cục, kích thước IVT Pro | Trum | 29/12/2026 | `2026-12-29-trum-trang-chu-dien-thoai-gon.md` |
 | T1193 | Thẻ tài sản cố định: tab Lịch sử ghi thêm, sửa từng ô cũ → mới, lập và huỷ biến động, tính và xoá khấu hao | Trum | 29/12/2026 | `2026-12-29-trum-the-tscd-3-tab.md` |
 | T1192 | Thẻ tài sản cố định (7.1.1): phần dưới chia 3 tab Quá trình sử dụng, Lịch khấu hao, Lịch sử như thẻ chi phí phân bổ; thêm ô Số phiếu ở Thông tin chung | Trum | 29/12/2026 | `2026-12-29-trum-the-tscd-3-tab.md` |
 | T1191 | Gói Pro, TT99 và TT133: Bảng tổng hợp chi tiết vật liệu, dụng cụ, sản phẩm, hàng hoá (5.2.16, S11-DN, S07-DNN) ở nhóm báo cáo Kho, chỉ có số tiền, thêm cột Mã hàng hoá, Tk kho | dinhlanphuongipacc | 28/12/2026 | `2026-12-28-dinhlanphuongipacc-bang-tong-hop-vat-lieu.md` |

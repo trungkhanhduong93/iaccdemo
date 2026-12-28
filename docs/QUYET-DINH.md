@@ -1688,3 +1688,13 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - dinhlanphuongipacc chốt 28/12/2026 (T1189).
 - Nhóm Sổ chi tiết đứng ngay trên nhóm Tổng hợp, hiện có Sổ cái.
 - Nhóm theo thông tư (Báo cáo tài chính ở TT99, TT133; Sổ sách kế toán ở TT58, TT152) đứng ngay dưới nhóm Tổng hợp, ở mọi thông tư. Trước đây nhóm này đứng đầu danh sách (T171).
+
+## QD159. Trang chủ điện thoại và thanh dưới gọn theo IVT Pro (29/12/2026)
+
+- Trum duyệt mẫu 28/12/2026 (T1187). Mẫu chuẩn: `docs/thiet-ke/T1187-trang-chu-dien-thoai.html`.
+- Thanh dưới là kính mờ, tab đang chọn là viên kính trong. Quyết định này thay nền trắng đặc trước đây.
+- Chiều cao thanh dưới và khoảng cách đáy lấy từ biến `--m-thanh-duoi` (66px), `--m-thanh-duoi-day` (14px). Màn mới cần chừa chỗ cho thanh dưới thì dùng hai biến này, không gõ số.
+- Tên cửa hàng ở ô chọn chỉ hiện 1 dòng, dài quá thì ba chấm.
+- Biểu tượng Thao tác nhanh để trần 32px ở cả 3 gói, không ô nền.
+- Trang chủ Standard trên điện thoại không còn dải nhắc tháng chưa khoá sổ. Web giữ.
+- Hai dải hết hạn, trải nghiệm luôn hiện, không có nút đóng.

@@ -124,8 +124,8 @@ export function ThanhTraiNghiem() {
   if (dt && dt.con <= NHAC_DUNG_THU) return (
     <button type="button" className={`tn-dai tn-dai-nut${dt.con ? '' : ' het'}`} onClick={() => nav(`${MAN_GOI}?mua=${s.goi}`)}>
       <span className="tn-chu">
-        <span>{dt.con > 0 ? <>Còn <b>{dt.con}</b> ngày dùng thử gói {GOI[s.goi].ten}</> : <>Đã hết hạn dùng thử gói <b>{GOI[s.goi].ten}</b></>}
-          <small>Nâng cấp để tiếp tục sử dụng</small></span>
+        <span><span className="tn-chu-chinh">{dt.con > 0 ? <>Còn <b>{dt.con}</b> ngày dùng thử gói {GOI[s.goi].ten}</> : <>Đã hết hạn dùng thử gói <b>{GOI[s.goi].ten}</b></>}</span>
+          <small className="tn-chu-phu">Nâng cấp để tiếp tục sử dụng</small></span>
       </span>
       <Icon n="chevr" className="ic sm" />
     </button>
@@ -155,6 +155,37 @@ export function DaiTraiNghiem({ trongTrang }: { trongTrang?: boolean }) {
   const coThu = !thu && !dungThu.hetLuot
   const sapHet = laMobile && !!thu && thu.con > 0 && thu.con <= NHAC_DUNG_THU
   const chuVe = laMobile ? `Quay về ${GOI[goc.goi].ten}` : thu?.con ? `Quay về gói ${GOI[goc.goi].ten}` : 'Thoát trải nghiệm'
+  if (laMobile) {
+    return (
+      <div className={`tn-dai tn-dai-thu${thu && !thu.con ? ' het' : ''}${sapHet ? ' sap' : ''}`}>
+        <div className="tn-thu-dau">
+          <span className="tn-ic"><Icon n="sparkle" /></span>
+          <div className="tn-thu-chu">
+            <span className="tn-thu-tieu">
+              {!thu ? <>Bạn đang trải nghiệm gói <b>{ten}</b></>
+                : sapHet ? <>Còn <b>{thu.con}</b> ngày dùng thử gói <b>{ten}</b></>
+                : thu.con ? <>Bạn đang dùng thử gói <b>{ten}</b> · còn <b>{thu.con}</b> ngày</>
+                : <>Đã hết hạn dùng thử gói <b>{ten}</b></>}
+            </span>
+            {thu && (
+              <small className="tn-thu-phu">
+                {sapHet ? `Hết hạn ngày ${thu.den}. Nâng cấp để tiếp tục sử dụng` : !thu.con ? 'Nâng cấp để tiếp tục sử dụng' : `Nâng cấp để giữ trọn tính năng của gói ${ten}`}
+              </small>
+            )}
+          </div>
+          <button type="button" className="tn-ve" aria-label={chuVe} title={chuVe} onClick={() => set(traiNghiemGoi(s, goc.goi))}>
+            <Icon n="quay-ve" />
+          </button>
+        </div>
+        <div className="tn-nut tn-nut-2">
+          {coThu && <button type="button" className="btn sm tn-thu" onClick={dungThu.mo}>Dùng thử {SO_NGAY_DUNG_THU} ngày</button>}
+          <button type="button" className="btn sm acc tn-mua" onClick={() => nangCap.mo(s.goi)}>Nâng cấp {ten}</button>
+        </div>
+        {dungThu.hop}
+        {nangCap.hop}
+      </div>
+    )
+  }
   return (
     <div className={`tn-dai${thu && !thu.con ? ' het' : ''}${sapHet ? ' sap' : ''}`}>
       <span className="tn-chu">
@@ -167,8 +198,8 @@ export function DaiTraiNghiem({ trongTrang }: { trongTrang?: boolean }) {
       </span>
       <div className="tn-nut">
         {coThu && <button type="button" className="btn sm tn-thu" onClick={dungThu.mo}>Dùng thử {SO_NGAY_DUNG_THU} ngày</button>}
-        <button type="button" className="btn sm acc tn-mua" onClick={() => nangCap.mo(s.goi)}>{!laMobile && <Icon n="sparkle" className="ic sm" />}Nâng cấp {ten}</button>
-        <button type="button" className={`btn sm ghost${laMobile ? ' tn-ve' : ''}`} {...(laMobile && { 'aria-label': chuVe, title: chuVe })} onClick={() => set(traiNghiemGoi(s, goc.goi))}>{laMobile ? <Icon n="quay-ve" /> : chuVe}</button>
+        <button type="button" className="btn sm acc tn-mua" onClick={() => nangCap.mo(s.goi)}><Icon n="sparkle" className="ic sm" />Nâng cấp {ten}</button>
+        <button type="button" className="btn sm ghost" onClick={() => set(traiNghiemGoi(s, goc.goi))}>{chuVe}</button>
       </div>
       {dungThu.hop}
       {nangCap.hop}
@@ -202,11 +233,13 @@ export function DaiGiaHan({ nhat, trongTrang }: { nhat?: boolean; trongTrang?: b
   const het = canGiaHan.filter(c => conNgay(tb.han[c.id]) < 0).length
   const sap = canGiaHan.length - het
   const dem = <>{het > 0 && <><b>{het}</b> cửa hàng đã hết hạn</>}{het > 0 && sap > 0 && ', '}{sap > 0 && <><b>{sap}</b> cửa hàng sắp hết hạn</>}</>
+  const demMobile = <>{het > 0 && <><b>{het}</b> cửa hàng hết hạn</>}{het > 0 && sap > 0 && ', '}{sap > 0 && <><b>{sap}</b> {het > 0 ? '' : 'cửa hàng '}sắp hết hạn</>}</>
   // điện thoại: cảnh báo chung cho cả đơn vị (MST), đếm như web; cả banner là nút, mở màn chọn cửa hàng dạng thẻ
   if (trongTrang) return (
     <button type="button" className="tn-dai tn-dai-nut" onClick={() => nav(`${MAN_GOI}?giahan=1`)}>
       <span className="tn-chu">
-        <span>{dem}<small>Đơn vị MST {donViHienTai(s).mst}. Gia hạn để tiếp tục sử dụng</small></span>
+        <span className="tn-chu-chinh">{demMobile}</span>
+        <small className="tn-chu-phu">Gia hạn để tiếp tục sử dụng</small>
       </span>
       <Icon n="chevr" className="ic sm" />
     </button>

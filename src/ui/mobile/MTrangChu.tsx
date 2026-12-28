@@ -65,7 +65,7 @@ function MTrangChuCoPhi() {
   const cn = dsCn.find(c => c.id === s.cuaHang)
   // dsCuaHang chỉ có id, ten: tên ngắn lấy từ CUA_HANG
   const tenNgan = (id: string) => CUA_HANG.find(x => x.id === id)?.ngan
-  const nhanCn = cn ? (tenNgan(cn.id) ?? cn.ten) : 'Tất cả'
+  const nhanCn = cn ? (tenNgan(cn.id) ?? cn.ten) : 'Tất cả cửa hàng'
 
   const [searchParams] = useSearchParams()
   const tabUrl = searchParams.get('tab')
@@ -571,7 +571,7 @@ function MTrangChuCoPhi() {
         </div>
       </section>
 
-      {/* Hàng điều hướng đầu trang chủ: tab một hàng, chip cửa hàng hàng dưới (T257 phần D) */}
+      {/* Hàng điều hướng đầu trang chủ: tab và chip cửa hàng cùng dòng (T1187) */}
       <div className="m-tc-thanh-dieu-huong m-tc-thanh-dieu-huong--goi-khac">
         <div className="m-tc-hang-tab">
           <div className="m-tc-vien-thuoc">
@@ -591,34 +591,21 @@ function MTrangChuCoPhi() {
               {dsTheoDoi.length > 0 && <span className="m-tc-tab-dem">{dsTheoDoi.length}</span>}
             </button>
           </div>
+          <button
+            type="button"
+            className="m-tc-chip-cn m-tc-chip-kho"
+            onClick={() => setMoChonCn(true)}
+            title="Chọn cửa hàng hiển thị"
+          >
+            <span className="m-tc-chip-cn-nhan">{nhanCn}</span>
+            <Icon n="chevd" className="ic sm" />
+          </button>
         </div>
 
         {/* Banner gia hạn, trải nghiệm gói: ngay dưới thanh tab, hiện ở cả hai tab */}
         <div className="tn-cum">
           <DaiGiaHan trongTrang />
           <ThanhTraiNghiem />
-        </div>
-
-        <div className="m-tc-hang-chip">
-          <button
-            type="button"
-            className="m-tc-chip-cn m-tc-chip-kho m-tc-std-chip-cn"
-            onClick={() => setMoChonCn(true)}
-            title="Chọn cửa hàng hiển thị"
-          >
-            <span className="m-tc-chip-cn-nhan m-tc-chip-kho-nhan">CH: {nhanCn}</span>
-            <Icon n="chevd" className="ic sm" />
-          </button>
-
-          <button
-            type="button"
-            className="m-tc-figma-chip m-tc-std-chip-ky"
-            onClick={() => setMoChonKy(true)}
-            title="Chọn kỳ"
-          >
-            <span>T{thangF}/{namF}</span>
-            <Icon n="chevd" className="ic sm" />
-          </button>
         </div>
       </div>
 
@@ -627,13 +614,10 @@ function MTrangChuCoPhi() {
         {/* TRANG 1: QUẢN TRỊ (CÁC THẺ THEO BỐ CỤC IVT) */}
         <div className="m-tc-snap-trang">
           {/* Thao tác nhanh cho các gói khác (giữ ở đầu) */}
-          <div className="m-tc-the-ivt">
+          <div className="m-tc-the-ivt the-nhanh">
             <div className="m-tc-the-head">
               <div className="m-tc-the-tieu-hop">
                 <h3 className="m-tc-the-tieu">Thao tác nhanh</h3>
-                <span className="m-tc-the-info" title="Các thao tác nhanh thường dùng">
-                  <Icon n="info" className="ic sm" />
-                </span>
                 <button
                   type="button"
                   className="m-tcf-xem-hd"
@@ -672,6 +656,19 @@ function MTrangChuCoPhi() {
                 </Link>
               ))}
             </div>
+          </div>
+
+          <div className="m-tc-hang-tong-quan">
+            <span className="m-tc-tong-quan-tieu">Tổng quan</span>
+            <button
+              type="button"
+              className="m-tc-chip-ky m-tc-std-chip-ky"
+              onClick={() => setMoChonKy(true)}
+              title="Chọn kỳ"
+            >
+              <span>T{thangF}/{namF}</span>
+              <Icon n="chevd" className="ic sm" />
+            </button>
           </div>
 
           {/* Gói Plus, Pro: dashboard nhà hàng như web (T943), thay các thẻ tổng quan, biểu đồ, tồn kho cũ */}

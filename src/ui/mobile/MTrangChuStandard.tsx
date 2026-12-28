@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { ScreenProps } from '../../modules/types'
 import { cheDoHienTai, denBoMst, donViHienTai, dsCuaHang, useSession } from '../../app/session'
-import { CUA_HANG, KHOA_SO_DEN, KY_MO, ROLE } from '../../data/mock'
+import { CUA_HANG, ROLE } from '../../data/mock'
 import { Icon, ONen } from '../Icon'
 import { fold, moneyD, pct, short } from '../format'
 import { type KyBaoCao, tinhToanTongQuan } from '../../modules/home/chiSo'
@@ -50,7 +50,7 @@ export function MTrangChuStandard(_props?: Partial<ScreenProps>) {
   const dsCn = dsCnRaw.length ? dsCnRaw : CUA_HANG
   const cn = dsCn.find(c => c.id === s.cuaHang)
   const tenNgan = (id: string) => CUA_HANG.find(x => x.id === id)?.ngan
-  const nhanCn = cn ? (tenNgan(cn.id) ?? cn.ten) : 'Tất cả'
+  const nhanCn = cn ? (tenNgan(cn.id) ?? cn.ten) : 'Tất cả cửa hàng'
 
   const selCns = useMemo(() => {
     if (!s.cuaHang || s.cuaHang === 'all') {
@@ -361,7 +361,7 @@ export function MTrangChuStandard(_props?: Partial<ScreenProps>) {
             onClick={() => setMoChonCn(true)}
             title="Chọn cửa hàng hiển thị"
           >
-            <span>CH: {nhanCn}</span>
+            <span>{nhanCn}</span>
             <Icon n="chevd" className="ic sm" />
           </button>
 
@@ -377,15 +377,12 @@ export function MTrangChuStandard(_props?: Partial<ScreenProps>) {
         </div>
       </section>
 
-      <div className="m-tcf-than" style={{ padding: '14px 16px 84px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-        {/* 2. Thao tác nhanh (5 ô icon gradient vuông bo 10px) */}
-        <div className="m-tcf-figma-card">
+      <div className="m-tcf-than" style={{ padding: '12px 14px 84px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {/* 2. Thao tác nhanh */}
+        <div className="m-tcf-figma-card the-nhanh">
           <div className="m-tcf-figma-card-head">
             <div className="m-tcf-figma-head-trai">
               <h3 className="m-tcf-figma-card-tieu">Thao tác nhanh</h3>
-              <span className="m-tcf-figma-card-info" title="Các thao tác nhanh thường dùng">
-                <Icon n="info" className="ic sm" />
-              </span>
               <button
                 type="button"
                 className="m-tcf-xem-hd"
@@ -426,26 +423,6 @@ export function MTrangChuStandard(_props?: Partial<ScreenProps>) {
         </div>
 
         <ThanhTraiNghiem />
-
-        {/* Nhắc khoá sổ tháng chưa khoá */}
-        {(KHOA_SO_DEN.nam < KY_MO.nam ||
-          (KHOA_SO_DEN.nam === KY_MO.nam && KHOA_SO_DEN.thang < KY_MO.thang - 1)) && (
-          <div className="m-tcf-nhac-khoa-wrap">
-            <Link
-              to="/app/he-thong/khoa-so"
-              className="bbt-nhac-khoa m-tcf-nhac-khoa"
-              title="Khoá sổ để chốt số liệu, phiếu trong tháng không bị sửa nhầm"
-            >
-              <Icon n="lock" className="ic sm" />
-              <span>
-                Tháng{' '}
-                {KHOA_SO_DEN.thang === 12 ? 1 : KHOA_SO_DEN.thang + 1}/
-                {KHOA_SO_DEN.thang === 12 ? KHOA_SO_DEN.nam + 1 : KHOA_SO_DEN.nam} chưa khoá sổ
-              </span>
-              <b>Khoá sổ ›</b>
-            </Link>
-          </div>
-        )}
 
         {/* 3. Thẻ Kết quả kinh doanh theo Figma */}
         <div className="m-tcf-figma-card">
