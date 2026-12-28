@@ -500,7 +500,7 @@ def main():
         ('Sổ quỹ', '2.2.1', 'Sổ quỹ tiền mặt', 'Thu chi', 'A4 Dọc', 'S2a-DNSN', 'S04a-DNN', 'S07-DN', 'F, S, PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Sổ kế toán', '2.2.2', 'Sổ chi tiết các tài khoản tiền mặt', 'Thu chi', 'A4 Ngang', '-', 'S19-DNN', 'S38-DN', 'PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Sổ ngân hàng', '2.2.3', 'Sổ tiền gửi ngân hàng', 'Thu chi', 'A4 Dọc', 'S2b-DNSN', 'S05-DNN', 'S08-DN', 'F, S, PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
-        ('Sổ nhật ký', '2.2.4', 'Sổ nhật ký chung', 'Thu chi', 'A4 Ngang', '-', 'S03a-DNN', 'S03a-DN', 'PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
+        ('Sổ nhật ký', '2.2.4', 'Sổ nhật ký chung', 'Tổng hợp', 'A4 Ngang', '-', 'S03a-DNN', 'S03a-DN', 'PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Sổ công nợ', '2.2.5', 'Sổ chi tiết thanh toán với người mua / người bán', 'Thu chi', 'A4 Ngang', 'S4a-DNSN', 'S12-DNN', 'S31-DN', 'S, PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Sổ tiền vay', '2.2.6', 'Sổ chi tiết tiền vay (TK 341)', 'Thu chi', 'A4 Ngang', '-', 'S15-DNN', 'S34-DN', 'PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Sổ chi tiết tiền', '2.2.7', 'Sổ chi tiết tiền (Tiền mặt & TGNH kết hợp)', 'Thu chi', 'A4 Dọc', 'S2d-DNSN', '-', '-', 'S (TT58)', 'Đã có mẫu tờ in & bảng dữ liệu'),

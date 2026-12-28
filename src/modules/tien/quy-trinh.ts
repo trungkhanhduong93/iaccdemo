@@ -28,7 +28,6 @@ export const quyTrinh: QuyTrinhDef = {
       { ten: 'Sổ ngân hàng', icon: 'bank', di: 'tien/2-2-3' },
       { ten: 'Sổ công nợ', icon: 'users', di: 'tien/2-2-5' },
       { ten: 'Sổ tài khoản', icon: 'book', di: 'tien/2-2-2' },
-      { ten: 'Sổ nhật ký', icon: 'doc', di: 'tien/2-2-4' },
     ] },
   },
   // Gói Free (T262): sổ quỹ, sổ ngân hàng và Công nợ nhà cung cấp
@@ -121,13 +120,12 @@ export const quyTrinh: QuyTrinhDef = {
         { ten: 'Sổ quỹ tiền mặt', icon: 'wallet', di: 'tien/2-2-1' },
         { ten: 'Sổ ngân hàng', icon: 'bank', di: 'tien/2-2-3' },
         { ten: 'Sổ tài khoản', icon: 'book', di: 'tien/2-2-2' },
-        { ten: 'Sổ nhật ký', icon: 'doc', di: 'tien/2-2-4' },
         { ten: 'Công nợ khách hàng', icon: 'users', di: 'ban-hang/3-2-9' },
         { ten: 'Công nợ nhà cung cấp', icon: 'users', di: 'mua-hang/4-2-3' },
       ],
     },
   ],
-  baoCao: ['2-2-1', '2-2-3', '2-2-5', '2-2-2', '2-2-4'],
+  baoCao: ['2-2-1', '2-2-3', '2-2-5', '2-2-2'],
   // Gói Plus: tab Báo cáo Thu chi thêm Công nợ khách hàng, Công nợ nhà cung cấp, bỏ Sổ công nợ, PhuongXT 04/11/2026 (T735)
   baoCaoPlus: { them: ['ban-hang/3-2-9', 'mua-hang/4-2-3'], bo: ['2-2-5'] },
   danhMuc: ['danh-muc/1-12', 'danh-muc/1-5', 'danh-muc/1-16'],

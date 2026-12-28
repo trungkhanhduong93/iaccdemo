@@ -7,17 +7,20 @@ import { soCai, tkTheoCheDo } from '../tong-hop/so-cai'
 // Sổ cái mẫu còn ghi thẳng vào tài khoản tổng hợp: đưa về tài khoản chi tiết này, không khai thì lấy tài khoản con đầu tiên
 const CHI_TIET: Record<string, string> = { '421': '4212' }
 
+/** Tài khoản chi tiết ghi sổ theo chế độ của một tài khoản trong sổ cái mẫu */
+export function tkLa(goc: string, cd: CheDo): string {
+  const ds = heThongTk(cd), so = tkTheoCheDo(goc, cd).so
+  let tk = ds.find(t => t.so === so)
+  while (tk?.laCha) tk = ds.find(t => t.so === CHI_TIET[tk!.so]) ?? ds.find(t => t.cha === tk!.so)
+  return tk?.so ?? so
+}
+
 /** Chèn dòng tài khoản con có số dưới từng dòng tài khoản. cot: 6 mã cột theo thứ tự dư đầu Nợ, Có, phát sinh Nợ, Có, dư cuối Nợ, Có */
 export function themTkChiTiet(rows: Row[], cot: string[], thang: number, cd: CheDo): Row[] {
   const ds = heThongTk(cd)
   const sd = soCai(thang)
-  const laCua = (so: string) => {
-    let tk = ds.find(t => t.so === so)
-    while (tk?.laCha) tk = ds.find(t => t.so === CHI_TIET[tk!.so]) ?? ds.find(t => t.cha === tk!.so)
-    return tk?.so ?? so
-  }
   const so = [...new Set([...Object.keys(sd.mo), ...Object.keys(sd.no), ...Object.keys(sd.co)])]
-    .map(t => ({ la: laCua(tkTheoCheDo(t, cd).so), mo: sd.mo[t] ?? 0, no: sd.no[t] ?? 0, co: sd.co[t] ?? 0, cuoi: sd.cuoi[t] ?? 0 }))
+    .map(t => ({ la: tkLa(t, cd), mo: sd.mo[t] ?? 0, no: sd.no[t] ?? 0, co: sd.co[t] ?? 0, cuoi: sd.cuoi[t] ?? 0 }))
   const giaTri = (tk: string) => so.filter(x => x.la.startsWith(tk)).reduce(
     (a, x) => [Math.max(0, x.mo), Math.max(0, -x.mo), x.no, x.co, Math.max(0, x.cuoi), Math.max(0, -x.cuoi)].map((v, i) => a[i] + v),
     [0, 0, 0, 0, 0, 0])

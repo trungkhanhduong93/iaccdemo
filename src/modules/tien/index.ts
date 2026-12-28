@@ -3,7 +3,6 @@ import type { ModuleDef } from '../types'
 import { tuExcel } from '../types'
 import { quyTrinh } from './quy-trinh'
 import { SoQuy } from './SoQuy'
-import { nhatKyChung } from './data'
 import { phieuThuChiFabi } from './dong-bo-fabi'
 import { phieuLuongThueNha } from './phieu-dinh-ky'
 import { phieuChiCoHoaDonMau } from './phieu-chi-hoa-don'
@@ -57,13 +56,12 @@ const tien: ModuleDef = {
     '2.2.1': { kind: 'custom', comp: SoQuy },
     '2.2.2': { report: { kieu: 'so' } },
     '2.2.3': { report: { kieu: 'so', theoCn: true, theoTk: true } },
-    '2.2.4': { report: { kieu: 'bangke', ...nhatKyChung } },
     '2.2.5': { report: { kieu: 'tonghop', doiTuong: 'kh', theoCn: true } },
     '2.2.6': { report: SO_BO_SUNG['2.2.6'] },
     '2.2.7': { report: SO_BO_SUNG['2.2.7'] },
     '2.2.8': { report: SO_BO_SUNG['2.2.8'] },
     '2.2.9': { report: SO_BO_SUNG['2.2.9'] },
-  }, NGAN),
+  }, NGAN).filter(sc => sc.code !== '2.2.4'),   // Sổ nhật ký chung nằm ở phân hệ Tổng hợp (T1183)
   // Gói Free khai số dư quỹ ngay ở Danh mục Quỹ tiền (T245): đường dẫn cũ (sơ đồ quy trình, thêm cửa hàng) chuyển sang danh mục, không còn tab riêng
   { slug: 'so-du-ban-dau', ten: 'Số dư ban đầu', icon: 'db', kind: 'custom', comp: () => createElement(Navigate, { to: '/app/danh-muc/1-12', replace: true }), goi: ['S'], tabCha: '2-1-1' }],
 }

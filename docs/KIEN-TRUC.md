@@ -51,7 +51,7 @@ Cả app có 14 phân hệ. Phân hệ Báo cáo (`src/modules/bao-cao/`) không
 Phần lớn màn dựng từ 6 màn chung. Các màn sau viết riêng:
 
 - Bán hàng: chứng từ gom từ FABi (danh sách, chi tiết, hạch toán), báo cáo bán hàng, báo cáo doanh thu.
-- Tiền: sổ quỹ, nhật ký chung.
+- Tiền: sổ quỹ.
 - Kho: xuất nhập tồn, tồn kho tức thời, thẻ kho, công thức chế biến.
 - Thuế: tờ khai GTGT, Starter mẫu 04/GTGT, Medium và Advance mẫu 01/GTGT.
 - Tổng hợp: KQKD, cân đối kế toán, cân đối số phát sinh, lưu chuyển tiền tệ, báo cáo quản trị F&B, kiểm tra cuối kỳ, khoá sổ.

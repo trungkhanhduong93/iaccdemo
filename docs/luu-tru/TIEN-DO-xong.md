@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1183 | Gói Pro, TT99 và TT133: Sổ nhật ký chung (2.2.4) ở nhóm báo cáo Tổng hợp, số lấy từ sổ cái | dinhlanphuongipacc | 28/12/2026 | `2026-12-28-dinhlanphuongipacc-so-nhat-ky-chung.md` |
 | T1178 | Điện thoại gói Pro, thêm và sửa phiếu thu, chi: TK Nợ, TK Có và chi tiết đi kèm nhập ở từng dòng; phiếu chi có ô tích Có hoá đơn, tích thì nhập thông tin hoá đơn, bút toán thuế nằm dưới từng dòng | dinhlanphuongipacc | 28/12/2026 | `2026-12-28-dinhlanphuongipacc-form-thu-chi-tk-hoa-don.md` |
 | T1177 | Điện thoại gói Pro, xem phiếu thu, chi, chuyển quỹ: TK Nợ, TK Có và chi tiết đi kèm tài khoản nằm trong từng dòng của thẻ Chi tiết, bỏ khối Hạch toán riêng | dinhlanphuongipacc | 28/12/2026 | `2026-12-28-dinhlanphuongipacc-tk-no-co-trong-dong-chi-tiet.md` |
 | T1176 | Điện thoại: chi tiết Bán hàng POS giống Bán hàng, thêm Mã đơn POS, Số đơn POS, Thông tin VAT; Lập bán hàng tích Xuất HĐĐT thì hiện khối Thông tin hoá đơn VAT | dinhlanphuongipacc | 28/12/2026 | `2026-12-28-dinhlanphuongipacc-ban-hang-pos-dien-thoai.md` |

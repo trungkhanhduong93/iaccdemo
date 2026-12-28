@@ -54,7 +54,7 @@ export const quyTrinh: QuyTrinhDef = {
       ],
     },
   ],
-  baoCao: ['10-2-2', '10-2-3', '10-2-1', '10-2-4', '10-3-1'],
+  baoCao: ['10-2-2', '10-2-3', '10-2-1', '10-2-4', '2-2-4', '10-3-1'],
   danhMuc: ['danh-muc/1-1'],
   tienIch: ['tien-ich/11-6', 'tien-ich/11-12', 'tien-ich/11-14'],
 }

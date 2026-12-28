@@ -1013,7 +1013,7 @@ export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn,
   const dungCotTinh = choPhepCotTinh(slug, cfg, s)
   const { thanBienDoi, bangXuat } = useMemo(() => {
     const khoi = tachKhoi(children)
-    const tinhLaiTong = loai === 'baocao' || (loai === 'so' && !cfg?.congCot) || slug === '10.2.1'
+    const tinhLaiTong = loai === 'baocao' || (loai === 'so' && !cfg?.congCot) || slug === '10.2.1' || slug === '2.2.4'
     const khoa = !!cfg?.khoa
     const bx: { cols: Col[]; rows: Row[]; kyHieuCot?: KyHieuCot }[] = []
 

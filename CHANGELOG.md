@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 28/12/2026
 
+- T1183: Web và điện thoại gói Pro, TT99 và TT133: nhóm báo cáo Tổng hợp có thêm Sổ nhật ký chung (S03a-DN, S03a-DNN). Lọc được theo cửa hàng, tài khoản. Cộng phát sinh khớp Bảng cân đối số phát sinh.
 - T1178: Điện thoại gói Pro: thêm, sửa phiếu thu, chi chọn TK Nợ, TK Có ở từng dòng chi tiết, gõ tìm được tài khoản. Tài khoản cần công việc, đối tượng thì ô chọn hiện ngay dưới. Ô tài khoản quỹ của phiếu tiền mặt chỉ hiện TK 111, phiếu ngân hàng chỉ hiện TK 112.
 - T1178: Điện thoại gói Pro: phiếu chi có ô tích Có hoá đơn. Tích vào thì nhập số, ký hiệu, ngày hoá đơn, bút toán thuế nằm dưới từng dòng chi tiết. Lưu xong lên Kê khai mua vào.
 - T1178: Điện thoại gói Standard, Plus: phiếu chi không hiện hoá đơn, kê khai thuế.
