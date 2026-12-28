@@ -2,7 +2,7 @@
 
 - Ngày: 28/12/2026
 - Người: dinhlanphuongipacc, agent: Claude Code
-- Trạng thái cuối phiên: Xong, commit trên máy, chờ người dùng bảo mới push
+- Trạng thái cuối phiên: Xong
 
 ## Đã làm
 
@@ -26,7 +26,7 @@
 - `python tools/kiem_tra.py --nhanh`: đủ các ca, chia 4 phần chạy song song trên bản build (cổng 5190, biến `KIEM_TRA_URL`). Không có lỗi.
 - Nút Thanh toán ngay: thử thu một phần, thu nốt ở gói Plus, Pro; so với nút Thu tiền ngay trên web ở 32 phiếu lập tay và 16 đơn POS, khớp điều kiện hiện nút và số đã thu.
 - Xuất kho bán hàng: so web với app ở 3 gói, khớp số chứng từ chưa xuất, lý do, kết quả tạo; Mã số thuế, Người giao dịch khớp ở các đơn đã so.
-- Sau các sửa đổi nút Thanh toán ngay, trạng thái thanh toán, bỏ Mã tra cứu: chưa chạy lại `kiem_tra.py --nhanh`.
+- Trước khi push, trên bản đã lấy commit mới của Trum: chạy lại `kiem_tra.py --nhanh` đủ các ca, Không có lỗi.
 
 ## Dở dang, việc tiếp theo
 
