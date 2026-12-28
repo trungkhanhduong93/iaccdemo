@@ -337,7 +337,7 @@
       border: 0;
       border-radius: var(--m-the-r);
       background: linear-gradient(120deg, #ffd9b0, #fff4e8 82%);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 4px 12px rgba(190, 95, 20, 0.2);
       text-align: left;
       color: var(--ink);
     }
@@ -386,7 +386,7 @@
       border: 0;
       border-radius: var(--m-the-r);
       background: linear-gradient(120deg, #cfe3f7, #f3f8fd 82%);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 4px 12px rgba(10, 80, 150, 0.18);
     }
 
     .tn-thu-dau {
@@ -521,7 +521,7 @@
       color: var(--blue);
     }
 
-    /* Thao tác nhanh: ô 40 x 40 bo 12, tên 12px tối đa 2 dòng */
+    /* Thao tác nhanh: hình khối 32px để trần như app, tên 12px tối đa 2 dòng */
     .m-tc-nhanh-5 {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -539,10 +539,8 @@
 
 
     .m-tc-nhanh-ic-tron {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: var(--tint);
+      width: 32px;
+      height: 32px;
       color: var(--blue);
       display: flex;
       align-items: center;
@@ -551,8 +549,9 @@
     }
 
     .m-tc-nhanh-ic-tron .ic-2m {
-      width: 21px;
-      height: 21px;
+      width: 32px;
+      height: 32px;
+      filter: drop-shadow(0 1px 0.5px rgba(4, 60, 110, 0.15));
       color: var(--blue);
     }
 
@@ -1044,17 +1043,15 @@
     }
 
     .m-tcf-nhanh-o-ic {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: var(--tint);
+      width: 32px;
+      height: 32px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex: none;
     }
 
-    .m-tcf-nhanh-o-ic svg { width: 21px; height: 21px; }
+    .m-tcf-nhanh-o-ic svg { width: 32px; height: 32px; filter: drop-shadow(0 1px 0.5px rgba(4, 60, 110, 0.15)); }
 
     .m-tcf-nhanh-chu {
       font-size: 12px;
@@ -1077,7 +1074,7 @@
       border: 0;
       border-radius: var(--m-the-r);
       background: linear-gradient(120deg, #cfe3f7, #f3f8fd 82%);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 4px 12px rgba(10, 80, 150, 0.18);
       text-align: left;
       color: var(--ink);
     }
@@ -1153,6 +1150,7 @@
     .khung-dt .the-nhanh { padding: 8px 12px 10px; }
     .khung-dt .the-nhanh > :first-child { margin-bottom: 4px; }
     .khung-dt .the-nhanh h3 { font-size: 14px; }
+    .khung-dt .the-nhanh .m-tcf-xem-hd .ic { width: 20px; height: 20px; }
   </style>
 </head>
 <body>
