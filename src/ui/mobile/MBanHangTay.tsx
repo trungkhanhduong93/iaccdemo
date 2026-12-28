@@ -31,7 +31,7 @@ const LOC_TRONG: Record<KhoaLoc, string> = { cn: '', kh: '', lo: '', hd: '' }
 /** Loại chứng từ ghi trên dòng danh sách điện thoại: chứng từ bán ghi "Xuất bán" cho khỏi trùng tên mục Bán hàng (T838) */
 const TEN_LOAI_DS: Record<LoaiCt, string> = { ...TEN_LOAI_CT, XBAN: 'Xuất bán' }
 const LOAI_DS: LoaiCt[] = ['XBAN', 'HUYBAN', 'HDTHAYTHE', 'HDDIEUCHINH']
-const TEN_HTTT: Record<string, string> = { congno: 'Công nợ', tienmat: 'Tiền mặt', chuyenkhoan: 'Chuyển khoản' }
+export const TEN_HTTT: Record<string, string> = { congno: 'Công nợ', tienmat: 'Tiền mặt', chuyenkhoan: 'Chuyển khoản' }
 
 /** Tab Bán hàng của gói Plus ghi nhớ một lần: lập chứng từ xong bấm Đóng về đúng tab này, không về Bán hàng POS */
 let veTabTay = false
@@ -123,13 +123,6 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
   const dongXem = () => { setIdXem(null); setMoHd(false); setXemHd(null); if (idMo) nav(veDs, { replace: true }) }
 
   const dsDong: Dong[] = useMemo(() => (!ct ? [] : ((ct._dong as Dong[] | undefined) ?? dongCua(sc.voucher ?? { prefix: 'BH', doiTuong: 'kh', dienGiai: [], tien: [0, 0] }, `${sc.code ?? sc.slug}-${ct.id}`))), [ct, sc])
-  const khoan = useMemo(() => {
-    const cong = (f: (d: Dong) => number) => dsDong.reduce((a, d) => a + (f(d) || 0), 0)
-    return {
-      sl: cong(d => d.sl), tienHang: cong(d => d.tien), giam: cong(d => d.giam ?? 0), ck: cong(d => d.ck ?? 0), phiDv: cong(d => d.phiDv ?? 0),
-      dt: cong(d => dtDong(d)), thue: cong(d => d.thue), giamThue: tyLe ? cong(d => giamThueHang(dtDong(d), d.ma)) : 0,
-    }
-  }, [dsDong, tyLe])
 
   // Tab Hạch toán gói Pro (T1172). Đổi sang chứng từ khác thì về tab Chi tiết
   const coHt = kieuGhiSoDv(s) === 'noco'
@@ -359,18 +352,7 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
                   <Dg nhan="Kho xuất">{ct._kho}</Dg>
                   <Dg nhan="Kênh bán hàng">{ct.kenh}</Dg>
                   <Dg nhan="Ghi chú">{ct.dienGiai}</Dg>
-                  {dsThamChieu.length > 0 && (
-                    <div className="m-pb-dong">
-                      <span className="n">Tham chiếu</span>
-                      <span className="g link m-t834-tc">
-                        {dsThamChieu.map(c => (
-                          <button key={c.so} type="button" title={c.ten} onClick={c.mo}>
-                            <span>{c.so}</span><Icon n="chevr" className="ic sm" />
-                          </button>
-                        ))}
-                      </span>
-                    </div>
-                  )}
+                  <DgThamChieu ds={dsThamChieu} />
                 </div>
 
                 {/* Huỷ bán không có hoá đơn: không hiện hoá đơn gốc, xem chứng từ bán, hoá đơn thay thế qua Tham chiếu (T840) */}
@@ -395,50 +377,10 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
                   </>
                 )}
 
-                <div className="m-pb-nhom m-t834-nhom-hang">
-                  <span>HÀNG HOÁ, DỊCH VỤ</span>
-                  <small>{dsDong.length} dòng</small>
-                </div>
-                <div className="m-t449-hang-ds">
-                  {dsDong.map((d, idx) => {
-                    const dt = dtDong(d)
-                    const giamThue = tyLe ? giamThueHang(dt, d.ma) : 0
-                    return (
-                      <div key={`${d.ma}-${idx}`} className="m-t449-hang-the">
-                        <div className="m-t449-hang-dau">
-                          <div className="m-t449-hang-ten">
-                            {idx + 1}. {d.ten || 'Mặt hàng'}
-                            {d.ma ? <> <span className="m-t449-hang-ma">{d.ma}</span></> : null}
-                          </div>
-                        </div>
-                        <div className="m-t449-hang-than">
-                          <Hd nhan="Số lượng:" dam>{soLuong(d.sl)} {d.dvt}</Hd>
-                          <Hd nhan="Đơn giá:">{money(d.gia || 0)} đ</Hd>
-                          {(d.giam ?? 0) > 0 && <Hd nhan="Giảm giá:">{money(d.giam ?? 0)} đ</Hd>}
-                          {(d.ck ?? 0) > 0 && <Hd nhan="Chiết khấu:">{money(d.ck ?? 0)} đ</Hd>}
-                          {(d.phiDv ?? 0) > 0 && <Hd nhan="Phí dịch vụ:">{money(d.phiDv ?? 0)} đ</Hd>}
-                          {tyLe
-                            ? giamThue > 0 && <Hd nhan="Giảm thuế GTGT:">{money(giamThue)} đ</Hd>
-                            : Number(d.thue) > 0 && <Hd nhan={`VAT (${d.ts}%):`}>{money(d.thue)} đ</Hd>}
-                          <Hd nhan="Tổng tiền:" dam>{money(dt + (tyLe ? -giamThue : d.thue))} đ</Hd>
-                        </div>
-                      </div>
-                    )
-                  })}
-
-                  <div className="m-t600-the-tong">
-                    <div className="m-t600-tong-tieu"><span>Tổng cộng ({dsDong.length} dòng, SL {soLuong(khoan.sl)})</span></div>
-                    <div className="m-t600-tong-dong"><span>Tiền hàng</span><span className="num">{money(khoan.tienHang)}</span></div>
-                    {khoan.giam > 0 && <div className="m-t600-tong-dong"><span>Giảm giá</span><span className="num">{money(khoan.giam)}</span></div>}
-                    {khoan.ck > 0 && <div className="m-t600-tong-dong"><span>Chiết khấu</span><span className="num">{money(khoan.ck)}</span></div>}
-                    {khoan.phiDv > 0 && <div className="m-t600-tong-dong"><span>Phí dịch vụ</span><span className="num">{money(khoan.phiDv)}</span></div>}
-                    <div className="m-t600-tong-dong"><span>Doanh thu tính thuế</span><span className="num">{money(khoan.dt)}</span></div>
-                    {tyLe
-                      ? <div className="m-t600-tong-dong"><span>Giảm thuế GTGT</span><span className="num">{money(khoan.giamThue)}</span></div>
-                      : <div className="m-t600-tong-dong"><span>Thuế GTGT</span><span className="num">{money(khoan.thue)}</span></div>}
-                    <div className="m-t600-tong-dong tong-chinh"><span>Tổng tiền</span><span className="bold num">{money(Number(ct.tong ?? 0))} đ</span></div>
-                  </div>
-                </div>
+                <HangBanXem tyLe={tyLe} tong={tongCt} dong={dsDong.map(d => {
+                  const dt = dtDong(d)
+                  return { ...d, giam: d.giam ?? 0, ck: d.ck ?? 0, phiDv: d.phiDv ?? 0, dt, giamThue: tyLe ? giamThueHang(dt, d.ma) : 0 }
+                })} />
             </>}
           </div>
 
@@ -480,7 +422,7 @@ const BanTayPro: FC<ScreenProps & { idMo?: string }> = ({ sc, mod, idMo }) => {
 }
 
 /** Một dòng nhãn trái, giá trị phải như thẻ Thông tin chung phiếu nhập mua (T655); trống thì ẩn */
-function Dg({ nhan, children, dam }: { nhan: string; children?: ReactNode; dam?: boolean }) {
+export function Dg({ nhan, children, dam }: { nhan: string; children?: ReactNode; dam?: boolean }) {
   if (children === undefined || children === null || children === '') return null
   return (
     <div className="m-pb-dong">
@@ -497,5 +439,80 @@ function Hd({ nhan, children, dam }: { nhan: string; children: ReactNode; dam?: 
       <span className="lbl">{nhan}</span>
       <span className={`val num${dam ? ' bold' : ''}`}>{children}</span>
     </div>
+  )
+}
+
+/** Dòng Tham chiếu của thẻ Thông tin chung: bấm số mở chứng từ liên quan; không có thì ẩn */
+export function DgThamChieu({ ds }: { ds: { so: string; ten: string; mo: () => void }[] }) {
+  if (!ds.length) return null
+  return (
+    <div className="m-pb-dong">
+      <span className="n">Tham chiếu</span>
+      <span className="g link m-t834-tc">
+        {ds.map(c => (
+          <button key={c.so} type="button" title={c.ten} onClick={c.mo}>
+            <span>{c.so}</span><Icon n="chevr" className="ic sm" />
+          </button>
+        ))}
+      </span>
+    </div>
+  )
+}
+
+/** Dòng hàng đã tính sẵn doanh thu tính thuế (dt), giảm thuế GTGT để vẽ khối hàng hoá */
+export interface DongBanXem {
+  ma?: string; ten: string; dvt: string; sl: number; gia: number; tien: number
+  giam: number; ck: number; phiDv: number; phiVc?: number; dt: number; giamThue: number; ts: number; thue: number
+}
+
+/** Khối Hàng hoá, dịch vụ và thẻ Tổng cộng, dùng chung cho chi tiết Bán hàng và Bán hàng POS (T1175) */
+export function HangBanXem({ dong, tyLe, tong }: { dong: DongBanXem[]; tyLe: boolean; tong: number }) {
+  const cong = (f: (d: DongBanXem) => number) => dong.reduce((a, d) => a + (f(d) || 0), 0)
+  const giam = cong(d => d.giam), ck = cong(d => d.ck), phiDv = cong(d => d.phiDv), phiVc = cong(d => d.phiVc ?? 0)
+  return (
+    <>
+      <div className="m-pb-nhom m-t834-nhom-hang">
+        <span>HÀNG HOÁ, DỊCH VỤ</span>
+        <small>{dong.length} dòng</small>
+      </div>
+      <div className="m-t449-hang-ds">
+        {dong.map((d, idx) => (
+          <div key={`${d.ma}-${idx}`} className="m-t449-hang-the">
+            <div className="m-t449-hang-dau">
+              <div className="m-t449-hang-ten">
+                {idx + 1}. {d.ten || 'Mặt hàng'}
+                {d.ma ? <> <span className="m-t449-hang-ma">{d.ma}</span></> : null}
+              </div>
+            </div>
+            <div className="m-t449-hang-than">
+              <Hd nhan="Số lượng:" dam>{soLuong(d.sl)} {d.dvt}</Hd>
+              <Hd nhan="Đơn giá:">{money(d.gia || 0)} đ</Hd>
+              {d.giam > 0 && <Hd nhan="Giảm giá:">{money(d.giam)} đ</Hd>}
+              {d.ck > 0 && <Hd nhan="Chiết khấu:">{money(d.ck)} đ</Hd>}
+              {d.phiDv > 0 && <Hd nhan="Phí dịch vụ:">{money(d.phiDv)} đ</Hd>}
+              {(d.phiVc ?? 0) > 0 && <Hd nhan="Phí vận chuyển:">{money(d.phiVc ?? 0)} đ</Hd>}
+              {tyLe
+                ? d.giamThue > 0 && <Hd nhan="Giảm thuế GTGT:">{money(d.giamThue)} đ</Hd>
+                : Number(d.thue) > 0 && <Hd nhan={`VAT (${d.ts}%):`}>{money(d.thue)} đ</Hd>}
+              <Hd nhan="Tổng tiền:" dam>{money(d.dt + (tyLe ? -d.giamThue : d.thue))} đ</Hd>
+            </div>
+          </div>
+        ))}
+
+        <div className="m-t600-the-tong">
+          <div className="m-t600-tong-tieu"><span>Tổng cộng ({dong.length} dòng, SL {soLuong(cong(d => d.sl))})</span></div>
+          <div className="m-t600-tong-dong"><span>Tiền hàng</span><span className="num">{money(cong(d => d.tien))}</span></div>
+          {giam > 0 && <div className="m-t600-tong-dong"><span>Giảm giá</span><span className="num">{money(giam)}</span></div>}
+          {ck > 0 && <div className="m-t600-tong-dong"><span>Chiết khấu</span><span className="num">{money(ck)}</span></div>}
+          {phiDv > 0 && <div className="m-t600-tong-dong"><span>Phí dịch vụ</span><span className="num">{money(phiDv)}</span></div>}
+          {phiVc > 0 && <div className="m-t600-tong-dong"><span>Phí vận chuyển</span><span className="num">{money(phiVc)}</span></div>}
+          <div className="m-t600-tong-dong"><span>Doanh thu tính thuế</span><span className="num">{money(cong(d => d.dt))}</span></div>
+          {tyLe
+            ? <div className="m-t600-tong-dong"><span>Giảm thuế GTGT</span><span className="num">{money(cong(d => d.giamThue))}</span></div>
+            : <div className="m-t600-tong-dong"><span>Thuế GTGT</span><span className="num">{money(cong(d => d.thue))}</span></div>}
+          <div className="m-t600-tong-dong tong-chinh"><span>Tổng tiền</span><span className="bold num">{money(tong)} đ</span></div>
+        </div>
+      </div>
+    </>
   )
 }

@@ -4,6 +4,8 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 28/12/2026
 
+- T1175: Điện thoại: phiếu Bán hàng POS có giao diện giống phiếu Bán hàng, thêm Mã đơn POS, Số đơn POS, Thông tin VAT.
+- T1175: Điện thoại: lập bán hàng tích Xuất HĐĐT thì chọn được ký hiệu hoá đơn, xem và sửa thông tin VAT, điền Email nhận hoá đơn.
 - T1172: Điện thoại gói Pro: menu Nghiệp vụ và giao diện chứng từ giống gói Plus. Chứng từ bán hàng lập trên điện thoại hiện ở web và ngược lại.
 - T1172: Điện thoại gói Pro: chứng từ bán hàng, mua hàng, kho, kiểm kê, tổng hợp có tab Hạch toán, mỗi bút toán ghi tên hàng hoá.
 - T1172: Điện thoại gói Pro: phiếu chuyển quỹ có tab Đính kèm, TK Nợ, TK Có chuyển vào tab Chi tiết.

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState, type FC, type ReactNode } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { Row, ScreenProps } from '../../modules/types'
 import { cuaHangHienTai, gtgtTyLe, useSession } from '../../app/session'
 import { kieuGhiSoDv } from '../../app/plan'
 import { CUA_HANG, DAILY, HANG, cnTen } from '../../data/mock'
 import { docNgay, thangNay, trongKhoang, type KhoangNgay } from '../ChonNgay'
 import { Icon } from '../Icon'
-import { dmy, fold, money, moneyD, soLuong } from '../format'
+import { dmy, fold, money, soLuong } from '../format'
 import { MChon } from './MChon'
 import { MChonKhoangNgay } from './MChonKhoangNgay'
 import {
@@ -34,13 +34,13 @@ import { MChungTu } from './MChungTu'
 import { giamThueHang } from '../../modules/ban-hang/giam-thue'
 import { HopXemHd, cauHinhHddt, type HdDaXuat } from '../../modules/ban-hang/hddt'
 import { thuPosCua } from '../../modules/tien/thu-pos'
-import { useDaXoa } from '../generic/daXoa'
+import { ctTtCon, dsTtCon, useDaXoa } from '../generic/daXoa'
 import { MDsChungTuChuan, MDsDongPhieu, HangTabsBanHang } from './MDsChungTuChuan'
 import { quayLaiMobile } from './quayLai'
 import { MButToan } from './MButToan'
 import { capPhieu } from './capButToan'
 import type { Dong } from '../generic/gen'
-import { MBanHangTay, layVeTabTay } from './MBanHangTay'
+import { Dg, DgThamChieu, HangBanXem, MBanHangTay, TEN_HTTT, layVeTabTay } from './MBanHangTay'
 import { trangThaiXuatPos, useTaoXkbh } from '../../modules/ban-hang/taoXkbh'
 import { useDsPhieuXdl } from '../../modules/kho/xuat-dinh-luong'
 import { DI_XDL } from '../../modules/ban-hang/xdl-ban-tay'
@@ -82,10 +82,9 @@ const BanTayPlus: FC<ScreenProps & { idMo?: string }> = ({ sc, mod, idMo }) => {
 const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
   const { s, toast } = useSession()
   const nav = useNavigate()
-  const { ban, laDaXoa } = useDaXoa(`${mod.key}/${sc.slug}`)
+  const { ban, laDaXoa, apSua } = useDaXoa(`${mod.key}/${sc.slug}`)
   const tyLe = gtgtTyLe(s)   // GTGT theo % doanh thu: Giảm thuế GTGT thay VAT (T163, T450)
   const kieu = kieuGhiSoDv(s)
-  const ghi = kieu !== 'khong'   // gói Standard, Plus hộ kinh doanh đồng bộ là xong, không ghi sổ (QD81)
   const laStd = s.goi === 'S'
   const cnChon = cuaHangHienTai(s)
 
@@ -103,9 +102,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
   // Tấm chi tiết đơn
   const [donDangXem, setDonDangXem] = useState<Row | null>(null)
   const [tabCt, setTabCt] = useState<'ct' | 'ht'>('ct')
-  const [timHang, setTimHang] = useState('')   // ô tìm hàng hoá trong chi tiết đơn (T573)
   const [xemHd, setXemHd] = useState(false)   // xem hoá đơn điện tử FABi như web (T835, theo T802)
-  const [daChep, setDaChep] = useState(false)   // nút chép mã tra cứu vừa bấm (T651)
 
   const dsXdl = useDsPhieuXdl()
   const xuatPos = useMemo(() => trangThaiXuatPos(dsXdl), [dsXdl])
@@ -312,7 +309,6 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
   const xemDon = (r: Row) => {
     setDonDangXem(r)
     setTabCt('ct')
-    setTimHang('')
     setXemHd(false)
   }
 
@@ -344,32 +340,27 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
     return ds.length ? ds.join(', ') : 'Tiền mặt'
   }, [donDangXem])
 
-  // Các khoản của biên lai (T573): cộng theo dòng món như dải tổng web; thuế theo phương pháp GTGT
-  const khoan = useMemo(() => {
-    const cong = (k: 'sl' | 'thanh' | 'giam' | 'ck' | 'phiDv' | 'phiVc' | 'dtTruocThue' | 'thue') => dsMon.reduce((a, m) => a + (Number(m[k]) || 0), 0)
-    return {
-      sl: cong('sl'), tienHang: cong('thanh'), giam: cong('giam'), ck: cong('ck'), phiDv: cong('phiDv'), phiVc: cong('phiVc'),
-      dtTruocThue: cong('dtTruocThue'), thue: cong('thue'), giamThue: Number(donDangXem?.giamThue || 0),
-    }
-  }, [dsMon, donDangXem])
-
   // Đơn hàng POS, khách lấy hoá đơn GTGT, hoá đơn điện tử: cùng nguồn với chi tiết web (T651)
   const dp = useMemo(() => (donDangXem?.x ? donPosCua(donDangXem.x as XPos) : null), [donDangXem])
   // Chứng từ kèm hoá đơn FABi như dòng danh sách web (hdFabi): mở được hộp Xem hoá đơn của web
   const ctHd = useMemo(() => (donDangXem?.x ? { ...donDangXem, ...hdFabi(donDangXem.x as XPos, tyLe) } : null), [donDangXem, tyLe])
   const hdPos = ctHd?._hdPos as HdDaXuat | undefined
   const coXemHd = s.goi !== 'S' && Boolean(hdPos) && cauHinhHddt(s).bat   // như web: Standard chỉ hiện số (T1162)
-  // Tham chiếu như web: phiếu Xuất kho bán hàng, phiếu thu tự sinh của đơn đã thu (T1162)
+  // Tình trạng thu tiền như phiếu web: phiếu thu tự sinh của đơn là thu đủ, phiếu thu lập thêm trên web cộng dồn (T1162, T1175)
+  const tongDon = Number(donDangXem?.tong ?? 0)
+  const thuTuSinh = donDangXem ? ctTtCon({ ...donDangXem, _ctTt: thuPosCua(String(donDangXem.id)) }) : undefined
+  const thuThem = donDangXem ? dsTtCon(apSua(donDangXem)) : []
+  const dsThu = [...(thuTuSinh ? [thuTuSinh] : []), ...thuThem]
+  const daThu = thuTuSinh ? tongDon : Math.min(tongDon, thuThem.reduce((a, c) => a + c.tien, 0))
+  const httt = daThu < tongDon || !dsThu.length ? 'congno' : dsThu[0].loai === 'thu' ? 'tienmat' : 'chuyenkhoan'
+  const ttThu = httt !== 'congno' ? { kieu: 'da', ten: 'Đã thanh toán' }
+    : daThu > 0 ? { kieu: 'mot', ten: 'Thanh toán một phần' } : { kieu: 'chua', ten: 'Chưa thanh toán' }
+  // Tham chiếu như phiếu Bán hàng: phiếu thu đứng đầu, rồi phiếu Xuất kho bán hàng
   const soXdlDon = dsXdl.find(p => !p.btId && p.posId === donDangXem?.id)?.so
-  const thuDon = donDangXem && Number(donDangXem.id) >= 3 ? thuPosCua(String(donDangXem.id)) : undefined
-  const chepMa = (ma: string) => {
-    navigator.clipboard?.writeText(ma).then(() => toast('Đã chép mã tra cứu'), () => toast('Trình duyệt chặn sao chép, chọn mã rồi chép tay'))
-    setDaChep(true)
-    setTimeout(() => setDaChep(false), 1500)
-  }
-
-  const qHang = fold(timHang.trim())
-  const dsMonLoc = qHang ? dsMon.filter(m => fold(`${m.ten} ${m.ma}`).includes(qHang)) : dsMon
+  const dsThamChieu = [
+    ...dsThu.map(c => ({ so: c.so, ten: 'Chứng từ thu tiền', mo: () => nav(`/app/tien/2-1-1/${c.id}`) })),
+    ...(soXdlDon ? [{ so: soXdlDon, ten: 'Xuất kho bán hàng', mo: () => nav(`${DI_XDL}/${donDangXem!.id}`) }] : []),
+  ]
 
   // T716: mỗi thẻ là một hoá đơn POS: Mã hoá đơn POS, khách hàng · cửa hàng, Thành tiền; Tổng tiền đậm bên phải
   const listDong = useMemo(() => {
@@ -610,28 +601,58 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
         />
       )}
 
-      {/* Chi tiết đơn hàng (T425: theo khuôn thẻ phân bổ, thanh đầu sát mép trên full-width).
-          T651 theo mẫu A Trum chốt: 3 thẻ Đơn hàng POS, Khách hàng, Hoá đơn như 3 nhóm của web; dòng hàng có STT, mã cạnh tên,
-          3 dòng chi tiết thụt vào, tiền cùng cột tổng dòng; khung tổng nền xám; chỉ một nút Đóng */}
+      {/* Chi tiết theo đúng khuôn chi tiết Bán hàng (T1175): thẻ đầu tổng tiền, thanh toán; thông tin chung; hoá đơn; hàng hoá.
+          Đơn FABi chỉ xem nên không có chân nút Trả lại, Xuất HĐĐT */}
       {donDangXem && (
-        <div className="m-pb-man m-pos-ct-man">
-          <header className="m-pb-thanh-dau m-pos-ct-dau">
-            <button
-              type="button"
-              className="m-pos-ct-x"
-              onClick={() => setDonDangXem(null)}
-              aria-label="Đóng"
-            >
-              <Icon n="x" />
+        <div className="m-pb-man m-xp-mua m-t834-ct">
+          <header className="m-pb-thanh-dau">
+            <button type="button" className="m-pb-btn-back" onClick={() => setDonDangXem(null)} aria-label="Quay lại">
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="2" fill="none">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
             </button>
-            <div className="m-pos-ct-td">
-              <b>Bán hàng POS</b>
-              <small className="code">{donDangXem.so}</small>
-            </div>
-            <span className="m-pos-ct-x-placeholder" />
+            <h2 className="m-pb-tieu-de">Bán hàng POS {donDangXem.so}</h2>
+            <span className="m-pb-thanh-dau-phai" />
           </header>
 
-          <div className="m-pb-noi-dung m-pos-ct-than">
+          <div className="m-pb-noi-dung">
+            <div className="m-t600-the-dau m-t655-dau">
+              <div className="m-tc-xem-dong-cn">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
+                <span>{donDangXem.cn}</span>
+                <span className="m-tc-badge-nguon m-tc-xem-nguon">FABi</span>
+              </div>
+              <div className="m-t834-hang-tong">
+                <div>
+                  <div className="m-t600-tong-tien-nhan">Tổng tiền</div>
+                  <div className="m-t600-tong-tien-so xanh">{money(tongDon)} đ</div>
+                </div>
+                <div className="m-t834-hd">
+                  <span className={`m-t600-chip-tt ${dp?.hoaDon ? 'da' : 'chua'}`}>{dp?.hoaDon ? 'Đã xuất HĐĐT' : 'Chưa xuất HĐĐT'}</span>
+                </div>
+              </div>
+              {/* Mã tra cứu của FABi dài, để riêng một dòng cho khỏi tràn */}
+              {dp?.hoaDon && <small className="m-t834-tra-cuu m-t1175-tra-cuu">Mã tra cứu <b className="code">{dp.hoaDon.maTraCuu}</b></small>}
+              <div className="m-t600-khung-tt">
+                <div className="m-t600-tt-tien-do-khu">
+                  <div className="m-t600-tt-tien-do-hang">
+                    <span>Thanh toán · {TEN_HTTT[httt]}{httt !== 'congno' && ptttTen ? ` (${ptttTen})` : ''}</span>
+                    <span className={`m-t600-chip-tt ${ttThu.kieu}`}>{ttThu.ten}</span>
+                  </div>
+                  <div className="m-t600-tt-tien-do-hang">
+                    <span>Đã thu</span>
+                    <b>{money(daThu)} / {money(tongDon)}</b>
+                  </div>
+                  <div className="m-t600-thanh-tien-do">
+                    <div className="m-t600-tien-do-fill" style={{ width: `${tongDon > 0 ? Math.round((daThu / tongDon) * 100) : 0}%` }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {kieu === 'noco' && (
               <div className="m-pb-tabs" role="tablist">
                 {([['ct', 'Chi tiết'], ['ht', 'Hạch toán']] as const).map(([k, ten]) => (
@@ -640,137 +661,33 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
               </div>
             )}
             {kieu === 'noco' && tabCt === 'ht' ? <MButToan cap={capPos} /> : <>
-            <p className="m-xb651-nhac">
-              <Icon n="info" className="ic sm" />
-              <span>Đồng bộ từ FABi: không sửa, trả hàng, xoá trên phiếu này. Sửa đơn trên FABi rồi đồng bộ lại.</span>
-            </p>
+              <div className="m-pb-nhom">THÔNG TIN CHUNG</div>
+              <div className="m-pb-the m-pb-the-gon m-t655-gon">
+                <Dg nhan="Mã đơn POS">{donDangXem.maHd}</Dg>
+                <Dg nhan="Số đơn POS">{dp?.soDon}</Dg>
+                <Dg nhan="Khách hàng" dam>{donDangXem.doiTuong}</Dg>
+                <Dg nhan="Ngày chứng từ">{donDangXem.ngay}</Dg>
+                <Dg nhan="Kho xuất">{tenKhoDon}</Dg>
+                <Dg nhan="Kênh bán hàng">{donDangXem.kenh}</Dg>
+                <Dg nhan="Ghi chú">{donDangXem.dienGiai}</Dg>
+                <DgThamChieu ds={dsThamChieu} />
+              </div>
 
-            <section className="m-xb651-the">
-              <div className="m-xb651-dau">
-                <h3>Đơn hàng POS</h3>
-                <span className="m-xb651-chips">
-                  {/* Như web (T613): phiếu đã ghi hoặc gói không ghi sổ là "Đã đồng bộ" */}
-                  {!ghi || donDangXem.tt !== 'nhap'
-                    ? <span className="m-xb651-chip xanh">Đã đồng bộ</span>
-                    : <span className="m-xb651-chip vang">Chưa ghi sổ</span>}
-                  <span className="m-xb651-chip cam">FABi</span>
-                </span>
-              </div>
-              <div className="m-xb651-luoi">
-                <O nhan="Số đơn POS" ma>{dp?.soDon}</O>
-                <O nhan="Thời gian xuất">{donDangXem.ngay}</O>
-                <O nhan="Cửa hàng">{donDangXem.cn}</O>
-                <O nhan="Kho xuất">{tenKhoDon}</O>
-                <O nhan="Ghi chú" full>{donDangXem.dienGiai}</O>
-                <O nhan="Kênh bán hàng">{donDangXem.kenh}</O>
-                <O nhan="Thanh toán">{ptttTen}</O>
-                {(soXdlDon || thuDon) && (
-                  <O nhan="Tham chiếu" full>
-                    {soXdlDon && <Link className="code" style={{ color: 'var(--blue)', textDecoration: 'none' }} to={`${DI_XDL}/${donDangXem.id}`}>{soXdlDon}</Link>}
-                    {soXdlDon && thuDon && ', '}
-                    {thuDon && <Link className="code" style={{ color: 'var(--blue)', textDecoration: 'none' }} to={`/app/tien/2-1-1/${thuDon.id}`}>{thuDon.so}</Link>}
-                  </O>
-                )}
-              </div>
-            </section>
-
-            <section className="m-xb651-the">
-              <div className="m-xb651-dau"><h3>Khách hàng</h3></div>
-              <div className="m-xb651-luoi">
-                <O nhan="Tên khách hàng" full>{donDangXem.doiTuong}</O>
-                <O nhan="Thông tin VAT" full>{(ctHd?._khachHd as { tenDv?: string } | undefined)?.tenDv}</O>
-                <O nhan="Mã số thuế" ma>{dp?.khach?.mst}</O>
-                <O nhan="Người mua hàng">{dp?.khach?.nguoiMua}</O>
-                <O nhan="Địa chỉ" full>{dp?.khach?.diaChi}</O>
-              </div>
-            </section>
-
-            <section className="m-xb651-the">
-              <div className="m-xb651-dau">
-                <h3>Hoá đơn</h3>
-                {!dp?.hoaDon && <span className="m-xb651-chip xam">Không có thông tin HĐĐT</span>}
-              </div>
-              <div className="m-xb651-luoi">
-                {dp?.hoaDon && (
-                  <>
-                    <O nhan="Số hoá đơn" ma>{coXemHd ? <button type="button" className="m-t835-so-hd" onClick={() => setXemHd(true)}>{dp.hoaDon.so}<Icon n="chevr" className="ic sm" /></button> : dp.hoaDon.so}</O>
-                    <O nhan="Ký hiệu" ma>{dp.hoaDon.kyHieu}</O>
-                    <O nhan="Ngày hoá đơn">{dp.hoaDon.ngay}</O>
-                    <O nhan="Mã hoá đơn" ma>{donDangXem.maHd ?? donDangXem.so}</O>
-                    <div className="m-xb651-o full m-xb651-o-chep">
-                      <div>
-                        <small>Mã tra cứu</small>
-                        <b className="code">{dp.hoaDon.maTraCuu}</b>
-                      </div>
-                      <button type="button" className={`m-xb651-chep${daChep ? ' da-chep' : ''}`} onClick={() => chepMa(dp.hoaDon!.maTraCuu)}
-                        aria-label={daChep ? 'Đã chép mã tra cứu' : 'Sao chép mã tra cứu'}>
-                        {daChep
-                          ? <Icon n="check" className="ic sm" />
-                          : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a1 1 0 0 1 1-1h10" /></svg>}
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-            </section>
-
-            <div className="m-pos-b-tieu-de">DANH SÁCH HÀNG HOÁ ({dsMon.length})</div>
-            <label className="m-pos-b-tim">
-              <Icon n="search" className="ic sm" />
-              <input type="text" value={timHang} onChange={e => setTimHang(e.target.value)} placeholder="Nhập tên, mã hàng hoá" aria-label="Tìm hàng hoá" />
-            </label>
-            <section className="m-xb651-the m-xb651-hang">
-              {dsMonLoc.length === 0 && <div className="m-pos-b-trong">Không có hàng hoá khớp</div>}
-              {dsMonLoc.map((m, idx) => {
-                // Tổng dòng = doanh thu tính thuế + thuế; GTGT theo % doanh thu thì trừ giảm thuế, không có VAT (T163, T450)
-                const giamThue = Number(m.giamThue) || 0
-                const tong = m.dtTruocThue + (tyLe ? -giamThue : m.thue)
-                return (
-                  <div key={m.ma + idx} className="m-xb651-mon">
-                    <div className="m-xb651-mon-dau">
-                      <span className="m-xb651-stt">{m.stt ?? idx + 1}.</span>
-                      <b>{m.ten}</b>
-                      <span className="m-xb651-ma code">{m.ma}</span>
-                      <span className="m-xb651-tong num">{moneyD(tong)}</span>
-                    </div>
-                    <div className="m-xb651-mon-ct num">
-                      <div><span>{soLuong(m.sl)} {m.dvt} × {money(m.gia)}</span><span>{moneyD(m.thanh)}</span></div>
-                      <div><span>Giảm giá</span><span>{moneyD(m.giam)}</span></div>
-                      {m.ck > 0 && <div><span>Chiết khấu</span><span>{moneyD(m.ck)}</span></div>}
-                      {m.phiDv > 0 && <div><span>Phí dịch vụ</span><span>{moneyD(m.phiDv)}</span></div>}
-                      {tyLe
-                        ? <div><span>Giảm thuế GTGT</span><span>{moneyD(giamThue)}</span></div>
-                        : <div><span>VAT {m.ts}% - Thuế</span><span>{moneyD(m.thue)}</span></div>}
-                    </div>
+              {dp?.hoaDon && (
+                <>
+                  <div className="m-pb-nhom">THÔNG TIN HOÁ ĐƠN</div>
+                  <div className="m-pb-the m-pb-the-gon m-t655-gon">
+                    <Dg nhan="Số hoá đơn">{coXemHd ? <button type="button" className="m-t835-so-hd" onClick={() => setXemHd(true)}>{dp.hoaDon.so}<Icon n="chevr" className="ic sm" /></button> : dp.hoaDon.so}</Dg>
+                    <Dg nhan="Ngày hoá đơn">{dp.hoaDon.ngay}</Dg>
+                    <Dg nhan="Ký hiệu">{dp.hoaDon.kyHieu}</Dg>
+                    {/* Tên đơn vị mua ghi trên hoá đơn VAT, cùng nguồn với ô Thông tin VAT trên web (T1020) */}
+                    <Dg nhan="Thông tin VAT">{(ctHd?._khachHd as { tenDv?: string } | undefined)?.tenDv}</Dg>
                   </div>
-                )
-              })}
-            </section>
+                </>
+              )}
 
-            <section className="m-xb651-tong-khung num">
-              <div><span>Tiền hàng ({dsMon.length} món, SL {soLuong(khoan.sl)})</span><span>{money(khoan.tienHang)}</span></div>
-              <div><span>Giảm giá</span><span>{money(khoan.giam)}</span></div>
-              <div><span>Chiết khấu</span><span>{money(khoan.ck)}</span></div>
-              <div><span>Phí dịch vụ</span><span>{money(khoan.phiDv)}</span></div>
-              {khoan.phiVc > 0 && <div><span>Phí vận chuyển</span><span>{money(khoan.phiVc)}</span></div>}
-              <div className="dam"><span>Doanh thu tính thuế</span><span>{money(khoan.dtTruocThue)}</span></div>
-              {tyLe
-                ? <div><span>Giảm thuế GTGT</span><span>{money(khoan.giamThue)}</span></div>
-                : <div><span>Thuế GTGT</span><span>{money(khoan.thue)}</span></div>}
-              <div className="tong"><span>Tổng thanh toán</span><span>{moneyD(Number(donDangXem.tong))}</span></div>
-            </section>
+              <HangBanXem tyLe={tyLe} tong={tongDon} dong={dsMon.map(m => ({ ...m, tien: m.thanh, dt: m.dtTruocThue, giamThue: Number(m.giamThue) || 0 }))} />
             </>}
-          </div>
-
-          {/* Chân: chỉ một nút "Đóng" rộng hết. KHÔNG có nút In phiếu, Xem hạch toán (T573, T651) */}
-          <div className="m-pos-ct-chan">
-            <button
-              type="button"
-              className="btn pri m-pos-ct-nut-dong"
-              onClick={() => setDonDangXem(null)}
-            >
-              Đóng
-            </button>
           </div>
           {xemHd && ctHd && hdPos && <HopXemHd s={s} r={ctHd} hd={hdPos} toast={toast} dienThoai onDong={() => setXemHd(false)} />}
         </div>
@@ -823,16 +740,5 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
         />
       )}
     </>
-  )
-}
-
-/** Một ô nhãn trên, giá trị dưới trong thẻ chi tiết Bán hàng POS (T651); trống thì ghi — như web */
-function O({ nhan, children, full, ma }: { nhan: string; children?: ReactNode; full?: boolean; ma?: boolean }) {
-  const trong = children === undefined || children === null || children === ''
-  return (
-    <div className={`m-xb651-o${full ? ' full' : ''}`}>
-      <small>{nhan}</small>
-      {trong ? <b className="trong">—</b> : <b className={ma ? 'code' : undefined}>{children}</b>}
-    </div>
   )
 }
