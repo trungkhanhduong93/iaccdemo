@@ -8,6 +8,11 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 - T1186: Điện thoại gói Pro: lưu phiếu Bán nội bộ thì tự có phiếu Mua nội bộ ở cửa hàng nhận, sửa hoặc xoá phiếu bán thì phiếu mua Chờ nhập đổi theo, như web. Phiếu mua đã nhập kho thì không xoá được phiếu bán.
 - T1180: Điện thoại gói Pro: thêm, sửa phiếu Bán nội bộ có ô Xuất HĐĐT hoặc Lập kèm hoá đơn, tuỳ Cấu hình kế toán của loại chứng từ, như web.
 - T1183: Web và điện thoại gói Pro, TT99 và TT133: nhóm báo cáo Tổng hợp có thêm Sổ nhật ký chung (S03a-DN, S03a-DNN). Lọc được theo cửa hàng, tài khoản. Cộng phát sinh khớp Bảng cân đối số phát sinh.
+- T1179: Điện thoại gói Plus, Pro: phiếu Bán hàng, Bán hàng POS chưa thu đủ có nút Thanh toán ở chân màn, giống phiếu mua hàng.
+- T1179: Hoá đơn điều chỉnh giảm chỉ ghi Chưa thanh toán, bỏ lựa chọn Tiền mặt ngay, Chuyển khoản ngay. Gói Pro sinh bút toán ngược lại bán hàng cho hoá đơn điều chỉnh giảm, huỷ bán; trước đây hai loại này không có bút toán.
+- T1179: Web gói Pro: xem hoá đơn điều chỉnh, thay thế thì lý do điều chỉnh, thay thế nằm cùng hàng với Lý do nghiệp vụ.
+- T1184: Thu chi, hộp Phiếu thu, chi FABi chưa đồng bộ rộng hơn, mỗi phiếu một dòng. Mã phiếu rút gọn dạng #ABCDE, rê chuột để xem mã đủ. Bỏ cột Diễn giải.
+- T1182: Gói Pro, Thu chi: nhãn báo số phiếu chưa đồng bộ nằm ở hàng dưới bộ lọc, cùng chỗ với màn Bán hàng POS. Bấm nhãn vẫn mở danh sách phiếu kèm nguyên nhân.
 - T1178: Điện thoại gói Pro: thêm, sửa phiếu thu, chi chọn TK Nợ, TK Có ở từng dòng chi tiết, gõ tìm được tài khoản. Tài khoản cần công việc, đối tượng thì ô chọn hiện ngay dưới. Ô tài khoản quỹ của phiếu tiền mặt chỉ hiện TK 111, phiếu ngân hàng chỉ hiện TK 112.
 - T1178: Điện thoại gói Pro: phiếu chi có ô tích Có hoá đơn. Tích vào thì nhập số, ký hiệu, ngày hoá đơn, bút toán thuế nằm dưới từng dòng chi tiết. Lưu xong lên Kê khai mua vào.
 - T1178: Điện thoại gói Standard, Plus: phiếu chi không hiện hoá đơn, kê khai thuế.

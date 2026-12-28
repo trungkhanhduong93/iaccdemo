@@ -29,7 +29,7 @@ import {
 import { kkTheoDong, laKkTheoDong } from './kkTheoDong'
 import { ctTtCon, dsDcCon, dsTraCon, dsTtCon, MAN_TRA_MUA, soDaTra, ttTienTheoTra, useDaXoa, xoaPhieu } from './daXoa'
 import { MAN_DC, MAN_KK, TEN_DC } from '../../modules/kho/dieu-chinh'
-import { NutDongBoThuChiFabi } from '../../modules/tien/DongBoThuChiFabi'
+import { DongBoThuChiFabi, NutDongBoThuChiFabi } from '../../modules/tien/DongBoThuChiFabi'
 import { NutDongBoIvt } from '../../modules/mua-hang/DongBoIvt'
 
 import { CUA_HANG, HANG, NHAN_VIEN, NVL } from '../../data/mock'
@@ -823,6 +823,8 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
               {ghi && !cfg.dieuChinh && (
                 <ChipTrangThai ds={chips} chon={chipTT} onChon={k => { setChipTT(k); setTrang(1) }} />
               )}
+              {/* Gói Pro: nhãn phiếu thu chi chưa đồng bộ nằm cùng chỗ với Bán hàng POS (T1182) */}
+              {mod.key === 'tien' && s.goi === 'PR' && nhomChon?.k !== 'cq' && <DongBoThuChiFabi />}
               {/* Excel, Tuỳ chỉnh cột, Thao tác hàng loạt nằm dưới nút Thêm mới (T510) */}
               {!laKkThue && <div className="ds-toolbar-phai ds-cong-cu-h2">{congCuNut}</div>}
             </div>

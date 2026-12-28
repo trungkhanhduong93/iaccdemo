@@ -17,7 +17,7 @@ import { giamThueHang } from '../../modules/ban-hang/giam-thue'
 import { HopXemHd, HopXuatHddt, TEN_LOAI_CT, choXuatHd, dsHdMoiCon, hdCua, hdGocCua, type CtLq, type HdDaXuat, type LoaiCt, type TtKhach, laHdMoiCua, loaiCtCua, ttHdGoc } from '../../modules/ban-hang/hddt'
 import { DI_XDL } from '../../modules/ban-hang/xdl-ban-tay'
 import { MChon } from './MChon'
-import { MThanhToanNgay, lapPhieuThuBan, type ThongTinTt } from './MThanhToanNgay'
+import { MThanhToanNgay, NutThanhToan, lapPhieuThuBan, type ThongTinTt } from './MThanhToanNgay'
 import { MChonKhoangNgay } from './MChonKhoangNgay'
 import { DS_TT_THU, MDsChungTuChuan, MDsDongPhieu, HangTabsBanHang, TEN_TT_THU, type TtThu } from './MDsChungTuChuan'
 import { quayLaiMobile } from './quayLai'
@@ -169,7 +169,7 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
   const tongCt = Number(ct?.tong ?? 0)
   const daThu = ct ? soDaTra(ct) : 0
   const ttThu = ct ? ttTienTheoTra(ct) : 'chua'
-  // Nút Thanh toán ngay: chứng từ công nợ còn phải thu, như Thu tiền ngay trên web; huỷ bán không phải khoản phải thu (T1176)
+  // Nút Thanh toán ở chân: chứng từ công nợ còn phải thu, như Thu tiền ngay trên web; huỷ bán không phải khoản phải thu (T1176)
   const conThu = Math.max(0, tongCt - daThu)
   const coThuTien = httt === 'congno' && conThu > 0 && loaiCt !== 'HUYBAN'
   const lapThu = (tt: ThongTinTt) => {
@@ -346,11 +346,6 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
                     <div className="m-t600-tien-do-fill" style={{ width: `${tongCt > 0 ? Math.min(100, Math.round((daThu / tongCt) * 100)) : 0}%` }} />
                   </div>
                 </div>
-                {coThuTien && (
-                  <button type="button" className="m-t1176-tt-ngay" onClick={() => setMoThu(true)}>
-                    <Icon n="wallet" className="ic sm" kieu="net" />Thanh toán ngay
-                  </button>
-                )}
               </div>
             </div>
 
@@ -406,20 +401,21 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
             </>}
           </div>
 
-          {/* Chân ghim như phiếu nhập mua: Trả lại nút phụ, Xuất HĐĐT nút chính; không còn tiện ích thì không có chân */}
-          {(coTraLai || coXuatHd) && (
+          {/* Chân ghim như phiếu nhập mua: Thanh toán là nút chính, Trả lại, Xuất HĐĐT nút phụ (T1179); thu đủ rồi thì Xuất HĐĐT là nút chính; không còn tiện ích thì không có chân */}
+          {(coTraLai || coXuatHd || coThuTien) && (
             <div className="m-pb-day">
-              <div className="m-pb-day-nut">
+              <div className={`m-pb-day-nut${coThuTien ? ' m-t1179-chan' : ''}`}>
                 {coTraLai && (
-                  <button type="button" className={coXuatHd ? 'm-pb-btn-phu m-t834-nut' : 'm-pb-btn-sua m-t834-nut'} onClick={moTraLai}>
+                  <button type="button" className={coXuatHd || coThuTien ? 'm-pb-btn-phu m-t834-nut' : 'm-pb-btn-sua m-t834-nut'} onClick={moTraLai}>
                     <Icon n="back" className="ic sm" /><span>Trả lại</span>
                   </button>
                 )}
                 {coXuatHd && (
-                  <button type="button" className="m-pb-btn-sua m-t834-nut" onClick={() => setMoHd(true)}>
+                  <button type="button" className={coThuTien ? 'm-pb-btn-phu m-t834-nut' : 'm-pb-btn-sua m-t834-nut'} onClick={() => setMoHd(true)}>
                     <Icon n="receipt" className="ic sm" /><span>Xuất HĐĐT</span>
                   </button>
                 )}
+                {coThuTien && <NutThanhToan onClick={() => setMoThu(true)} />}
               </div>
             </div>
           )}

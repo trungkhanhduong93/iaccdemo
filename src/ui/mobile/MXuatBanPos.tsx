@@ -8,7 +8,7 @@ import { docNgay, thangNay, trongKhoang, type KhoangNgay } from '../ChonNgay'
 import { Icon } from '../Icon'
 import { dmy, fold, money, soLuong } from '../format'
 import { MChon } from './MChon'
-import { MThanhToanNgay, lapPhieuThuBan, type ThongTinTt } from './MThanhToanNgay'
+import { MThanhToanNgay, NutThanhToan, lapPhieuThuBan, type ThongTinTt } from './MThanhToanNgay'
 import { MChonKhoangNgay } from './MChonKhoangNgay'
 import {
   PTTT,
@@ -364,7 +364,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
   const coXemHd = s.goi !== 'S' && Boolean(hdPos) && cauHinhHddt(s).bat   // như web: Standard chỉ hiện số (T1162)
   const tongDon = Number(donDangXem?.tong ?? 0)
   const { ds: dsThu, daThu, tt: ttThu } = thuCuaDon(donDangXem ? apSua(donDangXem) : {} as Row)
-  // Nút Thanh toán ngay như Thu tiền ngay trên web: gói Plus, Pro; gói Standard không có (T1073, T1176)
+  // Nút Thanh toán ở chân như Thu tiền ngay trên web: gói Plus, Pro; gói Standard không có (T1073, T1176)
   const conThu = Math.max(0, tongDon - daThu)
   const coThuTien = !laStd && conThu > 0
   const lapThu = (tt: ThongTinTt) => {
@@ -619,7 +619,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
       )}
 
       {/* Chi tiết theo đúng khuôn chi tiết Bán hàng (T1176): thẻ đầu tổng tiền, thanh toán; thông tin chung; hoá đơn; hàng hoá.
-          Đơn FABi chỉ xem nên không có chân nút Trả lại, Xuất HĐĐT */}
+          Đơn FABi chỉ xem nên chân chỉ có nút Thanh toán khi chưa thu đủ, không có Trả lại, Xuất HĐĐT (T1179) */}
       {donDangXem && (
         <div className="m-pb-man m-xp-mua m-t834-ct">
           <header className="m-pb-thanh-dau">
@@ -665,11 +665,6 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
                     <div className="m-t600-tien-do-fill" style={{ width: `${tongDon > 0 ? Math.round((daThu / tongDon) * 100) : 0}%` }} />
                   </div>
                 </div>
-                {coThuTien && (
-                  <button type="button" className="m-t1176-tt-ngay" onClick={() => setMoThu(true)}>
-                    <Icon n="wallet" className="ic sm" kieu="net" />Thanh toán ngay
-                  </button>
-                )}
               </div>
             </div>
 
@@ -713,6 +708,11 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
               <HangBanXem tyLe={tyLe} tong={tongDon} dong={dsMon.map(m => ({ ...m, tien: m.thanh, dt: m.dtTruocThue, giamThue: Number(m.giamThue) || 0 }))} />
             </>}
           </div>
+          {coThuTien && (
+            <div className="m-pb-day">
+              <div className="m-pb-day-nut"><NutThanhToan onClick={() => setMoThu(true)} /></div>
+            </div>
+          )}
           <MThanhToanNgay
             mo={moThu}
             thu

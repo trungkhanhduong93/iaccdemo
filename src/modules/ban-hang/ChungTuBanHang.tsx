@@ -135,7 +135,7 @@ export function mauTay(): Row[] {
     const chung = { cn: goc.cn, doiTuong: goc.doiTuong, kenh: goc.kenh, _httt: goc._httt, _kho: goc._kho, nguon: 'tay', tt: 'ghi',
       ngay: `${ngayLap} ${GIO_HD_MOI[i]}`, _ngayTao: `${ngayLap} ${GIO_HD_MOI[i]}`, _nguoiTao: 'Hồ Thị Mai' }
     const moi: Row = { ...chung, id, so, dienGiai: lyDo, _dong: dong, _loaiCt: loai, _hdGoc: hdGoc, _lyDoHd: lyDo, _ngayHd: ngayLap,
-      ...(loai === 'HDDIEUCHINH' ? { _dcLoai: 'giam' } : {}) }
+      ...(loai === 'HDDIEUCHINH' ? { _dcLoai: 'giam', _httt: 'congno' } : {}) }
     const ct: CtLq[] = [{ id, so, loai }]
     if (loai === 'HDTHAYTHE') {
       const idHb = `${id}-hb`, soHb = `HBH2610-000${them.filter(r => loaiCtCua(r) === 'HUYBAN').length + 1}`

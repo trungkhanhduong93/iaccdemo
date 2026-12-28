@@ -43479,12 +43479,13 @@ a.hdn-chip:hover { border-color: var(--blue); color: var(--blue); }
 .dbtc-trang { display: inline-flex; align-items: center; gap: 4px; color: var(--amber); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .dbtc-trang.xong { color: var(--muted); }
 .dbtc-trang.xong .ic { color: var(--green); }
-.dbtc-hop { width: min(1040px, calc(100vw - 32px)); }
+.dbtc-hop { width: min(1200px, calc(100vw - 32px)); }
 .dbtc-than { display: flex; flex-direction: column; gap: 18px; padding: 0 16px 16px; overflow: auto; }
 .dbtc-bang { width: 100%; border-collapse: collapse; font-size: 13px; }
 .dbtc-bang th { padding: 6px 8px; border-bottom: 1px solid var(--line); color: var(--muted); font-weight: 500; text-align: left; white-space: nowrap; }
-.dbtc-bang td { padding: 7px 8px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+.dbtc-bang td { padding: 10px 8px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
 .dbtc-bang .r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dbtc-bang :is(th, td):last-child { padding-left: 28px; }
 .dbtc-ly { color: var(--amber); white-space: nowrap; }
 .dbtc-ly a { margin-left: 4px; font-size: 12px; }
 @media (max-width: 640px) {
@@ -57847,8 +57848,6 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .m-t1176-phai { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 /* Dải cảnh báo chưa xuất kho nằm khít đáy thẻ tổng ở mọi bề ngang điện thoại (lề thẻ 14px 16px) */
 .m-mh-card-tong-them > .m-t827-canh { flex: 0 0 calc(100% + 32px); box-sizing: border-box; margin: 4px -16px -14px; padding: 12px 16px; border-radius: 0 0 11px 11px; }
-/* Thẻ đầu phiếu Bán hàng, Bán hàng POS chưa thu đủ: nút Thanh toán ngay, viền nhỏ như nút Thu tiền ngay trên web */
-.m-t1176-tt-ngay { align-self: flex-end; min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--blue); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 /* Lập bán hàng: khối Thông tin hoá đơn VAT khi tích Xuất HĐĐT */
 .m-t1176-td { font-size: 14px; font-weight: 600; color: var(--ink); }
 .m-t655-o.m-t1176-vat { height: auto; min-height: 38px; padding-top: 7px; padding-bottom: 7px; }
@@ -57911,3 +57910,11 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .m-t1178-thue { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; position: relative; }
 .m-t1178-thue::before { content: ''; position: absolute; left: -8px; top: 0; bottom: 0; width: 2px; background: var(--blue); }
 .m-t1178-thue .dau { display: flex; justify-content: space-between; align-items: center; min-height: 20px; margin: 0; font-size: 13px; font-weight: 600; color: var(--blue); }
+
+/* ── Nhãn thu chi chưa đồng bộ ở hàng trạng thái, gói Pro (T1182) ── */
+.ds-hang-trang-thai > .dbtc-tab { padding-left: 0; }
+
+/* ── Điện thoại, Bán hàng, Bán hàng POS: chân có nút Thanh toán như phiếu mua (T1179) ── */
+.m-pb-man .m-pb-day .m-t1179-chan .m-pb-btn-phu.m-t834-nut { flex: 0 0 auto !important; padding: 0 12px; }
+/* Đủ ba nút thì hai nút phụ bỏ biểu tượng để vừa máy hẹp 360px */
+.m-t1179-chan:has(> :nth-child(3)) .m-pb-btn-phu .ic { display: none; }
