@@ -8,6 +8,7 @@ import { docNgay, thangNay, trongKhoang, type KhoangNgay } from '../ChonNgay'
 import { Icon } from '../Icon'
 import { dmy, fold, money, soLuong } from '../format'
 import { MChon } from './MChon'
+import { MThanhToanNgay, lapPhieuThuBan, type ThongTinTt } from './MThanhToanNgay'
 import { MChonKhoangNgay } from './MChonKhoangNgay'
 import {
   PTTT,
@@ -110,6 +111,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
   useEffect(() => { if (layVeTabTay()) nav('?tay=1', { replace: true }) }, [])   // eslint-disable-line react-hooks/exhaustive-deps
   // Tấm chi tiết đơn
   const [donDangXem, setDonDangXem] = useState<Row | null>(null)
+  const [moThu, setMoThu] = useState(false)
   const [tabCt, setTabCt] = useState<'ct' | 'ht'>('ct')
   const [xemHd, setXemHd] = useState(false)   // xem hoá đơn điện tử FABi như web (T835, theo T802)
 
@@ -360,6 +362,17 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
   const coXemHd = s.goi !== 'S' && Boolean(hdPos) && cauHinhHddt(s).bat   // như web: Standard chỉ hiện số (T1162)
   const tongDon = Number(donDangXem?.tong ?? 0)
   const { ds: dsThu, daThu, tt: ttThu } = thuCuaDon(donDangXem ? apSua(donDangXem) : {} as Row)
+  // Nút Thanh toán ngay như Thu tiền ngay trên web: gói Plus, Pro; gói Standard không có (T1073, T1175)
+  const conThu = Math.max(0, tongDon - daThu)
+  const coThuTien = !laStd && conThu > 0
+  const lapThu = (tt: ThongTinTt) => {
+    if (!donDangXem) return
+    setMoThu(false)
+    const so = lapPhieuThuBan(tt, s, {
+      man: `${mod.key}/${sc.slug}`, row: apSua(donDangXem), xdl: soXdlDon ? { so: soXdlDon, to: `${DI_XDL}/${donDangXem.id}` } : undefined,
+    })
+    toast(`Đã lập ${so}, thu ${money(tt.soTien)} đ`)
+  }
   const httt = ttThu !== 'da' ? 'congno' : dsThu[0]?.loai === 'thu' ? 'tienmat' : 'chuyenkhoan'
   // Tham chiếu như phiếu Bán hàng: phiếu thu đứng đầu, rồi phiếu Xuất kho bán hàng
   const soXdlDon = dsXdl.find(p => !p.btId && p.posId === donDangXem?.id)?.so
@@ -639,8 +652,6 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
                   <span className={`m-t600-chip-tt ${dp?.hoaDon ? 'da' : 'chua'}`}>{dp?.hoaDon ? 'Đã xuất HĐĐT' : 'Chưa xuất HĐĐT'}</span>
                 </div>
               </div>
-              {/* Mã tra cứu của FABi dài, để riêng một dòng cho khỏi tràn */}
-              {dp?.hoaDon && <small className="m-t834-tra-cuu m-t1175-tra-cuu">Mã tra cứu <b className="code">{dp.hoaDon.maTraCuu}</b></small>}
               <div className="m-t600-khung-tt">
                 <div className="m-t600-tt-tien-do-khu">
                   <div className="m-t600-tt-tien-do-hang">
@@ -655,6 +666,11 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
                     <div className="m-t600-tien-do-fill" style={{ width: `${tongDon > 0 ? Math.round((daThu / tongDon) * 100) : 0}%` }} />
                   </div>
                 </div>
+                {coThuTien && (
+                  <button type="button" className="m-t1175-tt-ngay" onClick={() => setMoThu(true)}>
+                    <Icon n="wallet" className="ic sm" kieu="net" />Thanh toán ngay
+                  </button>
+                )}
               </div>
             </div>
 
@@ -695,6 +711,16 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
               <HangBanXem tyLe={tyLe} tong={tongDon} dong={dsMon.map(m => ({ ...m, tien: m.thanh, dt: m.dtTruocThue, giamThue: Number(m.giamThue) || 0 }))} />
             </>}
           </div>
+          <MThanhToanNgay
+            mo={moThu}
+            thu
+            onDong={() => setMoThu(false)}
+            soPhieu={String(donDangXem.so)}
+            cuaHang={String(donDangXem.cn ?? '')}
+            conNo={conThu}
+            ngayMacDinh={String(donDangXem.ngay ?? '').split(' ')[0]}
+            onLapPhieuChi={lapThu}
+          />
           {xemHd && ctHd && hdPos && <HopXemHd s={s} r={ctHd} hd={hdPos} toast={toast} dienThoai onDong={() => setXemHd(false)} />}
         </div>
       )}

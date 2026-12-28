@@ -2,6 +2,10 @@ import { useEffect, useMemo, useState, type FC } from 'react'
 import { fold, money } from '../format'
 import { Icon } from '../Icon'
 import { CUA_HANG } from '../../data/mock'
+import type { Row } from '../../modules/types'
+import { kieuGhiSoDv } from '../../app/plan'
+import { cauHinhCtCua, khoaCt } from '../../app/cau-hinh-ct'
+import { DI_XDL } from '../../modules/ban-hang/xdl-ban-tay'
 import { ghiNhatKy, soKeTiep, suaPhieu, themPhieu, type PhieuTt } from '../generic/daXoa'
 import { MAN_THU_CHI, TEN_CT_TT, TIEN_TO_CT_TT } from '../generic/ChungTuForm'
 
@@ -110,6 +114,29 @@ export function lapPhieuChiTraNcc(tt: ThongTinTt, mua: {
   return so
 }
 
+/** Lập phiếu thu hoặc báo có thu tiền chứng từ bán, ghi vào thanh toán của chứng từ như Thu tiền ngay trên web (T1175).
+ *  row là chứng từ đã áp phần sửa (có _dsTt mới nhất), man là màn lưu chứng từ bán */
+export function lapPhieuThuBan(tt: ThongTinTt, s: Parameters<typeof kieuGhiSoDv>[0] & Parameters<typeof cauHinhCtCua>[0] & { ten: string }, ban: { man: string; row: Row; xdl?: { so: string; to: string } }): string {
+  const { man, row, xdl } = ban
+  const loai = tt.hinhThuc === 'tienmat' ? 'thu' : 'bc'
+  const ly = 'Thu tiền bán hàng', dt = String(row.doiTuong ?? ''), soGoc = String(row.so)
+  const so = soKeTiep(MAN_THU_CHI, `${TIEN_TO_CT_TT[loai]}2610-`)
+  const id = `moi-${Date.now()}-tt`
+  const chuaGhi = kieuGhiSoDv(s) !== 'khong' && cauHinhCtCua(s, khoaCt('tien', '2-1-1', loai)).chuaGhiSo
+  themPhieu(MAN_THU_CHI, {
+    id, so, cn: row.cn, nguon: 'tay', tt: chuaGhi ? 'nhap' : 'ghi', loai, tenLoai: TEN_CT_TT[loai],
+    ngay: tt.ngay, thang: Number(tt.ngay.split('/')[1]) || 10, doiTuong: dt, dienGiai: tt.dienGiai, tien: tt.soTien, thue: 0, tong: tt.soTien,
+    _quy: tt.quy, _lyDo: ly, _ghiChu: tt.dienGiai, _thamChieu: soGoc, _thamChieuDi: `/app/${man}/${row.id}`,
+    ...(/^(13|33)\d*$/.test(String(row._tkTt ?? '')) ? { _tkCongNo: String(row._tkTt) } : {}),   // Tk công nợ chọn riêng trên chứng từ gói Pro; không có thì Thu chi tự lấy theo chứng từ gốc
+    ...(xdl ? { _thamChieuThem: [xdl] } : {}),
+    _dong: [{ ma: '', ten: tt.dienGiai, dvt: '', sl: 1, gia: tt.soTien, tien: tt.soTien, ts: 0, thue: 0, ly, dt, km: '', cv: '' }],
+  }, s.ten)
+  ghiNhatKy(MAN_THU_CHI, id, so, s.ten, `Thêm mới chứng từ, thanh toán cho ${soGoc}`)
+  suaPhieu(man, String(row.id), { _dsTt: [...((row._dsTt as PhieuTt[] | undefined) ?? []), { id, so, loai, tien: tt.soTien }] })
+  ghiNhatKy(man, String(row.id), soGoc, s.ten, `Thu tiền ngay ${money(tt.soTien)} bằng ${so}`)
+  return so
+}
+
 export interface MThanhToanNgayProps {
   mo: boolean
   onDong: () => void
@@ -121,6 +148,8 @@ export interface MThanhToanNgayProps {
   conNo?: number
   conLai?: number
   ngayMacDinh?: string
+  /** Thu tiền chứng từ bán: lập phiếu thu, báo có thay phiếu chi (T1175) */
+  thu?: boolean
   onLapPhieuChi: (thongTin: ThongTinTt) => void
 }
 
@@ -135,8 +164,10 @@ export const MThanhToanNgay: FC<MThanhToanNgayProps> = ({
   conNo,
   conLai,
   ngayMacDinh,
+  thu = false,
   onLapPhieuChi,
 }) => {
+  const dgMacDinh = `${thu ? 'Thu tiền bán hàng' : 'Chi tiền mua hàng'} theo ${soPhieu || soCt || ''}`
   const soCtHienThi = soPhieu || soCt || ''
   const chHienThi = cuaHang || cuaHangTen || 'Phố Mây Nguyễn Trãi'
   const tienNo = conNo ?? conLai ?? 0
@@ -156,7 +187,7 @@ export const MThanhToanNgay: FC<MThanhToanNgayProps> = ({
   const [quyTam, setQuyTam] = useState(quyTmMacDinh)
   const [ngaySheet, setNgaySheet] = useState(ngayMacDinh || '18/10/2026')
   const [tienSheet, setTienSheet] = useState(tienNo)
-  const [dgSheet, setDgSheet] = useState(`Chi tiền mua hàng theo ${soCtHienThi}`)
+  const [dgSheet, setDgSheet] = useState(dgMacDinh)
   const [moBangChonQuy, setMoBangChonQuy] = useState(false)
   const [timQuy, setTimQuy] = useState('')
 
@@ -167,11 +198,11 @@ export const MThanhToanNgay: FC<MThanhToanNgayProps> = ({
       setQuyTam(quyTmMacDinh)
       setNgaySheet(ngayMacDinh || '18/10/2026')
       setTienSheet(tienNo)
-      setDgSheet(`Chi tiền mua hàng theo ${soCtHienThi}`)
+      setDgSheet(dgMacDinh)
       setMoBangChonQuy(false)
       setTimQuy('')
     }
-  }, [mo, soCtHienThi, tienNo, quyTmMacDinh, ngayMacDinh])
+  }, [mo, dgMacDinh, tienNo, quyTmMacDinh, ngayMacDinh])
 
   const dsQuyTmLoc = useMemo(() => {
     const list = DS_QUY_MAU.filter(q => q.loai === 'tm' && q.ten === quyTmMacDinh)
@@ -283,11 +314,13 @@ export const MThanhToanNgay: FC<MThanhToanNgayProps> = ({
             </div>
 
             <div style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.5 }}>
-              Còn phải trả {money(tienNo)} đ. Trả một phần thì sửa Số tiền. Bấm Lập phiếu là lập ngay phiếu {htSheet === 'tienmat' ? 'chi tiền mặt' : 'chi ngân hàng'} bên Thu chi, không phải điền lại.
+              {thu
+                ? `Còn phải thu ${money(tienNo)} đ. Thu một phần thì sửa Số tiền. Bấm Lập phiếu là lập ngay phiếu ${htSheet === 'tienmat' ? 'thu tiền mặt' : 'thu ngân hàng'} bên Thu chi, không phải điền lại.`
+                : `Còn phải trả ${money(tienNo)} đ. Trả một phần thì sửa Số tiền. Bấm Lập phiếu là lập ngay phiếu ${htSheet === 'tienmat' ? 'chi tiền mặt' : 'chi ngân hàng'} bên Thu chi, không phải điền lại.`}
             </div>
             {tienSheet <= 0 && <div style={{ fontSize: 12, color: 'var(--red)' }}>Số tiền phải lớn hơn 0</div>}
             {tienSheet > tienNo && (
-              <div style={{ fontSize: 12, color: 'var(--red)' }}>Không vượt số còn phải trả {money(tienNo)} đ</div>
+              <div style={{ fontSize: 12, color: 'var(--red)' }}>Không vượt số còn phải {thu ? 'thu' : 'trả'} {money(tienNo)} đ</div>
             )}
             {!quySheet && <div style={{ fontSize: 12, color: 'var(--red)' }}>Vui lòng chọn quỹ</div>}
           </div>
@@ -306,7 +339,9 @@ export const MThanhToanNgay: FC<MThanhToanNgayProps> = ({
               disabled={tienSheet <= 0 || tienSheet > tienNo || !quySheet}
               onClick={handleLap}
             >
-              {htSheet === 'tienmat' ? 'Lập phiếu chi tiền mặt' : 'Lập uỷ nhiệm chi'}
+              {thu
+                ? (htSheet === 'tienmat' ? 'Lập phiếu thu tiền mặt' : 'Lập phiếu thu ngân hàng')
+                : (htSheet === 'tienmat' ? 'Lập phiếu chi tiền mặt' : 'Lập uỷ nhiệm chi')}
             </button>
           </div>
         </div>
@@ -320,7 +355,7 @@ export const MThanhToanNgay: FC<MThanhToanNgayProps> = ({
               <div>
                 <h2 className="m-tam-tieu">Chọn quỹ thanh toán</h2>
                 <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 2 }}>
-                  Cửa hàng {chHienThi} · cần trả <b style={{ color: 'var(--ink)' }}>{money(tienSheet)} đ</b>
+                  Cửa hàng {chHienThi} · cần {thu ? 'thu' : 'trả'} <b style={{ color: 'var(--ink)' }}>{money(tienSheet)} đ</b>
                 </div>
               </div>
               <button type="button" className="m-tam-dong-btn" onClick={() => setMoBangChonQuy(false)} aria-label="Đóng">
@@ -363,7 +398,7 @@ export const MThanhToanNgay: FC<MThanhToanNgayProps> = ({
                   </div>
                   {nhom.ds.map(q => {
                     const sd = soDuQuy(q.ten)
-                    const khongDu = sd < tienSheet
+                    const khongDu = !thu && sd < tienSheet
                     const isChon = (quyTam || quySheet) === q.ten
                     return (
                       <div

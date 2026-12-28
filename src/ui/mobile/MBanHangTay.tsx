@@ -17,6 +17,7 @@ import { giamThueHang } from '../../modules/ban-hang/giam-thue'
 import { HopXemHd, HopXuatHddt, TEN_LOAI_CT, choXuatHd, dsHdMoiCon, hdCua, hdGocCua, type CtLq, type HdDaXuat, type LoaiCt, type TtKhach, laHdMoiCua, loaiCtCua, ttHdGoc } from '../../modules/ban-hang/hddt'
 import { DI_XDL } from '../../modules/ban-hang/xdl-ban-tay'
 import { MChon } from './MChon'
+import { MThanhToanNgay, lapPhieuThuBan, type ThongTinTt } from './MThanhToanNgay'
 import { MChonKhoangNgay } from './MChonKhoangNgay'
 import { DS_TT_THU, MDsChungTuChuan, MDsDongPhieu, HangTabsBanHang, TEN_TT_THU, type TtThu } from './MDsChungTuChuan'
 import { quayLaiMobile } from './quayLai'
@@ -73,6 +74,7 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
   const [moChon, setMoChon] = useState<KhoaLoc | null>(null)
   const [idXem, setIdXem] = useState<string | null>(idMo ?? null)
   const [moHd, setMoHd] = useState(false)
+  const [moThu, setMoThu] = useState(false)
   const [tabCt, setTabCt] = useState<'ct' | 'ht'>('ct')
   // Hoá đơn đang xem: của chứng từ này, hoá đơn gốc bị thay thế, điều chỉnh, hoặc bản dự thảo (T838)
   const [xemHd, setXemHd] = useState<{ r: Row; hd: HdDaXuat; nhap?: boolean } | null>(null)
@@ -123,7 +125,7 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
 
   // Chứng từ đang xem lấy lại từ danh sách mỗi lần vẽ: phát hành hoá đơn, trả hàng xong là thấy ngay
   const ct = idXem ? rows.find(r => String(r.id) === idXem) : undefined
-  const dongXem = () => { setIdXem(null); setMoHd(false); setXemHd(null); if (idMo) nav(veDs, { replace: true }) }
+  const dongXem = () => { setIdXem(null); setMoHd(false); setMoThu(false); setXemHd(null); if (idMo) nav(veDs, { replace: true }) }
 
   const dsDong: Dong[] = useMemo(() => (!ct ? [] : ((ct._dong as Dong[] | undefined) ?? dongCua(sc.voucher ?? { prefix: 'BH', doiTuong: 'kh', dienGiai: [], tien: [0, 0] }, `${sc.code ?? sc.slug}-${ct.id}`))), [ct, sc])
 
@@ -168,6 +170,15 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
   const tongCt = Number(ct?.tong ?? 0)
   const daThu = ct ? soDaTra(ct) : 0
   const ttThu = ct ? ttTienTheoTra(ct) : 'chua'
+  // Nút Thanh toán ngay: chứng từ công nợ còn phải thu, như Thu tiền ngay trên web; huỷ bán không phải khoản phải thu (T1175)
+  const conThu = Math.max(0, tongCt - daThu)
+  const coThuTien = httt === 'congno' && conThu > 0 && loaiCt !== 'HUYBAN'
+  const lapThu = (tt: ThongTinTt) => {
+    if (!ct) return
+    setMoThu(false)
+    const so = lapPhieuThuBan(tt, s, { man, row: ct, xdl: ct._xdlSo ? { so: String(ct._xdlSo), to: `${DI_XDL}/bt-${ct.id}` } : undefined })
+    toast(`Đã lập ${so}, thu ${money(tt.soTien)} đ`)
+  }
 
   const moTraLai = () => {
     if (!ct) return
@@ -336,6 +347,11 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
                     <div className="m-t600-tien-do-fill" style={{ width: `${tongCt > 0 ? Math.min(100, Math.round((daThu / tongCt) * 100)) : 0}%` }} />
                   </div>
                 </div>
+                {coThuTien && (
+                  <button type="button" className="m-t1175-tt-ngay" onClick={() => setMoThu(true)}>
+                    <Icon n="wallet" className="ic sm" kieu="net" />Thanh toán ngay
+                  </button>
+                )}
               </div>
             </div>
 
@@ -409,6 +425,16 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
             </div>
           )}
           {xemHd && <HopXemHd s={s} r={xemHd.r} hd={xemHd.hd} nhap={xemHd.nhap} toast={toast} dienThoai onDong={() => setXemHd(null)} />}
+          <MThanhToanNgay
+            mo={moThu}
+            thu
+            onDong={() => setMoThu(false)}
+            soPhieu={String(ct.so)}
+            cuaHang={String(ct.cn ?? '')}
+            conNo={conThu}
+            ngayMacDinh={String(ct.ngay ?? '').split(' ')[0]}
+            onLapPhieuChi={lapThu}
+          />
           {moHd && <HopXuatHddt s={s} man={man} ds={[ct]} onDong={() => setMoHd(false)} toast={toast} />}
         </div>
       )}

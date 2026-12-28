@@ -57842,10 +57842,11 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 /* ── Điện thoại, tab Hạch toán gói Pro: tên hàng hoá của bút toán (T1172) ── */
 .m-t1172-hang { margin-top: -4px; font-size: 13px; color: var(--body); overflow-wrap: anywhere; }
 
-/* ── Điện thoại, chi tiết Bán hàng POS: mã tra cứu FABi dài, nằm riêng một dòng (T1175) ── */
-.m-t1175-tra-cuu { display: block; margin-top: 8px; white-space: normal; overflow-wrap: anywhere; }
+/* ── Điện thoại, Bán hàng, Bán hàng POS (T1175) ── */
 /* Danh sách Bán hàng, Bán hàng POS: trạng thái thanh toán dưới số tiền */
 .m-t1175-phai { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+/* Thẻ đầu phiếu Bán hàng, Bán hàng POS chưa thu đủ: nút Thanh toán ngay */
+.m-t1175-tt-ngay { width: 100%; min-height: 44px; margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 /* Lập bán hàng: khối Thông tin hoá đơn VAT khi tích Xuất HĐĐT */
 .m-t1175-td { font-size: 14px; font-weight: 600; color: var(--ink); }
 .m-t655-o.m-t1175-vat { height: auto; min-height: 38px; padding-top: 7px; padding-bottom: 7px; }
