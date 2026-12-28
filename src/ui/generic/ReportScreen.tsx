@@ -29,7 +29,7 @@ import { OChonMot } from '../OChonMot'
 import {
   useTrangThaiLoc, datLoc, datSanLoc, datCotNhuDangXem, datTuyChon, xoaLoc,
   datColsGoc, datDsKyMacDinh, datKyNhap, datKyMacDinh, xemBaoCao, useTuyChinhBC, bienDoiBang, luuTuyChinh,
-  luuRongCotBC, taoCotGocTuCols, tinhGiaTriCotDong,
+  luuRongCotBC, anMacDinh, taoCotGocTuCols, tinhGiaTriCotDong,
 } from '../bao-cao/tuyChinhBC'
 import { layNguoiKy } from '../bao-cao/khoMauIn'
 // @ts-ignore
@@ -238,12 +238,13 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
     if (khongCoLocDong) return res
 
     for (const l of boLoc?.ds ?? []) {
-      const opts = (tt.tuyChon[l.k] && tt.tuyChon[l.k].length > 0) ? tt.tuyChon[l.k] : (l.ds ?? [])
+      const locDs = cfgBC?.loc?.find(x => x.k === l.k)?.locDs   // danh sách thu hẹp theo ô lọc khác đang chọn (T1190)
+      const opts = ((tt.tuyChon[l.k] && tt.tuyChon[l.k].length > 0) ? tt.tuyChon[l.k] : (l.ds ?? [])).filter(v => !locDs || locDs(v, tt.nhap.loc))
       if (l.kieu === 'chon') {
         res.push({
           k: l.k,
           ten: l.nhan,
-          coGiaTri: Boolean(tt.nhap.loc[l.k]?.[0]),
+          coGiaTri: opts.includes(tt.nhap.loc[l.k]?.[0] ?? ''),
           o: (
             <OChonMot
               ds={opts.map(v => ({ v, t: v }))}
@@ -273,14 +274,14 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
 
     // Bỏ ô Ẩn dòng không phát sinh, báo cáo có `anKhongPS` luôn ẩn (T578)
     return res
-  }, [khoang, khongCoLocDong, boLoc, tt.nhap, tt.tuyChon, path])
+  }, [khoang, khongCoLocDong, boLoc, tt.nhap, tt.tuyChon, path, cfgBC])
 
   const oDauTienKhaiTay = cfgBC?.loc?.find(l => !l.tatCaCh && l.k !== K_CUA_HANG && (!l.cheDo || l.cheDo.includes(s.cheDo)))
   const macDinhNgoai = useMemo(() => {
     if (khongCoLocDong) return ['khoangNgay']
     // Ô Cửa hàng (xem tất cả cửa hàng) luôn ra ngoài thanh (T576)
     const oCh = boLoc?.ds.some(l => l.k === K_CUA_HANG) ? K_CUA_HANG : undefined
-    return ['khoangNgay', ...(oCh ? [oCh] : []), ...(oDauTienKhaiTay ? [oDauTienKhaiTay.k] : []), ...(cfgBC?.loc?.filter(l => l.ngoai).map(l => l.k) ?? [])]
+    return ['khoangNgay', ...(oCh ? [oCh] : []), ...(oDauTienKhaiTay ? [oDauTienKhaiTay.k] : []), ...(cfgBC?.loc?.filter(l => l.ngoai && (!l.cheDo || l.cheDo.includes(s.cheDo))).map(l => l.k) ?? [])]
   }, [khongCoLocDong, oDauTienKhaiTay, cfgBC])
 
   const dsKhoa = useMemo(() => oLoc.map(o => o.k), [oLoc])
@@ -366,7 +367,7 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
     const tinhMap = new Map(cotTinh.map(c => [c.id, c]))
     const base = (
       tcHienTai.cot ??
-      (tt.colsGoc ?? []).map(c => ({ k: c.k, ten: c.t }))
+      (tt.colsGoc ?? []).map(c => ({ k: c.k, ten: c.t, ...(anMacDinh(c) ? { an: true } : {}) }))
     )
       .filter(c => !/^C\d{2}$/.test(c.k) || tinhMap.has(c.k))
       .map(c => {
@@ -376,7 +377,7 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
     const daCo = new Set(base.map(c => c.k))
     for (const c of tt.colsGoc ?? []) {
       if (!daCo.has(c.k)) {
-        base.push({ k: c.k, ten: c.t })
+        base.push({ k: c.k, ten: c.t, ...(anMacDinh(c) ? { an: true } : {}) })
         daCo.add(c.k)
       }
     }
@@ -519,6 +520,9 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
     </div>
   )
 
+  // Ô khai batBuoc trong cấu hình báo cáo: popup ghi dấu *, chưa chọn thì khoá nút Xem báo cáo (T1190)
+  const kBatBuoc = new Set((boLoc?.ds ?? []).filter(l => l.batBuoc).map(l => l.k))
+
   // Bấm Xem báo cáo: áp dụng lọc, bỏ cờ trên lịch sử để quay lại, tải lại trang không hỏi lại (T288)
   const xemTuPopup = () => {
     apDungXem()
@@ -529,7 +533,7 @@ export function ReportToolbar({ ky, setKy, children, moTa, oBatBuoc }: { ky: str
   return (
     <>
       {thanh}
-      {hoiLoc && <HopHoiLoc ten={(slug && tenBC(slug, s.cheDo)) || ''} ds={oLoc} oBatBuoc={oBatBuoc} onXem={xemTuPopup} onHuy={() => nav(-1)} />}
+      {hoiLoc && <HopHoiLoc ten={(slug && tenBC(slug, s.cheDo)) || ''} ds={oLoc.filter(o => !kBatBuoc.has(o.k))} oBatBuoc={[...oLoc.filter(o => kBatBuoc.has(o.k)).map(o => ({ k: o.k, ten: o.ten, o: o.o, coGiaTri: Boolean(o.coGiaTri) })), ...(oBatBuoc ?? [])]} onXem={xemTuPopup} onHuy={() => nav(-1)} />}
       <TuyChinhBC
         open={moTuyChinh}
         onClose={() => setMoTuyChinh(false)}
@@ -601,6 +605,7 @@ interface BoLocMuc {
   nhan: string
   kieu: 'chon' | 'chonNhieu'
   ds?: string[]
+  batBuoc?: boolean
 }
 
 function DropdownChonNhieu({
@@ -894,6 +899,7 @@ export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn,
         nhan: l.nhan,
         kieu: l.kieu,
         ds: l.ds ? l.ds(cuaHangHienTai(s)?.id, s.cheDo) : undefined,
+        batBuoc: l.batBuoc,
       })
       daCo.add(l.k)
     }
@@ -1147,6 +1153,13 @@ export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn,
 
   // Đang chờ chọn điều kiện ở popup: chưa vẽ tờ báo cáo; bộ lọc vẫn dựng ở trên để popup có lựa chọn (T288)
   if (hoiLoc) return <div className="bc-xem bc-cho-loc"><Icon n="filter" className="ic" /><span>Chọn điều kiện lọc rồi bấm Xem báo cáo</span></div>
+  // Ô bắt buộc chưa chọn, hoặc lựa chọn không còn trong danh sách: chưa dựng tờ báo cáo (T1190)
+  const thieu = dsLocCot.filter(l => {
+    if (!l.batBuoc) return false
+    const locDs = cfg?.loc?.find(x => x.k === l.k)?.locDs
+    return !(tt.loc[l.k] ?? []).some(v => !locDs || locDs(v, tt.loc))
+  })
+  if (thieu.length) return <div className="bc-xem bc-cho-loc"><Icon n="filter" className="ic" /><span>Chọn {thieu.map(l => l.nhan).join(', ')} rồi bấm Lọc để xem báo cáo</span></div>
 
   return (
     <BaoCaoDoRongCtx.Provider value={doRongBC}>
@@ -1229,11 +1242,12 @@ export function ReportScreen({ sc, mod }: ScreenProps) {
   const soHkd = s.cheDo === 'TT152' && laHkd(s) && ['3.2.5', '10.4.1', '5.2.8'].includes(ma)
   const matHangSo = HKD.matHangS2d(loc.hang, loc.nhomHang)   // S2d ghi tên mặt hàng đang xem dưới tiêu đề
   const diaDiem = cn?.ten ?? dsCuaHang(s).find(c => c.id === s.ttDv?.[s.donVi]?.cnChinh)?.ten ?? donViHienTai(s).ten
+  const phuDe = typeof cfg.phuDe === 'function' ? cfg.phuDe(loc) : cfg.phuDe
   const sub = soHkd
     ? `Địa điểm kinh doanh: ${diaDiem}${ma === '5.2.8' ? ` · Tên vật liệu, dụng cụ, sản phẩm, hàng hoá: ${matHangSo.ten}` : ''} · ${kyTen(kyDaXem)}`
     : (ma === '5.2.8' && s.cheDo === 'TT58')
     ? `${kyTen(kyDaXem)} · Tên vật liệu, dụng cụ, sản phẩm, hàng hoá: ${NVL[0].ten} · Kho: ${cn ? cn.ten : CUA_HANG[0].ten}`
-    : (cfg.theoCn ? `${kyTen(kyDaXem)} · ${cn ? 'Cửa hàng ' + cn.ten : chonCuaHang(loc).length ? 'Cửa hàng ' + chonCuaHang(loc).join(', ') : 'Tất cả cửa hàng'}${loc.locQuy?.[0] ? ' · ' + loc.locQuy[0] : ''}` : kyTen(kyDaXem)) + (cfg.phuDe ? ` · ${cfg.phuDe}` : '')
+    : (cfg.theoCn ? `${kyTen(kyDaXem)} · ${cn ? 'Cửa hàng ' + cn.ten : chonCuaHang(loc).length ? 'Cửa hàng ' + chonCuaHang(loc).join(', ') : 'Tất cả cửa hàng'}${loc.locQuy?.[0] ? ' · ' + loc.locQuy[0] : ''}` : kyTen(kyDaXem)) + (phuDe ? ` · ${phuDe}` : '')
   return (
     <div className="page page-report">
       {sc.slug !== 'chung-tu-kho' && <PageHead crumb={[mod.ten, sc.nhom ?? '']} title={ten} code={sc.code} />}   {/* tab Chứng từ kho: bỏ nhãn tiêu đề, tên đã ở thanh tab */}

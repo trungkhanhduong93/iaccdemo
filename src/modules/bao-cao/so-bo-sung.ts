@@ -187,87 +187,6 @@ function rows325(thang: number): Row[] {
   return rows
 }
 
-// ── 5.2.8 Sổ chi tiết vật liệu, dụng cụ, hàng hoá ──
-const cols528: Col[] = [
-  { k: 'ngay', t: 'Ngày', w: 90 },
-  { k: 'so', t: 'Số CT', cls: 'code', w: 120 },
-  { k: 'dienGiai', t: 'Diễn giải' },
-  { k: 'donGia', t: 'Đơn giá', num: true },
-  { k: 'nhapSl', t: 'Nhập SL', num: true },
-  { k: 'nhapTien', t: 'Nhập tiền', num: true },
-  { k: 'xuatSl', t: 'Xuất SL', num: true },
-  { k: 'xuatTien', t: 'Xuất tiền', num: true },
-  { k: 'tonSl', t: 'Tồn SL', num: true },
-  { k: 'tonTien', t: 'Tồn tiền', num: true },
-]
-
-function rows528(thang: number): Row[] {
-  const gia = NVL[0].gia
-  const r = rng('5.2.8' + thang)
-  let tonSl = 18.5
-  let tonTien = Math.round(tonSl * gia)
-  let tongNhapSl = 0
-  let tongNhapTien = 0
-  let tongXuatSl = 0
-  let tongXuatTien = 0
-  const dim = thang === 10 ? 7 : 30
-  const rows: Row[] = [
-    { dienGiai: `${NVL[0].ten} · ĐVT: ${NVL[0].dvt} (Mã: ${NVL[0].ma})`, _b: 1 },
-    { dienGiai: 'Tồn đầu kỳ', tonSl, tonTien, _b: 1 },
-  ]
-  for (let d = 1; d <= dim; d++) {
-    if (d % 3 === 1) {
-      const nSl = Math.round(between(r, 20, 30))
-      const nTien = nSl * gia
-      tonSl += nSl
-      tonTien += nTien
-      tongNhapSl += nSl
-      tongNhapTien += nTien
-      rows.push({
-        ngay: `${pad(d)}/${pad(thang)}/2026`,
-        so: `MH26${pad(thang)}-${pad(d * 7, 4)}`,
-        dienGiai: 'Nhập mua từ Thực phẩm Tươi An Phú',
-        donGia: gia,
-        nhapSl: nSl,
-        nhapTien: nTien,
-        tonSl,
-        tonTien,
-      })
-    }
-    const xSl = Math.round(between(r, 6.5, 9.5) * 10) / 10
-    const xTien = Math.round(xSl * gia)
-    tonSl = Math.round((tonSl - xSl) * 10) / 10
-    tonTien = Math.round(tonSl * gia)
-    tongXuatSl = Math.round((tongXuatSl + xSl) * 10) / 10
-    tongXuatTien += xTien
-    rows.push({
-      ngay: `${pad(d)}/${pad(thang)}/2026`,
-      so: `XB26${pad(thang)}-Q1-${pad(d)}`,
-      dienGiai: 'Bán hàng POS theo định lượng',
-      donGia: gia,
-      xuatSl: xSl,
-      xuatTien: xTien,
-      tonSl,
-      tonTien,
-    })
-  }
-  rows.push({
-    dienGiai: 'Cộng phát sinh',
-    nhapSl: tongNhapSl,
-    nhapTien: tongNhapTien,
-    xuatSl: tongXuatSl,
-    xuatTien: tongXuatTien,
-    _t: 1,
-  })
-  rows.push({
-    dienGiai: 'Tồn cuối kỳ',
-    tonSl,
-    tonTien,
-    _t: 1,
-  })
-  return rows
-}
-
 // ── 6.2.4 Sổ theo dõi nghĩa vụ thuế GTGT ──
 const cols624: Col[] = [
   { k: 'dienGiai', t: 'Kỳ / Tuần theo dõi' },
@@ -979,7 +898,6 @@ export const SO_BO_SUNG: Record<string, ReportCfg> = {
   '2.2.8': { kieu: 'bangke', cols: cols228, rows: rows228 },
   '2.2.9': { kieu: 'bangke', cols: cols229, rows: rows229 },
   '3.2.5': { kieu: 'bangke', cols: cols325, rows: rows325 },
-  '5.2.8': { kieu: 'bangke', cols: cols528, rows: rows528 },
   '6.2.4': { kieu: 'bangke', cols: cols624, rows: rows624 },
   '6.2.5': { kieu: 'bangke', cols: cols625, rows: rows625 },
   '7.2.3': { kieu: 'bangke', cols: cols723, rows: rows723 },

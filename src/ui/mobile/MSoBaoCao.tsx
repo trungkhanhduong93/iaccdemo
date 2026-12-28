@@ -11,6 +11,7 @@ import { CUA_HANG } from '../../data/mock'
 import { soQuyCn } from '../../modules/tien/SoQuy'
 import { dsTkTheoCheDo } from '../../modules/tong-hop/so-cai'
 import { soCaiTrongKhoang } from '../../modules/tong-hop/so-cai-nkc'
+import { soVatLieuTrongKhoang } from '../../modules/kho/so-chi-tiet-vat-lieu'
 import { CAU_HINH_BC, kyHieuBC, phienMotCh, tenBC, tenQuyTm } from '../../modules/bao-cao/danh-sach'
 import { layNguonXuat, xuatFile, type NguonXuat } from '../bao-cao/xuat'
 import { fold, money, moneyD, rutGonSo } from '../format'
@@ -309,7 +310,9 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
     const denTime = denDate.getTime()
     const maCode = sc.code ?? (sc.slug?.includes('-') ? sc.slug.replace(/-/g, '.') : undefined)
     // Sổ cái: bỏ phát sinh ngoài khoảng ngày thì số dư đầu, cộng, số dư cuối của từng tài khoản phải tính lại (T1189)
-    const rowsTheoNgay = maCode === '10.4.5' ? soCaiTrongKhoang(initialRows, ngay => { const t = docNgay(ngay).getTime(); return t < tuTime ? -1 : t > denTime ? 1 : 0 }) : initialRows.filter(r => {
+    // Sổ chi tiết vật liệu cũng vậy với tồn đầu, tồn cuối (T1190)
+    const viTri = (ngay: string) => { const t = docNgay(ngay).getTime(); return t < tuTime ? -1 : t > denTime ? 1 : 0 }
+    const rowsTheoNgay = maCode === '10.4.5' ? soCaiTrongKhoang(initialRows, viTri) : maCode === '5.2.8' && kieuGhiSo(s.cheDo) === 'noco' ? soVatLieuTrongKhoang(initialRows, viTri) : initialRows.filter(r => {
       if (r._b || r._t) return true
       if (!r.ngay) return true
       const d = docNgay(String(r.ngay).split(' ')[0])
@@ -318,7 +321,7 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
     })
     const res = bienDoiBang(rawCols, rowsTheoNgay, { loc, anKhongPS: Boolean(maCode && CAU_HINH_BC[maCode]?.anKhongPS) }, { tinhLaiTong: true })
     return res.rows
-  }, [isSoQuy, isSoTienGui, initialRows, rawCols, knMobile, loc])
+  }, [isSoQuy, isSoTienGui, initialRows, rawCols, knMobile, loc, s.cheDo])
 
   // Lọc dòng nếu có từ khóa tìm kiếm (chỉ làm trên tầng view, không đổi logic bản máy tính)
   const rowsLoc = useMemo(() => {
@@ -349,7 +352,7 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
   const noiDungBang = useMemo(() => {
     if (!React.isValidElement(body)) return body
     const p = body.props as { rows?: Row[]; cols?: Col[] }
-    let colsGoc = p?.cols || rawCols
+    let colsGoc = (p?.cols || rawCols).filter(c => !c.an)   // cột mặc định ẩn (T1190)
     let rowsHienThi = pt.rowsHienThi
     if (is523 && isStandard) {
       colsGoc = colsGoc.filter(c => !['gt0', 'gtn', 'gtx', 'gt1'].includes(c.k))

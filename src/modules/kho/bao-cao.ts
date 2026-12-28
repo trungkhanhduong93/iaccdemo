@@ -63,7 +63,7 @@ export const chiTietKho = (nguon: (goi?: Goi) => NguonPhieu[]) => ({
  *  Cột Cửa hàng hiện khi đứng Tất cả cửa hàng (cn rỗng); Ghi chú mặc định ẩn, bật ở Tuỳ chỉnh cột */
 export const chungTuKho = (nguon: (goi?: Goi) => NguonPhieu[]) => ({
   cols: [cotStt, { k: 'cn', t: 'Cửa hàng', w: 140 }, { k: 'ngay', t: 'Ngày chứng từ', w: 100 }, { k: 'loai', t: 'Loại chứng từ', w: 130 }, cotSo,
-    { k: 'ghiChu', t: 'Ghi chú', an: true }, { k: 'doiTuong', t: 'Đối tượng' }, { k: 'nx', t: 'Loại NX', c: true, w: 70 },
+    { k: 'ghiChu', t: 'Ghi chú' }, { k: 'doiTuong', t: 'Đối tượng' }, { k: 'nx', t: 'Loại NX', c: true, w: 70 },
     { k: 'ma', t: 'Mã hàng', cls: 'code', w: 70 }, { k: 'ten', t: 'Tên hàng' }, { k: 'dvt', t: 'ĐVT', c: true, w: 50 }, { k: 'tkKho', t: 'Tk kho', c: true, w: 90, goi: ['PR'] },
     { k: 'sl', t: 'Số lượng', num: true }, { k: 'gia', t: 'Giá vốn', num: true }, { k: 'tien', t: 'Tiền vốn', num: true },
     { k: 'cv', t: 'Công việc', goi: ['PR'] }, { k: 'tp', t: 'Thành phẩm', goi: ['PR'] }] as Col[],

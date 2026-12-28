@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import type { Col } from '../../modules/types'
 import { cauHinhBC, tenBC } from '../../modules/bao-cao/danh-sach'
 import { layNguoiKy, luuNguoiKy } from './khoMauIn'
-import { docTuyChinh, luuTuyChinh, xoaTuyChinh, type TuyChinhLuu } from './tuyChinhBC'
+import { anMacDinh, docTuyChinh, luuTuyChinh, xoaTuyChinh, type TuyChinhLuu } from './tuyChinhBC'
 import { type MucDs } from '../thiet-ke/DsCot'
 import { DsCotNhom } from './DsCotNhom'
 import { DsKy } from '../thiet-ke/DsKy'
@@ -138,12 +138,15 @@ export function TuyChinhBC({
         dsCotItem.push({
           k: cg.k,
           ten: cg.t,
-          an: cotTinhAn.has(cg.k) || !!cg.tachDong,
+          an: cotTinhAn.has(cg.k) || anMacDinh(cg),
           rong: cg.w,
         })
       }
     }
   }
+
+  // Cột người dùng tự ẩn, không tính cột vốn mặc định ẩn
+  const cotTuAn = dsCotItem.filter(c => c.an && !colsGoc.some(g => g.k === c.k && anMacDinh(g)))
 
   const onDoiCot = (items: MucDs[]) => {
     const mapItems = new Map(items.map(x => [x.k, x]))
@@ -480,9 +483,9 @@ export function TuyChinhBC({
           loai="hoi"
           nhan="Khôi phục"
           tieuDe={`Đưa ${tenBaoCao ? `báo cáo ${tenBaoCao}` : 'báo cáo này'} về mặc định?`}
-          moTa={dsCotItem.some(c => c.an) || nhomDangChon.length || chiRieng ? undefined : 'Cột, nhóm, người ký về như lúc đầu.'}
+          moTa={cotTuAn.length || nhomDangChon.length || chiRieng ? undefined : 'Cột, nhóm, người ký về như lúc đầu.'}
           duKien={[
-            ...(dsCotItem.some(c => c.an) ? [{ nhan: 'Cột đang ẩn hiện lại', gt: `${dsCotItem.filter(c => c.an).length} cột` }] : []),
+            ...(cotTuAn.length ? [{ nhan: 'Cột đang ẩn hiện lại', gt: `${cotTuAn.length} cột` }] : []),
             ...(nhomDangChon.length ? [{ nhan: 'Nhóm theo', gt: `${nhomDangChon.map(tenCotNhom).join(', ')} → Không nhóm` }] : []),
             ...(chiRieng ? [{ nhan: 'Người ký', gt: 'Về người ký chung' }] : []),
           ]}

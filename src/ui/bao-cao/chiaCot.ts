@@ -68,7 +68,7 @@ export function phanLoaiCot(c: Col): LoaiCot {
   if (['so', 'thu', 'chi', 'soct', 'sophieu', 'shd', 'sohoadon'].includes(k) || /số\s+(chứng từ|phiếu|hoá đơn|hđ)/i.test(t)) {
     return 'ma_ct_tk'
   }
-  if (['tk', 'sotk', 'tkno', 'tkco', 'tkdu', 'tkdoiung'].includes(k) || /tài khoản|số hiệu tk|tk đối ứng|tk nợ|tk có/i.test(t)) {
+  if (['tk', 'sotk', 'tkno', 'tkco', 'tkdu', 'tkdoiung', 'tkkho'].includes(k) || /tài khoản|số hiệu tk|tk đối ứng|tk nợ|tk có/i.test(t)) {
     return 'ma_ct_tk'
   }
 

@@ -112,12 +112,13 @@ export const MBaoCaoLoc: FC<MBaoCaoLocProps> = ({ mo, onDong, path, sc, onApDung
       res.push({
         k: l.k,
         nhan: l.nhan,
-        ds: l.ds ? l.ds(draftCn === 'all' ? undefined : draftCn, s.cheDo) : undefined,
+        ds: (l.ds ? l.ds(draftCn === 'all' ? undefined : draftCn, s.cheDo) : undefined)?.filter(v => !l.locDs || l.locDs(v, draftLoc)),
+        batBuoc: l.batBuoc,
         chonMot: l.kieu === 'chon',
       })
     }
     return res
-  }, [cfgBc, s, laTheKho, draftCn])
+  }, [cfgBc, s, laTheKho, draftCn, draftLoc])
 
   // Bảng lịch chạm Từ ngày rồi Đến ngày (T322); số liệu tính theo tháng của Từ ngày nên Đến ngày không vượt cuối tháng đó
   const khoangLich = useMemo<KhoangNgay>(() => {
@@ -146,7 +147,7 @@ export const MBaoCaoLoc: FC<MBaoCaoLocProps> = ({ mo, onDong, path, sc, onApDung
     setDraftLoc({})
   }
 
-  const thieuBatBuoc = dsLocRieng.some(l => l.batBuoc && !(draftLoc[l.k]?.length))
+  const thieuBatBuoc = dsLocRieng.some(l => l.batBuoc && !(draftLoc[l.k] ?? []).some(v => !l.ds || l.ds.includes(v)))
 
   const handleApply = () => {
     if (thieuBatBuoc) return

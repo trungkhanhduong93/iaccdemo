@@ -339,6 +339,9 @@ export function xoaTuyChinh(donVi: string, ma: string) {
   phatSong()
 }
 
+/** Cột báo cáo mặc định ẩn, người dùng bật ở Tuỳ chỉnh (T1190) */
+export const anMacDinh = (c: Col) => !!(c.tachDong || c.an)
+
 /** Lưu độ rộng một cột khi người dùng kéo giãn trên bảng báo cáo web (T350) */
 export function luuRongCotBC(donVi: string, ma: string, k: string, w: number, colsGoc?: Col[]) {
   if (!donVi || !ma) return
@@ -351,6 +354,7 @@ export function luuRongCotBC(donVi: string, ma: string, k: string, w: number, co
       k: cg.k,
       ten: cg.t,
       rong: cg.k === k ? wChuan : cg.w,
+      ...(anMacDinh(cg) ? { an: true } : {}),
     }))
   } else {
     const idx = dsCot.findIndex(c => c.k === k)
@@ -365,7 +369,7 @@ export function luuRongCotBC(donVi: string, ma: string, k: string, w: number, co
         } else if (mapCot.has(cg.k)) {
           moi.push(mapCot.get(cg.k)!)
         } else {
-          moi.push({ k: cg.k, ten: cg.t, rong: cg.w })
+          moi.push({ k: cg.k, ten: cg.t, rong: cg.w, ...(anMacDinh(cg) ? { an: true } : {}) })
         }
       }
       if (!moi.some(c => c.k === k)) {
@@ -666,7 +670,7 @@ export function bienDoiBang(
         : {}),
     }))
   const colsVoiTinh = colsTinh.length > 0 ? [...cols, ...colsTinh] : cols
-  const anSan = (c: Col) => !!c.tachDong && !tc.duCot
+  const anSan = (c: Col) => anMacDinh(c) && !tc.duCot
   let colsMoi = colsVoiTinh.filter(c => !anSan(c))
   if (cot && cot.length > 0) {
     const colsMap = new Map(colsVoiTinh.map(c => [c.k, c]))

@@ -9,8 +9,9 @@ import { heThongTk } from '../danh-muc/he-thong-tk'
 import { dsTkCoSo } from './tai-khoan-chi-tiet'
 import { thTT58 } from './tt58'
 import { DS_HANG_S2D, DS_NHOM_HANG_S2D, DS_QUY_S2E, KENH_BAN, KENH_NOI_BO } from './tt152'
-import { KHOA_LOC_NGUON, khoCuaCn, LOC_BAN, LOC_KENH, LOC_KHO_BC, LOC_KHO_BC_MOT, LOC_MUA } from './loc-nguon'
+import { KHOA_LOC_NGUON, khoCuaCn, nhomCuaMa, LOC_BAN, LOC_KENH, LOC_KHO_BC, LOC_KHO_BC_MOT, LOC_MUA } from './loc-nguon'
 import { dsTaiSan } from '../tscd/kho-ts'
+import { HANG_XNT } from '../kho/data'
 
 export type LoaiBC = 'so' | 'bctc' | 'baocao' | 'tokhai'
 export interface LocBC {
@@ -19,6 +20,8 @@ export interface LocBC {
   cheDo?: CheDo[]                    // chỉ hiện ở các chế độ này; thiếu là mọi chế độ (T179)
   tatCaCh?: boolean                  // chỉ hiện khi thanh trên chọn Tất cả cửa hàng, vd ô Cửa hàng (T576)
   goi?: Goi[]                        // chỉ hiện ở các gói này; thiếu là mọi gói (ô lọc theo tài khoản chỉ gói Pro)
+  batBuoc?: boolean                  // phải chọn mới dựng báo cáo, vd Hàng hoá ở Sổ chi tiết vật liệu (T1190)
+  locDs?: (v: string, loc: Record<string, string[]>) => boolean   // thu hẹp danh sách chọn theo ô lọc khác, vd Hàng hoá theo Nhóm hàng hoá (T1190)
   ngoai?: boolean                    // mặc định nằm ngoài thanh lọc, kể cả khi không phải ô khai đầu tiên (Kho hàng ở 3.2.1)
 }
 
@@ -139,10 +142,17 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
   '5.2.5': baoCao('ngang', { anKhongPS: true }),
   '5.2.6': baoCao('ngang', { anKhongPS: true }),
   '5.2.7': baoCao('ngang', { anKhongPS: true }),
-  '5.2.8': { loai: 'so', kho: 'ngang', anTam: ['TT133', 'TT99'], th: [2, 4], hkd: ['loiNhuan'], kyHieu: { TT152: 'S2d-HKD', TT58: 'S2c-DNSN', TT133: 'S06-DNN', TT99: 'S10-DN' }, ten: { TT152: 'Sổ chi tiết vật liệu, dụng cụ, sản phẩm, hàng hoá' },
+  '5.2.8': { loai: 'so', kho: 'ngang', th: [2, 4], hkd: ['loiNhuan'], kyHieu: { TT152: 'S2d-HKD', TT58: 'S2c-DNSN', TT133: 'S06-DNN', TT99: 'S10-DN' }, ten: Object.fromEntries((['TT152', 'TT133', 'TT99'] as const).map(c => [c, 'Sổ chi tiết vật liệu, dụng cụ, sản phẩm, hàng hoá'])),
+    congCot: ['nhapSl', 'nhapTien', 'xuatSl', 'xuatTien'],
+    boTuSinh: ['Tài khoản', 'Đối tượng'],   // lọc theo TK kho, đối tượng làm sai tồn sau từng dòng
     loc: [   // S2d-HKD là sổ một mặt hàng: chọn một hàng hoá, một nhóm hàng hoá (T179)
       { k: 'hang', nhan: 'Hàng hoá', kieu: 'chon', cheDo: ['TT152'], ds: () => DS_HANG_S2D },
       { k: 'nhomHang', nhan: 'Nhóm hàng hoá', kieu: 'chon', cheDo: ['TT152'], ds: () => DS_NHOM_HANG_S2D },
+      // S10-DN, S06-DNN: bắt buộc chọn một hàng hoá; nhóm hàng hoá thu hẹp danh sách hàng (T1190)
+      { k: KHOA_LOC_NGUON.hang, nhan: 'Hàng hoá', kieu: 'chon', cheDo: ['TT133', 'TT99'], batBuoc: true, ds: () => HANG_XNT.map(h => h.ten),
+        locDs: (v, loc) => { const nhom = loc[KHOA_LOC_NGUON.nhom] ?? []; return !nhom.length || nhom.includes(nhomCuaMa(HANG_XNT.find(h => h.ten === v)?.ma ?? '')) } },
+      { k: KHOA_LOC_NGUON.kho, nhan: 'Kho', kieu: 'chonNhieu', cheDo: ['TT133', 'TT99'], ds: khoCuaCn, ngoai: true },
+      { k: KHOA_LOC_NGUON.nhom, nhan: 'Nhóm hàng hoá', kieu: 'chonNhieu', cheDo: ['TT133', 'TT99'], ds: () => [...new Set(HANG_XNT.map(h => h.nhom))], ngoai: true },
     ] },
   // Tổng hợp, chi tiết nhập kho, xuất kho, hàng trả lại (T157)
   // Bộ lọc kho, hàng hoá, nhóm hàng hoá lọc dòng hàng trước khi cộng (T207)
@@ -204,8 +214,8 @@ export function tenNhomSoSach(cheDo: CheDo, ngan = false): string {
   return bctc ? `Báo cáo tài chính ${cheDo}` : `Sổ sách kế toán theo ${cheDo}`
 }
 
-/** Báo cáo nằm ở nhóm "Sổ sách kế toán theo <chế độ>" của Trung tâm báo cáo: có ký hiệu mẫu; TT99 để Sổ quỹ, Sổ ngân hàng ở nhóm phân hệ; Sổ nhật ký chung ở nhóm Tổng hợp (T1183), Sổ cái ở nhóm Sổ chi tiết (T1189), Sổ nhật ký thu tiền, chi tiền ở nhóm Thu chi (T1188) */
-export const laSoSach = (code: string | undefined, cd: CheDo, s?: Session) => Boolean(kyHieuBC(code, cd, s)) && !GIU_SO_TT.includes(code ?? '') && !(cd === 'TT99' && ['2.2.1', '2.2.3'].includes(code ?? ''))
+/** Báo cáo nằm ở nhóm "Sổ sách kế toán theo <chế độ>" của Trung tâm báo cáo: có ký hiệu mẫu; TT99 để Sổ quỹ, Sổ ngân hàng ở nhóm phân hệ; Sổ nhật ký chung ở nhóm Tổng hợp (T1183), Sổ cái ở nhóm Sổ chi tiết (T1189), Sổ nhật ký thu tiền, chi tiền ở nhóm Thu chi (T1188), Sổ chi tiết vật liệu ở nhóm Kho (T1190) */
+export const laSoSach = (code: string | undefined, cd: CheDo, s?: Session) => Boolean(kyHieuBC(code, cd, s)) && !((cd === 'TT99' || cd === 'TT133') && GIU_SO_TT.includes(code ?? '')) && !(cd === 'TT99' && ['2.2.1', '2.2.3'].includes(code ?? ''))
 export const laDauBcMoi = (slug?: string) => Boolean(slug && !DAU_BC_CU.has(slug.replace(/-/g, '.')))
 /** Khoá ô lọc Cửa hàng chung (T576): ghi tên gốc cửa hàng, chỉ có khi thanh trên xem tất cả cửa hàng */
 export const K_CUA_HANG = 'cuaHang'
@@ -247,8 +257,8 @@ const GIU_TT58 = ['2.2.5', '2.2.7', '3.2.5', '5.2.8', '6.2.4', '6.2.5', '7.2.1',
 const GIU_BCTC_TT = ['10.2.1', '10.2.2', '10.2.3', '10.2.4', '10.2.5', '10.2.6']
 /** Bộ sổ báo cáo TSCĐ theo TT99, TT133: 7.2.1..7.2.5 (T1131) */
 const GIU_TSCD_TT = ['7.2.1', '7.2.2', '7.2.3', '7.2.4', '7.2.5']
-/** Sổ kế toán theo TT99, TT133 (T1183, T1189, T1188): Sổ nhật ký chung, Sổ cái, Sổ nhật ký thu tiền, chi tiền */
-const GIU_SO_TT = ['2.2.4', '10.4.5', '2.2.10', '2.2.11']
+/** Sổ kế toán theo TT99, TT133 (T1183, T1189, T1188, T1190): Sổ nhật ký chung, Sổ cái, Sổ nhật ký thu tiền, chi tiền, Sổ chi tiết vật liệu */
+const GIU_SO_TT = ['2.2.4', '10.4.5', '2.2.10', '2.2.11', '5.2.8']
 /** Hộ kinh doanh TT152 (T179): S1a, S2a, S2b-HKD (3.2.5), S2c (10.4.1), S2d (5.2.8), S2e (2.2.7); doanh nghiệp gói Standard chạy TT58 nên không có các sổ này (T632) */
 const GIU_TT152_HKD = ['2.2.7', '3.2.5', '5.2.8', '10.4.1']
 export const giuBC = (code: string | undefined, cheDo: CheDo, hkd = false) =>
