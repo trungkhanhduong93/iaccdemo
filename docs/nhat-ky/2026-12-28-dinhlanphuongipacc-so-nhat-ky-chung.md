@@ -6,7 +6,7 @@
 
 ## Đã làm
 
-- `src/modules/tong-hop/nhat-ky-chung.ts` (mới): màn 2.2.4, tám cột Ngày ghi sổ, Số CT, Ngày CT, Diễn giải, Đã ghi SC, Số hiệu TK, Phát sinh Nợ, Phát sinh Có. Mỗi bút toán của `soCai` ghi hai dòng Nợ, Có, tài khoản chi tiết theo TT99 hoặc TT133.
+- `src/modules/tong-hop/nhat-ky-chung.ts` (mới): màn 2.2.4, tám cột Ngày ghi sổ, Số CT, Ngày CT, Diễn giải, Số hiệu TK, TK đối ứng, Phát sinh Nợ, Phát sinh Có. Mỗi bút toán của `soCai` ghi hai dòng Nợ, Có, tài khoản chi tiết theo TT99 hoặc TT133.
 - `danh-sach.ts`: mở 2.2.4 ở TT99 và TT133, thêm ô lọc Tài khoản, xếp vào nhóm Tổng hợp thay vì nhóm Báo cáo tài chính.
 - `ReportScreen.tsx`: lọc tài khoản thì dòng tổng tính lại.
 - `tai-khoan-chi-tiet.ts`: tách hàm `tkLa` để hai báo cáo dùng chung cách đổi về tài khoản chi tiết.
@@ -17,7 +17,7 @@
 - `npm run typecheck`, `npm run build`: chạy xong, không lỗi.
 - Trình duyệt, gói Pro, tháng 9/2026, TT99 và TT133: sổ nằm ở nhóm Tổng hợp, cộng Nợ và cộng Có đều 18.985.422.410, khớp Bảng cân đối số phát sinh. Lọc TK 1111 ở TT99 ra Nợ 1.023.550.000, Có 893.447.000, cũng khớp.
 - Điện thoại khung 390, TT133: mở được, đủ cột.
-- `python tools/kiem_tra.py --nhanh`: đang chạy lúc commit, chưa có kết quả. Phải xem kết quả trước khi push.
+- `python tools/kiem_tra.py --nhanh`: báo 4 lỗi, không lỗi nào ở màn này. Danh sách Bán hàng và Quên mật khẩu mở riêng thì bình thường, do lúc kiểm máy chạy hai bộ cùng lúc. Hai tour điện thoại gói Standard (Thu chi, Xuất bán POS) hết giờ, phải chạy lại trước khi push.
 
 ## Dở dang, việc tiếp theo
 

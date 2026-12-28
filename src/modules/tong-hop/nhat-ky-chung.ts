@@ -12,8 +12,8 @@ const cols: Col[] = [
   { k: 'so', t: 'Số CT', cls: 'code', w: 130 },
   { k: 'ngayCt', t: 'Ngày CT', c: true, w: 96 },
   { k: 'dg', t: 'Diễn giải' },
-  { k: 'ghiSc', t: 'Đã ghi SC', c: true, w: 80 },
   { k: 'tk', t: 'Số hiệu TK', c: true, w: 90 },
+  { k: 'tkDu', t: 'TK đối ứng', c: true, w: 90 },
   { k: 'no', t: 'Phát sinh Nợ', num: true, w: 130 },
   { k: 'co', t: 'Phát sinh Có', num: true, w: 130 },
 ]
@@ -74,9 +74,9 @@ function rows(thang: number, cn?: string, _loc?: Record<string, string[]>, _tyLe
     .flatMap(({ bt: [tkNo, tkCo, tien], ct: [tienTo, n, dg] }): Row[] => {
       dem[tienTo] = (dem[tienTo] ?? 0) + 1
       const ngay = `${pad(Math.min(n, cuoiThang))}/${pad(thang)}/2026`
-      const chung = { ngay, ngayCt: ngay, so: `${tienTo}26${pad(thang)}-${pad(dem[tienTo], 4)}`, dg, ghiSc: 'x' }
-      const dong = (goc: string) => { const tk = tkLa(goc, cheDo); return { ...chung, tk, tkLoc: `${tk} - ${ten.get(tk) ?? ''}` } }
-      return [{ ...dong(tkNo), no: tien }, { ...dong(tkCo), co: tien }]
+      const chung = { ngay, ngayCt: ngay, so: `${tienTo}26${pad(thang)}-${pad(dem[tienTo], 4)}`, dg }
+      const dong = (goc: string, doiUng: string) => { const tk = tkLa(goc, cheDo); return { ...chung, tk, tkDu: tkLa(doiUng, cheDo), tkLoc: `${tk} - ${ten.get(tk) ?? ''}` } }
+      return [{ ...dong(tkNo, tkCo), no: tien }, { ...dong(tkCo, tkNo), co: tien }]
     })
   const tong = (k: 'no' | 'co') => ds.reduce((a, r) => a + Number(r[k] ?? 0), 0)
   return [...ds, { dg: 'Cộng số phát sinh', no: tong('no'), co: tong('co'), _t: 1 }]
