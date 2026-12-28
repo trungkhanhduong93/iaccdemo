@@ -9,6 +9,7 @@
 - `src/ui/mobile/MDtThuChiXem.tsx`: bỏ khối Hạch toán riêng. Mỗi dòng ở thẻ Chi tiết ghi TK Nợ, TK Có, dưới mỗi tài khoản là chi tiết đi kèm (Đối tượng, Công việc, Thành phẩm, VTHH).
 - Tài khoản lấy bằng `bosungDinhKhoan` như web. Phiếu chuyển quỹ có dòng đã ghi sẵn tài khoản thì theo dòng đó, trước đây luôn theo Từ quỹ, Đến quỹ ở đầu phiếu.
 - Số tiền không lặp lại ở từng tài khoản vì bằng số tiền của dòng.
+- Trình bày theo cột: nhãn Nợ, Có màu, số tài khoản, tên tài khoản. Chi tiết đi kèm nằm một dòng, nội dung thẳng mép với tên tài khoản.
 - `src/styles/app.css`: mục T1177 cuối file.
 
 ## Đã kiểm
