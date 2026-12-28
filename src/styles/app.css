@@ -57918,3 +57918,10 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .m-pb-man .m-pb-day .m-t1179-chan .m-pb-btn-phu.m-t834-nut { flex: 0 0 auto !important; padding: 0 12px; }
 /* Đủ ba nút thì hai nút phụ bỏ biểu tượng để vừa máy hẹp 360px */
 .m-t1179-chan:has(> :nth-child(3)) .m-pb-btn-phu .ic { display: none; }
+
+/* ── Form chứng từ màn thấp: bảng chi tiết giữ đủ 3 dòng, thiếu chỗ thì cuộn cả phiếu (T1185) ── */
+/* 290px = thanh tab, lề khung 84px + tiêu đề cột 36px + 3 dòng 42px + dòng cộng 42px + viền 2px */
+.fsf-b:has(> .ct-co-dinh) { overflow: hidden auto; }
+.fsf-b > .ct-co-dinh > .ct-than-card { min-height: 290px; }
+.fsf-b > .ct-co-dinh > .ct-than-card:has(thead > tr:nth-child(2)) { min-height: 324px; }   /* tiêu đề 2 tầng hoặc đang mở hàng lọc */
+.fsf-b > .ct-co-dinh > .ct-than-card:not(:has(tbody > tr:nth-child(3))) { min-height: 248px; }   /* phiếu 1, 2 dòng */

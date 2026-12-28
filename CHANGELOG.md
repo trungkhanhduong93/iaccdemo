@@ -8,6 +8,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 - T1186: Điện thoại gói Pro: lưu phiếu Bán nội bộ thì tự có phiếu Mua nội bộ ở cửa hàng nhận, sửa hoặc xoá phiếu bán thì phiếu mua Chờ nhập đổi theo, như web. Phiếu mua đã nhập kho thì không xoá được phiếu bán.
 - T1180: Điện thoại gói Pro: thêm, sửa phiếu Bán nội bộ có ô Xuất HĐĐT hoặc Lập kèm hoá đơn, tuỳ Cấu hình kế toán của loại chứng từ, như web.
 - T1183: Web và điện thoại gói Pro, TT99 và TT133: nhóm báo cáo Tổng hợp có thêm Sổ nhật ký chung (S03a-DN, S03a-DNN). Lọc được theo cửa hàng, tài khoản. Cộng phát sinh khớp Bảng cân đối số phát sinh.
+- T1185: Web: màn hình thấp mở phiếu nhiều thông tin (hoá đơn điều chỉnh, bán hàng, bán nội bộ, mua hàng, kho), bảng chi tiết luôn hiện đủ 3 dòng, phần còn lại cuộn cả phiếu để xem.
 - T1179: Điện thoại gói Plus, Pro: phiếu Bán hàng, Bán hàng POS chưa thu đủ có nút Thanh toán ở chân màn, giống phiếu mua hàng.
 - T1179: Hoá đơn điều chỉnh giảm chỉ ghi Chưa thanh toán, bỏ lựa chọn Tiền mặt ngay, Chuyển khoản ngay. Gói Pro sinh bút toán ngược lại bán hàng cho hoá đơn điều chỉnh giảm, huỷ bán; trước đây hai loại này không có bút toán.
 - T1179: Web gói Pro: xem hoá đơn điều chỉnh, thay thế thì lý do điều chỉnh, thay thế nằm cùng hàng với Lý do nghiệp vụ.
