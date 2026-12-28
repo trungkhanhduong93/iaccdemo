@@ -11,6 +11,7 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
+| T1181 | Web, phiếu thu, chi: ô tài khoản quỹ chỉ hiện TK 111 với phiếu tiền mặt, TK 112 với phiếu ngân hàng; gói Standard bỏ nút Có hoá đơn ở phiếu chi | dinhlanphuongipacc | Đang làm | `ChungTuForm.tsx` |
 | T1179 | Điện thoại gói Plus, Pro: chi tiết Bán hàng, Bán hàng POS đưa nút Thanh toán xuống chân màn, giống phiếu mua hàng | dinhlanphuongipacc | Đang làm | `MBanHangTay.tsx`, `MXuatBanPos.tsx`, `MThanhToanNgay.tsx`, `app.css` |
 | T1180 | Điện thoại gói Pro: Bán nội bộ xem, thêm, sửa theo giao diện Bán hàng, đầu phiếu đủ thông tin như web (Kho nhận, Cửa hàng nhận, Mã số thuế, Người giao dịch, Địa chỉ, Lý do nghiệp vụ) | dinhlanphuongipacc | Đang làm | `MXemPhieu.tsx`, `MLapPhieu.tsx`, `MChungTu.tsx` |
 | T1173 | Điện thoại, Xuất kho bán hàng: bấm Thêm mở màn lập giống phiếu bán hàng (có Kênh bán, Thanh toán ngay), chưa phải phiếu xuất kho. Gói Plus và Pro đều vậy | | Chờ | Thấy khi làm T1172. `MLapPhieu.tsx`, biến `laBanTay` đúng cả với 5.1.2 |
