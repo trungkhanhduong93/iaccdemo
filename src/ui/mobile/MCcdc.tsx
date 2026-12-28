@@ -250,12 +250,13 @@ export const MCcdc: FC<ScreenProps> = ({ sc, mod }) => {
       ds.push({ k: '8-1-1', ten: 'Thẻ chi phí', on: true })
     }
 
-    const sc812 = mod?.screens.find(x => x.slug === '8-1-2' || x.code === '8.1.2')
+    // Gói Pro như gói Plus: không có tab Tăng, giảm CCDC và Kiểm kê CCDC (T1172)
+    const sc812 = s.goi === 'PR' ? undefined : mod?.screens.find(x => x.slug === '8-1-2' || x.code === '8.1.2')
     if (sc812 && hienMan(sc812, s.goi, s.cheDo, s)) {
       ds.push({ k: '8-1-2', ten: 'Tăng, giảm CCDC', onClick: () => nav('/app/ccdc/8-1-2') })
     }
 
-    const sc813 = mod?.screens.find(x => x.slug === '8-1-3' || x.code === '8.1.3')
+    const sc813 = s.goi === 'PR' ? undefined : mod?.screens.find(x => x.slug === '8-1-3' || x.code === '8.1.3')
     if (sc813 && hienMan(sc813, s.goi, s.cheDo, s)) {
       ds.push({ k: '8-1-3', ten: 'Kiểm kê CCDC', onClick: () => nav('/app/ccdc/8-1-3') })
     }

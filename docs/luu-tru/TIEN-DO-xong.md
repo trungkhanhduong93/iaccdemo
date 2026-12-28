@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1172 | Điện thoại gói Pro: menu Nghiệp vụ và giao diện chứng từ giống gói Plus, thêm tab Hạch toán ở các chứng từ trừ Thu chi, bút toán ghi tên hàng hoá | dinhlanphuongipacc | 28/12/2026 | `2026-12-28-dinhlanphuongipacc-dien-thoai-pro-giong-plus.md` |
 | T1171 | Gói thuê bao, dùng thử theo chốt của chị Phương 28/12/2026: bỏ nút đồng bộ ở Danh mục cửa hàng, thêm cửa hàng ở Gói thuê bao, mua gói không cộng ngày dùng thử, mỗi MST thử một lần, F5 thì thử lại được | Trum | 28/12/2026 | `2026-12-28-trum-goi-thue-bao-dung-thu.md` |
 | T1170 | Điện thoại: mục Bán hàng ở màn Nghiệp vụ gắn nhãn gói như web, màn Bán hàng hiện Số liệu mẫu và chặn lưu đúng theo gói đang dùng | dinhlanphuongipacc | 27/12/2026 | `2026-12-27-dinhlanphuongipacc-nhan-goi-ban-hang-dien-thoai.md` |
 | T1169 | Điện thoại, Danh mục cửa hàng: banner cảnh báo hạn chung cho cả đơn vị, hạn dùng từng cửa hàng, đủ trường chi tiết như web theo từng gói; dùng thử là hạn chung của cả MST, không theo cửa hàng | dinhlanphuongipacc | 27/12/2026 | `2026-12-27-dinhlanphuongipacc-cua-hang-dien-thoai-han-dung.md` |

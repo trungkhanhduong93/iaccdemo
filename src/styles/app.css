@@ -57879,3 +57879,6 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .m-cn-han-ct { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; }
 .m-cn-cham.ngung { background: var(--muted); }
 .m-cn-dong-dm .dmcn-dm .inp { height: 40px; font-size: 16px; }
+
+/* ── Điện thoại, tab Hạch toán gói Pro: tên hàng hoá của bút toán (T1172) ── */
+.m-t1172-hang { margin-top: -4px; font-size: 13px; color: var(--body); overflow-wrap: anywhere; }

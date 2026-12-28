@@ -31,6 +31,7 @@ import { MTrong } from './MTrong'
 import { chieuTien } from './chieuTien'
 import { tinhButToan } from './butToan'
 import { MButToan, type CapButToan } from './MButToan'
+import { capPhieu, capXdl } from './capButToan'
 import { MDtThuChiXem } from './MDtThuChiXem'
 import { MThanhToanNgay, lapPhieuChiTraNcc, type ThongTinTt } from './MThanhToanNgay'
 
@@ -41,26 +42,6 @@ export interface MXemPhieuProps extends ScreenProps {
 
 // Dòng thu chi lưu mã khoản mục, bản máy tính hiện tên
 const tenKm = (ma: string) => KHOAN_MUC.find(x => x.ma === ma)?.ten ?? ma
-
-// Tính số ngày còn lại của hạn thanh toán
-function tinhSoNgayCon(hanTtStr?: string): string {
-  if (!hanTtStr) return ''
-  try {
-    const parts = hanTtStr.split('/')
-    if (parts.length < 3) return ''
-    const d = Number(parts[0])
-    const m = Number(parts[1])
-    const y = Number(parts[2])
-    const dHan = new Date(y, m - 1, d)
-    const dHienTai = new Date(2026, 9, 18) // mốc 18/10/2026 của bản mẫu
-    const diffDays = Math.round((dHan.getTime() - dHienTai.getTime()) / (1000 * 60 * 60 * 24))
-    if (diffDays > 0) return `còn ${diffDays} ngày`
-    if (diffDays === 0) return 'hôm nay'
-    return `quá hạn ${Math.abs(diffDays)} ngày`
-  } catch {
-    return ''
-  }
-}
 
 export const MXemPhieu: FC<MXemPhieuProps> = ({ sc, mod, id, chiXem = false }) => {
   const nav = useNavigate()
@@ -192,11 +173,9 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
   const kyHieuHd = coHd ? String(row._kyHieuHd ?? nv?.kyHieuHd ?? '') : ''
   const ngayHd = coHd ? String(row._ngayHd ?? nv?.ngayHd ?? '') : ''
 
-  // Mã số thuế và Hạn thanh toán
+  // Mã số thuế
   const coMst = nhom !== 'cq' && !(laTien && laThuChi211) && Boolean(row.doiTuong)
   const mst = coMst ? String(row._mst ?? nv?.mst ?? '') : ''
-  const coHanTt = Boolean(bo.tt) && s.goi === 'PR'
-  const hanTt = (coHanTt && nhomMb) ? String(row._hanTt ?? nv?.hanTt ?? '') : ''
 
   // Kho
   // Nhập kho (T824): phiếu mẫu chưa lưu kho thì lấy kho đầu của cửa hàng, như bản in web T818
@@ -258,18 +237,11 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
     )
   }, [cfg, dsDong, tongTien, tongCk, tongThue, row, nv, s.cheDo, nhom, s.goi])
 
-  const capButToan = useMemo(() => {
-    const caps: CapButToan[] = []
-    for (let i = 0; i < dsButToan.length; i += 2) {
-      const no = dsButToan[i]
-      const co = dsButToan[i + 1]
-      if (no && co) {
-        const dg = no.so.startsWith('133') ? 'Thuế GTGT được khấu trừ' : 'Giá trị hàng nhập kho'
-        caps.push({ no, co, dg, tien: no.tien })
-      }
-    }
-    return caps
-  }, [dsButToan])
+  // Tab Hạch toán gói Pro: từng dòng hàng một nhóm bút toán, kèm tên hàng hoá (T1172)
+  const phieuXdl = useDsPhieuXdl()
+  const capButToan = useMemo<CapButToan[]>(() => laTien ? []
+    : laXdl ? capXdl(s, phieuXdl.find(p => p.id === String(row.id)))
+    : capPhieu({ s, mod, sc, cfg, row, dong: dsDong }), [laTien, laXdl, s, phieuXdl, row, mod, sc, cfg, dsDong])
 
   const danhSachThamChieu = useMemo(() => {
     const ds: { so: string; url: string }[] = []
@@ -344,31 +316,14 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
         { k: 'lichsu' as TabKey, ten: 'Lịch sử' },
       ]
     }
-    if (nhomMb === 'mua') {
-      if (kieu !== 'noco') {   // chỉ chế độ Nợ/Có (gói Pro) có tab Hạch toán, như bản web (T726, T820)
-        return [
-          { k: 'chitiet' as TabKey, ten: 'Chi tiết' },
-          { k: 'lichsu' as TabKey, ten: 'Lịch sử' },
-        ]
-      }
-      return [
-        { k: 'chitiet' as TabKey, ten: 'Chi tiết' },
-        { k: 'buttoan' as TabKey, ten: 'Hạch toán' },
-        { k: 'lichsu' as TabKey, ten: 'Lịch sử' },
-      ]
-    }
-    if (laKk) {
-      return [
-        { k: 'chitiet' as TabKey, ten: 'Chi tiết' },
-        { k: 'lichsu' as TabKey, ten: 'Lịch sử' },
-      ]
-    }
-    // Các phiếu kho khác (xuất kho, chuyển kho, điều chỉnh...): chỉ 2 tab Chi tiết, Lịch sử (T527)
+    // Chỉ chế độ Nợ/Có (gói Pro) có tab Hạch toán (T726, T820), ở mọi chứng từ kể cả Kiểm kê (T1172).
+    // Chuyển kho cùng cửa hàng và phiếu điều chỉnh sinh từ kiểm kê không có: bút toán đã nằm ở phiếu kiểm kê
     return [
       { k: 'chitiet' as TabKey, ten: 'Chi tiết' },
+      ...(kieu === 'noco' && dcn !== 'ck' && !laDc ? [{ k: 'buttoan' as TabKey, ten: 'Hạch toán' }] : []),
       { k: 'lichsu' as TabKey, ten: 'Lịch sử' },
     ]
-  }, [laTien, nhomMb, laKk, kieu, dsButToan.length, dsDong.length, dsTt.length])
+  }, [laTien, laDc, dcn, kieu, dsButToan.length])
 
   // Sửa phiếu: phiếu chi đã có thẻ chi phí phân bổ thì không sửa, báo xoá thẻ trước như bản máy tính (T475, theo T439)
   // Phiếu mua đã trả (một phần hoặc đủ) thì không sửa, báo xoá phiếu chi trước (T658)
@@ -861,11 +816,6 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
                     style={{ width: `${tongGoc > 0 ? Math.min(100, Math.round((daTra / tongGoc) * 100)) : 0}%` }}
                   />
                 </div>
-                {s.goi !== 'S' && hanTt && (
-                  <div className="m-t600-han-tt-dong">
-                    Hạn {hanTt}{tinhSoNgayCon(hanTt) ? ` · ${tinhSoNgayCon(hanTt)}` : ''}
-                  </div>
-                )}
               </div>
             </div>
           </div>
@@ -1452,7 +1402,6 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
                     {dongTt('Ngày chứng từ', String(row.ngay ?? '').split(' ')[0])}
                     {httt !== 'congno' && dongTt('Quỹ', String(row._quy ?? ''))}
                     {/* Bỏ Phương thức (T841): form lập cũng đã ẩn ô này (T842) */}
-                    {httt === 'congno' && dongTt('Hạn thanh toán', hanTt)}
                     {dongTt('Ghi chú', String(row._ghiChu ?? row.dienGiai ?? ''))}
                     {dsTc.length > 0 && (
                       <div className="m-pb-dong">
@@ -1537,62 +1486,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
 
 
         {/* Tab Bút toán / Hạch toán */}
-        {tab === 'buttoan' && (
-          nhomMb === 'mua' ? (
-            <MButToan cap={capButToan} />
-          ) : (
-            <>
-              <div className="m-pb-nhom">HẠCH TOÁN</div>
-              <div className="m-pb-the m-pb-the-gon">
-                {dsButToan.length === 0 ? (
-                  <div className="m-pb-dong" style={{ justifyContent: 'center', color: 'var(--muted)' }}>
-                    Không có bút toán hạch toán
-                  </div>
-                ) : (
-                  dsButToan.map((bt, idx) => (
-                    <div key={idx} className="m-ht-dong">
-                      <span className="m-ht-tk">
-                        {bt.kieu === 'no' ? 'Nợ' : 'Có'} {bt.so} <i className="m-ht-ten">{bt.ten}</i>
-                      </span>
-                      <span className="m-ht-so">{money(bt.tien)} đ</span>
-                    </div>
-                  ))
-                )}
-              </div>
-            </>
-          )
-        )}
-
-        {/* Tab Thanh toán */}
-        {tab === 'thanhtoan' && (
-          <>
-            <div className="m-pb-nhom">LẦN THANH TOÁN</div>
-            {dsTt.length === 0 ? (
-              <div className="m-pb-the m-pb-the-gon">
-                <div className="m-pb-dong" style={{ justifyContent: 'center', color: 'var(--muted)', minHeight: 60 }}>
-                  Chưa có phiếu thanh toán nào
-                </div>
-              </div>
-            ) : (
-              dsTt.map(c => (
-                <div key={c.id} className="m-pb-the m-pb-muc-dong">
-                  <div className="m-pb-muc-hang1">
-                    <span className="m-pb-muc-ten">
-                      <Link to={`/app/tien/2-1-1/${c.id}`} style={{ color: 'var(--blue)', textDecoration: 'none', fontWeight: 600 }}>
-                        {c.so} ›
-                      </Link>
-                    </span>
-                    <b className="m-pb-muc-tong">{money(c.tien)} đ</b>
-                  </div>
-                  <div className="m-pb-muc-hang2">
-                    <span>{(c as { ngay?: string }).ngay || row.ngay} · {(c as { quy?: string }).quy || 'Quỹ tiền mặt'}</span>
-                    <span>{conLai === 0 ? 'Trả hết' : 'Trả một phần'}</span>
-                  </div>
-                </div>
-              ))
-            )}
-          </>
-        )}
+        {tab === 'buttoan' && <MButToan cap={capButToan} />}
 
         {/* Tab Lịch sử */}
         {tab === 'lichsu' && (

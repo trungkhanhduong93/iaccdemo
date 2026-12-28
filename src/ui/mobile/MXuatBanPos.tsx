@@ -27,6 +27,8 @@ import {
   BAN_TAY,
   hangTay,
   mauTay,
+  NGOAI_POS,
+  phieuPosKeToan,
 } from '../../modules/ban-hang/ChungTuBanHang'
 import { MChungTu } from './MChungTu'
 import { giamThueHang } from '../../modules/ban-hang/giam-thue'
@@ -35,6 +37,9 @@ import { thuPosCua } from '../../modules/tien/thu-pos'
 import { useDaXoa } from '../generic/daXoa'
 import { MDsChungTuChuan, MDsDongPhieu, HangTabsBanHang } from './MDsChungTuChuan'
 import { quayLaiMobile } from './quayLai'
+import { MButToan } from './MButToan'
+import { capPhieu } from './capButToan'
+import type { Dong } from '../generic/gen'
 import { MBanHangTay, layVeTabTay } from './MBanHangTay'
 import { trangThaiXuatPos, useTaoXkbh } from '../../modules/ban-hang/taoXkbh'
 import { useDsPhieuXdl } from '../../modules/kho/xuat-dinh-luong'
@@ -52,7 +57,9 @@ export const MXuatBanPos: FC<ScreenProps> = ({ sc, mod }) => {
   const [sp] = useSearchParams()
   const { s } = useSession()
   const scTay = useMemo(() => ({ ...sc, ten: 'Bán hàng', voucher: { ...BAN_TAY, rowsMau: () => mauTay().map(r => hangTay(r, false)) } }), [sc])
-  if (s.goi === 'PL') {
+  // Pro cùng nguồn chứng từ lập tay với Plus và web (T1172); mã toàn số là đơn FABi, về Bán hàng POS
+  const maPos = s.goi === 'PR' && /^\d+$/.test(id ?? '')
+  if (s.goi === 'PL' || (s.goi === 'PR' && !maPos)) {
     if (id === 'moi' || sp.get('sua') === '1') return <MChungTu sc={scTay} mod={mod} />
     if (id !== undefined || sp.get('tay') === '1') return <BanTayPlus sc={sc} mod={mod} idMo={id} />
   }
@@ -95,6 +102,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
   useEffect(() => { if (layVeTabTay()) nav('?tay=1', { replace: true }) }, [])   // eslint-disable-line react-hooks/exhaustive-deps
   // Tấm chi tiết đơn
   const [donDangXem, setDonDangXem] = useState<Row | null>(null)
+  const [tabCt, setTabCt] = useState<'ct' | 'ht'>('ct')
   const [timHang, setTimHang] = useState('')   // ô tìm hàng hoá trong chi tiết đơn (T573)
   const [xemHd, setXemHd] = useState(false)   // xem hoá đơn điện tử FABi như web (T835, theo T802)
   const [daChep, setDaChep] = useState(false)   // nút chép mã tra cứu vừa bấm (T651)
@@ -303,6 +311,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
   // Mở đơn xem chi tiết
   const xemDon = (r: Row) => {
     setDonDangXem(r)
+    setTabCt('ct')
     setTimHang('')
     setXemHd(false)
   }
@@ -315,6 +324,12 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
     if (!tyLe) return dong0
     return dong0.map(d => ({ ...d, giamThue: giamThueHang(d.dtTruocThue, d.ma) }))
   }, [donDangXem, tyLe])
+
+  // Bút toán gói Pro (T1172): doanh thu, thuế theo từng món; giá vốn ghi ở phiếu Xuất kho bán hàng (QD154)
+  const capPos = useMemo(() => {
+    const r = donDangXem && kieu === 'noco' ? phieuPosKeToan(tyLe).find(x => x.id === String(donDangXem.id)) : undefined
+    return r ? capPhieu({ s, mod, sc, cfg: NGOAI_POS, row: r, dong: r._dong as Dong[] }) : []
+  }, [donDangXem, kieu, tyLe, s, mod, sc])
 
   // Thông tin bổ trợ cho đơn đang xem
   const tenKhoDon = useMemo(() => {
@@ -617,6 +632,14 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
           </header>
 
           <div className="m-pb-noi-dung m-pos-ct-than">
+            {kieu === 'noco' && (
+              <div className="m-pb-tabs" role="tablist">
+                {([['ct', 'Chi tiết'], ['ht', 'Hạch toán']] as const).map(([k, ten]) => (
+                  <button key={k} type="button" role="tab" aria-selected={tabCt === k} className={`m-pb-tab-btn${tabCt === k ? ' on' : ''}`} onClick={() => setTabCt(k)}>{ten}</button>
+                ))}
+              </div>
+            )}
+            {kieu === 'noco' && tabCt === 'ht' ? <MButToan cap={capPos} /> : <>
             <p className="m-xb651-nhac">
               <Icon n="info" className="ic sm" />
               <span>Đồng bộ từ FABi: không sửa, trả hàng, xoá trên phiếu này. Sửa đơn trên FABi rồi đồng bộ lại.</span>
@@ -736,6 +759,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
                 : <div><span>Thuế GTGT</span><span>{money(khoan.thue)}</span></div>}
               <div className="tong"><span>Tổng thanh toán</span><span>{moneyD(Number(donDangXem.tong))}</span></div>
             </section>
+            </>}
           </div>
 
           {/* Chân: chỉ một nút "Đóng" rộng hết. KHÔNG có nút In phiếu, Xem hạch toán (T573, T651) */}

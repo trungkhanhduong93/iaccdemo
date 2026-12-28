@@ -637,8 +637,8 @@ const DsChungTu: FC<ScreenProps> = ({ sc, mod }) => {
               Trả lại hàng mua
             </button>
           )}
-          {/* Chi phí mua hàng 4.1.5 chỉ hiện ở gói mở được màn này (gói Pro, T832) */}
-          {!rieng && (is415 || coTrongGoi('4.1.5', s.goi)) && (
+          {/* Chi phí mua hàng 4.1.5: gói Pro bỏ tab như gói Plus, chỉ hiện khi đang ở chính màn này (T1172) */}
+          {!rieng && is415 && (
             <button
               type="button"
               role="tab"

@@ -5871,11 +5871,10 @@ def kiem_tra_t1138_chuyen_quy():
                 if the != ['Chi tiết', 'Đính kèm', 'Lịch sử'] or pg.locator('.m-xp-the-ht').count():
                     loi.append(f'T1138: phiếu chuyển quỹ Plus không được hiện hạch toán (thẻ: {the})')
                 continue
-            if the != ['Chi tiết', 'Hạch toán', 'Lịch sử']:   # T1141
-                loi.append(f'T1141: phiếu chuyển quỹ Pro sai thẻ (thấy: {the})')
+            if the != ['Chi tiết', 'Đính kèm', 'Lịch sử']:   # T1172: Pro như Plus, Nợ/Có nằm ở Chi tiết
+                loi.append(f'T1172: phiếu chuyển quỹ Pro sai thẻ (thấy: {the})')
                 continue
-            pg.locator('.m-tc-seg-btn', has_text='Hạch toán').click()
-            chu = ' '.join(' '.join(pg.locator('.m-t600-bt-the').all_inner_texts()).split())
+            chu = ' '.join(' '.join(pg.locator('.m-xp-the-ht').all_inner_texts()).split())
             if 'Nợ 1121' not in chu or 'Có 1111' not in chu:
                 loi.append(f'T1138: phiếu chuyển quỹ Pro thiếu Nợ 1121, Có 1111 (thấy: {chu})')
         b.close()

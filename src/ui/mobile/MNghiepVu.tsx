@@ -28,9 +28,9 @@ export function MNghiepVu() {
   const modKey = params.get('m')
 
   // Chỉ hiện màn mà gói Free hoặc Standard mở được trên điện thoại, áp cho mọi gói (Trum chốt 13/10/2026, T194; gói Free ẩn màn ngoài gói, T299)
-  // Bán hàng 3.1.7 chỉ gói Pro: gói đang dùng mở được thì là mục riêng dưới Bán hàng POS, trên Hàng bán trả lại, không còn là tab (T830)
+  // Mục Bán hàng của gói Pro là chứng từ lập tay 3.1.1?tay=1 như gói Plus, không dùng màn 3.1.7 nữa (T1172)
   const manMoTrenMobile = (sc: ScreenDef) =>
-    hienMan(sc, s.goi, s.cheDo, s) && (anNgoaiGoi(s.goi) ? moDuoc(sc, s.goi) : (moDuoc(sc, 'S') || moDuoc(sc, 'PL') || (sc.code === '3.1.7' && moDuoc(sc, s.goi))))
+    hienMan(sc, s.goi, s.cheDo, s) && (anNgoaiGoi(s.goi) ? moDuoc(sc, s.goi) : (moDuoc(sc, 'S') || moDuoc(sc, 'PL')))
 
   const dsPhanHe = MODULES.filter(
     m =>
@@ -80,8 +80,8 @@ export function MNghiepVu() {
     )
 
     if (screens.length > 0) {
-      // Gói Plus (T831): 3.1.1 web gộp FABi và lập tay; điện thoại thêm mục Bán hàng (chứng từ lập tay) ngay dưới Bán hàng POS
-      const banTay = m.key === 'ban-hang' && s.goi === 'PL'
+      // Gói Plus, Pro (T831, T1172): 3.1.1 web gộp FABi và lập tay; điện thoại thêm mục Bán hàng (chứng từ lập tay) ngay dưới Bán hàng POS
+      const banTay = m.key === 'ban-hang' && (s.goi === 'PL' || s.goi === 'PR')
       const icon317 = m.screens.find(x => x.code === '3.1.7')?.icon
       return screens.flatMap(sc => [sc, ...(banTay && sc.code === '3.1.1' ? [{ ...sc, ten: 'Bán hàng', tay: true }] : [])]).map(sc => 'tay' in sc ? {
         ten: 'Bán hàng',
@@ -99,7 +99,6 @@ export function MNghiepVu() {
         slug: sc.slug,
         khoa: !anNgoaiGoi(s.goi) && !moDuoc(sc, s.goi),
         goiMin: sc.code ? minGoi(sc.code) : undefined,
-        banTay: sc.code === '3.1.7',
       })
     }
 

@@ -32,6 +32,8 @@ import { MFormDm } from './MFormDm'
 import { addCatalogRow, getAllCatalogRows, getDmMeta, laLyChiPhi, laLyPhanBo, laMaCcdc, sinhMaKeTiep, useAddedCatalogRows } from '../generic/danhMucStore'
 import { DS_PTTT, TAI_KHOAN } from '../../modules/danh-muc/data'
 import { tinhButToan } from './butToan'
+import { MButToan } from './MButToan'
+import { capPhieu } from './capButToan'
 import { quyDoiTuDanhMuc } from '../../modules/danh-muc/QuyDoiDvt'
 import { goSoVN, docSoVN } from '../OSoGo'
 import { ThongBao } from '../ThongBao'
@@ -99,19 +101,6 @@ const NGUOI_GD_NCC: Record<string, string> = {
   'Hợp tác xã Rau sạch Củ Chi': 'Vũ Bích Ngọc',
   'Công ty TNHH Thiết bị bếp Gia Phát': 'Đỗ Thanh Tùng',
   'Công ty Điện lực Sài Gòn': 'Nguyễn Văn An',
-}
-
-function tinhSoNgayCon(hanTtStr?: string) {
-  if (!hanTtStr) return ''
-  const [d, m, y] = hanTtStr.split('/').map(Number)
-  if (!d || !m || !y) return ''
-  const han = new Date(y, m - 1, d)
-  const homNay = new Date()
-  homNay.setHours(0, 0, 0, 0)
-  const diff = Math.ceil((han.getTime() - homNay.getTime()) / (1000 * 60 * 60 * 24))
-  if (diff < 0) return `quá hạn ${Math.abs(diff)} ngày`
-  if (diff === 0) return 'đến hạn hôm nay'
-  return `còn ${diff} ngày`
 }
 
 // ── Bảng số dư quỹ tham khảo ──
@@ -923,8 +912,8 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
   const tyLeBan = khuonMua && cfg.thue !== 0 && gtgtTyLe(s)
   const hdDaXuat = laBanTay && row ? hdCua(row) : undefined
   const [phatChon, setPhatHd] = useState(() => laBanTay && !row && macDinhXuatHd(s, '3.1.7'))
-  // Xuất định lượng (gói Plus, như web T936): bật thì lưu xong sinh luôn phiếu xuất kho bán hàng, số phiếu hiện ở Tham chiếu
-  const coXdl = laBanTay && s.goi === 'PL'
+  // Xuất định lượng (gói Plus, gói Pro từ T1172, như web T936): bật thì lưu xong sinh luôn phiếu xuất kho bán hàng, số phiếu hiện ở Tham chiếu
+  const coXdl = laBanTay && (s.goi === 'PL' || (s.goi === 'PR' && sc.code === '3.1.1'))
   const xdlDaCo = coXdl && row ? String(row._xdlSo ?? '') : ''
   const [xdl, setXdl] = useState(() => coXdl && !row)
   const [kenh, setKenh] = useState(() => String(gocData?.kenh ?? (laBanTay && !row ? KENH_BAN[0] : '')))
@@ -1125,11 +1114,10 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
   const [diaChi, setDiaChi] = useState(() => String(gocData?._diaChi ?? DIA_CHI_NCC[gocData?.doiTuong ? String(gocData.doiTuong) : ''] ?? nvGoc?.dc ?? ''))
   const [mst, setMst] = useState(() => String(gocData?._mst ?? NCC.find(x => x.ten === gocData?.doiTuong)?.mst ?? nvGoc?.mst ?? ''))
   const [nguoiGiaoDich, setNguoiGiaoDich] = useState(() => String(gocData?._nguoiGiao ?? gocData?._nguoi ?? NGUOI_GD_NCC[gocData?.doiTuong ? String(gocData.doiTuong) : ''] ?? nvGoc?.nguoi ?? ''))
-  const [hanTt, setHanTt] = useState(() => String(gocData?._hanTt ?? nvGoc?.hanTt ?? ''))
-  // Hàng bán trả lại trả tiền ngay (T830, như web T137): phương thức thanh toán; gói Pro chưa trả thì có Hạn thanh toán
+  const [hanTt] = useState(() => String(gocData?._hanTt ?? nvGoc?.hanTt ?? ''))
+  // Hàng bán trả lại trả tiền ngay (T830, như web T137): phương thức thanh toán; hạn thanh toán của phiếu cũ giữ trong dữ liệu, không hiện (T1172)
   const [pttt, setPttt] = useState(() => String(gocData?._pttt ?? 'Tiền mặt'))
   const [moChonPttt, setMoChonPttt] = useState(false)
-  const [moLichHan, setMoLichHan] = useState(false)
 
   // Tab phiếu mua
   const [tabMua, setTabMua] = useState<'phieu' | 'buttoan' | 'lichsu'>('phieu')
@@ -1440,18 +1428,11 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
     )
   }, [cfg, dsDong, tongTien, tongCk, tongThue, doiTuong, cuaHang, s.cheDo, s.goi, nhom, hinhThucTt])
 
-  const capButToan = useMemo(() => {
-    const caps: { no: { so: string; ten: string }; co: { so: string; ten: string }; dg: string; tien: number }[] = []
-    for (let i = 0; i < dsButToan.length; i += 2) {
-      const no = dsButToan[i]
-      const co = dsButToan[i + 1]
-      if (no && co) {
-        const dg = no.so.startsWith('133') ? 'Thuế GTGT mua vào' : 'Tiền mua hàng'
-        caps.push({ no, co, dg, tien: no.tien })
-      }
-    }
-    return caps
-  }, [dsButToan])
+  // Bút toán theo từng dòng hàng, kèm tên hàng hoá (T1172)
+  const capButToan = useMemo(() => laTien ? [] : capPhieu({
+    s, mod, sc, cfg, dong: dsDong,
+    row: { ...(gocData ?? {}), id: String(row?.id ?? ''), ngay: thoiGian.slice(0, 10), cn: cuaHang, doiTuong, ...(laHuy ? { _lyDo: lyHuy } : khongKho ? { _lyDo: lyHd } : {}) } as Row,
+  }), [laTien, s, mod, sc, cfg, dsDong, gocData, row, thoiGian, cuaHang, doiTuong, laHuy, lyHuy, khongKho, lyHd])
   const tongNoCo = useMemo(() => capButToan.reduce((a, c) => a + c.tien, 0), [capButToan])
   const tongSl = useMemo(() => dsDong.reduce((a, d) => a + (Number(d.sl) || 0), 0), [dsDong])
   const conLaiTt = Math.max(0, tongThanhToan - daTra)
@@ -2615,6 +2596,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
                         <span>{cap.dg}</span>
                         <b className="num">{money(cap.tien)} đ</b>
                       </div>
+                      {cap.hang && <div className="m-t1172-hang">Hàng hoá: {cap.hang}</div>}
                       <div className="m-t600-bt-dong-tk">
                         <span className="m-t600-chip-no">Nợ</span>
                         <b>{cap.no.so}</b>
@@ -2940,18 +2922,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
                     {loiO.quy && <div className="m-lp-loi-o m-t655-loi">{loiO.quy}</div>}
                     {/* Ẩn Phương thức (T842): giữ phương thức của chứng từ gốc, mặc định Tiền mặt */}
                   </>
-                ) : s.goi === 'PR' && (
-                  <div className="m-t655-hang">
-                    <span className="m-t655-nhan">Hạn thanh toán</span>
-                    <button type="button" className="m-t655-o" onClick={() => setMoLichHan(true)}>
-                      <span className={hanTt ? 'chu' : 'goi'}>{hanTt || 'Chọn ngày'}</span>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                        <rect x="3" y="5" width="18" height="16" rx="2" />
-                        <path d="M3 10h18M8 3v4M16 3v4" />
-                      </svg>
-                    </button>
-                  </div>
-                )}
+                ) : null}
                 {laTraBan && nhanKemHd && (
                   <>
                     <div className="m-t655-ke" />
@@ -3264,7 +3235,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
         )}
 
         {/* ════ KHỐI HẠCH TOÁN (GÓI KHÁC FREE) ════ */}
-        {coHachToan && nhom !== 'mua' && !khuonTh && dsButToan.length > 0 && (
+        {coHachToan && nhom !== 'mua' && !khuonTh && (laTien ? dsButToan.length > 0 : capButToan.length > 0) && (
           <div className="m-lp-khoi-ht" style={{ marginTop: 8 }}>
             <div
               className="m-pb-the m-lp-the-ht-tieu"
@@ -3276,12 +3247,13 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
                 <span style={{ fontWeight: 600 }}>Hạch toán</span>
               </div>
               <div className="m-lp-ht-tieu-phai" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <span className="m-lp-ht-tom-tat">{dsButToan.length / 2} cặp</span>
+                <span className="m-lp-ht-tom-tat">{laTien ? dsButToan.length / 2 : capButToan.length} cặp</span>
                 <Icon n={moHt ? 'chevu' : 'chevd'} className="ic sm" kieu="net" />
               </div>
             </div>
 
-            {moHt && (
+            {moHt && !laTien && <MButToan cap={capButToan} />}
+            {moHt && laTien && (
               <div className="m-pb-the m-pb-the-gon" style={{ marginTop: 6 }}>
                 {dsButToan.map((bt, idx) => (
                   <div
@@ -4400,17 +4372,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
         />
       )}
 
-      {/* ── HÀNG BÁN TRẢ LẠI (T830): LỊCH HẠN THANH TOÁN, SHEET PHƯƠNG THỨC ── */}
-      {moLichHan && (
-        <LichDon
-          value={hanTt || thoiGian.slice(0, 10)}
-          onChange={v => {
-            setHanTt(v)
-            setMoLichHan(false)
-          }}
-          onDong={() => setMoLichHan(false)}
-        />
-      )}
+      {/* ── HÀNG BÁN TRẢ LẠI (T830): SHEET PHƯƠNG THỨC ── */}
       {laTraBan && (
         <MChon
           mo={moChonPttt}

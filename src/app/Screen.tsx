@@ -36,8 +36,8 @@ export function ScreenRoute() {
   const { mod, sc } = timMan(mk, slug)
   const chinh = goiChinhKhiXem(s)
   const [thamSo] = useSearchParams()
-  // Điện thoại: Bán hàng lập tay ở gói Plus là 3.1.1 kèm ?tay=1 hoặc mã chứng từ, ở gói Pro là 3.1.7; đều tính như tab Bán hàng (tay) của 3.1.1 trên web
-  const banTay = laMobile && mk === 'ban-hang' && (sc?.code === '3.1.7' || (sc?.code === '3.1.1' && s.goi === 'PL' && (id !== undefined || thamSo.get('tay') === '1' || thamSo.get('sua') === '1')))
+  // Điện thoại: Bán hàng lập tay ở gói Plus, Pro là 3.1.1 kèm ?tay=1 hoặc mã chứng từ (3.1.7 là đường dẫn cũ của gói Pro); đều tính như tab Bán hàng (tay) của 3.1.1 trên web
+  const banTay = laMobile && mk === 'ban-hang' && (sc?.code === '3.1.7' || (sc?.code === '3.1.1' && (s.goi === 'PL' || s.goi === 'PR') && (id !== undefined || thamSo.get('tay') === '1' || thamSo.get('sua') === '1')))
   const scGoi = banTay ? mod?.screens.find(x => x.code === '3.1.1') : sc
   const tab = banTay ? 'tay' : sc?.chiaTab && (thamSo.get(sc.chiaTab.q) ?? sc.chiaTab.macDinh)
   const man = <ManTheoDuongDan />

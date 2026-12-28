@@ -119,7 +119,7 @@ const banSinhButToan = (modKey: string, code: string | undefined, cfgR: { dongPo
 const banTayCongNo = (modKey: string, cfgR: { prefix?: string; dongPos?: boolean }, r: Row) => modKey === 'ban-hang' && Boolean(r._posBan || cfgR.dongPos || cfgR.prefix === 'BNB')
 
 /** Tk công nợ của chứng từ bán hàng lập tay: ưu tiên 1 Tk user chọn ở đầu phiếu, hoặc Giá trị mặc định của chứng từ tại cửa hàng; ưu tiên 2 Tk công nợ ở danh mục Đối tượng; cuối cùng 131 */
-function tkCongNoBanTay(s: { donVi: string; goi?: string }, r: Row, prefix?: string, tkSua?: string): string {
+export function tkCongNoBanTay(s: { donVi: string; goi?: string }, r: Row, prefix?: string, tkSua?: string): string {
   if (tkSua) return tkSua
   const ch = CUA_HANG.find(c => c.ten === r.cn || c.id === r.cn)
   const md = ch ? macDinhCuaHang(s.donVi, prefix === 'BNB' ? '3.1.3' : prefix === 'BDV' ? '3.1.2' : prefix === 'TLB' ? '3.1.4' : '3.1.1', ch.id) : {}
@@ -127,7 +127,7 @@ function tkCongNoBanTay(s: { donVi: string; goi?: string }, r: Row, prefix?: str
 }
 
 /** Tk công nợ mặc định của phiếu mua khi user chưa chọn ở đầu phiếu: Giá trị mặc định của chứng từ tại cửa hàng, rồi Tk công nợ của NCC ở danh mục Đối tượng, rồi 331 (mua nội bộ 336) */
-function tkCnMuaMd(s: { donVi: string }, r: Row, code: string | undefined, prefix?: string): string {
+export function tkCnMuaMd(s: { donVi: string }, r: Row, code: string | undefined, prefix?: string): string {
   const ch = CUA_HANG.find(c => c.ten === r.cn || c.id === r.cn)
   const md = ch && code ? macDinhCuaHang(s.donVi, code, ch.id) : {}
   return md['dau:tkCn'] || tkCongNoDoiTuong(String(r.doiTuong ?? '')) || (prefix === 'MNB' ? '336' : '331')

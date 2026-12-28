@@ -21,6 +21,9 @@ import { MChonKhoangNgay } from './MChonKhoangNgay'
 import { MDsChungTuChuan, MDsDongPhieu, HangTabsBanHang } from './MDsChungTuChuan'
 import { quayLaiMobile } from './quayLai'
 import { MChungTu } from './MChungTu'
+import { MButToan } from './MButToan'
+import { capPhieu } from './capButToan'
+import { kieuGhiSoDv } from '../../app/plan'
 import { useDongChungTu } from '../generic/VoucherScreen'
 
 type KhoaLoc = 'cn' | 'kh' | 'lo' | 'hd'
@@ -70,6 +73,7 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
   const [moChon, setMoChon] = useState<KhoaLoc | null>(null)
   const [idXem, setIdXem] = useState<string | null>(idMo ?? null)
   const [moHd, setMoHd] = useState(false)
+  const [tabCt, setTabCt] = useState<'ct' | 'ht'>('ct')
   // Hoá đơn đang xem: của chứng từ này, hoá đơn gốc bị thay thế, điều chỉnh, hoặc bản dự thảo (T838)
   const [xemHd, setXemHd] = useState<{ r: Row; hd: HdDaXuat; nhap?: boolean } | null>(null)
 
@@ -126,6 +130,11 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
       dt: cong(d => dtDong(d)), thue: cong(d => d.thue), giamThue: tyLe ? cong(d => giamThueHang(dtDong(d), d.ma)) : 0,
     }
   }, [dsDong, tyLe])
+
+  // Tab Hạch toán gói Pro (T1172). Đổi sang chứng từ khác thì về tab Chi tiết
+  const coHt = kieuGhiSoDv(s) === 'noco'
+  const capCt = useMemo(() => (ct && coHt && sc.voucher ? capPhieu({ s, mod, sc, cfg: sc.voucher, row: ct, dong: dsDong }) : []), [ct, coHt, s, mod, sc, dsDong])
+  useEffect(() => { setTabCt('ct') }, [idXem])
 
   // Như web: Xuất HĐĐT với chứng từ bán chưa có hoá đơn; Trả lại với chứng từ bán, hoá đơn thay thế chưa bị thay thế (T763, T815)
   const manTra = timMan('ban-hang', '3-1-4').sc
@@ -334,7 +343,14 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
             </div>
 
             {/* Không có tab Lịch sử: lịch sử sửa của bản mẫu là dữ liệu phiếu mua, không hợp chứng từ bán */}
-            <>
+            {coHt && (
+              <div className="m-pb-tabs" role="tablist">
+                {([['ct', 'Chi tiết'], ['ht', 'Hạch toán']] as const).map(([k, ten]) => (
+                  <button key={k} type="button" role="tab" aria-selected={tabCt === k} className={`m-pb-tab-btn${tabCt === k ? ' on' : ''}`} onClick={() => setTabCt(k)}>{ten}</button>
+                ))}
+              </div>
+            )}
+            {coHt && tabCt === 'ht' ? <MButToan cap={capCt} /> : <>
                 <div className="m-pb-nhom">THÔNG TIN CHUNG</div>
                 <div className="m-pb-the m-pb-the-gon m-t655-gon">
                   <Dg nhan="Khách hàng" dam>{ct.doiTuong || 'Khách lẻ'}</Dg>
@@ -423,7 +439,7 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
                     <div className="m-t600-tong-dong tong-chinh"><span>Tổng tiền</span><span className="bold num">{money(Number(ct.tong ?? 0))} đ</span></div>
                   </div>
                 </div>
-            </>
+            </>}
           </div>
 
           {/* Chân ghim như phiếu nhập mua: Trả lại nút phụ, Xuất HĐĐT nút chính; không còn tiện ích thì không có chân */}

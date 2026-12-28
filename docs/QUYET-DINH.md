@@ -1658,4 +1658,14 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - Mỗi mã số thuế dùng thử một lần, tính chung Plus và Pro. Xem gói khác hoặc quay về gói cũ thì ngày dùng thử vẫn tính tiếp.
 - Riêng bản demo: tải lại trang (F5) thì xoá lượt dùng thử để thử lại được (Trum chốt). Bản thật không làm vậy.
 
-## QD156. Điện thoại gói Pro giống gói Plus, thêm tab Hạch toán (đang soạn)
+## QD156. Điện thoại gói Pro giống gói Plus, thêm tab Hạch toán (28/12/2026)
+
+- dinhlanphuongipacc chốt 28/12/2026 (T1172). Chỉ áp dụng cho điện thoại, web giữ nguyên.
+- Menu và giao diện chứng từ gói Pro lấy gói Plus làm chuẩn. Bán hàng POS không có tab Hoá đơn bán hàng, Bán nội bộ. Mua hàng không có tab Chi phí mua hàng. Chi phí chờ phân bổ không có tab Tăng, giảm CCDC và Kiểm kê CCDC.
+- Gói Pro giữ ba menu riêng: Kê khai mua vào, Danh sách TSCĐ, Xuất sản xuất. Kê khai thuế vẫn chỉ có ở gói Plus.
+- Chứng từ gói Pro có tab Hạch toán như Mua hàng. Bút toán của dòng hàng nào thì ghi tên hàng hoá đó, kể cả dòng thuế.
+- Thu chi (Tiền mặt, Ngân hàng, Chuyển quỹ) không có tab Hạch toán. TK Nợ, TK Có nằm ở Chi tiết và màn lập phiếu, có tab Đính kèm.
+- Kiểm kê có tab Hạch toán: hàng thiếu Nợ 1381, Có tài khoản kho; hàng thừa Nợ tài khoản kho, Có 3381. Tài khoản do agent lấy từ cấu hình phiếu điều chỉnh.
+- Phiếu Xuất, Nhập điều chỉnh sinh từ kiểm kê không có tab Hạch toán, để không ghi hai lần (agent đề xuất, đã làm).
+- Gói Pro chỉ hiện VAT, không hiện Giảm thuế GTGT. Hạn thanh toán bỏ khỏi giao diện, dữ liệu đã lưu vẫn giữ.
+- Gói Pro giữ trạng thái, bộ lọc và nút Ghi sổ theo QD81. dinhlanphuongipacc nói gói Plus cũng có trạng thái này, trái với QD81: chờ Trum chốt, chưa sửa gói Plus.

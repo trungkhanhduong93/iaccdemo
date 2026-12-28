@@ -5,6 +5,7 @@ export interface CapButToan {
   no: { so: string; ten: string }
   co: { so: string; ten: string }
   dg: string
+  hang?: string   // tên hàng hoá của dòng sinh ra bút toán (T1172)
   tien: number
 }
 
@@ -30,6 +31,7 @@ export const MButToan: FC<{ cap: CapButToan[] }> = ({ cap }) => {
               <span>{c.dg}</span>
               <b className="num">{money(c.tien)}</b>
             </div>
+            {c.hang && <div className="m-t1172-hang">Hàng hoá: {c.hang}</div>}
             <div className="m-t600-bt-dong-tk">
               <span className="m-t600-chip-no">Nợ</span>
               <b>{c.no.so}</b>

@@ -4,6 +4,11 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 28/12/2026
 
+- T1172: Điện thoại gói Pro: menu Nghiệp vụ và giao diện chứng từ giống gói Plus. Chứng từ bán hàng lập trên điện thoại hiện ở web và ngược lại.
+- T1172: Điện thoại gói Pro: chứng từ bán hàng, mua hàng, kho, kiểm kê, tổng hợp có tab Hạch toán, mỗi bút toán ghi tên hàng hoá.
+- T1172: Điện thoại gói Pro: phiếu chuyển quỹ có tab Đính kèm, TK Nợ, TK Có chuyển vào tab Chi tiết.
+- T1172: Điện thoại gói Pro: lập chứng từ bán hàng có ô Xuất kho BH, lưu xong tạo luôn phiếu xuất kho bán hàng.
+- T1172: Điện thoại gói Pro: bỏ Hạn thanh toán trên phiếu bán hàng, trả lại hàng bán, mua hàng.
 - T1171: Danh mục cửa hàng bỏ nút đồng bộ cửa hàng từ FABi, cả web và điện thoại. Thêm cửa hàng ở màn Gói thuê bao.
 - T1171: Gói Standard thêm cửa hàng miễn phí. Gói Plus, Pro mua gói xong thì cửa hàng mới vào danh sách.
 - T1171: Trang Quản lý đơn vị: gán, chuyển, thêm cửa hàng vào đơn vị gói Plus, Pro thì mở màn mua gói cho cửa hàng đó.
