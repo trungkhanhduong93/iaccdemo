@@ -310,9 +310,9 @@ export function chiaTheo(tong: number, ty: number[], tron = 1000) {
 }
 /** Khách lấy hoá đơn GTGT trên đơn POS (mẫu, T613) */
 const KHACH_VAT = [
-  { ten: 'HỘ KINH DOANH NGUYỄN THỊ MAI TRANG 83', diaChi: '16 Tuệ Tĩnh, Phường Hai Bà Trưng, Thành phố Hà Nội', mst: '001183043719', nguoiMua: 'Nguyễn Văn An' },
-  { ten: 'CÔNG TY TNHH THƯƠNG MẠI MINH PHÁT', diaChi: '25 Lý Thường Kiệt, Phường Cửa Nam, Thành phố Hà Nội', mst: '0108765432', nguoiMua: 'Trần Thu Hà' },
-  { ten: 'CÔNG TY CỔ PHẦN TRUYỀN THÔNG SAO VIỆT', diaChi: '88 Láng Hạ, Phường Láng, Thành phố Hà Nội', mst: '0105123987', nguoiMua: 'Lê Minh Quân' },
+  { ten: 'HỘ KINH DOANH NGUYỄN THỊ MAI TRANG 83', diaChi: '16 Tuệ Tĩnh, Phường Hai Bà Trưng, Thành phố Hà Nội', mst: '001183043719', nguoiMua: 'Nguyễn Văn An', email: 'maitrang83@example.com' },
+  { ten: 'CÔNG TY TNHH THƯƠNG MẠI MINH PHÁT', diaChi: '25 Lý Thường Kiệt, Phường Cửa Nam, Thành phố Hà Nội', mst: '0108765432', nguoiMua: 'Trần Thu Hà', email: 'ketoan@minhphat.example.com' },
+  { ten: 'CÔNG TY CỔ PHẦN TRUYỀN THÔNG SAO VIỆT', diaChi: '88 Láng Hạ, Phường Láng, Thành phố Hà Nội', mst: '0105123987', nguoiMua: 'Lê Minh Quân', email: 'hoadon@saoviet.example.com' },
 ]
 /** Thông tin đơn POS của một hoá đơn FABi (T613): số đơn trên bill theo thứ tự trong ngày; khoảng một phần ba đơn khách lấy hoá đơn GTGT */
 export function donPosCua(x: XPos) {
@@ -333,7 +333,7 @@ export function hdFabi(x: XPos, tyLe: boolean): Row {
   const hd: HdDaXuat = { mau: hoaDon.kyHieu[0], kyHieu: hoaDon.kyHieu.slice(1), so: hoaDon.so, ngay: hoaDon.ngay, ma: `M${hoaDon.kyHieu.slice(2, 4)}-${(0x2b1c07 + Number(hoaDon.so) * 7919).toString(16).toUpperCase()}`, traCuu: hoaDon.maTraCuu,
     nguoiMua: khach?.nguoiMua, truoc: x.dt, thue: tyLe ? giam : x.vat, tong: tyLe ? x.dt - giam : x.dt + x.vat }
   return { _hdPos: hd, mauKhHd: hoaDon.kyHieu, hddt: hoaDon.so, _dong: dongCuaPhieu(x), _khongLayHd: !khach,
-    ...(khach ? { _khachHd: { ...KHACH_TRONG, loai: 'cty', tenDv: khach.ten, mst: khach.mst, diaChi: khach.diaChi, tenNm: khach.nguoiMua } } : {}) }
+    ...(khach ? { _khachHd: { ...KHACH_TRONG, loai: 'cty', tenDv: khach.ten, mst: khach.mst, diaChi: khach.diaChi, tenNm: khach.nguoiMua, email: khach.email } } : {}) }
 }
 /** Hoá đơn của dòng danh sách: hoá đơn phát hành ở phần mềm, hoặc hoá đơn FABi xuất tại máy POS (T802) */
 const hdDong = (r: Row) => hdCua(r) ?? (r._hdPos as HdDaXuat | undefined)

@@ -682,6 +682,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
                     <Dg nhan="Ký hiệu">{dp.hoaDon.kyHieu}</Dg>
                     {/* Tên đơn vị mua ghi trên hoá đơn VAT, cùng nguồn với ô Thông tin VAT trên web (T1020) */}
                     <Dg nhan="Thông tin VAT">{(ctHd?._khachHd as { tenDv?: string } | undefined)?.tenDv}</Dg>
+                    <Dg nhan="Email">{dp.khach?.email || '—'}</Dg>
                   </div>
                 </>
               )}
