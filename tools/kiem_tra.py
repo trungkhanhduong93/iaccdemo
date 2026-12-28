@@ -5854,6 +5854,70 @@ def kiem_tra_t1132_tscd():
     return loi
 
 
+def kiem_tra_t1194_lich_su_the_cp():
+    """Kiểm tra T1194: tab Lịch sử của thẻ chi phí phân bổ hiện đúng thao tác của thẻ, sửa thẻ thì có thêm dòng."""
+    loi = []
+    t0 = time.time()
+    print('Kiểm tra T1194: Lịch sử thẻ chi phí phân bổ (Free, Plus, Pro):')
+
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel='chrome')
+        try:
+            for goi, the, goc in (('S', 'TCP2601-0005', 'BN2601-0002'), ('PL', 'TCP2611-0007', 'PC2611-0150'), ('PR', 'TCP2601-0005', 'BN2601-0002')):
+                pg = b.new_page(viewport={'width': 1440, 'height': 900})
+                pg.set_default_timeout(10000)
+                con = []
+                pg.on('console', lambda m: con.append(m.text) if m.type == 'error' else None)
+                pg.on('pageerror', lambda e: con.append(str(e)))
+                pg.goto(URL + '#/dang-nhap')
+                pg.wait_for_selector('.auth-box')
+                pg.evaluate(f"localStorage.setItem('iacc-cloud-session', {json.dumps(phien(goi))})")
+                pg.goto(f'{URL}?goi={goi}&p=t1194#/app/ccdc/8-1-1?mo={the}')
+                tab = pg.locator('.pn-duoi .tabs button')
+
+                def mo_lich_su():
+                    tab.filter(has_text='Lịch sử').click()
+                    pg.wait_for_selector('.ls-g-ev')
+
+                # H1: chỉ thao tác của thẻ, không dính phiếu mua hàng mẫu
+                mo_lich_su()
+                chu = pg.locator('.ls-g').inner_text()
+                if 'Điện lực' in chu or 'MH2610' in chu:
+                    loi.append(f'H1 {goi}: thẻ {the} vẫn hiện lịch sử phiếu mua hàng MH2610-0022')
+                if 'Ghi tăng thẻ' not in chu or f'Tạo từ chứng từ {goc}.' not in chu:
+                    loi.append(f'H1 {goi}: thẻ {the} thiếu dòng Ghi tăng thẻ từ {goc}')
+                truoc = pg.locator('.ls-g-ev').count()
+
+                # H2: lưu mà không đổi gì thì không thêm dòng; đổi số tháng thì thêm đúng 1 dòng, 1 trường
+                for thang in (None, '10'):
+                    pg.locator('button:visible', has_text='Sửa (Ctrl+E)').click()
+                    if thang:
+                        tab.first.click()
+                        pg.get_by_label('Số tháng phân bổ dòng 1').fill(thang)
+                    pg.get_by_role('button', name='Lưu', exact=True).click()
+                    pg.locator('.pn-duoi').wait_for(state='detached')
+                    pg.evaluate("location.hash = '#/app/ccdc/8-1-1'")
+                    pg.wait_for_timeout(200)
+                    pg.evaluate(f"location.hash = '#/app/ccdc/8-1-1?mo={the}'")
+                    mo_lich_su()
+                    so_ev, mong = pg.locator('.ls-g-ev').count(), truoc + (1 if thang else 0)
+                    if so_ev != mong:
+                        loi.append(f'H2 {goi}: sau khi lưu (số tháng {thang or "giữ nguyên"}) có {so_ev} dòng lịch sử, kỳ vọng {mong}')
+                ev = pg.locator('.ls-g-ev').first
+                ev_chu = ev.inner_text()
+                if 'Sửa thẻ' not in ev_chu or ev.locator('.ls-g-r').count() != 1 or '12 tháng' not in ev_chu or '10 tháng' not in ev_chu:
+                    loi.append(f'H2 {goi}: dòng Sửa thẻ sai ({ev_chu.replace(chr(10), " | ")})')
+                if con:
+                    loi.append(f'{goi}: lỗi console: {con[0][:160]}')
+                pg.close()
+        except Exception as e:
+            loi.append(f'T1194 dừng giữa chừng: {str(e)[:300]}')
+        finally:
+            b.close()
+    print(f'  {time.time() - t0:.0f} giây, {len(loi)} lỗi')
+    return loi
+
+
 def kiem_tra_t1192_the_tscd():
     """Kiểm tra T1192 + T1193: 3 tab dưới, ô Số phiếu, Diễn giải, và Lịch sử thẻ TSCĐ."""
     loi = []
@@ -6306,6 +6370,7 @@ def main():
     loi += kiem_tra_t870_the_kho()
     loi += kiem_tra_t1132_tscd()
     loi += kiem_tra_t1192_the_tscd()
+    loi += kiem_tra_t1194_lich_su_the_cp()
     loi += kiem_tra_t1138_chuyen_quy()
     if loi:
         print(f'{len(loi)} LỖI:')

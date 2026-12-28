@@ -17,6 +17,7 @@ import { dsTaiSan } from '../tscd/kho-ts'
 import { createElement, type ReactNode } from 'react'
 import type { Col, Row } from '../types'
 import type { Goi } from '../../app/plan'
+import type { DongLichSu } from '../../ui/mobile/MLichSu'
 import type { CheDo } from '../../app/che-do'
 import type { AnhHuongThongBao } from '../../ui/ThongBao'
 
@@ -169,7 +170,9 @@ export interface CauHinhDM {
   anPhuDe?: boolean                                  // không hiện dòng phụ (mã, tên) dưới tên panel
   anPhuDeMoi?: boolean                               // không hiện dòng phụ dưới tên panel khi thêm mới
   soQuocTe?: boolean                                 // ô số, ô tiền gõ có ngăn nghìn ngay khi gõ, lưu dạng chuẩn; hiện kiểu Việt Nam 1.234.567,89 (T284)
-  toanMan?: { icon: string }                         // mở toàn màn hình như form chứng từ, khối lưới thành tab cạnh tab Lịch sử
+  // Mở toàn màn hình như form chứng từ, khối lưới thành tab cạnh tab Lịch sử. id: khoá nhật ký của dòng; lichSuMau: thao tác có sẵn của dòng mẫu;
+  // moTaDoi: câu ghi nhật ký khi lưu, cu null là thêm mới, trả rỗng thì không ghi (T1194)
+  toanMan?: { icon: string; id: (v: Record<string, any>) => string; lichSuMau: (v: Record<string, any>, goi: Goi) => DongLichSu[]; moTaDoi: (cu: Record<string, any> | null, moi: Record<string, any>) => string }
   haiCot?: boolean                                   // lưới ô nhập luôn 2 cột như form iFaster (T154)
   chiSua?: string[]                                  // mở dòng có sẵn chỉ sửa được các ô này, ô khác khoá (T334)
   chiSuaKhi?: (v: Record<string, any>) => boolean    // chiSua chỉ áp cho dòng thoả điều kiện, vd lý do nguồn FABi (T708); thiếu thì áp mọi dòng có sẵn

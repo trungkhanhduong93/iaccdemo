@@ -14,7 +14,8 @@ import { chiTietTheoTk, heThongTk, locTkChiTiet, loiTkTongHop } from '../danh-mu
 import { dsChiTiet } from '../tien/dinh-khoan-pro'
 import { ghiNhatKy } from '../../ui/generic/daXoa'
 import { Icon } from '../../ui/Icon'
-import { docSoQT, nhapSoQT, soQT } from '../../ui/format'
+import { docSoQT, money, nhapSoQT, soQT } from '../../ui/format'
+import type { DongLichSu } from '../../ui/mobile/MLichSu'
 import { ONgay } from '../../ui/ChonNgay'
 import { Popover } from '../../ui/Dropdown'
 
@@ -194,6 +195,52 @@ export function useBanPhanBo() {
 /** Kỳ tính vào đã phân bổ: gói Plus, Pro chỉ kỳ đã kích hoạt */
 const kyTinh = (v: V, goi: Goi | undefined, ky: number) => !goi || !canKichHoat(goi) || daPhanBoKy(v, ky)
 
+/** Thao tác có sẵn của thẻ cho tab Lịch sử, web và điện thoại dùng chung (T590, T1194) */
+export function lichSuMauThe(v: V, goi: Goi): DongLichSu[] {
+  const ds: DongLichSu[] = []
+  const kyDau = Math.min(...(v.dong as DongPb[] ?? []).map(d => Math.floor((ngaySo(ngayBd(v, d)) || ngaySo(String(v.ngay))) / 100)))
+  if (kyDau < kyNay() && kyTinh(v, goi, kyDau)) {
+    const y = Math.floor(kyDau / 100), m = kyDau % 100
+    ds.push({ luc: `${cuoiThang(y, m)} 17:00`, ai: 'Hệ thống', tenViec: `Phân bổ kỳ ${pad(m)}/${y}`, loai: 'ghi_so', noiDung: `Hạch toán chi phí phân bổ tháng ${pad(m)}/${y}.` })
+  }
+  ds.push({ luc: `${v.ngay} 08:30`, ai: 'Trần Thu Hà', tenViec: viecTaoThe(v), loai: 'tao', noiDung: v.soCt ? `Tạo từ chứng từ ${v.soCt}.` : laDau(v) ? 'Nhập số dư đầu kỳ.' : '' })
+  return ds
+}
+const viecTaoThe = (v: V) => laDau(v) ? 'Nhập thẻ dư đầu kỳ' : 'Ghi tăng thẻ'
+
+/** Câu ghi nhật ký khi lưu thẻ: "Sửa thẻ: Trường: cũ → mới; ..." để tab Lịch sử tách ra; không đổi gì thì trả rỗng */
+export function moTaDoiThe(cu: V | null, moi: V): string {
+  if (!cu) return viecTaoThe(moi)
+  const doi: string[] = []
+  const sach = (x: unknown) => String(x || 'trống').replace(/; /g, ', ').replace(/ → /g, ' - ').replace(/: /g, ' - ')   // các dấu này để tachDoi tách trường
+  const ghi = (nhan: string, a: unknown, b: unknown) => { if (String(a ?? '') !== String(b ?? '')) doi.push(`${nhan}: ${sach(a)} → ${sach(b)}`) }
+  ghi('Tên thẻ', cu.ten, moi.ten)
+  ghi('Loại thẻ', cu.loai, moi.loai)
+  ghi('Ngày ghi tăng', cu.ngay, moi.ngay)
+  ghi('Lý do nghiệp vụ', cu.lyDoCt, moi.lyDoCt)
+  const dc = (cu.dong ?? []) as DongPb[], dm = (moi.dong ?? []) as DongPb[]
+  // Cùng số dòng thì so theo thứ tự; thêm, xoá dòng thì so theo mã
+  const cap = dc.map((a, i) => dc.length === dm.length ? dm[i] : dm.find(b => b.ma === a.ma))
+  dc.forEach((a, i) => {
+    const b = cap[i], ten = sach(a.ten || a.ma || cu.ten)
+    if (!b) { doi.push(`Xoá dòng ${ten}`); return }
+    const tien = (x: unknown) => `${money(so(x))} đ`, ngung = (d: DongPb) => d.ngung ? d.ngayNgung : 'Không'
+    ghi(`Tên dòng ${a.ma ?? ''}`.trim(), a.ten, b.ten)
+    ghi(`Số tiền · ${ten}`, tien(a.gt), tien(b.gt))
+    ghi(`Số tháng phân bổ · ${ten}`, `${so(a.ky)} tháng`, `${so(b.ky)} tháng`)
+    ghi(`Ngày bắt đầu phân bổ · ${ten}`, ngayBd(cu, a), ngayBd(moi, b))
+    ghi(`Ngày ngừng phân bổ · ${ten}`, ngung(a), ngung(b))
+    ghi(`TK chi phí trả trước · ${ten}`, tkTtCua(a), tkTtCua(b))
+    ghi(`TK chi phí · ${ten}`, tkCpCua(a), tkCpCua(b))
+    if (JSON.stringify(a._pbSua ?? {}) !== JSON.stringify(b._pbSua ?? {})) {
+      const nhan = (d: DongPb) => { const n = Object.keys(d._pbSua ?? {}).length; return n ? `Sửa ${n} kỳ` : 'Chia đều' }
+      doi.push(`Số tiền từng kỳ · ${ten}: ${nhan(a)} → ${nhan(b)}`)
+    }
+  })
+  dm.filter(b => !cap.includes(b)).forEach(b => doi.push(`Thêm dòng ${sach(b.ten || b.ma)}`))
+  return doi.length ? `Sửa thẻ: ${doi.join('; ')}` : ''
+}
+
 /** Đã phân bổ tới tháng hiện tại theo ngày máy và còn lại hiện tại của một dòng (T437); gói Plus, Pro chỉ cộng kỳ Đã phân bổ (T438) */
 export function hienTaiDong(v: V, d: DongPb, goi?: Goi) {
   const n = new Date(), kyHt = n.getFullYear() * 100 + n.getMonth() + 1
@@ -340,7 +387,7 @@ function NutBoPb({ the, i, j, ngay, tien, ten, dong, doi }: { the: V; i: number;
       const cuoi = lichDong(the, dong[i]).filter(k => !k.bo).pop()!.ngay
       boPhanBoKy(the.soThe, i, j)
       const them = lichDong(the, dong[i]).filter(k => k.them).pop()?.ngay ?? cuoi
-      ghiNhatKy('ccdc/8-1-1', String(the.soThe), String(the.soThe), s.ten, `Sửa thẻ, bỏ phân bổ kỳ ${ngay.slice(3)} của ${ten}, số tiền ${soQT(tien)} chuyển sang kỳ ${them.slice(3)}`)
+      ghiNhatKy('dm/8-1-1', String(the.soThe), String(the.soThe), s.ten, `Sửa thẻ, bỏ phân bổ kỳ ${ngay.slice(3)} của ${ten}, số tiền ${soQT(tien)} chuyển sang kỳ ${them.slice(3)}`)
       toast(`Đã bỏ phân bổ kỳ ${ngay.slice(3)}, thêm kỳ ${them.slice(3)}`)
       doi('dong', [...dong])   // vẽ lại lịch
     }}>Bỏ phân bổ</button>
@@ -409,7 +456,7 @@ function OThang({ v, ten, onDoi }: { v: unknown; ten: string; onDoi: (s: string)
 export const THE_PHAN_BO: CauHinhDM = {
   ten: 'thẻ chi phí phân bổ',
   moTa: 'Dùng cho các khoản chi phí cần phân bổ: Tài sản cố định, Công cụ dụng cụ, chi phí trả trước',
-  toanMan: { icon: 'phanbo' },
+  toanMan: { icon: 'phanbo', id: v => String(v.soThe ?? ''), lichSuMau: lichSuMauThe, moTaDoi: moTaDoiThe },
   // Tiện ích (T297): thẻ ghi tăng, thẻ dư đầu kỳ đều xoá được; chỉ thẻ dư đầu kỳ sao chép (giữ dòng, bỏ ngừng phân bổ, số thẻ đánh mới)
   tienIch: {
     xoa: () => true,

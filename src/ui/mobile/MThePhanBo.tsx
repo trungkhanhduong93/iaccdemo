@@ -4,13 +4,13 @@
 import { useState, type FC, type KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 import type { Goi } from '../../app/plan'
-import { canKichHoat, daPhanBoKy, daPhanBoToiKy, kyNay, lichDong, ngayBd, tinhDong, type DongPb } from '../../modules/ccdc/the-phan-bo'
+import { canKichHoat, daPhanBoKy, daPhanBoToiKy, kyNay, lichDong, lichSuMauThe, moTaDoiThe, ngayBd, tinhDong, type DongPb } from '../../modules/ccdc/the-phan-bo'
 import { LY_PHAN_BO_TEN } from '../../data/mock'
 import { docSoQT, money } from '../format'
 import { Icon } from '../Icon'
 import { LichDon } from '../ChonNgay'
 import { ThongBao } from '../ThongBao'
-import { MLichSu, type DongLichSu } from './MLichSu'
+import { MLichSu } from './MLichSu'
 
 export type TheMobile = {
   soThe: string
@@ -159,18 +159,6 @@ const TabLich: FC<{ t: TheMobile; goi: Goi }> = ({ t, goi }) => {
   )
 }
 
-/** Thao tác mẫu của thẻ cho tab Lịch sử (cùng khuôn Lịch sử phiếu thu chi) */
-function lichSuMau(t: TheMobile): DongLichSu[] {
-  const ds: DongLichSu[] = []
-  const kyDau = Math.min(...t.dong.map(d => thangCua(ngayBd(t, d) || t.ngay)))
-  if (kyDau && kyDau < kyNay()) {
-    const c = new Date(Math.floor(kyDau / 100), kyDau % 100, 0)
-    ds.push({ luc: `${String(c.getDate()).padStart(2, '0')}/${String(c.getMonth() + 1).padStart(2, '0')}/${c.getFullYear()} 17:00`, ai: 'Hệ thống', tenViec: `Phân bổ kỳ ${tenThang(kyDau)}`, loai: 'ghi_so', noiDung: `Hạch toán chi phí phân bổ tháng ${tenThang(kyDau)}.` })
-  }
-  ds.push({ luc: `${t.ngay} 08:30`, ai: 'Trần Thu Hà', tenViec: laDau(t) ? 'Nhập thẻ dư đầu kỳ' : 'Ghi tăng thẻ', loai: 'tao', noiDung: t.soCt ? `Tạo từ chứng từ ${t.soCt}.` : 'Nhập số dư đầu kỳ.' })
-  return ds
-}
-
 /** Nội dung màn xem thẻ: khối tổng quan (có Ngày ghi tăng), 3 tab */
 export const MTheNoiDung: FC<{ t: TheMobile; goi: Goi }> = ({ t, goi }) => {
   const [tab, setTab] = useState<'chitiet' | 'lichpb' | 'lichsu'>('chitiet')
@@ -239,7 +227,7 @@ export const MTheNoiDung: FC<{ t: TheMobile; goi: Goi }> = ({ t, goi }) => {
         </>
       )}
       {tab === 'lichpb' && <TabLich t={t} goi={goi} />}
-      {tab === 'lichsu' && <div className="m-tpb-ls"><MLichSu goi={goi} man="dm/8-1-1" id={t.soThe} mau={lichSuMau(t)} /></div>}
+      {tab === 'lichsu' && <div className="m-tpb-ls"><MLichSu goi={goi} man="dm/8-1-1" id={t.soThe} mau={lichSuMauThe(t, goi)} /></div>}
     </div>
   )
 }
@@ -261,21 +249,6 @@ const ONgayO: FC<{ v: unknown; doCanh?: boolean }> = ({ v, doCanh }) => (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
   </span>
 )
-
-/** Đổi của thẻ khi lưu, ghi vào nhật ký "Sửa thẻ: Trường: cũ → mới; ..." để tab Lịch sử tách ra */
-function moTaDoi(cu: TheMobile, moi: TheMobile): string {
-  const doi: string[] = []
-  if (cu.ten !== moi.ten) doi.push(`Tên thẻ: ${cu.ten} → ${moi.ten}`)
-  cu.dong.forEach((a, i) => {
-    const b = moi.dong[i], ten = a.ten || cu.ten
-    if (so(a.gt) !== so(b.gt)) doi.push(`Số tiền · ${ten}: ${money(so(a.gt))} đ → ${money(so(b.gt))} đ`)
-    if (so(a.ky) !== so(b.ky)) doi.push(`Số tháng phân bổ · ${ten}: ${so(a.ky)} tháng → ${so(b.ky)} tháng`)
-    if (a.ngayPb !== b.ngayPb) doi.push(`Ngày bắt đầu phân bổ · ${ten}: ${a.ngayPb} → ${b.ngayPb}`)
-    if ((a.ngung ? a.ngayNgung : '') !== (b.ngung ? b.ngayNgung : '')) doi.push(`Ngày ngừng phân bổ · ${ten}: ${a.ngung ? a.ngayNgung : 'Không'} → ${b.ngung ? b.ngayNgung : 'Không'}`)
-    if (JSON.stringify(a._pbSua ?? {}) !== JSON.stringify(b._pbSua ?? {})) doi.push(`Số tiền từng kỳ · ${ten}: Chia đều → Sửa ${Object.keys(b._pbSua ?? {}).length} kỳ`)
-  })
-  return doi.length ? `Sửa thẻ: ${doi.join('; ')}` : 'Sửa thẻ'
-}
 
 /** Ngày ngừng mặc định khi bật: hôm nay (Free, Standard: cuối tháng này), không sớm hơn ngày bắt đầu phân bổ — như web */
 function ngayNgungMd(bd: string, goi: Goi): string {
@@ -314,7 +287,7 @@ export const MTheSua: FC<{ t: TheMobile; goi: Goi; onHuy: () => void; onLuu: (mo
     if (ng >= 0) return baoLoi(`Mục ${ng + 1}: ngày ngừng phân bổ phải sau hoặc bằng ngày bắt đầu phân bổ`)
     const lech = x.dong.findIndex(d => Math.round(lechDong(x, d)) !== 0)
     if (lech >= 0) { setDr(x); setHoi(lech); return }
-    onLuu({ ...x, gt: gtThe(x) }, moTaDoi(t, x))
+    onLuu({ ...x, gt: gtThe(x) }, moTaDoiThe(t, x) || 'Sửa thẻ')
   }
   // Điều chỉnh: dồn chênh lệch vào kỳ cuối còn phân bổ (không phải kỳ ngừng, không phải kỳ nhận phần còn lại)
   const dieuChinh = () => {

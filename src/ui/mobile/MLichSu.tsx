@@ -36,7 +36,7 @@ export interface DongLichSu {
 }
 
 function phanLoai(viec: string): LoaiThaoTac {
-  if (/Thêm|Tạo|Lập mới/i.test(viec)) return 'tao'
+  if (/^(Ghi tăng thẻ|Nhập thẻ dư đầu kỳ)$|^(?!Sửa thẻ).*(Thêm|Tạo|Lập mới)/i.test(viec)) return 'tao'
   if (/Ghi sổ|Lưu chứng từ|Tính khấu hao/i.test(viec)) return 'ghi_so'
   if (/Xoá|Xóa/i.test(viec)) return 'xoa'
   return 'sua'
@@ -92,7 +92,8 @@ function tachDoi(viec: string): { tenViec: string; doi?: TruongDoi[]; tongCu?: n
 export function useDongLichSu(goi: Goi, man: string, id: string, mau?: DongLichSu[]): DongLichSu[] {
   const phien = useNhatKy(man, id)
 
-  const dsMau: DongLichSu[] = mau ? mau : (id.startsWith('moi-') || phien.some(x => /^(Thêm mới|Lập mới) chứng từ/.test(x.viec)))
+  // Dòng tạo trong phiên đã có thao tác tạo thật thì không kèm thao tác mẫu (T1194)
+  const dsMau: DongLichSu[] = mau ? (mau.some(m => m.loai === 'tao' && phien.some(x => x.viec === m.tenViec)) ? [] : mau) : (id.startsWith('moi-') || phien.some(x => /^(Thêm mới|Lập mới) chứng từ/.test(x.viec)))
     ? []
     : [
         {

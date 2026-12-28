@@ -46,7 +46,7 @@ import { HOM_NAY } from '../../data/mock'
 import { dmy } from '../format'
 import { addCatalogRow, suaCatalogRow, useAddedCatalogRows, sinhMaKeTiep, apGhiDe, useCatalogVersion, useDanhDauNhap, ghiDeCatalogRow } from './danhMucStore'
 import { theoNhom } from './theoNhom'
-import { suaPhieu, useDaXoa, xoaPhieu } from './daXoa'
+import { ghiNhatKy, suaPhieu, useDaXoa, xoaPhieu } from './daXoa'
 import { HopNhapExcel } from './HopNhapExcel'
 import { CAT_KEYS_NHAP_EXCEL, taiDuLieuDm } from './mauNhapDm'
 
@@ -1124,6 +1124,11 @@ export function CatalogPanel({
     // Đổi nhóm hàng (T1108): ghi nhóm và tài khoản mới lên dòng hàng, kể cả dòng mẫu, để chứng từ lấy đúng tài khoản
     if (s.goi === 'PR' && laHang(scSlug) && dangSua && edit?.ma && formVal.nhom !== edit.nhom)
       ghiDeCatalogRow('1.2', String(edit.ma), Object.fromEntries(O_DOI_THEO_NHOM.map(k => [k, formVal[k]])) as Row)
+    // Form toàn màn có tab Lịch sử: ghi nhật ký thêm, sửa (T1194)
+    if (cauHinh?.toanMan) {
+      const viec = cauHinh.toanMan.moTaDoi(dangSua && edit ? edit : null, formVal), id = cauHinh.toanMan.id(formVal)
+      if (viec) ghiNhatKy(`dm/${scSlug}`, id, id, s.ten, viec)
+    }
     onLuu?.(formVal, themTiep)
     if (themTiep) {
       const resetVal = cauHinh?.moi?.(all, { kieu: formVal._kieu, ngayDauNam: ngayDauNam(s) }) ?? {}
@@ -1452,7 +1457,7 @@ export function CatalogPanel({
                   </div>
                   <div className="pn-khoi-than">
                     {tabTm === 'Lịch sử'
-                      ? <LichSu goi={s.goi} moi={!dangSua} man={`${scSlug}`} id={String(edit.ma ?? '')} />
+                      ? <LichSu goi={s.goi} moi={!dangSua} man={`dm/${scSlug}`} id={cauHinh.toanMan!.id(edit)} mau={cauHinh.toanMan!.lichSuMau(edit, s.goi)} />
                       : (() => { const kh = dsKhoi.find(k => k.ten === tabTm); return kh && <fieldset className="pn-fs" disabled={xem}>{veBang(kh, 0)}</fieldset> })()}
                   </div>
                 </div>
