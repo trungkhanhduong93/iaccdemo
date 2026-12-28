@@ -3,6 +3,7 @@ import type { CheDo } from '../../app/che-do'
 import { CUA_HANG, daKhoaSo, khoaSoDenCua } from '../../data/mock'
 import type { KyTs, TaiSan } from '../../data/tai-san'
 import type { Row } from '../types'
+import { money } from '../../ui/format'
 import { ghiNhatKy, suaPhieu, themPhieu } from '../../ui/generic/daXoa'
 import { LY_DO_KH, MAN_TS, dsTaiSan, lanTinh, soPhieuKe, thangTinhMoiNhat, thieuThongTin } from './kho-ts'
 import { loaiTheoMa } from './loai-ts'
@@ -136,8 +137,35 @@ export function taoTaiSanTuForm(form: FormThe, cheDo: CheDo, tsGoc?: TaiSan): Ta
   }
 }
 
+const sach = (v: string) => (v.trim() || 'trống').replaceAll('; ', ', ').replaceAll(' → ', ' - ')
+
+const TRUONG_THE: [keyof FormThe, string][] = [
+  ['ma', 'Mã tài sản'], ['ten', 'Tên tài sản'], ['loai', 'Loại TSCĐ'], ['soHieu', 'Số hiệu'],
+  ['ngayMua', 'Ngày mua'], ['ngayKh', 'Ngày tính KH'], ['hoaDon', 'Hoá đơn mua'], ['dienGiai', 'Diễn giải'],
+  ['tkNg', 'TK nguyên giá'], ['tkHm', 'TK hao mòn'], ['lyDo', 'Lý do nghiệp vụ'], ['tkCp', 'TK chi phí'],
+  ['boPhan', 'Bộ phận'], ['nguoiDung', 'Người dùng'], ['dvt', 'Đơn vị tính'], ['soLuong', 'Số lượng'],
+  ['nuocSx', 'Nước SX'], ['namSx', 'Năm SX'], ['ch', 'Cửa hàng'],
+  ['nguyenGia', 'Nguyên giá'], ['haoMonDau', 'Hao mòn đầu'], ['soThang', 'Số tháng'],
+]
+
+/** Các ô đổi khi sửa thẻ, mỗi mục `Nhãn: cũ → mới` (T1193) */
+export function doiThe(cu: FormThe, moi: FormThe): string[] {
+  const kq: string[] = []
+  for (const [k, nhan] of TRUONG_THE) {
+    const lay = (f: FormThe) => {
+      if (k === 'ch') return sach(f.ch.trim() ? tenChThe(f.ch.trim()) : '')
+      if (k === 'nguyenGia' || k === 'haoMonDau') return money(f[k])
+      if (k === 'soThang') return String(f.soThang)
+      return sach(String(f[k]))
+    }
+    const a = lay(cu), b = lay(moi)
+    if (a !== b) kq.push(`${nhan}: ${a} → ${b}`)
+  }
+  return kq
+}
+
 /** Lưu phiếu ghi tăng (thêm mới hoặc sửa thẻ) vào kho phiếu TSCD */
-export function luuTheTaiSan(tsLuu: TaiSan, tenNguoi: string, phieuGoc?: Row): { id: string; so: string; thieu: string[] } {
+export function luuTheTaiSan(tsLuu: TaiSan, tenNguoi: string, phieuGoc?: Row, doi: string[] = []): { id: string; so: string; thieu: string[] } {
   const thang = Number(tsLuu.ngayKh.split('/')[1]) || 10
   const dgPhieu = tsLuu.dienGiai || `Ghi tăng ${tsLuu.ten}`
   let id: string
@@ -149,7 +177,7 @@ export function luuTheTaiSan(tsLuu: TaiSan, tenNguoi: string, phieuGoc?: Row): {
       ngay: tsLuu.ngayKh, thang, cn: tenChThe(tsLuu.ch), dienGiai: dgPhieu,
       tien: tsLuu.nguyenGia, tong: tsLuu.nguyenGia, _ts: tsLuu,
     })
-    ghiNhatKy(MAN_TS, id, so, tenNguoi, `Sửa thẻ tài sản ${tsLuu.ma}`)
+    if (doi.length) ghiNhatKy(MAN_TS, id, so, tenNguoi, `Sửa thẻ: ${doi.join('; ')}`)
   } else {
     id = `ts-${tsLuu.ma}-${Date.now()}`
     so = soPhieuKe('TS', tsLuu.ngayKh)
@@ -158,7 +186,7 @@ export function luuTheTaiSan(tsLuu: TaiSan, tenNguoi: string, phieuGoc?: Row): {
       cn: tenChThe(tsLuu.ch), dienGiai: dgPhieu, loai: 'tang',
       tien: tsLuu.nguyenGia, thue: 0, tong: tsLuu.nguyenGia, nguon: 'tay', tt: 'ghi', _ts: tsLuu,
     }, tenNguoi)
-    ghiNhatKy(MAN_TS, id, so, tenNguoi, `Ghi tăng tài sản ${tsLuu.ma}`)
+    ghiNhatKy(MAN_TS, id, so, tenNguoi, `Thêm mới thẻ ${tsLuu.ma}`)
   }
   return { id, so, thieu: thieuThongTin(tsLuu) }
 }

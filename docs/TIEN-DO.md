@@ -12,8 +12,6 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
 | T1187 | Điện thoại: Trang chủ 3 gói và thanh dưới gọn lại theo bố cục, kích thước IVT Pro | Trum | Đang làm | Làm bản mẫu chờ Trum duyệt trước khi sửa code. Sẽ sửa `MTrangChu.tsx`, `MTrangChuStandard.tsx`, `trai-nghiem.tsx`, `app.css` (mục T1187, biến thanh dưới) |
-| T1192 | Thẻ tài sản cố định (7.1.1): phần dưới chia 3 tab Quá trình sử dụng, Lịch khấu hao, Lịch sử như thẻ chi phí phân bổ; thêm ô Số phiếu ở Thông tin chung | Trum | Đang làm | Sửa `TheTaiSan.tsx`, `LichKhauHao.tsx`, `tscd-the.css`, `tools/kiem_tra.py` |
-| T1193 | Thẻ tài sản cố định: tab Lịch sử ghi thêm, sửa từng ô cũ → mới, lập và huỷ biến động, tính và xoá khấu hao | Trum | Đang làm | Làm sau T1192. Sửa `ChungTuForm.tsx` (chỉ hàm `LichSu`), `daXoa.ts`, `nhatKyMau.ts`, `kiem-the.ts`, `HopBienDong.tsx`, `sinh-kh.ts`, `kho-ts.ts` |
 | T1194 | Web, thẻ chi phí phân bổ: tab Lịch sử hiện lịch sử mẫu của phiếu mua hàng MH2610-0022 (Công ty Điện lực Sài Gòn), không phải của thẻ | | Chờ | Thấy khi làm T1192. `CatalogScreen.tsx:1455` gọi `LichSu` không truyền mẫu và lấy `edit.ma` thay vì số thẻ. Sau T1193 thì `LichSu` đã nhận `mau` |
 | T1173 | Điện thoại, Xuất kho bán hàng: bấm Thêm mở màn lập giống phiếu bán hàng (có Kênh bán, Thanh toán ngay), chưa phải phiếu xuất kho. Gói Plus và Pro đều vậy | | Chờ | Thấy khi làm T1172. `MLapPhieu.tsx`, biến `laBanTay` đúng cả với 5.1.2 |
 | T1174 | `kiem_tra.py --nhanh` báo đỏ gói Plus: thanh tab chỉ có 94 màn. Ngưỡng 110 trong bộ kiểm đã cũ, có từ 13/11/2026 | | Chờ | Sửa ngưỡng ở `tools/kiem_tra.py`, hàm `main`, dòng `30 if goi == 'S' else 110` |

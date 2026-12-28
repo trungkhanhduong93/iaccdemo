@@ -1,6 +1,7 @@
 // Thẻ tài sản cố định toàn màn hình: thêm mới, xem, sửa, xoá, in mẫu S23-DN (T1128, G5).
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import type { CheDo } from '../../app/che-do'
 import { donViHienTai, ngayLamViec, useSession } from '../../app/session'
@@ -14,12 +15,14 @@ import { ThKeo, useDoRongCot } from '../../ui/Table'
 import { ThongBao } from '../../ui/ThongBao'
 import { money } from '../../ui/format'
 import { bayGio, xoaPhieu } from '../../ui/generic/daXoa'
+import { LichSu } from '../../ui/generic/ChungTuForm'
 import { HopBienDong, HopHuyBienDong } from './HopBienDong'
 import { HopPhieuTs } from './HopPhieuTs'
 import { LichKhauHao } from './LichKhauHao'
-import { chuanNgay, fmtKy, kiemTraFormThe, kySo, kySomNhatCuaCh, luuTheTaiSan, ngayCuoiThang, parseNgay, taoTaiSanTuForm, tenChThe as tenCh, type FormThe } from './kiem-the'
+import { chuanNgay, doiThe, fmtKy, kiemTraFormThe, kySo, kySomNhatCuaCh, luuTheTaiSan, ngayCuoiThang, parseNgay, taoTaiSanTuForm, tenChThe as tenCh, type FormThe } from './kiem-the'
 import { LY_DO_KH, MAN_TS, dsPhieuTs, dsTaiSan, lanTinh, soDaTinh, soPhieuKe, thangTinhCua, tinhTrangThe, useTaiSan } from './kho-ts'
 import { dsLoaiTs, loaiTheoMa, tkCuaThe } from './loai-ts'
+import { lichSuMauThe } from './sinh-kh'
 import '../../styles/tscd-the.css'
 
 const TEN_NV: Record<string, string> = {
@@ -100,6 +103,7 @@ export function TheTaiSan({ ma, hop, onDong }: { ma?: string; hop?: 'dg' | 'dc' 
   const [hopIn, setHopIn] = useState(false)
   const [hoiDong, setHoiDong] = useState(false)
   const [menuTiMo, setMenuTiMo] = useState(false)
+  const [tab, setTab] = useState<'qt' | 'kh' | 'ls'>('qt')
 
   const maRef = useRef<HTMLInputElement>(null)
   const tenRef = useRef<HTMLInputElement>(null)
@@ -262,6 +266,9 @@ export function TheTaiSan({ ma, hop, onDong }: { ma?: string; hop?: 'dg' | 'dc' 
     if (errs.length > 0) {
       const dau = errs[0]
       toast(dau.loi, { loai: 'loi' })
+      if ((dau.truong === 'ch' || dau.truong === 'nguyenGia' || dau.truong === 'haoMonDau') && tab !== 'qt') {
+        flushSync(() => setTab('qt'))
+      }
       if (dau.truong === 'ma') maRef.current?.focus()
       else if (dau.truong === 'ten') tenRef.current?.focus()
       else if (dau.truong === 'ngayKh') ngayKhWrapRef.current?.querySelector('input')?.focus()
@@ -273,7 +280,7 @@ export function TheTaiSan({ ma, hop, onDong }: { ma?: string; hop?: 'dg' | 'dc' 
 
     const maTrim = form.ma.trim()
     const tsLuu = taoTaiSanTuForm(form, s.cheDo, tsGoc)
-    const { thieu } = luuTheTaiSan(tsLuu, s.ten, phieuGoc)
+    const { thieu } = luuTheTaiSan(tsLuu, s.ten, phieuGoc, doiThe(JSON.parse(gocJson) as FormThe, form))
 
     toast(thieu.length > 0 ? `Đã lưu thẻ ${maTrim}, còn thiếu: ${thieu.join(', ')}.` : `Đã lưu thẻ ${maTrim}.`, {
       loai: thieu.length > 0 ? 'canhBao' : 'xong',
@@ -283,6 +290,7 @@ export function TheTaiSan({ ma, hop, onDong }: { ma?: string; hop?: 'dg' | 'dc' 
     if (vaThem) {
       if (ma) nav('/app/tscd/7-1-1/moi')
       dongBoForm(undefined)
+      setTab('qt')
       return true
     }
     const fMoi = taoForm(tsLuu, s.cheDo, ngayMacDinh, chMacDinh, dsTaiSan())
@@ -290,7 +298,7 @@ export function TheTaiSan({ ma, hop, onDong }: { ma?: string; hop?: 'dg' | 'dc' 
     setGocJson(JSON.stringify(fMoi))
     if (ma !== maTrim) nav(`/app/tscd/7-1-1/${encodeURIComponent(maTrim)}`, { replace: true })
     return true
-  }, [form, tsGoc, phieuGoc, daKhauHao, s.cheDo, s.ten, ma, ngayMacDinh, chMacDinh, toast, nav, onDong, dongBoForm])
+  }, [form, gocJson, tab, tsGoc, phieuGoc, daKhauHao, s.cheDo, s.ten, ma, ngayMacDinh, chMacDinh, toast, nav, onDong, dongBoForm])
 
   const yeuCauDong = useCallback(() => {
     if (daSua) { setHoiDong(true); return }
@@ -429,6 +437,10 @@ export function TheTaiSan({ ma, hop, onDong }: { ma?: string; hop?: 'dg' | 'dc' 
 
               <div className="stack">
                 <div className="f">
+                  <label htmlFor="tscd-so-phieu">Số phiếu</label>
+                  <input id="tscd-so-phieu" className="inp" readOnly value={soTangHien} />
+                </div>
+                <div className="f">
                   <label>Ngày mua</label>
                   <ONgay value={form.ngayMua} ariaLabel="Ngày mua" onChange={v => setForm(f => ({ ...f, ngayMua: v }))} />
                 </div>
@@ -441,11 +453,6 @@ export function TheTaiSan({ ma, hop, onDong }: { ma?: string; hop?: 'dg' | 'dc' 
                   <label htmlFor="tscd-hoa-don">Hoá đơn mua</label>
                   <input id="tscd-hoa-don" className="inp" value={form.hoaDon} placeholder="vd: HĐ000482"
                     onChange={e => setForm(f => ({ ...f, hoaDon: e.target.value }))} />
-                </div>
-                <div className="f">
-                  <label htmlFor="tscd-dien-giai">Diễn giải</label>
-                  <input id="tscd-dien-giai" className="inp" value={form.dienGiai} placeholder="Ghi chú thêm cho thẻ"
-                    onChange={e => setForm(f => ({ ...f, dienGiai: e.target.value }))} />
                 </div>
               </div>
 
@@ -507,14 +514,23 @@ export function TheTaiSan({ ma, hop, onDong }: { ma?: string; hop?: 'dg' | 'dc' 
                   </div>
                 </div>
               </div>
+
+              <div className="f tscd-dien-giai">
+                <label htmlFor="tscd-dien-giai">Diễn giải</label>
+                <input id="tscd-dien-giai" className="inp" value={form.dienGiai} placeholder="Ghi chú thêm cho thẻ"
+                  onChange={e => setForm(f => ({ ...f, dienGiai: e.target.value }))} />
+              </div>
             </div>
           </section>
 
           <section className="card ct-than-card">
-            <div className="ct-than-card-h">
-              <h2>Quá trình sử dụng và khấu hao</h2>
+            <div className="tabs">
+              <button type="button" className={tab === 'qt' ? 'on' : ''} onClick={() => setTab('qt')}>Quá trình sử dụng</button>
+              <button type="button" className={tab === 'kh' ? 'on' : ''} onClick={() => setTab('kh')}>Lịch khấu hao</button>
+              <button type="button" className={tab === 'ls' ? 'on' : ''} onClick={() => setTab('ls')}>Lịch sử</button>
             </div>
-            <div className="ct-than">
+            {tab === 'qt' && (
+              <div className="ct-than">
               <div className="tbl-wrap tscd-cuon">
                 <table className="tbl bang-sua tscd-tbl" style={coKeoQt ? { width: 'max-content', minWidth: '100%' } : undefined}>
                   <thead>
@@ -599,9 +615,20 @@ export function TheTaiSan({ ma, hop, onDong }: { ma?: string; hop?: 'dg' | 'dc' 
                   Tài sản đã dùng từ trước thì nhập Hao mòn đầu và số tháng còn lại.
                 </div>
               )}
-            </div>
+              </div>
+            )}
 
-            <LichKhauHao ma={tsGoc?.ma ?? ''} dongLich={dongLich} tkNo={form.tkCp} tkCo={form.tkHm} ban={ban} />
+            {tab === 'kh' && (
+              <LichKhauHao ma={tsGoc?.ma ?? ''} dongLich={dongLich} tkNo={form.tkCp} tkCo={form.tkHm} ban={ban} />
+            )}
+
+            {tab === 'ls' && (laMoi || !phieuGoc ? (
+              <div className="empty"><b>Thẻ chưa lưu</b></div>
+            ) : (
+              <div className="tscd-ls-wrap">
+                <LichSu goi={s.goi} moi={false} man={MAN_TS} id={String(phieuGoc.id)} mau={lichSuMauThe(String(phieuGoc.id))} />
+              </div>
+            ))}
           </section>
         </div>
       </div>

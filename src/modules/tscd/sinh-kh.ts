@@ -4,9 +4,47 @@ import type { Row } from '../types'
 import { CUA_HANG } from '../../data/mock'
 import { TAI_SAN_MAU, khauHaoThang, type KyTs, type TaiSan } from '../../data/tai-san'
 import { MAN_CTK } from '../tong-hop/ket-chuyen/sinh'
+import { money } from '../../ui/format'
 import { apKhoPhieu, bayGio, ghiNhatKy, thayPhieuLienKet } from '../../ui/generic/daXoa'
+import type { DongLichSu } from '../../ui/mobile/MLichSu'
 import { LOAI_MAU, tkCuaThe } from './loai-ts'
-import { LY_DO_KH, datLanTinh, lanTinh, loiTinh, loiXoa, theCuaCh, thieuThongTin } from './kho-ts'
+import { KY_BAT_DAU, KY_MAU_CUOI, LY_DO_KH, MAN_TS, datLanTinh, dsPhieuTs, lanTinh, loiTinh, loiXoa, theCuaCh, thieuThongTin } from './kho-ts'
+
+/** Lịch sử có sẵn của thẻ mẫu: thêm mới, tính khấu hao từng tháng (T1193) */
+export function lichSuMauThe(idPhieu: string): DongLichSu[] {
+  if (!idPhieu.startsWith('ts-mau-')) return []
+  const ma = idPhieu.slice('ts-mau-'.length)
+  const ts = TAI_SAN_MAU.find(t => t.ma === ma)
+  if (!ts) return []
+
+  const kq: DongLichSu[] = []
+  const den = KY_BAT_DAU.nam * 12 + KY_BAT_DAU.thang
+  let cur = { ...KY_MAU_CUOI }
+  while (cur.nam * 12 + cur.thang >= den) {
+    const kh = khauHaoThang(ts, [], cur)
+    const sau = cur.thang === 12 ? { thang: 1, nam: cur.nam + 1 } : { thang: cur.thang + 1, nam: cur.nam }
+    for (const c of kh.theoCh) {
+      if (c.tien <= 0) continue
+      kq.push({
+        luc: `02/${pad(sau.thang)}/${sau.nam} 09:20`,
+        ai: 'Trần Thu Hà',
+        tenViec: `Tính khấu hao tháng ${pad(cur.thang)}/${cur.nam}`,
+        loai: 'ghi_so',
+        duKien: [`${money(c.tien)} đ`, soPhieuKh(cur, c.ch)],
+      })
+    }
+    cur = cur.thang === 1 ? { thang: 12, nam: cur.nam - 1 } : { thang: cur.thang - 1, nam: cur.nam }
+  }
+
+  kq.push({
+    luc: `${ts.ngayTang} 23:59`,
+    ai: 'Trần Thu Hà',
+    tenViec: 'Thêm mới thẻ',
+    loai: 'tao',
+    duKien: [tenCuaHang(ts.ch), `${money(ts.nguyenGia)} đ`, `${ts.soThang} tháng`],
+  })
+  return kq
+}
 
 export interface KqCh {
   ch: string
@@ -153,6 +191,13 @@ export function tinhKhauHao(k: KyTs, chs: string[], cheDo: CheDo, ai: string): K
     thayPhieuLienKet(MAN_CTK, tienTo, [row])
     datLanTinh(k, ch, { ai, luc: lucBayGio(), the: du.map(x => x.ts.ma) })
     ghiNhatKy('tscd/7-1-3', id, so, ai, `Tính khấu hao tháng ${pad(k.thang)}/${k.nam} - ${tenCuaHang(ch)}`)
+    const phieuTs = dsPhieuTs()
+    for (const x of du) {
+      const p = phieuTs.find(r => r._ts?.ma === x.ts.ma)
+      if (p) {
+        ghiNhatKy(MAN_TS, String(p.id), String(p.so), ai, `Tính khấu hao tháng ${pad(k.thang)}/${k.nam}, số tiền ${money(x.tien)} đ, chứng từ ${so}`, true)
+      }
+    }
     tinh.push({ ch, soThe: du.length, tien: tongTien, so, id })
   }
 
@@ -208,10 +253,18 @@ export function xoaKhauHao(k: KyTs, chs: string[], ai: string): KqCh[] {
       ? Number(phieu.tien ?? 0)
       : theCuaCh(k, ch).du.filter(x => lt.the.includes(x.ts.ma)).reduce((s, x) => s + x.tien, 0)
 
+    const dsThe = [...lt.the]
     thayPhieuLienKet(MAN_CTK, tienTo, [])
     datLanTinh(k, ch, null)
     ghiNhatKy('tscd/7-1-3', id, so, ai, `Xoá khấu hao tháng ${pad(k.thang)}/${k.nam} - ${tenCuaHang(ch)}`)
-    daXoa.push({ ch, soThe: lt.the.length, tien, so, id })
+    const phieuTs = dsPhieuTs()
+    for (const ma of dsThe) {
+      const p = phieuTs.find(r => r._ts?.ma === ma)
+      if (p) {
+        ghiNhatKy(MAN_TS, String(p.id), String(p.so), ai, `Xoá khấu hao tháng ${pad(k.thang)}/${k.nam}, chứng từ ${so}`, true)
+      }
+    }
+    daXoa.push({ ch, soThe: dsThe.length, tien, so, id })
   }
 
   return daXoa

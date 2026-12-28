@@ -6,7 +6,7 @@ import { ttNghiepVu } from './gen'
 const daXoa = new Set<string>()
 const phieuMoi = new Map<string, Row[]>()
 const daSua = new Map<string, Partial<Row>>()
-export interface DongNhatKy { luc: string; ai: string; viec: string; so: string; man: string; id: string }
+export interface DongNhatKy { luc: string; ai: string; viec: string; so: string; man: string; id: string; rieng?: boolean }   // rieng: chỉ hiện ở lịch sử của phiếu, không lên Nhật ký hệ thống (T1193)
 const nhatKy: DongNhatKy[] = []   // mới nhất ở đầu
 
 /** Thời điểm theo ngày làm việc của bản mẫu (07/10/2026), giờ phút theo đồng hồ máy */
@@ -16,8 +16,8 @@ export function bayGio() {
 }
 
 /** Ghi một dòng nhật ký thao tác trên phiếu */
-export function ghiNhatKy(man: string, id: string, so: string, ai: string, viec: string) {
-  nhatKy.unshift({ luc: bayGio(), ai, viec, so, man, id })
+export function ghiNhatKy(man: string, id: string, so: string, ai: string, viec: string, rieng?: boolean) {
+  nhatKy.unshift({ luc: bayGio(), ai, viec, so, man, id, rieng })
   banSo++
   nghe.forEach(f => f())
 }

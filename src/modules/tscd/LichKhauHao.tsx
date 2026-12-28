@@ -94,7 +94,7 @@ export function LichKhauHao({ ma, dongLich, tkNo, tkCo, ban }: {
   return (
     <div id="lich-kh" className="lich-kh">
       <div className="ct-than-card-h lich-kh-h">
-        <h2>Lịch khấu hao từng tháng <small className="lich-pp">Phương pháp đường thẳng</small></h2>
+        <span className="lich-pp">Phương pháp đường thẳng</span>
         <span className="lich-kh-meta">Đã tính {daTinhThang}/{tongThang} tháng</span>
       </div>
       <div className="lich-kh-wrap">

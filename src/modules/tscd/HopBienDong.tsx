@@ -18,7 +18,7 @@ import { ONgay } from '../../ui/ChonNgay'
 import { Select } from '../../ui/Dropdown'
 import { Icon } from '../../ui/Icon'
 import { money } from '../../ui/format'
-import { themPhieu, xoaPhieu } from '../../ui/generic/daXoa'
+import { ghiNhatKy, themPhieu, xoaPhieu } from '../../ui/generic/daXoa'
 import {
   MAN_TS,
   dsBienDong,
@@ -469,6 +469,8 @@ export function HopBienDong({
     }
 
     themPhieu(MAN_TS, row, s.ten)
+    const phieuTang = dsPhieuTs().find(r => r._ts?.ma === ts.ma)
+    if (phieuTang) ghiNhatKy(MAN_TS, String(phieuTang.id), String(phieuTang.so), s.ten, `${TIEU_DE[kieu]}, phiếu ${soLuu}`)
     toast(`Đã lưu ${soLuu}.`)
     onDong()
   }
@@ -790,6 +792,8 @@ export function HopHuyBienDong({ ts, onDong }: { ts: TaiSan; onDong: () => void 
   const huy = () => {
     if (loi) return
     xoaPhieu(MAN_TS, [{ id: String(info.rowCuoi.id), so: String(info.rowCuoi.so) }], s.ten)
+    const phieuTang = dsPhieuTs().find(r => r._ts?.ma === ts.ma)
+    if (phieuTang) ghiNhatKy(MAN_TS, String(phieuTang.id), String(phieuTang.so), s.ten, `Huỷ phiếu ${info.rowCuoi.so}`, true)
     toast(`Đã huỷ ${info.rowCuoi.so}.`)
     onDong()
   }

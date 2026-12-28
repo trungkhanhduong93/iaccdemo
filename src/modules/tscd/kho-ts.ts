@@ -25,8 +25,8 @@ export interface LanTinh {
   the: string[]
 }
 
-const KY_BAT_DAU: KyTs = { thang: 4, nam: 2024 }
-const KY_MAU_CUOI: KyTs = { thang: 9, nam: 2026 }
+export const KY_BAT_DAU: KyTs = { thang: 4, nam: 2024 }
+export const KY_MAU_CUOI: KyTs = { thang: 9, nam: 2026 }
 
 const mapLanTinh = new Map<string, LanTinh>()
 const ngheTinh = new Set<() => void>()

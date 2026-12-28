@@ -5854,6 +5854,251 @@ def kiem_tra_t1132_tscd():
     return loi
 
 
+def kiem_tra_t1192_the_tscd():
+    """Kiểm tra T1192 + T1193: 3 tab dưới, ô Số phiếu, Diễn giải, và Lịch sử thẻ TSCĐ."""
+    loi = []
+    t0 = time.time()
+    print('Kiểm tra T1192 + T1193: 3 tab và Lịch sử thẻ TSCĐ (Pro TT133):')
+
+    def di(pg, path):
+        pg.evaluate(f"location.hash = {json.dumps('#' + path)}")
+
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel='chrome')
+        try:
+            pg = b.new_page(viewport={'width': 1440, 'height': 900})
+            con = []
+            pg.on('console', lambda m: con.append(m.text) if m.type == 'error' else None)
+            pg.on('pageerror', lambda e: con.append(str(e)))
+
+            s_pr = json.loads(phien('PR'))
+            s_pr['cheDo'] = 'TT133'
+            pg.goto(URL + '#/dang-nhap')
+            pg.wait_for_selector('.auth-box', timeout=10000)
+            pg.evaluate(f"localStorage.setItem('iacc-cloud-session', {json.dumps(json.dumps(s_pr))})")
+            pg.goto(f'{URL}?goi=PR&p=t1192#/app/tscd/7-1-1/TS001')
+
+            # N1: 3 nút tab đúng chữ, 'Quá trình sử dụng' đang bật
+            tabs = pg.locator('.tscd-the-fsf .ct-than-card > .tabs button')
+            tabs.first.wait_for(timeout=15000)
+            tab_texts = [t.strip() for t in tabs.all_inner_texts()]
+            if tab_texts != ['Quá trình sử dụng', 'Lịch khấu hao', 'Lịch sử']:
+                loi.append(f'N1: danh sách tab là {tab_texts}')
+            on_txt = pg.locator('.tscd-the-fsf .ct-than-card > .tabs button.on').inner_text().strip()
+            if on_txt != 'Quá trình sử dụng':
+                loi.append(f'N1: tab đang bật là "{on_txt}"')
+
+            # N2: tab Quá trình sử dụng chỉ vẽ bảng quá trình, không vẽ lịch KH
+            if pg.locator('.lich-kh').count() != 0:
+                loi.append(f'N2: .lich-kh có {pg.locator(".lich-kh").count()} phần tử, kỳ vọng 0')
+            if pg.locator('.tscd-cuon table').count() != 1:
+                loi.append(f'N2: .tscd-cuon table có {pg.locator(".tscd-cuon table").count()} phần tử, kỳ vọng 1')
+
+            # N4: #tscd-so-phieu readonly, giá trị TS2506-0001 bằng nút .so-phieu đầu tiên
+            sp_val = pg.locator('#tscd-so-phieu').input_value()
+            sp_ro = pg.locator('#tscd-so-phieu').get_attribute('readonly')
+            bang_sp = pg.locator('.tscd-cuon .so-phieu').first.inner_text().strip()
+            if sp_val != 'TS2506-0001' or sp_ro is None or sp_val != bang_sp:
+                loi.append(f'N4: #tscd-so-phieu val="{sp_val}", readonly={sp_ro}, bảng="{bang_sp}"')
+
+            # N5: toạ độ #tscd-so-phieu ngang #tscd-ma; #tscd-dien-giai dưới #tscd-so-hieu và mép phải bằng #tscd-nam
+            box_sp = pg.locator('#tscd-so-phieu').bounding_box()
+            box_ma = pg.locator('#tscd-ma').bounding_box()
+            box_dg = pg.locator('#tscd-dien-giai').bounding_box()
+            box_sh = pg.locator('#tscd-so-hieu').bounding_box()
+            box_nam = pg.locator('#tscd-nam').bounding_box()
+            if not all([box_sp, box_ma, box_dg, box_sh, box_nam]):
+                loi.append('N5: thiếu bounding_box của ô trên Thông tin chung')
+            else:
+                if abs(box_sp['y'] - box_ma['y']) > 2:
+                    loi.append(f'N5: đỉnh #tscd-so-phieu ({box_sp["y"]}) lệch #tscd-ma ({box_ma["y"]})')
+                if box_dg['y'] <= box_sh['y']:
+                    loi.append(f'N5: #tscd-dien-giai ({box_dg["y"]}) không nằm dưới #tscd-so-hieu ({box_sh["y"]})')
+                r_dg = box_dg['x'] + box_dg['width']
+                r_nam = box_nam['x'] + box_nam['width']
+                if abs(r_dg - r_nam) > 2:
+                    loi.append(f'N5: mép phải #tscd-dien-giai ({r_dg}) lệch #tscd-nam ({r_nam})')
+
+            # N3: bấm tab Lịch khấu hao
+            tabs.nth(1).click()
+            pg.wait_for_selector('.lich-kh', timeout=5000)
+            if pg.locator('.lich-kh').count() != 1 or pg.locator('.tscd-cuon').count() != 0:
+                loi.append('N3: tab Lịch khấu hao không ẩn .tscd-cuon hoặc thiếu .lich-kh')
+            kh_txt = pg.locator('.lich-kh').inner_text()
+            if 'Lịch khấu hao từng tháng' in kh_txt:
+                loi.append('N3: vẫn còn chữ "Lịch khấu hao từng tháng"')
+            if 'Đã tính' not in pg.locator('.lich-kh-meta').inner_text():
+                loi.append('N3: .lich-kh-meta thiếu "Đã tính"')
+            wrap_box = pg.locator('.lich-kh-wrap').bounding_box()
+            if not wrap_box or wrap_box['height'] < 250:
+                loi.append(f'N3: .lich-kh-wrap cao {wrap_box["height"] if wrap_box else 0}px < 250px')
+
+            # N7: Thẻ sau giữ nguyên tab Lịch khấu hao
+            pg.locator('button[aria-label="Thẻ sau"]').click()
+            pg.wait_for_function("() => location.hash.includes('TS002')", timeout=5000)
+            on_sau = pg.locator('.tscd-the-fsf .ct-than-card > .tabs button.on').inner_text().strip()
+            if on_sau != 'Lịch khấu hao':
+                loi.append(f'N7: sau khi bấm Thẻ sau tab bật là "{on_sau}"')
+
+            # L1: TS001 tab Lịch sử
+            di(pg, '/app/tscd/7-1-1/TS001')
+            pg.wait_for_function("() => location.hash.endsWith('/TS001')", timeout=5000)
+            tabs.nth(2).click()
+            pg.wait_for_selector('.ls-g-ev', timeout=5000)
+            ls_all = pg.locator('.tscd-ls-wrap').inner_text()
+            if 'Điện lực' in ls_all or 'MH2610' in ls_all:
+                loi.append('L1: TS001 vẫn dính lịch sử giả Điện lực/MH2610')
+            ev_dau = pg.locator('.ls-g-ev').first.inner_text()
+            ev_cuoi = pg.locator('.ls-g-ev').last.inner_text()
+            ngay_cuoi = pg.locator('.ls-g-ngay').last.inner_text()
+            if 'Tính khấu hao tháng 09/2026' not in ev_dau:
+                loi.append(f'L1: dòng đầu không phải Tính khấu hao tháng 09/2026 ({ev_dau[:60]})')
+            if '01/06/2025' not in ngay_cuoi:
+                loi.append(f'L1: ngày dòng cuối là "{ngay_cuoi}", kỳ vọng 01/06/2025')
+            for expected in ('Thêm mới thẻ', '486.000.000 đ', '48 tháng'):
+                if expected not in ev_cuoi:
+                    loi.append(f'L1: dòng cuối thiếu "{expected}"')
+
+            # L3: sửa Bộ phận -> Lưu -> đúng 1 dòng đổi; Lưu lại -> không tăng dòng
+            so_ev_truoc = pg.locator('.ls-g-ev').count()
+            pg.locator('#tscd-bo-phan').fill('Bếp chính')
+            pg.get_by_role('button', name='Lưu (Ctrl+S)').click()
+            pg.wait_for_function(f"() => document.querySelectorAll('.ls-g-ev').length === {so_ev_truoc + 1}", timeout=5000)
+            ev0 = pg.locator('.ls-g-ev').first
+            ev0_txt = ev0.inner_text()
+            if 'Sửa thẻ' not in ev0_txt or ev0.locator('.ls-g-r').count() != 1 or 'Bộ phận' not in ev0_txt or 'trống' not in ev0_txt or 'Bếp chính' not in ev0_txt:
+                loi.append(f'L3: dòng Sửa thẻ Bộ phận sai ({ev0_txt.replace(chr(10), " | ")})')
+            pg.get_by_role('button', name='Lưu (Ctrl+S)').click()
+            pg.wait_for_timeout(200)
+            if pg.locator('.ls-g-ev').count() != so_ev_truoc + 1:
+                loi.append('L3: bấm Lưu lần nữa không sửa gì nhưng số dòng lịch sử tăng')
+
+            # L4: sửa Diễn giải chứa "; " và " → "
+            pg.locator('#tscd-dien-giai').fill('Bếp A; bếp B → tầng 2')
+            pg.get_by_role('button', name='Lưu (Ctrl+S)').click()
+            pg.wait_for_function(f"() => document.querySelectorAll('.ls-g-ev').length === {so_ev_truoc + 2}", timeout=5000)
+            ev_dg = pg.locator('.ls-g-ev').first
+            if ev_dg.locator('.ls-g-r').count() != 1 or 'Bếp A, bếp B - tầng 2' not in ev_dg.inner_text():
+                loi.append(f'L4: dòng Sửa Diễn giải sai ({ev_dg.inner_text().replace(chr(10), " | ")})')
+
+            # L2 + N6 + L5: thẻ mới
+            di(pg, '/app/tscd/7-1-1/moi')
+            pg.wait_for_selector('#tscd-ten', timeout=5000)
+            tabs.nth(2).click()
+            if 'Thẻ chưa lưu' not in pg.locator('.ct-than-card').inner_text():
+                loi.append('L2: thẻ mới tab Lịch sử không hiện "Thẻ chưa lưu"')
+
+            pg.locator('#tscd-ten').fill('Máy pha cà phê')
+            tabs.nth(1).click()
+            pg.wait_for_selector('.lich-kh', timeout=5000)
+            pg.get_by_role('button', name='Lưu (Ctrl+S)').click()
+            pg.wait_for_function("() => document.activeElement?.getAttribute('aria-label') === 'Nguyên giá'", timeout=5000)
+            on_n6 = pg.locator('.tscd-the-fsf .ct-than-card > .tabs button.on').inner_text().strip()
+            toast_txt = pg.locator('.toast').inner_text() if pg.locator('.toast').count() else ''
+            if on_n6 != 'Quá trình sử dụng' or 'Nhập Nguyên giá.' not in toast_txt:
+                loi.append(f'N6 (nút Lưu): tab="{on_n6}", toast="{toast_txt}"')
+
+            tabs.nth(1).click()
+            pg.wait_for_selector('.lich-kh', timeout=5000)
+            pg.keyboard.press('Control+s')
+            pg.wait_for_function("() => document.activeElement?.getAttribute('aria-label') === 'Nguyên giá'", timeout=5000)
+            on_n6_k = pg.locator('.tscd-the-fsf .ct-than-card > .tabs button.on').inner_text().strip()
+            if on_n6_k != 'Quá trình sử dụng':
+                loi.append(f'N6 (Ctrl+S): tab="{on_n6_k}"')
+
+            pg.get_by_role('button', name='Loại TSCĐ').click()
+            pg.locator('.pop .mi', has_text='MMTB').click()
+            pg.get_by_role('textbox', name='Ngày tính KH').fill('16/10/2026')
+            pg.locator('button[aria-label="Cửa hàng"]').click()
+            pg.locator('.pop .mi', has_text='Lê Lợi').click()
+            pg.get_by_role('textbox', name='Nguyên giá').fill('120000000')
+            pg.get_by_role('textbox', name='Số tháng').fill('36')
+            pg.get_by_role('button', name='Lưu (Ctrl+S)').click()
+            pg.wait_for_function("() => location.hash.includes('TS006')", timeout=8000)
+
+            tabs.nth(2).click()
+            pg.wait_for_selector('.ls-g-ev', timeout=5000)
+            if pg.locator('.ls-g-ev').count() != 1 or 'Thêm mới thẻ TS006' not in pg.locator('.ls-g-ev').first.inner_text():
+                loi.append(f'L5: lịch sử thẻ mới sai (count={pg.locator(".ls-g-ev").count()})')
+
+            # L6: Đánh giá lại rồi Huỷ biến động gần nhất
+            pg.get_by_role('button', name='Đánh giá lại').click()
+            pg.wait_for_selector('.ct-modal', timeout=5000)
+            pg.get_by_role('textbox', name='Còn lại mới').fill('130000000')
+            pg.locator('.ct-modal button:has-text("Lưu đánh giá lại")').click()
+            pg.wait_for_selector('.ct-modal', state='detached', timeout=5000)
+            pg.wait_for_function("() => document.querySelectorAll('.ls-g-ev').length === 2", timeout=5000)
+            ls_l6_a = pg.locator('.tscd-ls-wrap').inner_text()
+            m_bd = re.search(r'Đánh giá lại, phiếu (\S+)', ls_l6_a)
+            if not m_bd:
+                loi.append(f'L6: thiếu dòng Đánh giá lại, phiếu <số> ({ls_l6_a[:120]})')
+            else:
+                so_bd = m_bd.group(1)
+                pg.get_by_role('button', name='Huỷ biến động gần nhất').click()
+                pg.wait_for_selector('.ct-modal', timeout=5000)
+                pg.locator('.ct-modal button:has-text("Huỷ biến động")').click()
+                pg.wait_for_selector('.ct-modal', state='detached', timeout=5000)
+                pg.wait_for_function("() => document.querySelectorAll('.ls-g-ev').length === 3", timeout=5000)
+                ls_l6_b = pg.locator('.tscd-ls-wrap').inner_text()
+                if f'Huỷ phiếu {so_bd}' not in ls_l6_b:
+                    loi.append(f'L6: thiếu dòng "Huỷ phiếu {so_bd}"')
+
+            # L7: 7.1.3 tính & xoá khấu hao tháng 10/2026 -> Lịch sử TS001 và Nhật ký hệ thống
+            di(pg, '/app/tscd/7-1-3')
+            pg.wait_for_selector('.kh-bang tbody tr', timeout=10000)
+            pg.locator('.kh-bang tbody tr').nth(0).get_by_role('button', name='Tính khấu hao').click()
+            pg.wait_for_selector('.kh-hop', timeout=5000)
+            pg.locator('.kh-hop .hdb-nut-chinh').click()
+            pg.wait_for_selector('.tb-kq', timeout=5000)
+            pg.locator('.tb-kq .tb-nut-phu').click()
+            pg.wait_for_selector('.tb-kq', state='detached', timeout=5000)
+
+            di(pg, '/app/tscd/7-1-1/TS001')
+            pg.wait_for_selector('.tscd-the-fsf .ct-than-card > .tabs button', timeout=10000)
+            tabs.nth(2).click()
+            pg.wait_for_selector('.ls-g-ev', timeout=5000)
+            evs_tinh = [t for t in pg.locator('.ls-g-ev').all_inner_texts() if 'Tính khấu hao tháng 10/2026' in t]
+            if len(evs_tinh) != 1 or 'KH2610-' not in evs_tinh[0]:
+                loi.append(f'L7 (tính): TS001 có {len(evs_tinh)} dòng Tính khấu hao 10/2026')
+
+            di(pg, '/app/tscd/7-1-3')
+            pg.wait_for_selector('.kh-bang tbody tr', timeout=10000)
+            pg.locator('.kh-bang tbody tr').nth(0).get_by_role('button', name='Xoá khấu hao').click()
+            pg.wait_for_selector('.kh-hop', timeout=5000)
+            for i in range(pg.locator('.kh-hop .hdb-the').count()):
+                pg.locator('.kh-hop .hdb-the').nth(i).click()
+            pg.locator('.kh-hop .hdb-nut-chinh').click()
+            pg.wait_for_function("() => (document.querySelector('.kh-bang tbody tr')?.innerText || '').includes('Chưa tính khấu hao')", timeout=5000)
+
+            di(pg, '/app/tscd/7-1-1/TS001')
+            pg.wait_for_selector('.tscd-the-fsf .ct-than-card > .tabs button', timeout=10000)
+            tabs.nth(2).click()
+            pg.wait_for_selector('.ls-g-ev', timeout=5000)
+            evs_xoa = [t for t in pg.locator('.ls-g-ev').all_inner_texts() if 'Xoá khấu hao tháng 10/2026' in t]
+            if len(evs_xoa) != 1:
+                loi.append(f'L7 (xoá): TS001 có {len(evs_xoa)} dòng Xoá khấu hao 10/2026')
+
+            di(pg, '/app/he-thong/nhat-ky')
+            pg.wait_for_selector('.ds-nut-loc', timeout=10000)
+            pg.locator('.ds-nut-loc').click()
+            pg.wait_for_selector('table tbody tr:not(.tbl-spacer)', timeout=5000)
+            nk_rows = pg.locator('table tbody tr:not(.tbl-spacer)').all_inner_texts()
+            nk_tinh = [r for r in nk_rows if 'KH2610-' in r and 'Thêm mới' in r]
+            nk_xoa = [r for r in nk_rows if 'KH2610-' in r and 'Xoá' in r]
+            nk_ts_rieng = [r for r in nk_rows if 'TS2506-0001' in r and ('Thêm mới' in r or 'Xoá' in r)]
+            if len(nk_tinh) != 3 or len(nk_xoa) != 3 or len(nk_ts_rieng) != 0:
+                loi.append(f'L7 (Nhật ký): tính={len(nk_tinh)}, xoá={len(nk_xoa)}, riêng={len(nk_ts_rieng)} (kỳ vọng 3, 3, 0)')
+            if any('số tiền' in r for r in nk_rows):
+                loi.append('L7 (Nhật ký): vẫn có dòng chứa "số tiền"')
+
+            if con:
+                loi.append(f'T1192: lỗi console {con[:2]}')
+            print(f'  xong T1192+T1193 trong {time.time() - t0:.1f}s ({len(loi)} lỗi)')
+        finally:
+            b.close()
+    return loi
+
+
 def kiem_tra_t1138_chuyen_quy():
     """Điện thoại, phiếu chuyển quỹ tiền mặt sang ngân hàng: Pro có Nợ 1121, Có 1111; Plus không hạch toán (QD81)."""
     loi = []
@@ -6060,6 +6305,7 @@ def main():
     loi += kiem_tra_t675_tour_dien_thoai()
     loi += kiem_tra_t870_the_kho()
     loi += kiem_tra_t1132_tscd()
+    loi += kiem_tra_t1192_the_tscd()
     loi += kiem_tra_t1138_chuyen_quy()
     if loi:
         print(f'{len(loi)} LỖI:')

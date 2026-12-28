@@ -53,7 +53,7 @@ import { BangTraNoNcc, ghiTraNo, phieuMuaConNo, type TraNo } from './BangTraNoNc
 import { HopInChungTu, type PhieuIn } from '../bao-cao/InChungTu'
 import { createPortal } from 'react-dom'
 import { theMauTheoGoc, theMauTheoSo } from '../../modules/ccdc'
-import { useDongLichSu, nhomTheoNgay, IconLoai } from '../mobile/MLichSu'
+import { useDongLichSu, nhomTheoNgay, IconLoai, type DongLichSu } from '../mobile/MLichSu'
 import { lyDoKhongXoaThe } from '../../modules/ccdc/the-phan-bo'
 import { xongViecHuongDan } from '../../modules/home/HuongDan'
 import { KENH_BAN, KENH_NOI_BO } from '../../modules/bao-cao/tt152'
@@ -2826,8 +2826,8 @@ export function HachToan({
 }
 
 /** Nhật ký từng phiếu ghi nhận ở mọi gói, kể cả Free: dòng thời gian bản gọn (T732) */
-export function LichSu({ goi, moi, man, id }: { goi: Goi; moi: boolean; man: string; id: string }) {
-  const tatCa = useDongLichSu(goi, man, id)
+export function LichSu({ goi, moi, man, id, mau }: { goi: Goi; moi: boolean; man: string; id: string; mau?: DongLichSu[] }) {
+  const tatCa = useDongLichSu(goi, man, id, mau)
 
   if (moi) return <div className="empty"><b>Chứng từ chưa lưu</b></div>
   if (tatCa.length === 0) return <div className="ls-g"><p className="ls-g-trong">Chưa có thao tác nào.</p></div>

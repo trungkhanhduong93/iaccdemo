@@ -35,6 +35,10 @@
   align-items: start;
 }
 
+.tscd-dien-giai {
+  grid-column: 1 / -1;
+}
+
 .tscd-the-fsf .ct-ttc .f {
   grid-template-columns: 112px minmax(0, 1fr);
 }
@@ -92,13 +96,26 @@
   color: var(--ink);
 }
 
+.tscd-the-fsf .ct-than-card > .tabs {
+  flex: none;
+  padding: 0 12px;
+}
+
 .tscd-the-fsf .ct-than-card > .ct-than {
   border: 1px solid var(--line);
   border-radius: 10px;
-  flex: 0 0 auto;
-  max-height: 200px;
-  margin: 8px 12px 0;
+  flex: 1;
+  min-height: 0;
+  margin: 8px 12px 12px;
   overflow: auto;
+}
+
+.tscd-ls-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 16px;
+  scrollbar-width: thin;
 }
 
 .tscd-the-fsf .ct-than .tbl-wrap.tscd-cuon {
@@ -186,7 +203,6 @@
   font-size: 12px;
   font-weight: 500;
   color: var(--muted);
-  margin-left: 8px;
 }
 
 .lich-kh {

@@ -122,5 +122,8 @@ function tuPhien(x: DongNhatKy, i: number, tatCa: DongNhatKy[]): DongNK {
 /** Nhật ký của gói đang dùng: thao tác trên phiếu trong phiên lên đầu (mới nhất trước), rồi dòng mẫu có trong gói */
 export function useNhatKyDayDu(goi: Goi): DongNK[] {
   const phien = useNhatKy()
-  return useMemo(() => [...phien.map((x, i) => tuPhien(x, i, phien)), ...MAU.filter(d => BAC[d.g] <= BAC[goi])], [phien, goi])
+  return useMemo(() => {
+    const chung = phien.filter(x => !x.rieng)
+    return [...chung.map((x, i) => tuPhien(x, i, chung)), ...MAU.filter(d => BAC[d.g] <= BAC[goi])]
+  }, [phien, goi])
 }

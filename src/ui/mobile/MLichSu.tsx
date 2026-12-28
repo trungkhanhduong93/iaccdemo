@@ -37,7 +37,7 @@ export interface DongLichSu {
 
 function phanLoai(viec: string): LoaiThaoTac {
   if (/Thêm|Tạo|Lập mới/i.test(viec)) return 'tao'
-  if (/Ghi sổ|Lưu chứng từ/i.test(viec)) return 'ghi_so'
+  if (/Ghi sổ|Lưu chứng từ|Tính khấu hao/i.test(viec)) return 'ghi_so'
   if (/Xoá|Xóa/i.test(viec)) return 'xoa'
   return 'sua'
 }

@@ -1545,6 +1545,8 @@ Trum chốt 25/12/2026, việc T1126 đến T1132. Số QD144 để cho T1124.
 - Báo cáo TSCĐ lấy số theo tháng đã tính. Tháng chưa tính thì báo cáo ghi rõ là chưa tính.
 - "Khoản mục chi phí" trong phân hệ này đổi thành "Lý do nghiệp vụ".
 - Điện thoại xem danh sách, thẻ, báo cáo và chạy Tính khấu hao, không lập phiếu biến động, không nhập Excel.
+- Trum chốt 28/12/2026 (T1192, T1193): thẻ trên web có 3 tab Quá trình sử dụng, Lịch khấu hao, Lịch sử. Số phiếu ghi tăng nằm đầu cột 2 của Thông tin chung, chỉ đọc; bảng Quá trình sử dụng vẫn giữ cột Số phiếu.
+- Tab Lịch sử ghi từng ô đổi (cũ → mới), lập và huỷ biến động, tính và xoá khấu hao tháng. Dòng khấu hao của từng thẻ không lên Nhật ký hệ thống, ở đó mỗi cửa hàng một dòng.
 
 ## QD146. Gói Standard đồng bộ mua hàng, kiểm kê từ IVT
 
