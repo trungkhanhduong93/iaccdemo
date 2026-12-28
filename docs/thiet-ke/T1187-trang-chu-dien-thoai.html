@@ -305,12 +305,10 @@
     .m-tc-chip-cn-nhan {
       min-width: 0;
       text-align: left;
-      font-size: 12px;
-      line-height: 14px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+      font-size: 12.5px;
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .m-tc-chip-cn > svg {
@@ -378,16 +376,16 @@
       color: var(--orange-d);
     }
 
-    /* Banner trải nghiệm (<= 92px) */
+    /* Banner trải nghiệm (<= 78px) */
     .tn-dai.tn-dai-thu {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       width: 100%;
-      padding: 7px 12px;
-      border: 1px solid var(--line);
+      padding: 7px 10px;
+      border: 0;
       border-radius: var(--m-the-r);
-      background: linear-gradient(120deg, var(--tint), #fff 82%);
+      background: linear-gradient(120deg, #cfe3f7, #f3f8fd 82%);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
 
@@ -401,17 +399,17 @@
     .tn-ic {
       display: grid;
       place-items: center;
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       flex: none;
-      border-radius: 8px;
+      border-radius: 7px;
       background: #fff;
       box-shadow: 0 1px 4px rgba(10, 80, 150, 0.12);
     }
 
     .tn-ic .ic-2m {
-      width: 17px;
-      height: 17px;
+      width: 15px;
+      height: 15px;
       color: var(--blue);
     }
 
@@ -432,18 +430,18 @@
     }
 
     .tn-ve {
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       flex: none;
       display: grid;
       place-items: center;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: #fff;
+      border-radius: 7px;
+      border: 0;
+      background: rgba(255, 255, 255, 0.75);
       color: var(--blue);
     }
 
-    .tn-ve .ic { width: 16px; height: 16px; }
+    .tn-ve .ic { width: 15px; height: 15px; }
 
     .tn-nut-2 {
       display: grid;
@@ -453,10 +451,10 @@
     }
 
     .tn-nut-2 .btn {
-      height: 40px;
+      height: 34px;
       border-radius: 10px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -466,14 +464,13 @@
     .tn-nut-2 .tn-thu {
       background: #fff;
       color: var(--blue);
-      border: 1px solid var(--blue);
+      border: 0;
+      box-shadow: 0 1px 4px rgba(10, 80, 150, 0.16);
     }
 
     .tn-nut-2 .tn-mua {
       background: linear-gradient(100deg, #0560a6, #1f7fd1);
-      box-shadow: 0 4px 12px rgba(10, 80, 150, 0.32);
-      font-size: 14px;
-      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(10, 80, 150, 0.28);
       color: #fff;
       border: 0;
     }
@@ -524,7 +521,7 @@
       color: var(--blue);
     }
 
-    /* Thao tác nhanh: ô 46 x 46 bo 14, tên 12px tối đa 2 dòng */
+    /* Thao tác nhanh: ô 40 x 40 bo 12, tên 12px tối đa 2 dòng */
     .m-tc-nhanh-5 {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -536,14 +533,15 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       color: inherit;
     }
 
+
     .m-tc-nhanh-ic-tron {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       background: var(--tint);
       color: var(--blue);
       display: flex;
@@ -553,8 +551,8 @@
     }
 
     .m-tc-nhanh-ic-tron .ic-2m {
-      width: 24px;
-      height: 24px;
+      width: 21px;
+      height: 21px;
       color: var(--blue);
     }
 
@@ -1041,20 +1039,22 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       color: inherit;
     }
 
     .m-tcf-nhanh-o-ic {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       background: var(--tint);
       display: flex;
       align-items: center;
       justify-content: center;
       flex: none;
     }
+
+    .m-tcf-nhanh-o-ic svg { width: 21px; height: 21px; }
 
     .m-tcf-nhanh-chu {
       font-size: 12px;
@@ -1074,9 +1074,10 @@
       gap: 10px;
       width: 100%;
       padding: 10px 12px;
-      border: 1.5px solid var(--blue);
+      border: 0;
       border-radius: var(--m-the-r);
-      background: linear-gradient(120deg, #cfe3f7, var(--tint) 85%);
+      background: linear-gradient(120deg, #cfe3f7, #f3f8fd 82%);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
       text-align: left;
       color: var(--ink);
     }
@@ -1147,6 +1148,11 @@
       font-weight: 600;
       color: var(--ink);
     }
+
+    /* Thẻ Thao tác nhanh gọn hơn thẻ thường */
+    .khung-dt .the-nhanh { padding: 8px 12px 10px; }
+    .khung-dt .the-nhanh > :first-child { margin-bottom: 4px; }
+    .khung-dt .the-nhanh h3 { font-size: 14px; }
   </style>
 </head>
 <body>
@@ -1246,7 +1252,7 @@
                   </div>
                 </div>
 
-                <div class="m-tc-the-ivt" data-do="nhanh">
+                <div class="m-tc-the-ivt the-nhanh" data-do="nhanh">
                   <div class="m-tc-the-head">
                     <div class="m-tc-the-tieu-hop">
                       <h3 class="m-tc-the-tieu">Thao tác nhanh</h3>
@@ -1605,7 +1611,7 @@
               </div>
 
               <div class="m-tc-than-khoi">
-                <div class="m-tc-the-ivt">
+                <div class="m-tc-the-ivt the-nhanh">
                   <div class="m-tc-the-head">
                     <div class="m-tc-the-tieu-hop">
                       <h3 class="m-tc-the-tieu">Thao tác nhanh</h3>
@@ -1959,7 +1965,7 @@
               </section>
 
               <div class="m-tcf-than">
-                <div class="m-tcf-figma-card">
+                <div class="m-tcf-figma-card the-nhanh">
                   <div class="m-tcf-figma-card-head">
                     <div class="m-tcf-figma-head-trai">
                       <h3 class="m-tcf-figma-card-tieu">Thao tác nhanh</h3>
