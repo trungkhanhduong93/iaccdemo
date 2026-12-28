@@ -8,7 +8,7 @@
 
 - `MXuatBanPos.tsx`: chi tiết Bán hàng POS dùng khuôn của chi tiết Bán hàng. Thông tin chung có Mã đơn POS (dấu # và 5 ký tự cuối, như danh sách), Số đơn POS trước Khách hàng. Thông tin hoá đơn có Thông tin VAT, lấy tên đơn vị mua như web (T1020), và Email nhận hoá đơn. Email là dữ liệu mẫu thêm ở `KHACH_VAT` trong `ChungTuBanHang.tsx`.
 - `MXuatBanPos.tsx`: thẻ đầu có tình trạng thu tiền, tính cả phiếu thu lập thêm trên web.
-- `MBanHangTay.tsx`: tách `HangBanXem` (hàng hoá, tổng cộng) và `DgThamChieu` để hai màn dùng chung.
+- `MBanHangTay.tsx`: tách `HangBanXem` (hàng hoá, tổng cộng) và `DgThamChieu` để hai màn dùng chung. Thông tin hoá đơn của phiếu Bán hàng cũng có Thông tin VAT, Email.
 - `MLapPhieu.tsx`: Lập bán hàng tích Xuất HĐĐT thì hiện khối Thông tin hoá đơn VAT: Người mua không lấy hoá đơn, Ký hiệu, Thông tin VAT, Email. Bấm Thông tin VAT mở hộp Thông tin hoá đơn của web (`HopNguoiMua`).
 - `app.css`: bỏ mục CSS T651 không còn dùng, thêm mục T1175 ở cuối file.
 

@@ -14,7 +14,7 @@ import { ctTtCon, dsTraBanCon, dsTtCon, MAN_TRA_BAN, soDaTra } from '../generic/
 import type { TraTu } from '../generic/ChungTuForm'
 import { dtDong } from '../../modules/ban-hang/BangHangBan'
 import { giamThueHang } from '../../modules/ban-hang/giam-thue'
-import { HopXemHd, HopXuatHddt, TEN_LOAI_CT, choXuatHd, dsHdMoiCon, hdCua, hdGocCua, type CtLq, type HdDaXuat, type LoaiCt, laHdMoiCua, loaiCtCua, ttHdGoc } from '../../modules/ban-hang/hddt'
+import { HopXemHd, HopXuatHddt, TEN_LOAI_CT, choXuatHd, dsHdMoiCon, hdCua, hdGocCua, type CtLq, type HdDaXuat, type LoaiCt, type TtKhach, laHdMoiCua, loaiCtCua, ttHdGoc } from '../../modules/ban-hang/hddt'
 import { DI_XDL } from '../../modules/ban-hang/xdl-ban-tay'
 import { MChon } from './MChon'
 import { MChonKhoangNgay } from './MChonKhoangNgay'
@@ -141,6 +141,7 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
   const httt = String(ct?._httt ?? (nv?.ttTien === 'da' ? 'tienmat' : 'congno')) as 'congno' | 'tienmat' | 'chuyenkhoan'
   const traLai = ct ? dsTraBanCon(ct) : []
   const hdGoc = ct ? hdGocCua(ct) : undefined
+  const khachHd = ct?._khachHd as Partial<TtKhach> | undefined
   // Tham chiếu như web (QD107, T787, T815): chứng từ gốc, huỷ bán, hoá đơn thay thế, điều chỉnh lập từ chứng từ này, hàng bán trả lại (T840), phiếu thu (T855)
   const coCt = (id: string) => rows.some(x => String(x.id) === id)
   const dsThamChieu: { so: string; ten: string; mo: () => void }[] = !ct ? [] : [
@@ -367,6 +368,9 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
                       {hdNhap && <Dg nhan="Số hoá đơn"><button type="button" className="m-t835-so-hd m-t838-nhap" onClick={() => setXemHd({ r: ct, hd: hdNhap, nhap: true })}>Dự thảo<Icon n="chevr" className="ic sm" /></button></Dg>}
                       {(hd ?? hdNhap) && <Dg nhan="Ngày hoá đơn">{(hd ?? hdNhap)!.ngay}</Dg>}
                       {(hd ?? hdNhap) && <Dg nhan="Ký hiệu">{`${(hd ?? hdNhap)!.mau}${(hd ?? hdNhap)!.kyHieu}`}</Dg>}
+                      {/* Người mua ghi trên hoá đơn, cùng hai dòng với phiếu Bán hàng POS (T1175) */}
+                      {(hd ?? hdNhap) && <Dg nhan="Thông tin VAT">{(khachHd?.loai === 'cty' ? khachHd.tenDv : khachHd?.tenNm) || '—'}</Dg>}
+                      {(hd ?? hdNhap) && <Dg nhan="Email">{khachHd?.email || '—'}</Dg>}
                       {loaiCt === 'HDDIEUCHINH' && <Dg nhan="Loại điều chỉnh">{ct._dcLoai === 'tang' ? 'Điều chỉnh tăng' : 'Điều chỉnh giảm'}</Dg>}
                       {hdGoc && loaiCt !== 'HUYBAN' && (
                         <Dg nhan="Hoá đơn gốc">
