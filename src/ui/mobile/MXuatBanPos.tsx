@@ -44,11 +44,12 @@ import type { Dong } from '../generic/gen'
 import { Dg, DgThamChieu, HangBanXem, MBanHangTay, layVeTabTay } from './MBanHangTay'
 import { trangThaiXuatPos, useTaoXkbh } from '../../modules/ban-hang/taoXkbh'
 import { useDsPhieuXdl } from '../../modules/kho/xuat-dinh-luong'
+import { NUT, diSua } from '../../modules/kho/HopXuatDinhLuong'
 import { DI_XDL } from '../../modules/ban-hang/xdl-ban-tay'
 import { MTamChonXkbh, MTamChuaXuatXkbh, MTamTienTrinhXkbh } from './MTamXkbh'
 
-type KhoaLoc = 'cn' | 'kh' | 'kenh' | 'pttt' | 'hang' | 'tonKho' | 'trangThai' | 'monBan' | 'nguyenNhan' | 'tt'
-const LOC_TRONG: Record<KhoaLoc, string> = { cn: '', kh: '', kenh: '', pttt: '', hang: '', tonKho: '', trangThai: '', monBan: '', nguyenNhan: '', tt: '' }
+type KhoaLoc = 'cn' | 'kh' | 'kenh' | 'pttt' | 'hang' | 'tonKho' | 'trangThai' | 'monBan' | 'nguyenNhan' | 'tt' | 'hd'
+const LOC_TRONG: Record<KhoaLoc, string> = { cn: '', kh: '', kenh: '', pttt: '', hang: '', tonKho: '', trangThai: '', monBan: '', nguyenNhan: '', tt: '', hd: '' }
 
 /** Phiếu thu còn của đơn POS và số đã thu, như phiếu web: phiếu thu tự sinh là thu đủ, phiếu thu lập thêm trên web cộng dồn (T1162, T1175).
  *  Truyền dòng đã áp phần sửa (apSua) để có phiếu thu lập thêm */
@@ -115,6 +116,8 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
   const [tabCt, setTabCt] = useState<'ct' | 'ht'>('ct')
   const [xemHd, setXemHd] = useState(false)   // xem hoá đơn điện tử FABi như web (T835, theo T802)
 
+  // Tạo xuất kho BH và dải cảnh báo chưa xuất kho: mọi gói như web, ẩn khi đang xem đơn Chưa đồng bộ (T1175)
+  const coXkbh = loc.trangThai !== 'chua-db'
   const dsXdl = useDsPhieuXdl()
   const xuatPos = useMemo(() => trangThaiXuatPos(dsXdl), [dsXdl])
 
@@ -181,6 +184,9 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
       })
       .map(r => String(r.id))
 
+  // Chỗ sửa của chứng từ kẹt đầu tiên theo đúng lý do, cùng bảng với web: khớp mã hàng, công thức, ĐVT (T1175)
+  const loaiKet = dsXdl.find(p => !p.btId && p.posSo === ttKho?.loi[0]?.so)?.dong.find(m => m.lyDo && m.lyDo.loai <= 4)?.lyDo?.loai ?? 2
+
   // Lọc theo khoảng ngày, ô tìm, các ô chọn; cửa hàng chọn trên thanh trên thì bỏ ô Cửa hàng
   const list = useMemo(() => {
     const q = fold(tim.trim())
@@ -193,6 +199,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
       if (loc.kenh && r.kenh !== loc.kenh) return false
       if (loc.pttt && !ptttCua(r.x).includes(loc.pttt)) return false
       if (loc.tt && r.ttThu !== loc.tt) return false
+      if (loc.hd && Boolean(donPosCua(r.x as XPos).hoaDon) !== (loc.hd === 'da')) return false
       if (loc.hang && !r.mon.some(m => m.ma === loc.hang)) return false
       if (loc.tonKho && !r.mon.some(m => m.tonKho === (loc.tonKho === 'co'))) return false
       if (q && !fold(`${r.so} ${r.maHd} ${r.dienGiai} ${r.mon.map(m => m.ten).join(' ')}`).includes(q)) return false
@@ -284,6 +291,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
       { k: 'kh', nhan: 'Khách hàng', tieuDe: 'Chọn khách hàng', tatCa: 'Tất cả khách hàng', ds: tuDs(rows.map(r => String(r.doiTuong ?? ''))) },
       { k: 'kenh', nhan: 'Kênh', tieuDe: 'Chọn kênh bán hàng', tatCa: 'Tất cả kênh', ds: tuDs(rows.map(r => String(r.kenh ?? ''))) },
       { k: 'tt', nhan: 'Trạng thái thanh toán', tieuDe: 'Trạng thái thanh toán', tatCa: 'Tất cả', ds: DS_TT_THU },
+      { k: 'hd', nhan: 'Hoá đơn điện tử', tieuDe: 'Trạng thái hoá đơn', tatCa: 'Tất cả', ds: [{ k: 'da', ten: 'Đã xuất HĐĐT' }, { k: 'chua', ten: 'Chưa xuất HĐĐT' }] },
       { k: 'pttt', nhan: 'Phương thức thanh toán', tieuDe: 'Chọn phương thức thanh toán', tatCa: 'Tất cả phương thức', ds: PTTT.map(([, t]) => ({ k: t, ten: t })) },
       { k: 'hang', nhan: 'Hàng hoá', tieuDe: 'Chọn hàng hoá', tatCa: 'Tất cả hàng hoá', ds: HANG.map(h => ({ k: h.ma, ten: `${h.ma} - ${h.ten}` })), tim: true },
       { k: 'tonKho', nhan: 'Tồn kho', tieuDe: 'Theo dõi tồn kho', tatCa: 'Tất cả', ds: [{ k: 'co', ten: 'Có theo dõi tồn kho' }, { k: 'khong', ten: 'Không theo dõi tồn kho' }] },
@@ -313,6 +321,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
     if (loc.kh) arr.push(<span key="kh" className="m-chip-xem">Khách: {loc.kh}</span>)
     if (loc.kenh) arr.push(<span key="kenh" className="m-chip-xem">Kênh: {loc.kenh}</span>)
     if (loc.tt) arr.push(<span key="tt" className="m-chip-xem">{TEN_TT_THU[loc.tt as TtThu]}</span>)
+    if (loc.hd) arr.push(<span key="hd" className="m-chip-xem">{loc.hd === 'da' ? 'Đã xuất HĐĐT' : 'Chưa xuất HĐĐT'}</span>)
     if (loc.pttt) arr.push(<span key="pttt" className="m-chip-xem">Phương thức: {loc.pttt}</span>)
     if (loc.hang) arr.push(<span key="hang" className="m-chip-xem">Hàng: {loc.hang}</span>)
     if (loc.tonKho) arr.push(<span key="tonKho" className="m-chip-xem">{loc.tonKho === 'co' ? 'Có tồn kho' : 'Không tồn kho'}</span>)
@@ -482,15 +491,15 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
         chipsLoc={chipsLoc}
         chuoiKhoangNgay={chuoiKhoangNgay}
         hienTien={true}
-        theTongThem={laStd && dsChuaXuat.length > 0 ? () => (
+        theTongThem={coXkbh && dsChuaXuat.length > 0 ? () => (
           <button type="button" className="m-t827-canh" onClick={() => setMoChuaXuat(true)}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19z" /><path d="M12 10v4M12 17.5v.01" /></svg>
             <span className="nd"><b>{soLuong(dsChuaXuat.length)} chứng từ chưa xuất kho bán hàng</b><small>Bấm để xem lý do và tạo xuất kho</small></span>
             <span className="nut">Xem</span>
           </button>
         ) : undefined}
-        onThem={laStd ? () => setMoChonXkbh(true) : undefined}
-        nhanThem={laStd ? 'Tạo xuất kho BH' : undefined}
+        onThem={coXkbh ? () => setMoChonXkbh(true) : undefined}
+        nhanThem={coXkbh ? 'Tạo xuất kho BH' : undefined}
         rows={rowsHienThi}
         renderDong={(r, i) => {
           if (r.laDongMon) {
@@ -509,9 +518,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
               />
             )
           }
-          const xuatKho = laStd
-            ? (r._xuatTt === 'chua' || r._xuatTt === 'da' ? r._xuatTt : 'khong')
-            : undefined
+          const xuatKho = r._xuatTt === 'chua' || r._xuatTt === 'da' ? r._xuatTt : 'khong'   // mọi gói, như cột Trạng thái xuất kho trên web (T1175)
           return (
             <MDsDongPhieu
               key={r.id ?? i}
@@ -679,6 +686,9 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
                 <Dg nhan="Mã đơn POS">{donDangXem.maHd ? `#${String(donDangXem.maHd).slice(-5)}` : null}</Dg>
                 <Dg nhan="Số đơn POS">{dp?.soDon}</Dg>
                 <Dg nhan="Khách hàng" dam>{donDangXem.doiTuong}</Dg>
+                {/* Khách lấy hoá đơn của đơn POS, cùng nguồn với web; đơn không lấy hoá đơn thì ghi — (T1175) */}
+                <Dg nhan="Mã số thuế">{dp?.khach?.mst || '—'}</Dg>
+                <Dg nhan="Người giao dịch">{dp?.khach?.nguoiMua || '—'}</Dg>
                 <Dg nhan="Ngày chứng từ">{donDangXem.ngay}</Dg>
                 <Dg nhan="Kho xuất">{tenKhoDon}</Dg>
                 <Dg nhan="Kênh bán hàng">{donDangXem.kenh}</Dg>
@@ -717,7 +727,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
         </div>
       )}
 
-      {laStd && moChuaXuat && (
+      {moChuaXuat && (
         <MTamChuaXuatXkbh
           ds={dsChuaXuat.map(r => ({
             id: String(r.id),
@@ -735,7 +745,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
         />
       )}
 
-      {laStd && moChonXkbh && (
+      {moChonXkbh && (
         <MTamChonXkbh
           cnMd={cnChon?.id ?? loc.cn ?? ''}
           khoangMd={thoiGian}
@@ -748,10 +758,11 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
         />
       )}
 
-      {laStd && ttKho && (
+      {ttKho && (
         <MTamTienTrinhXkbh
           {...ttKho}
           hetKhoang={Boolean(ttKho.ch)}
+          nutSua={loaiKet === 2 ? undefined : NUT[loaiKet]}
           onDong={() => setTtKho(null)}
           onXem={() => {
             setTtKho(null)
@@ -759,7 +770,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
           }}
           onSua={() => {
             setTtKho(null)
-            nav('/app/danh-muc/1-2')
+            nav(diSua(s.goi)[loaiKet])
           }}
         />
       )}

@@ -145,7 +145,7 @@ export interface MDsDongPhieuProps {
   duThao?: boolean
   /** Chữ bên phải khi không hiện tiền, vd số chứng từ bán hàng tham chiếu của phiếu Xuất kho bán hàng gói Standard (T1011) */
   phai?: string
-  /** Trạng thái xuất kho bán hàng của đơn POS gói Standard (T1027) */
+  /** Trạng thái xuất kho bán hàng của đơn POS (T1027, mọi gói từ T1175) */
   xuatKho?: 'chua' | 'da' | 'khong'
   /** Trạng thái thanh toán, nhãn dưới số tiền ở danh sách Bán hàng, Bán hàng POS (T1175) */
   thanhToan?: TtThu

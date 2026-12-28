@@ -7,6 +7,8 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 - T1175: Điện thoại: phiếu Bán hàng POS có giao diện giống phiếu Bán hàng, thêm Mã đơn POS, Số đơn POS, Thông tin VAT, Email nhận hoá đơn.
 - T1175: Điện thoại: phiếu Bán hàng đã xuất hoá đơn hiện thêm Thông tin VAT, Email nhận hoá đơn.
 - T1175: Điện thoại: phiếu Bán hàng POS (gói Plus, Pro) và Bán hàng còn phải thu có nút Thanh toán ngay ở đầu phiếu, bấm là lập phiếu thu, thu đủ hoặc một phần.
+- T1175: Điện thoại: Bán hàng POS gói Plus, Pro có nút Tạo xuất kho BH và dải báo số chứng từ chưa xuất kho, trạng thái xuất kho trên từng dòng, như gói Standard. Bộ lọc thêm Hoá đơn điện tử: Đã xuất, Chưa xuất HĐĐT.
+- T1175: Điện thoại: phiếu Bán hàng POS có thêm Mã số thuế, Người giao dịch như web.
 - T1175: Điện thoại: phiếu Bán hàng POS bỏ Mã tra cứu ở đầu phiếu. Phiếu Bán hàng POS, Bán hàng không ghi phương thức thanh toán ở đầu phiếu nữa, xem ở phiếu thu trong dòng Tham chiếu.
 - T1175: Điện thoại: danh sách Bán hàng POS, Bán hàng hiện trạng thái thanh toán và lọc được theo trạng thái này. Danh sách Bán hàng POS bỏ Thành tiền.
 - T1175: Điện thoại: lập bán hàng tích Xuất HĐĐT thì chọn được ký hiệu hoá đơn, xem và sửa thông tin VAT, điền Email nhận hoá đơn.

@@ -11,8 +11,8 @@ import { ChonKhoangNgay, docNgay, trongKhoang, type KhoangNgay } from '../../ui/
 import { monThieuXdl, phieuTaoLaiXdl, taoLaiXdl, xuatBoSungXdl, type LyDoXdl, type MonThieuXdl, type PhieuXdl } from './xuat-dinh-luong'
 
 /** Chỗ sửa theo lý do, cùng bảng với tab Lỗi của chi tiết phiếu; mở ở tab mới để không mất danh sách */
-const NUT: Record<LyDoXdl['loai'], string> = { 1: 'Tạo công thức', 2: 'Khớp mã hàng', 3: 'Thêm ĐVT', 4: 'Mở công thức', 5: 'Tính giá vốn' }
-const diSua = (goi: string): Record<LyDoXdl['loai'], string> => {
+export const NUT: Record<LyDoXdl['loai'], string> = { 1: 'Tạo công thức', 2: 'Khớp mã hàng', 3: 'Thêm ĐVT', 4: 'Mở công thức', 5: 'Tính giá vốn' }
+export const diSua = (goi: string): Record<LyDoXdl['loai'], string> => {
   const congThuc = goi === 'PL' ? '/app/danh-muc/cong-thuc-che-bien' : '/app/kho/9-1-3'
   return { 1: congThuc, 2: '/app/danh-muc/1-2', 3: '/app/danh-muc/1-4', 4: congThuc, 5: '/app/kho/5-1-7' }
 }

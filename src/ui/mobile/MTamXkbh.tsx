@@ -223,6 +223,8 @@ export function MTamTienTrinhXkbh(p: {
   loi: { so: string; lyDo: string }[]
   hetKhoang: boolean
   phu?: string
+  /** Chữ nút tới chỗ sửa lý do kẹt, mặc định Danh mục hàng hoá (T1175) */
+  nutSua?: string
   onDong: () => void
   onXem: () => void
   onSua: () => void
@@ -287,7 +289,7 @@ export function MTamTienTrinhXkbh(p: {
                       ))}
                     </div>
                     <button type="button" className="m-t1027-link" onClick={p.onSua}>
-                      Sửa ở Danh mục hàng hoá
+                      {p.nutSua ?? 'Sửa ở Danh mục hàng hoá'}
                     </button>
                   </div>
                 </div>

@@ -13,7 +13,10 @@
 - Danh sách Bán hàng POS, Bán hàng: nhãn trạng thái thanh toán dưới số tiền, thêm ô lọc Trạng thái thanh toán. Bán hàng POS bỏ dòng Thành tiền, ô lọc Thanh toán đổi tên thành Phương thức thanh toán.
 - Nút Thanh toán ngay ở thẻ đầu phiếu Bán hàng POS, Bán hàng khi còn phải thu: mở `MThanhToanNgay` (thêm thuộc tính `thu`), lập phiếu thu, báo có bằng `lapPhieuThuBan`, ghi như Thu tiền ngay trên web. Bán hàng POS gói Standard không có nút, theo T1073.
 - Thẻ đầu phiếu Bán hàng POS, Bán hàng chỉ ghi Thanh toán, không ghi phương thức: một phiếu thu được nhiều lần, phiếu thu đã có ở Tham chiếu.
-- `app.css`: bỏ mục CSS T651 không còn dùng, thêm mục T1175 ở cuối file.
+- Thông tin chung của phiếu Bán hàng POS có Mã số thuế, Người giao dịch sau Khách hàng, cùng nguồn với web.
+- Bán hàng POS gói Plus, Pro: nút Tạo xuất kho BH, dải cảnh báo chưa xuất kho, dùng lại 3 tấm của gói Standard (T1027) và hàm `useTaoXkbh` chung với web. Chứng từ kẹt thì nút sửa mở đúng nơi theo lý do, cùng bảng `diSua` với web.
+- Danh sách Bán hàng POS: trạng thái xuất kho từng dòng ở cả gói Plus, Pro; ô lọc Hoá đơn điện tử ở mọi gói.
+- `app.css`: bỏ mục CSS T651 không còn dùng, thêm mục T1175 ở cuối file, có chỉnh dải cảnh báo chưa xuất kho khít đáy thẻ tổng.
 
 ## Đã kiểm
 
@@ -22,11 +25,13 @@
 - Chạy thử khung 390px. Chi tiết Bán hàng POS: gói Standard, Plus, Pro. Lập bán hàng: gói Plus, Pro, từ lúc lập tới lúc lưu và xuất hoá đơn. Không có lỗi JavaScript.
 - `python tools/kiem_tra.py --nhanh`: đủ các ca, chia 4 phần chạy song song trên bản build (cổng 5190, biến `KIEM_TRA_URL`). Không có lỗi.
 - Nút Thanh toán ngay: thử thu một phần, thu nốt ở gói Plus, Pro; so với nút Thu tiền ngay trên web ở 32 phiếu lập tay và 16 đơn POS, khớp điều kiện hiện nút và số đã thu.
+- Xuất kho bán hàng: so web với app ở 3 gói, khớp số chứng từ chưa xuất, lý do, kết quả tạo; Mã số thuế, Người giao dịch khớp ở các đơn đã so.
 - Sau các sửa đổi nút Thanh toán ngay, trạng thái thanh toán, bỏ Mã tra cứu: chưa chạy lại `kiem_tra.py --nhanh`.
 
 ## Dở dang, việc tiếp theo
 
-- Màn chi tiết Bán hàng POS không còn Mã số thuế, Người mua hàng, Địa chỉ, ô tìm hàng hoá, vì màn Bán hàng không có. dinhlanphuongipacc cần thì thêm lại.
+- Màn chi tiết Bán hàng POS không còn Địa chỉ, ô tìm hàng hoá, vì màn Bán hàng không có. dinhlanphuongipacc cần thì thêm lại.
+- So với web (28/12/2026), Bán hàng POS trên app còn thiếu ô lọc Trạng thái xuất kho. Nút Đồng bộ từ máy POS: dinhlanphuongipacc chốt không làm trên app. Ô lọc Món bán chỉ có tác dụng khi chọn thêm Trạng thái. Chờ người dùng quyết.
 - Chưa làm mới Excel báo cáo hệ thống: máy này thiếu module `build_present`.
 
 ## Bẫy, quyết định mới
