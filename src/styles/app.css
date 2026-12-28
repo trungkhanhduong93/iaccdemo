@@ -57847,8 +57847,8 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .m-t1175-phai { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 /* Dải cảnh báo chưa xuất kho nằm khít đáy thẻ tổng ở mọi bề ngang điện thoại (lề thẻ 14px 16px) */
 .m-mh-card-tong-them > .m-t827-canh { flex: 0 0 calc(100% + 32px); box-sizing: border-box; margin: 4px -16px -14px; padding: 12px 16px; border-radius: 0 0 11px 11px; }
-/* Thẻ đầu phiếu Bán hàng, Bán hàng POS chưa thu đủ: nút Thanh toán ngay */
-.m-t1175-tt-ngay { width: 100%; min-height: 44px; margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+/* Thẻ đầu phiếu Bán hàng, Bán hàng POS chưa thu đủ: nút Thanh toán ngay, viền nhỏ như nút Thu tiền ngay trên web */
+.m-t1175-tt-ngay { align-self: flex-end; min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--blue); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 /* Lập bán hàng: khối Thông tin hoá đơn VAT khi tích Xuất HĐĐT */
 .m-t1175-td { font-size: 14px; font-weight: 600; color: var(--ink); }
 .m-t655-o.m-t1175-vat { height: auto; min-height: 38px; padding-top: 7px; padding-bottom: 7px; }
