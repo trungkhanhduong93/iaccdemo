@@ -1647,3 +1647,5 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - Gói Plus, Pro: hàng theo dõi tồn kho của đơn POS (nước suối, bia) cũng vào phiếu Xuất kho bán hàng, cùng món có công thức chế biến.
 - Tháng chưa tính giá vốn thì phiếu ghi giá vốn 0, rê chuột vào ô Giá vốn thấy lý do, không lấy giá bán thay (agent đề xuất, đã làm).
 - Chứng từ Bán hàng lập tay giữ như cũ: hàng theo dõi tồn kho ghi giá vốn ngay ở chứng từ.
+
+## QD155. Thêm cửa hàng và dùng thử gói (đang soạn)
