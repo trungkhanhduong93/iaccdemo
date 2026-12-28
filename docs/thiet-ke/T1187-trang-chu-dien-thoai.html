@@ -331,10 +331,11 @@
       justify-content: space-between;
       gap: 8px;
       width: 100%;
-      padding: 8px 12px;
-      border: 1.5px solid var(--orange);
+      padding: 9px 12px;
+      border: 0;
       border-radius: var(--m-the-r);
-      background: var(--orange-t);
+      background: linear-gradient(120deg, #ffd9b0, #fff4e8 82%);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
       text-align: left;
       color: var(--ink);
     }
@@ -379,7 +380,7 @@
       flex-direction: column;
       gap: 8px;
       width: 100%;
-      padding: 8px 12px;
+      padding: 7px 12px;
       border: 1px solid var(--line);
       border-radius: var(--m-the-r);
       background: linear-gradient(120deg, var(--tint), #fff 82%);
@@ -448,8 +449,8 @@
     }
 
     .tn-nut-2 .btn {
-      height: 36px;
-      border-radius: 9px;
+      height: 40px;
+      border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
       display: inline-flex;
@@ -465,7 +466,10 @@
     }
 
     .tn-nut-2 .tn-mua {
-      background: var(--blue);
+      background: linear-gradient(100deg, #0560a6, #1f7fd1);
+      box-shadow: 0 4px 12px rgba(10, 80, 150, 0.32);
+      font-size: 14px;
+      font-weight: 700;
       color: #fff;
       border: 0;
     }
@@ -549,6 +553,12 @@
       height: 24px;
       color: var(--blue);
     }
+
+    /* màu chuyển như app: #ic-g-xanh, phần phụ nhạt hơn */
+    .m-thanh-duoi .m-tab.on .m-tab-ic svg path[fill="currentColor"], .m-thanh-duoi .m-tab.on .m-tab-ic svg g[fill="currentColor"] path { fill: url(#ic-g-xanh); }
+    .m-tc-nhanh-ic-tron .ic-2m path, .tn-ic .ic-2m path { fill: url(#ic-g-xanh); }
+    .m-tc-nhanh-ic-tron .ic-2m .l2, .m-tc-nhanh-ic-tron .ic-2m .l3, .tn-ic .ic-2m .l2, .tn-ic .ic-2m .l3 { fill: url(#ic-g-xanh-nhat); }
+    .m-tc-nhanh-ic-tron .ic-2m { filter: drop-shadow(0 1px 0.5px rgba(4, 60, 110, 0.15)); }
 
     .m-tc-nhanh-ten5 {
       font-size: 12px;
@@ -1136,6 +1146,12 @@
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="ic-g-xanh" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6cb8f0" /><stop offset="100%" stop-color="#1673bd" /></linearGradient>
+      <linearGradient id="ic-g-xanh-nhat" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c2e1fa" /><stop offset="100%" stop-color="#7fbcee" /></linearGradient>
+    </defs>
+  </svg>
   <div class="bang-so-sanh">
     <!-- Khung 1: Plus đang trải nghiệm Pro -->
     <div class="cot-khung">
