@@ -36,7 +36,7 @@ import { MDtThuChiXem } from './MDtThuChiXem'
 import { MThanhToanNgay, lapPhieuChiTraNcc, lapPhieuThuBan, type ThongTinTt } from './MThanhToanNgay'
 import { Dg, DgThamChieu, HangBanXem } from './MBanHangTay'
 import { choXuatHd, hdCua } from '../../modules/ban-hang/hddt'
-import { MAN_MNB } from '../../modules/ban-hang/noi-bo'
+import { MAN_MNB, mnbCuaBnb } from '../../modules/ban-hang/noi-bo'
 
 export interface MXemPhieuProps extends ScreenProps {
   id?: string
@@ -473,6 +473,17 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
           buoc: [`Mở khoá sổ về trước tháng ${ngayCt.slice(3)}.`, 'Xoá phiếu, rồi khoá sổ lại.'],
           nut: moKhoaSo,
         })
+      } else if (laBnb && row._phieuMua) {
+        // Như web (T1186): cửa hàng nhận đã nhập kho thì không xoá; còn Chờ nhập thì xoá được, xoá luôn phiếu mua
+        const m = mnbCuaBnb(row)
+        if (m && m.tt !== 'nhap') setChan({
+          nhan: 'Không xoá được', tieuDe: `Cửa hàng nhận đã nhập kho phiếu mua nội bộ ${m.so}`,
+          moTa: 'Xoá phiếu bán thì tồn kho cửa hàng nhận còn hàng nhưng cửa hàng bán không trừ.',
+          duKien: [{ nhan: 'Phiếu bán nội bộ', gt: row.so }, { nhan: 'Phiếu mua nội bộ', gt: String(m.so), chip: 'Đã nhập kho' }],
+          buoc: ['Phiếu mua nội bộ đã nhập kho không sửa, không xoá được.'],
+          nut: dong, nutPhu: null,
+        })
+        else setHoiXoa(true)
       } else if (coNutGhiSo && row.tt !== 'nhap') {
         setChan({
           nhan: 'Không xoá được', tieuDe: `${row.so} đã ghi sổ`,
@@ -516,6 +527,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
   const thucHienXoa = () => {
     setHoiXoa(false)
     xoaPhieu(`${mod.key}/${sc.slug}`, [{ id: String(row.id), so: soCt }], s.ten)
+    if (laBnb && row._phieuMua) xoaPhieu(MAN_MNB, [row._phieuMua as { id: string; so: string }], s.ten)   // T1186
     xoaTheCuaPhieu([row], s.ten)   // phiếu chi đã tạo thẻ chi phí: xoá luôn thẻ như bản máy tính (T475, theo T436)
     if (coTcNhap && row._thamChieuId) {
       suaPhieu(manDoi, String(row._thamChieuId), { ttSx: 'cho', _phieuNhap: undefined })
@@ -1741,6 +1753,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
         const kem = [
           ...theCuaPhieu(row).map(so => ({ nhan: 'Thẻ chi phí phân bổ', gt: so })),
           ...(laKk ? dsDc.map(c => ({ nhan: 'Phiếu điều chỉnh', gt: c.so })) : []),
+          ...(laBnb && row._phieuMua ? [{ nhan: 'Phiếu mua nội bộ', gt: (row._phieuMua as { so: string }).so }] : []),
         ]
         return (
           <ThongBao

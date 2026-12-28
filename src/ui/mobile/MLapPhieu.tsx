@@ -34,6 +34,7 @@ import { DS_PTTT, TAI_KHOAN } from '../../modules/danh-muc/data'
 import { tinhButToan } from './butToan'
 import { MButToan } from './MButToan'
 import { capPhieu } from './capButToan'
+import { sinhMuaNoiBo } from './muaNoiBo'
 import { quyDoiTuDanhMuc } from '../../modules/danh-muc/QuyDoiDvt'
 import { goSoVN, docSoVN } from '../OSoGo'
 import { ThongBao } from '../ThongBao'
@@ -2021,11 +2022,24 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
       ...(tyLeBan ? { _dong: dsDongLuu.map(d => ({ ...d, thue: 0 })) } : {}),
     }
     // Lưu và xuất HĐĐT (T855, như web T785): ký hiệu, ngày, người mua lấy ở khối Thông tin hoá đơn VAT (T1176)
+    let hdBan = hdDaXuat
     const xuatHd = () => {
       if (!laBanTay || !phatHd || hdDaXuat) return ''
       const hd = phatHanhHd(s, man, idLuu, kyHieuBan, ngayHdBan, khachHd, khongLayHd,
         { truoc: tongTien - tongCk, thue: tyLeBan ? tongGiamThue : tongThue, tong: tongThanhToan }, cuaHang)
+      hdBan = hd
       return `, đã xuất hoá đơn ${hd.mau}${hd.kyHieu} số ${hd.so}`
+    }
+
+    // Bán nội bộ (T1186, như web): sinh phiếu Mua nội bộ ở cửa hàng nhận, chạy sau xuatHd để có số hoá đơn; sửa phiếu bán thì phiếu mua Chờ nhập đổi theo
+    const xuatMnb = () => {
+      if (!laBnb) return ''
+      const so = sinhMuaNoiBo(s, {
+        id: idLuu, so: soCt, ngay: ngayChiTiet, cnXuat: cuaHang, cnNhan: doiTuongLuu, khoXuat: khoLuu, khoNhan, dienGiai: noiDung.dienGiai, nguoi: nguoiGiaoDich, diaChi, mst, dong: dsDongLuu,
+        hd: hdBan ? { coHd: true, so: hdBan.so, kyHieu: `${hdBan.mau}${hdBan.kyHieu}`, ngay: hdBan.ngay }
+          : lapKemBnb && nhanKemHd ? { coHd: true, so: soHd, kyHieu: kyHieuHd, ngay: ngayHd } : { coHd: false, so: '', kyHieu: '', ngay: '' },
+      }, row)
+      return so ? `, đã sinh phiếu mua nội bộ ${so}` : ''
     }
 
     // Xuất định lượng (T936, như web): sinh phiếu xuất kho bán hàng sau khi chứng từ đã ghi, số phiếu vào Tham chiếu
@@ -2064,7 +2078,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
         nav(`${path}/${row!.id}`, { replace: true })
         return
       }
-      toast(`Đã lưu thay đổi ${soCt}${xuatHd()}${xuatXdl()}`)
+      toast(`Đã lưu thay đổi ${soCt}${xuatHd()}${xuatXdl()}${xuatMnb()}`)
       if (window.history.state && window.history.state.idx > 0) {
         nav(-1)
       } else {
@@ -2185,7 +2199,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
     }, s.ten)
     ghiNhatKy(man, idLuu, soCt, s.ten, traTu ? `Thêm mới chứng từ, trả lại hàng của ${traTu.so}` : 'Thêm mới chứng từ')
     ganTraVaoPhieuMua(idLuu, soCt)
-    toast(`Đã lưu ${soCt}${xuatHd()}${xuatXdl()}`)
+    toast(`Đã lưu ${soCt}${xuatHd()}${xuatXdl()}${xuatMnb()}`)
 
     if (tour) {
       baoDaLuu({ man, id: idLuu, so: soCt })
@@ -2886,7 +2900,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
                   </button>
                 </div>
                 {loiO.kho && <div className="m-lp-loi-o m-t655-loi">{loiO.kho}</div>}
-                {/* Bán nội bộ (T1180): ô như đầu phiếu web, Mã số thuế chỉ xem; Cửa hàng nhận, Địa chỉ, Kênh bán, Lý do nghiệp vụ ẩn, vẫn lưu theo Kho nhận và mặc định Bán nội bộ */}
+                {/* Bán nội bộ (T1180): ô như đầu phiếu web; Mã số thuế, Cửa hàng nhận, Địa chỉ, Kênh bán, Lý do nghiệp vụ ẩn, vẫn lưu theo Kho nhận và mặc định Bán nội bộ */}
                 {laBnb && (<>
                   <div className="m-t655-hang">
                     <span className="m-t655-nhan">Kho nhận <em>*</em></span>
@@ -2896,10 +2910,6 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
                     </button>
                   </div>
                   {loiO.khoNhan && <div className="m-lp-loi-o m-t655-loi">{loiO.khoNhan}</div>}
-                  <div className="m-t655-hang">
-                    <span className="m-t655-nhan">Mã số thuế</span>
-                    <input type="text" aria-label="Mã số thuế" className="m-t655-o go" value={mst} disabled placeholder="Mã số thuế" />
-                  </div>
                   <div className="m-t655-hang">
                     <span className="m-t655-nhan">Người giao dịch</span>
                     <input type="text" aria-label="Người giao dịch" className="m-t655-o go" value={nguoiGiaoDich} onChange={e => setNguoiGiaoDich(e.target.value)} placeholder="Nhập người giao dịch" />
