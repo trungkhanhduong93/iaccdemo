@@ -114,7 +114,7 @@ export function lapPhieuChiTraNcc(tt: ThongTinTt, mua: {
   return so
 }
 
-/** Lập phiếu thu hoặc báo có thu tiền chứng từ bán, ghi vào thanh toán của chứng từ như Thu tiền ngay trên web (T1175).
+/** Lập phiếu thu hoặc báo có thu tiền chứng từ bán, ghi vào thanh toán của chứng từ như Thu tiền ngay trên web (T1176).
  *  row là chứng từ đã áp phần sửa (có _dsTt mới nhất), man là màn lưu chứng từ bán */
 export function lapPhieuThuBan(tt: ThongTinTt, s: Parameters<typeof kieuGhiSoDv>[0] & Parameters<typeof cauHinhCtCua>[0] & { ten: string }, ban: { man: string; row: Row; xdl?: { so: string; to: string } }): string {
   const { man, row, xdl } = ban
@@ -148,7 +148,7 @@ export interface MThanhToanNgayProps {
   conNo?: number
   conLai?: number
   ngayMacDinh?: string
-  /** Thu tiền chứng từ bán: lập phiếu thu, báo có thay phiếu chi (T1175) */
+  /** Thu tiền chứng từ bán: lập phiếu thu, báo có thay phiếu chi (T1176) */
   thu?: boolean
   onLapPhieuChi: (thongTin: ThongTinTt) => void
 }

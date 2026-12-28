@@ -51,7 +51,7 @@ import { MTamChonXkbh, MTamChuaXuatXkbh, MTamTienTrinhXkbh } from './MTamXkbh'
 type KhoaLoc = 'cn' | 'kh' | 'kenh' | 'pttt' | 'hang' | 'tonKho' | 'trangThai' | 'monBan' | 'nguyenNhan' | 'tt' | 'hd'
 const LOC_TRONG: Record<KhoaLoc, string> = { cn: '', kh: '', kenh: '', pttt: '', hang: '', tonKho: '', trangThai: '', monBan: '', nguyenNhan: '', tt: '', hd: '' }
 
-/** Phiếu thu còn của đơn POS và số đã thu, như phiếu web: phiếu thu tự sinh là thu đủ, phiếu thu lập thêm trên web cộng dồn (T1162, T1175).
+/** Phiếu thu còn của đơn POS và số đã thu, như phiếu web: phiếu thu tự sinh là thu đủ, phiếu thu lập thêm trên web cộng dồn (T1162, T1176).
  *  Truyền dòng đã áp phần sửa (apSua) để có phiếu thu lập thêm */
 function thuCuaDon(r: Row) {
   const tong = Number(r.tong ?? 0)
@@ -116,7 +116,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
   const [tabCt, setTabCt] = useState<'ct' | 'ht'>('ct')
   const [xemHd, setXemHd] = useState(false)   // xem hoá đơn điện tử FABi như web (T835, theo T802)
 
-  // Tạo xuất kho BH và dải cảnh báo chưa xuất kho: mọi gói như web, ẩn khi đang xem đơn Chưa đồng bộ (T1175)
+  // Tạo xuất kho BH và dải cảnh báo chưa xuất kho: mọi gói như web, ẩn khi đang xem đơn Chưa đồng bộ (T1176)
   const coXkbh = loc.trangThai !== 'chua-db'
   const dsXdl = useDsPhieuXdl()
   const xuatPos = useMemo(() => trangThaiXuatPos(dsXdl), [dsXdl])
@@ -184,7 +184,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
       })
       .map(r => String(r.id))
 
-  // Chỗ sửa của chứng từ kẹt đầu tiên theo đúng lý do, cùng bảng với web: khớp mã hàng, công thức, ĐVT (T1175)
+  // Chỗ sửa của chứng từ kẹt đầu tiên theo đúng lý do, cùng bảng với web: khớp mã hàng, công thức, ĐVT (T1176)
   const loaiKet = dsXdl.find(p => !p.btId && p.posSo === ttKho?.loi[0]?.so)?.dong.find(m => m.lyDo && m.lyDo.loai <= 4)?.lyDo?.loai ?? 2
 
   // Lọc theo khoảng ngày, ô tìm, các ô chọn; cửa hàng chọn trên thanh trên thì bỏ ô Cửa hàng
@@ -364,7 +364,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
   const coXemHd = s.goi !== 'S' && Boolean(hdPos) && cauHinhHddt(s).bat   // như web: Standard chỉ hiện số (T1162)
   const tongDon = Number(donDangXem?.tong ?? 0)
   const { ds: dsThu, daThu, tt: ttThu } = thuCuaDon(donDangXem ? apSua(donDangXem) : {} as Row)
-  // Nút Thanh toán ngay như Thu tiền ngay trên web: gói Plus, Pro; gói Standard không có (T1073, T1175)
+  // Nút Thanh toán ngay như Thu tiền ngay trên web: gói Plus, Pro; gói Standard không có (T1073, T1176)
   const conThu = Math.max(0, tongDon - daThu)
   const coThuTien = !laStd && conThu > 0
   const lapThu = (tt: ThongTinTt) => {
@@ -382,7 +382,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
     ...(soXdlDon ? [{ so: soXdlDon, ten: 'Xuất kho bán hàng', mo: () => nav(`${DI_XDL}/${donDangXem!.id}`) }] : []),
   ]
 
-  // T716: mỗi thẻ là một hoá đơn POS: Mã hoá đơn POS, khách hàng · cửa hàng; bên phải Tổng tiền đậm, trạng thái thanh toán (T1175)
+  // T716: mỗi thẻ là một hoá đơn POS: Mã hoá đơn POS, khách hàng · cửa hàng; bên phải Tổng tiền đậm, trạng thái thanh toán (T1176)
   const listDong = useMemo(() => {
     return list.map(r => {
       const dp = r.x ? donPosCua(r.x as XPos) : null
@@ -518,7 +518,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
               />
             )
           }
-          const xuatKho = r._xuatTt === 'chua' || r._xuatTt === 'da' ? r._xuatTt : 'khong'   // mọi gói, như cột Trạng thái xuất kho trên web (T1175)
+          const xuatKho = r._xuatTt === 'chua' || r._xuatTt === 'da' ? r._xuatTt : 'khong'   // mọi gói, như cột Trạng thái xuất kho trên web (T1176)
           return (
             <MDsDongPhieu
               key={r.id ?? i}
@@ -618,7 +618,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
         />
       )}
 
-      {/* Chi tiết theo đúng khuôn chi tiết Bán hàng (T1175): thẻ đầu tổng tiền, thanh toán; thông tin chung; hoá đơn; hàng hoá.
+      {/* Chi tiết theo đúng khuôn chi tiết Bán hàng (T1176): thẻ đầu tổng tiền, thanh toán; thông tin chung; hoá đơn; hàng hoá.
           Đơn FABi chỉ xem nên không có chân nút Trả lại, Xuất HĐĐT */}
       {donDangXem && (
         <div className="m-pb-man m-xp-mua m-t834-ct">
@@ -666,7 +666,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
                   </div>
                 </div>
                 {coThuTien && (
-                  <button type="button" className="m-t1175-tt-ngay" onClick={() => setMoThu(true)}>
+                  <button type="button" className="m-t1176-tt-ngay" onClick={() => setMoThu(true)}>
                     <Icon n="wallet" className="ic sm" kieu="net" />Thanh toán ngay
                   </button>
                 )}
@@ -686,7 +686,7 @@ const MXuatBanPosFabi: FC<ScreenProps> = ({ sc, mod }) => {
                 <Dg nhan="Mã đơn POS">{donDangXem.maHd ? `#${String(donDangXem.maHd).slice(-5)}` : null}</Dg>
                 <Dg nhan="Số đơn POS">{dp?.soDon}</Dg>
                 <Dg nhan="Khách hàng" dam>{donDangXem.doiTuong}</Dg>
-                {/* Khách lấy hoá đơn của đơn POS, cùng nguồn với web; đơn không lấy hoá đơn thì ghi — (T1175) */}
+                {/* Khách lấy hoá đơn của đơn POS, cùng nguồn với web; đơn không lấy hoá đơn thì ghi — (T1176) */}
                 <Dg nhan="Mã số thuế">{dp?.khach?.mst || '—'}</Dg>
                 <Dg nhan="Người giao dịch">{dp?.khach?.nguoiMua || '—'}</Dg>
                 <Dg nhan="Ngày chứng từ">{donDangXem.ngay}</Dg>

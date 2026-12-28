@@ -1,4 +1,4 @@
-# Điện thoại: chi tiết Bán hàng POS giống Bán hàng, thông tin VAT khi Xuất HĐĐT (T1175)
+# Điện thoại: chi tiết Bán hàng POS giống Bán hàng, thông tin VAT khi Xuất HĐĐT (T1176)
 
 - Ngày: 28/12/2026
 - Người: dinhlanphuongipacc, agent: Claude Code
@@ -16,7 +16,7 @@
 - Thông tin chung của phiếu Bán hàng POS có Mã số thuế, Người giao dịch sau Khách hàng, cùng nguồn với web.
 - Bán hàng POS gói Plus, Pro: nút Tạo xuất kho BH, dải cảnh báo chưa xuất kho, dùng lại 3 tấm của gói Standard (T1027) và hàm `useTaoXkbh` chung với web. Chứng từ kẹt thì nút sửa mở đúng nơi theo lý do, cùng bảng `diSua` với web.
 - Danh sách Bán hàng POS: trạng thái xuất kho từng dòng ở cả gói Plus, Pro; ô lọc Hoá đơn điện tử ở mọi gói.
-- `app.css`: bỏ mục CSS T651 không còn dùng, thêm mục T1175 ở cuối file, có chỉnh dải cảnh báo chưa xuất kho khít đáy thẻ tổng.
+- `app.css`: bỏ mục CSS T651 không còn dùng, thêm mục T1176 ở cuối file, có chỉnh dải cảnh báo chưa xuất kho khít đáy thẻ tổng.
 
 ## Đã kiểm
 
@@ -36,4 +36,4 @@
 
 ## Bẫy, quyết định mới
 
-- Không.
+- Lúc đầu nhận mã T1175 nhưng chưa push. Trum push việc khác cùng mã trước nên đổi sang T1176 (28/12/2026).

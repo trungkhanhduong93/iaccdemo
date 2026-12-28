@@ -223,7 +223,7 @@ export function MTamTienTrinhXkbh(p: {
   loi: { so: string; lyDo: string }[]
   hetKhoang: boolean
   phu?: string
-  /** Chữ nút tới chỗ sửa lý do kẹt, mặc định Danh mục hàng hoá (T1175) */
+  /** Chữ nút tới chỗ sửa lý do kẹt, mặc định Danh mục hàng hoá (T1176) */
   nutSua?: string
   onDong: () => void
   onXem: () => void

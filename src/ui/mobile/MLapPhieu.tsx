@@ -1114,7 +1114,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
   const [diaChi, setDiaChi] = useState(() => String(gocData?._diaChi ?? DIA_CHI_NCC[gocData?.doiTuong ? String(gocData.doiTuong) : ''] ?? nvGoc?.dc ?? ''))
   const [mst, setMst] = useState(() => String(gocData?._mst ?? NCC.find(x => x.ten === gocData?.doiTuong)?.mst ?? nvGoc?.mst ?? ''))
   const [nguoiGiaoDich, setNguoiGiaoDich] = useState(() => String(gocData?._nguoiGiao ?? gocData?._nguoi ?? NGUOI_GD_NCC[gocData?.doiTuong ? String(gocData.doiTuong) : ''] ?? nvGoc?.nguoi ?? ''))
-  // Thông tin hoá đơn VAT khi tích Xuất HĐĐT (T1175, như web T785). Chưa sửa thì theo khách hàng, cửa hàng đang chọn; đổi khách hàng, cửa hàng là lấy lại từ đầu
+  // Thông tin hoá đơn VAT khi tích Xuất HĐĐT (T1176, như web T785). Chưa sửa thì theo khách hàng, cửa hàng đang chọn; đổi khách hàng, cửa hàng là lấy lại từ đầu
   const [khachSua, setKhachSua] = useState<{ dt: string; k: TtKhach; khongLay: boolean } | null>(() => (laBanTay && gocData?._khachHd
     ? { dt: doiTuong, k: gocData._khachHd as TtKhach, khongLay: Boolean(gocData._khongLayHd) } : null))
   const [kyHieuSua, setKyHieuSua] = useState<{ cn: string; v: string } | null>(() => (laBanTay && gocData?._khachHd && kyHieuDung(String(gocData._kyHieuHd ?? ''))
@@ -1990,7 +1990,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
       // GTGT theo % doanh thu: dòng không tiền thuế (T855)
       ...(tyLeBan ? { _dong: dsDongLuu.map(d => ({ ...d, thue: 0 })) } : {}),
     }
-    // Lưu và xuất HĐĐT (T855, như web T785): ký hiệu, ngày, người mua lấy ở khối Thông tin hoá đơn VAT (T1175)
+    // Lưu và xuất HĐĐT (T855, như web T785): ký hiệu, ngày, người mua lấy ở khối Thông tin hoá đơn VAT (T1176)
     const xuatHd = () => {
       if (!laBanTay || !phatHd || hdDaXuat) return ''
       const hd = phatHanhHd(s, man, idLuu, kyHieuBan, ngayHdBan, khachHd, khongLayHd,
@@ -2942,11 +2942,11 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
                     {/* Ẩn Phương thức (T842): giữ phương thức của chứng từ gốc, mặc định Tiền mặt */}
                   </>
                 ) : null}
-                {/* Thông tin hoá đơn VAT (T1175): ô nào cũng như web; bấm Thông tin VAT mở hộp Thông tin hoá đơn của web, Email chung trường với hộp đó */}
+                {/* Thông tin hoá đơn VAT (T1176): ô nào cũng như web; bấm Thông tin VAT mở hộp Thông tin hoá đơn của web, Email chung trường với hộp đó */}
                 {laBanTay && phatHd && !hdDaXuat && (
                   <>
                     <div className="m-t655-ke" />
-                    <div className="m-t1175-td">Thông tin hoá đơn VAT</div>
+                    <div className="m-t1176-td">Thông tin hoá đơn VAT</div>
                     <button type="button" role="checkbox" aria-checked={khongLayHd} className={`m-t655-tich ${khongLayHd ? 'on' : ''}`} onClick={() => datKhachHd(khachHd, !khongLayHd)}>
                       <span className="hop">
                         {khongLayHd && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>}
@@ -2963,7 +2963,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
                     {loiO.kyHieuHd && <div className="m-lp-loi-o m-t655-loi">{loiO.kyHieuHd}</div>}
                     <div className="m-t655-hang">
                       <span className="m-t655-nhan">Thông tin VAT{!khongLayHd && <> <em>*</em></>}</span>
-                      <button type="button" className="m-t655-o m-t1175-vat" id="m-lp-o-khachHd" onClick={() => setMoVat(true)}>
+                      <button type="button" className="m-t655-o m-t1176-vat" id="m-lp-o-khachHd" onClick={() => setMoVat(true)}>
                         {khongLayHd ? <span className="chu">{tenKlCua(cauHinhHddt(s), cuaHang)}</span> : (
                           <span className="nd">
                             <span className={tenVat ? '' : 'goi'}>{tenVat || 'Nhập thông tin người mua'}</span>
@@ -3512,7 +3512,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
         }}
       />}
 
-      {/* ── KÝ HIỆU HOÁ ĐƠN, HỘP THÔNG TIN VAT KHI XUẤT HĐĐT (T1175) ── */}
+      {/* ── KÝ HIỆU HOÁ ĐƠN, HỘP THÔNG TIN VAT KHI XUẤT HĐĐT (T1176) ── */}
       {laBanTay && <MChon
         mo={moKyHieu}
         onDong={() => setMoKyHieu(false)}

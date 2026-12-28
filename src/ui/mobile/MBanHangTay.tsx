@@ -169,7 +169,7 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
   const tongCt = Number(ct?.tong ?? 0)
   const daThu = ct ? soDaTra(ct) : 0
   const ttThu = ct ? ttTienTheoTra(ct) : 'chua'
-  // Nút Thanh toán ngay: chứng từ công nợ còn phải thu, như Thu tiền ngay trên web; huỷ bán không phải khoản phải thu (T1175)
+  // Nút Thanh toán ngay: chứng từ công nợ còn phải thu, như Thu tiền ngay trên web; huỷ bán không phải khoản phải thu (T1176)
   const conThu = Math.max(0, tongCt - daThu)
   const coThuTien = httt === 'congno' && conThu > 0 && loaiCt !== 'HUYBAN'
   const lapThu = (tt: ThongTinTt) => {
@@ -331,7 +331,7 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
                 </div>
               </div>
 
-              {/* Tình trạng thanh toán như phiếu nhập mua (T655): đã thu / tổng, thanh tiến độ. Không ghi phương thức vì thu được nhiều lần, xem ở phiếu thu tham chiếu (T1175) */}
+              {/* Tình trạng thanh toán như phiếu nhập mua (T655): đã thu / tổng, thanh tiến độ. Không ghi phương thức vì thu được nhiều lần, xem ở phiếu thu tham chiếu (T1176) */}
               <div className="m-t600-khung-tt">
                 <div className="m-t600-tt-tien-do-khu">
                   <div className="m-t600-tt-tien-do-hang">
@@ -347,7 +347,7 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
                   </div>
                 </div>
                 {coThuTien && (
-                  <button type="button" className="m-t1175-tt-ngay" onClick={() => setMoThu(true)}>
+                  <button type="button" className="m-t1176-tt-ngay" onClick={() => setMoThu(true)}>
                     <Icon n="wallet" className="ic sm" kieu="net" />Thanh toán ngay
                   </button>
                 )}
@@ -386,7 +386,7 @@ export const MBanHangTay: FC<MBanHangTayProps> = ({ sc, mod, rows, duong, tabTay
                       {hdNhap && <Dg nhan="Số hoá đơn"><button type="button" className="m-t835-so-hd m-t838-nhap" onClick={() => setXemHd({ r: ct, hd: hdNhap, nhap: true })}>Dự thảo<Icon n="chevr" className="ic sm" /></button></Dg>}
                       {(hd ?? hdNhap) && <Dg nhan="Ngày hoá đơn">{(hd ?? hdNhap)!.ngay}</Dg>}
                       {(hd ?? hdNhap) && <Dg nhan="Ký hiệu">{`${(hd ?? hdNhap)!.mau}${(hd ?? hdNhap)!.kyHieu}`}</Dg>}
-                      {/* Người mua ghi trên hoá đơn, cùng hai dòng với phiếu Bán hàng POS (T1175) */}
+                      {/* Người mua ghi trên hoá đơn, cùng hai dòng với phiếu Bán hàng POS (T1176) */}
                       {(hd ?? hdNhap) && <Dg nhan="Thông tin VAT">{(khachHd?.loai === 'cty' ? khachHd.tenDv : khachHd?.tenNm) || '—'}</Dg>}
                       {(hd ?? hdNhap) && <Dg nhan="Email">{khachHd?.email || '—'}</Dg>}
                       {loaiCt === 'HDDIEUCHINH' && <Dg nhan="Loại điều chỉnh">{ct._dcLoai === 'tang' ? 'Điều chỉnh tăng' : 'Điều chỉnh giảm'}</Dg>}
@@ -497,7 +497,7 @@ export interface DongBanXem {
   giam: number; ck: number; phiDv: number; phiVc?: number; dt: number; giamThue: number; ts: number; thue: number
 }
 
-/** Khối Hàng hoá, dịch vụ và thẻ Tổng cộng, dùng chung cho chi tiết Bán hàng và Bán hàng POS (T1175) */
+/** Khối Hàng hoá, dịch vụ và thẻ Tổng cộng, dùng chung cho chi tiết Bán hàng và Bán hàng POS (T1176) */
 export function HangBanXem({ dong, tyLe, tong }: { dong: DongBanXem[]; tyLe: boolean; tong: number }) {
   const cong = (f: (d: DongBanXem) => number) => dong.reduce((a, d) => a + (f(d) || 0), 0)
   const giam = cong(d => d.giam), ck = cong(d => d.ck), phiDv = cong(d => d.phiDv), phiVc = cong(d => d.phiVc ?? 0)

@@ -145,9 +145,9 @@ export interface MDsDongPhieuProps {
   duThao?: boolean
   /** Chữ bên phải khi không hiện tiền, vd số chứng từ bán hàng tham chiếu của phiếu Xuất kho bán hàng gói Standard (T1011) */
   phai?: string
-  /** Trạng thái xuất kho bán hàng của đơn POS (T1027, mọi gói từ T1175) */
+  /** Trạng thái xuất kho bán hàng của đơn POS (T1027, mọi gói từ T1176) */
   xuatKho?: 'chua' | 'da' | 'khong'
-  /** Trạng thái thanh toán, nhãn dưới số tiền ở danh sách Bán hàng, Bán hàng POS (T1175) */
+  /** Trạng thái thanh toán, nhãn dưới số tiền ở danh sách Bán hàng, Bán hàng POS (T1176) */
   thanhToan?: TtThu
 }
 
@@ -204,7 +204,7 @@ export function MDsDongPhieu({
           {hienTien && <span className="m-mh-dong-tien">{money(Math.abs(tien))} đ</span>}
         </div>
       ) : thanhToan ? (
-        <div className="m-t1175-phai">
+        <div className="m-t1176-phai">
           {hienTien && <span className="m-mh-dong-tien">{money(Math.abs(tien))} đ</span>}
           <span className={`m-t600-chip-tt ${thanhToan}`}>{TEN_TT_THU[thanhToan]}</span>
         </div>
