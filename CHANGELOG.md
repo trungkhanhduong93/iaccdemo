@@ -4,6 +4,9 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 28/12/2026
 
+- T1178: Điện thoại gói Pro: thêm, sửa phiếu thu, chi chọn TK Nợ, TK Có ở từng dòng chi tiết, gõ tìm được tài khoản. Tài khoản cần công việc, đối tượng thì ô chọn hiện ngay dưới. Ô tài khoản quỹ của phiếu tiền mặt chỉ hiện TK 111, phiếu ngân hàng chỉ hiện TK 112.
+- T1178: Điện thoại gói Pro: phiếu chi có ô tích Có hoá đơn. Tích vào thì nhập số, ký hiệu, ngày hoá đơn, bút toán thuế nằm dưới từng dòng chi tiết. Lưu xong lên Kê khai mua vào.
+- T1178: Điện thoại gói Standard, Plus: phiếu chi không hiện hoá đơn, kê khai thuế.
 - T1177: Điện thoại: phiếu chi có hoá đơn hiện Số, Ký hiệu, Ngày hoá đơn và phần Kê khai hoá đơn (thuế suất, tiền thuế, gói Pro có TK Nợ, TK Có). Xem thử phiếu PC2610-0301.
 - T1177: Điện thoại gói Pro: phiếu thu, chi, chuyển quỹ ghi TK Nợ, TK Có ngay dưới từng dòng chi tiết, kèm đối tượng, công việc, thành phẩm, vật tư theo tài khoản như web. Bỏ khối Hạch toán riêng.
 - T1176: Điện thoại: phiếu Bán hàng POS có giao diện giống phiếu Bán hàng, thêm Mã đơn POS, Số đơn POS, Thông tin VAT, Email nhận hoá đơn.

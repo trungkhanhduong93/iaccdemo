@@ -57904,3 +57904,10 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .m-t1177-ct { display: grid; grid-template-columns: 70px 1fr; gap: 6px; align-items: baseline; margin-top: 6px; font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
 .m-t1177-ct small { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .m-t1177-kk .m-tc-muc-ten small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); }
+
+/* ── Điện thoại, thêm và sửa phiếu thu, chi gói Pro: tài khoản ở từng dòng, công tắc Có hoá đơn (T1178) ── */
+.m-tc-lap-man.m-t650 .m-t650-hang .m-tc-lap-inp.m-t1178-khoa { background: var(--soft); color: var(--muted); text-overflow: ellipsis; }
+.m-t1178-tich { display: flex; align-items: center; gap: 10px; min-height: 28px; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.m-t1178-thue { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; position: relative; }
+.m-t1178-thue::before { content: ''; position: absolute; left: -8px; top: 0; bottom: 0; width: 2px; background: var(--blue); }
+.m-t1178-thue .dau { display: flex; justify-content: space-between; align-items: center; min-height: 20px; margin: 0; font-size: 13px; font-weight: 600; color: var(--blue); }

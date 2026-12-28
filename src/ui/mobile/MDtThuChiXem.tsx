@@ -11,11 +11,11 @@ import { ThongBao } from '../ThongBao'
 import type { Dong } from '../generic/gen'
 import { DS_LOAI_THUE_DONG } from '../../modules/danh-muc/thue-suat'
 import type { DongKkHd } from '../generic/KeKhaiHoaDon'
-import { heThongTk } from '../../modules/danh-muc/he-thong-tk'
+import { MTkDong } from './MTkDong'
 import { CUA_HANG, khoaSoDenCua } from '../../data/mock'
 import { laLyChiPhi } from '../generic/danhMucStore'
 import { kieuGhiSoDv } from '../../app/plan'
-import { bosungDinhKhoan, chuanChiTiet, COT_CHI_TIET, dsChiTiet } from '../../modules/tien/dinh-khoan-pro'
+import { bosungDinhKhoan, chuanChiTiet } from '../../modules/tien/dinh-khoan-pro'
 
 export interface MDtThuChiXemProps extends ScreenProps {
   row: Row
@@ -109,30 +109,10 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
     () => coTk ? bosungDinhKhoan(dsDong, { ...row, _quy: triQuy, _tuQuy: tuQuy, _denQuy: denQuy }, s) : dsDong,
     [coTk, dsDong, row, triQuy, tuQuy, denQuy, s],
   )
-  // Phiếu chi có hoá đơn: tổng phiếu gồm tiền thuế ở phần Kê khai hoá đơn, như tab Kê khai hoá đơn của web (T1177)
-  const coHd = isChi && Boolean(row._coHd)
+  // Phiếu chi có hoá đơn, chỉ gói Pro (T1178): tổng phiếu gồm tiền thuế ở phần Kê khai hoá đơn, như tab Kê khai hoá đơn của web (T1177)
+  const coHd = coTk && isChi && Boolean(row._coHd)
   const dsKk = coHd ? (row._kkHd as DongKkHd[] | undefined) ?? [] : []
   const tongDong = coHd ? dsDong.reduce((a, d) => a + (Number(d.tien) || 0), 0) : tongSoTien
-  const taiKhoanDong = (d: Dong) => (
-    <div className="m-xp-the-ht m-t1177-tk">
-      {([['tkNo', 'Nợ'], ['tkCo', 'Có']] as const).map(([k, nhan]) => d[k] && (
-        <div key={k} className="m-t1177-o">
-          <div className="m-xp-ht-dong">
-            <span className={k === 'tkNo' ? 'm-t600-chip-no' : 'm-t600-chip-co'}>{nhan}</span>
-            <b>{d[k]}</b>
-            <span className="ten">{heThongTk(s.cheDo).find(t => t.so === d[k])?.ten}</span>
-          </div>
-          {COT_CHI_TIET.filter(([o, , , tk]) => tk === k && d[o]).map(([o, ten, loai]) => (
-            <div key={o} className="m-t1177-ct">
-              <small>{ten.replace(/ (Nợ|Có)$/, '')}</small>
-              <span>{dsChiTiet(loai).find(x => x.v === d[o])?.t ?? d[o]}</span>
-            </div>
-          ))}
-        </div>
-      ))}
-    </div>
-  )
-
   const tieuDeNav = `${isChi ? 'Phiếu chi' : isThu ? 'Phiếu thu' : 'Phiếu chuyển quỹ'} ${soCt}`
 
   return (
@@ -339,7 +319,7 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
                     <span className="m-tc-muc-ten">{d.ten || d.ly || ghiChu}</span>
                     <span className="m-tc-muc-tien">{money(d.tien || tongSoTien)}</span>
                   </div>
-                  {coTk && taiKhoanDong(d)}
+                  {coTk && <MTkDong d={d} />}
                 </div>
               ))}
               {dsDong.length > 1 && (
@@ -365,7 +345,7 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
                         <span className="m-tc-muc-tien">{money(k.thue)}</span>
                       </div>
                       {/* Dòng không có tiền thuế thì không sinh bút toán thuế, như danh sách bút toán của web */}
-                      {coTk && k.thue > 0 && taiKhoanDong(chuanChiTiet({ ma: '', ten: k.hhdv, dvt: '', sl: 1, gia: k.thue, tien: k.thue, ts: 0, thue: 0, tkNo: k.tkThue, tkCo: k.tkDu }, String(row.doiTuong ?? '')))}
+                      {k.thue > 0 && <MTkDong d={chuanChiTiet({ ma: '', ten: k.hhdv, dvt: '', sl: 1, gia: k.thue, tien: k.thue, ts: 0, thue: 0, tkNo: k.tkThue, tkCo: k.tkDu }, String(row.doiTuong ?? ''))} />}
                     </div>
                   ))}
                   <div className="m-tc-dong-tong-muc">

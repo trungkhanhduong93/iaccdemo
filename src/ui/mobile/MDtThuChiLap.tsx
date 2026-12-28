@@ -5,18 +5,22 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { Row, ScreenProps } from '../../modules/types'
 import { duongDan } from '../../app/registry'
 import { kieuGhiSoDv } from '../../app/plan'
-import { tkQuyCua } from '../../modules/tien/dinh-khoan-pro'
+import { bosungDinhKhoan, chuanChiTiet, COT_CHI_TIET, dinhKhoanThuChi, dsChiTiet, type CotChiTiet, loiDinhKhoanO, tkQuyCua } from '../../modules/tien/dinh-khoan-pro'
+import { keKhaiCuaPhieuChi } from '../../modules/tien/phieu-chi-hoa-don'
+import { chiTietTheoTk, heThongTk, locTkChiTiet } from '../../modules/danh-muc/he-thong-tk'
+import { DM_THUE_SUAT, DS_LOAI_THUE_DONG } from '../../modules/danh-muc/thue-suat'
+import { kyHieuDung } from '../../modules/ban-hang/hddt'
+import { dongBoKk, dongKkMoi, tyLe, type DongKkHd } from '../generic/KeKhaiHoaDon'
 import { cuaHangHienTai, useSession } from '../../app/session'
 import { docSoTien, money } from '../format'
 import { goSoVN, docSoVN } from '../OSoGo'
 import { CUA_HANG, HOM_NAY, KHACH, LY_DO, NCC, NHAN_VIEN, TK_NGAN_HANG, dungCho } from '../../data/mock'
 import { layChiNhanhNho } from '../ChonCuaHangTruoc'
-import { soKeTiep, suaPhieu, themPhieu, ghiNhatKy } from '../generic/daXoa'
+import { MAN_KE_KHAI_MUA, soKeTiep, suaPhieu, thayPhieuLienKet, themPhieu, ghiNhatKy } from '../generic/daXoa'
 import { MAN_THU_CHI, QUY_TIEN, TEN_CT_TT, TIEN_TO_CT_TT } from '../generic/ChungTuForm'
-import { doanLyDoThuChi, dongCua, quyCuaCq, tkTheoLyDo, ttNghiepVu } from '../generic/gen'
+import { doanLyDoThuChi, dongCua, quyCuaCq, tkTheoLyDo, ttNghiepVu, type Dong } from '../generic/gen'
 import { useDongChungTu } from '../generic/VoucherScreen'
 import { theoLoai } from '../generic/nhom'
-import { TAI_KHOAN } from '../../modules/danh-muc/data'
 import { MChon } from './MChon'
 import { soDuQuy } from './MThanhToanNgay'
 import { Icon } from '../Icon'
@@ -34,18 +38,12 @@ export interface MDtThuChiLapProps extends ScreenProps {
   row?: Row
 }
 
-interface DongChiTiet {
-  ma?: string
+type OTk = 'tkNo' | 'tkCo' | CotChiTiet[0]
+type DongChiTiet = Partial<Dong> & {
   ten: string
   sl: number
   gia: number
   tien: number
-  ly?: string
-  dt?: string
-  km?: string
-  cv?: string
-  tkNo?: string
-  tkCo?: string
   moi?: boolean   // dòng vừa bấm Thêm dòng, nền xanh nhạt để phân biệt dòng đã có
 }
 
@@ -142,6 +140,13 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
   const isChi = loai === 'chi' || loai === 'unc'
   const isThu = loai === 'thu' || loai === 'bc'
   const isCq = loai === 'cq'
+  // Gói Pro: TK Nợ, TK Có và chi tiết đi kèm nhập ở từng dòng, cùng quy tắc với web (T1178)
+  const proTk = kieuGhiSoDv(s) === 'noco'
+  /** Phiếu Pro đã lưu, phiếu mẫu, phiếu sao chép: giữ tài khoản, chi tiết của dòng, thiếu thì bổ sung như web */
+  const napPro = (ds: DongChiTiet[], r: Row): DongChiTiet[] => bosungDinhKhoan(ds as Dong[], r, s)
+  const CT_DONG = (d: DongChiTiet) => Object.fromEntries(COT_CHI_TIET.map(([k]) => [k, d[k] ?? '']))
+  /** Tiền phiếu chưa gồm thuế: phiếu chi có hoá đơn thì tổng phiếu gồm cả tiền thuế, tiền ở Chi tiết thì không */
+  const tienGoc = (r: Row) => proTk && r._coHd ? dongGoc(r).reduce((a, d) => a + (Number(d.tien) || 0), 0) : Number(r.tong) || Number(r.tien) || 0
 
   const cnNhoId = layChiNhanhNho()
   const cnNhoTen = CUA_HANG.find(c => c.id === cnNhoId)?.ten
@@ -152,7 +157,7 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
 
   const [soTien, setSoTien] = useState<number>(() => {
     if (dienSan?.soTien) return Number(dienSan.soTien)
-    if (goc) return Number(goc.tong) || Number(goc.tien) || 0
+    if (goc) return tienGoc(goc)
     return 0
   })
   const [strTien, setStrTien] = useState<string>(() => (soTien > 0 ? money(soTien) : (dienSan?.soTien ? money(dienSan.soTien) : '')))
@@ -213,6 +218,8 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
       const dg = dienSan.dienGiai || 'Chi tiền mua hàng'
       const ly = dienSan.lyDo || 'Thanh Toán Công Nợ Nhà Cung Cấp'
       const isUnc = dienSan.loai === 'unc'
+      if (proTk) return napPro([{ ten: dg, sl: 1, gia: tien, tien, ly, dt: dienSan.doiTuong || '', km: '', cv: '' }],
+        { id: '', loai: dienSan.loai, cn: cuaHang, doiTuong: dienSan.doiTuong, _quy: quy, _lyDo: ly, _thamChieuDi: dienSan.thamChieuDi } as unknown as Row)
       return [{
         ten: dg,
         sl: 1,
@@ -227,6 +234,9 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
       }]
     }
     const ds = goc ? dongGoc(goc) : []
+    if (ds.length > 0 && goc && proTk) {
+      return napPro(ds.map(d => ({ ...CT_DONG(d), ten: d.ten || '', sl: d.sl || 1, gia: d.gia || soTien, tien: d.tien || soTien, ly: d.ly || lyDo, dt: d.dt || doiTuong, km: d.km || '', cv: d.cv || '', tkNo: d.tkNo, tkCo: d.tkCo })), { ...goc, _quy: quy })
+    }
     if (ds.length > 0) {
       return ds.map(d => ({
         ten: d.ten || '',
@@ -251,10 +261,47 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
       dt: doiTuong,
       km: '',
       cv: '',
-      tkNo: isChi ? '242' : '1111',
-      tkCo: isChi ? '1111' : '131',
+      ...(proTk ? {} : { tkNo: isChi ? '242' : '1111', tkCo: isChi ? '1111' : '131' }),   // Pro: điền theo lý do, đối tượng, quỹ ở dưới
     }]
   })
+
+  // Pro: đổi lý do, đối tượng, quỹ thì Nợ, Có của mọi dòng tính lại như web, vẫn chọn lại được trên dòng; phiếu có sẵn giữ nguyên tới khi đổi
+  const ganTk = (d: DongChiTiet, ly: string, dt = doiTuong, ep = false): DongChiTiet => {
+    const tk = dinhKhoanThuChi({ loai, ly, doiTuong: dt, quy, s })
+    return chuanChiTiet({ ...d, ly, ...(tk.tkNo ? { tkNo: tk.tkNo } : {}), ...(tk.tkCo ? { tkCo: tk.tkCo } : {}) } as Dong, dt, ep)
+  }
+  const truocTk = useRef(goc || dienSan ? { loai, lyDo, doiTuong, quy } : undefined)
+  useEffect(() => {
+    const cu = truocTk.current
+    truocTk.current = { loai, lyDo, doiTuong, quy }
+    if (!proTk || isCq || (cu && cu.loai === loai && cu.lyDo === lyDo && cu.doiTuong === doiTuong && cu.quy === quy)) return
+    setDsDong(ds => ds.map(d => ganTk(d, cu?.lyDo === lyDo ? d.ly || lyDo : lyDo, doiTuong, cu?.doiTuong !== doiTuong)))
+  }, [proTk, loai, lyDo, doiTuong, quy])
+
+  // Pro, phiếu chi có hoá đơn (T1178): thông tin hoá đơn và dòng thuế, lưu cùng kiểu với tab Kê khai hoá đơn của web. Sao chép phiếu thì không chép hoá đơn
+  const [batHd, setBatHd] = useState(Boolean(row?._coHd))
+  const coHd = proTk && isChi && batHd
+  const [soHd, setSoHd] = useState(String(row?._soHd ?? ''))
+  const [kyHieuHd, setKyHieuHd] = useState(String(row?._kyHieuHd ?? ''))
+  const [ngayHd, setNgayHd] = useState(String(row?._ngayHd ?? ''))
+  const [kkHd, setKkHd] = useState<DongKkHd[]>(() => (row?._kkHd as DongKkHd[] | undefined) ?? [])
+  const [moLichHd, setMoLichHd] = useState(false)
+  const suaKk = (i: number, p: Partial<DongKkHd>) => { setKkHd(ds => ds.map((d, j) => j === i ? { ...d, ...p } : d)); setDaSua(true) }
+  // Dòng thuế chạy theo dòng Chi tiết (diễn giải, tiền trước thuế, TK Có) tới khi người dùng gõ lại
+  useEffect(() => {
+    if (coHd) setKkHd(cu => {
+      const ds = dongBoKk(cu, dsDong as Dong[], d => d.tkCo || tkQuyCua(quy)), co = new Set(ds.map(d => d.lk))
+      // Dòng chưa nhập tiền cũng có sẵn khối bút toán thuế, lưu phiếu thì bỏ dòng 0 đồng
+      const thieu = dsDong.flatMap((d, i) => co.has(i) ? [] : [dongKkMoi({ lk: i, hhdv: d.ten, tkDu: d.tkCo || tkQuyCua(quy) })])
+      return [...ds.filter(d => d.lk !== undefined), ...thieu, ...ds.filter(d => d.lk === undefined)]
+    })
+  }, [coHd, dsDong, quy])
+  /** Dòng thuế dưới dạng dòng phiếu để hiện Nợ TK thuế, Có TK đối ứng */
+  const dongThue = (k?: DongKkHd): Partial<Dong> => k ? chuanChiTiet({ tkNo: k.tkThue, tkCo: k.tkDu } as Dong, doiTuong) : {}
+  const tongThue = coHd ? kkHd.reduce((a, d) => a + (d.thue || 0), 0) : 0
+  const tongPhieu = soTien + tongThue
+  // Ô đang mở tấm chọn: tài khoản, chi tiết của dòng Chi tiết hoặc của dòng thuế; thuế suất của dòng thuế
+  const [chonO, setChonO] = useState<{ i: number; o: OTk | 'loaiThue'; thue?: boolean } | null>(null)
 
   const [dongMoRong, setDongMoRong] = useState<Record<number, boolean>>({})
   const [daSua, setDaSua] = useState(false)
@@ -266,7 +313,7 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
     if (row) {
       if (row.loai) setLoai(String(row.loai))
       if (row.cn) setCuaHang(String(row.cn))
-      const t = Number(row.tong) || Number(row.tien) || 0
+      const t = tienGoc(row)
       if (t) {
         setSoTien(t)
         setStrTien(money(t))
@@ -286,7 +333,8 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
         setGhiChu(String(ds[0].ten))
       }
       if (ds.length > 0) {
-        setDsDong(ds.map(d => ({
+        const dong: DongChiTiet[] = ds.map(d => ({
+          ...CT_DONG(d),
           ten: d.ten || 'Chi tiết',
           sl: d.sl || 1,
           gia: d.gia || t,
@@ -295,9 +343,10 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
           dt: d.dt || String(row.doiTuong || ''),
           km: d.km || '',
           cv: d.cv || '',
-          tkNo: d.tkNo || '242',
-          tkCo: d.tkCo || '1111',
-        })))
+          tkNo: d.tkNo || (proTk ? undefined : '242'),
+          tkCo: d.tkCo || (proTk ? undefined : '1111'),
+        }))
+        setDsDong(proTk ? napPro(dong, { ...row, _quy: row._quy ?? quy }) : dong)
       }
     }
   }, [row])
@@ -330,7 +379,6 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
   const [moChonLyDo, setMoChonLyDo] = useState(false)
   const [moLich, setMoLich] = useState(false)
   const [moChonThangCp, setMoChonThangCp] = useState(false)
-  const [moChonTk, setMoChonTk] = useState(false)
 
   // Sheet Đối tượng state
   const [timDt, setTimDt] = useState('')
@@ -380,7 +428,7 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
     setLyDo(k)
     setDaSua(true)
     const tk = tkTheoLyDo(isChi ? 'chi' : isThu ? 'thu' : 'cq', k)
-    if (tk.tkNo || tk.tkCo) {
+    if (!proTk && (tk.tkNo || tk.tkCo)) {
       setDsDong(prev => prev.map((d, i) => i === 0 ? {
         ...d,
         tkNo: tk.tkNo ?? d.tkNo,
@@ -407,6 +455,11 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
   }
 
   const handleThemDong = () => {
+    if (proTk) {
+      setDsDong(prev => [...prev, ganTk({ ten: ghiChu, sl: 1, gia: 0, tien: 0, dt: doiTuong, moi: true }, lyDo)])
+      setDaSua(true)
+      return
+    }
     setDsDong(prev => [
       ...prev,
       {
@@ -431,6 +484,7 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
     }
     const next = dsDong.filter((_, i) => i !== idx)
     setDsDong(next)
+    setKkHd(ds => ds.filter(d => d.lk !== idx).map(d => d.lk !== undefined && d.lk > idx ? { ...d, lk: d.lk - 1 } : d))   // dòng thuế đi theo dòng Chi tiết
     const tongMoi = next.reduce((a, b) => a + (Number(b.tien) || 0), 0)
     setSoTien(tongMoi)
     setStrTien(money(tongMoi))
@@ -475,6 +529,19 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
         return
       }
     }
+    // Pro: đủ TK Nợ, TK Có, chi tiết đi kèm; có hoá đơn thì đủ thông tin hoá đơn, như web
+    const loiTk = proTk && !isCq ? loiDinhKhoanO(dsDong as Dong[], s) : null
+    if (loiTk) {
+      toast(loiTk.msg, { loai: 'loi' })
+      return
+    }
+    if (coHd) {
+      const thieu = !soHd.trim() ? 'Nhập Số hoá đơn' : !kyHieuDung(kyHieuHd) ? 'Ký hiệu hoá đơn gồm 7 ký tự, vd 1C26TMM' : !ngayHd ? 'Chọn Ngày hoá đơn' : ''
+      if (thieu) {
+        toast(thieu, { loai: 'loi' })
+        return
+      }
+    }
     const duLieuPhieu: Partial<Row> = {
       so: soCt,
       loai,
@@ -488,7 +555,8 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
       _ghiChu: ghiChu,
       dienGiai: dsDong[0]?.ten || ghiChu || (isChi ? 'Chi tiền' : 'Thu tiền'),
       tien: tienLuu,
-      tong: tienLuu,
+      tong: tienLuu + tongThue,
+      ...(proTk && isChi ? { thue: tongThue, _coHd: coHd, _kkHd: coHd ? kkHd.filter(k => k.tien || k.thue) : [], _nhanKemHd: coHd, _soHd: coHd ? soHd.trim() : '', _kyHieuHd: coHd ? kyHieuHd : '', _ngayHd: coHd ? ngayHd : '' } : {}),
       _quy: quyLuu,
       ...(isCq ? { _tuQuy: quyLuu, _denQuy: denQuy } : {}),
       _lyDo: lyDoLuu,
@@ -510,6 +578,8 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
       nguon: row?.nguon ?? 'tay',
     }
     const targetId = dangSua && row ? String(row.id) : `phieu-${Date.now()}`
+    // Dòng thuế sang Kê khai mua vào (6.1.1); tắt Có hoá đơn hoặc sửa thì dòng cũ được thay, như web
+    if (proTk && isChi) thayPhieuLienKet(MAN_KE_KHAI_MUA, `kkmv-${targetId}-`, keKhaiCuaPhieuChi({ ...duLieuPhieu, id: targetId } as Row))
     // Phiếu mua được trả ghi thêm phiếu chi này vào phần đã thanh toán; bỏ chọn hoặc đổi lý do thì gỡ ra (T718)
     if (traNoMode || row?._traNo) ghiTraNo({ id: targetId, so: soCt, loai }, (row?._traNo as TraNo[] | undefined) ?? [], traNoMode ? traNo : [], s.ten)
     if (dienSan) {
@@ -522,9 +592,9 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
       ghiNhatKy(manKey, targetId, soCt, s.ten, `Lập mới chứng từ ${soCt}`)
 
       if (dienSan.manMua && dienSan.idMua) {
-        const dsTtMoi = [...(dienSan.dsTtCu ?? []), { id: targetId, so: soCt, loai, tien: soTien, ngay, quy }]
+        const dsTtMoi = [...(dienSan.dsTtCu ?? []), { id: targetId, so: soCt, loai, tien: tongPhieu, ngay, quy }]
         suaPhieu(dienSan.manMua, dienSan.idMua, { _dsTt: dsTtMoi, _httt: 'congno' })
-        ghiNhatKy(dienSan.manMua, dienSan.idMua, dienSan.soMua ?? '', s.ten, `Thanh toán ngay ${money(soTien)} bằng ${soCt}`)
+        ghiNhatKy(dienSan.manMua, dienSan.idMua, dienSan.soMua ?? '', s.ten, `Thanh toán ngay ${money(tongPhieu)} bằng ${soCt}`)
       }
       toast(`Đã lưu phiếu ${soCt}`)
       // Thanh toán ngay từ phiếu mua (T610): lưu xong mở phiếu chi vừa lập, nút quay lại về phiếu mua
@@ -561,7 +631,7 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
         return
       }
       // Ghi khoản chi từ hướng dẫn Trang chủ (T138): lưu xong về Trang chủ, hướng dẫn khen rồi chạy tiếp
-      if (isChi && xongViecHuongDan('chi', `“${lyDo || 'Chi tiền'}” ${money(soTien)}`, s.donVi, nav)) return
+      if (isChi && xongViecHuongDan('chi', `“${lyDo || 'Chi tiền'}” ${money(tongPhieu)}`, s.donVi, nav)) return
       setPhieuVuaLuu({ id: targetId, so: soCt })
       setDaLuu(true)
     }
@@ -577,18 +647,13 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
     setDiaChi('')
     setNguoiGiaoDich('')
     setGhiChu(lyDo)
-    setDsDong([{
-      ten: lyDo,
-      sl: 1,
-      gia: 0,
-      tien: 0,
-      ly: lyDo,
-      dt: '',
-      km: '',
-      cv: '',
-      tkNo: isChi ? '242' : '1111',
-      tkCo: isChi ? '1111' : '131',
-    }])
+    setBatHd(false)
+    setSoHd('')
+    setKyHieuHd('')
+    setNgayHd('')
+    setKkHd([])
+    const dongMoi: DongChiTiet = { ten: lyDo, sl: 1, gia: 0, tien: 0, ly: lyDo, dt: '', km: '', cv: '' }
+    setDsDong([proTk ? ganTk(dongMoi, lyDo, '') : { ...dongMoi, tkNo: isChi ? '242' : '1111', tkCo: isChi ? '1111' : '131' }])
     const pfx = isChi ? (loai === 'unc' ? 'BN' : 'PC') : isThu ? (loai === 'bc' ? 'BC' : 'PT') : 'CQ'
     setSoCt(soKeTiep(manKey, `${pfx}2610-`))
     if (dangSua) {
@@ -667,23 +732,98 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
     { k: 'Tháng 12/2026', ten: 'Tháng 12/2026' },
   ]
 
-  const dsTkOptions = useMemo(() => {
-    return TAI_KHOAN.map(t => ({
-      k: t.so,
-      ten: `${t.so} - ${t.ten}`,
-    }))
-  }, [])
+  // Tấm chọn của ô tài khoản, chi tiết, thuế suất; bản Pro chỉ lấy tài khoản chi tiết (QD119)
+  const dongChon = !chonO ? undefined : chonO.thue ? dongThue(kkHd[chonO.i]) : dsDong[chonO.i]
+  const cotChon = COT_CHI_TIET.find(([k]) => k === chonO?.o)
+  // Phía quỹ của phiếu (chi: TK Có, thu: TK Nợ): tiền mặt chỉ lấy TK 111, ngân hàng chỉ lấy TK 112
+  const dauTkQuy = chonO?.o === (isChi ? 'tkCo' : 'tkNo') ? (loai === 'unc' || loai === 'bc' ? '112' : '111') : ''
+  const dsChonO = useMemo(() => !chonO ? []
+    : chonO.o === 'loaiThue' ? DM_THUE_SUAT.map(t => ({ k: t.ma, ten: `${t.ma} - ${t.ten}` }))
+    : cotChon ? dsChiTiet(cotChon[2]).map(x => ({ k: x.v, ten: x.t }))
+    : locTkChiTiet(heThongTk(s.cheDo), s.goi).filter(t => t.so.startsWith(dauTkQuy)).map(t => ({ k: t.so, ten: `${t.so} - ${t.ten}` })), [chonO, dauTkQuy, s.cheDo, s.goi])
+  const chonXong = (k: string) => {
+    if (!chonO) return
+    const { i, o, thue } = chonO
+    if (o === 'loaiThue') suaKk(i, { loaiThue: k, thue: Math.round((kkHd[i]?.tien || 0) * tyLe(k) / 100) })
+    else if (thue) suaKk(i, o === 'tkNo' ? { tkThue: k } : o === 'tkCo' ? { tkDu: k } : {})
+    else {
+      setDsDong(ds => ds.map((d, j) => j === i ? (o === 'tkNo' || o === 'tkCo' ? chuanChiTiet({ ...d, [o]: k } as Dong, doiTuong) : { ...d, [o]: k }) : d))
+      setDaSua(true)
+    }
+    setChonO(null)
+  }
 
   const tenLoaiHienTai = dsLoaiOptions.find(o => o.k === loai)?.ten || 'Chi tiền mặt'
 
   // T650: ô Số tiền ở thẻ đầu chỉ cho chuyển quỹ (không có mục Chi tiết); mọi gói khác nhập ở Chi tiết
   const coTienDau = isCq
 
+  const oChon = (tri: string, trong: string, mo: () => void, nhan?: string) => (
+    <div className="m-tc-lap-dt-box" role="button" tabIndex={0} aria-label={nhan} onClick={mo}>
+      <span className={`ten${tri ? '' : ' trong'}`}>{tri || trong}</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+    </div>
+  )
+  const oTien = (tien: number, nhan: string, doi: (n: number) => void) => (
+    <div className="m-tc-lap-inp-tien-wrap">
+      <input type="text" inputMode="numeric" className="m-tc-lap-inp" aria-label={nhan} value={money(tien)} placeholder="0" onChange={e => doi(docSoVN(goSoVN(e.target.value, false)))} />
+      <span className="don-vi">đ</span>
+    </div>
+  )
+  /** Ô TK Nợ, TK Có thẳng cột với các ô khác của dòng, bấm mở danh sách có tìm; chi tiết đi kèm ngay dưới ô tài khoản.
+   *  mo trả về undefined thì ô chỉ xem (chuyển quỹ theo quỹ, TK Có của dòng thuế theo dòng Chi tiết) */
+  const cacOTk = (d: Partial<Dong>, mo: (o: OTk) => (() => void) | undefined) => {
+    const hang = (o: OTk, nhan: string, tri: string, trong: string) => {
+      const bam = mo(o)
+      return (
+        <div key={o} className="m-tc-lap-field m-t650-hang">
+          <label className="nhan">{nhan}</label>
+          {bam ? oChon(tri, trong, bam, nhan) : <input type="text" className="m-tc-lap-inp m-t1178-khoa" aria-label={nhan} readOnly value={tri} placeholder="—" />}
+        </div>
+      )
+    }
+    return (['tkNo', 'tkCo'] as const).flatMap(k => [
+      hang(k, k === 'tkNo' ? 'TK Nợ' : 'TK Có', d[k] ? `${d[k]} - ${heThongTk(s.cheDo).find(t => t.so === d[k])?.ten ?? ''}` : '', 'Chọn tài khoản'),
+      ...COT_CHI_TIET.filter(([, , loai, tk]) => tk === k && chiTietTheoTk(d[k])[loai]).map(([o, ten, loai]) =>
+        hang(o, ten, d[o] ? dsChiTiet(loai).find(x => x.v === d[o])?.t ?? String(d[o]) : '', 'Chọn')),
+    ])
+  }
+  /** Bút toán thuế của một dòng: thuế suất, tiền thuế, TK Nợ, TK Có */
+  const oThue = (k: DongKkHd, i: number, xoa?: () => void) => (
+    <div key={`thue-${i}`} className="m-t1178-thue">
+      <div className="dau">
+        <span>Bút toán thuế</span>
+        {xoa && <button type="button" className="m-tc-btn-xoa-dong" aria-label={`Xoá dòng thuế ${i + 1}`} onClick={xoa}><Icon n="trash" className="ic sm" /></button>}
+      </div>
+      {/* Diễn giải, tiền trước thuế lấy theo dòng Chi tiết; chỉ hiện khi khác dòng Chi tiết: dòng thuế thêm tay hoặc đã gõ lại trên web */}
+      {(k.lk === undefined || k.suaTen || k.suaTien) && (
+        <>
+          <div className="m-tc-lap-field m-t650-hang">
+            <label className="nhan">Diễn giải</label>
+            <input type="text" className="m-tc-lap-inp" aria-label={`Diễn giải dòng thuế ${i + 1}`} value={k.hhdv} placeholder="Hàng hoá, dịch vụ" onChange={e => suaKk(i, { hhdv: e.target.value, suaTen: true })} />
+          </div>
+          <div className="m-tc-lap-field m-t650-hang">
+            <label className="nhan">Tiền trước thuế</label>
+            {oTien(k.tien, `Tiền trước thuế dòng ${i + 1}`, tien => suaKk(i, { tien, suaTien: true, thue: Math.round(tien * tyLe(k.loaiThue) / 100) }))}
+          </div>
+        </>
+      )}
+      <div className="m-tc-lap-field m-t650-hang">
+        <label className="nhan">Thuế suất</label>
+        {oChon(DS_LOAI_THUE_DONG.find(x => x.v === k.loaiThue)?.t ?? k.loaiThue, 'Chọn thuế suất', () => setChonO({ i, o: 'loaiThue', thue: true }))}
+      </div>
+      <div className="m-tc-lap-field m-t650-hang">
+        <label className="nhan">Tiền thuế</label>
+        {oTien(k.thue, `Tiền thuế dòng ${i + 1}`, thue => suaKk(i, { thue }))}
+      </div>
+      {cacOTk(dongThue(k), o => o === 'tkNo' || (o === 'tkCo' && k.lk === undefined) ? () => setChonO({ i, o, thue: true }) : undefined)}
+    </div>
+  )
   const dongTongCong = (
     <div className={`m-tc-dong-tong-cong${traNoMode ? ' m-tra-no-tong' : ''}`}>
       <span className="nhan">Tổng cộng</span>
       <span className={`so ${isChi ? 'chi' : isThu ? 'thu' : 'cq'}`}>
-        {money(soTien)} đ
+        {money(tongPhieu)} đ
       </span>
     </div>
   )
@@ -691,7 +831,7 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
   if (daLuu && phieuVuaLuu) {
     const dsTomTatThuChi: DongTomTat[] = [
       { nhan: 'Số phiếu', giaTri: <b>{phieuVuaLuu.so}</b> },
-      { nhan: 'Số tiền', giaTri: `${money(soTien)} đ`, noiBat: true },
+      { nhan: 'Số tiền', giaTri: `${money(tongPhieu)} đ`, noiBat: true },
       { nhan: 'Người giao dịch', giaTri: nguoiGiaoDich || doiTuong || 'Chưa chọn' },
       {
         nhan: isChi || isThu ? (loai === 'unc' || loai === 'bc' ? 'Tài khoản' : 'Quỹ tiền') : 'Quỹ',
@@ -885,20 +1025,8 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
             </div>
           )}
 
-          {/* Khối hạch toán cho kiểm tra test 17A */}
-          {kieuGhiSoDv(s) !== 'khong' && (   // gói Standard, Plus không hạch toán (QD81)
-            <div className="m-tc-ht-test m-xp-the-ht">
-              <div
-                className="m-lp-the-ht-tieu m-lp-hang-tk"
-                onClick={isCq ? undefined : () => setMoChonTk(true)}
-                style={isCq ? undefined : { cursor: 'pointer' }}
-              >
-                {/* Chuyển quỹ: Nợ theo Đến quỹ, Có theo Từ quỹ như bản web (T1138) */}
-                <span>Nợ {isCq ? (denQuy ? tkQuyCua(denQuy) : '...') : dsDong[0]?.tkNo || (lyDo.includes('lương') ? '334' : '242')}</span>
-                <span>Có {isCq ? (quy ? tkQuyCua(quy) : '...') : dsDong[0]?.tkCo || '1111'}</span>
-              </div>
-            </div>
-          )}
+          {/* Chuyển quỹ không có mục Chi tiết: Nợ theo Đến quỹ, Có theo Từ quỹ như bản web (T1138). Phiếu thu, chi: tài khoản ở từng dòng Chi tiết (T1178) */}
+          {proTk && isCq && cacOTk({ tkNo: denQuy ? tkQuyCua(denQuy) : '', tkCo: quy ? tkQuyCua(quy) : '' }, () => undefined)}
 
           {/* Ghi chú rộng hết thẻ */}
           <textarea
@@ -945,6 +1073,32 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
             />
           </div>
         </section>
+
+        {/* Hoá đơn của phiếu chi, chỉ gói Pro: tích Có hoá đơn mới nhập thông tin hoá đơn, bút toán thuế nằm dưới từng dòng Chi tiết (T1178) */}
+        {proTk && isChi && (
+          <section className="m-tc-lap-card m-t650-the">
+            <label className="m-t1178-tich">
+              <input type="checkbox" className="m-t1027-cb" checked={batHd} onChange={e => { setBatHd(e.target.checked); setDaSua(true) }} />
+              Có hoá đơn
+            </label>
+            {coHd && (
+              <>
+                <div className="m-tc-lap-field m-t650-hang">
+                  <label className="nhan" htmlFor="tc-so-hd">Số hoá đơn <span className="sao">*</span></label>
+                  <input id="tc-so-hd" type="text" inputMode="numeric" className="m-tc-lap-inp" value={soHd} placeholder="Nhập số" onChange={e => { setSoHd(e.target.value); setDaSua(true) }} />
+                </div>
+                <div className="m-tc-lap-field m-t650-hang">
+                  <label className="nhan" htmlFor="tc-ky-hieu-hd">Ký hiệu <span className="sao">*</span></label>
+                  <input id="tc-ky-hieu-hd" type="text" className="m-tc-lap-inp" value={kyHieuHd} maxLength={7} placeholder="vd 1C26TMM" onChange={e => { setKyHieuHd(e.target.value.toUpperCase()); setDaSua(true) }} />
+                </div>
+                <div className="m-tc-lap-field m-t650-hang">
+                  <label className="nhan">Ngày hoá đơn <span className="sao">*</span></label>
+                  {oChon(ngayHd, 'Chọn ngày', () => setMoLichHd(true))}
+                </div>
+              </>
+            )}
+          </section>
+        )}
 
         {/* 3. Thẻ CHI TIẾT (mọi gói, trừ chuyển quỹ T555) */}
         {!coTienDau && traNoMode && (
@@ -1024,7 +1178,9 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
                   </div>
 
                   {/* Nút toggle mở rộng thông tin dòng (chỉ gói có phí QD18) */}
-                  {s.goi !== 'S' && (
+                  {proTk && cacOTk(d, o => () => setChonO({ i: idx, o }))}
+                  {coHd && kkHd.map((k, i) => k.lk === idx && oThue(k, i))}
+                  {s.goi !== 'S' && !proTk && (
                     <div className="m-tc-lap-mo-rong">
                       <button
                         type="button"
@@ -1070,14 +1226,17 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
               <span>Thêm dòng</span>
             </button>
 
-            {dangSua && dongTongCong}
+            {/* Dòng thuế thêm tay trên web, không gắn với dòng Chi tiết nào */}
+            {coHd && kkHd.map((k, i) => k.lk === undefined && oThue(k, i, () => { setKkHd(ds => ds.filter((_, j) => j !== i)); setDaSua(true) }))}
+            {coHd && <div className="m-tc-dong-tong-muc"><span>Tổng tiền thuế</span><span className="so">{money(tongThue)} đ</span></div>}
+            {dangSua && !coHd && dongTongCong}
           </section>
         )}
       </main>
 
       {/* ── CHÂN: một nút Lưu rộng hết màn (T650); huỷ bằng mũi tên quay lại. Tạo mới thì Tổng cộng ghim trên nút Lưu ── */}
       <footer className="m-tc-lap-footer m-lp-day">
-        {(!dangSua || traNoMode) && !coTienDau && dongTongCong}
+        {(!dangSua || traNoMode || coHd) && !coTienDau && dongTongCong}
         <button
           type="button"
           className="m-tc-btn-luu m-lp-nut-chinh m-lp-nut-luu"
@@ -1839,19 +1998,15 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
         )
       })()}
 
-      {/* Sheet chọn Tài khoản Nợ */}
+      {/* Tấm chọn tài khoản, chi tiết đi kèm, thuế suất (T1178) */}
       <MChon
-        mo={moChonTk}
-        onDong={() => setMoChonTk(false)}
-        tieuDe="Chọn tài khoản"
-        tim
-        ds={dsTkOptions}
-        chon={dsDong[0]?.tkNo ?? '6422'}
-        onChon={k => {
-          setDsDong(prev => prev.map((d, i) => i === 0 ? { ...d, tkNo: k } : d))
-          setMoChonTk(false)
-          setDaSua(true)
-        }}
+        mo={Boolean(chonO)}
+        onDong={() => setChonO(null)}
+        tieuDe={chonO?.o === 'loaiThue' ? 'Chọn thuế suất' : cotChon ? `Chọn ${cotChon[1].replace(/ (Nợ|Có)$/, '').toLowerCase()}` : `Chọn TK ${chonO?.o === 'tkCo' ? 'Có' : 'Nợ'}`}
+        tim={chonO?.o !== 'loaiThue'}
+        ds={dsChonO}
+        chon={!chonO ? '' : chonO.o === 'loaiThue' ? kkHd[chonO.i]?.loaiThue : dongChon?.[chonO.o]}
+        onChon={chonXong}
       />
 
       {/* Sheet chọn Tháng chi phí */}
@@ -1913,6 +2068,8 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
           }}
         />
       )}
+
+      {moLichHd && <LichDon value={ngayHd || ngay} onChange={(val: string) => { setNgayHd(val); setMoLichHd(false); setDaSua(true) }} onDong={() => setMoLichHd(false)} />}
 
       {/* Sheet chọn Ngày */}
       {moLich && (

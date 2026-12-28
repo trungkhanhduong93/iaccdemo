@@ -18,7 +18,7 @@ const MAU: [string, string, string, string, string, string, string, [string, num
 function phieuMau(): Row[] {
   return MAU.map(([id, so, ngay, cn, doiTuong, soHd, kyHieu, ds]) => {
     const ch = CUA_HANG.find(c => c.id === cn) ?? CUA_HANG[0]
-    const kk: DongKkHd[] = ds.map(([hhdv, tien, loaiThue]) => ({ hhdv, tkThue: '1331', tien, loaiThue, thue: Math.round(tien * tyLe(loaiThue) / 100), nhom: '1', tkDu: '1111' }))
+    const kk: DongKkHd[] = ds.map(([hhdv, tien, loaiThue], lk) => ({ lk, hhdv, tkThue: '1331', tien, loaiThue, thue: Math.round(tien * tyLe(loaiThue) / 100), nhom: '1', tkDu: '1111' }))
     const tien = kk.reduce((a, d) => a + d.tien, 0), thue = kk.reduce((a, d) => a + d.thue, 0)
     const ly = 'Chi phí mua ngoài'
     return {
@@ -32,7 +32,8 @@ function phieuMau(): Row[] {
 /** Phiếu chi có hoá đơn mẫu, đưa vào danh sách Thu chi */
 export const phieuChiCoHoaDonMau = (): Row[] => phieuMau()
 
-dkNguonKk('6.1.1', () => apKhoPhieu(MAN_THU_CHI, phieuMau()).flatMap((p): Row[] => {
+/** Dòng Kê khai mua vào (6.1.1) sinh từ phiếu chi có hoá đơn */
+export function keKhaiCuaPhieuChi(p: Row): Row[] {
   const kk = (p._kkHd as DongKkHd[] | undefined) ?? []
   if (!p._coHd) return []
   return kk.map((d, i): Row => ({
@@ -42,4 +43,5 @@ dkNguonKk('6.1.1', () => apKhoPhieu(MAN_THU_CHI, phieuMau()).flatMap((p): Row[] 
     _chiKeKhai: true, _soHd: p._soHd, _kyHieuHd: p._kyHieuHd, _ngayHd: p._ngayHd, _tkThue: d.tkThue, _tkDu: d.tkDu, _nhomHhdv: d.nhom,
     _thamChieu: p.so, _thamChieuDi: `/app/tien/2-1-1/${p.id}`,
   }))
-}))
+}
+dkNguonKk('6.1.1', () => apKhoPhieu(MAN_THU_CHI, phieuMau()).flatMap(keKhaiCuaPhieuChi))
