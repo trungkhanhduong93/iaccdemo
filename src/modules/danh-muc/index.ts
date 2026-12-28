@@ -141,7 +141,7 @@ const nhomKho: ScreenDef = {
 }
 
 /** Cửa hàng của đơn vị: một mã số thuế có nhiều cửa hàng. Không có trong Excel, gói nào cũng mở. Thanh trên chọn cửa hàng làm việc từ danh mục này.
- *  Thêm cửa hàng từ cửa hàng FABi chưa dùng kế toán (T142) */
+ *  Thêm cửa hàng ở màn Gói thuê bao (QD155) */
 const cuaHang: ScreenDef = { slug: 'cua-hang', ten: 'Danh mục cửa hàng', ngan: 'Cửa hàng', nhom: 'Danh mục', kind: 'custom', icon: 'chinhanh', comp: DanhMucCuaHang }
 
 /** Ngành nghề tính thuế của hàng hoá theo mã: tự điền nhóm và 2 tỷ lệ (T151) */

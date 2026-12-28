@@ -2,7 +2,7 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { SO_NGAY_DUNG_THU, batDauDungThu, cuaHangThueBao, donViHienTai, cuaHangMauHan, dsCuaHang, dungThuDv, daThuMst, goiGoc, thuGoi, traiNghiemApp, traiNghiemGoi, useSession, type Session } from './session'
+import { SO_NGAY_DUNG_THU, batDauDungThu, cuaHangThueBao, donViHienTai, cuaHangMauHan, dsCuaHang, dungThuDv, daThuMst, goiGoc, thuGoi, traiNghiemGoi, useSession, type Session } from './session'
 import { NHAC_TRUOC, TEN_DAY_DU, congNgay, conNgay, themHanMau, thueBaoMau, type GoiTraPhi, type ThueBao } from './thue-bao'
 import { GOI, GOIS, goiKhuyenDung, type Goi } from './plan'
 import { anPhanHeGoi, hienMan, hienPhanHe, moDuoc } from './registry'
@@ -28,12 +28,11 @@ export function goiMoi(mod: ModuleDef, sc: ScreenDef, chinh: Goi, tab = sc.slug.
   return co(chinh) ? null : GOIS.find(g => g !== chinh && co(g)) ?? null
 }
 
-/** Hộp xác nhận bắt đầu dùng thử, và nút Dùng thử của gói đang xem. App điện thoại: MST đã dùng thử thì hetLuot, không còn nút Dùng thử */
+/** Hộp xác nhận bắt đầu dùng thử, và nút Dùng thử của gói đang xem. MST đã dùng thử thì hetLuot, không còn nút Dùng thử */
 function useDungThu() {
   const { s, set, toast } = useSession()
   const [mo, setMo] = useState(false)
   const ten = GOI[s.goi].ten
-  const laMobile = useLaMobile()
   const hop = mo && (
     <div className="tn-nen" onClick={() => setMo(false)}>
       <div className="card tn-hop tn-nc" role="dialog" aria-modal="true" aria-labelledby="tn-thu-td" onClick={e => e.stopPropagation()}>
@@ -43,11 +42,11 @@ function useDungThu() {
           <div><small>Thời gian</small><b>{SO_NGAY_DUNG_THU} ngày, đến {congNgay(SO_NGAY_DUNG_THU)}</b></div>
         </div>
         <p>Bạn làm việc trên số liệu thật của <b>{donViHienTai(s).ten}</b>. Hết hạn dùng thử, bạn cần nâng cấp để tiếp tục sử dụng gói {ten}.</p>
-        <p className="tn-nc-luu"><Icon n="alert" className="ic sm" /><span>{laMobile ? `Mỗi MST chỉ được dùng thử một lần, tính chung cho Plus và Pro. Quay về gói ${GOI[goiGoc(s)?.goi ?? s.goi].ten} là kết thúc dùng thử.` : `Mỗi đơn vị chỉ được dùng thử gói ${ten} một lần.`}</span></p>
+        <p className="tn-nc-luu"><Icon n="alert" className="ic sm" /><span>Mỗi MST chỉ được dùng thử một lần, tính chung cho Plus và Pro.</span></p>
         <div className="tn-nut">
           <button type="button" className="btn" onClick={() => setMo(false)}>Để sau</button>
           <button type="button" className="btn acc" onClick={() => {
-            set({ dungThuGoi: { ...s.dungThuGoi, [`${s.donVi}:${s.goi}`]: batDauDungThu() }, ...(s.traiNghiem?.chiXem && { traiNghiem: { ...s.traiNghiem, chiXem: undefined } }) })
+            set({ dungThuGoi: { ...s.dungThuGoi, [`${s.donVi}:${s.goi}`]: batDauDungThu() } })
             setMo(false)
             toast(`Đã bắt đầu dùng thử gói ${ten}`)
           }}>Bắt đầu dùng thử</button>
@@ -55,7 +54,7 @@ function useDungThu() {
       </div>
     </div>
   )
-  return { hop, mo: () => setMo(true), hetLuot: laMobile && daThuMst(s) }
+  return { hop, mo: () => setMo(true), hetLuot: daThuMst(s) }
 }
 
 /** Nút Nâng cấp: đang trải nghiệm gói cao hơn gói thật thì hỏi trước, xác nhận mới ra đơn hàng (T1164) */
@@ -107,7 +106,7 @@ function TamKhamPha({ onDong }: { onDong: () => void }) {
           <ChiTietGoi g={g} />
         </div>
         <div className="tn-kp-day">
-          <button type="button" className="btn acc" onClick={() => { set(traiNghiemApp(s, g)); document.querySelector('.m-than')?.scrollTo(0, 0) }}>Trải nghiệm gói {GOI[g].ten}</button>
+          <button type="button" className="btn acc" onClick={() => { set(traiNghiemGoi(s, g)); document.querySelector('.m-than')?.scrollTo(0, 0) }}>Trải nghiệm gói {GOI[g].ten}</button>
           <small>Xem thử bằng số liệu mẫu, chưa đổi gói đang dùng</small>
         </div>
       </div>

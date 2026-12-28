@@ -1584,10 +1584,10 @@ Người dùng dinhlanphuongipacc duyệt bản đề xuất ngày 25/12/2026. T
 - Đơn thuê bao bắt buộc người liên hệ mua hàng (tên, số điện thoại 10 số, CCCD 12 số) và tích Đồng ý chia sẻ dữ liệu cá nhân mới bấm được Thanh toán. Hoá đơn mặc định Có lấy hoá đơn; chọn Không lấy hoá đơn thì mã số thuế, tên đơn vị, địa chỉ, email để trống, không bắt thông tin xuất hoá đơn.
 - Thuê bao bán 1 năm (mặc định), 2 năm hoặc 3 năm. Mua 2 năm trả đủ 2 năm, được tặng 2 tháng sử dụng. Mua 3 năm trả đủ 3 năm, được tặng 6 tháng sử dụng (dinhlanphuongipacc yêu cầu, T1164).
 - Plus, Pro dùng thử 15 ngày (thay 30 ngày chốt ở T158). Từ 3 cửa hàng gọi là ưu đãi đơn vị, không gọi giá chuỗi.
-- Nút Đồng bộ lại ở Danh mục Cửa hàng chỉ có ở gói Standard. Gói Plus, Pro muốn thêm cửa hàng phải mua ở màn Gói thuê bao.
+- Thêm cửa hàng ở màn Gói thuê bao, Danh mục cửa hàng không còn nút đồng bộ ở mọi gói (QD155).
 - Mua phí hỗ trợ thêm cùng bố cục với đơn mua phần mềm: người liên hệ mua hàng (tên, số điện thoại, CCCD) và hoá đơn ở cột phải; chưa điền đủ ô bắt buộc hoặc chưa tích Đồng ý chia sẻ dữ liệu cá nhân thì nút Tiếp tục, Thanh toán mờ. Ô bắt buộc có dấu *; số điện thoại 10 số, bắt đầu bằng 0.
 - Cửa hàng còn hạn gói cũ: hỏi trước khi mua. Khác gói thì quy đổi theo giá sang gói của đơn vị, cùng gói thì cộng tiếp ngày còn lại.
-- Đơn vị Standard thêm được miễn phí cửa hàng không còn hạn (agent đề xuất, chờ người dùng xác nhận).
+- Đơn vị Standard thêm được miễn phí cửa hàng không còn hạn (dinhlanphuongipacc xác nhận 28/12/2026, QD155).
 - Đổi Plus, Pro: cảnh báo, chọn gói, xác nhận, rồi mua thuê bao gói mới cho mọi cửa hàng còn hạn. Ngày còn lại quy đổi theo giá, hạn mới bằng ngày quy đổi cộng 1 năm.
 - Về Standard được, mất số ngày còn lại, không hoàn tiền.
 - Đơn hàng có thông tin xuất hoá đơn điện tử, điền sẵn theo đơn vị và người đang mua, sửa được.
@@ -1602,10 +1602,10 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - Trải nghiệm chỉ để xem. Màn mà gói đang dùng thật không có thì hiện chữ "Số liệu mẫu" lớn, xám nhạt, chìm giữa màn, và không lưu được.
 - Tính năng mới của gói đang trải nghiệm gắn nhãn Plus, Pro.
 - Trang chủ có dải: Đang trải nghiệm gói, Đang dùng thử gói (còn N ngày), Đã hết hạn dùng thử gói.
-- Dùng thử 15 ngày làm trên số liệu thật, mỗi đơn vị thử mỗi gói một lần (agent đề xuất, người dùng chưa nói khác).
+- Dùng thử 15 ngày làm trên số liệu thật, mỗi mã số thuế thử một lần, tính chung Plus và Pro, web và điện thoại như nhau (QD155).
 - Trong hạn dùng thử vẫn giữ nhãn Plus, Pro (người dùng chốt), không có chữ Số liệu mẫu.
 - Người dùng dinhlanphuongipacc chốt (T1164): đang trải nghiệm gói cao hơn, bấm Nâng cấp thì hỏi xác nhận trước, đồng ý mới ra đơn hàng. Chỉ còn một gói cao hơn thì nút Trải nghiệm vào thẳng gói đó.
-- Người dùng dinhlanphuongipacc chốt cho điện thoại (T1167, 27/12/2026), web giữ như cũ:
+- Người dùng dinhlanphuongipacc chốt cho điện thoại (T1167, 27/12/2026). Luật dùng thử một lần nay áp cả web (QD155):
   - Vào gói khác luôn là trải nghiệm trước. Mỗi mã số thuế dùng thử một lần, tính chung Plus và Pro. Hết lượt thì banner chỉ còn nút Nâng cấp và nút quay về.
   - Nhãn gói cạnh logo ghi gói đang dùng thật khi trải nghiệm hoặc hết hạn dùng thử. Còn hạn dùng thử thì ghi gói dùng thử. Hàm `goiNhanApp` trong `session.tsx`.
   - Nút Nâng cấp màu xanh đậm. Banner dùng thử còn từ 7 ngày trở xuống nền cam, hết hạn nền đỏ, nút vẫn xanh đậm (T1168, thay nền vàng nút cam của T1167).
@@ -1648,4 +1648,12 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - Tháng chưa tính giá vốn thì phiếu ghi giá vốn 0, rê chuột vào ô Giá vốn thấy lý do, không lấy giá bán thay (agent đề xuất, đã làm).
 - Chứng từ Bán hàng lập tay giữ như cũ: hàng theo dõi tồn kho ghi giá vốn ngay ở chứng từ.
 
-## QD155. Thêm cửa hàng và dùng thử gói (đang soạn)
+## QD155. Thêm cửa hàng và dùng thử gói (28/12/2026)
+
+- dinhlanphuongipacc chốt 28/12/2026, Trum giao làm (T1171).
+- Danh mục cửa hàng bỏ nút đồng bộ cửa hàng từ FABi ở mọi gói, cả web và điện thoại. Thêm cửa hàng ở màn Gói thuê bao.
+- Đơn vị gói Standard thêm cửa hàng miễn phí, không lập đơn. Đơn vị gói Plus, Pro phải mua gói cho cửa hàng, chưa mua thì cửa hàng không có trong danh sách.
+- Trang Quản lý đơn vị theo cùng luật: gán, chuyển, thêm cửa hàng vào đơn vị Plus, Pro thì mở màn mua gói. Mua xong cửa hàng mới vào đơn vị, bỏ ngang thì cửa hàng ở nguyên chỗ cũ.
+- Mua gói khi đang dùng thử: hạn tính từ ngày mua, không cộng ngày dùng thử còn lại.
+- Mỗi mã số thuế dùng thử một lần, tính chung Plus và Pro. Xem gói khác hoặc quay về gói cũ thì ngày dùng thử vẫn tính tiếp.
+- Riêng bản demo: tải lại trang (F5) thì xoá lượt dùng thử để thử lại được (Trum chốt). Bản thật không làm vậy.

@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState, type FC } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { Row, ScreenProps } from '../../modules/types'
-import { congTyCn, cuaHangMauHan, dsDonVi, goiGoc, useSession, type CnThem, type Session } from '../../app/session'
+import { congTyCn, cuaHangMauHan, dsDonVi, goiGoc, useSession } from '../../app/session'
 import { DaiGiaHan, ThanhTraiNghiem, thueBaoDv } from '../../app/trai-nghiem'
 import { hanCuaHang } from '../../app/thue-bao'
 import { CUA_HANG, DON_VI } from '../../data/mock'
-import { MThemCuaHangFabi } from './MThemCuaHangFabi'
 import { MDanhSach } from './MDanhSach'
 import { Icon } from '../Icon'
 import { thongTinCh } from '../../modules/onboarding/cua-hang-fabi'
@@ -20,7 +19,6 @@ import { batDongBoThuChi, datDongBoThuChi } from '../../modules/tien/dong-bo-fab
 export const MCuaHang: FC<ScreenProps> = () => {
   const { s, set, toast } = useSession()
   const nav = useNavigate()
-  const [moThem, setMoThem] = useState(false)
   const [xem, setXem] = useState<Row | null>(null)
   const [doiCty, setDoiCty] = useState<{ cn: string; ten: string; cty: string } | null>(null)   // chọn lại công ty, chờ xác nhận như web (T711)
   const dv = congTyCn(s, String(xem?.id ?? ''))   // công ty của cửa hàng đang xem chi tiết (T711)
@@ -35,7 +33,7 @@ export const MCuaHang: FC<ScreenProps> = () => {
   const tb = thueBaoDv({ ...s, goi: goiThat }).tb
   const oHan = (r: Row) => {
     const h = hanCuaHang(tb, String(r.id))
-    if (!h) return <span className="muted">Chưa mua</span>
+    if (!h) return <span className="muted">–</span>
     return <>{h.han}{h.nhan && <span className={`chip ${h.het ? 'err' : 'warn'}`}>{h.nhan}</span>}</>
   }
 
@@ -76,15 +74,6 @@ export const MCuaHang: FC<ScreenProps> = () => {
   useEffect(() => { if (mo) setXem(rows.find(r => r.id === mo) ?? null) }, [mo]) // eslint-disable-line react-hooks/exhaustive-deps
   const dongXem = () => { if (mo) quayLaiMobile(nav, '/app/danh-muc/cua-hang'); else setXem(null) }
 
-  const lenSo = (ds: CnThem[], khaiSoDu: boolean, caiDat: Partial<Session>) => {
-    set({ cnThem: { ...s.cnThem, [s.donVi]: [...them, ...ds] }, ...caiDat })   // cấu hình đồng bộ thu chi chọn lúc thêm (T264)
-    setMoThem(false)
-    toast(`Đã lên sổ ${ds.length} cửa hàng từ FABi`)
-    if (khaiSoDu) {
-      nav(s.goi === 'S' ? '/app/danh-muc/1-12' : `/app/tong-hop/10-1-3?cnMoi=${ds.map(c => c.id).join(',')}`)   // gói Standard: Danh mục Quỹ tiền (T245)
-    }
-  }
-
   return (
     <>
       <MDanhSach
@@ -96,20 +85,6 @@ export const MCuaHang: FC<ScreenProps> = () => {
           const text = `${r.ten} ${r.ma} ${r.posId} ${r.diaChi} ${r.kho}`
           return fold(text).includes(fold(q))
         }}
-        // Như web: một nút Đồng bộ FABi mở màn chọn cửa hàng FABi chưa dùng kế toán để lên sổ (T749); màn đó mở thì ẩn nút, khỏi đè nút Lên sổ
-        nutTrai={moThem || s.goi !== 'S' ? undefined :   // Plus, Pro mua cửa hàng ở màn Gói thuê bao (QD148)
-         
-          <button
-            type="button"
-            className="m-nut-fabi-fab"
-            onClick={() => setMoThem(true)}
-            aria-label="Đồng bộ từ FABi"
-            title="Đồng bộ từ FABi"
-          >
-            <Icon n="refresh" className="ic sm" />
-            <span>Đồng bộ FABi</span>
-          </button>
-        }
         the={(r, i) => {
           const ngung = s.cnActive?.[s.donVi]?.[String(r.id)] === false
           return (
@@ -125,7 +100,7 @@ export const MCuaHang: FC<ScreenProps> = () => {
               <span className="m-cn-ma">
                 Mã: {r.ma} · POS: {r.posId} · {r.kho}
               </span>
-              {coHan && <span className="m-cn-han">Hạn dùng: {hanCuaHang(tb, String(r.id))?.han ?? 'Chưa mua'}</span>}
+              {coHan && tb.han[String(r.id)] && <span className="m-cn-han">Hạn dùng: {tb.han[String(r.id)]}</span>}
             </div>
             <div className="m-cn-phai">
               {r.moi ? <span className="m-cn-moi">Mới</span> : null}
@@ -135,8 +110,6 @@ export const MCuaHang: FC<ScreenProps> = () => {
           )
         }}
       />
-
-      {moThem && <MThemCuaHangFabi onDong={() => setMoThem(false)} onLenSo={lenSo} />}
 
       {xem && (
         <div className="m-form-dm m-cn-ct-hop">

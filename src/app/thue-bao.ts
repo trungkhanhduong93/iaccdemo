@@ -30,7 +30,7 @@ export function hanMoi(han?: string, nam: SoNam = 1) {
   return chuoiNgay(new Date(goc.getFullYear() + nam, goc.getMonth() + THANG_TANG[nam], goc.getDate()))
 }
 
-/** Hạn thuê bao của một cửa hàng và nhãn cảnh báo, chung cho Danh mục cửa hàng web và điện thoại. null: chưa mua */
+/** Hạn thuê bao của một cửa hàng và nhãn cảnh báo, chung cho Danh mục cửa hàng web và điện thoại. null: đơn vị chưa mua gói (đang dùng thử) */
 export function hanCuaHang(tb: ThueBao, id: string): { han: string; nhan?: string; het: boolean } | null {
   const han = tb.han[id]
   if (!han) return null
@@ -46,8 +46,7 @@ export function themHanMau(tb: ThueBao, mau: { id: string }[]): ThueBao {
 
 /** Dữ liệu mẫu cho đơn vị đã mua: cửa hàng đầu đã hết hạn, cửa hàng thứ hai sắp hết hạn */
 export function thueBaoMau(cuaHang: { id: string }[], goi: GoiTraPhi): ThueBao {
-  // cửa hàng thứ ba của đơn vị mẫu chưa mua
-  const han = Object.fromEntries(cuaHang.filter((_, i) => i !== 2).map((c, i) => [c.id, congNgay([-15, 14][i] ?? 285)]))
+  const han = Object.fromEntries(cuaHang.map((c, i) => [c.id, congNgay([-15, 14][i] ?? 285)]))
   const n = Object.keys(han).length
   return { han, don: [{ ngay: congNgay(-80), nd: `Mua mới ${n} cửa hàng`, tien: n * GIA[goi][n >= CHUOI_TU ? 1 : 0] + PHI_NGAY }] }
 }

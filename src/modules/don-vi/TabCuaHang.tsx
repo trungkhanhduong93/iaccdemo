@@ -3,6 +3,7 @@
 // Cửa hàng lên sổ ở đơn vị nhận từ Ngày bắt đầu làm việc của đơn vị đó, không chọn riêng từng cửa hàng.
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useNavigate } from 'react-router-dom'
 import type { Col, Row } from '../types'
 import { dsDonVi, ngayLamViecDv, useSession } from '../../app/session'
 import { GOI } from '../../app/plan'
@@ -79,6 +80,7 @@ export function TabCuaHang({ duocSua, loc, onLoc }: { duocSua: boolean; loc: Loc
 /** Hộp Chuyển đơn vị (cửa hàng đã gán) hoặc Gán vào đơn vị (cửa hàng chưa gán): chọn đơn vị nhận, ngày lên sổ theo đơn vị nhận */
 function HopChuyen({ c, tu, onDong }: { c: CuaHangFabi; tu?: string; onDong: () => void }) {
   const { s, set, toast } = useSession()
+  const nav = useNavigate()
   const [den, setDen] = useState('')
   const dsDv = dsDonVi(s).filter(d => d.id !== tu)
   const tenTu = dsDonVi(s).find(d => d.id === tu)?.ten
@@ -86,8 +88,16 @@ function HopChuyen({ c, tu, onDong }: { c: CuaHangFabi; tu?: string; onDong: () 
   const ngay = den ? ngayLamViecDv(s, den) : ''
   const tieuDe = tu ? 'Chuyển đơn vị' : 'Gán vào đơn vị'
 
+  // đơn vị nhận gói Plus, Pro: cửa hàng phải mua gói rồi mới vào đơn vị (QD155)
+  const phaiMua = !!dvDen && dvDen.goi !== 'S'
+
   const xacNhan = () => {
     if (!dvDen) return
+    if (phaiMua) {
+      set({ donVi: dvDen.id, goi: dvDen.goi, cuaHang: 'all' })
+      nav(`/app/he-thong/goi-thue-bao?them=1&ch=${c.id}`)
+      return
+    }
     set({
       ...chuyenCuaHang(s, c, tu, den, ngay),
       // đang làm việc ở cửa hàng vừa chuyển đi thì về xem tất cả cửa hàng
@@ -128,12 +138,13 @@ function HopChuyen({ c, tu, onDong }: { c: CuaHangFabi; tu?: string; onDong: () 
             <div className="qldv-tom-tat">
               <span>{c.ten}: {tenTu ? <><b>{tenTu}</b> → </> : ''}<b>{dvDen.ten}</b></span>
               <span>Từ ngày {ngay}, Bán hàng POS, thu tiền bán hàng và thu chi từ FABi của cửa hàng đồng bộ về đơn vị {tu ? 'mới' : 'này'}.{tu ? ' Chứng từ tự sinh đã có giữ ở đơn vị cũ.' : ''}</span>
+              {phaiMua && <span>{dvDen.ten} đang dùng gói {GOI[dvDen.goi].ten}. Mua gói cho cửa hàng này xong thì cửa hàng mới vào đơn vị.</span>}
             </div>
           )}
         </div>
         <div className="dsdv-chan">
           <button type="button" className="btn" onClick={onDong}>Huỷ</button>
-          <button type="button" className={`btn pri${dvDen ? '' : ' dsdv-tat'}`} aria-disabled={!dvDen} onClick={xacNhan}>{tieuDe}</button>
+          <button type="button" className={`btn pri${dvDen ? '' : ' dsdv-tat'}`} aria-disabled={!dvDen} onClick={xacNhan}>{phaiMua ? 'Tiếp tục mua gói' : tieuDe}</button>
         </div>
       </div>
     </div>,

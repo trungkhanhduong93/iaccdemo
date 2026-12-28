@@ -503,7 +503,7 @@ export function OnboardFabi() {
                   {(!haiBuoc || n.b === 0) && (
                     <>
                       <h3 className={`ktf-h3${haiBuoc ? '' : ' ktf-h3-dau'}`}>{haiBuoc ? 'Có những cửa hàng nào' : 'Cửa hàng'}</h3>
-                      <p className="muted ktf-p">{laMobile ? 'Chọn cửa hàng lên sổ.' : 'Tích cửa hàng FABi lên sổ kế toán. Thêm cửa hàng sau ở Danh mục cửa hàng.'}{anCh > 0 && (laMobile ? ` Đã ẩn ${anCh} cửa hàng ở đơn vị khác.` : ` Chỉ hiện cửa hàng chưa dùng kế toán, đã ẩn ${anCh} cửa hàng đang ở đơn vị khác.`)}</p>
+                      <p className="muted ktf-p">{laMobile ? 'Chọn cửa hàng lên sổ.' : 'Tích cửa hàng FABi lên sổ kế toán. Thêm cửa hàng sau ở màn Gói thuê bao.'}{anCh > 0 && (laMobile ? ` Đã ẩn ${anCh} cửa hàng ở đơn vị khác.` : ` Chỉ hiện cửa hàng chưa dùng kế toán, đã ẩn ${anCh} cửa hàng đang ở đơn vị khác.`)}</p>
                       <DsCuaHang ds={cuaHang} chon={n.chon} chinh="" doi={chon => sua({ chon })} coChinh={false} />
                       {cnChon.length === 0 && <Note kind="warn" icon="alert">Chọn ít nhất một cửa hàng để tiếp tục.</Note>}
                     </>

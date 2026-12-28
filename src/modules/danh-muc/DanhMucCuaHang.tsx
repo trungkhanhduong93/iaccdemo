@@ -1,11 +1,9 @@
-// Danh mục cửa hàng (T142): cửa hàng của đơn vị và cửa hàng lên sổ thêm từ cửa hàng FABi.
-// Thêm cửa hàng từ FABi: chỉ chọn cửa hàng chưa dùng kế toán, lên sổ từ ngày bắt đầu năm tài chính của đơn vị, có thể mở ngay màn Số dư ban đầu để khai quỹ tiền của cửa hàng mới.
-import { useEffect, useMemo, useRef, useState } from 'react'
+// Danh mục cửa hàng (T142): cửa hàng của đơn vị và cửa hàng thêm từ màn Gói thuê bao (QD155).
+import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import type { Col, Row, ScreenProps } from '../types'
-import { tenMan } from '../../app/registry'
-import { congTyCn, cuaHangMauHan, daRoiCty, donViHienTai, dsDonVi, goiGoc, ngayDauNam, useSession, type CnThem, type Session } from '../../app/session'
+import { congTyCn, cuaHangMauHan, daRoiCty, donViHienTai, dsDonVi, goiGoc, ngayDauNam, useSession, type Session } from '../../app/session'
 import { CUA_HANG, DON_VI, khoaSoDenCua, type KyKhoa } from '../../data/mock'
 import { DaiGiaHan, thueBaoDv } from '../../app/trai-nghiem'
 import { hanCuaHang } from '../../app/thue-bao'
@@ -14,19 +12,14 @@ import { Note, PageHead } from '../../ui/Page'
 import { Table } from '../../ui/Table'
 import { CO_TRANG_DM, PhanTrang } from '../../ui/PhanTrang'
 import { NutTuyChinhCot, useCotDs, BoLoc, useLocNhap, useCauHinhLoc, type OLocDef } from '../../ui/LocNangCao'
-import { NutDongBo } from '../../ui/CongCuDs'
 import { IconFigmaSearch } from '../../ui/IconFigma'
 import { fold } from '../../ui/format'
-import { cuaHangChuaDung, thongTinCh } from '../onboarding/cua-hang-fabi'
-import { DsCuaHang } from '../onboarding/OnboardFabi'
+import { thongTinCh } from '../onboarding/cua-hang-fabi'
 import { Select } from '../../ui/Dropdown'
 import { useDongEsc } from '../../ui/LocNangCao'
 import { ThongBao } from '../../ui/ThongBao'
-import { HopKetQuaDongBo, type KetQuaHop } from '../../ui/HopKetQuaDongBo'
-import { useGiuManDongBo } from '../../ui/giuManDongBo'
 import { batDongBoThuChi, datDongBoThuChi, batDongBoTienBan, datDongBoTienBan, phieuThuChiFabi } from '../tien/dong-bo-fabi'
 import { DI_DOI_CACH_NVL } from '../home/chi-phi-nvl'
-import { dongBoDoiTuongCuaHang } from './doi-tuong-cua-hang'
 import { ODinhMuc, dinhMucCh, datDinhMucCh } from './dinh-muc-cua-hang'
 
 /** Cột luôn hiện, không ẩn được ở Tuỳ chỉnh cột (T148) */
@@ -34,9 +27,6 @@ const COT_CO_DINH = new Set(['ma', 'ten'])
 
 export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
   const { s, set, toast } = useSession()
-  const nav = useNavigate()
-  const [q] = useSearchParams()
-  const [mo, setMo] = useState(s.goi === 'S' && q.get('them') === '1')
   const [xem, setXem] = useState<Row | null>(null)   // hộp chi tiết cửa hàng (T285)
   const [doiCty, setDoiCty] = useState<{ cn: string; ten: string; cty: string } | null>(null)   // chọn lại công ty, chờ xác nhận (T711)
   const dv = donViHienTai(s)   // cửa hàng thuộc công ty của đơn vị đang mở (T285)
@@ -58,7 +48,7 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
   const tb = thueBaoDv({ ...s, goi: goiThat }).tb
   const oHan = (r: Row) => {
     const h = hanCuaHang(tb, String(r.id))
-    if (!h) return <span className="muted">Chưa mua</span>
+    if (!h) return <span className="muted">–</span>
     return <span className="dmcn-han-o">{h.han}{h.nhan && <span className={`chip ${h.het ? 'err' : 'warn'}`}>{h.nhan}</span>}</span>
   }
 
@@ -157,14 +147,6 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
   const trangHt = Math.min(trang, Math.max(1, Math.ceil(rowsLoc.length / coTrang)))
   const rowsTrang = rowsLoc.slice((trangHt - 1) * coTrang, trangHt * coTrang)
 
-  const lenSo = (ds: CnThem[], khaiSoDu: boolean, caiDat: Partial<Session>) => {
-    dongBoDoiTuongCuaHang(ds)   // đồng bộ cửa hàng thì tự sinh mã đối tượng theo cửa hàng ở Danh mục đối tượng
-    set({ cnThem: { ...s.cnThem, [s.donVi]: [...them, ...ds] }, ...caiDat })   // cấu hình đồng bộ thu chi chọn lúc thêm (T264)
-    setMo(false)
-    toast(`Đã lên sổ ${ds.length} cửa hàng từ FABi`)
-    if (khaiSoDu) nav(s.goi === 'S' ? '/app/danh-muc/1-12' : `/app/tong-hop/10-1-3?cnMoi=${ds.map(c => c.id).join(',')}`)   // gói Standard khai số dư ở Danh mục Quỹ tiền (T245)
-  }
-
   return (
     <div className="page page-voucher page-dm dmcn-trang">
       <PageHead
@@ -199,9 +181,7 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
           />
         }
       >
-        {/* Plus, Pro thêm cửa hàng bằng cách mua ở màn Gói thuê bao (QD148) */}
-        {s.goi === 'S' && <NutDongBo ten="FABi" onDongBo={() => setMo(true)} />}
-        {/* Tuỳ chỉnh cột cùng hàng nút Đồng bộ lại, bỏ hàng trống bên dưới (T946) */}
+        {/* Thêm cửa hàng ở màn Gói thuê bao, mọi gói (QD155) */}
         <NutTuyChinhCot cols={cot.colsDu} an={cot.an} coDinh={COT_CO_DINH} macDinh={cot.macDinh} dongBang={cot.dongBang}
           onLuu={cot.luu} onDoRongTuDong={cot.datDoRongTuDong} />
       </PageHead>
@@ -218,7 +198,6 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
         <PhanTrang tong={rowsLoc.length} trang={trangHt} coTrang={coTrang} dsCoTrang={CO_TRANG_DM}
           onTrang={setTrang} onCoTrang={ct => { setCoTrang(ct); setTrang(1) }} />
       </section>
-      {mo && <HopThemCuaHang onDong={() => setMo(false)} onLenSo={lenSo} />}
       {xem && <HopChiTietCn r={xem} hanO={goiThat !== 'S' ? oHan(xem) : undefined} onDong={() => setXem(null)} onDoiCty={(cn, ten, cty) => setDoiCty({ cn, ten, cty })} />}
       {doiCty && <HopDoiCty x={doiCty} onDong={() => setDoiCty(null)} onXong={() => { setDoiCty(null); setXem(null) }} />}
     </div>
@@ -381,198 +360,5 @@ function HopChiTietCn({ r, hanO, onDong, onDoiCty }: { r: Row; hanO?: React.Reac
       </div>
     </div>,
     document.body,
-  )
-}
-
-/** Hộp chọn cửa hàng FABi chưa dùng kế toán để lên sổ thành cửa hàng */
-export function HopThemCuaHang({ onDong, onLenSo }: { onDong: () => void; onLenSo: (ds: CnThem[], khaiSoDu: boolean, caiDat: Partial<Session>) => void }) {
-  const { s } = useSession()
-  const ds = cuaHangChuaDung(s)
-  const [chon, setChon] = useState<string[]>(() => ds.map(c => c.id))
-  // Cấu hình từng cửa hàng chọn ngay lúc thêm, như cột ở Danh mục cửa hàng (T264): đồng bộ thu chi FABi
-  const [cauHinh, setCauHinh] = useState<Record<string, { dongBo: boolean }>>({})
-  const chCua = (id: string) => cauHinh[id] ?? { dongBo: true }
-  const doiCh = (id: string, p: Partial<{ dongBo: boolean }>) => setCauHinh(x => ({ ...x, [id]: { ...chCua(id), ...p } }))
-  // Gộp cấu hình đã chọn thành phần phiên cần lưu khi lên sổ
-  const caiDat = () => chon.reduce<Partial<Session>>((p, id) => {
-    const ch = chCua(id)
-    return { ...p, ...datDongBoThuChi({ ...s, ...p }, id, ch.dongBo) }
-  }, {})
-  const tuNgay = ngayDauNam(s)   // cửa hàng mới lên sổ từ ngày bắt đầu năm tài chính của đơn vị
-  const [khaiSoDu, setKhaiSoDu] = useState(true)
-  const [trangThai, setTrangThai] = useState<'lay' | 'san' | 'len'>('lay')
-  const [giay, setGiay] = useState(0)
-  const [pt, setPt] = useState(0)
-  const [tongChay, setTongChay] = useState(0)
-  const [ketQua, setKetQua] = useState<KetQuaHop | null>(null)
-  const timerRef = useRef<number | null>(null)
-  const choLenRef = useRef<{ ds: CnThem[]; khaiSoDu: boolean; caiDat: Partial<Session> } | null>(null)
-
-  const dungTimer = () => {
-    if (timerRef.current !== null) {
-      window.clearInterval(timerRef.current)
-      timerRef.current = null
-    }
-  }
-
-  useEffect(() => {
-    const batDau = Date.now()
-    const iv = window.setInterval(() => {
-      setGiay(Math.floor((Date.now() - batDau) / 1000))
-    }, 1000)
-    const tm = window.setTimeout(() => {
-      window.clearInterval(iv)
-      setTrangThai('san')
-    }, 4000)
-    return () => {
-      window.clearInterval(iv)
-      window.clearTimeout(tm)
-      dungTimer()
-    }
-  }, [])
-
-  const dangChay = trangThai === 'len' && !ketQua
-  const hopGiuMan = useGiuManDongBo(dangChay, () => {
-    dungTimer()
-    setTrangThai('san')
-  })
-
-  const batDauLenSo = () => {
-    if (chon.length === 0 || trangThai !== 'san') return
-    dungTimer()
-    const dsLen = ds.filter(c => chon.includes(c.id)).map(c => ({ id: c.id, ten: c.ten, khuVuc: c.khuVuc, tuNgay }))
-    choLenRef.current = { ds: dsLen, khaiSoDu, caiDat: caiDat() }
-    setTongChay(dsLen.length)
-    setPt(0)
-    setTrangThai('len')
-
-    let buoc = 0
-    timerRef.current = window.setInterval(() => {
-      buoc += 1
-      const next = Math.min(100, buoc * 5)
-      setPt(next)
-      if (next >= 100) {
-        dungTimer()
-        setKetQua({
-          loai: 'ok',
-          tieuDe: 'Đã thêm cửa hàng từ FABi',
-          dong: `Đã thêm ${dsLen.length} cửa hàng vào danh mục.`,
-        })
-      }
-    }, 200)
-  }
-
-  const dongKetQua = () => {
-    const duLieu = choLenRef.current
-    choLenRef.current = null
-    setKetQua(null)
-    if (duLieu) onLenSo(duLieu.ds, duLieu.khaiSoDu, duLieu.caiDat)
-    onDong()
-  }
-
-  const dongHo = `${Math.floor(giay / 60)}:${String(giay % 60).padStart(2, '0')}`
-  const da = Math.round((tongChay * pt) / 100)
-  const ok = chon.length > 0
-
-  return (
-    <>
-      {createPortal(
-        <div className="overlay ds-hop-nen" onMouseDown={e => { if (e.target === e.currentTarget && !dangChay && !ketQua) onDong() }}>
-          <div className="ds-hop dmcn-hop" role="dialog" aria-modal="true" aria-label="Thêm cửa hàng từ FABi">
-            <div className="ds-hop-dau"><b>Thêm cửa hàng từ FABi</b><span className="grow" />
-              <button type="button" className={`btn ghost sm hdb-dong${dangChay ? ' mo' : ''}`}
-                title={dangChay ? 'Đang lên sổ cửa hàng' : 'Đóng'} disabled={dangChay} onClick={onDong}>
-                <Icon n="x" className="ic sm" />
-              </button></div>
-            {trangThai !== 'lay' && (
-              <div className="dmcn-than">
-                <fieldset className="pn-fs" disabled={dangChay}>
-                  {ds.length ? <>
-                    <p className="muted">Chỉ hiện cửa hàng FABi chưa dùng kế toán ở đơn vị nào. Tích cửa hàng muốn lên sổ.</p>
-                    <DsCuaHang ds={ds} chon={chon} chinh="" doi={moi => setChon(moi)} coChinh={false} />
-                    {chon.length > 0 && (
-                      <div className="dmcn-ch">
-                        <div className="dmcn-ch-dau">Cấu hình cửa hàng lên sổ</div>
-                        <div className="dmcn-ch-dong dmcn-ch-tieu"><span>Cửa hàng</span><span>Đồng bộ thu chi FABi</span></div>
-                        {ds.filter(c => chon.includes(c.id)).map(c => {
-                          const ch = chCua(c.id)
-                          return (
-                            <div key={c.id} className="dmcn-ch-dong">
-                              <span className="dmcn-ch-ten">{c.ten}</span>
-                              <span className="dmcn-db">
-                                <button type="button" role="switch" aria-checked={ch.dongBo} aria-label={`Tự động đồng bộ thu chi FABi ${c.ten}`} className={`ds-ct${ch.dongBo ? ' on' : ''}`}
-                                  onClick={() => doiCh(c.id, { dongBo: !ch.dongBo })}><i /></button>
-                                <small>{ch.dongBo ? 'Tự động' : 'Không đồng bộ'}</small>
-                              </span>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    )}
-                    <label className="row dmcn-tich"><input type="checkbox" className="bat-tat" checked={khaiSoDu} onChange={e => setKhaiSoDu(e.target.checked)} />
-                      <span>Khai số dư ban đầu cho cửa hàng mới ngay sau khi lên sổ</span></label>
-                  </> : <Note kind="ok" icon="check">Mọi cửa hàng trên FABi đã lên sổ kế toán.</Note>}
-                </fieldset>
-              </div>
-            )}
-            <div className={`ds-chan${trangThai !== 'san' ? ' hdb-chan hdb-chan-cot' : ''}`}>
-              {trangThai === 'lay' && (
-                <div className="hdb-td" aria-live="polite">
-                  <div className="tdb-dau">
-                    <span className="tdb-trai">
-                      <Icon n="refresh" className="ic sm hdb-spin tdb-ic" />
-                      <b>Đang lấy danh sách cửa hàng từ FABi…</b>
-                    </span>
-                    <span className="tdb-gio">{dongHo}</span>
-                  </div>
-                  <div className="tdb-thanh">
-                    <div className="tdb-muc" />
-                  </div>
-                </div>
-              )}
-              {trangThai === 'len' && (
-                <div className="hdb-td" aria-live="polite">
-                  <div className="hdb-td-thanh">
-                    <div className="hdb-td-muc" style={{ width: `${pt}%` }} />
-                  </div>
-                  <div className="hdb-td-dong">
-                    <span className="hdb-td-chu">{da} / {tongChay} cửa hàng</span>
-                    <span className="hdb-td-pt">{pt}%</span>
-                  </div>
-                </div>
-              )}
-              {trangThai === 'san' ? (
-                <>
-                  <button type="button" className="btn" onClick={onDong}>Huỷ</button>
-                  {ds.length > 0 && (
-                    <button type="button" className="btn pri" disabled={!ok} onClick={batDauLenSo}>
-                      Lên sổ {chon.length} cửa hàng
-                    </button>
-                  )}
-                </>
-              ) : (
-                <div className="hdb-chan-hang">
-                  <span className="hdb-chan-chay">
-                    {trangThai === 'len' ? 'Đang lên sổ cửa hàng. Giữ nguyên màn hình này tới khi xong.' : ''}
-                  </span>
-                  <div className="hdb-chan-phai">
-                    <button type="button" className="btn" disabled={dangChay} onClick={onDong}>Huỷ</button>
-                    {trangThai === 'len' && ds.length > 0 && (
-                      <button type="button" className="btn pri" disabled>
-                        <Icon n="refresh" className="ic sm hdb-spin" />
-                        Đang lên sổ…
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>,
-        document.body,
-      )}
-      {hopGiuMan}
-      {ketQua && <HopKetQuaDongBo kq={ketQua} onDong={dongKetQua} />}
-    </>
   )
 }

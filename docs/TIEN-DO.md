@@ -11,7 +11,6 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| T1171 | Gói thuê bao, dùng thử theo chốt của chị Phương 28/12/2026: bỏ nút đồng bộ ở Danh mục cửa hàng, thêm cửa hàng ở Gói thuê bao, mua gói không cộng ngày dùng thử, mỗi MST thử một lần, F5 thì thử lại được | Trum | Đang làm | Sửa `session.tsx` (T1156, T1152 đang giữ), `trai-nghiem.tsx`, `thue-bao.ts`, `GoiThueBao.tsx`, `DanhMucCuaHang.tsx` (T1156, T1152 đang giữ), `MCuaHang.tsx`, `BanLamViec.tsx`, `TabCuaHang.tsx` |
 | T1160 | Cách tính thuế GTGT, TNDN lưu chung cho mọi đơn vị: đổi sang đơn vị khác về Standard rồi quay lại thì đơn vị cũ bị về tính theo tỷ lệ |  | Chờ | Thấy khi làm T1157. Sửa `session.tsx`: nhớ `ppGtgt`, `ppTndn` theo đơn vị như `cheDoDv` |
 | T1058 | Công thức báo cáo gói Pro: nối tab Báo cáo vào Cấu hình kế toán, quyền mới, BCTC Pro tính theo cấu hình | Trum | Chờ | Sau T1025 (dinhlanphuongipacc giữ `HeThong.tsx`, `BaoCaoTaiChinh.tsx`). T1057 đã xong, màn tạm ở Hệ thống › Công thức báo cáo chờ dời vào tab Báo cáo |
 | T1142 | `kiem_tra.py` ca đợt 13A báo đỏ: danh sách màn chưa có bản điện thoại chỉ cho 11.11, nay còn thêm 5.1.7, 10.1.5, 11.3, ba màn Hoá đơn điện tử | | Chờ | Gặp ngày 25/12/2026 khi làm T1140, có từ trước. Xem `kiem_tra_dot_13_a` trong `tools/kiem_tra.py` Ngày 27/12/2026 (T1167): 28 ca điện thoại đang đỏ, đa số tìm lớp CSS đã bỏ hoặc đổi tên |

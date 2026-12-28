@@ -144,6 +144,7 @@ function TabDonVi({ duocSua, soChuaGan, onXemChuaGan, onVao }: { duocSua: boolea
  *  Cửa hàng đã có chứng từ tạo thủ công thì không bớt được (T906) */
 function HopDonVi({ id, duocSua, onDong }: { id: string; duocSua: boolean; onDong: () => void }) {
   const { s, set, toast } = useSession()
+  const nav = useNavigate()
   const dv = dsDonVi(s).find(d => d.id === id)!
   const [f, setF] = useState({ ten: dv.ten, mst: dv.mst, diaChi: dv.diaChi })
   const [ds, setDs] = useState<CuaHangFabi[]>(() => cuaHangCuaDv(s, id))
@@ -153,6 +154,15 @@ function HopDonVi({ id, duocSua, onDong }: { id: string; duocSua: boolean; onDon
     .filter((c, i, a) => !ds.some(x => x.id === c.id) && a.findIndex(x => x.id === c.id) === i)
   const loai = TEN_LOAI[loaiHinhDv(s, dv)]
   const soCt = (c: CuaHangFabi) => goc.some(x => x.id === c.id) ? ctThuCong(s, c, id) : 0
+
+  // Đơn vị gói Plus, Pro: cửa hàng mới phải mua gói rồi mới vào đơn vị (QD155). Cửa hàng vừa bớt trên hộp thì thêm lại được
+  const phaiMua = (c: CuaHangFabi) => dv.goi !== 'S' && !goc.some(x => x.id === c.id)
+  const them = (c: CuaHangFabi) => {
+    if (!phaiMua(c)) return setDs(x => [...x, c])
+    if (f.ten !== dv.ten || f.mst !== dv.mst || f.diaChi !== dv.diaChi || ds.length !== goc.length) return toast('Lưu thay đổi của đơn vị trước khi mua gói cho cửa hàng mới', { loai: 'loi' })
+    set({ donVi: id, goi: dv.goi, cuaHang: 'all' })
+    nav(`/app/he-thong/goi-thue-bao?them=1&ch=${c.id}`)
+  }
 
   const luu = () => {
     const ten = f.ten.trim(), mst = f.mst.trim(), diaChi = f.diaChi.trim()
@@ -200,7 +210,7 @@ function HopDonVi({ id, duocSua, onDong }: { id: string; duocSua: boolean; onDon
                 {dong => <>
                   <MenuHead>Cửa hàng FABi chưa dùng kế toán</MenuHead>
                   {trong.length ? trong.map(c => (
-                    <MenuItem key={c.id} icon="cuahang" desc={c.khuVuc} onClick={() => { setDs(x => [...x, c]); dong() }}>{c.ten}</MenuItem>
+                    <MenuItem key={c.id} icon="cuahang" desc={phaiMua(c) ? `${c.khuVuc} · Cần mua gói ${GOI[dv.goi].ten}` : c.khuVuc} onClick={() => { dong(); them(c) }}>{c.ten}</MenuItem>
                   )) : <div className="dsdv-trong muted">Mọi cửa hàng FABi đã thuộc một đơn vị. Bớt cửa hàng ở đơn vị khác trước.</div>}
                 </>}
               </Dropdown>
