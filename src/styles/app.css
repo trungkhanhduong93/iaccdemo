@@ -57911,3 +57911,6 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .m-t1178-thue { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; position: relative; }
 .m-t1178-thue::before { content: ''; position: absolute; left: -8px; top: 0; bottom: 0; width: 2px; background: var(--blue); }
 .m-t1178-thue .dau { display: flex; justify-content: space-between; align-items: center; min-height: 20px; margin: 0; font-size: 13px; font-weight: 600; color: var(--blue); }
+
+/* ── Nhãn thu chi chưa đồng bộ ở hàng trạng thái, gói Pro (T1182) ── */
+.ds-hang-trang-thai > .dbtc-tab { padding-left: 0; }

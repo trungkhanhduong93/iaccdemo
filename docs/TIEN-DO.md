@@ -12,7 +12,6 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
 | T1183 | Web gói Pro, TT99 và TT133: thêm Sổ nhật ký chung (2.2.4) vào nhóm báo cáo Tổng hợp, số lấy từ sổ cái, theo kiểu báo cáo chung | dinhlanphuongipacc | Đang làm | `danh-sach.ts`, `ReportScreen.tsx`, `tien/index.ts`, `tien/data.ts`, `tien/quy-trinh.ts`, `tong-hop/index.ts`, `tong-hop/quy-trinh.ts`, `tai-khoan-chi-tiet.ts` |
-| T1182 | Gói Pro, Thu chi: nhãn báo phiếu thu chi chưa đồng bộ dời từ thanh tab xuống hàng dưới bộ lọc, cùng chỗ với Bán hàng POS | Trum | Đang làm | `ModuleTabs.tsx`, `VoucherScreen.tsx`, `app.css` |
 | T1181 | Web, phiếu thu, chi: ô tài khoản quỹ chỉ hiện TK 111 với phiếu tiền mặt, TK 112 với phiếu ngân hàng; gói Standard bỏ nút Có hoá đơn ở phiếu chi | dinhlanphuongipacc | Đang làm | `ChungTuForm.tsx` |
 | T1179 | Điện thoại gói Plus, Pro: chi tiết Bán hàng, Bán hàng POS đưa nút Thanh toán xuống chân màn, giống phiếu mua hàng | dinhlanphuongipacc | Đang làm | `MBanHangTay.tsx`, `MXuatBanPos.tsx`, `MThanhToanNgay.tsx`, `app.css` |
 | T1180 | Điện thoại gói Pro: Bán nội bộ xem, thêm, sửa theo giao diện Bán hàng, đầu phiếu đủ thông tin như web (Kho nhận, Cửa hàng nhận, Mã số thuế, Người giao dịch, Địa chỉ, Lý do nghiệp vụ) | dinhlanphuongipacc | Đang làm | `MXemPhieu.tsx`, `MLapPhieu.tsx`, `MChungTu.tsx` |

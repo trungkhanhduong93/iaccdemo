@@ -117,7 +117,7 @@ export function ModuleTabs({ mod }: { mod: ModuleDef }) {
         )}
         {bc && tab(bc)}
       </div>
-      {mod.key === 'tien' && <DongBoThuChiFabi />}   {/* đồng bộ thu chi FABi cho cả phân hệ, không riêng tab nào (T691) */}
+      {mod.key === 'tien' && s.goi !== 'PR' && <DongBoThuChiFabi />}   {/* đồng bộ thu chi FABi cho cả phân hệ, không riêng tab nào (T691); gói Pro nằm ở hàng trạng thái của danh sách (T1182) */}
       <NutHuongDan mod={mod} />   {/* nút la bàn Hướng dẫn nhanh cuối thanh tab (T673) */}
       <div className="mtabs-phai" id="mtabs-phai" />
       <div className="mtabs-meas" ref={meas} aria-hidden>
