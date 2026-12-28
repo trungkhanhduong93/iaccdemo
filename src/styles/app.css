@@ -57855,3 +57855,39 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .m-t1176-vat .nd { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: right; line-height: 1.35; overflow-wrap: anywhere; }
 .m-t1176-vat .nd small { font-size: 12px; color: var(--muted); }
 .m-t655-o.go:disabled { background: var(--soft); color: var(--muted); cursor: default; }
+
+/* ── Điện thoại: tấm Chia sẻ hoá đơn điện tử (T1175) ── */
+.m-tam-overlay.cshd-nen { z-index: 1100; }   /* đè hộp xem hoá đơn, dưới toast 1200 */
+.cshd-nen .m-tam-hop { max-height: 86vh; }
+.cshd-nen .m-tam-dau { gap: 8px; padding-bottom: 8px; border-bottom: 0; }
+.cshd-nen .m-tam-tieu { flex: 1; min-width: 0; }
+.cshd-nen button { font-family: inherit; cursor: pointer; }
+.cshd-nen b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.cshd-nen small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+.cshd-file { flex: none; display: flex; align-items: center; gap: 12px; margin: 0 16px 4px; padding: 10px 12px; border-radius: 12px; background: var(--hdb-bg); }
+.cshd-pdf { flex: none; width: 38px; height: 44px; border-radius: 7px; background: var(--red); color: var(--white); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+.cshd-nhan { flex: none; margin: 14px 16px 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.cshd-hang { flex: none; display: flex; gap: 6px; padding: 0 10px; overflow-x: auto; scrollbar-width: none; }
+.cshd-hang::-webkit-scrollbar { display: none; }
+.cshd-o { flex: none; width: 76px; padding: 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cshd-ten { font-size: 12px; line-height: 16px; color: var(--ink); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.cshd-av { position: relative; flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 600; background: var(--tint); color: var(--blue); }
+.cshd-av.mau1 { background: var(--green-t); color: var(--green); }
+.cshd-av.mau2 { background: var(--amber-t); color: var(--amber); }
+.cshd-av.mau4 { background: var(--red-t); color: var(--red); }
+.cshd-av i { position: absolute; right: -3px; bottom: -3px; width: 22px; height: 22px; border-radius: 50%; background: var(--white); display: grid; place-items: center; overflow: hidden; }
+.cshd-av i > * { width: 18px; height: 18px; }
+.cshd-ud { width: 54px; height: 54px; border: 1px solid var(--line); border-radius: 15px; background: var(--white); color: var(--red); display: grid; place-items: center; }
+.cshd-ud > * { width: 30px; height: 30px; }
+.cshd-luu { flex: none; display: flex; align-items: center; gap: 14px; margin: 16px 16px 0; padding: 14px 0 6px; border: 0; border-top: 1px solid var(--line); background: transparent; text-align: left; }
+.cshd-luu-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--tint); color: var(--blue); display: grid; place-items: center; }
+.cshd-nen .m-tam-tim-wrap { background: transparent; border-bottom: 0; }
+.cshd-ds { flex: 0 1 auto; min-height: 192px; overflow-y: auto; }
+.cshd-dong { width: 100%; min-height: 60px; padding: 9px 16px; border: 0; background: transparent; display: flex; align-items: center; gap: 12px; text-align: left; }
+.cshd-dong .cshd-av { width: 42px; height: 42px; font-size: 15px; }
+.cshd-chu { flex: 1; min-width: 0; }
+.cshd-tich { flex: none; width: 24px; height: 24px; border: 1.6px solid var(--line); border-radius: 50%; color: var(--white); display: grid; place-items: center; }
+.cshd-dong[aria-checked="true"] .cshd-tich { background: var(--blue); border-color: var(--blue); }
+.cshd-trong { margin: 0; padding: 24px 16px; text-align: center; font-size: 14px; color: var(--muted); }
+.cshd-gui { flex: none; height: 48px; margin: 10px 16px 0; border: 0; border-radius: 12px; background: var(--blue); color: var(--white); font-size: 15px; font-weight: 600; }
+.cshd-gui:disabled { background: var(--line); color: var(--muted); }

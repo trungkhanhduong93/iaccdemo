@@ -1671,4 +1671,11 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - Gói Pro chỉ hiện VAT, không hiện Giảm thuế GTGT. Hạn thanh toán bỏ khỏi giao diện, dữ liệu đã lưu vẫn giữ.
 - Gói Pro giữ trạng thái, bộ lọc và nút Ghi sổ theo QD81. dinhlanphuongipacc nói gói Plus cũng có trạng thái này, trái với QD81: chờ Trum chốt, chưa sửa gói Plus.
 
-## QD157. Chia sẻ hoá đơn điện tử trên điện thoại (đang soạn)
+## QD157. Chia sẻ hoá đơn điện tử trên điện thoại (28/12/2026)
+
+- dinhlanphuongipacc yêu cầu, Trum duyệt mẫu 28/12/2026 (T1175).
+- Bấm Chia sẻ ở màn xem hoá đơn thì hiện tấm có ba phần: Gửi cho (tên người nhận), Ứng dụng (Zalo, Messenger, Telegram, WhatsApp, Email), Lưu file PDF.
+- Bấm một tên thì sang danh sách của ứng dụng người đó dùng, tên đã tích sẵn. Bấm một ứng dụng thì chưa tích ai, phải chọn người mới gửi được.
+- Bản demo dùng tên người giả và không gửi thật. Lưu file PDF thì tải file thật.
+- Bản app thật: app không đọc được danh bạ Zalo, Messenger. Dev gọi bảng chia sẻ có sẵn của iPhone, Android kèm file PDF, máy tự gợi ý tên người và ứng dụng.
+- Web giữ hộp chia sẻ ba tab như cũ (T874).

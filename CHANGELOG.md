@@ -12,6 +12,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 - T1176: Điện thoại: phiếu Bán hàng POS bỏ Mã tra cứu ở đầu phiếu. Phiếu Bán hàng POS, Bán hàng không ghi phương thức thanh toán ở đầu phiếu nữa, xem ở phiếu thu trong dòng Tham chiếu.
 - T1176: Điện thoại: danh sách Bán hàng POS, Bán hàng hiện trạng thái thanh toán và lọc được theo trạng thái này. Danh sách Bán hàng POS bỏ Thành tiền.
 - T1176: Điện thoại: lập bán hàng tích Xuất HĐĐT thì chọn được ký hiệu hoá đơn, xem và sửa thông tin VAT, điền Email nhận hoá đơn.
+- T1175: Điện thoại, xem hoá đơn điện tử: bấm Chia sẻ thì chọn người nhận, chọn ứng dụng hoặc lưu file PDF về máy.
 - T1172: Điện thoại gói Pro: menu Nghiệp vụ và giao diện chứng từ giống gói Plus. Chứng từ bán hàng lập trên điện thoại hiện ở web và ngược lại.
 - T1172: Điện thoại gói Pro: chứng từ bán hàng, mua hàng, kho, kiểm kê, tổng hợp có tab Hạch toán, mỗi bút toán ghi tên hàng hoá.
 - T1172: Điện thoại gói Pro: phiếu chuyển quỹ có tab Đính kèm, TK Nợ, TK Có chuyển vào tab Chi tiết.

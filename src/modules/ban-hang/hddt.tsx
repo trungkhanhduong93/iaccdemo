@@ -13,9 +13,10 @@ import { useDongEsc } from '../../ui/LocNangCao'
 import { ONgay } from '../../ui/ChonNgay'
 import { apKhoPhieu, laDaXoa, suaPhieu, xoaPhieu } from '../../ui/generic/daXoa'
 import { ttNghiepVu, type Dong } from '../../ui/generic/gen'
-import { chiaSeFile, luuFile } from '../../ui/luuFile'
+import { luuFile } from '../../ui/luuFile'
 import { dongBocThue } from './tk-hang-ban'
 import { HopChiaSeHd } from './HopChiaSeHd'
+import { MChiaSeHd } from './MChiaSeHd'
 import { pdfHd, tenFileHd, xmlHd } from './hddtFile'
 
 /** Nhà cung cấp hoá đơn điện tử: chỉ kết nối iPOS Invoice (QD106), có thêm nhà cung cấp thì thêm lại ô chọn */
@@ -698,13 +699,12 @@ export function HopXemHd({ s, r, hd, onDong, toast, nhap, dienThoai }: { s: Sess
   // Popup thông tin: tiêu đề chung, số hoá đơn nằm ở dải dưới; bản hoá đơn: ghi ký hiệu, số
   const tieuDe = (ban: boolean) => <>{ban ? <>Hoá đơn điện tử <span className="code">{hd.mau}{hd.kyHieu}</span> số <span className="code hdx-do">{hd.so}</span></> : 'Thông tin hoá đơn điện tử'}
     {nhap ? <span className="ph-tt">Dự thảo</span> : <span className="ph-tt da">Hợp lệ</span>}{!ban && daGuiMail && <span className="ph-tt hdx-mail">Đã gửi email</span>}</>
-  // Tải: mở hộp Lưu của máy để chọn thư mục; Chia sẻ: mở bảng chia sẻ của máy chọn Zalo, Telegram... (T793)
+  // Tải: mở hộp Lưu của máy để chọn thư mục (T793)
   const taiFile = (duoi: 'pdf' | 'xml') => layNcc(() => {
     void luuFile(duoi === 'pdf' ? pdfHd(hd, t) : xmlHd(hd, t), tenFileHd(hd, duoi)).then(m => m && toast(m))
   })
   const [moChiaSe, setMoChiaSe] = useState(false)
   const chiaSe = layNcc(() => setMoChiaSe(true))
-  const chiaSeMay = layNcc(() => { void chiaSeFile(pdfHd(hd, t), tenFileHd(hd, 'pdf'), `Hoá đơn điện tử số ${hd.so}`).then(m => m && toast(m)) })
   const nutTai = <>
     <button type="button" className="xp-btn-outline" onClick={taiFile('pdf')}><Icon n="download" className="ic sm" />Tải PDF</button>
     <button type="button" className="xp-btn-outline" onClick={taiFile('xml')}><Icon n="download" className="ic sm" />Tải XML</button>
@@ -712,8 +712,8 @@ export function HopXemHd({ s, r, hd, onDong, toast, nhap, dienThoai }: { s: Sess
 
   if (xemBan && dienThoai) return (
     <Vo lop="hdx hdx-xem-ban hdx-dt" tieuDe={<>Hoá đơn điện tử số <span className="code hdx-do">{hd.so}</span><span className={`hdx-dt-tt${nhap ? ' nhap' : ''}`}>{nhap ? 'Dự thảo' : 'Hợp lệ'}</span></>} onDong={onDong} chan={<>
-      {/* Điện thoại: mở thẳng bảng chia sẻ của máy với file PDF hoá đơn như chia sẻ file, ảnh trong app; không qua hộp chọn ứng dụng của web */}
-      <button type="button" className="xp-btn-outline" onClick={chiaSeMay}>
+      {/* Điện thoại: mở tấm chọn người nhận, ứng dụng hoặc lưu file (T1175); không qua hộp chia sẻ của web */}
+      <button type="button" className="xp-btn-outline" onClick={chiaSe}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
         Chia sẻ
       </button>
@@ -721,6 +721,7 @@ export function HopXemHd({ s, r, hd, onDong, toast, nhap, dienThoai }: { s: Sess
     </>}>
       {/* Trạng thái là nhãn nhỏ kiểu nhãn VAT ở hàng tiêu đề, cạnh nút đóng */}
       <div className="hdx-nen-giay"><BanHd hd={hd} t={t} /></div>
+      {moChiaSe && <MChiaSeHd hd={hd} t={t} onDong={() => setMoChiaSe(false)} />}
     </Vo>
   )
   if (xemBan) return (

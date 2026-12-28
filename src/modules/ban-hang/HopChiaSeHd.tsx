@@ -19,7 +19,7 @@ const ma = encodeURIComponent
 
 const PATH_HD = ['M6.5 3h11A1.5 1.5 0 0 1 19 4.5V21l-2.33-1.5', 'L14.33 21 12 19.5 9.67 21l-2.34-1.5L5 21V4.5A1.5 1.5 0 0 1 6.5 3z'].join('')
 
-const UNG_DUNG: UngDung[] = [
+export const UNG_DUNG: UngDung[] = [
   {
     ma: 'zalo',
     ten: 'Zalo',
