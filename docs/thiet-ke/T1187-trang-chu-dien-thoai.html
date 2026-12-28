@@ -770,11 +770,13 @@
       display: flex;
       align-items: center;
       padding: 4px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
+      /* kính mờ: nền hơi xanh để viên chọn sáng hơn nền */
+      background: linear-gradient(180deg, rgba(236, 243, 250, 0.72), rgba(222, 233, 244, 0.52));
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      backdrop-filter: blur(16px) saturate(180%);
       border-radius: 33px;
-      box-shadow: 0 6px 22px rgba(15, 23, 42, 0.1);
-      border: 1px solid var(--line);
+      box-shadow: 0 8px 24px rgba(10, 60, 110, 0.18), 0 1px 3px rgba(10, 60, 110, 0.1), inset 0 1px 0 #fff;
+      border: 1px solid rgba(255, 255, 255, 0.8);
       z-index: 30;
     }
 
@@ -784,8 +786,9 @@
       bottom: 4px;
       left: 4px;
       width: calc((100% - 8px) / 4);
-      border-radius: 29px;
-      background: var(--tint);
+      border-radius: 28px;
+      background: radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.62) 60%, rgba(205, 228, 250, 0.7));
+      box-shadow: 0 3px 10px rgba(10, 80, 150, 0.2), 0 0 0 0.5px rgba(10, 80, 150, 0.1), inset 0 1px 1px #fff, inset 0 -1px 2px rgba(5, 96, 166, 0.16);
       z-index: 0;
     }
 
@@ -798,7 +801,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      color: var(--muted);
+      color: #45556a;
       font-size: var(--m-thanh-duoi-chu);
       font-weight: 500;
       gap: 2px;
