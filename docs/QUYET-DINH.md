@@ -1703,7 +1703,8 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 
 Trum chốt 29/12/2026 (T478). Standard, Plus giữ cách khoá theo cửa hàng như cũ.
 
-- Khoá theo MST: mọi cửa hàng cùng MST khoá chung một lần, không khoá riêng từng cửa hàng.
-- Mỗi tháng khoá được riêng từng phân hệ. Tổng hợp khoá sau cùng, khi các phân hệ khác của tháng đó đã khoá. Các phân hệ còn lại khoá theo thứ tự nào cũng được.
+- Màn nằm ở Hệ thống › Cài đặt › Khoá sổ, cùng chỗ với Standard, Plus.
+- Người dùng cấu hình cách khoá, chỉ chọn được một trong ba: theo cửa hàng, theo MST, theo phân hệ. Chọn theo phân hệ thì chọn tiếp phạm vi: từng cửa hàng hoặc toàn bộ MST.
+- Khoá theo phân hệ: Tổng hợp khoá sau cùng, khi các phân hệ khác của tháng đó đã khoá. Các phân hệ còn lại khoá theo thứ tự nào cũng được.
 - Phiếu dính hai phân hệ: một bên đã khoá thì không cho lưu, sửa, xoá.
-- Phân quyền chỉ có hai mức: được xem màn Khoá sổ, được thực hiện khoá và mở khoá. Không chia quyền theo phân hệ.
+- Phân quyền chỉ có hai mức: được xem màn Khoá sổ, được thực hiện. Không chia quyền theo phân hệ.

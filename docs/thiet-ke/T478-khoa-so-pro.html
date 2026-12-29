@@ -71,13 +71,26 @@ button.o.duoc:hover span{background:var(--orange);color:#fff;border-color:var(--
 .tbl .g{text-align:center}
 .tbl input{width:16px;height:16px;accent-color:var(--blue)}
 .toast{position:fixed;right:22px;bottom:22px;background:#1d2231;color:#fff;padding:11px 15px;border-radius:9px;z-index:20;max-width:380px}
+.o.duoc{flex-direction:column;gap:1px}.o small{font-size:10.5px;color:var(--amber);line-height:1.1}
+.o.duoc.phan span{height:24px}
+.cach{display:flex;align-items:center;gap:8px}.cach b{color:var(--ink)}
+.chon{border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.chon.on{border-color:var(--blue);background:#f7fafd}
+.hop .chon>label,.hop .con label,.hop .dsch label{display:flex;gap:10px;align-items:flex-start;margin:0;padding:11px 12px;cursor:pointer;font-weight:400}
+.chon label b{display:block;color:var(--ink);font-weight:600}.chon small{color:var(--muted)}
+.chon input,.con input,.dsch input{width:16px;height:16px;margin-top:3px;accent-color:var(--blue);flex:none}
+.con{border-top:1px solid var(--line);margin:0 12px 0 38px}.hop .con label{padding:9px 0}
+.dsch{border:1px solid var(--line);border-radius:9px;margin-bottom:12px;max-height:160px;overflow:auto}
+.hop .dsch label{padding:7px 12px}
 </style>
 </head>
 <body>
 <div class="mau">
   <b>Bản mẫu T478</b>
-  <span>Người dùng có quyền:</span>
-  <span class="nhom" id="quyen"><button data-q="lam" class="on">Xem và thực hiện</button><button data-q="xem">Chỉ xem</button></span>
+  <span>Cách khoá:</span>
+  <span class="nhom" id="cach"><button data-c="ch">Cửa hàng</button><button data-c="mst">MST</button><button data-c="ph-mst">Phân hệ, toàn MST</button><button data-c="ph-ch">Phân hệ, từng cửa hàng</button></span>
+  <span>Quyền:</span>
+  <span class="nhom" id="quyen"><button data-q="lam">Xem và thực hiện</button><button data-q="xem">Chỉ xem</button></span>
   <span>Xem thêm:</span>
   <span class="nhom"><button id="xemChan">Phiếu bị chặn</button><button id="xemQuyen">Bảng phân quyền</button></span>
 </div>
@@ -91,58 +104,77 @@ const I = {
 }
 // Tháng đang làm: 10/2026, theo ngày làm việc của bản mẫu 07/10/2026
 const NAY = 10
+const CH = [{ k: 'tl1', ten: 'Trà Lá Nguyễn Văn Linh' }, { k: 'tl2', ten: 'Trà Lá Phú Mỹ Hưng' }, { k: 'tl3', ten: 'Trà Lá Thủ Đức' }]
 const PH = [
-  { k: 'tien', ten: 'Tiền', den: 9, kiem: [['Phiếu FABi chờ đồng bộ', 0, 'phiếu'], ['Phiếu thu chi chưa ghi sổ', 0, 'phiếu']] },
-  { k: 'mb', ten: 'Bán hàng, Mua hàng', den: 9, kiem: [['Chứng từ chưa ghi sổ', 0, 'phiếu']] },
-  { k: 'kho', ten: 'Kho', den: 8, kiem: [['Phiếu kho chưa ghi sổ', 0, 'phiếu'], ['Mặt hàng chưa tính giá vốn', 3, 'mặt hàng']] },
-  { k: 'ts', ten: 'Chi phí phân bổ, TSCĐ', den: 8, kiem: [['Thẻ chưa phân bổ chi phí', 0, 'thẻ'], ['Tài sản chưa tính khấu hao', 0, 'tài sản']] },
-  { k: 'thue', ten: 'Thuế', den: 8, kiem: [['Tờ khai GTGT chưa lập', 0, 'tờ khai']] },
-  { k: 'th', ten: 'Tổng hợp', den: 8, cuoi: true, kiem: [['Bút toán kết chuyển chưa chạy', 0, 'bút toán']] },
+  { k: 'tien', ten: 'Tiền', kiem: [['Phiếu FABi chờ đồng bộ', 0, 'phiếu'], ['Phiếu thu chi chưa ghi sổ', 0, 'phiếu']] },
+  { k: 'mb', ten: 'Bán hàng, Mua hàng', kiem: [['Chứng từ chưa ghi sổ', 0, 'phiếu']] },
+  { k: 'kho', ten: 'Kho', kiem: [['Phiếu kho chưa ghi sổ', 0, 'phiếu'], ['Mặt hàng chưa tính giá vốn', 3, 'mặt hàng']] },
+  { k: 'ts', ten: 'Chi phí phân bổ, TSCĐ', kiem: [['Thẻ chưa phân bổ chi phí', 0, 'thẻ'], ['Tài sản chưa tính khấu hao', 0, 'tài sản']] },
+  { k: 'thue', ten: 'Thuế', kiem: [['Tờ khai GTGT chưa lập', 0, 'tờ khai']] },
+  { k: 'th', ten: 'Tổng hợp', kiem: [['Bút toán kết chuyển chưa chạy', 0, 'bút toán']] },
 ]
-const TH = PH[5], KHAC = PH.slice(0, 5)
-const LS = [
-  ['9/2026', 'Bán hàng, Mua hàng', 'Khoá sổ', 'Trần Thu Hà', '06/10/2026 17:02:11'],
-  ['9/2026', 'Tiền', 'Khoá sổ', 'Trần Thu Hà', '05/10/2026 09:14:30'],
-  ['8/2026', 'Cả tháng', 'Khoá sổ', 'Trần Thu Hà', '08/09/2026 16:40:52'],
-  ['7/2026', 'Kho, Tổng hợp', 'Mở khoá, lý do: nhập thiếu phiếu hao hụt', 'Trần Thu Hà', '12/08/2026 09:05:48'],
-]
-let quyen = 'lam', nam = 2026, chayLai = null
+const CACH = { ch: 'Theo cửa hàng', mst: 'Theo MST', 'ph-mst': 'Theo phân hệ, toàn MST', 'ph-ch': 'Theo phân hệ, từng cửa hàng' }
+// Mốc khoá luôn lưu theo cặp cửa hàng + phân hệ. Cách khoá chỉ quyết định một lần bấm khoá bao nhiêu cặp,
+// nên đổi cách khoá không làm mất và không tự khoá thêm tháng nào.
+let den, LS, cach, quyen = 'lam', nam = 2026, chXem = 'tl1', chayLai
+const AI = 'Trần Thu Hà'
 const $ = q => document.querySelector(q)
-const khoaRoi = (p, t) => nam < 2026 || t <= p.den
-const conThieu = t => KHAC.filter(p => p.den < t)
-function tt(p, t) {
-  if (khoaRoi(p, t)) return 'khoa'
+const $$ = q => [...document.querySelectorAll(q)]
+const cap = (chs, phs) => chs.flatMap(c => phs.map(p => [c.k, p.k]))
+const moc = c => den[c[0]][c[1]]
+function mauCho(c) {
+  cach = c; nam = 2026; chayLai = null; den = {}
+  CH.forEach((x, i) => { den[x.k] = {}; PH.forEach((p, j) => { den[x.k][p.k] = (c === 'ch' && i === 0) || (c.startsWith('ph') && j < 2) ? 9 : 8 }) })
+  LS = [['8/2026', 'Toàn MST', 'Tất cả', 'Khoá sổ', AI, '08/09/2026 16:40:52'], ['7/2026', 'Toàn MST', 'Tất cả', 'Mở khoá, lý do: nhập thiếu phiếu hao hụt', AI, '12/08/2026 09:05:48']]
+  if (c === 'ch') LS.unshift(['9/2026', CH[0].ten, 'Tất cả', 'Khoá sổ', AI, '06/10/2026 17:02:11'])
+  if (c.startsWith('ph')) LS.unshift(['9/2026', 'Toàn MST', 'Tiền; Bán hàng, Mua hàng', 'Khoá sổ', AI, '06/10/2026 17:02:11'])
+}
+// Mỗi hàng của lưới là một đơn vị khoá
+function hang() {
+  if (cach === 'ch') return CH.map(c => ({ ten: c.ten, chs: [c], cap: cap([c], PH) }))
+  if (cach === 'mst') return [{ ten: 'Toàn bộ MST', phu: `${CH.length} cửa hàng, mọi phân hệ`, chs: CH, cap: cap(CH, PH) }]
+  const chs = cach === 'ph-ch' ? CH.filter(c => c.k === chXem) : CH
+  return PH.map(p => ({ ten: p.ten, ph: p, cuoi: p.k === 'th', phu: p.k === 'th' ? 'Khoá sau cùng' : '', chs, cap: cap(chs, [p]) }))
+}
+const du = (h, t) => nam < 2026 || h.cap.every(c => moc(c) >= t)
+const motPhan = (h, t) => !du(h, t) && h.cap.some(c => moc(c) >= t)
+const thieuPH = (h, t) => PH.filter(p => p.k !== 'th' && h.chs.some(c => den[c.k][p.k] < t))
+function tt(h, t) {
+  if (du(h, t)) return 'khoa'
   if (t >= NAY) return t === NAY ? 'dang' : 'sau'
-  if (t > p.den + 1) return 'truoc'
-  if (p.cuoi && conThieu(t).length) return 'cho'
+  if (h.cap.some(c => moc(c) < t - 1)) return 'truoc'
+  if (h.cuoi && thieuPH(h, t).length) return 'cho'
   return 'duoc'
 }
-function o(p, t) {
-  const x = tt(p, t), lam = quyen === 'lam' && nam === 2026
-  const ten = `${p.ten}, tháng ${t}`
-  if (x === 'khoa') return lam ? `<button class="o khoa" data-mo="${p.k}" data-t="${t}" aria-label="${ten}: đã khoá, bấm để mở khoá" title="Đã khoá. Bấm để mở khoá">${I.khoa}</button>` : `<div class="o khoa" role="img" aria-label="${ten}: đã khoá">${I.khoa}</div>`
-  if (x === 'duoc') return lam ? `<button class="o duoc" data-khoa="${p.k}" data-t="${t}" aria-label="Khoá ${ten}"><span>Khoá</span></button>` : '<div class="o">Chưa khoá</div>'
-  if (x === 'cho') return `<div class="o cho" title="Khoá trước: ${conThieu(t).map(q => q.ten).join('; ')}">Chờ ${conThieu(t).length}<br>phân hệ</div>`
-  if (x === 'truoc') return '<div class="o cho">Chờ tháng<br>trước</div>'
+function o(h, i, t) {
+  const x = tt(h, t), lam = quyen === 'lam' && nam === 2026, ten = `${h.ten}, tháng ${t}`, mp = motPhan(h, t) ? '<small>Khoá một phần</small>' : ''
+  if (x === 'khoa') return lam ? `<button class="o khoa" data-mo="${i}" data-t="${t}" aria-label="${ten}: đã khoá, bấm để mở khoá" title="Đã khoá. Bấm để mở khoá">${I.khoa}</button>` : `<div class="o khoa" role="img" aria-label="${ten}: đã khoá">${I.khoa}</div>`
+  if (x === 'duoc') return lam ? `<button class="o duoc ${mp ? 'phan' : ''}" data-khoa="${i}" data-t="${t}" aria-label="Khoá ${ten}"><span>Khoá</span>${mp}</button>` : `<div class="o">${mp || 'Chưa khoá'}</div>`
+  if (x === 'cho') return `<div class="o cho" title="Khoá trước: ${thieuPH(h, t).map(q => q.ten).join('; ')}">Chờ ${thieuPH(h, t).length}<br>phân hệ</div>`
+  if (x === 'truoc') return `<div class="o cho">${mp || 'Chờ tháng<br>trước'}</div>`
   if (x === 'dang') return '<div class="o cho">Chưa hết<br>tháng</div>'
   return '<div class="o"></div>'
 }
 function ve() {
-  const lam = quyen === 'lam', T = [...Array(12)].map((_, i) => i + 1)
+  const lam = quyen === 'lam', T = [...Array(12)].map((_, i) => i + 1), H = hang(), nhieu = H.length > 1
+  $$('#cach button').forEach(b => b.classList.toggle('on', b.dataset.c === cach))
+  $$('#quyen button').forEach(b => b.classList.toggle('on', b.dataset.q === quyen))
   $('#man').innerHTML = `
   <div class="crumb">Hệ thống › Cài đặt</div>
   <div class="dau"><h1>Khoá sổ</h1>${lam ? '' : '<span class="chip">Chỉ xem</span>'}
     <button class="btn" id="ls">${I.gio}Lịch sử khoá sổ</button></div>
-  ${chayLai ? `<div class="nhac">Tháng ${chayLai} vừa mở khoá. Sửa xong thì chạy lại kết chuyển trước khi khoá Tổng hợp.<button class="btn" id="kc">Mở màn Kết chuyển</button></div>` : ''}
+  ${chayLai ? `<div class="nhac">Tháng ${chayLai} vừa mở khoá. Sửa xong thì chạy lại kết chuyển trước khi khoá lại.<button class="btn" id="kc">Mở màn Kết chuyển</button></div>` : ''}
   <div class="card">
-    <div class="loc"><div class="dv"><b>Công ty CP Chuỗi Trà Lá</b><small>MST 0319990002 · khoá chung 14 cửa hàng</small></div>
+    <div class="loc"><div class="dv"><b>Công ty CP Chuỗi Trà Lá</b><small>MST 0319990002 · ${CH.length} cửa hàng</small></div>
+      <div class="cach">Cách khoá: <b>${CACH[cach]}</b>${lam ? '<button class="btn" id="doi">Đổi</button>' : ''}</div>
+      ${cach === 'ph-ch' ? `<label>Cửa hàng <select id="chx">${CH.map(c => `<option value="${c.k}" ${c.k === chXem ? 'selected' : ''}>${c.ten}</option>`).join('')}</select></label>` : ''}
       <label>Năm <select id="nam"><option ${nam === 2026 ? 'selected' : ''}>2026</option><option ${nam === 2025 ? 'selected' : ''}>2025</option></select></label></div>
-    <div class="cuon"><table class="luoi"><thead><tr><th scope="col">Phân hệ</th>${T.map(t => {
-      const n = PH.filter(p => khoaRoi(p, t)).length, qua = nam < 2026 || t < NAY
-      const bam = lam && nam === 2026 && qua && (n === 6 || PH.every(p => p.den >= t - 1))
-      return `<th scope="col"><button data-thang="${t}" ${bam ? `title="${n === 6 ? 'Mở khoá' : 'Khoá'} cả tháng ${t}"` : 'disabled'}>Tháng ${t}<small>${qua ? (n === 6 ? 'Đã khoá' : `Khoá ${n}/6`) : '&nbsp;'}</small></button></th>`
-    }).join('')}</tr></thead><tbody>${PH.map(p => `<tr class="${p.cuoi ? 'cuoi' : ''}"><td><b>${p.ten}</b>${p.cuoi ? '<small style="color:var(--muted)">Khoá sau cùng</small>' : ''}</td>${T.map(t => `<td>${o(p, t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-    <div class="chu"><span style="color:var(--green)">${I.khoa}Đã khoá</span>${lam ? '<span><i style="background:var(--orange-t);border-color:var(--orange-b)"></i>Khoá được</span><span>Bấm tên tháng để khoá hoặc mở cả tháng.</span>' : '<span>Bạn chỉ có quyền xem màn này.</span>'}</div>
+    <div class="cuon"><table class="luoi"><thead><tr><th scope="col">${cach === 'ch' ? 'Cửa hàng' : cach === 'mst' ? 'Phạm vi' : 'Phân hệ'}</th>${T.map(t => {
+      const n = H.filter(h => du(h, t)).length, qua = nam < 2026 || t < NAY
+      const bam = nhieu && lam && nam === 2026 && qua && H.every(h => h.cap.every(c => moc(c) >= t - 1))
+      return `<th scope="col"><button data-thang="${t}" ${bam ? `title="${n === H.length ? 'Mở khoá' : 'Khoá'} cả tháng ${t}"` : 'disabled'}>Tháng ${t}<small>${qua ? (n === H.length ? 'Đã khoá' : nhieu ? `Khoá ${n}/${H.length}` : 'Chưa khoá') : '&nbsp;'}</small></button></th>`
+    }).join('')}</tr></thead><tbody>${H.map((h, i) => `<tr class="${h.cuoi ? 'cuoi' : ''}"><td><b>${h.ten}</b>${h.phu ? `<small style="color:var(--muted)">${h.phu}</small>` : ''}</td>${T.map(t => `<td>${o(h, i, t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="chu"><span style="color:var(--green)">${I.khoa}Đã khoá</span>${lam ? `<span><i style="background:var(--orange-t);border-color:var(--orange-b)"></i>Khoá được</span>${nhieu ? '<span>Bấm tên tháng để khoá hoặc mở cả tháng.</span>' : ''}` : '<span>Bạn chỉ có quyền xem màn này.</span>'}</div>
   </div>`
 }
 function hop(html, rong) {
@@ -152,56 +184,108 @@ function hop(html, rong) {
 const dong = () => { $('#lop').innerHTML = '' }
 function bao(s) { $('#bao').innerHTML = `<div class="toast">${s}</div>`; clearTimeout(bao.h); bao.h = setTimeout(() => $('#bao').innerHTML = '', 3500) }
 const luc = () => '07/10/2026 ' + new Date().toTimeString().slice(0, 8)
-function hopKhoa(ds, t) {
-  const caThang = ds.length > 1, thieu = ds.flatMap(p => p.kiem).filter(k => k[1]).length
-  hop(`<h2>Khoá ${caThang ? 'cả' : ds[0].ten} tháng ${t}/2026?</h2>
-  <p>Phiếu ${caThang ? '' : `thuộc ${ds[0].ten} `}trong tháng ${t} của cả 14 cửa hàng chỉ còn xem được.</p>
-  <ul>${ds.flatMap(p => p.kiem.map(([n, c, dv]) => `<li><span>${n}${caThang ? `<br><small style="color:var(--muted)">${p.ten}</small>` : ''}</span><span class="chip ${c ? 'warn' : 'ok'}">${c ? `Còn ${c} ${dv}` : 'Xong'}</span></li>`)).join('')}</ul>
+const tenCH = chs => chs.length === CH.length ? 'Toàn MST' : chs.map(c => c.ten).join(', ')
+const tenPH = phs => phs.length === PH.length ? 'Tất cả' : phs.map(p => p.ten).join('; ')
+const phCua = hs => PH.filter(p => hs.some(h => h.cap.some(c => c[1] === p.k)))
+const chCua = hs => CH.filter(c => hs.some(h => h.chs.includes(c)))
+// Tích thêm cửa hàng để khoá một lần, chỉ khi đang khoá từng cửa hàng
+const dsCH = (chon, t, phs) => `<label>Cửa hàng</label><div class="dsch">${CH.map(c => {
+  const roi = phs.every(p => den[c.k][p.k] >= t), thieu = phs.some(p => den[c.k][p.k] < t - 1) || (phs.length === 1 && phs[0].k === 'th' && thieuPH({ chs: [c] }, t).length)
+  return `<label><input type="checkbox" value="${c.k}" ${roi || thieu ? 'disabled' : ''} ${chon.includes(c) && !roi && !thieu ? 'checked' : ''}><span>${c.ten}${roi ? ' <small style="color:var(--muted)">đã khoá</small>' : thieu ? ' <small style="color:var(--muted)">chưa khoá được</small>' : ''}</span></label>`
+}).join('')}</div>`
+function hopKhoa(hs, t) {
+  const phs = phCua(hs), chs = chCua(hs), chonCH = cach === 'ch' || cach === 'ph-ch'
+  const ds = phs.flatMap(p => p.kiem.map(k => [...k, p.ten])), thieu = ds.filter(k => k[1]).length
+  const ten = phs.length === 1 ? `${phs[0].ten} tháng ${t}/2026` : `sổ tháng ${t}/2026`
+  hop(`<h2>Khoá ${ten}?</h2>
+  <p>Phiếu ${phs.length === 1 ? `thuộc ${phs[0].ten} ` : ''}trong tháng ${t} chỉ còn xem được.${chonCH ? '' : ` Áp dụng cho cả ${CH.length} cửa hàng.`}</p>
+  ${chonCH ? dsCH(chs, t, phs) : ''}
+  <ul>${ds.map(([n, c, dv, p]) => `<li><span>${n}${phs.length > 1 ? `<br><small style="color:var(--muted)">${p}</small>` : ''}</span><span class="chip ${c ? 'warn' : 'ok'}">${c ? `Còn ${c} ${dv}` : 'Xong'}</span></li>`).join('')}</ul>
   ${thieu ? `<p style="color:var(--amber)">Còn ${thieu} mục chưa xong. Bạn vẫn khoá được.</p>` : ''}
-  <div class="chan"><button class="btn" data-dong>Huỷ</button><button class="btn acc" id="ok">Khoá sổ</button></div>`)
+  <div class="loi" id="loi"></div><div class="chan"><button class="btn" data-dong>Huỷ</button><button class="btn acc" id="ok">Khoá sổ</button></div>`)
   $('#ok').onclick = () => {
-    ds.forEach(p => p.den = t)
-    if (ds.includes(TH)) chayLai = null
-    LS.unshift([`${t}/2026`, caThang ? 'Cả tháng' : ds[0].ten, 'Khoá sổ', 'Trần Thu Hà', luc()])
-    dong(); ve(); bao(`Đã khoá ${caThang ? 'cả tháng' : ds[0].ten + ' tháng'} ${t}/2026`)
+    const ap = chonCH ? CH.filter(c => $(`.dsch input[value=${c.k}]`).checked) : CH
+    if (!ap.length) { $('#loi').textContent = 'Chọn ít nhất một cửa hàng'; return }
+    cap(ap, phs).forEach(([c, p]) => den[c][p] = Math.max(den[c][p], t))
+    if (CH.every(c => den[c.k].th >= (chayLai || 0))) chayLai = null
+    LS.unshift([`${t}/2026`, tenCH(ap), tenPH(phs), 'Khoá sổ', AI, luc()])
+    dong(); ve(); bao(`Đã khoá ${ten}, ${tenCH(ap)}`)
   }
 }
-function hopMo(ds, t) {
-  // Mở một tháng thì các tháng sau của phân hệ đó và Tổng hợp từ tháng đó mở theo
-  const mo = PH.filter(p => (ds.includes(p) || p === TH) && p.den >= t)
-  const nhan = p => p.den > t ? `Tháng ${t} đến ${p.den}` : `Tháng ${t}`
-  hop(`<h2>Mở khoá ${ds.length > 1 ? 'cả' : ds[0].ten} tháng ${t}/2026?</h2>
-  <p>Phiếu sửa, xoá được lại. Báo cáo đã nộp có thể khác số trên phần mềm.</p>
+function hopMo(hs, t) {
+  // Mở một tháng thì các tháng sau của đơn vị đó mở theo; mở phân hệ thì Tổng hợp của cùng cửa hàng mở theo
+  const chs = chCua(hs), phs = PH.filter(p => phCua(hs).includes(p) || p.k === 'th')
+  const cs = cap(chs, phs).filter(c => moc(c) >= t), max = ds => Math.max(...ds.map(moc))
+  const nhom = cach === 'ch' ? chs.map(c => [c.ten, cs.filter(x => x[0] === c.k)]) : cach === 'mst' ? [['Toàn bộ MST', cs]] : phs.map(p => [p.ten, cs.filter(x => x[1] === p.k)])
+  const ten = cach.startsWith('ph') && hs.length === 1 ? `${hs[0].ten} tháng ${t}/2026` : `sổ tháng ${t}/2026`
+  hop(`<h2>Mở khoá ${ten}?</h2>
+  <p>${tenCH(chs)}. Phiếu sửa, xoá được lại. Báo cáo đã nộp có thể khác số trên phần mềm.</p>
   <label>Các phần sẽ mở khoá</label>
-  <ul>${mo.map(p => `<li><span>${p.ten}</span><span class="chip warn">${nhan(p)}</span></li>`).join('')}</ul>
+  <ul>${nhom.filter(n => n[1].length).map(([n, ds]) => `<li><span>${n}</span><span class="chip warn">${max(ds) > t ? `Tháng ${t} đến ${max(ds)}` : `Tháng ${t}`}</span></li>`).join('')}</ul>
   <label for="lydo">Lý do mở khoá</label><textarea id="lydo" rows="2" placeholder="Vd bổ sung hoá đơn điện tháng ${t}"></textarea><div class="loi" id="loi"></div>
   <div class="chan"><button class="btn" data-dong>Huỷ</button><button class="btn acc" id="ok">Mở khoá</button></div>`)
   $('#ok').onclick = () => {
     const l = $('#lydo').value.trim()
     if (!l) { $('#loi').textContent = 'Nhập lý do mở khoá'; $('#lydo').focus(); return }
-    if (mo.includes(TH)) chayLai = t
-    mo.forEach(p => p.den = t - 1)
+    if (cs.some(c => c[1] === 'th')) chayLai = t
+    const phMo = PH.filter(p => cs.some(c => c[1] === p.k))
+    cs.forEach(([c, p]) => den[c][p] = t - 1)
     const e = document.createElement('i'); e.textContent = l
-    LS.unshift([`${t}/2026`, ds.length > 1 ? 'Cả tháng' : mo.map(p => p.ten).join('; '), `Mở khoá, lý do: ${e.innerHTML}`, 'Trần Thu Hà', luc()])
-    dong(); ve(); bao(`Đã mở khoá tháng ${t}/2026`)
+    LS.unshift([`${t}/2026`, tenCH(chs), tenPH(phMo), `Mở khoá, lý do: ${e.innerHTML}`, AI, luc()])
+    dong(); ve(); bao(`Đã mở khoá ${ten}, ${tenCH(chs)}`)
   }
+}
+function hopCach() {
+  let c = cach.split('-')[0], pv = cach.split('-')[1] || 'mst'
+  const veHop = () => {
+    const r = (v, ten, mo, con = '') => `<div class="chon ${c === v ? 'on' : ''}"><label><input type="radio" name="cach" value="${v}" ${c === v ? 'checked' : ''}><span><b>${ten}</b><small>${mo}</small></span></label>${con}</div>`
+    const p = (v, ten) => `<label><input type="radio" name="pv" value="${v}" ${pv === v ? 'checked' : ''}><span>${ten}</span></label>`
+    hop(`<h2>Cách khoá sổ</h2><p>Chọn một cách, áp dụng cho mọi tháng của MST 0319990002.</p>
+    ${r('ch', 'Theo cửa hàng', 'Khoá mọi phân hệ của từng cửa hàng.')}
+    ${r('mst', 'Theo MST', 'Khoá mọi cửa hàng, mọi phân hệ một lần.')}
+    ${r('ph', 'Theo phân hệ', 'Khoá riêng Tiền, Kho, Thuế và các phân hệ khác.', c === 'ph' ? `<div class="con">${p('mst', 'Khoá phân hệ cho toàn bộ MST')}${p('ch', 'Khoá phân hệ theo từng cửa hàng')}</div>` : '')}
+    <p style="margin:10px 0 0">Tháng đã khoá vẫn giữ nguyên khi đổi cách khoá.</p>
+    <div class="chan"><button class="btn" data-dong>Huỷ</button><button class="btn acc" id="ok">Lưu</button></div>`)
+    $$('.hop [name=cach]').forEach(x => x.onchange = () => { c = x.value; veHop() })
+    $$('.hop [name=pv]').forEach(x => x.onchange = () => { pv = x.value })
+    $('#ok').onclick = () => {
+      const moi = c === 'ph' ? `ph-${pv}` : c
+      if (moi !== cach) { LS.unshift(['', 'Toàn MST', 'Tất cả', `Đổi cách khoá: ${CACH[cach]} sang ${CACH[moi]}`, AI, luc()]); cach = moi; bao(`Đã đổi cách khoá: ${CACH[moi]}`) }
+      dong(); ve()
+    }
+  }
+  veHop()
+}
+function hopChan() {
+  const li = (n, k) => `<li><span>${n}</span><span class="chip ${k ? 'ok' : ''}">${k ? I.khoa + 'Đã khoá' : 'Chưa khoá'}</span></li>`
+  const [mo, ds, nho] = {
+    ch: ['Phiếu điều chuyển DC2609-0031, ngày 15/09/2026, dính hai cửa hàng. Một cửa hàng đã khoá sổ tháng 9.', li(CH[0].ten, 1) + li(CH[1].ten, 0), `${CH[0].ten} tháng 9`],
+    mst: ['Phiếu chi PC2608-0088, ngày 15/08/2026, thuộc tháng đã khoá sổ.', li('Toàn bộ MST, tháng 8', 1), 'tháng 8'],
+    ph: ['Phiếu nhập mua NM2609-0142, ngày 15/09/2026, dính hai phân hệ. Một phân hệ đã khoá sổ tháng 9.', li('Bán hàng, Mua hàng', 1) + li('Kho', 0), 'Bán hàng, Mua hàng tháng 9'],
+  }[cach.split('-')[0]]
+  hop(`<h2>Không lưu được phiếu</h2><p>${mo}</p><ul>${ds}</ul><p>Đổi ngày phiếu sang tháng 10, hoặc nhờ người có quyền mở khoá ${nho}.</p><div class="chan"><button class="btn" data-dong>Đóng</button><button class="btn acc" data-dong>Mở màn Khoá sổ</button></div>`)
 }
 document.addEventListener('click', e => {
   if (e.target.matches('.nen') || e.target.closest('[data-dong]')) return dong()
   const b = e.target.closest('button'); if (!b) return
-  const d = b.dataset, t = Number(d.t || d.thang)
-  if (d.q) { quyen = d.q; document.querySelectorAll('#quyen button').forEach(x => x.classList.toggle('on', x === b)); ve() }
-  else if (d.khoa) hopKhoa([PH.find(p => p.k === d.khoa)], t)
-  else if (d.mo) hopMo([PH.find(p => p.k === d.mo)], t)
-  else if (d.thang) { const con = PH.filter(p => p.den < t); con.length ? hopKhoa(con, t) : hopMo(PH, t) }
+  const d = b.dataset, t = Number(d.t || d.thang), H = hang()
+  if (d.q) { quyen = d.q; ve() }
+  else if (d.c) { mauCho(d.c); ve() }
+  else if (d.khoa) hopKhoa([H[d.khoa]], t)
+  else if (d.mo) hopMo([H[d.mo]], t)
+  else if (d.thang) { const con = H.filter(h => !du(h, t)); con.length ? hopKhoa(con, t) : hopMo(H, t) }
+  else if (b.id === 'doi') hopCach()
   else if (b.id === 'kc') bao('Phần mềm sẽ mở Tổng hợp › Kết chuyển')
-  else if (b.id === 'ls') hop(`<h2>Lịch sử khoá sổ</h2><p>MST 0319990002</p><div class="cuon"><table class="tbl"><thead><tr><th>Tháng</th><th>Phân hệ</th><th>Việc</th><th>Người làm</th><th>Lúc</th></tr></thead><tbody>${LS.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="chan"><button class="btn" data-dong>Đóng</button></div>`, true)
-  else if (b.id === 'xemChan') hop(`<h2>Không lưu được phiếu</h2><p>Phiếu nhập mua NM2609-0142, ngày 15/09/2026, dính hai phân hệ. Một phân hệ đã khoá sổ tháng 9.</p><ul><li><span>Bán hàng, Mua hàng</span><span class="chip ok">${I.khoa}Đã khoá</span></li><li><span>Kho</span><span class="chip">Chưa khoá</span></li></ul><p>Đổi ngày phiếu sang tháng 10, hoặc nhờ người có quyền mở khoá Bán hàng, Mua hàng tháng 9.</p><div class="chan"><button class="btn" data-dong>Đóng</button><button class="btn acc" data-dong>Mở màn Khoá sổ</button></div>`)
-  else if (b.id === 'xemQuyen') hop(`<h2>Chức vụ và phân quyền</h2><p>Dòng Khoá sổ chỉ có hai ô tích. Bỏ tích Xem thì menu ẩn màn này.</p><table class="tbl"><thead><tr><th>Chức vụ</th><th class="g">Xem</th><th class="g">Thực hiện khoá, mở khoá</th></tr></thead><tbody>${[['Kế toán trưởng', 1, 1], ['Kế toán viên', 1, 0], ['Thu ngân', 0, 0]].map(([n, a, c]) => `<tr><td>${n}</td><td class="g"><input type="checkbox" aria-label="${n}: xem" ${a ? 'checked' : ''}></td><td class="g"><input type="checkbox" aria-label="${n}: thực hiện" ${c ? 'checked' : ''}></td></tr>`).join('')}</tbody></table><div class="chan"><button class="btn" data-dong>Đóng</button></div>`)
+  else if (b.id === 'ls') hop(`<h2>Lịch sử khoá sổ</h2><p>MST 0319990002</p><div class="cuon"><table class="tbl"><thead><tr><th>Tháng</th><th>Phạm vi</th><th>Phân hệ</th><th>Việc</th><th>Người làm</th><th>Lúc</th></tr></thead><tbody>${LS.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="chan"><button class="btn" data-dong>Đóng</button></div>`, true)
+  else if (b.id === 'xemChan') hopChan()
+  else if (b.id === 'xemQuyen') hop(`<h2>Chức vụ và phân quyền</h2><p>Dòng Khoá sổ chỉ có hai ô tích. Bỏ tích Xem thì menu ẩn màn này.</p><table class="tbl"><thead><tr><th>Chức vụ</th><th class="g">Xem</th><th class="g">Thực hiện</th></tr></thead><tbody>${[['Kế toán trưởng', 1, 1], ['Kế toán viên', 1, 0], ['Thu ngân', 0, 0]].map(([n, a, c]) => `<tr><td>${n}</td><td class="g"><input type="checkbox" aria-label="${n}: xem" ${a ? 'checked' : ''}></td><td class="g"><input type="checkbox" aria-label="${n}: thực hiện" ${c ? 'checked' : ''}></td></tr>`).join('')}</tbody></table><p style="margin-top:10px">Thực hiện gồm khoá, mở khoá, đổi cách khoá.</p><div class="chan"><button class="btn" data-dong>Đóng</button></div>`)
 })
-document.addEventListener('change', e => { if (e.target.id === 'nam') { nam = Number(e.target.value); ve() } })
+document.addEventListener('change', e => {
+  if (e.target.id === 'nam') { nam = Number(e.target.value); ve() }
+  if (e.target.id === 'chx') { chXem = e.target.value; ve() }
+})
 document.addEventListener('keydown', e => { if (e.key === 'Escape') dong() })
-ve()
+mauCho('ph-mst'); ve()
 </script>
 </body>
 </html>
