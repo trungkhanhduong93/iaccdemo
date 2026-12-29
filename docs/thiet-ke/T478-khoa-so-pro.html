@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T478 Khoá sổ gói Pro, bản mẫu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{--blue:#0560a6;--blue-d:#044a80;--tint:#e6eff7;--orange:#f28020;--orange-d:#d0650a;--orange-t:#fff5ea;--orange-b:#f9d6ad;--ink:#1f2225;--body:#363636;--muted:#6b7280;--line:#e5e7eb;--soft:#f5f5f5;--bg:#f5f5f5;--red:#c2362b;--red-t:#fcebea;--amber:#a86a0c;--amber-t:#fcf1de;--green:#138a52;--green-t:#e3f4ea;--luoi-dong:rgb(221,226,235);--sh-lg:0 18px 50px rgba(14,26,43,.18),0 2px 6px rgba(14,26,43,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Be Vietnam Pro',-apple-system,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.45;color:var(--body);background:var(--bg)}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* Dải điều khiển bản mẫu, không có trong phần mềm */
+.mau{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:9px 24px;background:#1d2231;color:#dfe4ee;font-size:12.5px}
+.mau b{color:#fff}.mau .nhom{display:flex;gap:4px}
+.mau button{padding:4px 10px;border-radius:6px;border:1px solid #4a536b}
+.mau button.on{background:#fff;color:#1d2231;border-color:#fff}
+.page{padding:18px 24px 40px;max-width:1360px;margin:0 auto}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:4px}
+.dau{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.dau h1{font-size:20px;font-weight:600;color:var(--ink);margin-right:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 13px;border-radius:8px;font-weight:500;border:1px solid var(--line);background:#fff;color:var(--ink);white-space:nowrap}
+.btn.acc{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;background:var(--soft);color:var(--muted);font-size:11.5px;font-weight:600;white-space:nowrap}
+.chip.ok{background:var(--green-t);color:var(--green)}.chip.warn{background:var(--amber-t);color:var(--amber)}
+.card{background:#fff;border-radius:12px;overflow:hidden}
+.loc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.loc .dv{margin-right:auto}.loc .dv b{color:var(--ink);display:block}.loc .dv small{color:var(--muted)}
+.loc select{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff}
+.cuon{overflow-x:auto}
+table.luoi{border-collapse:collapse;width:100%;min-width:1080px;table-layout:fixed}
+.luoi th,.luoi td{border-bottom:1px solid var(--luoi-dong);text-align:center;padding:0;height:50px}
+.luoi th:first-child,.luoi td:first-child{width:216px;text-align:left;padding:0 14px;position:sticky;left:0;background:#fff;z-index:1}
+.luoi thead th{background:var(--tint);color:var(--blue-d);font-weight:600;font-size:13px;height:54px}
+.luoi thead th:first-child{background:var(--tint)}
+.luoi thead button{width:100%;height:54px;font-weight:600}
+.luoi thead button:not(:disabled):hover{background:#d5e4f1}
+.luoi thead button:disabled{cursor:default}
+.luoi thead small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+.luoi td:first-child b{font-weight:600;color:var(--ink);display:block}
+.luoi tr.cuoi td{border-top:2px solid var(--luoi-dong);border-bottom:0}
+.o{width:100%;height:50px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;color:var(--muted)}
+.o.khoa{color:var(--green);background:#f1faf5}
+button.o.khoa:hover{background:var(--green-t)}
+.o.duoc span{display:inline-flex;align-items:center;height:28px;padding:0 9px;border-radius:7px;border:1px solid var(--orange-b);background:var(--orange-t);color:var(--orange-d);font-weight:600}
+button.o.duoc:hover span{background:var(--orange);color:#fff;border-color:var(--orange)}
+.o.cho{font-size:11.5px;line-height:1.25}
+.chu{display:flex;flex-wrap:wrap;gap:6px 18px;padding:11px 14px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line)}
+.chu span{display:inline-flex;align-items:center;gap:6px}.chu i{width:14px;height:14px;border-radius:4px;border:1px solid var(--line)}
+.nhac{display:flex;align-items:center;gap:10px;padding:10px 13px;margin-bottom:12px;border-radius:9px;background:var(--amber-t);color:#7a4e08;font-size:13px}
+.nhac .btn{margin-left:auto;height:28px;font-size:12px}
+.nen{position:fixed;inset:0;background:rgba(14,26,43,.42);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
+.hop{background:#fff;border-radius:14px;box-shadow:var(--sh-lg);width:100%;max-width:500px;max-height:90vh;overflow:auto;padding:20px}
+.hop.rong{max-width:820px}
+.hop h2{font-size:17px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.hop p{color:var(--muted);margin-bottom:12px}
+.hop ul{list-style:none;border:1px solid var(--line);border-radius:9px;margin-bottom:12px}
+.hop li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line)}
+.hop li:last-child{border:0}.hop li .chip{margin-left:auto}
+.hop label{display:block;font-weight:500;color:var(--ink);margin-bottom:5px}
+.hop textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;resize:vertical}
+.loi{color:var(--red);font-size:12.5px;min-height:19px}
+.chan{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{background:var(--tint);color:var(--blue-d);text-align:left;font-weight:600}
+.tbl th,.tbl td{padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .g{text-align:center}
+.tbl input{width:16px;height:16px;accent-color:var(--blue)}
+.toast{position:fixed;right:22px;bottom:22px;background:#1d2231;color:#fff;padding:11px 15px;border-radius:9px;z-index:20;max-width:380px}
+</style>
+</head>
+<body>
+<div class="mau">
+  <b>Bản mẫu T478</b>
+  <span>Người dùng có quyền:</span>
+  <span class="nhom" id="quyen"><button data-q="lam" class="on">Xem và thực hiện</button><button data-q="xem">Chỉ xem</button></span>
+  <span>Xem thêm:</span>
+  <span class="nhom"><button id="xemChan">Phiếu bị chặn</button><button id="xemQuyen">Bảng phân quyền</button></span>
+</div>
+<main class="page" id="man"></main>
+<div id="lop"></div>
+<div id="bao" role="status"></div>
+<script>
+const I = {
+  khoa: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  gio: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+}
+// Tháng đang làm: 10/2026, theo ngày làm việc của bản mẫu 07/10/2026
+const NAY = 10
+const PH = [
+  { k: 'tien', ten: 'Tiền', den: 9, kiem: [['Phiếu FABi chờ đồng bộ', 0, 'phiếu'], ['Phiếu thu chi chưa ghi sổ', 0, 'phiếu']] },
+  { k: 'mb', ten: 'Bán hàng, Mua hàng', den: 9, kiem: [['Chứng từ chưa ghi sổ', 0, 'phiếu']] },
+  { k: 'kho', ten: 'Kho', den: 8, kiem: [['Phiếu kho chưa ghi sổ', 0, 'phiếu'], ['Mặt hàng chưa tính giá vốn', 3, 'mặt hàng']] },
+  { k: 'ts', ten: 'Chi phí phân bổ, TSCĐ', den: 8, kiem: [['Thẻ chưa phân bổ chi phí', 0, 'thẻ'], ['Tài sản chưa tính khấu hao', 0, 'tài sản']] },
+  { k: 'thue', ten: 'Thuế', den: 8, kiem: [['Tờ khai GTGT chưa lập', 0, 'tờ khai']] },
+  { k: 'th', ten: 'Tổng hợp', den: 8, cuoi: true, kiem: [['Bút toán kết chuyển chưa chạy', 0, 'bút toán']] },
+]
+const TH = PH[5], KHAC = PH.slice(0, 5)
+const LS = [
+  ['9/2026', 'Bán hàng, Mua hàng', 'Khoá sổ', 'Trần Thu Hà', '06/10/2026 17:02:11'],
+  ['9/2026', 'Tiền', 'Khoá sổ', 'Trần Thu Hà', '05/10/2026 09:14:30'],
+  ['8/2026', 'Cả tháng', 'Khoá sổ', 'Trần Thu Hà', '08/09/2026 16:40:52'],
+  ['7/2026', 'Kho, Tổng hợp', 'Mở khoá, lý do: nhập thiếu phiếu hao hụt', 'Trần Thu Hà', '12/08/2026 09:05:48'],
+]
+let quyen = 'lam', nam = 2026, chayLai = null
+const $ = q => document.querySelector(q)
+const khoaRoi = (p, t) => nam < 2026 || t <= p.den
+const conThieu = t => KHAC.filter(p => p.den < t)
+function tt(p, t) {
+  if (khoaRoi(p, t)) return 'khoa'
+  if (t >= NAY) return t === NAY ? 'dang' : 'sau'
+  if (t > p.den + 1) return 'truoc'
+  if (p.cuoi && conThieu(t).length) return 'cho'
+  return 'duoc'
+}
+function o(p, t) {
+  const x = tt(p, t), lam = quyen === 'lam' && nam === 2026
+  const ten = `${p.ten}, tháng ${t}`
+  if (x === 'khoa') return lam ? `<button class="o khoa" data-mo="${p.k}" data-t="${t}" aria-label="${ten}: đã khoá, bấm để mở khoá" title="Đã khoá. Bấm để mở khoá">${I.khoa}</button>` : `<div class="o khoa" role="img" aria-label="${ten}: đã khoá">${I.khoa}</div>`
+  if (x === 'duoc') return lam ? `<button class="o duoc" data-khoa="${p.k}" data-t="${t}" aria-label="Khoá ${ten}"><span>Khoá</span></button>` : '<div class="o">Chưa khoá</div>'
+  if (x === 'cho') return `<div class="o cho" title="Khoá trước: ${conThieu(t).map(q => q.ten).join('; ')}">Chờ ${conThieu(t).length}<br>phân hệ</div>`
+  if (x === 'truoc') return '<div class="o cho">Chờ tháng<br>trước</div>'
+  if (x === 'dang') return '<div class="o cho">Chưa hết<br>tháng</div>'
+  return '<div class="o"></div>'
+}
+function ve() {
+  const lam = quyen === 'lam', T = [...Array(12)].map((_, i) => i + 1)
+  $('#man').innerHTML = `
+  <div class="crumb">Hệ thống › Cài đặt</div>
+  <div class="dau"><h1>Khoá sổ</h1>${lam ? '' : '<span class="chip">Chỉ xem</span>'}
+    <button class="btn" id="ls">${I.gio}Lịch sử khoá sổ</button></div>
+  ${chayLai ? `<div class="nhac">Tháng ${chayLai} vừa mở khoá. Sửa xong thì chạy lại kết chuyển trước khi khoá Tổng hợp.<button class="btn" id="kc">Mở màn Kết chuyển</button></div>` : ''}
+  <div class="card">
+    <div class="loc"><div class="dv"><b>Công ty CP Chuỗi Trà Lá</b><small>MST 0319990002 · khoá chung 14 cửa hàng</small></div>
+      <label>Năm <select id="nam"><option ${nam === 2026 ? 'selected' : ''}>2026</option><option ${nam === 2025 ? 'selected' : ''}>2025</option></select></label></div>
+    <div class="cuon"><table class="luoi"><thead><tr><th scope="col">Phân hệ</th>${T.map(t => {
+      const n = PH.filter(p => khoaRoi(p, t)).length, qua = nam < 2026 || t < NAY
+      const bam = lam && nam === 2026 && qua && (n === 6 || PH.every(p => p.den >= t - 1))
+      return `<th scope="col"><button data-thang="${t}" ${bam ? `title="${n === 6 ? 'Mở khoá' : 'Khoá'} cả tháng ${t}"` : 'disabled'}>Tháng ${t}<small>${qua ? (n === 6 ? 'Đã khoá' : `Khoá ${n}/6`) : '&nbsp;'}</small></button></th>`
+    }).join('')}</tr></thead><tbody>${PH.map(p => `<tr class="${p.cuoi ? 'cuoi' : ''}"><td><b>${p.ten}</b>${p.cuoi ? '<small style="color:var(--muted)">Khoá sau cùng</small>' : ''}</td>${T.map(t => `<td>${o(p, t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="chu"><span style="color:var(--green)">${I.khoa}Đã khoá</span>${lam ? '<span><i style="background:var(--orange-t);border-color:var(--orange-b)"></i>Khoá được</span><span>Bấm tên tháng để khoá hoặc mở cả tháng.</span>' : '<span>Bạn chỉ có quyền xem màn này.</span>'}</div>
+  </div>`
+}
+function hop(html, rong) {
+  $('#lop').innerHTML = `<div class="nen"><div class="hop ${rong ? 'rong' : ''}" role="dialog" aria-modal="true">${html}</div></div>`
+  const f = $('.hop textarea') || $('.hop .chan button'); if (f) f.focus()
+}
+const dong = () => { $('#lop').innerHTML = '' }
+function bao(s) { $('#bao').innerHTML = `<div class="toast">${s}</div>`; clearTimeout(bao.h); bao.h = setTimeout(() => $('#bao').innerHTML = '', 3500) }
+const luc = () => '07/10/2026 ' + new Date().toTimeString().slice(0, 8)
+function hopKhoa(ds, t) {
+  const caThang = ds.length > 1, thieu = ds.flatMap(p => p.kiem).filter(k => k[1]).length
+  hop(`<h2>Khoá ${caThang ? 'cả' : ds[0].ten} tháng ${t}/2026?</h2>
+  <p>Phiếu ${caThang ? '' : `thuộc ${ds[0].ten} `}trong tháng ${t} của cả 14 cửa hàng chỉ còn xem được.</p>
+  <ul>${ds.flatMap(p => p.kiem.map(([n, c, dv]) => `<li><span>${n}${caThang ? `<br><small style="color:var(--muted)">${p.ten}</small>` : ''}</span><span class="chip ${c ? 'warn' : 'ok'}">${c ? `Còn ${c} ${dv}` : 'Xong'}</span></li>`)).join('')}</ul>
+  ${thieu ? `<p style="color:var(--amber)">Còn ${thieu} mục chưa xong. Bạn vẫn khoá được.</p>` : ''}
+  <div class="chan"><button class="btn" data-dong>Huỷ</button><button class="btn acc" id="ok">Khoá sổ</button></div>`)
+  $('#ok').onclick = () => {
+    ds.forEach(p => p.den = t)
+    if (ds.includes(TH)) chayLai = null
+    LS.unshift([`${t}/2026`, caThang ? 'Cả tháng' : ds[0].ten, 'Khoá sổ', 'Trần Thu Hà', luc()])
+    dong(); ve(); bao(`Đã khoá ${caThang ? 'cả tháng' : ds[0].ten + ' tháng'} ${t}/2026`)
+  }
+}
+function hopMo(ds, t) {
+  // Mở một tháng thì các tháng sau của phân hệ đó và Tổng hợp từ tháng đó mở theo
+  const mo = PH.filter(p => (ds.includes(p) || p === TH) && p.den >= t)
+  const nhan = p => p.den > t ? `Tháng ${t} đến ${p.den}` : `Tháng ${t}`
+  hop(`<h2>Mở khoá ${ds.length > 1 ? 'cả' : ds[0].ten} tháng ${t}/2026?</h2>
+  <p>Phiếu sửa, xoá được lại. Báo cáo đã nộp có thể khác số trên phần mềm.</p>
+  <label>Các phần sẽ mở khoá</label>
+  <ul>${mo.map(p => `<li><span>${p.ten}</span><span class="chip warn">${nhan(p)}</span></li>`).join('')}</ul>
+  <label for="lydo">Lý do mở khoá</label><textarea id="lydo" rows="2" placeholder="Vd bổ sung hoá đơn điện tháng ${t}"></textarea><div class="loi" id="loi"></div>
+  <div class="chan"><button class="btn" data-dong>Huỷ</button><button class="btn acc" id="ok">Mở khoá</button></div>`)
+  $('#ok').onclick = () => {
+    const l = $('#lydo').value.trim()
+    if (!l) { $('#loi').textContent = 'Nhập lý do mở khoá'; $('#lydo').focus(); return }
+    if (mo.includes(TH)) chayLai = t
+    mo.forEach(p => p.den = t - 1)
+    const e = document.createElement('i'); e.textContent = l
+    LS.unshift([`${t}/2026`, ds.length > 1 ? 'Cả tháng' : mo.map(p => p.ten).join('; '), `Mở khoá, lý do: ${e.innerHTML}`, 'Trần Thu Hà', luc()])
+    dong(); ve(); bao(`Đã mở khoá tháng ${t}/2026`)
+  }
+}
+document.addEventListener('click', e => {
+  if (e.target.matches('.nen') || e.target.closest('[data-dong]')) return dong()
+  const b = e.target.closest('button'); if (!b) return
+  const d = b.dataset, t = Number(d.t || d.thang)
+  if (d.q) { quyen = d.q; document.querySelectorAll('#quyen button').forEach(x => x.classList.toggle('on', x === b)); ve() }
+  else if (d.khoa) hopKhoa([PH.find(p => p.k === d.khoa)], t)
+  else if (d.mo) hopMo([PH.find(p => p.k === d.mo)], t)
+  else if (d.thang) { const con = PH.filter(p => p.den < t); con.length ? hopKhoa(con, t) : hopMo(PH, t) }
+  else if (b.id === 'kc') bao('Phần mềm sẽ mở Tổng hợp › Kết chuyển')
+  else if (b.id === 'ls') hop(`<h2>Lịch sử khoá sổ</h2><p>MST 0319990002</p><div class="cuon"><table class="tbl"><thead><tr><th>Tháng</th><th>Phân hệ</th><th>Việc</th><th>Người làm</th><th>Lúc</th></tr></thead><tbody>${LS.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="chan"><button class="btn" data-dong>Đóng</button></div>`, true)
+  else if (b.id === 'xemChan') hop(`<h2>Không lưu được phiếu</h2><p>Phiếu nhập mua NM2609-0142, ngày 15/09/2026, dính hai phân hệ. Một phân hệ đã khoá sổ tháng 9.</p><ul><li><span>Bán hàng, Mua hàng</span><span class="chip ok">${I.khoa}Đã khoá</span></li><li><span>Kho</span><span class="chip">Chưa khoá</span></li></ul><p>Đổi ngày phiếu sang tháng 10, hoặc nhờ người có quyền mở khoá Bán hàng, Mua hàng tháng 9.</p><div class="chan"><button class="btn" data-dong>Đóng</button><button class="btn acc" data-dong>Mở màn Khoá sổ</button></div>`)
+  else if (b.id === 'xemQuyen') hop(`<h2>Chức vụ và phân quyền</h2><p>Dòng Khoá sổ chỉ có hai ô tích. Bỏ tích Xem thì menu ẩn màn này.</p><table class="tbl"><thead><tr><th>Chức vụ</th><th class="g">Xem</th><th class="g">Thực hiện khoá, mở khoá</th></tr></thead><tbody>${[['Kế toán trưởng', 1, 1], ['Kế toán viên', 1, 0], ['Thu ngân', 0, 0]].map(([n, a, c]) => `<tr><td>${n}</td><td class="g"><input type="checkbox" aria-label="${n}: xem" ${a ? 'checked' : ''}></td><td class="g"><input type="checkbox" aria-label="${n}: thực hiện" ${c ? 'checked' : ''}></td></tr>`).join('')}</tbody></table><div class="chan"><button class="btn" data-dong>Đóng</button></div>`)
+})
+document.addEventListener('change', e => { if (e.target.id === 'nam') { nam = Number(e.target.value); ve() } })
+document.addEventListener('keydown', e => { if (e.key === 'Escape') dong() })
+ve()
+</script>
+</body>
+</html>
