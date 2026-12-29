@@ -1711,3 +1711,37 @@ Trum chốt 29/12/2026 (T478). Standard, Plus giữ cách khoá theo cửa hàng
 - Phiếu dính hai phân hệ: một bên đã khoá thì không cho lưu, sửa, xoá.
 - Phiếu ghi ngày thuộc tháng đã khoá thì không lưu được, cả phiếu thu, chi sinh từ nút Thanh toán ngay, Thu tiền ngay. Tháng Tổng hợp đã khoá thì không chạy lại, không xoá kết chuyển. Tháng Kho đã khoá thì không tính lại giá vốn.
 - Phân quyền chỉ có hai mức: được xem màn Khoá sổ, được thực hiện. Không chia quyền theo phân hệ.
+
+## QD161. Công thức B01, B03 và 9 câu hỏi của dev (29/12/2026)
+
+Trum chốt 29/12/2026. Code chưa sửa theo quyết định này.
+
+**B01**
+
+- Không bù trừ giữa các tài khoản, các đối tượng: dư Nợ vào tài sản, dư Có vào nguồn vốn. 1388 và 3388 cũng vậy.
+- TT99, thêm dòng cho tài khoản còn thiếu: 332 vào 313; 1383 dư Nợ vào 163; 21511 vào 232; 215121 vào 234; 215122 vào 235 (số âm); 2152 vào 151 ngắn hạn, 236 dài hạn; 2153 vào 152 ngắn hạn, 237 dài hạn; 2295 vào 153 ngắn hạn, 238 dài hạn (số âm).
+- Số dư ngược chiều, ghi theo thứ tự mã TT99 / mã TT133: 334 dư Nợ 135 / 134; 3381 tới 3387 dư Nợ 135 / 134; 141 dư Có 320 / 315; 1368 dư Có 317 / 315; 3368 dư Nợ 133 / 134; 341 dư Nợ 135 / 134.
+- 341 dư Nợ thì cảnh báo khi lập báo cáo. Mã vay (339 của TT99, 316 của TT133) chỉ lấy số dư Có theo từng đối tượng.
+- Mã 411 chỉ lấy 4111. Dữ liệu mẫu chuyển vốn góp từ 411 sang 4111 cùng lúc.
+
+**B03 trực tiếp, cả hai chế độ**
+
+- Mã 02: thêm chi 1331, chi 242 (tiền thuê nhà trả trước), chi 641, 642, 627. Bỏ tiền trả người bán tài sản cố định, nhà thầu xây dựng (331), khoản này sang mã 21.
+- Mã 06: thêm thu 711, trừ tiền thanh lý tài sản cố định. Bỏ 128, chỉ giữ ở mã 24.
+- Mã 07: thêm chi 131, 1381, 141, 336. Thuế, phí, lệ phí ở mã này: TT99 lấy 6425, TT133 hạch toán qua 3339. Giữ 621, 622, 632 ở mã 07.
+- Mã 21: thêm chi 1332, chi 213 (TT99). Tiền thuê đất trả một lần ở 242 giữ tại đây (TT99).
+- Mã 22 = tiền thu thanh lý tài sản cố định (711, 131) - tiền chi thanh lý (811). Thêm lý do thu, chi "Thanh lý tài sản cố định" và lý do chi "Mua sắm tài sản cố định" để tách.
+- TT99: mã 34 lấy 3411 và 343, mã 35 lấy 3412.
+
+**B03 gián tiếp TT133:** mã 09 = 01 + 02, dù TT133 ghi mã 09 = 10 đến 18. Mã 20 không đổi. Vẫn in dòng 40 và 50.
+
+**Phần khác**
+
+- Tắt "Đồng bộ tiền bán hàng" thì chỉ ngừng tạo phiếu thu, đơn vẫn ghi doanh thu, trừ kho, xuất hoá đơn. Đơn khách lẻ ghi công nợ vào đối tượng "Khách lẻ", không báo quá hạn. Kế toán lập phiếu thu gộp theo ngày.
+- Sổ tài khoản (2.2.2) theo mẫu S38-DN (TT99), S19-DNN (TT133). Chi tiết chi phí trả trước (8.2.1) dùng mẫu nội bộ, còn lại = nguyên giá - đã phân bổ đầu kỳ - phân bổ trong kỳ. Tổng hợp chi phí phát sinh (9.2.1) giữ bản T1197.
+- Báo cáo 5.2.5: thực tế xuất = tồn đầu + nhập - xuất ngoài bán hàng - tồn kiểm kê cuối kỳ. Không tính phiếu điều chỉnh sinh từ kiểm kê. Kho chưa kiểm kê thì ghi "Chưa kiểm kê".
+- Hoá đơn của phiếu xuất kho: Xuất huỷ không có; Xuất khác có; Xuất điều chuyển dùng phiếu xuất kho kiêm vận chuyển nội bộ (mẫu 6). Điện thoại đợt này chưa làm công tắc. Cửa hàng không nối FABi không được xuất (QD141).
+- Trang chủ Pro: thẻ Cơ cấu chi phí mở 9.2.1; thẻ Kết quả kinh doanh theo cửa hàng mở 10.2.3, lọc sẵn cửa hàng đang xem.
+- Thẻ Cơ cấu chi phí chia theo Mục chi phí: Nhân sự (CP01 tới CP03), Mặt bằng (CP04), Điện nước gas (CP05 tới CP07), Phí app (CP08), Marketing (CP09), Khấu hao (phát sinh Có 214), Khác.
+- Tab Bàn làm việc ẩn "chứng từ chờ duyệt" và "hoá đơn đầu vào chờ hạch toán" tới khi làm 11.4, 11.5.
+- Xoá nút "Chốt theo tồn hệ thống" khỏi hộp Khoá sổ trên web và điện thoại (QD118).
