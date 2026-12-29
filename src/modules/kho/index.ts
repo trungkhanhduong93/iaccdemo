@@ -1,8 +1,10 @@
 // Phân hệ Kho hàng: 10 phiếu kế thừa iPOS Inventory đứng đầu, sau đó tính giá vốn, kiểm kê, báo cáo kho
-import type { ModuleDef, ReportCfg, ScreenDef, VoucherCfg } from '../types'
+import { createElement } from 'react'
+import type { ModuleDef, ReportCfg, ScreenDef, ScreenProps, VoucherCfg } from '../types'
 import { tuExcel } from '../types'
 import { quyTrinh } from './quy-trinh'
 import { XuatNhapTon } from './XuatNhapTon'
+import { bcNhaHang } from './xnt-nha-hang'
 import { dinhMucTon, nhapXuat, tonTucThoi } from './data'
 import { TonKhoBanDau } from './TonKhoBanDau'
 import { TheKho } from './TheKho'
@@ -18,7 +20,8 @@ import { PhieuDieuChuyen } from './PhieuDieuChuyen'
 import { DCN, cauHinhDcn, phieuMauDcn, type LoaiDcn } from './dieu-chuyen'
 import banHang from '../ban-hang'
 import muaHang from '../mua-hang'
-import { mauMnb } from '../ban-hang/noi-bo'
+import { BNB_CFG, mauBnb, mauMnb } from '../ban-hang/noi-bo'
+import { dongCua } from '../../ui/generic/gen'
 import type { Goi } from '../../app/plan'
 
 const phieu = (prefix: string, them: string, dienGiai: string[], noCo: VoucherCfg['noCo'], doiTuong: VoucherCfg['doiTuong'] = 'none', nhan?: string): Partial<ScreenDef> =>
@@ -85,9 +88,9 @@ const LOAI_NHAP: LoaiPhieu[] = [
   ['Nhập mua', ['S', 'PL', 'PR']], ['Nhập mua sơ chế', ['PR']], ['Mua nội bộ', ['PR']], ['Nhập kho', ['PL', 'PR']],
   ['Nhập sơ chế', ['PR']], ['Nhập sản phẩm', ['PR']], ['Nhập điều chuyển', ['PL', 'PR']], ['Nhập điều chỉnh', ['S', 'PL', 'PR']], ['Khách trả lại', ['PL', 'PR']],
 ]
-const phieuNsx = (loai: 'nsc' | 'ncb'): NguonPhieu => ({ loai: SX[loai].ten, cfg: cauHinhSx(loai), seed: SX[loai].man, di: SX[loai].man, ds: () => phieuMauSx(loai) })
+const phieuSxKho = (loai: LoaiSx): NguonPhieu => ({ loai: SX[loai].ten, cfg: cauHinhSx(loai), seed: SX[loai].man, di: SX[loai].man, ds: () => phieuMauSx(loai) })
 const NHAP = (goi?: Goi) => [phieuCua(muaHang, '4.1.1', 'Nhập mua'), phieuCua(muaHang, '4.1.3', 'Nhập mua sơ chế'),
-  { ...phieuCua(muaHang, '4.1.7', 'Mua nội bộ'), ds: mauMnb }, phieuCua(kho, '5.1.1', 'Nhập kho'), phieuNsx('nsc'), phieuNsx('ncb'), phieuDc('ndc'),
+  { ...phieuCua(muaHang, '4.1.7', 'Mua nội bộ'), ds: mauMnb }, phieuCua(kho, '5.1.1', 'Nhập kho'), phieuSxKho('nsc'), phieuSxKho('ncb'), phieuDc('ndc'),
   { loai: 'Nhập điều chỉnh', cfg: DIEU_CHINH.voucher!, seed: 'ndc', di: 'kho/dieu-chinh', ds: () => mauDieuChinh(KK.voucher!).filter(r => r.loai === 'ndc') },
   phieuCua(banHang, '3.1.4', 'Khách trả lại')]
   .filter(n => !goi || LOAI_NHAP.some(([l, g]) => l === n.loai && g!.includes(goi)))
@@ -96,6 +99,15 @@ const XUAT = () => [phieuCua(banHang, '5.1.2', 'Bán hàng POS'),   // Xuất kh
   phieuCua(kho, '5.1.2-2', 'Xuất bán hàng'), phieuCua(kho, '5.1.2-3', 'Xuất huỷ'),
   phieuCua(kho, '5.1.2-4', 'Xuất khác'), phieuDc('xdc'), phieuCua(muaHang, '4.1.4', 'Trả nhà cung cấp')]
 const TRA = () => [phieuCua(banHang, '3.1.4', 'Khách trả lại'), phieuCua(muaHang, '4.1.4', 'Trả nhà cung cấp')]
+/** Xuất nhập tồn nhà hàng 5.2.17 (T1196): mọi loại phiếu xuất của gói, thêm bán nội bộ, sơ chế, sản xuất, điều chỉnh so với Tổng hợp xuất kho 5.2.11.
+ *  Chuyển kho không vào báo cáo nhập, xuất (T155). Thêm loại phiếu xuất mới thì thêm ở đây, loại nhập thì ở LOAI_NHAP */
+const XUAT_NHA_HANG = (goi: Goi): NguonPhieu[] => [
+  ...XUAT().filter(n => goi === 'PR' || n.loai !== 'Xuất bán hàng'),
+  ...(goi === 'PR' ? [{ ...phieuCua(banHang, '3.1.3', 'Bán nội bộ'), ds: () => mauBnb().map(r => ({ ...r, _dong: dongCua(BNB_CFG, `3.1.3-${r.id}`) })) }, phieuSxKho('xsc'), phieuSxKho('xcb')] : []),
+  { loai: 'Xuất điều chỉnh', cfg: DIEU_CHINH.voucher!, seed: 'xdc', di: 'kho/dieu-chinh', ds: () => mauDieuChinh(KK.voucher!).filter(r => r.loai === 'xdc') },
+]
+const nguonNhaHang = (goi: Goi) => ({ nhap: { nguon: NHAP(goi).map(n => n.loai === 'Khách trả lại' ? { ...n, loai: 'Hàng bán trả lại' } : n), chinh: 'Nhập mua' }, xuat: { nguon: XUAT_NHA_HANG(goi), chinh: 'Bán hàng POS' } })
+const XuatNhapTonNhaHang = (p: ScreenProps) => createElement(XuatNhapTon, { ...p, layNguon: nguonNhaHang })
 const baoCaoMoi = (slug: string, ten: string, report: Omit<ReportCfg, 'kieu'>): ScreenDef =>
   ({ code: slug.replace(/-/g, '.'), slug, ten, nhom: 'Sổ sách, báo cáo', kind: 'report', report: { kieu: 'bangke', theoCn: true, ...report } })
 const BAO_CAO_MOI = [
@@ -161,6 +173,7 @@ const kho: ModuleDef = {
     '5.2.7': { report: { kieu: 'dinhmuc' } },
     '5.2.8': { report: SO_CHI_TIET_VAT_LIEU },   // TT58, TT152 vẽ mẫu riêng ở renderReport
     '5.2.16': { report: TONG_HOP_VAT_LIEU },
+    '5.2.17': { kind: 'custom', comp: XuatNhapTonNhaHang, report: bcNhaHang(nguonNhaHang) },   // report: bản điện thoại
   }, NGAN).filter(sc => sc.code !== '5.1.2')))), ...BAO_CAO_MOI])),   // Xuất kho bán hàng 5.1.2 ở Bán hàng (T887)
 }
 export default kho

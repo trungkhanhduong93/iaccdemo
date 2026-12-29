@@ -159,7 +159,7 @@ export function manMobile(sc: ScreenDef, mod: ModuleDef): ComponentType<ScreenPr
   if (sc.kind === 'catalog' && sc.catalog) return MDanhMuc
 
   // Báo cáo sổ sách dạng bảng
-  if (sc.kind === 'report') return MSoBaoCao
+  if (sc.kind === 'report' || sc.code === '5.2.17') return MSoBaoCao   // 5.2.17 web vẽ riêng, điện thoại dùng bảng vuốt ngang (T1196)
 
   // T202: Sổ quỹ tiền mặt trên điện thoại hiện bằng MSoBaoCao thay vì MToGiay
   if (sc.code === '2.2.1' || sc.slug === '2-2-1' || k === 'tien/2-2-1') {

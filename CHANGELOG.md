@@ -11,6 +11,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 - T1187: Điện thoại, mọi gói: thanh dưới đổi sang dạng kính mờ, tab đang chọn là viên kính trong.
 - T1187: Điện thoại, gói Standard: Trang chủ bỏ dải nhắc tháng chưa khoá sổ. Web vẫn còn.
 - T1194: Web, 3 gói, thẻ chi phí phân bổ: tab Lịch sử hiện thao tác của chính thẻ đó, không còn lẫn lịch sử phiếu mua hàng. Lập thẻ, sửa thẻ đều được ghi lại, sửa ô nào thì thấy giá trị cũ và mới.
+- T1196: Web và điện thoại gói Plus, Pro: nhóm báo cáo Kho có thêm Báo cáo xuất nhập tồn nhà hàng, đứng ngay dưới Báo cáo xuất nhập tồn. Phần nhập, phần xuất chia theo từng loại phiếu, loại nào có phát sinh trong kỳ mới có cột. Cột giá trị của từng loại đang ẩn, bật ở Tuỳ chỉnh. Có thêm hàng sơ chế, bán thành phẩm khi trong kỳ có phiếu. Gói Pro có cột Tk kho.
 
 ## 28/12/2026
 

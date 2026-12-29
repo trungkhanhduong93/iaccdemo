@@ -39,6 +39,12 @@ function dongKho(nguon: NguonPhieu[], thang: number, cn?: string, loc?: Record<s
     .filter(x => quaLocDong(f, x))
     .sort((a, b) => a.d - b.d || a.so.localeCompare(b.so))
 }
+/** Số lượng phát sinh trong tháng ở một kho, khoá "mã hàng|loại phiếu" (T1196) */
+export function slTheoLoai(nguon: NguonPhieu[], thang: number, kho: string): Map<string, number> {
+  const kq = new Map<string, number>()
+  for (const x of dongKho(nguon, thang, undefined, { [KHOA_LOC_NGUON.kho]: [kho] })) kq.set(`${x.ma}|${x.loai}`, (kq.get(`${x.ma}|${x.loai}`) ?? 0) + x.sl)
+  return kq
+}
 /** Số thứ tự cho cột STT, đánh từ 1 */
 const cotStt: Col = { k: 'stt', t: 'STT', c: true, w: 50 }
 const danSo = (ds: Row[]): Row[] => ds.map((x, i) => ({ ...x, stt: i + 1 }))

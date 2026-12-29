@@ -138,6 +138,7 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
   ], anKhongPS: true }),
   '5.2.2': baoCao('ngang', { loc: [{ k: 'kho', nhan: 'Kho', kieu: 'chon', ds: khoCuaCn }, { k: 'loai', nhan: 'Loại phiếu', kieu: 'chon' }], nhomDuoc: ['kho', 'loai', 'ngay'], anKhongPS: true }),
   '5.2.3': baoCao('ngang', { loc: LOC_KHO_BC_MOT, anKhongPS: true }),   // lọc kho chọn một theo cửa hàng (T999)
+  '5.2.17': baoCao('ngang', { loc: LOC_KHO_BC_MOT, anKhongPS: true }),   // Xuất nhập tồn nhà hàng (T1196)
   '5.2.4': baoCao('doc', { loc: [{ k: 'kho', nhan: 'Kho', kieu: 'chon', ds: khoCuaCn }], nhomDuoc: ['kho'], anKhongPS: true }),
   '5.2.5': baoCao('ngang', { anKhongPS: true }),
   '5.2.6': baoCao('ngang', { anKhongPS: true }),
@@ -239,7 +240,7 @@ export const phienMotCh = (s: Session, slug: string | undefined, loc: Record<str
 const GIU_MOI_CHE_DO = ['2.2.1', '2.2.3']
 /** Báo cáo lấy theo danh sách iFaster, mở mọi gói, mọi chế độ, PhuongXT chốt 13/10/2026 (T185): quỹ tiền,
  *  công nợ nhà cung cấp 4.2.3, khách hàng 3.2.9, quản trị, kho, mua hàng, bán hàng. Sổ công nợ 2.2.5 bỏ (PhuongXT: thay bằng Công nợ nhà cung cấp, Công nợ khách hàng theo iFaster); TT58 vẫn giữ S4a-DNSN. Không lọc theo anTam, cheDo, trường hợp thuế; muốn ẩn ở gói nào thì bỏ mã khỏi đây hoặc lọc thêm */
-export const MO_IFASTER = ['2.2.8', '2.2.9', '4.2.3', '3.2.9', '4.2.7', '10.2.3', '10.4.3', '10.4.4', '5.2.3', '5.2.11', '5.2.12', '5.2.9', '5.2.10', '4.2.2', '4.2.8', '4.2.1', '4.2.6', '3.2.7', '3.2.10', '3.2.8', '3.2.6',
+export const MO_IFASTER = ['2.2.8', '2.2.9', '4.2.3', '3.2.9', '4.2.7', '10.2.3', '10.4.3', '10.4.4', '5.2.3', '5.2.17', '5.2.11', '5.2.12', '5.2.9', '5.2.10', '4.2.2', '4.2.8', '4.2.1', '4.2.6', '3.2.7', '3.2.10', '3.2.8', '3.2.6',
   '5.2.1', '5.2.15',   // Thẻ kho mở lại mọi gói để bấm hàng hoá ở Xuất nhập tồn mở thẻ kho, PhuongXT chốt 14/10/2026 (T211); Báo cáo kiểm kê mọi gói (T244)
   '3.2.1', '3.2.3', '5.2.5']   // gói Plus theo roadmap: Báo cáo bán hàng, Báo cáo doanh thu, Đối chiếu xuất kho với định lượng, PhuongXT 04/11/2026 (T721); Đối soát với POS 3.2.2 ẩn mọi gói, Trum 25/12/2026 (T1140)
 /** Nhóm báo cáo Công nợ riêng, đứng sau nhóm Mua hàng: công nợ nhà cung cấp, khách hàng rời nhóm phân hệ, PhuongXT chốt 14/10/2026 (T217) */
@@ -249,7 +250,7 @@ export const NHOM_SO_CHI_TIET = { key: 'so-chi-tiet', ten: 'Sổ chi tiết', ng
 /** Nhóm báo cáo (khoá phân hệ) ẩn hẳn theo gói ở màn Báo cáo và tab Báo cáo của phân hệ: gói Free ẩn Kê khai thuế (T218); nhóm Bán hàng mở lại 19/10/2026 (T452) */
 export const AN_NHOM_BC: Partial<Record<Goi, string[]>> = { S: ['thue'] }
 /** Báo cáo đứng đầu nhóm phân hệ ở màn Báo cáo, theo thứ tự khai; báo cáo khác giữ thứ tự màn: Kho đưa Xuất nhập tồn lên trước Thẻ kho, PhuongXT chốt 14/10/2026 (T219) */
-export const DAU_NHOM_BC: Record<string, string[]> = { kho: ['5.2.3'] }
+export const DAU_NHOM_BC: Record<string, string[]> = { kho: ['5.2.3', '5.2.17'] }
 /** Báo cáo chỉ mở từ báo cáo khác, không hiện ở danh sách báo cáo, menu, tìm kiếm: Chi tiết mua hàng 4.2.1 mở khi bấm nhà cung cấp ở Tổng hợp mua hàng, PhuongXT 13/10/2026 (T200) */
 export const CHI_MO_TU_BC = ['4.2.1']
 /** Báo cáo chỉ mở từ báo cáo khác theo gói: gói Free ẩn Thẻ kho 5.2.1 khỏi danh sách, vẫn bấm hàng ở Xuất nhập tồn mở được, PhuongXT 20/10/2026 (T506) */

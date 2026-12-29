@@ -8,10 +8,13 @@ import { CUA_HANG } from '../../data/mock'
 import { PageHead } from '../../ui/Page'
 import { ReportPaper, ReportToolbar, RptTable } from '../../ui/generic/ReportScreen'
 import { xnt } from './data'
+import { cotNhaHang, dongNhaHang, type NguonXnt } from './xnt-nha-hang'
+import type { Goi } from '../../app/plan'
 import { datLocDaXem, useTrangThaiLoc } from '../../ui/bao-cao/tuyChinhBC'
 import { KHOA_LOC_NGUON, docLocNguon, ganLocNguon, nhomCuaMa } from '../bao-cao/loc-nguon'
 
-export function XuatNhapTon({ sc, mod }: ScreenProps) {
+/** layNguon: có thì là Xuất nhập tồn nhà hàng 5.2.17, tách cột nhập, xuất theo loại phiếu của gói đang dùng (T1196) */
+export function XuatNhapTon({ sc, mod, layNguon }: ScreenProps & { layNguon?: (goi: Goi) => NguonXnt }) {
   const [ky, setKy] = useState('9')
   const { s } = useSession()
   const cn = cuaHangHienTai(s)
@@ -70,14 +73,19 @@ export function XuatNhapTon({ sc, mod }: ScreenProps) {
     ...(isStandard ? [] : [{ k: 'gt1', t: 'Giá trị', num: true, nhom: 'Cuối kỳ' } as Col]),
   ]
 
+  // Xuất nhập tồn nhà hàng (T1196): hàng sơ chế, bán thành phẩm (_sx) chưa có thẻ kho nên không gắn liên kết
+  const nguon = useMemo(() => layNguon?.(s.goi), [layNguon, s.goi])
+  const rowsNh = useMemo(() => nguon ? ganLocNguon(dongNhaHang(nguon, Number(ky), khoXem, daLoc), daLoc) : [], [nguon, ky, khoXem, daLoc])
+  const colsNh = nguon && cotNhaHang(nguon, rowsNh, s.goi).map(c => c.k === 'ma' || c.k === 'ten' ? { ...c, r: (x: Row) => x._t || x._sx ? x[c.k] : moThe(String(x.ma), String(x[c.k])) } : c)
+
   return (
     <div className="page">
       <PageHead crumb={[mod.ten, sc.nhom ?? '']} title={tenMan(sc)} code={sc.code} meta={<span className="chip">iPOS Accounting tự tính từ phiếu kho đồng bộ</span>} />
       <section className="report">
         <ReportToolbar ky={ky} setKy={setKy} />
-        <ReportPaper title="Báo cáo xuất nhập tồn" sub={`${khoXem} · Tháng ${ky}/2026`}>
+        <ReportPaper title={nguon ? 'Báo cáo xuất nhập tồn nhà hàng' : 'Báo cáo xuất nhập tồn'} sub={`${khoXem} · Tháng ${ky}/2026`}>
           {/* Bảng dữ liệu RptTable (tiêu đề 2 tầng theo nhom) để màn chính hiện dạng bảng như các báo cáo khác, không phải tờ in (T308) */}
-          <RptTable cols={cols} rows={[...rows as Row[], {
+          <RptTable cols={colsNh ?? cols} rows={nguon ? rowsNh : [...rows as Row[], {
             ten: 'Tổng cộng',
             sl0: sum('sl0'),
             sln: sum('sln'),

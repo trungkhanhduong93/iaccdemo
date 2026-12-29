@@ -13,6 +13,7 @@ import { dsTkTheoCheDo } from '../../modules/tong-hop/so-cai'
 import { soCaiTrongKhoang } from '../../modules/tong-hop/so-cai-nkc'
 import { soVatLieuTrongKhoang } from '../../modules/kho/so-chi-tiet-vat-lieu'
 import { CAU_HINH_BC, kyHieuBC, phienMotCh, tenBC, tenQuyTm } from '../../modules/bao-cao/danh-sach'
+import { khoXemNhaHang } from '../../modules/kho/xnt-nha-hang'
 import { layNguonXuat, xuatFile, type NguonXuat } from '../bao-cao/xuat'
 import { fold, money, moneyD, rutGonSo } from '../format'
 import { Icon } from '../Icon'
@@ -563,7 +564,9 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
       return giaTri === 'Tất cả' ? [] : [{ k: 'locQuy', nhan: 'Quỹ', giaTri }]
     }
     return chipDieuKienKhac
-  }, [isSoQuy, isSoTienGui, chonQuy, chonTk, chipDieuKienKhac])
+    // Xuất nhập tồn nhà hàng luôn xem một kho: chưa chọn kho vẫn ghi rõ kho đang xem (T1196)
+    if (maBcStr === '5.2.17' && !loc.locKho?.length) return [{ k: 'locKho', nhan: 'Kho', giaTri: khoXemNhaHang(loc, cn?.id) }, ...chipDieuKienKhac]
+  }, [isSoQuy, isSoTienGui, chonQuy, chonTk, chipDieuKienKhac, maBcStr, loc, cn])
 
   return (
     <div className={`m-so-bc m-so-bc-figma ${xoayNgang ? 'xoay-ngang' : ''}`}>

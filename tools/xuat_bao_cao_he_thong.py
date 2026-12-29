@@ -530,6 +530,7 @@ def main():
         ('Báo cáo kho', '5.2.2', 'Báo cáo tổng hợp nhập kho, xuất kho', 'Kho hàng', 'A4 Ngang', '-', '-', '-', 'S, PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Báo cáo kho', '5.2.3', 'Báo cáo xuất nhập tồn kho nguyên vật liệu', 'Kho hàng', 'A4 Ngang', 'S3b-DNSN', '-', '-', 'F, S, PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Báo cáo kho', '5.2.4', 'Báo cáo tồn kho tức thời tại các điểm bán', 'Kho hàng', 'A4 Dọc', '-', '-', '-', 'F, S, PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
+        ('Báo cáo kho', '5.2.17', 'Báo cáo xuất nhập tồn nhà hàng', 'Kho hàng', 'A4 Ngang', '-', '-', '-', 'PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Báo cáo F&B', '5.2.5', 'Đối chiếu xuất kho thực tế với định lượng POS', 'Kho hàng', 'A4 Ngang', '-', '-', '-', 'PL, PR', 'Đặc thù F&B iPOS'),
         ('Báo cáo F&B', '5.2.6', 'Báo cáo tiêu hao nguyên vật liệu chính', 'Kho hàng', 'A4 Dọc', '-', '-', '-', 'PL, PR', 'Đặc thù F&B iPOS'),
         ('Sổ chi tiết NVL', '5.2.8', 'Sổ chi tiết vật liệu, dụng cụ, sản phẩm, hàng hoá', 'Kho hàng', 'A4 Ngang', 'S2c-DNSN', 'S06-DNN', 'S10-DN', 'PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
