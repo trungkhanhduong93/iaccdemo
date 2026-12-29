@@ -1698,3 +1698,12 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - Biểu tượng Thao tác nhanh để trần 32px ở cả 3 gói, không ô nền.
 - Trang chủ Standard trên điện thoại không còn dải nhắc tháng chưa khoá sổ. Web giữ.
 - Hai dải hết hạn, trải nghiệm luôn hiện, không có nút đóng.
+
+## QD160. Khoá sổ gói Pro theo tháng, MST, phân hệ (đang soạn)
+
+Trum chốt 29/12/2026 (T478). Standard, Plus giữ cách khoá theo cửa hàng như cũ.
+
+- Khoá theo MST: mọi cửa hàng cùng MST khoá chung một lần, không khoá riêng từng cửa hàng.
+- Mỗi tháng khoá được riêng từng phân hệ. Tổng hợp khoá sau cùng, khi các phân hệ khác của tháng đó đã khoá. Các phân hệ còn lại khoá theo thứ tự nào cũng được.
+- Phiếu dính hai phân hệ: một bên đã khoá thì không cho lưu, sửa, xoá.
+- Phân quyền chỉ có hai mức: được xem màn Khoá sổ, được thực hiện khoá và mở khoá. Không chia quyền theo phân hệ.
