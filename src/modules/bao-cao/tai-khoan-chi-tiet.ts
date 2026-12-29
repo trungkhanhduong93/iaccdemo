@@ -2,7 +2,7 @@
 import type { Row } from '../types'
 import type { CheDo } from '../../app/che-do'
 import { heThongTk } from '../danh-muc/he-thong-tk'
-import { soCai, tkTheoCheDo } from '../tong-hop/so-cai'
+import { boTuChuyen, soCai, tkTheoCheDo } from '../tong-hop/so-cai'
 
 // Sổ cái mẫu còn ghi thẳng vào tài khoản tổng hợp: đưa về tài khoản chi tiết này, không khai thì lấy tài khoản con đầu tiên
 const CHI_TIET: Record<string, string> = { '421': '4212' }
@@ -31,10 +31,20 @@ export function dsTkCoSo(cd: CheDo = 'TT99'): string[] {
   return [...co].sort().map(so => `${so} - ${theoSo.get(so)!.ten}`)
 }
 
+/** Tài khoản dùng cho Sổ chi phí sản xuất, kinh doanh, ghi ngay dưới tên sổ của mẫu S36-DN, S17-DNN (T1197) */
+export const TK_SO_CHI_PHI = (cd: CheDo) => cd === 'TT133' ? ['154', '631', '642', '242', '335', '632'] : ['621', '622', '623', '627', '154', '641', '642', '242', '335', '632']
+
+/** Ô lọc Tài khoản của Sổ chi phí sản xuất, kinh doanh: tài khoản mẫu cho dùng thuộc loại Chi phí sản xuất, kinh doanh ở Danh mục tài khoản, có phát sinh, dinhlanphuongipacc chốt 29/12/2026 (T1197).
+ *  154, 242, 335 không thuộc loại này nên không có trong ô lọc, chỉ xem khi không lọc tài khoản */
+export const dsTkChiPhi = (cd: CheDo = 'TT99'): string[] => {
+  const loai6 = new Set(heThongTk(cd).filter(t => t.loai === 'Chi phí sản xuất, kinh doanh').map(t => t.so))
+  return dsTkCoSo(cd).filter(v => { const tk = v.split(' ')[0]; return loai6.has(tk) && TK_SO_CHI_PHI(cd).some(so => laThuoc(tk, so, cd)) })
+}
+
 /** Chèn dòng tài khoản con có số dưới từng dòng tài khoản. cot: 6 mã cột theo thứ tự dư đầu Nợ, Có, phát sinh Nợ, Có, dư cuối Nợ, Có */
 export function themTkChiTiet(rows: Row[], cot: string[], thang: number, cd: CheDo): Row[] {
   const ds = heThongTk(cd)
-  const sd = soCai(thang)
+  const sd = boTuChuyen(soCai(thang), cd)
   const so = [...new Set([...Object.keys(sd.mo), ...Object.keys(sd.no), ...Object.keys(sd.co)])]
     .map(t => ({ la: tkLa(t, cd), mo: sd.mo[t] ?? 0, no: sd.no[t] ?? 0, co: sd.co[t] ?? 0, cuoi: sd.cuoi[t] ?? 0 }))
   const giaTri = (tk: string) => so.filter(x => x.la.startsWith(tk)).reduce(

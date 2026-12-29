@@ -14,7 +14,7 @@ import type {
   ThanhPhan,
 } from './kieu'
 import { COT_LOC } from './cot-loc'
-import { soCai, tkTheoCheDo, type BT } from '../so-cai'
+import { boTuChuyen, soCai, tkTheoCheDo, type BT } from '../so-cai'
 
 const COT_CHUA_TINH = new Set<KhoaLoc>(COT_LOC.filter(c => !c.tinh).map(c => c.k))
 
@@ -845,7 +845,7 @@ function tinhThanhPhan(
       }
 
       for (let m = tu; m <= den; m++) {
-        for (const bt of soCai(m).bt as BT[]) {
+        for (const bt of boTuChuyen(soCai(m), cheDo).bt as BT[]) {
           if (dieuKien.length > 0 && !khopLoc(bt[4], dieuKien)) continue
           const chinhKhoa = tp.nguon.ben === 'no' ? bt[0] : bt[1]
           const chinhTk = tkTheoCheDo(chinhKhoa, cheDo).so
@@ -902,7 +902,7 @@ function tinhThanhPhan(
     }
 
     for (let m = tu; m <= den; m++) {
-      const sc = soCai(m)
+      const sc = boTuChuyen(soCai(m), cheDo)
       if (!tp.doiUng && dieuKien.length === 0) {
         const map = tp.nguon.ben === 'no' ? sc.no : sc.co
         for (const [khoa, ps] of Object.entries(map)) {

@@ -27,6 +27,8 @@ export const TEN_TK: Record<string, string> = {
   '3334': 'Thuế thu nhập doanh nghiệp', '334': 'Phải trả người lao động', '341': 'Vay và nợ thuê tài chính', '411': 'Vốn đầu tư của chủ sở hữu',
   '421': 'Lợi nhuận sau thuế chưa phân phối', '5111': 'Doanh thu bán hàng hoá', '515': 'Doanh thu hoạt động tài chính', '632': 'Giá vốn hàng bán',
   '635': 'Chi phí tài chính', '6421': 'Chi phí bán hàng', '6422': 'Chi phí quản lý doanh nghiệp', '711': 'Thu nhập khác', '811': 'Chi phí khác',
+  '335': 'Chi phí phải trả', '621': 'Chi phí nguyên liệu, vật liệu trực tiếp', '622': 'Chi phí nhân công trực tiếp', '623': 'Chi phí sử dụng máy thi công',
+  '6271': 'Chi phí nhân viên phân xưởng', '6277': 'Chi phí dịch vụ mua ngoài',
   '821': 'Chi phí thuế thu nhập doanh nghiệp', '911': 'Xác định kết quả kinh doanh',
 }
 
@@ -35,8 +37,12 @@ const TK_TT99: Record<string, { so: string; ten: string }> = {
   '211': { so: '211', ten: 'Tài sản cố định hữu hình' }, '821': { so: '8211', ten: 'Chi phí thuế TNDN hiện hành' },
 }
 
+/** TT133 không có 621, 622, 623, 627: chi phí chế biến ghi thẳng 154 (T1197) */
+const TK_CHE_BIEN = ['621', '622', '623', '6271', '6277']
+
 /** Số hiệu, tên tài khoản hiển thị theo chế độ: sổ cái lưu theo TT133, TT99 đổi 6421 → 641 Chi phí bán hàng, 6422 → 642 Chi phí quản lý doanh nghiệp, 211 → Tài sản cố định hữu hình, 821 → 8211 Chi phí thuế TNDN hiện hành */
 export function tkTheoCheDo(so: string, cd: CheDo): { so: string; ten: string } {
+  if (cd !== 'TT99' && TK_CHE_BIEN.includes(so)) return { so: '154', ten: TEN_TK['154'] }
   return (cd === 'TT99' ? TK_TT99[so] : undefined) ?? { so, ten: TEN_TK[so] ?? '' }
 }
 
@@ -50,6 +56,9 @@ export function butToan(thang: number): BT[] {
   const ql = [k(cp.luong * 0.38), k(cp.matBang * 0.2), k(cp.dienNuoc * 0.15), cp.khauHao]
   const bhCcdc = q.cpBh - bh.reduce((a, v) => a + v, 0)           // phần còn lại vào phân bổ CCDC để tổng đúng KQKD
   const qlKhac = q.cpQl - ql.reduce((a, v) => a + v, 0)
+  // Chi phí bếp chế biến (T1197): tách từ giá vốn và chi phí bán hàng rồi kết chuyển qua 154 trở lại 632, 6421, nên tổng của 152, 334, 331, 632, 6421 và lãi lỗ giữ nguyên
+  const cb = { nvl: k(t.gv * 0.25), luong: k(bh[0] * 0.12), quanLy: k(bh[0] * 0.05), may: k(bh[2] * 0.1), dien: k(bh[2] * 0.3) }
+  const cbBh = cb.luong + cb.quanLy + cb.may + cb.dien
   // Chia đều công nợ 131 cho 2 khách giữa các tháng để lọc từng khách đều có số dư Nợ dương
   const khA = thang === 8 ? 'KH001' : 'KL', khB = thang === 8 ? 'KL' : 'KH001'
   const ndtA = khA === 'KH001' ? 'KHSI' : 'KHLE', ndtB = khB === 'KH001' ? 'KHSI' : 'KHLE'
@@ -61,16 +70,16 @@ export function butToan(thang: number): BT[] {
     ['1121', '131', t.ck + t.the, 'thu', { ctu: 'PT', dt: khA, ndt: ndtA, ldt: ldtA, dv: 'CH-NGUYENHUE', nh: 'NH01', nt: 'VND', ld: 'THU02' }],
     ['1121', '131', k(t.app * 0.86), 'thu', { ctu: 'PT', dt: khB, ndt: ndtB, ldt: ldtB, dv: 'CH-THAODIEN', nh: 'NH02', nt: 'VND', kmdt: 'DT-GIAO', ld: 'THU02' }],
     ['5111', '131', q.giamTru, 'ban', { ctu: 'BH', dt: khB, ndt: ndtB, ldt: ldtB, dv: 'CH-LELOI', hh: 'CF01', nhh: 'DU', sp: 'SP03', nt: 'VND', kmdt: 'DT-AN', thue: 'T8' }],
-    ['632', '152', t.gv, 'gv', { ctu: 'XK', cv: 'BEP', ncv: 'SC', dv: 'CH-LELOI', hh: 'PHO01', nhh: 'TP', sp: 'SP02', kho: 'K02', nt: 'VND' }],
+    ['632', '152', t.gv - cb.nvl, 'gv', { ctu: 'XK', cv: 'BEP', ncv: 'SC', dv: 'CH-LELOI', hh: 'PHO01', nhh: 'TP', sp: 'SP02', kho: 'K02', nt: 'VND' }],
     ['152', '331', mua, 'mua', { ctu: 'NK', dt: 'NCC001', ndt: 'NCCTP', dv: 'CH-LELOI', hh: 'PHO02', nhh: 'TP', kho: 'K01', nt: 'VND' }],
     ['1331', '331', thueVao, 'mua', { ctu: 'MH', dt: 'NCC001', ndt: 'NCCTP', dv: 'VP', nt: 'VND', thue: 'T10' }],
     ['331', '1121', mua + thueVao, 'trancc', { ctu: 'PC', dt: 'NCC001', ndt: 'NCCTP', dv: 'VP', nh: 'NH01', nt: 'VND', ld: 'CHI23' }],
-    ['6421', '334', bh[0], 'cp', { ctu: 'TH', dt: 'NV001', mcp: 'CP-LUONG', nmcp: 'NCP-BH', dv: 'CH-LELOI', nt: 'VND' }],
+    ['6421', '334', bh[0] - cb.luong - cb.quanLy, 'cp', { ctu: 'TH', dt: 'NV001', mcp: 'CP-LUONG', nmcp: 'NCP-BH', dv: 'CH-LELOI', nt: 'VND' }],
     ['6422', '334', ql[0], 'cp', { ctu: 'TH', dt: 'NV002', mcp: 'CP-LUONG', nmcp: 'NCP-QL', dv: 'VP', nt: 'VND' }],
     ['334', '1121', bh[0] + ql[0], 'luong', { ctu: 'PC', dt: 'NV001', mcp: 'CP-LUONG', nmcp: 'NCP-QL', dv: 'VP', nh: 'NH01', nt: 'VND', ld: 'CHI27' }],
     ['6421', '242', bh[1], 'cp', { ctu: 'TH', cv: 'CV01', ncv: 'DA', mcp: 'CP-THUE', nmcp: 'NCP-BH', dv: 'CH-THAODIEN', nt: 'VND' }],
     ['6422', '242', ql[1], 'cp', { ctu: 'TH', cv: 'CV03', ncv: 'SC', mcp: 'CP-THUE', nmcp: 'NCP-QL', dv: 'VP', nt: 'VND' }],
-    ['6421', '331', bh[2], 'cp', { ctu: 'TH', dt: 'NCC003', ndt: 'NCCDV', mcp: 'CP-DN', nmcp: 'NCP-BH', dv: 'CH-NGUYENHUE', nt: 'VND' }],
+    ['6421', '331', bh[2] - cb.may - cb.dien, 'cp', { ctu: 'TH', dt: 'NCC003', ndt: 'NCCDV', mcp: 'CP-DN', nmcp: 'NCP-BH', dv: 'CH-NGUYENHUE', nt: 'VND' }],
     ['6422', '331', ql[2], 'cp', { ctu: 'TH', dt: 'NCC003', ndt: 'NCCDV', mcp: 'CP-DN', nmcp: 'NCP-QL', dv: 'VP', nt: 'VND' }],
     ['331', '1121', bh[2] + ql[2], 'trancc', { ctu: 'PC', dt: 'NCC003', ndt: 'NCCDV', dv: 'VP', nh: 'NH02', nt: 'VND', ld: 'CHI23' }],
     ['6422', '214', ql[3], 'cp', { ctu: 'TH', nmcp: 'NCP-QL', dv: 'VP', nt: 'VND', lts: 'TSHH', nv: 'NVCSH' }],
@@ -85,6 +94,19 @@ export function butToan(thang: number): BT[] {
     ['33311', '1331', Math.min(t.vat, thueVao), 'thue', { ctu: 'TH', dv: 'VP', nt: 'VND', thue: 'T8' }],
     ['821', '3334', q.thue, 'thue', { ctu: 'TH', dv: 'VP', nt: 'VND', thue: 'KCT' }],
     ...(thang === 9 ? [['242', '1121', 1_104_000_000, 'thuetruoc', { ctu: 'PC', mcp: 'CP-THUE', dv: 'VP', nh: 'NH01', nt: 'VND', ld: 'CHI35' }] as BT] : []),      // trả trước tiền thuê mặt bằng quý 4
+    ['621', '152', cb.nvl, 'sx', { ctu: 'XK', cv: 'BEP', ncv: 'SC', dv: 'CH-LELOI', kho: 'K02', nt: 'VND' }],
+    ['622', '334', cb.luong, 'sx', { ctu: 'TH', dt: 'NV001', mcp: 'CP-LUONG', nmcp: 'NCP-SX', cv: 'BEP', dv: 'CH-LELOI', nt: 'VND' }],
+    ['623', '331', cb.may, 'sx', { ctu: 'TH', dt: 'NCC003', ndt: 'NCCDV', nmcp: 'NCP-SX', cv: 'BEP', dv: 'CH-LELOI', nt: 'VND' }],
+    ['6271', '334', cb.quanLy, 'sx', { ctu: 'TH', dt: 'NV001', mcp: 'CP-LUONG', nmcp: 'NCP-SX', cv: 'BEP', dv: 'CH-LELOI', nt: 'VND' }],
+    ['6277', '335', cb.dien, 'sx', { ctu: 'TH', mcp: 'CP-DN', nmcp: 'NCP-SX', cv: 'BEP', dv: 'CH-LELOI', nt: 'VND' }],
+    ['335', '331', cb.dien, 'sx', { ctu: 'TH', dt: 'NCC003', ndt: 'NCCDV', mcp: 'CP-DN', nmcp: 'NCP-SX', dv: 'CH-LELOI', nt: 'VND' }],
+    ['154', '621', cb.nvl, 'sx', { ctu: 'KC', cv: 'BEP' }],
+    ['154', '622', cb.luong, 'sx', { ctu: 'KC', mcp: 'CP-LUONG', nmcp: 'NCP-SX', cv: 'BEP' }],
+    ['154', '623', cb.may, 'sx', { ctu: 'KC', nmcp: 'NCP-SX', cv: 'BEP' }],
+    ['154', '6271', cb.quanLy, 'sx', { ctu: 'KC', mcp: 'CP-LUONG', nmcp: 'NCP-SX', cv: 'BEP' }],
+    ['154', '6277', cb.dien, 'sx', { ctu: 'KC', mcp: 'CP-DN', nmcp: 'NCP-SX', cv: 'BEP' }],
+    ['632', '154', cb.nvl, 'sx', { ctu: 'TH', cv: 'BEP', dv: 'CH-LELOI', nt: 'VND' }],
+    ['6421', '154', cbBh, 'sx', { ctu: 'TH', nmcp: 'NCP-BH', cv: 'BEP', dv: 'CH-LELOI', nt: 'VND' }],
   ]
   // Kết chuyển cuối kỳ
   const ps = (tk: string, ben: 0 | 1) => bt.reduce((a, b) => a + (b[ben] === tk ? b[2] : 0), 0)
@@ -125,11 +147,25 @@ function moDau() {
 function soCai1(thang: number, mo: Record<string, number>): SoDu {
   // Chia từng bút toán nên hai vế Nợ, Có vẫn bằng nhau
   const bt = butToan(thang).map(([n, c, v, ...con]): BT => [n, c, Math.round(v * TY_LE), ...con])
-  const no: Record<string, number> = {}, co: Record<string, number> = {}
-  for (const [n, c, v] of bt) { no[n] = (no[n] ?? 0) + v; co[c] = (co[c] ?? 0) + v }
+  // Làm tròn từng bút toán khi chia theo cửa hàng: phần lẻ của 154 dồn vào bút toán xuất cuối để 154 không còn dư vài đồng
+  const xuat154 = bt.filter(b => b[1] === '154').at(-1)
+  if (xuat154) xuat154[2] += bt.reduce((a, b) => a + (b[0] === '154' ? b[2] : 0) - (b[1] === '154' ? b[2] : 0), 0)
+  const { no, co } = phatSinh(bt)
   const cuoi: Record<string, number> = {}
   for (const tk of new Set([...Object.keys(mo), ...Object.keys(no), ...Object.keys(co)])) cuoi[tk] = (mo[tk] ?? 0) + (no[tk] ?? 0) - (co[tk] ?? 0)
   return { mo, no, co, cuoi, bt }
+}
+
+function phatSinh(bt: BT[]) {
+  const no: Record<string, number> = {}, co: Record<string, number> = {}
+  for (const [n, c, v] of bt) { no[n] = (no[n] ?? 0) + v; co[c] = (co[c] ?? 0) + v }
+  return { no, co }
+}
+
+/** Bỏ bút toán mà theo chế độ hai vế cùng một tài khoản, vd TT133: kết chuyển 621 sang 154 thành Nợ 154, Có 154 (T1197) */
+export function boTuChuyen(sd: SoDu, cd: CheDo): SoDu {
+  const bt = sd.bt.filter(b => tkTheoCheDo(b[0], cd).so !== tkTheoCheDo(b[1], cd).so)
+  return bt.length === sd.bt.length ? sd : { ...sd, bt, ...phatSinh(bt) }
 }
 
 export const du = (s: Record<string, number>, ...tks: string[]) => tks.reduce((a, t) => a + (s[t] ?? 0), 0)

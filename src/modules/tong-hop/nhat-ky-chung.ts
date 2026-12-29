@@ -6,7 +6,7 @@ import { pad } from '../../ui/format'
 import { heThongTk } from '../danh-muc/he-thong-tk'
 import { tkLa } from '../bao-cao/tai-khoan-chi-tiet'
 import { chonCuaHang } from '../bao-cao/danh-sach'
-import { soCai, theoCuaHang, type BT } from './so-cai'
+import { boTuChuyen, soCai, theoCuaHang, type BT } from './so-cai'
 
 const cols: Col[] = [
   { k: 'ngay', t: 'Ngày ghi sổ', c: true, w: 96 },
@@ -47,6 +47,19 @@ const CHUNG_TU: Record<string, [tienTo: string, ngay: number, dienGiai: string]>
   '6422/331': ['NVK', 31, 'Tiền điện, nước văn phòng'],
   '6422/214': ['NVK', 31, 'Trích khấu hao tài sản cố định'],
   '33311/1331': ['NVK', 31, 'Khấu trừ thuế GTGT'],
+  '621/152': ['XK', 10, 'Xuất nguyên vật liệu cho bếp chế biến'],
+  '622/334': ['NVK', 31, 'Lương nhân viên bếp chế biến'],
+  '623/331': ['NVK', 25, 'Thuê máy chế biến'],
+  '6271/334': ['NVK', 31, 'Lương quản lý bếp'],
+  '6277/335': ['NVK', 25, 'Trích trước tiền điện, nước bếp'],
+  '335/331': ['NVK', 28, 'Hoá đơn tiền điện, nước bếp đã trích trước'],
+  '154/621': ['KC', 31, 'Kết chuyển chi phí nguyên vật liệu trực tiếp'],
+  '154/622': ['KC', 31, 'Kết chuyển chi phí nhân công trực tiếp'],
+  '154/623': ['KC', 31, 'Kết chuyển chi phí máy chế biến'],
+  '154/6271': ['KC', 31, 'Kết chuyển lương quản lý bếp'],
+  '154/6277': ['KC', 31, 'Kết chuyển tiền điện, nước bếp'],
+  '632/154': ['XK', 31, 'Giá vốn món bếp chế biến'],
+  '6421/154': ['XK', 31, 'Xuất món làm suất ăn nhân viên, mời khách dùng thử'],
   '821/3334': ['NVK', 31, 'Thuế thu nhập doanh nghiệp phải nộp'],
 }
 /** Kết chuyển cuối kỳ: diễn giải theo tài khoản đối ứng với 911 */
@@ -73,13 +86,13 @@ export function dongNhatKy(thang: number, tenCh: string[], cheDo: CheDo): Row[] 
   const ten = new Map(heThongTk(cheDo).map(t => [t.so, t.ten]))
   const cuoiThang = new Date(2026, thang, 0).getDate()
   const dem: Record<string, number> = {}
-  return theoCuaHang(tenCh, () => soCai(thang).bt)
+  return theoCuaHang(tenCh, () => boTuChuyen(soCai(thang), cheDo).bt)
     .map(bt => ({ bt, ct: chungTu(bt) }))
     .sort((a, b) => a.ct[1] - b.ct[1])
-    .flatMap(({ bt: [tkNo, tkCo, tien], ct: [tienTo, n, dg] }): Row[] => {
+    .flatMap(({ bt: [tkNo, tkCo, tien, , locBt], ct: [tienTo, n, dg] }): Row[] => {
       dem[tienTo] = (dem[tienTo] ?? 0) + 1
       const ngay = `${pad(Math.min(n, cuoiThang))}/${pad(thang)}/2026`
-      const chung = { ngay, ngayCt: ngay, so: `${tienTo}26${pad(thang)}-${pad(dem[tienTo], 4)}`, dg }
+      const chung = { ngay, ngayCt: ngay, so: `${tienTo}26${pad(thang)}-${pad(dem[tienTo], 4)}`, dg, mcp: locBt?.mcp }   // mcp: mục chi phí, Sổ chi phí sản xuất, kinh doanh 9.2.1 chia cột theo mã này (T1197)
       const dong = (goc: string, doiUng: string) => { const tk = tkLa(goc, cheDo); return { ...chung, tk, tkDu: tkLa(doiUng, cheDo), tkLoc: `${tk} - ${ten.get(tk) ?? ''}` } }
       return [{ ...dong(tkNo, tkCo), no: tien }, { ...dong(tkCo, tkNo), co: tien }]
     })

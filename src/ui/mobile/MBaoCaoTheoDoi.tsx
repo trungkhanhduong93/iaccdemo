@@ -64,7 +64,7 @@ export const MUC_THEO_DOI: Record<string, MucTheoDoi[]> = {
     { ten: 'Bảng tính và phân bổ khấu hao', path: '/app/tscd/7-2-5', loai: 'bc' },
   ],
   'gia-thanh': [
-    { ten: 'Bảng tính giá thành', path: '/app/gia-thanh/9-2-1', loai: 'bc' },
+    { ten: 'Sổ chi phí sản xuất, kinh doanh', path: '/app/gia-thanh/9-2-1', loai: 'bc' },
   ],
   'tong-hop': [
     { ten: 'Bảng cân đối số phát sinh', path: '/app/tong-hop/10-2-1', loai: 'bc' },

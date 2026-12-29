@@ -11,9 +11,10 @@ import { CUA_HANG } from '../../data/mock'
 import { soQuyCn } from '../../modules/tien/SoQuy'
 import { dsTkTheoCheDo } from '../../modules/tong-hop/so-cai'
 import { soCaiTrongKhoang } from '../../modules/tong-hop/so-cai-nkc'
+import { soChiPhiTrongKhoang } from '../../modules/gia-thanh/so-chi-phi'
 import { soVatLieuTrongKhoang } from '../../modules/kho/so-chi-tiet-vat-lieu'
-import { CAU_HINH_BC, kyHieuBC, phienMotCh, tenBC, tenQuyTm } from '../../modules/bao-cao/danh-sach'
 import { khoXemNhaHang } from '../../modules/kho/xnt-nha-hang'
+import { CAU_HINH_BC, kyHieuBC, phienMotCh, tenBC, tenQuyTm } from '../../modules/bao-cao/danh-sach'
 import { layNguonXuat, xuatFile, type NguonXuat } from '../bao-cao/xuat'
 import { fold, money, moneyD, rutGonSo } from '../format'
 import { Icon } from '../Icon'
@@ -313,7 +314,7 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
     // Sổ cái: bỏ phát sinh ngoài khoảng ngày thì số dư đầu, cộng, số dư cuối của từng tài khoản phải tính lại (T1189)
     // Sổ chi tiết vật liệu cũng vậy với tồn đầu, tồn cuối (T1190)
     const viTri = (ngay: string) => { const t = docNgay(ngay).getTime(); return t < tuTime ? -1 : t > denTime ? 1 : 0 }
-    const rowsTheoNgay = maCode === '10.4.5' ? soCaiTrongKhoang(initialRows, viTri) : maCode === '5.2.8' && kieuGhiSo(s.cheDo) === 'noco' ? soVatLieuTrongKhoang(initialRows, viTri) : initialRows.filter(r => {
+    const rowsTheoNgay = maCode === '10.4.5' ? soCaiTrongKhoang(initialRows, viTri) : maCode === '9.2.1' ? soChiPhiTrongKhoang(initialRows, viTri) : maCode === '5.2.8' && kieuGhiSo(s.cheDo) === 'noco' ? soVatLieuTrongKhoang(initialRows, viTri) : initialRows.filter(r => {
       if (r._b || r._t) return true
       if (!r.ngay) return true
       const d = docNgay(String(r.ngay).split(' ')[0])
@@ -563,9 +564,9 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
       const giaTri = (isSoTienGui ? chonTk ?? chonQuy : chonQuy) ?? 'Tất cả'
       return giaTri === 'Tất cả' ? [] : [{ k: 'locQuy', nhan: 'Quỹ', giaTri }]
     }
-    return chipDieuKienKhac
     // Xuất nhập tồn nhà hàng luôn xem một kho: chưa chọn kho vẫn ghi rõ kho đang xem (T1196)
     if (maBcStr === '5.2.17' && !loc.locKho?.length) return [{ k: 'locKho', nhan: 'Kho', giaTri: khoXemNhaHang(loc, cn?.id) }, ...chipDieuKienKhac]
+    return chipDieuKienKhac
   }, [isSoQuy, isSoTienGui, chonQuy, chonTk, chipDieuKienKhac, maBcStr, loc, cn])
 
   return (

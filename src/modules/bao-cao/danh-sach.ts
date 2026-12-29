@@ -6,7 +6,7 @@ import { CUA_HANG, LY_CHI_PHI, LY_PHAN_BO_TEN, TK_NGAN_HANG } from '../../data/m
 import { cuaHangHienTai, dsDonVi, loaiHinhDv, type Session } from '../../app/session'
 import { DON_VI } from '../../data/mock'
 import { heThongTk } from '../danh-muc/he-thong-tk'
-import { dsTkCoSo } from './tai-khoan-chi-tiet'
+import { dsTkChiPhi, dsTkCoSo } from './tai-khoan-chi-tiet'
 import { thTT58 } from './tt58'
 import { DS_HANG_S2D, DS_NHOM_HANG_S2D, DS_QUY_S2E, KENH_BAN, KENH_NOI_BO } from './tt152'
 import { KHOA_LOC_NGUON, khoCuaCn, nhomCuaMa, LOC_BAN, LOC_KENH, LOC_KHO_BC, LOC_KHO_BC_MOT, LOC_MUA } from './loc-nguon'
@@ -182,7 +182,7 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
   '8.2.2': baoCao('ngang', { anKhongPS: true }),
   '8.2.3': baoCao('ngang', { anKhongPS: true }),
   '8.2.4': baoCao('ngang', { anKhongPS: true }),
-  '9.2.1': { loai: 'so', kho: 'ngang', anTam: ALL, kyHieu: { TT133: 'S17-DNN', TT99: 'S36-DN' } },
+  '9.2.1': { loai: 'so', kho: 'ngang', cheDo: ['TT133', 'TT99'], khoa: true, loc: [{ k: 'tkLoc', nhan: 'Tài khoản', kieu: 'chonNhieu', ds: (_, cd) => dsTkChiPhi(cd) }], kyHieu: { TT133: 'S17-DNN', TT99: 'S36-DN' }, ten: { TT133: 'Sổ chi phí sản xuất, kinh doanh', TT99: 'Sổ chi phí sản xuất, kinh doanh' }, congCot: ['tong', 'km_*'] },   // T1197
   '9.2.2': { loai: 'so', kho: 'ngang', anTam: ALL, kyHieu: { TT133: 'S18-DNN', TT99: 'S37-DN' } },
   '10.2.1': { loai: 'bctc', kho: 'ngang', anTam: ['TT152', 'TT58'], khoa: true, loc: [{ k: 'tkLoc', nhan: 'Tài khoản', kieu: 'chonNhieu' }], kyHieu: { TT133: 'F01-DNN', TT99: 'S06-DN' }, ten: { TT133: 'Bảng cân đối tài khoản', TT99: 'Bảng cân đối số phát sinh' } },
   '10.2.2': { loai: 'bctc', kho: 'doc', anTam: ['TT152'], khoa: true, th: [2, 4], kyHieu: { TT58: 'B01-DNSN', TT133: 'B01a-DNN', TT99: 'B01-DN' } },
@@ -262,8 +262,8 @@ const GIU_TT58 = ['2.2.5', '2.2.7', '3.2.5', '5.2.8', '6.2.4', '6.2.5', '7.2.1',
 const GIU_BCTC_TT = ['10.2.1', '10.2.2', '10.2.3', '10.2.4', '10.2.5', '10.2.6']
 /** Bộ sổ báo cáo TSCĐ theo TT99, TT133: 7.2.1..7.2.5 (T1131) */
 const GIU_TSCD_TT = ['7.2.1', '7.2.2', '7.2.3', '7.2.4', '7.2.5']
-/** Sổ kế toán theo TT99, TT133 (T1183, T1189, T1188, T1190): Sổ nhật ký chung, Sổ cái, Sổ nhật ký thu tiền, chi tiền, Sổ chi tiết vật liệu, Bảng tổng hợp chi tiết vật liệu (T1191) */
-const GIU_SO_TT = ['2.2.4', '10.4.5', '2.2.10', '2.2.11', '5.2.8', '5.2.16']
+/** Sổ kế toán theo TT99, TT133 (T1183, T1189, T1188, T1190): Sổ nhật ký chung, Sổ cái, Sổ nhật ký thu tiền, chi tiền, Sổ chi tiết vật liệu, Bảng tổng hợp chi tiết vật liệu (T1191), Sổ chi phí sản xuất, kinh doanh (T1197) */
+const GIU_SO_TT = ['2.2.4', '10.4.5', '2.2.10', '2.2.11', '5.2.8', '5.2.16', '9.2.1']
 /** Hộ kinh doanh TT152 (T179): S1a, S2a, S2b-HKD (3.2.5), S2c (10.4.1), S2d (5.2.8), S2e (2.2.7); doanh nghiệp gói Standard chạy TT58 nên không có các sổ này (T632) */
 const GIU_TT152_HKD = ['2.2.7', '3.2.5', '5.2.8', '10.4.1']
 export const giuBC = (code: string | undefined, cheDo: CheDo, hkd = false) =>
