@@ -1742,6 +1742,42 @@ Trum chốt 29/12/2026. Code chưa sửa theo quyết định này.
 - Báo cáo 5.2.5: thực tế xuất = tồn đầu + nhập - xuất ngoài bán hàng - tồn kiểm kê cuối kỳ. Không tính phiếu điều chỉnh sinh từ kiểm kê. Kho chưa kiểm kê thì ghi "Chưa kiểm kê".
 - Hoá đơn của phiếu xuất kho: Xuất huỷ không có; Xuất khác có; Xuất điều chuyển dùng phiếu xuất kho kiêm vận chuyển nội bộ (mẫu 6). Điện thoại đợt này chưa làm công tắc. Cửa hàng không nối FABi không được xuất (QD141).
 - Trang chủ Pro: thẻ Cơ cấu chi phí mở 9.2.1; thẻ Kết quả kinh doanh theo cửa hàng mở 10.2.3, lọc sẵn cửa hàng đang xem.
-- Thẻ Cơ cấu chi phí chia theo Mục chi phí: Nhân sự (CP01 tới CP03), Mặt bằng (CP04), Điện nước gas (CP05 tới CP07), Phí app (CP08), Marketing (CP09), Khấu hao (phát sinh Có 214), Khác.
+- Thẻ Cơ cấu chi phí chia theo Lý do nghiệp vụ, không theo Mục chi phí. Bảng chia nhóm ở QD162.
 - Tab Bàn làm việc ẩn "chứng từ chờ duyệt" và "hoá đơn đầu vào chờ hạch toán" tới khi làm 11.4, 11.5.
 - Xoá nút "Chốt theo tồn hệ thống" khỏi hộp Khoá sổ trên web và điện thoại (QD118).
+
+## QD162. Lý do nghiệp vụ thay Mục chi phí, hoá đơn phiếu kho, tài khoản mặc định (29/12/2026)
+
+Trum chốt 29/12/2026, theo 27 câu hỏi của anh Quý và phần kế toán đã trả lời. Code chưa sửa theo quyết định này.
+
+**Lý do nghiệp vụ thay Mục chi phí**
+
+- Danh mục 1.6 (Mục chi phí) giữ ẩn như T970. Mọi báo cáo đang lọc hoặc chia theo mục chi phí đổi sang Lý do nghiệp vụ (1.16), gồm cột chia khoản mục của 9.2.1 (`src/modules/gia-thanh/so-chi-phi.ts`) và bộ lọc ở `src/modules/bao-cao/danh-sach.ts`.
+- Thẻ Cơ cấu chi phí chỉ cộng số ghi vào tài khoản chi phí, không gồm giá vốn. Chia nhóm theo lý do:
+  - Nhân sự: CHI27 lương, CHI22 bảo hiểm, CHI04 đồng phục; bút toán không có lý do thì lấy đối ứng Có 334, 338.
+  - Mặt bằng: CHI14 thuê nhà.
+  - Điện, nước, gas: CHI24, CHI31, thêm lý do "Thanh toán tiền gas".
+  - Phí app: thêm lý do "Phí app giao đồ ăn".
+  - Marketing: CHI13.
+  - Khấu hao: đối ứng Có 214.
+  - Khác: phần còn lại.
+- Chi phí phân bổ từ 242 lấy lý do trên thẻ phân bổ. Các lý do chi phí ở trên dùng được cho hoá đơn mua dịch vụ.
+
+**Hoá đơn phiếu kho**
+
+- Xuất khác: mặc định giá bán của hàng cùng loại, thuế suất của hàng; không có giá bán thì lấy giá vốn. Sửa được giá, thuế suất, tiền thuế. Để 0đ khi là khuyến mại.
+- Xuất điều chuyển: mẫu số 6, ký hiệu loại N, tiền là giá vốn. Chưa tính giá thì lấy giá vốn gần nhất, chưa từng có giá thì ghi 0, không chặn phiếu. Xuất bán nội bộ xuất hoá đơn như bán hàng.
+
+**Báo cáo**
+
+- Cột "Năm trước" đổi tên thành "Kỳ trước": xem tháng lấy tháng trước, quý lấy quý trước, năm lấy năm trước (cùng ý QD140).
+- Bán nội bộ cùng mã số thuế: báo cáo cả công ty bỏ doanh thu, giá vốn nội bộ, bù trừ 1368 với 3368, trừ lãi nội bộ của hàng chưa bán khỏi tồn kho và lợi nhuận. Báo cáo từng cửa hàng giữ nguyên.
+- 12 mẫu công thức giữ nguyên, trừ các chỗ sửa ở QD161.
+
+**Hạch toán**
+
+- Giảm giá trên hoá đơn (TT99): Có 5111 đủ giá, Nợ 5211 phần giảm.
+- Nộp GTGT trực tiếp: cuối kỳ Nợ 5111 / Có 33311; thuế mua cộng vào giá nhập, không dùng 133. Hoá đơn mua không đủ điều kiện khấu trừ cũng cộng thuế vào giá nhập.
+- Xuất kho bán hàng: hàng chuyên bán lấy tài khoản giá vốn hàng bán; hàng chế biến lấy tài khoản chi phí của lý do "Xuất kho bán hàng".
+- Tài khoản mặc định nằm ở danh mục Lý do nghiệp vụ, sửa được trong danh mục và trên phiếu. Mặc định cần có, theo TT99 / TT133: phí ngân hàng 6427 / 6422; bán phế liệu 5118; xuất huỷ 632; mua tài sản cố định 211 / 2111; đầu tư mở rộng 2412; chi phí tại cửa hàng 6413, 6417, 6418 / 6421. `TK_LY_DO` trong `src/data/mock.ts` đang để khác (635, 711, 6422, 6424, 6422, 6427 và 6428).
+- TK 171 để lưỡng tính. 141, 1368, 3368 theo dõi theo đối tượng; 621, 622, 627 theo công việc và thành phẩm.
