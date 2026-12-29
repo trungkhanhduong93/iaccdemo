@@ -1706,7 +1706,7 @@ Trum chốt 29/12/2026 (T478). Standard, Plus giữ cách khoá theo cửa hàng
 - Màn nằm ở Hệ thống › Cài đặt › Khoá sổ, cùng chỗ với Standard, Plus.
 - Người dùng cấu hình cách khoá, chỉ chọn được một trong ba: theo cửa hàng, theo MST, theo phân hệ. Chọn theo phân hệ thì chọn tiếp phạm vi: từng cửa hàng hoặc toàn bộ MST.
 - Đơn vị chưa cấu hình thì khoá theo cửa hàng. Đổi cách khoá thì tháng đã khoá giữ nguyên, không tự mở, không tự khoá thêm.
-- Bố cục giữ như màn Khoá sổ Standard: bảng các tháng, chip trạng thái, khoá và mở khoá hàng loạt. Pro thêm nút Cách khoá sổ và ô chọn Phân hệ. Mẫu: `docs/thiet-ke/T478-khoa-so-pro.html`.
+- Bố cục giữ như màn Khoá sổ Standard: bảng các tháng, chip trạng thái, khoá và mở khoá hàng loạt. Pro thêm nút Đổi cách khoá, ô chọn Phân hệ, và tên cách khoá đang dùng cạnh tiêu đề (người chỉ có quyền xem cũng thấy). Mẫu: `docs/thiet-ke/T478-khoa-so-pro.html`.
 - Khoá theo phân hệ: Tổng hợp khoá sau cùng, khi các phân hệ khác của tháng đó đã khoá. Các phân hệ còn lại khoá theo thứ tự nào cũng được.
 - Phiếu dính hai phân hệ: một bên đã khoá thì không cho lưu, sửa, xoá.
 - Phân quyền chỉ có hai mức: được xem màn Khoá sổ, được thực hiện. Không chia quyền theo phân hệ.

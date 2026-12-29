@@ -11,6 +11,8 @@
 <style>
 /* Mới cho gói Pro */
 .ks-ph { min-width: 180px; }
+.ks-tua { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-width: 0; }
+.ks-ten-cach { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 8px; background: var(--tint); color: var(--blue-d); font-size: 13.5px; font-weight: 600; }
 .ks-cach { display: flex; flex-direction: column; gap: 8px; }
 .ks-cach-o { border: 1px solid var(--line); border-radius: 12px; }
 .ks-cach-o.on { border-color: var(--blue); background: var(--hdb-chan); }
@@ -185,10 +187,10 @@ function ve() {
         : d.t === d.min && d.min === d.max ? `<button class="btn sm" data-mo="${d.t}">Mở khoá</button>` : ''
     return `<tr class="${d.tt === 'mo' ? 'ks-dong-mo' : ''}"><td class="ks-cot-stt dim">${i + 1}</td><td><b>Tháng ${d.t}</b></td><td>${chipTT}</td><td>${d.tt === 'khoa' ? (l ? AI : '—') : ''}</td><td class="dim">${d.tt === 'khoa' ? l || '—' : ''}</td><td class="ks-cot-hd">${nut}</td></tr>`
   }
-  $('#man').innerHTML = `<div class="page"><div class="ph"><div style="min-width:0"><h1>Khoá sổ</h1></div><div class="ph-act">
+  $('#man').innerHTML = `<div class="page"><div class="ph"><div class="ks-tua"><h1>Khoá sổ</h1><span class="ks-ten-cach">Khoá ${CACH[cach]}</span></div><div class="ph-act">
     <button class="btn" data-x="ls">${IC.gio}Lịch sử khoá sổ</button>
-    ${lam ? `<button class="btn" data-x="cach">Cách khoá sổ</button><button class="btn" data-x="moLoat">${IC.khoa}Mở khoá hàng loạt</button><button class="btn acc" data-x="khoaLoat">${IC.khoa}Khoá sổ hàng loạt</button>` : ''}</div></div>
-  <div class="stack"><div class="note ok">${IC.khoa}<div><b>Đang khoá ${CACH[cach]}.</b> Phiếu trong tháng đã khoá chỉ xem được, không sửa, không xoá. ${GIOI_THIEU[cach]} Cần sửa thì bấm Mở khoá và ghi lý do.</div></div>
+    ${lam ? `<button class="btn" data-x="cach">Đổi cách khoá</button><button class="btn" data-x="moLoat">${IC.khoa}Mở khoá hàng loạt</button><button class="btn acc" data-x="khoaLoat">${IC.khoa}Khoá sổ hàng loạt</button>` : ''}</div></div>
+  <div class="stack"><div class="note ok">${IC.khoa}<div>Phiếu trong tháng đã khoá chỉ xem được, không sửa, không xoá. ${GIOI_THIEU[cach]} Cần sửa thì bấm Mở khoá và ghi lý do.</div></div>
   <section class="card"><div class="ks-thanh-loc"><div class="ds-chips">${chip('all', 'Tất cả', 'blue', D.length)}${chip('chua', 'Chưa khoá sổ', 'amber', D.filter(chua).length)}${chip('khoa', 'Đã khoá sổ', 'green', D.filter(d => d.tt === 'khoa').length)}</div><span class="grow"></span>
     ${theoPH() ? chon('ks-ph', 'Phân hệ', 'cPH', xemPH, [['all', 'Tất cả phân hệ'], ...PH.map(p => [p.k, p.ten])]) : ''}
     ${chon('ks-nam', 'Năm', 'cNam', String(nam), [['2026', 'Năm 2026'], ['2025', 'Năm 2025']])}
