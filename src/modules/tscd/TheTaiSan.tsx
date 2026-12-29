@@ -437,7 +437,7 @@ export function TheTaiSan({ ma, hop, onDong }: { ma?: string; hop?: 'dg' | 'dc' 
 
               <div className="stack">
                 <div className="f">
-                  <label htmlFor="tscd-so-phieu">Số phiếu</label>
+                  <label htmlFor="tscd-so-phieu">Số phiếu TSCĐ</label>
                   <input id="tscd-so-phieu" className="inp" readOnly value={soTangHien} />
                 </div>
                 <div className="f">

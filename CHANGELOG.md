@@ -4,7 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 29/12/2026
 
-- T1192: Web gói Pro, thẻ tài sản cố định: phần dưới chia 3 tab Quá trình sử dụng, Lịch khấu hao, Lịch sử. Số phiếu ghi tăng hiện ở Thông tin chung, ô Diễn giải kéo hết bề ngang.
+- T1192: Web gói Pro, thẻ tài sản cố định: phần dưới chia 3 tab Quá trình sử dụng, Lịch khấu hao, Lịch sử. Số phiếu ghi tăng hiện ở ô Số phiếu TSCĐ, ô Diễn giải kéo hết bề ngang.
 - T1193: Web gói Pro, thẻ tài sản cố định: tab Lịch sử ghi ai thêm thẻ, sửa ô nào từ giá trị cũ sang giá trị mới, lập hoặc huỷ biến động, tính hoặc xoá khấu hao từng tháng.
 - T1187: Điện thoại, gói Plus và Pro: Trang chủ gọn lại. Ô chọn cửa hàng nằm cùng hàng với tab Quản trị, Cần theo dõi. Ô chọn tháng nằm ngay trên thẻ Doanh thu.
 - T1187: Điện thoại, mọi gói: dải báo hết hạn, dải trải nghiệm và khung Thao tác nhanh thấp hơn trước, nên số liệu hiện ngay màn đầu.
