@@ -1720,8 +1720,8 @@ Trum chốt 29/12/2026. Code chưa sửa theo quyết định này.
 
 - Không bù trừ giữa các tài khoản, các đối tượng: dư Nợ vào tài sản, dư Có vào nguồn vốn. 1388 và 3388 cũng vậy.
 - TT99, thêm dòng cho tài khoản còn thiếu: 332 vào 313; 1383 dư Nợ vào 163; 21511 vào 232; 215121 vào 234; 215122 vào 235 (số âm); 2152 vào 151 ngắn hạn, 236 dài hạn; 2153 vào 152 ngắn hạn, 237 dài hạn; 2295 vào 153 ngắn hạn, 238 dài hạn (số âm).
-- Số dư ngược chiều, ghi theo thứ tự mã TT99 / mã TT133: 334 dư Nợ 135 / 134; 3381 tới 3387 dư Nợ 135 / 134; 141 dư Có 320 / 315; 1368 dư Có 317 / 315; 3368 dư Nợ 133 / 134; 341 dư Nợ 135 / 134.
-- 341 dư Nợ thì cảnh báo khi lập báo cáo. Mã vay (339 của TT99, 316 của TT133) chỉ lấy số dư Có theo từng đối tượng.
+- Số dư ngược chiều, ghi theo thứ tự mã TT99 / mã TT133: 334 dư Nợ 135 / 134; 3381 tới 3387 dư Nợ 135 / 134; 141 dư Có 320 / 315; 1368 dư Có 317 / 315; 3368 dư Nợ 133 / 134; 341 dư Nợ 135 / 134. Thông tư không ghi rõ 141 dư Có, 1368 dư Có, 3368 dư Nợ, 341 dư Nợ: bốn khoản này xếp theo tính chất công nợ.
+- 341 dư Nợ thì cảnh báo khi lập báo cáo. Mã vay (321, 339 của TT99, 316 của TT133) chỉ lấy số dư Có theo từng đối tượng.
 - Mã 411 chỉ lấy 4111. Dữ liệu mẫu chuyển vốn góp từ 411 sang 4111 cùng lúc.
 
 **B03 trực tiếp, cả hai chế độ**
@@ -1738,7 +1738,7 @@ Trum chốt 29/12/2026. Code chưa sửa theo quyết định này.
 **Phần khác**
 
 - Tắt "Đồng bộ tiền bán hàng" thì chỉ ngừng tạo phiếu thu, đơn vẫn ghi doanh thu, trừ kho, xuất hoá đơn. Đơn khách lẻ ghi công nợ vào đối tượng "Khách lẻ", không báo quá hạn. Kế toán lập phiếu thu gộp theo ngày.
-- Sổ tài khoản (2.2.2) theo mẫu S38-DN (TT99), S19-DNN (TT133). Chi tiết chi phí trả trước (8.2.1) dùng mẫu nội bộ, còn lại = nguyên giá - đã phân bổ đầu kỳ - phân bổ trong kỳ. Tổng hợp chi phí phát sinh (9.2.1) giữ bản T1197.
+- Sổ tài khoản (2.2.2) theo mẫu S38-DN (TT99), S19-DNN (TT133). Chi tiết chi phí trả trước (8.2.1) dùng mẫu nội bộ, còn lại = giá trị ban đầu - đã phân bổ đầu kỳ - phân bổ trong kỳ. Tổng hợp chi phí phát sinh (9.2.1) giữ bản T1197.
 - Báo cáo 5.2.5: thực tế xuất = tồn đầu + nhập - xuất ngoài bán hàng - tồn kiểm kê cuối kỳ. Không tính phiếu điều chỉnh sinh từ kiểm kê. Kho chưa kiểm kê thì ghi "Chưa kiểm kê".
 - Hoá đơn của phiếu xuất kho: Xuất huỷ không có; Xuất khác có; Xuất điều chuyển dùng phiếu xuất kho kiêm vận chuyển nội bộ (mẫu 6). Điện thoại đợt này chưa làm công tắc. Cửa hàng không nối FABi không được xuất (QD141).
 - Trang chủ Pro: thẻ Cơ cấu chi phí mở 9.2.1; thẻ Kết quả kinh doanh theo cửa hàng mở 10.2.3, lọc sẵn cửa hàng đang xem.
