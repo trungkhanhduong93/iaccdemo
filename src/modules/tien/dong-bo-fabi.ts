@@ -4,7 +4,8 @@
 // Phiếu có ngày thuộc kỳ đã khoá sổ của cửa hàng cũng chờ, mở khoá sổ thì tự vào (T691).
 import type { Row } from '../types'
 import type { Session } from '../../app/session'
-import { CUA_HANG, daKhoaSo } from '../../data/mock'
+import { CUA_HANG } from '../../data/mock'
+import { daKhoaSoPh } from '../../app/khoa-so'
 import { DS_PTTT, DS_QUY_TIEN_112 } from '../danh-muc/data'
 import { soFabi } from '../ban-hang/ChungTuBanHang'
 
@@ -88,7 +89,7 @@ export function phieuThuChiFabi(s: SDongBo) {
     const laTm = pttt === 'TM'
     const loaiCho = kieu === 'thu' ? (laTm ? 'thu' : 'bc') : (laTm ? 'chi' : 'unc')
     const tenLoaiCho = laTm ? (kieu === 'thu' ? 'Thu tiền mặt' : 'Chi tiền mặt') : (kieu === 'thu' ? 'Thu ngân hàng' : 'Chi ngân hàng')
-    if (daKhoaSo(ngay, cn)) { const [, m, y] = ngay.split('/'); khoa.push({ ma, cn: tenCn, pttt: tenPt, dienGiai: dg, tien, ngay, gio, kieu, lyDo: 'khoa', chiTiet: `Tháng ${m}/${y} của ${ngan} đã khoá sổ`, maPttt: pttt, loai: loaiCho, tenLoai: tenLoaiCho }); return }
+    if (daKhoaSoPh(ngay, cn, ['tien'])) { const [, m, y] = ngay.split('/'); khoa.push({ ma, cn: tenCn, pttt: tenPt, dienGiai: dg, tien, ngay, gio, kieu, lyDo: 'khoa', chiTiet: `Tháng ${m}/${y} của ${ngan} đã khoá sổ`, maPttt: pttt, loai: loaiCho, tenLoai: tenLoaiCho }); return }
     if (!maQuy) { cho.push({ ma, cn: tenCn, pttt: tenPt, dienGiai: dg, tien, ngay, gio, kieu, lyDo: 'map', chiTiet: `${tenPt} của ${ngan} chưa gán quỹ`, maPttt: pttt, loai: loaiCho, tenLoai: tenLoaiCho }); return }
     const quy = quyTheoMa(maQuy)
     const nh = quy.loai === 'Ngân hàng'

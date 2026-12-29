@@ -6,7 +6,8 @@ import { quyTrinh } from './quy-trinh'
 import { BoSungThongTinThe, GhiTangHangLoat, useCanhBaoCho } from './GhiTangHangLoat'
 import { goiHienTaiNgoai, tuDongPhanBoHienTai } from '../../app/session'
 import { THE_PHAN_BO, kyDaHet, thieuThongTin, dongChiTietDs, moRongThe, lichDong, bangPhanBo, bangKePhanBo, loaiTheTheoGoi, boKichHoatPhanBo, daPhanBoKy, daPhanBoToiKy, kichHoatPhanBo, useKyNayTheoGoi, veChiTietThe } from './the-phan-bo'
-import { CCDC_HANG, CUA_HANG, daKhoaSo } from '../../data/mock'
+import { CCDC_HANG, CUA_HANG } from '../../data/mock'
+import { daKhoaSoPh } from '../../app/khoa-so'
 import { GOC_THE } from './goc-mau'
 import { baoDoiDanhMuc } from '../../ui/generic/danhMucStore'
 
@@ -95,7 +96,7 @@ function tonKyTruoc(the: Row[], ky: number): { tuKy: number; soThe: string[] } |
 }
 const tenKy = (ky: number) => `tháng ${ky % 100}/${Math.floor(ky / 100)}`
 /** Kỳ yyyymm đã khoá sổ chưa: Phân bổ và Xoá phân bổ cùng một điều kiện (T438) */
-const kyKhoa = (ky: number) => daKhoaSo(`01/${ky % 100}/${Math.floor(ky / 100)}`)
+const kyKhoa = (ky: number) => daKhoaSoPh(`01/${ky % 100}/${Math.floor(ky / 100)}`, undefined, ['ts'])
 
 /** dd/mm/yyyy -> yyyymm; kỳ liền trước của yyyymm */
 const thangCua = (d: string) => { const [, m, y] = d.split('/').map(Number); return y * 100 + m }

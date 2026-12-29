@@ -16,7 +16,8 @@ import { tkCongNoDoiTuong, bosungDinhKhoan, dongTheTuGoc, tkChiPhiCuaLy, chuanCh
 import { heThongTk, locTkChiTiet } from '../../modules/danh-muc/he-thong-tk'
 import { CHE_DO, type CheDo } from '../../app/che-do'
 import { tkTheoCheDo } from '../../modules/tong-hop/so-cai'
-import { CUA_HANG, HANG, HOM_NAY, KHACH, KHO, LY_BAN_HANG, LY_BAN_NOI_BO, LY_CAN_DOI_TUONG, LY_DO, NCC, NHAN_VIEN, NVL, TK_NGAN_HANG, daKhoaSo, khoaSoDenCua, dungCho } from '../../data/mock'
+import { CUA_HANG, HANG, HOM_NAY, KHACH, KHO, LY_BAN_HANG, LY_BAN_NOI_BO, LY_CAN_DOI_TUONG, LY_DO, NCC, NHAN_VIEN, NVL, TK_NGAN_HANG, dungCho } from '../../data/mock'
+import { chanLuuPhieu, khoaSoDenPh, loiKhoaTien, mocKhoaPhieu, phieuDaKhoa } from '../../app/khoa-so'
 import { laLyChiPhi, laLyPhanBo, laMaCcdc } from './danhMucStore'
 import { DS_PTTT } from '../../modules/danh-muc/data'
 import { ThongBao, type ThongBaoProps } from '../ThongBao'
@@ -98,7 +99,8 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const [lyDoHd, setLyDoHd] = useState(String(r0?._lyDoHd ?? ''))
   const [thuLuuHd, setThuLuuHd] = useState(false)
   const [xemGoc, setXemGoc] = useState(false)
-  const khoaKy = !moi && !!row && daKhoaSo(row.ngay, row.cn)   // phiếu thuộc tháng đã khoá sổ của cửa hàng (T19): chỉ xem, không sửa, không xoá (T315)
+  const khongKhoPh = Boolean(theoLoai(cfgMan, row?.loai ?? sp.get('loai') ?? undefined).khongXuatKho)   // phiếu không đụng Kho thì khoá phân hệ Kho không chặn (T478)
+  const khoaKy = !moi && !!row && phieuDaKhoa(mod.key, row, khongKhoPh)   // phiếu thuộc tháng đã khoá sổ của cửa hàng (T19): chỉ xem, không sửa, không xoá (T315)
   const khoaDc = dsDcCon(row).length > 0 || laPhieuDongBo(mod.key, row, s.goi)   // phiếu kiểm kê đã sinh phiếu Xuất, Nhập điều chỉnh (T657), phiếu đồng bộ từ FABi, IVT (QD146): không sửa, vẫn xoá được
   // Phiếu nhập điều chuyển chờ nhập (T748): mở ra là sửa được thực nhận, bấm Nhập kho; không có nút Sửa, Huỷ
   const ndcCho = cfgMan.dieuChuyen === 'ndc' && row?.ttSx === 'cho'
@@ -870,6 +872,8 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   const tenThanhToan = chiTt ? 'Thanh toán ngay' : 'Thu tiền ngay'
   function lapThanhToan(ht: 'tienmat' | 'chuyenkhoan', quyTt: string, ngay: string, tien: number, dg: string) {
     if (!row) return
+    const loiKhoa = loiKhoaTien(ngay, cuaHang)   // T478
+    if (loiKhoa) { toast(loiKhoa, { loai: 'loi' }); return }
     const loai = ht === 'tienmat' ? (chiTt ? 'chi' : 'thu') : (chiTt ? 'unc' : 'bc')
     const so = soKeTiep(MAN_THU_CHI, `${TIEN_TO_CT_TT[loai]}2610-`)
     const id = `moi-${Date.now()}-tt`
@@ -901,6 +905,9 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
       toast(`Ngày chứng từ phải từ ngày đầu năm ${ngayDauNam(s)} trở đi`, { loai: 'loi' })
       return
     }
+    // Gói Pro: ngày phiếu thuộc tháng đã khoá của một cửa hàng hoặc một phân hệ trên phiếu thì không lưu (T478)
+    const chanKhoa = chanLuuPhieu(mod.key, { ngay: ngayCt, cn: cuaHang, _httt: hinhThucTt, _cnNhan: laBnb ? cnNhanBnb : dcn === 'xdc' ? cnNhan : '', _cnXuat: laBnb ? cnXuatBnb : dcn === 'ndc' ? nguonDc.cn : '' }, khongKhoPh)
+    if (chanKhoa) { setChan({ ...chanKhoa, nut: { ten: 'Đóng', onClick: () => setChan(null) } }); return }
     // Phiếu thu, chi chỉ bắt buộc đối tượng khi lý do là thu nợ, đi vay, chi công nợ, cho vay (T330)
     // Chứng từ khác: Lý do nghiệp vụ bắt buộc
     if (laCtk && !lyDo.trim()) { toast('Chọn Lý do nghiệp vụ', { loai: 'loi' }); return }
@@ -1175,13 +1182,13 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     if (!row || khoaSua) return
     // Chứng từ gây chặn có link mở thẳng, lấy đường dẫn từ dòng Tham chiếu (T889)
     const toiCt = (so: string) => { const to = dsThamChieu.find(c => c.so === so)?.to; return to ? () => { setChan(null); nav(to) } : undefined }
-    if (daKhoaSo(row.ngay, row.cn)) {
-      const k = khoaSoDenCua(row.cn), thang = String(row.ngay ?? '').slice(3)
+    if (khoaKy) {
+      const k = mocKhoaPhieu(mod.key, row, khongKhoPh), thang = String(row.ngay ?? '').slice(3)
       setChan({ nhan: 'Không xoá được', tieuDe: `${row.so} nằm trong tháng đã khoá sổ`,
         moTa: `Báo cáo tháng ${thang} đã chốt. Xoá phiếu sẽ làm báo cáo đã nộp khác số trên phần mềm.`,
         duKien: [{ nhan: 'Ngày phiếu', gt: String(row.ngay ?? '') }, { nhan: 'Đã khoá sổ đến', gt: `Tháng ${String(k.thang).padStart(2, '0')}/${k.nam}` }],
         buoc: [`Mở khoá tháng ${thang}, ghi lý do.`, 'Xoá phiếu, tính lại giá vốn, khoá sổ lại.'],
-        nut: { ten: `Mở khoá tháng ${thang}`, onClick: () => { setChan(null); nav(s.goi === 'PR' ? '/app/tong-hop/10-1-6' : '/app/he-thong/khoa-so') } } })
+        nut: { ten: `Mở khoá tháng ${thang}`, onClick: () => { setChan(null); nav('/app/he-thong/khoa-so') } } })
     }
     else if (laBnb && row._phieuMua) {   // Mua nội bộ đã nhập kho thì không xoá được Bán nội bộ; còn Chờ nhập thì xoá được, xoá luôn phiếu mua
       const m = mnbCuaBnb(row), mo = m ? toiCt(String(m.so)) : undefined
@@ -2469,7 +2476,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
         (the => <ThongBao loai="chan" tieuDe="Phiếu đã sinh thẻ chi phí phân bổ"
           moTa="Số tiền trên phiếu đang được chia dần vào chi phí các tháng. Sửa phiếu thì lịch phân bổ sai theo."
           duKien={[{ nhan: 'Phiếu đang mở', gt: row.so as string }, { nhan: 'Thẻ phân bổ', gt: the.join(', ') },
-            (k => ({ nhan: 'Đã khoá sổ đến', gt: `Tháng ${String(k.thang).padStart(2, '0')}/${k.nam}` }))(khoaSoDenCua(row.cn))]}
+            (k => ({ nhan: 'Đã khoá sổ đến', gt: `Tháng ${String(k.thang).padStart(2, '0')}/${k.nam}` }))(khoaSoDenPh(row.cn, ['ts']))]}
           buoc={[lyDoKhongXoaTheCuaPhieu(row) ?? <>Mở thẻ <b>{the[0]}</b>, bấm Xoá.</>, 'Quay lại phiếu, sửa rồi lưu. Phần mềm hỏi tạo lại thẻ.']}
           nut={{ ten: `Mở thẻ ${the[0]}`, onClick: () => { setHoiKhongSua(false); nav(`/app/ccdc/8-1-1?mo=${the[0]}`, { state: { veGoc: `${path}/${row.id}` } }) } }}   // xoá thẻ xong về lại phiếu ở chế độ sửa (T439)
           onDong={() => setHoiKhongSua(false)} />)(theCuaPhieu(row))
@@ -2623,7 +2630,7 @@ function TongDay({ tong, soDong }: { tong: number; soDong: number }) {
 
 /** Tháng ghi nhận chi phí chọn được: tháng của ngày chứng từ rồi lùi về các tháng trước, dừng ở tháng đã khoá sổ */
 export function thangLaiLo(ngay: string, ch?: string): string[] {
-  const k = khoaSoDenCua(ch)   // mốc khoá của cửa hàng trên phiếu (T19)
+  const k = khoaSoDenPh(ch, ['th'])   // mốc khoá của cửa hàng trên phiếu (T19)
   const [, m0, y0] = ngay.split('/').map(Number)
   if (!m0 || !y0) return []
   const ds: string[] = []

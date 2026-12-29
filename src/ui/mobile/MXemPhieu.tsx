@@ -18,7 +18,8 @@ import { SX, TT_SX } from '../../modules/kho/san-xuat'
 import { DCN } from '../../modules/kho/dieu-chuyen'
 import { MAN_DC } from '../../modules/kho/dieu-chinh'
 import { laPhieuDongBo } from '../../modules/mua-hang/dong-bo-ivt'
-import { CUA_HANG, KHOAN_MUC, LY_DO, TK_NGAN_HANG, daKhoaSo, khoaSoDenCua, dungCho } from '../../data/mock'
+import { CUA_HANG, KHOAN_MUC, LY_DO, TK_NGAN_HANG, dungCho } from '../../data/mock'
+import { khoaSoDenPh, mocKhoaPhieu, phieuDaKhoa } from '../../app/khoa-so'
 import { apKhoPhieu, ctTtCon, dsDcCon, dsTraCon, dsTtCon, MAN_TRA_MUA, ghiNhatKy, soDaTra, soKeTiep, suaPhieu, themPhieu, ttThamChieu, xoaPhieu } from '../generic/daXoa'
 import { MAN_THU_CHI, TEN_CT_TT, TIEN_TO_CT_TT, lyDoKhongXoaTheCuaPhieu, theCuaPhieu, xoaTheCuaPhieu, type TraTu } from '../generic/ChungTuForm'
 import { MLichSu } from './MLichSu'
@@ -455,9 +456,9 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
     } else if (k === 'xoa') {
       // Lỗi chặn có chứng từ: hộp chặn thay toast (T889, Chan.html hộp 5, 6)
       const ngayCt = String(row.ngay ?? '').split(' ')[0]
-      const kk = khoaSoDenCua(row.cn)
+      const kk = mocKhoaPhieu(mod.key, row, cfg.khongXuatKho)
       const thangKhoa = `${String(kk.thang).padStart(2, '0')}/${kk.nam}`
-      const moKhoaSo = { ten: 'Mở màn khoá sổ', onClick: () => { setChan(null); nav(s.goi === 'PR' ? '/app/tong-hop/10-1-6' : '/app/he-thong/khoa-so') } }
+      const moKhoaSo = { ten: 'Mở màn khoá sổ', onClick: () => { setChan(null); nav('/app/he-thong/khoa-so') } }
       const dong = { ten: 'Đóng', onClick: () => setChan(null) }
       if (row._kh) {
         setChan({
@@ -465,7 +466,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
           tieuDe: 'Chứng từ do Tính khấu hao sinh ra, xoá ở màn Tính khấu hao.',
           nut: { ten: 'Mở Tính khấu hao', onClick: () => { setChan(null); nav('/app/tscd/7-1-3') } },
         })
-      } else if (daKhoaSo(String(row.ngay), row.cn)) {
+      } else if (phieuDaKhoa(mod.key, row, cfg.khongXuatKho)) {
         setChan({
           nhan: 'Không xoá được', tieuDe: `${row.so} nằm trong tháng đã khoá sổ`,
           moTa: `Báo cáo tháng ${ngayCt.slice(3)} đã chốt. Xoá phiếu sẽ làm báo cáo đã nộp khác số trên phần mềm.`,
@@ -1699,7 +1700,7 @@ const ThanPhieu: FC<ScreenProps & { row: Row; chiXem?: boolean }> = ({ sc, mod, 
 
       {/* Phiếu chi còn thẻ chi phí phân bổ: không sửa, mở thẻ để xoá; xoá thẻ xong về phiếu ở chế độ sửa (T475, theo T439) */}
       {hoiKhongSua && (() => {
-        const kk = khoaSoDenCua(row.cn)
+        const kk = khoaSoDenPh(row.cn, ['ts'])
         const moThe = () => { setHoiKhongSua(false); nav(`/app/ccdc/8-1-1?mo=${theCuaPhieu(row)[0]}`, { state: { veGoc: `${path}/${row.id}` } }) }
         return (
           <ThongBao

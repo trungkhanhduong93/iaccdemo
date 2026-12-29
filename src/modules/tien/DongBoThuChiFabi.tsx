@@ -11,7 +11,8 @@ import { Icon } from '../../ui/Icon'
 import { HopDongBo } from '../../ui/HopDongBo'
 import { NutDongBo } from '../../ui/CongCuDs'
 import { dmy, locSo } from '../../ui/format'
-import { daKhoaSo, CUA_HANG } from '../../data/mock'
+import { CUA_HANG } from '../../data/mock'
+import { daKhoaSoPh } from '../../app/khoa-so'
 import { phanDaVe, useDongBoFabi } from '../home/NhacDonViMoi'
 import { khoiPhucPhieu, laDaXoa } from '../../ui/generic/daXoa'
 import { batDongBoThuChi, phieuThuChiFabi, type PhieuChoFabi } from './dong-bo-fabi'
@@ -82,7 +83,7 @@ export function NutDongBoThuChiFabi() {
             const trongKy = (p: { cn?: unknown; ngay?: unknown }) => tenChon.includes(String(p.cn)) && ngayCua(String(p.ngay)) >= tu && ngayCua(String(p.ngay)) <= den
             const conCho = [...cho, ...khoa].filter(trongKy).length
             // Phiếu đã xoá trên Accounting chỉ về lại khi tích Đồng bộ lại phiếu đã có (QD146)
-            const layLai = lamLai && chon.length > 1 ? da.filter(p => laDaXoa(MAN_THU_CHI, p.id) && trongKy(p) && !daKhoaSo(String(p.ngay), String(p.cn))).map(p => String(p.id)) : []
+            const layLai = lamLai && chon.length > 1 ? da.filter(p => laDaXoa(MAN_THU_CHI, p.id) && trongKy(p) && !daKhoaSoPh(String(p.ngay), String(p.cn), ['tien'])).map(p => String(p.id)) : []
             if (layLai.length) khoiPhucPhieu(MAN_THU_CHI, layLai)
             const vao = Math.max(0, lan.cho - tong) + layLai.length
             ketQuaRef.current = { vao, conCho }

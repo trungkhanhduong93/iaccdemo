@@ -1,3 +1,5 @@
+import { chanLuuPhieu } from '../../app/khoa-so'
+import { ThongBao } from '../ThongBao'
 import { useEffect, useMemo, useRef, useState, type FC } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { Row, ScreenProps } from '../../modules/types'
@@ -416,6 +418,7 @@ const ThanLapPhieuKho: FC<ThanLapPhieuKhoProps> = ({ sc, mod, id, row }) => {
   }, [laKk, laDc, loaiKey, laSx, sx, laDcn, dcn, sc])
 
   const cnChon = cuaHangHienTai(s)
+  const [chanKhoa, setChanKhoa] = useState<ReturnType<typeof chanLuuPhieu>>(null)   // tháng đã khoá sổ (T478)
   const [cuaHang, setCuaHang] = useState(() => {
     if (gocData?.cn) return String(gocData.cn)
     if (cnChon?.ten) return cnChon.ten
@@ -907,6 +910,8 @@ const ThanLapPhieuKho: FC<ThanLapPhieuKhoProps> = ({ sc, mod, id, row }) => {
       toast(`Ngày chứng từ phải từ ngày đầu năm ${ngayDauNam(s)} trở đi`)
       return
     }
+    const chan = (dangSua && row && chanLuuPhieu(mod.key, row)) || chanLuuPhieu(mod.key, { ...(row ?? {}), ngay: ngayChiTiet, cn: cuaHang, ...(dcn === 'xdc' ? { _cnNhan: cnNhan } : {}) })   // T478
+    if (chan) { setChanKhoa(chan); return }
 
     const man = `${mod.key}/${sc.slug}`
     const idLuu = dangSua ? String(row!.id) : `moi-${Date.now()}`
@@ -2220,7 +2225,7 @@ const ThanLapPhieuKho: FC<ThanLapPhieuKhoProps> = ({ sc, mod, id, row }) => {
       {/* ── BẢNG CHỌN ── */}
       {renderCacBangChon()}
 
-
+      {chanKhoa && <ThongBao loai="chan" {...chanKhoa} nut={{ ten: 'Đóng', onClick: () => setChanKhoa(null) }} onDong={() => setChanKhoa(null)} />}
     </div>
   )
 }

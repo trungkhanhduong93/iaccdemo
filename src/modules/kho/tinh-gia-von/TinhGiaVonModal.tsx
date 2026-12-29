@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from 'react'
 import { createPortal } from 'react-dom'
+import { phKhoaThang } from '../../../app/khoa-so'
+import { useSession } from '../../../app/session'
 import { ChonHaiCot } from '../../../ui/ChonHaiCot'
 import { ChonThang } from '../../../ui/ChonThang'
 import { DsMaLoiGiaVon } from './DsMaLoiGiaVon'
@@ -27,6 +29,7 @@ export function TinhGiaVonModal(props: {
   onXong: (kq: KetQuaTinh) => void
 }): JSX.Element {
   const { thangDau, onDong, onXong } = props
+  const { toast } = useSession()
 
   const [thang, setThang] = useState<Thang | null>(thangDau)
   const [chonKho, setChonKho] = useState<string[]>([])
@@ -90,6 +93,7 @@ export function TinhGiaVonModal(props: {
       setLoiThang(true)
       return
     }
+    if (phKhoaThang(thang.t, thang.n, 'kho')) { toast(`Phân hệ Kho đã khoá sổ tháng ${thang.t}/${thang.n}, mở khoá trước`, { loai: 'loi' }); return }   // T478
     setLoiThang(false)
     if (henRef.current) clearInterval(henRef.current)
     if (henDungRef.current) clearTimeout(henDungRef.current)

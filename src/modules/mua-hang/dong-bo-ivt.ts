@@ -3,7 +3,8 @@
 // Chỉ chạy khi người dùng bấm Đồng bộ IVT. Phiếu thuộc kỳ đã khoá sổ thì chờ, mở khoá sổ rồi đồng bộ lại.
 import type { Goi } from '../../app/plan'
 import type { Row } from '../types'
-import { CUA_HANG, NCC, NVL, daKhoaSo } from '../../data/mock'
+import { CUA_HANG, NCC, NVL } from '../../data/mock'
+import { daKhoaSoPh } from '../../app/khoa-so'
 import { rng } from '../../ui/format'
 import { tongDong, type Dong } from '../../ui/generic/gen'
 import { ghiNhatKy, laDaXoa, napPhieu, phieuPhien, soKeTiep } from '../../ui/generic/daXoa'
@@ -104,7 +105,7 @@ export function dongBoIvt(man: ManIvt, ds: PhieuIvt[], lamLai: boolean, ai: stri
   for (const p of ds) {
     const id = `ivt-${p.ma}`, daCo = Boolean(phieuPhien(MAN[p.loai], id)), daXoa = laDaXoa(MAN[p.loai], id)
     if (daCo && !lamLai) continue
-    if (daKhoaSo(p.ngay, p.cn)) {
+    if (daKhoaSoPh(p.ngay, p.cn, ['mb', 'kho'])) {
       if (!daCo || daXoa) dangCho[man].add(p.ma)   // phiếu đang có trong kỳ khoá sổ thì giữ nguyên
       continue
     }

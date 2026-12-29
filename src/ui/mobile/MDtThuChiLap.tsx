@@ -32,6 +32,7 @@ import { ghiTraNo, phieuMuaConNo, type TraNo } from '../generic/BangTraNoNcc'
 import { useBanPhieu } from '../generic/daXoa'
 import { MTraNoNcc } from './MTraNoNcc'
 import { ThongBao } from '../ThongBao'
+import { chanLuuPhieu } from '../../app/khoa-so'
 
 export interface MDtThuChiLapProps extends ScreenProps {
   id?: string
@@ -86,6 +87,7 @@ const dsDoiTuongDm = (): DoiTuongDm[] => getAllCatalogRows('1.5').map(d => {
 
 export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp }) => {
   const { s, toast } = useSession()
+  const [chanKhoa, setChanKhoa] = useState<ReturnType<typeof chanLuuPhieu>>(null)   // tháng đã khoá sổ (T478)
   const nav = useNavigate()
   const path = duongDan(mod, sc)
   const [sp] = useSearchParams()
@@ -542,6 +544,8 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
         return
       }
     }
+    const chan = (dangSua && row && chanLuuPhieu(mod.key, row)) || chanLuuPhieu(mod.key, { ngay, cn: cuaHang })   // T478
+    if (chan) { setChanKhoa(chan); return }
     const duLieuPhieu: Partial<Row> = {
       so: soCt,
       loai,
@@ -2083,6 +2087,7 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
           onDong={() => setMoLich(false)}
         />
       )}
+      {chanKhoa && <ThongBao loai="chan" {...chanKhoa} nut={{ ten: 'Đóng', onClick: () => setChanKhoa(null) }} onDong={() => setChanKhoa(null)} />}
     </div>
   )
 }

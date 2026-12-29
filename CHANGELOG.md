@@ -4,6 +4,10 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 29/12/2026
 
+- T478: Web và điện thoại gói Pro: màn Khoá sổ nằm ở Hệ thống, khoá được từng tháng. Nút Đổi cách khoá chọn một trong ba cách: theo cửa hàng, theo MST, theo phân hệ. Tên cách đang dùng hiện cạnh tiêu đề.
+- T478: Gói Pro, khoá theo phân hệ: Tổng hợp khoá sau cùng. Mở khoá phân hệ khác thì Tổng hợp của tháng đó mở theo. Mở khoá phải ghi lý do.
+- T478: Gói Pro: phiếu ghi ngày thuộc tháng đã khoá thì không lưu được, kể cả phiếu thu, chi lập từ nút Thanh toán ngay, Thu tiền ngay. Kết chuyển và tính giá vốn của tháng đã khoá cũng bị chặn.
+- T478: Gói Pro, Chức vụ và phân quyền: màn Khoá sổ có hai quyền Xem, Khoá sổ. Chức vụ không có quyền Xem thì không thấy màn này trong menu.
 - T1192: Web gói Pro, thẻ tài sản cố định: phần dưới chia 3 tab Quá trình sử dụng, Lịch khấu hao, Lịch sử. Số phiếu ghi tăng hiện ở ô Số phiếu TSCĐ, ô Diễn giải kéo hết bề ngang.
 - T1193: Web gói Pro, thẻ tài sản cố định: tab Lịch sử ghi ai thêm thẻ, sửa ô nào từ giá trị cũ sang giá trị mới, lập hoặc huỷ biến động, tính hoặc xoá khấu hao từng tháng.
 - T1187: Điện thoại, gói Plus và Pro: Trang chủ gọn lại. Ô chọn cửa hàng nằm cùng hàng với tab Quản trị, Cần theo dõi. Ô chọn tháng nằm ngay trên thẻ Doanh thu.

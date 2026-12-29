@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useSession } from '../../app/session'
-import { CUA_HANG, daKhoaSo, khoaSoDenCua } from '../../data/mock'
+import { CUA_HANG } from '../../data/mock'
+import { daKhoaSoPh, khoaSoDenPh } from '../../app/khoa-so'
 import { NutDongBo } from '../../ui/CongCuDs'
 import { HopDongBo } from '../../ui/HopDongBo'
 import { HopKetQuaDongBo, type KetQuaHop } from '../../ui/HopKetQuaDongBo'
@@ -21,7 +22,7 @@ function BangCho({ ds }: { ds: PhieuIvt[] }) {
       <table className="dbi-bang">
         <tbody>
           {ds.map(p => {
-            const k = khoaSoDenCua(p.cn), khoa = daKhoaSo(p.ngay, p.cn)
+            const k = khoaSoDenPh(p.cn, ['mb', 'kho']), khoa = daKhoaSoPh(p.ngay, p.cn, ['mb', 'kho'])
             return (
               <tr key={p.ma}>
                 <td><b>{p.ma}</b><small>{TEN_LOAI_IVT[p.loai]}, {p.ngay}</small></td>

@@ -6,6 +6,7 @@ import { duongDan, tenMan } from '../../app/registry'
 import { cuaHangHienTai, gtgtTyLe, useSession } from '../../app/session'
 import { kieuGhiSo, kieuGhiSoDv } from '../../app/plan'
 import { CHE_DO } from '../../app/che-do'
+import { loiKhoaTien } from '../../app/khoa-so'
 import { CUA_HANG, DAILY, HANG, KHACH, LY_BAN_HANG, cnTen, soBH } from '../../data/mock'
 import { Icon } from '../../ui/Icon'
 import { NutPhimTat } from '../../ui/BangPhimTat'
@@ -1313,6 +1314,8 @@ function ChiTiet({ sc, mod, row }: ScreenProps & { row: Row }) {
   const tx = (v?: string | null, code = false) => v ? <span className={code ? 'xp637-code' : undefined} title={v}>{v}</span> : <span className="xp637-trong">—</span>
   // Thu tiền ngay: cùng popup và cách xử lý với chứng từ bán hàng lập tay (ChungTuForm.lapThanhToan)
   function lapThanhToan(ht: 'tienmat' | 'chuyenkhoan', quyTt: string, ngay: string, tien: number, dg: string) {
+    const loiKhoa = loiKhoaTien(ngay, row.cn)   // T478
+    if (loiKhoa) { toast(loiKhoa, { loai: 'loi' }); return }
     const loai = ht === 'tienmat' ? 'thu' : 'bc'
     const so = soKeTiep('tien/2-1-1', `${TIEN_TO_CT_TT[loai]}2610-`)
     const id = `moi-${Date.now()}-tt`

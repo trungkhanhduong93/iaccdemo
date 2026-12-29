@@ -5,6 +5,8 @@ import { CUA_HANG } from '../../data/mock'
 import type { Row } from '../../modules/types'
 import { kieuGhiSoDv } from '../../app/plan'
 import { cauHinhCtCua, khoaCt } from '../../app/cau-hinh-ct'
+import { loiKhoaTien } from '../../app/khoa-so'
+import { useSession } from '../../app/session'
 import { DI_XDL } from '../../modules/ban-hang/xdl-ban-tay'
 import { ghiNhatKy, soKeTiep, suaPhieu, themPhieu, type PhieuTt } from '../generic/daXoa'
 import { MAN_THU_CHI, TEN_CT_TT, TIEN_TO_CT_TT } from '../generic/ChungTuForm'
@@ -178,6 +180,7 @@ export const MThanhToanNgay: FC<MThanhToanNgayProps> = ({
   thu = false,
   onLapPhieuChi,
 }) => {
+  const { toast } = useSession()
   const dgMacDinh = `${thu ? 'Thu tiền bán hàng' : 'Chi tiền mua hàng'} theo ${soPhieu || soCt || ''}`
   const soCtHienThi = soPhieu || soCt || ''
   const chHienThi = cuaHang || cuaHangTen || 'Phố Mây Nguyễn Trãi'
@@ -233,6 +236,8 @@ export const MThanhToanNgay: FC<MThanhToanNgayProps> = ({
     // Mọi gói đều sửa được số tiền, không vượt số còn phải trả (T655, thay khoá gói Standard của T630)
     const soTienThuc = tienSheet
     if (soTienThuc <= 0 || soTienThuc > tienNo || !quySheet) return
+    const loiKhoa = loiKhoaTien(ngaySheet, chHienThi)   // T478
+    if (loiKhoa) { toast(loiKhoa, { loai: 'loi' }); return }
     onLapPhieuChi({
       hinhThuc: htSheet,
       quy: quySheet,

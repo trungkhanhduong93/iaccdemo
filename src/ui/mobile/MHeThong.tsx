@@ -17,6 +17,7 @@ import { CHE_DO, CHE_DO_HOP_LE, type CheDo } from '../../app/che-do'
 import { KHO, NGUOI_DUNG } from '../../data/mock'
 import { GOI, GOIS, MODS } from '../../app/plan'
 import { tenMan } from '../../app/registry'
+import { quyenKhoaSoCua } from '../../app/khoa-so'
 import {
   CAU_HINH_NGUOI_DUNG,
   MAC_DINH,
@@ -197,7 +198,7 @@ function NutCongTac({
 
 // ── 2. Màn Chức vụ và phân quyền (T1046) ──
 export const MPhanQuyen: FC<ScreenProps> = () => {
-  const { s, toast } = useSession()
+  const { s, set, toast } = useSession()
   const manPhanHe = useMemo(() => dsManPhanHe(s), [s])
   const [vt, setVt] = useState(VAI_TRO[2]) // Mặc định Kế toán viên
   const [moVt, setMoVt] = useState(false)
@@ -210,6 +211,7 @@ export const MPhanQuyen: FC<ScreenProps> = () => {
   const layQuyen = (mName: string, slug: string, q: string): boolean => {
     const k = `${mName}/${slug}/${q}`
     if (k in quyen) return quyen[k]
+    if (slug === '10-1-6') return quyenKhoaSoCua(s, vt)[q === 'Xem' ? 'xem' : 'lam']
     return MAC_DINH[vt]?.includes(q) ?? false
   }
 
@@ -243,6 +245,7 @@ export const MPhanQuyen: FC<ScreenProps> = () => {
 
   const luuQuyen = () => {
     setDaLuu(prev => ({ ...prev, [vt]: quyen }))
+    if (s.goi === 'PR') set({ quyenKhoaSo: { ...s.quyenKhoaSo, [vt]: { xem: layQuyen('Kế toán tổng hợp', '10-1-6', 'Xem'), lam: layQuyen('Kế toán tổng hợp', '10-1-6', 'Khoá sổ') } } })
     setDoi(0)
     toast(`Đã lưu quyền của ${vt}`)
   }

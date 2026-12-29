@@ -4,7 +4,8 @@ import type { ScreenProps } from '../../modules/types'
 import { tenMan } from '../../app/registry'
 import { useSession } from '../../app/session'
 import { anNgoaiGoi, coTrongGoi } from '../../app/plan'
-import { CUA_HANG, KY_KHOA_SO, KY_MO, daKhoaSo, kyTruoc } from '../../data/mock'
+import { CUA_HANG, KY_KHOA_SO, KY_MO, kyTruoc } from '../../data/mock'
+import { daKhoaSoPh } from '../../app/khoa-so'
 import type { KyTs } from '../../data/tai-san'
 import { lanTinh, loiTinh, thangTinhMoiNhat, theCuaCh, useTaiSan } from '../../modules/tscd/kho-ts'
 import { ketQuaThang, tinhKhauHao, type KqTinh } from '../../modules/tscd/sinh-kh'
@@ -255,7 +256,7 @@ function MTacVuTinhKh(_props: ScreenProps) {
     return CUA_HANG.map(c => {
       const { du, thieu, sot } = theCuaCh(k, c.id)
       const lt = lanTinh(k, c.id)
-      const khoa = daKhoaSo(ngayCuoi, c.id)
+      const khoa = daKhoaSoPh(ngayCuoi, c.id, ['ts'])
       const err = loiTinh(k, c.id)
       const duoc = !khoa && !err && (du.length > 0 || thieu.length > 0 || Boolean(lt))
       const tien = du.reduce((tong, x) => tong + x.tien, 0)
@@ -294,7 +295,7 @@ function MTacVuTinhKh(_props: ScreenProps) {
     if (dsDuoc.length > 0) return ''
     if (!dsHopLe.length) return 'Không có tài sản cần khấu hao trong tháng này.'
     const ngayCuoi = ngayCuoiThang(k)
-    if (dsHopLe.every(x => daKhoaSo(ngayCuoi, x.c.id))) return `Đã khoá sổ tháng ${fmtKy(k)}.`
+    if (dsHopLe.every(x => daKhoaSoPh(ngayCuoi, x.c.id, ['ts']))) return `Đã khoá sổ tháng ${fmtKy(k)}.`
     const moiNhat = thangTinhMoiNhat()
     if (kySo(moiNhat) > kySo(k)) return `Xoá khấu hao tháng ${fmtKy(moiNhat)} trước.`
     const errDau = dsHopLe.find(x => x.err)?.err

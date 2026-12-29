@@ -1,6 +1,7 @@
 // Kiểm tra và lưu thẻ tài sản cố định dùng chung giữa TheTaiSan và nhập Excel (T1128, G11).
 import type { CheDo } from '../../app/che-do'
-import { CUA_HANG, daKhoaSo, khoaSoDenCua } from '../../data/mock'
+import { CUA_HANG } from '../../data/mock'
+import { daKhoaSoPh, khoaSoDenPh } from '../../app/khoa-so'
 import type { KyTs, TaiSan } from '../../data/tai-san'
 import type { Row } from '../types'
 import { money } from '../../ui/format'
@@ -55,8 +56,8 @@ export function kySomNhatCuaCh(ch: string): KyTs {
       cur = cur.thang === 1 ? { thang: 12, nam: cur.nam - 1 } : { thang: cur.thang - 1, nam: cur.nam }
     }
   }
-  const tuTinh = kyTinhCuoi ? (daKhoaSo(ngayCuoiThang(kyTinhCuoi), ch) ? kyTiep(kyTinhCuoi) : kyTinhCuoi) : undefined
-  const khoa = khoaSoDenCua(ch)
+  const tuTinh = kyTinhCuoi ? (daKhoaSoPh(ngayCuoiThang(kyTinhCuoi), ch, ['ts']) ? kyTiep(kyTinhCuoi) : kyTinhCuoi) : undefined
+  const khoa = khoaSoDenPh(ch, ['ts'])
   const tuKhoa = kyTiep(khoa)
   if (!tuTinh) return tuKhoa
   return kySo(tuTinh) >= kySo(tuKhoa) ? tuTinh : tuKhoa

@@ -1,4 +1,5 @@
 // Màn chứng từ chung: danh sách theo bố cục AMIS với cột đứng yên, bộ lọc kỳ nhanh, khung chi tiết bên dưới, thao tác hàng loạt.
+import { phieuDaKhoa } from '../../app/khoa-so'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -715,6 +716,7 @@ export function VoucherList({ sc, mod, cfg, rows: rowsGoc, extra, title }: Scree
           <NutHangLoat
             selectedRows={selectedRows}
             ghi={ghi}
+            daKhoa={r => phieuDaKhoa(mod.key, r, cfg.khongXuatKho)}
             onBoChon={() => setSelectedIds(new Set())}
             onXoa={ids => {
               const idsXoa = ids.filter(id => !rows.find(r => String(r.id) === id)?._kh)

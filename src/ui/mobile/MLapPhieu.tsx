@@ -38,6 +38,7 @@ import { sinhMuaNoiBo } from './muaNoiBo'
 import { quyDoiTuDanhMuc } from '../../modules/danh-muc/QuyDoiDvt'
 import { goSoVN, docSoVN } from '../OSoGo'
 import { ThongBao } from '../ThongBao'
+import { chanLuuPhieu } from '../../app/khoa-so'
 
 const DS_TK_CHI_TIET = TAI_KHOAN.filter(
   t => !TAI_KHOAN.some(other => other.so !== t.so && other.so.startsWith(t.so))
@@ -926,6 +927,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
   const [kenh, setKenh] = useState(() => String(gocData?.kenh ?? (laBnb ? KENH_NOI_BO : laBanTay && !row ? KENH_BAN[0] : '')))
   const [moChonKenh, setMoChonKenh] = useState(false)
   const cnChon = cuaHangHienTai(s)
+  const [chanKhoa, setChanKhoa] = useState<ReturnType<typeof chanLuuPhieu>>(null)   // tháng đã khoá sổ (T478)
   const [cuaHang, setCuaHang] = useState(() => (gocData?.cn ? String(gocData.cn) : cnChon?.ten ?? ''))
   // Chỉ chứng từ, cửa hàng được cấu hình mới xuất hoá đơn điện tử (T1102)
   const choHd = choXuatHd(s, maHd, cuaHang)
@@ -1970,6 +1972,8 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
       toast(`Ngày chứng từ phải từ ngày đầu năm ${ngayDauNam(s)} trở đi`, { loai: 'loi' })
       return
     }
+    const chan = (dangSua && row && chanLuuPhieu(mod.key, row, cfg.khongXuatKho)) || chanLuuPhieu(mod.key, { ngay: ngayChiTiet, cn: cuaHang, _httt: traTu ? htttTra : hinhThucTt, _cnNhan: laBnb ? doiTuongLuu : '' }, cfg.khongXuatKho)   // T478
+    if (chan) { setChanKhoa(chan); return }
 
     const kieu = kieuGhiSoDv(s)
     const ttLuu = kieu === 'khong' ? 'ghi' : 'nhap'
@@ -4546,6 +4550,8 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
           onChon={setPttt}
         />
       )}
+
+      {chanKhoa && <ThongBao loai="chan" {...chanKhoa} nut={{ ten: 'Đóng', onClick: () => setChanKhoa(null) }} onDong={() => setChanKhoa(null)} />}
 
       {/* ── HỘP THÔNG BÁO TẠO THẺ CHI PHÍ PHÂN BỔ (T419: một nút Tiếp tục) ── */}
       {/* Bấm nền hoặc Esc: về phiếu vừa lưu như lưu thường (T889, như bản máy tính) */}

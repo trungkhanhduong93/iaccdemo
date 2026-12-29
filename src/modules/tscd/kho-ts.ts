@@ -1,7 +1,8 @@
 // Kho trạng thái tài sản cố định theo cửa hàng và từng thẻ (T1126, T1128).
 import { useMemo, useSyncExternalStore } from 'react'
 import type { Row } from '../types'
-import { CUA_HANG, daKhoaSo } from '../../data/mock'
+import { CUA_HANG } from '../../data/mock'
+import { daKhoaSoPh } from '../../app/khoa-so'
 import {
   TAI_SAN_MAU,
   khauHaoThang,
@@ -352,7 +353,7 @@ export function tinhTrangThe(
 function chanThang(k: KyTs, chs: string[]): string | undefined {
   const moiNhat = thangTinhMoiNhat()
   if (kySo(moiNhat) > kySo(k)) return `Xoá khấu hao tháng ${fmtKy(moiNhat)} trước.`
-  const chKhoa = chs.find(ch => daKhoaSo(ngayCuoiThang(k), ch))
+  const chKhoa = chs.find(ch => daKhoaSoPh(ngayCuoiThang(k), ch, ['ts']))
   return chKhoa ? `${tenCuaHang(chKhoa)} đã khoá sổ tháng ${fmtKy(k)}.` : undefined
 }
 
@@ -439,7 +440,7 @@ export function loiTinh(k: KyTs, ch: string): string | undefined {
   if (kySo(moiNhat) > kySo(k)) {
     return `Xoá khấu hao tháng ${fmtKy(moiNhat)} trước.`
   }
-  if (daKhoaSo(ngayCuoiThang(k), ch)) {
+  if (daKhoaSoPh(ngayCuoiThang(k), ch, ['ts'])) {
     return `${tenCuaHang(ch)} đã khoá sổ tháng ${fmtKy(k)}.`
   }
   return undefined
@@ -451,7 +452,7 @@ export function loiXoa(k: KyTs, ch: string): string | undefined {
   if (kySo(moiNhat) > kySo(k)) {
     return `Xoá khấu hao tháng ${fmtKy(moiNhat)} trước.`
   }
-  if (daKhoaSo(ngayCuoiThang(k), ch)) {
+  if (daKhoaSoPh(ngayCuoiThang(k), ch, ['ts'])) {
     return `${tenCuaHang(ch)} đã khoá sổ tháng ${fmtKy(k)}.`
   }
   // Phiếu lập ở tháng sau lấy số hao mòn của tháng này, xoá tháng này thì số trên phiếu sai

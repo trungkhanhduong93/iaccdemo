@@ -1,7 +1,7 @@
 // Đổi nhóm hàng hoá làm đổi tài khoản của hàng (T1108, gói Pro): tìm chứng từ đã ghi vào tài khoản cũ.
 // Chưa có backend nên phát sinh đọc từ phiếu mẫu của các màn chứng từ. Chỉ gọi lúc bấm Lưu, không gọi khi nạp module (registry nạp mọi phân hệ)
 import { MODULES, tenMan } from '../../app/registry'
-import { daKhoaSo } from '../../data/mock'
+import { daKhoaSoPh } from '../../app/khoa-so'
 import { phieuPosKeToan } from '../ban-hang/ChungTuBanHang'
 import { theoDoiTonKho } from '../ban-hang/xuat-kho-ban'
 import { chungTu, dongCua, type Dong } from '../../ui/generic/gen'
@@ -58,6 +58,6 @@ export function phatSinhTkDoi(cu: Record<string, any>, moi: Record<string, any>)
   const loai = [...new Set(ds.map(x => x.loai))].join(', ')
   return {
     cau: `${tk} của mặt hàng ${ma} - ${String(cu.ten ?? '')} đã phát sinh trên chứng từ ${loai} từ ngày ${tuNgay}. Hệ thống sẽ cập nhật các tài khoản mới vào chứng từ đã phát sinh.`,
-    khoa: ds.some(x => daKhoaSo(x.ngay, x.cn)),
+    khoa: ds.some(x => daKhoaSoPh(x.ngay, x.cn, ['mb', 'kho'])),
   }
 }

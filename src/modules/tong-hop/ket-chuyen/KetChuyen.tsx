@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 import type { Col, ScreenProps } from '../../types'
 import { useSession } from '../../../app/session'
+import { phKhoaThang } from '../../../app/khoa-so'
 import { Icon } from '../../../ui/Icon'
 import { Select } from '../../../ui/Dropdown'
 import { Note } from '../../../ui/Page'
@@ -67,7 +68,14 @@ export function KetChuyen(_p: ScreenProps) {
   const ngayBd = ngayLamViec(s)
   const ngay = ngayCuoiKy(ky)
   const chayLai = pha === 'xong'
+  /** Tổng hợp đã khoá tháng này ở một cửa hàng thì không chạy lại, không xoá kết chuyển (T478) */
+  const daKhoaTh = () => {
+    const khoa = phKhoaThang(Number(ngay.split('/')[1]), ky.nam, 'th')
+    if (khoa) toast(`Phân hệ Tổng hợp đã khoá sổ ${nhanKy(ky)}, mở khoá trước`, { loai: 'loi' })
+    return khoa
+  }
   const chay = () => {
+    if (daKhoaTh()) return
     if (!kyHienHopLe) { toast(`Không chạy được kết chuyển kỳ trước ngày bắt đầu làm việc ${ngayBd}`, { loai: 'loi' }); return }
     if (!ds.length) { toast('Chưa có bút toán nào active, vào Thiết lập bút toán để bật', { loai: 'loi' }); return }
     const kqMoi = tinhKetChuyen(cd, ky, ds)
@@ -85,6 +93,7 @@ export function KetChuyen(_p: ScreenProps) {
     }, 380)
   }
   const xoa = () => {
+    if (daKhoaTh()) { setHoiXoa(false); return }
     xoaChungTuKy(ky); daChay.delete(maKy(ky)); setKq([]); setPha('chua'); setHoiXoa(false)
     toast(`Đã xoá chứng từ kết chuyển ${nhanKy(ky)}`)
   }

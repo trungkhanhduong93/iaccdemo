@@ -2,7 +2,7 @@
 import type { ModuleDef } from '../types'
 import { CauHinh, GoiThueBao, NguoiDung, PhanQuyen, ThongTinDonVi } from './HeThong'
 import { NhatKyThaoTac } from '../tien-ich/TienIch'
-import { KhoaSoStandard } from '../tong-hop/KhoaSoStandard'
+import { KhoaSo } from '../tong-hop/KhoaSoPro'
 
 const heThong: ModuleDef = {
   key: 'he-thong', ten: 'Hệ thống', ngan: 'Hệ thống', icon: 'cog',
@@ -13,8 +13,8 @@ const heThong: ModuleDef = {
     { slug: 'phan-quyen', ten: 'Chức vụ và phân quyền', nhom: 'Quản trị', goi: ['PL', 'PR'], kind: 'custom', comp: PhanQuyen },
     { slug: 'thong-tin', ten: 'Thông tin đơn vị', nhom: 'Cài đặt', kind: 'custom', comp: ThongTinDonVi },
     { slug: 'cau-hinh', ten: 'Cấu hình kế toán', nhom: 'Cài đặt', kind: 'custom', comp: CauHinh },
-    // Gói Free: Khoá sổ là tab riêng trong Hệ thống, gói khác dùng Khoá sổ 10.1.6 ở Tổng hợp (T315)
-    { slug: 'khoa-so', ten: 'Khoá sổ', nhom: 'Cài đặt', goi: ['S', 'PL'], kind: 'custom', comp: KhoaSoStandard },
+    // Khoá sổ ở Hệ thống cho mọi gói (T315, T721); gói Pro có màn riêng, khoá theo cửa hàng, MST, phân hệ (T478, QD160)
+    { slug: 'khoa-so', ten: 'Khoá sổ', nhom: 'Cài đặt', kind: 'custom', comp: KhoaSo },
     // Gói thuê bao xuống tab cuối (T472); mọi gói đều hiện, gói Standard từ T1143 (QD148)
     { slug: 'goi-thue-bao', ten: 'Gói thuê bao', nhom: 'Thuê bao', kind: 'custom', comp: GoiThueBao },
     // Nhật ký thao tác xuống tab cuối cùng

@@ -2,7 +2,8 @@
 // Danh sách = mọi mặt hàng có theo dõi tồn (nguyên vật liệu + hàng hoá có tonKho), kể cả mặt hàng chưa có tồn đầu.
 // Kho bị khoá khi cửa hàng chứa kho đã khoá sổ tới tháng của ngày số dư, hoặc kho đã có phiếu kiểm kê ghi sổ sau ngày số dư (Trum chốt 18/11/2026)
 import { useSyncExternalStore } from 'react'
-import { CUA_HANG, HANG, NVL, khoaSoDenCua } from '../../data/mock'
+import { CUA_HANG, HANG, NVL } from '../../data/mock'
+import { khoaSoDenPh } from '../../app/khoa-so'
 import { DON_VI_TINH, NHOM_HANG, QUY_DOI_DVT } from '../danh-muc/data'
 import { timMan } from '../../app/registry'
 import { tonBanDauMau } from './data'
@@ -124,7 +125,7 @@ const soNgay = (d: string) => { const [n, t, y] = d.split('/').map(Number); retu
 export function khoaTonDau(kho: string): LyDoKhoa | null {
   const [, t, y] = NGAY_SO_DU.split('/').map(Number)
   const ch = CUA_HANG.find(c => c.kho.includes(kho))
-  const k = khoaSoDenCua(ch?.id)   // Kho tổng không thuộc cửa hàng nào: dùng mốc khoá chung
+  const k = khoaSoDenPh(ch?.id, ['kho'])   // Kho tổng không thuộc cửa hàng nào: dùng mốc khoá chung
   if (k.nam > y || (k.nam === y && k.thang >= t)) return { loai: 'khoa-so', cuaHang: ch?.ten ?? 'tất cả cửa hàng', ky: `${k.thang}/${k.nam}` }
   // Phiếu kiểm kê như màn Kiểm kê đang thấy: phiếu mẫu và phiếu lập trong phiên, bỏ phiếu đã xoá (kể cả phiếu mẫu)
   const v = timMan('kho', '5-1-10').sc?.voucher

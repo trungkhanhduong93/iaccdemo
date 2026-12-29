@@ -4,7 +4,8 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import type { Col, Row, ScreenProps } from '../types'
 import { congTyCn, cuaHangMauHan, daRoiCty, donViHienTai, dsDonVi, goiGoc, ngayDauNam, useSession, type Session } from '../../app/session'
-import { CUA_HANG, DON_VI, khoaSoDenCua, type KyKhoa } from '../../data/mock'
+import { CUA_HANG, DON_VI, type KyKhoa } from '../../data/mock'
+import { khoaSoDenPh } from '../../app/khoa-so'
 import { DaiGiaHan, thueBaoDv } from '../../app/trai-nghiem'
 import { hanCuaHang } from '../../app/thue-bao'
 import { Icon } from '../../ui/Icon'
@@ -233,7 +234,7 @@ export function CongTacTienBan({ cn, ten }: { cn: string; ten: string }) {
  *  Cửa hàng mới lên sổ chưa có kỳ khoá */
 const khoaSoCn = (s: Session, cn: string): KyKhoa | null => {
   if (!CUA_HANG.some(c => c.id === cn)) return null
-  const k = khoaSoDenCua(cn)
+  const k = khoaSoDenPh(cn)
   const [, m, y] = ngayDauNam(s).split('/').map(Number)
   return k.nam * 100 + k.thang >= y * 100 + m ? k : null
 }

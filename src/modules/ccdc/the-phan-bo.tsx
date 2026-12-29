@@ -9,7 +9,8 @@ import type { Goi } from '../../app/plan'
 import { goiHienTaiNgoai, ngayLamViecHienTai, tuDongPhanBoHienTai, useSession } from '../../app/session'
 import { St, Table } from '../../ui/Table'
 import { ChonDanhMuc } from '../../ui/ChonDanhMuc'
-import { CCDC_HANG, LY_PHAN_BO_TEN, TK_TRA_TRUOC, daKhoaSo, khoaSoDenCua } from '../../data/mock'
+import { CCDC_HANG, LY_PHAN_BO_TEN, TK_TRA_TRUOC } from '../../data/mock'
+import { daKhoaSoPh, khoaSoDenPh } from '../../app/khoa-so'
 import { chiTietTheoTk, heThongTk, locTkChiTiet, loiTkTongHop } from '../danh-muc/he-thong-tk'
 import { dsChiTiet } from '../tien/dinh-khoan-pro'
 import { ghiNhatKy } from '../../ui/generic/daXoa'
@@ -253,8 +254,8 @@ export function lyDoKhongXoaThe(v: V): string | null {
   const ngay = [...(v.dong as DongPb[] ?? []).map(d => ngayBd(v, d)), String(v.ngay ?? '')].filter(x => /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(x))
   if (!ngay.length) return null
   const dau = ngay.reduce((a, b) => ngaySo(a) <= ngaySo(b) ? a : b)
-  if (!daKhoaSo(dau, v.cn)) return null
-  const k = khoaSoDenCua(v.cn)   // mốc khoá của cửa hàng trên thẻ (T19)
+  if (!daKhoaSoPh(dau, v.cn, ['ts'])) return null
+  const k = khoaSoDenPh(v.cn, ['ts'])   // mốc khoá của cửa hàng trên thẻ (T19)
   const t = dau.slice(3)
   return `Thẻ ${v.soThe} phân bổ từ tháng ${t}, thuộc kỳ đã khoá sổ (đến hết tháng ${k.thang}/${k.nam}). Mở khoá sổ về trước tháng ${t} rồi mới xoá được.`
 }
@@ -653,7 +654,7 @@ export const THE_PHAN_BO: CauHinhDM = {
           { k: 'bo', t: '', w: 120, c: true, r: (r: Row) => {
             if (xem || r._cong || r._i === undefined || r.ngung || r.bo || r.don || r.them || !v.soThe) return null
             const t = thangK(r as { ngay: string })
-            if ((kh ? daPhanBoKy(v, t) : t <= kyNay()) || daKhoaSo(r.ngay, v.cn)) return null
+            if ((kh ? daPhanBoKy(v, t) : t <= kyNay()) || daKhoaSoPh(r.ngay, v.cn, ['ts'])) return null
             return <NutBoPb the={v} i={r._i} j={r._j} ngay={r.ngay} tien={r.tien} ten={r.ten} dong={dong} doi={doi} />
           } },
         ],

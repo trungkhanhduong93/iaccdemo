@@ -4,7 +4,8 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import type { ScreenProps } from '../types'
 import { useSession } from '../../app/session'
-import { CUA_HANG, KY_MO, daKhoaSo, kyTruoc, type CuaHang } from '../../data/mock'
+import { CUA_HANG, KY_MO, kyTruoc, type CuaHang } from '../../data/mock'
+import { daKhoaSoPh } from '../../app/khoa-so'
 import type { KyTs } from '../../data/tai-san'
 import { MAN_CTK } from '../tong-hop/ket-chuyen/sinh'
 import { apKhoPhieu } from '../../ui/generic/daXoa'
@@ -114,7 +115,7 @@ function tomTatThang(k: KyTs, chsXem: CuaHang[]): DongThang | null {
   if (!coTheTinh && !coTheXoa) {
     const dsKhoa = dsKiemTinh.length > 0 ? dsKiemTinh : chsXem
     const ngayCuoi = ngayCuoiThang(k)
-    const khoaHet = dsKhoa.length > 0 && dsKhoa.every(c => daKhoaSo(ngayCuoi, c.id))
+    const khoaHet = dsKhoa.length > 0 && dsKhoa.every(c => daKhoaSoPh(ngayCuoi, c.id, ['ts']))
     if (khoaHet) {
       lyDoChan = 'Đã khoá sổ'
     } else {
@@ -406,7 +407,7 @@ function HopChonCh({
         const info = thongTinPhieuKh(k, c.id)
         const tien = info?.tien ?? 0
         const so = info?.so ?? ''
-        const khoa = daKhoaSo(ngayCuoi, c.id)
+        const khoa = daKhoaSoPh(ngayCuoi, c.id, ['ts'])
         const err = loiXoa(k, c.id)
         const duoc = !khoa && !err
         const phu = khoa
@@ -417,7 +418,7 @@ function HopChonCh({
         kq.push({ c, duoc, phu, daTinh: true, soThe: lt.the.length, tien })
       } else {
         if (du.length === 0 && thieu.length === 0 && !lt) continue
-        const khoa = daKhoaSo(ngayCuoi, c.id)
+        const khoa = daKhoaSoPh(ngayCuoi, c.id, ['ts'])
         const err = loiTinh(k, c.id)
         const duoc = !khoa && !err && (du.length > 0 || thieu.length > 0 || Boolean(lt))
         const info = lt ? thongTinPhieuKh(k, c.id) : undefined

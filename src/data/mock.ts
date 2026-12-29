@@ -13,7 +13,7 @@ export const KY_KHOA_SO = { thang: 9, nam: 2026 }    // kỳ đang làm khoá s�
 /** Mốc khoá chung: tháng mà mọi cửa hàng đều đã khoá (cửa hàng khoá chậm nhất). Mốc từng cửa hàng ở KHOA_SO_CH (T19) */
 export const KHOA_SO_DEN = { thang: 8, nam: 2026 }
 /** Khoá sổ thật trên máy (T315): tháng đã khoá và lịch sử khoá, mở khoá lưu ở trình duyệt, bản mẫu chưa có backend */
-export interface LichSuKhoaSo { ky: string; ch?: string; viec: string; ai: string; luc: string }
+export interface LichSuKhoaSo { ky: string; ch?: string; ph?: string; viec: string; ai: string; luc: string }   // ph: tên phân hệ cách nhau '; ' (gói Pro), bỏ trống là mọi phân hệ
 export interface KyKhoa { thang: number; nam: number }
 const KHOA_LUU = 'iacc-khoa-so'
 const LICH_SU_MAU: LichSuKhoaSo[] = [
@@ -24,6 +24,15 @@ const LICH_SU_MAU: LichSuKhoaSo[] = [
 export const LICH_SU_KHOA_SO: LichSuKhoaSo[] = [...LICH_SU_MAU]
 /** Tháng đã khoá sổ đến của từng cửa hàng theo id (T19). Nạp ở dưới, sau CUA_HANG */
 export const KHOA_SO_CH: Record<string, KyKhoa> = {}
+/** Phân hệ khoá sổ gói Pro (T478, QD160). Tổng hợp khoá sau cùng */
+export const PHAN_HE_KHOA = [
+  { k: 'tien', ten: 'Tiền' }, { k: 'mb', ten: 'Bán hàng, Mua hàng' }, { k: 'kho', ten: 'Kho' },
+  { k: 'ts', ten: 'Chi phí phân bổ, TSCĐ' }, { k: 'thue', ten: 'Thuế' }, { k: 'th', ten: 'Tổng hợp' },
+] as const
+export type PhanHeKhoa = (typeof PHAN_HE_KHOA)[number]['k']
+/** Mốc khoá từng phân hệ của từng cửa hàng (gói Pro). KHOA_SO_CH là mốc thấp nhất các phân hệ, nên gói Standard, Plus đọc như cũ */
+export const KHOA_SO_PH: Record<string, Record<PhanHeKhoa, KyKhoa>> = {}
+const datMocPh = (id: string, moc: (p: PhanHeKhoa) => KyKhoa) => { KHOA_SO_PH[id] = Object.fromEntries(PHAN_HE_KHOA.map(p => [p.k, moc(p.k)])) as Record<PhanHeKhoa, KyKhoa> }
 const soKy = (k: KyKhoa) => k.nam * 100 + k.thang
 export const kySau = (k: KyKhoa): KyKhoa => (k.thang === 12 ? { thang: 1, nam: k.nam + 1 } : { thang: k.thang + 1, nam: k.nam })
 export const kyTruoc = (k: KyKhoa): KyKhoa => (k.thang === 1 ? { thang: 12, nam: k.nam - 1 } : { thang: k.thang - 1, nam: k.nam })
@@ -39,19 +48,46 @@ export function khoaSoCuaHang(ids: string[], mo: boolean, viec: string, ai: stri
   for (const id of ids) {
     const cu = khoaSoDenCua(id)
     const ky = mo ? `${cu.thang}/${cu.nam}` : `${kySau(cu).thang}/${kySau(cu).nam}`
-    KHOA_SO_CH[id] = mo ? kyTruoc(cu) : kySau(cu)
+    const moi = mo ? kyTruoc(cu) : kySau(cu), ph = KHOA_SO_PH[id]
+    KHOA_SO_CH[id] = moi
+    datMocPh(id, p => (mo ? soKy(ph[p]) > soKy(moi) : soKy(ph[p]) < soKy(moi)) ? moi : ph[p])
     theoKy.set(ky, [...(theoKy.get(ky) ?? []), id])
   }
+  ghiLichSuKhoa([...theoKy].map(([ky, dsId]) => ({ ky, ch: tenGopCh(dsId), viec })), ai)
+}
+const tenGopCh = (ids: string[]) => ids.length === CUA_HANG.length ? 'Tất cả cửa hàng' : ids.length === 1 ? CUA_HANG.find(c => c.id === ids[0])?.ten ?? '' : CUA_HANG.filter(c => ids.includes(c.id)).map(c => c.ngan).join(', ')
+/** Thêm dòng lịch sử (dòng sau cùng nằm trên đầu), lưu mốc khoá, báo các màn vẽ lại */
+export function ghiLichSuKhoa(ds: Pick<LichSuKhoaSo, 'ky' | 'ch' | 'ph' | 'viec'>[], ai: string) {
   capNhatMocChung()
   // Lúc khoá, mở khoá: ngày làm việc của bản mẫu (07/10/2026), giờ phút giây theo đồng hồ máy
   const d = new Date(), p = (n: number) => String(n).padStart(2, '0')
   const luc = `07/10/2026 ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
-  for (const [ky, dsId] of theoKy) {
-    const ch = dsId.length === CUA_HANG.length ? 'Tất cả cửa hàng' : dsId.length === 1 ? CUA_HANG.find(c => c.id === dsId[0])?.ten ?? '' : CUA_HANG.filter(c => dsId.includes(c.id)).map(c => c.ngan).join(', ')
-    LICH_SU_KHOA_SO.unshift({ ky, ch, viec, ai, luc })
-  }
-  try { localStorage.setItem(KHOA_LUU, JSON.stringify({ ch: KHOA_SO_CH, ls: LICH_SU_KHOA_SO })) } catch { /* bỏ qua */ }
+  for (const d of ds) LICH_SU_KHOA_SO.unshift({ ...d, ai, luc })
+  try { localStorage.setItem(KHOA_LUU, JSON.stringify({ ch: KHOA_SO_CH, ph: KHOA_SO_PH, ls: LICH_SU_KHOA_SO })) } catch { /* bỏ qua */ }
   window.dispatchEvent(new Event('iacc-khoa-so'))
+}
+/** Gói Pro (T478): khoá đến hết tháng ky, hoặc mở khoá từ tháng ky trở đi (mo = true), cho từng cặp cửa hàng, phân hệ.
+ *  Mở một phân hệ thì Tổng hợp của cửa hàng đó mở theo. Mỗi tháng một dòng lịch sử, tách dòng khi các cửa hàng khác nhau phân hệ */
+export function khoaSoPhanHe(ids: string[], phs: PhanHeKhoa[], ky: KyKhoa, mo: boolean, viec: string, ai: string) {
+  const dsPh = PHAN_HE_KHOA.filter(p => phs.includes(p.k) || (mo && p.k === 'th'))
+  const mocs = ids.flatMap(id => dsPh.map(p => KHOA_SO_PH[id][p.k]))
+  if (!mocs.length) return
+  const ls: Pick<LichSuKhoaSo, 'ky' | 'ch' | 'ph' | 'viec'>[] = []
+  const chay = (k: KyKhoa) => {
+    const nhom = new Map<string, string[]>()
+    for (const id of ids) {
+      const doi = dsPh.filter(p => (mo ? soKy(KHOA_SO_PH[id][p.k]) >= soKy(k) : soKy(KHOA_SO_PH[id][p.k]) < soKy(k)))
+      if (!doi.length) continue
+      for (const p of doi) KHOA_SO_PH[id][p.k] = mo ? kyTruoc(k) : { ...k }
+      const ten = doi.length === PHAN_HE_KHOA.length ? '' : doi.map(p => p.ten).join('; ')
+      nhom.set(ten, [...(nhom.get(ten) ?? []), id])
+    }
+    for (const [ph, dsId] of nhom) ls.push({ ky: `${k.thang}/${k.nam}`, ch: tenGopCh(dsId), ...(ph ? { ph } : {}), viec })
+  }
+  if (mo) for (let k = mocs.reduce((a, b) => (soKy(b) > soKy(a) ? b : a)); soKy(k) >= soKy(ky); k = kyTruoc(k)) chay(k)
+  else for (let k = kySau(mocs.reduce((a, b) => (soKy(b) < soKy(a) ? b : a))); soKy(k) <= soKy(ky); k = kySau(k)) chay(k)
+  for (const id of ids) KHOA_SO_CH[id] = { ...Object.values(KHOA_SO_PH[id]).reduce((a, b) => (soKy(b) < soKy(a) ? b : a)) }
+  if (ls.length) ghiLichSuKhoa(ls, ai)
 }
 function capNhatMocChung() {
   const ds = CUA_HANG.map(c => KHOA_SO_CH[c.id]).filter(Boolean)
@@ -85,12 +121,13 @@ export const CUA_HANG_MAU_HAN = [
 ]
 export const KHO = ['Kho tổng', ...CUA_HANG.flatMap(c => c.kho)]
 // Mốc khoá từng cửa hàng (T19): mặc định theo mốc chung; bản lưu cũ chỉ có mốc chung (den) thì áp cho mọi cửa hàng
-for (const c of CUA_HANG) KHOA_SO_CH[c.id] = { ...KHOA_SO_DEN }
+for (const c of CUA_HANG) { KHOA_SO_CH[c.id] = { ...KHOA_SO_DEN }; datMocPh(c.id, () => ({ ...KHOA_SO_DEN })) }
 try {
-  const v = JSON.parse(localStorage.getItem(KHOA_LUU) ?? 'null') as { den?: KyKhoa; ch?: Record<string, KyKhoa>; ls?: LichSuKhoaSo[] } | null
+  const v = JSON.parse(localStorage.getItem(KHOA_LUU) ?? 'null') as { den?: KyKhoa; ch?: Record<string, KyKhoa>; ph?: Record<string, Partial<Record<PhanHeKhoa, KyKhoa>>>; ls?: LichSuKhoaSo[] } | null
   for (const c of CUA_HANG) {
     const k = v?.ch?.[c.id] ?? v?.den
     if (k?.thang) KHOA_SO_CH[c.id] = { thang: k.thang, nam: k.nam }
+    datMocPh(c.id, p => ({ ...(v?.ph?.[c.id]?.[p] ?? KHOA_SO_CH[c.id]) }))
   }
   if (v?.ls?.length) LICH_SU_KHOA_SO.splice(0, LICH_SU_KHOA_SO.length, ...v.ls)
 } catch { /* trình duyệt chặn thì dùng số mẫu */ }

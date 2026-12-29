@@ -675,6 +675,7 @@ export function NutHangLoat({
   onIn,
   khongXoa = false,
   khoaXoa,
+  daKhoa = r => daKhoaSo(r.ngay, r.cn),
 }: {
   selectedRows: Row[]
   ghi: boolean
@@ -682,6 +683,7 @@ export function NutHangLoat({
   onXoa?: (ids: string[]) => void
   khongXoa?: boolean   // phiếu chỉ xem, không có mục xoá (T129)
   khoaXoa?: { la: (r: Row) => boolean; ly: string }   // từng phiếu không xoá được, vd phiếu thu, chi từ FABi (T283)
+  daKhoa?: (r: Row) => boolean   // phiếu thuộc tháng đã khoá sổ; gói Pro xét theo phân hệ (T478)
   open?: boolean
   onOpenChange?: (open: boolean) => void
   onIn?: () => void       // mở khung xem trước bản in các phiếu đang chọn; không truyền thì chỉ báo
@@ -714,14 +716,14 @@ export function NutHangLoat({
   const nGhi = ghiRows.length
   const nLoi = loiRows.length
   // Xoá: gói có ghi sổ chỉ xoá phiếu chưa ghi, gói Free xoá mọi phiếu; phiếu thuộc kỳ đã khoá sổ không xoá (T48)
-  const nKhoa = selectedRows.filter(r => daKhoaSo(r.ngay, r.cn)).length
+  const nKhoa = selectedRows.filter(daKhoa).length
   // Phiếu mua, bán còn phiếu thu, chi sinh kèm thì xoá phiếu thu, chi trước (T85)
   const nThamChieu = selectedRows.filter(r => ttThamChieu(r)).length
   const nKhoaRieng = khoaXoa ? selectedRows.filter(khoaXoa.la).length : 0
-  const dsXoa = selectedRows.filter(r => !daKhoaSo(r.ngay, r.cn) && (!ghi || r.tt === 'nhap') && !ttThamChieu(r) && !khoaXoa?.la(r))
+  const dsXoa = selectedRows.filter(r => !daKhoa(r) && (!ghi || r.tt === 'nhap') && !ttThamChieu(r) && !khoaXoa?.la(r))
   const nXoa = dsXoa.length
   // Hộp xoá hàng loạt: mỗi phiếu giữ lại đếm theo một lý do, tổng các ô bằng số phiếu giữ lại (T889)
-  const lyDoGiu = (r: Row) => ghi && r.tt !== 'nhap' ? 'ghi' : daKhoaSo(r.ngay, r.cn) ? 'khoa' : ttThamChieu(r) ? 'thamChieu' : 'rieng'
+  const lyDoGiu = (r: Row) => ghi && r.tt !== 'nhap' ? 'ghi' : daKhoa(r) ? 'khoa' : ttThamChieu(r) ? 'thamChieu' : 'rieng'
   const giu = selectedRows.filter(r => !dsXoa.includes(r))
   const demGiu = (k: string) => giu.filter(r => lyDoGiu(r) === k).length
   const tenXoa = `Xoá ${nXoa} phiếu${ghi ? ' chưa ghi' : ''}`

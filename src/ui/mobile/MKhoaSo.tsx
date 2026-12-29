@@ -19,6 +19,7 @@ import {
 } from '../../data/mock'
 import { mocKhoaSo, nhanKy, thangCuaNam, ttThang } from '../../modules/tong-hop/KhoaSoStandard'
 import { Icon } from '../Icon'
+import { MKhoaSoGoiPro } from './MKhoaSoGoiPro'
 import { moneyD } from '../format'
 import { MChon, type MChonMuc } from './MChon'
 import { soLieuKiemKe } from '../../modules/home/khoStandard'
@@ -65,7 +66,7 @@ type HopStandard =
 
 export const MKhoaSo: FC<ScreenProps> = () => {
   const { s } = useSession()
-  return s.goi === 'S' ? <MKhoaSoStandard /> : <MKhoaSoPro />
+  return s.goi === 'S' ? <MKhoaSoStandard /> : s.goi === 'PR' ? <MKhoaSoGoiPro /> : <MKhoaSoPro />
 }
 
 /** Khoá sổ gói Standard trên điện thoại: đồng bộ dữ liệu, luật khoá/mở với KhoaSoStandard.tsx (T1047) */

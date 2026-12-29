@@ -9,6 +9,7 @@ import { FEATURE, FEATURES, GOI, GOIS, MODS, coTrongGoi, demTheoGoi, kieuGhiSo, 
 import { ThongBao } from '../../ui/ThongBao'
 import { CHE_DO, CHE_DO_HOP_LE, cheDoCuaGoi, type CheDo } from '../../app/che-do'
 import { CUA_HANG, NGUOI_DUNG, type Role } from '../../data/mock'
+import { quyenKhoaSoCua } from '../../app/khoa-so'
 import { Icon } from '../../ui/Icon'
 import { Card, Note, PageHead, Pk } from '../../ui/Page'
 import { St, Table } from '../../ui/Table'
@@ -446,6 +447,7 @@ function laDanhMuc(sc: ScreenDef): boolean {
 }
 
 export function apDungQuyen(sc: ScreenDef, q: string): boolean {
+  if (laManKhoaSo(sc)) return q === 'Xem' || q === 'Khoá sổ'   // chỉ hai quyền: xem màn, được khoá và mở khoá (QD160)
   // Màn có bộ thao tác riêng, Trum chốt ở T742
   if (sc.nhom === 'Tiện ích') return q === 'Xem' || q === 'Sửa'
   if (sc.slug === 'to-khai') return q !== 'Ghi sổ' && q !== 'Khoá sổ'
@@ -456,9 +458,6 @@ export function apDungQuyen(sc: ScreenDef, q: string): boolean {
   }
   if (laDanhMuc(sc)) {
     return q !== 'Ghi sổ' && q !== 'Khoá sổ'
-  }
-  if (laManKhoaSo(sc)) {
-    return true
   }
   if (sc.kind === 'voucher' || /chứng từ/i.test(sc.nhom ?? '')) {
     return q !== 'Khoá sổ'
@@ -527,7 +526,7 @@ function CongTacCha({
 }
 
 export function PhanQuyen({ sc }: ScreenProps) {
-  const { s, toast } = useSession()
+  const { s, set, toast } = useSession()
   const [vt, setVt] = useState('Kế toán viên')
   const [modChon, setModChon] = useState(MODS[0])
   const [quyenMap, setQuyenMap] = useState<Record<string, Record<string, boolean>>>({})
@@ -538,6 +537,7 @@ export function PhanQuyen({ sc }: ScreenProps) {
     const k = `${mName}/${slug}/${q}`
     const r = quyenMap[vt]
     if (r && k in r) return r[k]
+    if (slug === '10-1-6') return quyenKhoaSoCua(s, vt)[q === 'Xem' ? 'xem' : 'lam']
     return MAC_DINH[vt]?.includes(q) ?? false
   }
 
@@ -550,6 +550,12 @@ export function PhanQuyen({ sc }: ScreenProps) {
         [k]: val,
       },
     }))
+  }
+
+  /** Bản mẫu chỉ lưu thật quyền màn Khoá sổ của gói Pro (T478) */
+  const luu = () => {
+    if (s.goi === 'PR') set({ quyenKhoaSo: { ...s.quyenKhoaSo, [vt]: { xem: layQuyen('Kế toán tổng hợp', '10-1-6', 'Xem'), lam: layQuyen('Kế toán tổng hợp', '10-1-6', 'Khoá sổ') } } })
+    toast(`Đã lưu quyền của ${vt}`)
   }
 
   const toggleCha = (mName: string, q: string) => {
@@ -592,7 +598,7 @@ export function PhanQuyen({ sc }: ScreenProps) {
           </div>
         </Card>
         <section className="card" data-hd="bang">
-          <div className="card-h"><h3>Quyền của {vt}</h3><span className="sub">Cửa hàng, kho đặt ở Người sử dụng</span><span className="grow" /><button className="btn pri sm" data-hd="luuQuyen" onClick={() => toast(`Đã lưu quyền của ${vt}`)}>Lưu</button></div>
+          <div className="card-h"><h3>Quyền của {vt}</h3><span className="sub">Cửa hàng, kho đặt ở Người sử dụng</span><span className="grow" /><button className="btn pri sm" data-hd="luuQuyen" onClick={luu}>Lưu</button></div>
           <div className="pq-thanh">
             <div className="pq-chon" data-hd="phanHe">
               <b>Phân hệ</b>

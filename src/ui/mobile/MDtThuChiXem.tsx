@@ -12,7 +12,8 @@ import type { Dong } from '../generic/gen'
 import { DS_LOAI_THUE_DONG } from '../../modules/danh-muc/thue-suat'
 import type { DongKkHd } from '../generic/KeKhaiHoaDon'
 import { MTkDong } from './MTkDong'
-import { CUA_HANG, khoaSoDenCua } from '../../data/mock'
+import { CUA_HANG } from '../../data/mock'
+import { khoaSoDenPh } from '../../app/khoa-so'
 import { laLyChiPhi } from '../generic/danhMucStore'
 import { kieuGhiSoDv } from '../../app/plan'
 import { bosungDinhKhoan, chuanChiTiet } from '../../modules/tien/dinh-khoan-pro'
@@ -493,7 +494,7 @@ export const MDtThuChiXem: FC<MDtThuChiXemProps> = ({
 
       {/* Phiếu chi còn thẻ chi phí phân bổ (T475) */}
       {hoiKhongSua && (() => {
-        const kk = khoaSoDenCua(row.cn)
+        const kk = khoaSoDenPh(row.cn, ['ts'])
         const moThe = () => {
           setHoiKhongSua(false)
           nav(`/app/ccdc/8-1-1?mo=${theCuaPhieu(row)[0]}`, { state: { veGoc: `${path}/${row.id}` } })

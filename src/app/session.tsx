@@ -4,6 +4,7 @@ import type { Goi } from './plan'
 import { CHE_DO, CHE_DO_DN_STANDARD, CHE_DO_HOP_LE, CHE_DO_MAC_DINH, chuanHoaCheDo, type CheDo } from './che-do'
 import { CUA_HANG, CUA_HANG_MAU_HAN, DON_VI, HOM_NAY, type DonVi, type Role } from '../data/mock'
 import type { ThueBao } from './thue-bao'
+import type { CachKhoa, QuyenKhoaSo } from './khoa-so'
 import { datKieuSo, dmy, type KieuSo } from '../ui/format'
 import { datLamTron, type LamTronSo } from './lam-tron-so'
 import type { CauHinhCt, DanhSoCt } from './cau-hinh-ct'
@@ -66,6 +67,8 @@ export interface Session {
   cauHinhCt?: Record<string, Record<string, Partial<CauHinhCt>>>   // cấu hình chứng từ theo đơn vị rồi theo nhóm chứng từ, chọn ở Cấu hình kế toán; chưa đặt là chưa ghi sổ tắt, lý do, kho đầu phiếu bật, đơn giá gồm thuế tắt
   danhSoCt?: Record<string, Record<string, DanhSoCt>>   // mẫu đánh số chứng từ theo đơn vị rồi theo loại chứng từ (khoaCt), lưu ở Cấu hình kế toán; chưa lưu thì sinh số theo cách cũ. Chỉ bản web
   lamTronSo?: Record<string, LamTronSo>   // quy định làm tròn số theo đơn vị, chọn ở Cấu hình kế toán; chưa đặt là đơn giá 2, tiền ngoại tệ 2, tiền VND 0, số lượng 2, định lượng 2, tỷ lệ 2
+  cachKhoa?: Record<string, CachKhoa>   // gói Pro: cách khoá sổ theo đơn vị; chưa đặt là theo cửa hàng (T478)
+  quyenKhoaSo?: Record<string, QuyenKhoaSo>   // gói Pro: quyền màn Khoá sổ theo tên chức vụ, lưu ở Chức vụ và phân quyền; chưa lưu thì chỉ Kế toán trưởng khoá được (T478)
   kieuSo?: Record<string, KieuSo>   // quy định chữ số và dấu phân cách theo đơn vị, chọn ở Cấu hình kế toán: 'vn' 1.234.567,89 (mặc định), 'qt' 1,234,567.89 (T710)
   tienTeChinh?: Record<string, string>   // tiền tệ chính theo đơn vị, chọn ở Cấu hình kế toán > Cấu hình chung; chưa đặt là VND
   suDungNgoaiTe?: Record<string, boolean>   // tích Sử dụng ngoại tệ ở Cấu hình kế toán > Cấu hình chung > Tiền tệ, theo đơn vị; chưa đặt là tắt

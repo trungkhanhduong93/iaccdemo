@@ -45,14 +45,12 @@ export function MKhac() {
   const modHt = MODULES.find(m => m.key === 'he-thong')
   const dsHt = modHt ? tabCua(modHt).filter(sc => sc.slug !== 'cau-hinh' && !sc.anTab?.includes(s.goi) && hienMan(sc, s.goi, s.cheDo, s) && (!anNgoaiGoi(s.goi) || moDuoc(sc, s.goi))) : []
 
-  const coKhoaSoDuPhong = !dsHt.some(sc => sc.slug === 'khoa-so')
-  const tongSoHt = dsHt.length + (coKhoaSoDuPhong ? 1 : 0)
+  const tongSoHt = dsHt.length
 
   const tuKhoa = fold(q.trim())
   const dsDmTraiLoc = tuKhoa ? dsDmTrai.filter(it => fold(it.ten).includes(tuKhoa)) : dsDmTrai
   const dsDmPhaiLoc = tuKhoa ? dsDmPhai.filter(it => fold(it.ten).includes(tuKhoa)) : dsDmPhai
   const dsHtLoc = tuKhoa ? dsHt.filter(sc => fold(tenMan(sc)).includes(tuKhoa)) : dsHt
-  const hienKhoaSo = coKhoaSoDuPhong && (!tuKhoa || fold('Khoá sổ').includes(tuKhoa))
   const hienCaiDatTb = !tuKhoa || fold('Cài đặt thông báo').includes(tuKhoa)
   // Mục Hỗ trợ (T803): tài liệu mở trang ngoài, góp ý và mã hỗ trợ mở tấm trượt
   const dsHoTro = [
@@ -177,7 +175,7 @@ export function MKhac() {
       )}
 
       {/* 3. Nhóm Thiết lập */}
-      {modHt && (dsHtLoc.length > 0 || hienKhoaSo || hienCaiDatTb) && (
+      {modHt && (dsHtLoc.length > 0 || hienCaiDatTb) && (
         <section className="m-khac-nhom-wrap">
           <h3 className="m-khac-nhom-tieu">THIẾT LẬP</h3>
           <div className="m-khac-the">
@@ -221,24 +219,6 @@ export function MKhac() {
                   </Link>
                 )
               })}
-              {hienKhoaSo && (
-                <Link
-                  to="/app/tong-hop/10-1-6"
-                  className="m-khac-dong"
-                >
-                  <div className="m-khac-dong-trai">
-                    <span className="m-khac-dong-ic ht">
-                      <Icon n="lock" kieu="khoi" className="ic sm" />
-                    </span>
-                    <div className="m-khac-dong-nd">
-                      <span className="m-khac-dong-ten">Khoá sổ</span>
-                    </div>
-                  </div>
-                  <div className="m-khac-dong-phai">
-                    <Icon n="chevr" className="ic sm m-khac-mui-ten" />
-                  </div>
-                </Link>
-              )}
             </div>
           </div>
         </section>

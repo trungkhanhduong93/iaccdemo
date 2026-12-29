@@ -22,6 +22,7 @@ import { TrungTamBaoCao } from '../modules/bao-cao/TrungTam'
 import { AN_BC_GOI, AN_NHOM_BC, CAU_HINH_BC, CHI_MO_TU_BC, CHI_MO_TU_BC_GOI, MO_IFASTER, NHOM_CONG_NO, NHOM_SO_CHI_TIET, anSoHkdGoiStandard, anSoTT58GoiStandard, cachHkd, giuBC, laHkd, type PhienBC } from '../modules/bao-cao/danh-sach'
 import { thTT58 } from '../modules/bao-cao/tt58'
 import type { Session } from './session'
+import { quyenKhoaSoCua } from './khoa-so'
 
 /** Màn thuộc tab Báo cáo: nhóm Excel có chữ "báo cáo", trừ màn khai tab: true */
 export function laBaoCao(sc: ScreenDef) {
@@ -155,6 +156,7 @@ const khongApDung = (sc: ScreenDef, goi: Goi) => {
 /** moThang: đang mở thẳng màn (Screen.tsx), báo cáo chỉ mở từ báo cáo khác (CHI_MO_TU_BC, T200) vẫn coi là hiện */
 export const hienMan = (sc: ScreenDef, goi: Goi, cheDo?: CheDo, session?: Pick<Session, 'ppGtgt' | 'ppTndn'> | Session, moThang = false): boolean => {
   if (sc.goi && !sc.goi.includes(goi)) return false
+  if (sc.slug === 'khoa-so' && goi === 'PR' && !moThang && session && 'role' in session && !quyenKhoaSoCua(session).xem) return false   // chức vụ không được xem Khoá sổ (T478)
   const cd = cheDo ?? CHE_DO_MAC_DINH[goi]
   if (sc.cheDo && !sc.cheDo.includes(cd)) return false
   if (sc.comp === TrungTamBaoCao && sc.slug === 'tat-ca') return true
