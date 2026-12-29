@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1198 | Web và điện thoại gói Pro: thêm Bảng tổng hợp chữ T tài khoản (10.4.6) vào nhóm báo cáo Sổ chi tiết | dinhlanphuongipacc | 29/12/2026 | `2026-12-29-dinhlanphuongipacc-tong-hop-chu-t.md` |
 | T478 | Khoá sổ gói Pro khoá theo cửa hàng, theo MST hoặc theo phân hệ, web và điện thoại; phiếu thuộc tháng đã khoá thì không lưu được | Trum | 29/12/2026 | `2026-12-29-trum-khoa-so-pro.md` |
 | T1194 | Web, thẻ chi phí phân bổ: tab Lịch sử hiện đúng thao tác của thẻ, ghi thêm khi lập thẻ, sửa thẻ | Trum | 29/12/2026 | `2026-12-29-trum-lich-su-the-chi-phi.md` |
 | T1187 | Điện thoại: Trang chủ 3 gói và thanh dưới gọn lại theo bố cục, kích thước IVT Pro | Trum | 29/12/2026 | `2026-12-29-trum-trang-chu-dien-thoai-gon.md` |

@@ -1686,7 +1686,7 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 ## QD158. Thứ tự nhóm ở màn Báo cáo (28/12/2026)
 
 - dinhlanphuongipacc chốt 28/12/2026 (T1189).
-- Nhóm Sổ chi tiết đứng ngay trên nhóm Tổng hợp, hiện có Sổ cái.
+- Nhóm Sổ chi tiết đứng ngay trên nhóm Tổng hợp, hiện có Sổ cái, Bảng tổng hợp chữ T tài khoản (T1198).
 - Nhóm theo thông tư (Báo cáo tài chính ở TT99, TT133; Sổ sách kế toán ở TT58, TT152) đứng ngay dưới nhóm Tổng hợp, ở mọi thông tư. Trước đây nhóm này đứng đầu danh sách (T171).
 
 ## QD159. Trang chủ điện thoại và thanh dưới gọn theo IVT Pro (29/12/2026)

@@ -11,6 +11,7 @@ import { SO_BO_SUNG } from '../bao-cao/so-bo-sung'
 import { CHUNG_TU_KHAC } from './chung-tu-khac'
 import { NHAT_KY_CHUNG } from './nhat-ky-chung'
 import { SO_CAI_NKC } from './so-cai-nkc'
+import { TONG_HOP_CHU_T } from './chu-t'
 import { B03_GIAN_TIEP } from '../bao-cao/bctc-b03gt'
 
 /** Nhãn ngắn trên thanh tab */
@@ -49,6 +50,7 @@ const tongHop: ModuleDef = {
     '10.4.3': { report: SO_BO_SUNG['10.4.3'] },
     '10.4.4': { report: SO_BO_SUNG['10.4.4'] },
     '10.4.5': { report: SO_CAI_NKC },
+    '10.4.6': { report: TONG_HOP_CHU_T },
   }, NGAN).filter(sc => !AN_KHOI_MENU.has(sc.code ?? '')).concat([CHUNG_TU_KHAC, NHAT_KY_CHUNG, B03_GIAN_TIEP]).sort((x, y) => hang(x) - hang(y)),
 }
 export default tongHop

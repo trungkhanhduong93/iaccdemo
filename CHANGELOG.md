@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 29/12/2026
 
+- T1198: Web và điện thoại gói Pro, TT99 và TT133: nhóm báo cáo Sổ chi tiết có thêm Bảng tổng hợp chữ T tài khoản. Lọc được một hoặc nhiều tài khoản. Mỗi tài khoản một phần, bên dưới là các tài khoản đối ứng với số phát sinh Nợ, Có. Số khớp Sổ cái.
 - T478: Web và điện thoại gói Pro: màn Khoá sổ nằm ở Hệ thống, khoá được từng tháng. Nút Đổi cách khoá chọn một trong ba cách: theo cửa hàng, theo MST, theo phân hệ. Tên cách đang dùng hiện cạnh tiêu đề.
 - T478: Gói Pro, khoá theo phân hệ: Tổng hợp khoá sau cùng. Mở khoá phân hệ khác thì Tổng hợp của tháng đó mở theo. Mở khoá phải ghi lý do.
 - T478: Gói Pro: phiếu ghi ngày thuộc tháng đã khoá thì không lưu được, kể cả phiếu thu, chi lập từ nút Thanh toán ngay, Thu tiền ngay. Kết chuyển và tính giá vốn của tháng đã khoá cũng bị chặn.

@@ -11,6 +11,7 @@ import { CUA_HANG } from '../../data/mock'
 import { soQuyCn } from '../../modules/tien/SoQuy'
 import { dsTkTheoCheDo } from '../../modules/tong-hop/so-cai'
 import { soCaiTrongKhoang } from '../../modules/tong-hop/so-cai-nkc'
+import { chuTTrongKhoang } from '../../modules/tong-hop/chu-t'
 import { soChiPhiTrongKhoang } from '../../modules/gia-thanh/so-chi-phi'
 import { soVatLieuTrongKhoang } from '../../modules/kho/so-chi-tiet-vat-lieu'
 import { khoXemNhaHang } from '../../modules/kho/xnt-nha-hang'
@@ -314,7 +315,7 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
     // Sổ cái: bỏ phát sinh ngoài khoảng ngày thì số dư đầu, cộng, số dư cuối của từng tài khoản phải tính lại (T1189)
     // Sổ chi tiết vật liệu cũng vậy với tồn đầu, tồn cuối (T1190)
     const viTri = (ngay: string) => { const t = docNgay(ngay).getTime(); return t < tuTime ? -1 : t > denTime ? 1 : 0 }
-    const rowsTheoNgay = maCode === '10.4.5' ? soCaiTrongKhoang(initialRows, viTri) : maCode === '9.2.1' ? soChiPhiTrongKhoang(initialRows, viTri) : maCode === '5.2.8' && kieuGhiSo(s.cheDo) === 'noco' ? soVatLieuTrongKhoang(initialRows, viTri) : initialRows.filter(r => {
+    const rowsTheoNgay = maCode === '10.4.5' ? soCaiTrongKhoang(initialRows, viTri) : maCode === '10.4.6' ? chuTTrongKhoang(initialRows, viTri) : maCode === '9.2.1' ? soChiPhiTrongKhoang(initialRows, viTri) : maCode === '5.2.8' && kieuGhiSo(s.cheDo) === 'noco' ? soVatLieuTrongKhoang(initialRows, viTri) : initialRows.filter(r => {
       if (r._b || r._t) return true
       if (!r.ngay) return true
       const d = docNgay(String(r.ngay).split(' ')[0])

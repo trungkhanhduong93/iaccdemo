@@ -206,6 +206,8 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
   // Bảng kê chi phí phân bổ nhiều kỳ: lọc theo kỳ và loại thẻ (T934)
   '10.4.4': baoCao('ngang', { loc: [{ k: 'loai', nhan: 'Loại thẻ', kieu: 'chonNhieu', ds: () => ['Chi phí trả trước', 'Công cụ dụng cụ', 'Tài sản cố định'] }], nhomDuoc: ['loai'] }),
   '10.4.5': { loai: 'so', kho: 'ngang', cheDo: ['TT133', 'TT99'], khoa: true, loc: [{ k: 'tkLoc', nhan: 'Tài khoản', kieu: 'chonNhieu', ds: (_, cd) => dsTkCoSo(cd) }], kyHieu: { TT133: 'S03b-DNN', TT99: 'S03b-DN' }, ten: { TT133: 'Sổ cái', TT99: 'Sổ cái' }, congCot: ['no', 'co'] },
+  // Không có mẫu trong thông tư nên không ghi ký hiệu (T1198)
+  '10.4.6': { loai: 'baocao', kho: 'doc', cheDo: ['TT133', 'TT99'], khoa: true, loc: [{ k: 'tkLoc', nhan: 'Tài khoản', kieu: 'chonNhieu', ds: (_, cd) => dsTkCoSo(cd) }] },
 }
 
 /** Phần đầu báo cáo mới (T576, thử ở Sổ quỹ rồi áp mọi sổ, báo cáo): đường dẫn Báo cáo / nhóm, tên báo cáo kèm sao ghim,
@@ -246,7 +248,7 @@ export const MO_IFASTER = ['2.2.8', '2.2.9', '4.2.3', '3.2.9', '4.2.7', '10.2.3'
 /** Nhóm báo cáo Công nợ riêng, đứng sau nhóm Mua hàng: công nợ nhà cung cấp, khách hàng rời nhóm phân hệ, PhuongXT chốt 14/10/2026 (T217) */
 export const NHOM_CONG_NO = { key: 'cong-no', ten: 'Công nợ', ngan: 'Công nợ', icon: 'users', mota: 'Công nợ nhà cung cấp, công nợ khách hàng', sau: 'mua-hang', ma: ['4.2.3', '3.2.9'] }
 /** Nhóm báo cáo Sổ chi tiết, đứng ngay trên nhóm Tổng hợp (T1189) */
-export const NHOM_SO_CHI_TIET = { key: 'so-chi-tiet', ten: 'Sổ chi tiết', ngan: 'Sổ chi tiết', icon: 'doc', mota: 'Sổ cái theo tài khoản', ma: ['10.4.5'] }
+export const NHOM_SO_CHI_TIET = { key: 'so-chi-tiet', ten: 'Sổ chi tiết', ngan: 'Sổ chi tiết', icon: 'doc', mota: 'Sổ cái, tổng hợp chữ T theo tài khoản', ma: ['10.4.5', '10.4.6'] }
 /** Nhóm báo cáo (khoá phân hệ) ẩn hẳn theo gói ở màn Báo cáo và tab Báo cáo của phân hệ: gói Free ẩn Kê khai thuế (T218); nhóm Bán hàng mở lại 19/10/2026 (T452) */
 export const AN_NHOM_BC: Partial<Record<Goi, string[]>> = { S: ['thue'] }
 /** Báo cáo đứng đầu nhóm phân hệ ở màn Báo cáo, theo thứ tự khai; báo cáo khác giữ thứ tự màn: Kho đưa Xuất nhập tồn lên trước Thẻ kho, PhuongXT chốt 14/10/2026 (T219) */
@@ -262,8 +264,8 @@ const GIU_TT58 = ['2.2.5', '2.2.7', '3.2.5', '5.2.8', '6.2.4', '6.2.5', '7.2.1',
 const GIU_BCTC_TT = ['10.2.1', '10.2.2', '10.2.3', '10.2.4', '10.2.5', '10.2.6']
 /** Bộ sổ báo cáo TSCĐ theo TT99, TT133: 7.2.1..7.2.5 (T1131) */
 const GIU_TSCD_TT = ['7.2.1', '7.2.2', '7.2.3', '7.2.4', '7.2.5']
-/** Sổ kế toán theo TT99, TT133 (T1183, T1189, T1188, T1190): Sổ nhật ký chung, Sổ cái, Sổ nhật ký thu tiền, chi tiền, Sổ chi tiết vật liệu, Bảng tổng hợp chi tiết vật liệu (T1191), Sổ chi phí sản xuất, kinh doanh (T1197) */
-const GIU_SO_TT = ['2.2.4', '10.4.5', '2.2.10', '2.2.11', '5.2.8', '5.2.16', '9.2.1']
+/** Sổ kế toán theo TT99, TT133 (T1183, T1189, T1188, T1190): Sổ nhật ký chung, Sổ cái, Sổ nhật ký thu tiền, chi tiền, Sổ chi tiết vật liệu, Bảng tổng hợp chi tiết vật liệu (T1191), Sổ chi phí sản xuất, kinh doanh (T1197), Bảng tổng hợp chữ T (T1198) */
+const GIU_SO_TT = ['2.2.4', '10.4.5', '2.2.10', '2.2.11', '5.2.8', '5.2.16', '9.2.1', '10.4.6']
 /** Hộ kinh doanh TT152 (T179): S1a, S2a, S2b-HKD (3.2.5), S2c (10.4.1), S2d (5.2.8), S2e (2.2.7); doanh nghiệp gói Standard chạy TT58 nên không có các sổ này (T632) */
 const GIU_TT152_HKD = ['2.2.7', '3.2.5', '5.2.8', '10.4.1']
 export const giuBC = (code: string | undefined, cheDo: CheDo, hkd = false) =>
