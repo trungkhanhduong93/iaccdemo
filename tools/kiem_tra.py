@@ -4717,8 +4717,8 @@ def kiem_tra_t233_may_tinh():
                     opt_luong.first.click()
                     pg.wait_for_timeout(200)
                     val_no_sau = doc_o_tk(dong_moi, 'TK Nợ', th_texts)
-                    if val_no_sau != '334':
-                        loi.append(f'T233: Phiếu chi mới sau khi đổi lý do sang "Thanh toán tiền lương", TK Nợ là "{val_no_sau}", kỳ vọng "334"')
+                    if val_no_sau != '3341':   # Pro TT99: 334 là tài khoản tổng hợp, chỉ dùng 3341 (QD119, T1199)
+                        loi.append(f'T233: Phiếu chi mới sau khi đổi lý do sang "Thanh toán tiền lương", TK Nợ là "{val_no_sau}", kỳ vọng "3341"')
 
         # 4. Mở #/app/tien/2-1-1/moi?loai=thu, thêm dòng: TK Nợ 1111 (cột TK mặc định hiện sẵn)
         pg.goto(URL + '?goi=PR&p=thu#/app/tien/2-1-1/moi?loai=thu')

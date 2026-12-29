@@ -25,8 +25,6 @@ export const COT_LOC: CotLoc[] = [
   { k: 'ldt', ten: 'Loại đối tượng khách', nhom: 'Đối tượng', tinh: true, ds: bang([['DN', 'Doanh nghiệp'], ['CN', 'Cá nhân'], ['NN', 'Khách nước ngoài']]) },
   { k: 'cv', ten: 'Công việc', nhom: 'Chi phí, công việc', tinh: true, ds: () => DS_CONG_VIEC_17.map(x => ({ ma: x.ma, ten: x.ten })) },
   { k: 'ncv', ten: 'Nhóm công việc', nhom: 'Chi phí, công việc', tinh: true, ds: bang([['DA', 'Dự án'], ['SC', 'Sửa chữa'], ['KM', 'Khuyến mãi']]) },
-  { k: 'mcp', ten: 'Mục chi phí', nhom: 'Chi phí, công việc', tinh: true, ds: bang([['CP-QC', 'Quảng cáo'], ['CP-DN', 'Điện nước'], ['CP-LUONG', 'Lương nhân viên'], ['CP-THUE', 'Thuê mặt bằng'], ['CP-VC', 'Vận chuyển']]) },
-  { k: 'nmcp', ten: 'Nhóm mục chi phí', nhom: 'Chi phí, công việc', tinh: true, ds: bang([['NCP-BH', 'Chi phí bán hàng'], ['NCP-QL', 'Chi phí quản lý'], ['NCP-SX', 'Chi phí sản xuất']]) },
   { k: 'dv', ten: 'Đơn vị, cửa hàng', nhom: 'Chi phí, công việc', tinh: true, ds: bang([['CH-LELOI', 'Cửa hàng Lê Lợi'], ['CH-NGUYENHUE', 'Cửa hàng Nguyễn Huệ'], ['CH-THAODIEN', 'Cửa hàng Thảo Điền'], ['VP', 'Văn phòng']]) },
   { k: 'hh', ten: 'Hàng hoá', nhom: 'Hàng hoá, kho', tinh: true, ds: () => DS_HANG_HOA_12.map(x => ({ ma: x.ma, ten: x.ten })) },
   { k: 'nhh', ten: 'Nhóm hàng', nhom: 'Hàng hoá, kho', tinh: true, ds: bang([['DU', 'Đồ uống'], ['TP', 'Thực phẩm tươi'], ['KHO', 'Hàng khô']]) },

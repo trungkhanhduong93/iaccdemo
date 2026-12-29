@@ -367,7 +367,7 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
   }, [dsTraNo])
   useEffect(() => {
     if (!traNoMode || daLuu) return
-    const tk = tkTheoLyDo('chi', lyDo)
+    const tk = tkTheoLyDo('chi', lyDo, s.cheDo)
     setDsDong(traNo.map(x => ({ ten: `Thanh toán ${x.so}`, sl: 1, gia: x.tien, tien: x.tien, ly: lyDo, dt: doiTuong, km: '', cv: '', tkNo: tk.tkNo ?? '331', tkCo: tk.tkCo ?? '1111' })))
     const tong = traNo.reduce((a, x) => a + x.tien, 0)
     setSoTien(tong)
@@ -429,7 +429,7 @@ export const MDtThuChiLap: FC<MDtThuChiLapProps> = ({ sc, mod, id, row: rowProp 
     if (!ghiChu || ghiChu === lyDo) doiGhiChu(k)
     setLyDo(k)
     setDaSua(true)
-    const tk = tkTheoLyDo(isChi ? 'chi' : isThu ? 'thu' : 'cq', k)
+    const tk = tkTheoLyDo(isChi ? 'chi' : isThu ? 'thu' : 'cq', k, s.cheDo)
     if (!proTk && (tk.tkNo || tk.tkCo)) {
       setDsDong(prev => prev.map((d, i) => i === 0 ? {
         ...d,

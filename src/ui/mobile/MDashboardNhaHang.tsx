@@ -5,12 +5,14 @@ import { CUA_HANG } from '../../data/mock'
 import { money, moneyD } from '../format'
 import { CotDuongChart, SparkDinhMuc } from '../Charts'
 import {
-  CONG_NO, NGUON_HAO_HUT, THANG, chiaTheoTy, chuoiThang, coCauThang, dinhMuc, haoHut, ketQuaCuaHang, noQuaHan, thuChi,
+  CONG_NO, NGUON_HAO_HUT, THANG, chiaTheoTy, chuoiThang, coCauThang, dinhMuc, haoHut, ketQuaCuaHang, noQuaHan, thuChi, toMauCoCauChiPhi,
 } from '../../modules/home/soLieuDashboardNhaHang'
 import { Chu, ChuDuong, Doi, KhoiNoQuaHan, SoDinhMuc, so1 } from '../../modules/home/DashboardNhaHang'
 import { IconKpi, VanhKhuyen } from '../../modules/home/VanhKhuyenNhaHang'
 import { NutMoBaoCao, type MaMoBaoCao } from '../../modules/home/moBaoCao'
 import { tonKhoTrangChu } from '../../modules/kho/data'
+import { coCauChiPhi } from '../../modules/gia-thanh/so-chi-phi'
+import { dsTkChiPhi, TK_SO_CHI_PHI } from '../../modules/bao-cao/tai-khoan-chi-tiet'
 
 const RONG = 360   // bề rộng khung vẽ biểu đồ trên điện thoại
 
@@ -57,6 +59,9 @@ export function MDashboardNhaHang({ thangF }: { thangF: number }) {
   const k = CUA_HANG.findIndex(ch => ch.id === cuaHangHienTai(s)?.id)
   const [moNguonHh, setMoNguonHh] = useState(false)
   const c = chuoiThang(k), hh = haoHut(k, c), tc = thuChi(k), cc = coCauThang(k, iOrIdx(thangF))
+  const tenCh = k >= 0 ? [CUA_HANG[k].ten] : []
+  const cpPro = s.goi === 'PR' ? toMauCoCauChiPhi(coCauChiPhi(thangF, tenCh, s.cheDo)) : null
+  const locCp = s.goi === 'PR' ? { tkLoc: dsTkChiPhi(s.cheDo).filter(v => TK_SO_CHI_PHI(s.cheDo).some(so => /^64[12]/.test(so) && v.split(' ')[0] === so)) } : undefined
   const i = iOrIdx(thangF), j = i - 1   // chuỗi 13 tháng kết thúc ở T10/2026
   const nhanT = `T${thangF}`, nhanTruoc = `T${thangF - 1}`
   const hd = c.dt.map((x, m) => x - c.nvl[m] - c.ln[m])
@@ -113,8 +118,10 @@ export function MDashboardNhaHang({ thangF }: { thangF: number }) {
         <VanhKhuyen phan={cc.kenh} nhan="Doanh thu" tenCot="Kênh" />
       </The>
 
-      <The tieu="Cơ cấu chi phí" act={<NutMoBaoCao ma="chiPhi" thang={thangF} />}>
-        <VanhKhuyen phan={cc.chiPhi} nhan="Tổng chi phí" tenCot="Khoản" />
+      <The tieu="Cơ cấu chi phí" act={<NutMoBaoCao ma={s.goi === 'PR' ? 'coCauCp' : 'chiPhi'} thang={thangF} loc={locCp} />}>
+        {cpPro && !cpPro.length
+          ? <div className="empty">Chưa có số liệu</div>
+          : <VanhKhuyen phan={cpPro ?? cc.chiPhi} nhan="Tổng chi phí" tenCot="Khoản" />}
       </The>
 
       <The tieu="Tiền và ngân hàng" act={<NutMoBaoCao ma="tien" thang={thangF} />}>

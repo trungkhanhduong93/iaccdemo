@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1199 | Gói Pro: lý do nghiệp vụ thay Mục chi phí, tài khoản mặc định của lý do theo TT99, TT133, thẻ Cơ cấu chi phí lấy số từ sổ cái (QD161, QD162) | Trum | 30/12/2026 | `2026-12-30-trum-ly-do-nghiep-vu.md` |
 | T1198 | Web và điện thoại gói Pro: thêm Bảng tổng hợp chữ T tài khoản (10.4.6) vào nhóm báo cáo Sổ chi tiết | dinhlanphuongipacc | 29/12/2026 | `2026-12-29-dinhlanphuongipacc-tong-hop-chu-t.md` |
 | T478 | Khoá sổ gói Pro khoá theo cửa hàng, theo MST hoặc theo phân hệ, web và điện thoại; phiếu thuộc tháng đã khoá thì không lưu được | Trum | 29/12/2026 | `2026-12-29-trum-khoa-so-pro.md` |
 | T1194 | Web, thẻ chi phí phân bổ: tab Lịch sử hiện đúng thao tác của thẻ, ghi thêm khi lập thẻ, sửa thẻ | Trum | 29/12/2026 | `2026-12-29-trum-lich-su-the-chi-phi.md` |

@@ -2,6 +2,13 @@
 
 Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, mới nhất ở trên. Mỗi dòng kèm mã việc nếu có.
 
+## 30/12/2026
+
+- T1199: Gói Pro: chọn lý do trên phiếu thu, chi thì tài khoản điền theo chế độ kế toán của đơn vị. Ví dụ tiền điện vào 6417 ở TT99, 6421 ở TT133. Sửa được trong danh mục Lý do nghiệp vụ và trên phiếu.
+- T1199: Danh mục Lý do nghiệp vụ thêm Thanh toán tiền gas, Phí app giao đồ ăn, Thanh lý tài sản cố định. Lý do mua tài sản đổi tên thành Mua sắm tài sản cố định, không tính vào chi phí.
+- T1199: Trang chủ gói Pro: thẻ Cơ cấu chi phí lấy số từ sổ cái, chia 7 nhóm: nhân sự, mặt bằng, điện nước gas, phí app, marketing, khấu hao, khác. Bấm vào thẻ mở báo cáo 9.2.1 của tài khoản 641, 642.
+- T1199: Gói Pro: các báo cáo đang lọc, chia nhóm theo Mục chi phí chuyển sang Lý do nghiệp vụ, gồm 9.2.1, 10.4.3 và công thức báo cáo tự lập.
+
 ## 29/12/2026
 
 - T1198: Web và điện thoại gói Pro, TT99 và TT133: nhóm báo cáo Sổ chi tiết có thêm Bảng tổng hợp chữ T tài khoản. Lọc được một hoặc nhiều tài khoản. Mỗi tài khoản một phần, bên dưới là các tài khoản đối ứng với số phát sinh Nợ, Có. Số khớp Sổ cái.

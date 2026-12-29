@@ -1748,7 +1748,7 @@ Trum chốt 29/12/2026. Code chưa sửa theo quyết định này.
 
 ## QD162. Lý do nghiệp vụ thay Mục chi phí, hoá đơn phiếu kho, tài khoản mặc định (29/12/2026)
 
-Trum chốt 29/12/2026, theo 27 câu hỏi của anh Quý và phần kế toán đã trả lời. Code chưa sửa theo quyết định này.
+Trum chốt 29/12/2026, theo 27 câu hỏi của anh Quý và phần kế toán đã trả lời. Phần lý do nghiệp vụ, tài khoản mặc định của lý do đã làm ở T1199. Phần còn lại ở T1201, T1202.
 
 **Lý do nghiệp vụ thay Mục chi phí**
 
@@ -1779,5 +1779,11 @@ Trum chốt 29/12/2026, theo 27 câu hỏi của anh Quý và phần kế toán 
 - Giảm giá trên hoá đơn (TT99): Có 5111 đủ giá, Nợ 5211 phần giảm.
 - Nộp GTGT trực tiếp: cuối kỳ Nợ 5111 / Có 33311; thuế mua cộng vào giá nhập, không dùng 133. Hoá đơn mua không đủ điều kiện khấu trừ cũng cộng thuế vào giá nhập.
 - Xuất kho bán hàng: hàng chuyên bán lấy tài khoản giá vốn hàng bán; hàng chế biến lấy tài khoản chi phí của lý do "Xuất kho bán hàng".
-- Tài khoản mặc định nằm ở danh mục Lý do nghiệp vụ, sửa được trong danh mục và trên phiếu. Mặc định cần có, theo TT99 / TT133: phí ngân hàng 6427 / 6422; bán phế liệu 5118; xuất huỷ 632; mua tài sản cố định 211 / 2111; đầu tư mở rộng 2412; chi phí tại cửa hàng 6413, 6417, 6418 / 6421. `TK_LY_DO` trong `src/data/mock.ts` đang để khác (635, 711, 6422, 6424, 6422, 6427 và 6428).
+- Tài khoản mặc định nằm ở danh mục Lý do nghiệp vụ, sửa được trong danh mục và trên phiếu. Trum chốt bảng TT99 / TT133 ngày 29/12/2026 (T1199, `TK_LY_DO`, `TK_LY_DO_TT99` trong `src/data/mock.ts`):
+  - Phí ngân hàng 6427 / 6422. Bán phế liệu 5118. Xuất huỷ 632. Đầu tư mở rộng 2412. Thanh lý tài sản cố định 811.
+  - Chi phí tại cửa hàng theo TT133 đều vào 6421. TT99 chia ba: 6413 cho công cụ dụng cụ, đồng phục; 6417 cho thuê nhà, điện, nước, gas, điện thoại, internet, vận chuyển, giặt là, in ấn, sửa chữa, quảng cáo, an ninh, phí app, tư vấn setup, chi phí chờ phân bổ; 6418 cho đồ thắp hương, công tác phí, tiếp khách, chi phí khác.
+  - Mua tài sản cố định 2112 / 2111: lý do CHI17 đổi tên thành "Mua sắm tài sản cố định", không tính là chi phí.
+  - Lý do "Chi phí khấu hao tài sản cố định" 6424 / 6422 chỉ dùng cho Chứng từ khác và bút toán khấu hao.
+  - Lương 3341 / 334, trả nợ và trả tiền vay 3411, cho vay 1283 / 1288. Bản Pro chỉ nhận tài khoản chi tiết (QD119).
+- Thẻ Cơ cấu chi phí ở Trang chủ gói Pro lấy số từ sổ cái (641 và 642), bấm vào mở 9.2.1 lọc sẵn 641, 642. Gói Plus giữ thẻ cũ.
 - TK 171 để lưỡng tính. 141, 1368, 3368 theo dõi theo đối tượng; 621, 622, 627 theo công việc và thành phẩm.

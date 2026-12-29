@@ -228,6 +228,21 @@ const THANG_MAU = {
 }
 const MAU_KHAC = '#c7d2de'
 
+const MAU_CO_CAU_CP: Record<string, string> = {
+  'Nhân sự': THANG_MAU.cam[0],
+  'Mặt bằng': THANG_MAU.xanh[1],
+  'Điện, nước, gas': THANG_MAU.la[1],
+  'Phí app': THANG_MAU.tim[1],
+  'Marketing': THANG_MAU.cam[2],
+  'Khấu hao': THANG_MAU.xanh[2],
+  'Khác': MAU_KHAC,
+}
+
+/** Gán màu cố định theo tên cho 7 nhóm cơ cấu chi phí từ sổ cái (không gom về 2 mục) */
+export function toMauCoCauChiPhi(ds: { ten: string; v: number }[]): PhanCoCau[] {
+  return ds.map(p => ({ ten: p.ten, v: p.v, mau: MAU_CO_CAU_CP[p.ten] ?? MAU_KHAC }))
+}
+
 /** n mục lớn nhất xếp giảm dần, mục còn lại và mục tên "Khác" gom thành một dòng Khác cuối */
 function gomTop(phan: { ten: string; v: number }[], thang: string[], donVi: string, n: number): PhanCoCau[] {
   const xep = phan.filter(p => p.ten !== 'Khác').sort((a, b) => b.v - a.v), khac0 = phan.filter(p => p.ten === 'Khác')

@@ -68,11 +68,24 @@ const KET_CHUYEN: Record<string, string> = {
   '6422': 'chi phí quản lý doanh nghiệp', '635': 'chi phí tài chính', '811': 'chi phí khác', '821': 'chi phí thuế thu nhập doanh nghiệp', '421': 'lãi, lỗ trong kỳ',
 }
 
+/** Diễn giải theo lý do nghiệp vụ cho các bút toán tách từ tiền điện, nước và chi phí khác */
+const DIEN_GIAI_LD: Record<string, string> = {
+  CHI24: 'Tiền điện',
+  CHI31: 'Tiền nước',
+  CHI36: 'Tiền gas',
+  CHI13: 'Chi phí quảng cáo',
+  CHI37: 'Phí app giao đồ ăn',
+  CHI09: 'Chi phí vận chuyển',
+  CHI08: 'Chi phí khác',
+}
+const CAP_TACH_LD = new Set(['6421/331', '6422/331', '6422/1111'])
+
 function chungTu([no, co, , nhom, loc]: BT): [string, number, string] {
   if (nhom === 'kc') return ['KC', 31, `Kết chuyển ${KET_CHUYEN[no === '911' ? co : no] ?? ''}`]
   const [tienTo, ngay, dg] = CHUNG_TU[`${no}/${co}`] ?? ['NVK', 31, 'Chứng từ tổng hợp']
   // Cặp tài khoản có hai bút toán khác nội dung trong tháng
-  if (loc?.mcp === 'CP-QC') return [tienTo, ngay, 'Phân bổ công cụ dụng cụ, chi phí trả trước cửa hàng']
+  if (loc?.ld === 'CHI03') return [tienTo, ngay, 'Phân bổ công cụ dụng cụ, chi phí trả trước cửa hàng']
+  if (loc?.ld && CAP_TACH_LD.has(`${no}/${co}`) && DIEN_GIAI_LD[loc.ld]) return [tienTo, ngay, DIEN_GIAI_LD[loc.ld]]
   if (no === '331' && loc?.dt === 'NCC003') return [tienTo, ngay, 'Trả tiền điện, nước']
   if (co === '131' && loc?.kmdt === 'DT-GIAO') return [tienTo, ngay, 'Thu tiền bán hàng từ ứng dụng giao đồ ăn']
   return [tienTo, ngay, dg]
@@ -92,7 +105,7 @@ export function dongNhatKy(thang: number, tenCh: string[], cheDo: CheDo): Row[] 
     .flatMap(({ bt: [tkNo, tkCo, tien, , locBt], ct: [tienTo, n, dg] }): Row[] => {
       dem[tienTo] = (dem[tienTo] ?? 0) + 1
       const ngay = `${pad(Math.min(n, cuoiThang))}/${pad(thang)}/2026`
-      const chung = { ngay, ngayCt: ngay, so: `${tienTo}26${pad(thang)}-${pad(dem[tienTo], 4)}`, dg, mcp: locBt?.mcp }   // mcp: mục chi phí, Sổ chi phí sản xuất, kinh doanh 9.2.1 chia cột theo mã này (T1197)
+      const chung = { ngay, ngayCt: ngay, so: `${tienTo}26${pad(thang)}-${pad(dem[tienTo], 4)}`, dg, ld: locBt?.ld }   // ld: lý do nghiệp vụ, Sổ chi phí sản xuất, kinh doanh 9.2.1 chia cột theo mã này (T1199)
       const dong = (goc: string, doiUng: string) => { const tk = tkLa(goc, cheDo); return { ...chung, tk, tkDu: tkLa(doiUng, cheDo), tkLoc: `${tk} - ${ten.get(tk) ?? ''}` } }
       return [{ ...dong(tkNo, tkCo), no: tien }, { ...dong(tkCo, tkNo), co: tien }]
     })

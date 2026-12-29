@@ -31,7 +31,6 @@ const LEFT_TK = LEFT_NGUON + W_NGUON
 const DO_RONG_LOC: Partial<Record<KhoaLoc, number>> = {
   dt: 140,
   ldt: 155,
-  nmcp: 140,
   dv: 140,
   kmdt: 155,
   quy: 110,

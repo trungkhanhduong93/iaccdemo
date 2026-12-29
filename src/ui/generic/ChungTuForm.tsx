@@ -463,7 +463,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     if (coTkTheoLy && proTk) {
       setDsDong(ds => ds.map(d => ({ ...d, ly: lyDo })))
     } else if (coTkTheoLy) {
-      const tkMoi = tkTheoLyDo(loaiPhieuTien, lyDo)
+      const tkMoi = tkTheoLyDo(loaiPhieuTien, lyDo, s.cheDo)
       setDsDong(ds => ds.map(d => ({
         ...d,
         ly: lyDo,
@@ -503,7 +503,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
   }, [dsTraNo])
   useEffect(() => {
     if (!traNoNcc || !dangSua) return
-    const tk = tkTheoLyDo(loaiPhieuTien, lyDo)
+    const tk = tkTheoLyDo(loaiPhieuTien, lyDo, s.cheDo)
     setDsDong(traNo.map(x => ({ ma: '', ten: `Thanh toán ${x.so}`, dvt: '', sl: 1, gia: x.tien, tien: x.tien, ts: 0, thue: 0, ly: lyDo, dt: doiTuong, ...tk })))
   }, [traNoNcc, dangSua, traNo, doiTuong])
   // Đối tượng đầu phiếu đổi thì đối tượng mọi dòng đổi theo, vẫn sửa lại được từng dòng
@@ -2357,7 +2357,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
               dienGiaiMoi={cfg.khongKho ? lyDo || undefined : undefined}   // dòng thêm mới ăn theo lý do nghiệp vụ (T964)
               tkMua={(laMuaTk || ((cfg.prefix === 'TLM' || cfg.prefix === 'MSC' || laMnb) && coTkPhieu)) && hienTk ? { khongKho: cfg.khongKho, tkCpGoiY, dsTk: dsTkPhieu } : undefined}   // theo nút Hiện, Ẩn cột tài khoản; Tk thanh toán, Tk thuế ở đầu phiếu (T964)
               anTkBen={banTkPhieu && coTkPhieu ? 'no' : undefined}   // bán: Tk công nợ lên đầu phiếu, dòng chỉ còn tài khoản doanh thu
-              tkTheoLy={coTkTheoLy ? (proTk ? tkTheoLyPro : (ly => tkTheoLyDo(loaiPhieuTien, ly))) : undefined}
+              tkTheoLy={coTkTheoLy ? (proTk ? tkTheoLyPro : (ly => tkTheoLyDo(loaiPhieuTien, ly, s.cheDo))) : undefined}
               khoDauDong={coChonKhoDau}
               gomThue={giaGomThue}
               cotKho={cotKhoPhieu ? { xuat: !laNk, tkDu: laNk ? cfg.noCo?.[0]?.[1] ?? '' : tkChiPhiCuaLy(lyDo, s), cv: congViecCuaKho(kho), dsTk: dsTkKho } : undefined}   // Công việc theo Kho của phiếu

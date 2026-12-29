@@ -18,7 +18,7 @@ import { tkCuaThe } from './loai-ts'
 import { phieuTangMau } from './phieu-mau'
 
 export const MAN_TS = 'tscd/7-1-2'
-export const LY_DO_KH = 'Trích khấu hao tài sản cố định'
+export const LY_DO_KH = 'Chi phí khấu hao tài sản cố định'
 
 export interface LanTinh {
   ai: string

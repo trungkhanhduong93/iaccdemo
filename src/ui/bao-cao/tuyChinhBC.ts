@@ -307,6 +307,7 @@ export function docTuyChinh(donVi: string, ma?: string): TuyChinhLuu | null {
     }
     const v = JSON.parse(raw) as TuyChinhLuu
     const val = typeof v === 'object' && v !== null ? v : null
+    if (val?.nhom) val.nhom = val.nhom.filter(x => x !== 'kmcp' && x !== 'nhomCp')   // 10.4.3 bỏ nhóm theo mục chi phí, bản đã lưu còn khoá cũ (T1199)
     boNhoTuyChinh.set(k, { raw, val })
     return val
   } catch {

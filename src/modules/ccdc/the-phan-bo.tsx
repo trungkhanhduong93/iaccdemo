@@ -296,7 +296,7 @@ export function bangPhanBo(the: V, ky: number): Row[] {
     const thang = (k: { ngay: string }) => Math.floor(ngaySo(k.ngay) / 100)
     const kyNay = lich.filter(k => thang(k) === ky).reduce((s, k) => s + k.tien, 0)
     const luyKe = (laDau(the) ? so(d.da) : 0) + lich.filter(k => thang(k) <= ky).reduce((s, k) => s + k.tien, 0)
-    return { soThe: the.soThe, loai: the.loai, ma: d.ma, ten: d.ten, ngayPb: ngayBd(the, d), gt: so(d.gt), soKy: so(d.ky), kyNay, luyKe, con: so(d.gt) - luyKe }
+    return { soThe: the.soThe, loai: the.loai, lyDoCt: the.lyDoCt, ma: d.ma, ten: d.ten, ngayPb: ngayBd(the, d), gt: so(d.gt), soKy: so(d.ky), kyNay, luyKe, con: so(d.gt) - luyKe }
   })
 }
 

@@ -14,7 +14,7 @@ export type Nguon =
 
 /** Khoá cột lọc ở lưới thành phần (T1077). Danh sách cột, tên, nhóm: cot-loc.ts */
 export type KhoaLoc =
-  | 'ctu' | 'dt' | 'ndt' | 'ldt' | 'cv' | 'ncv' | 'mcp' | 'nmcp' | 'dv' | 'hh' | 'nhh'
+  | 'ctu' | 'dt' | 'ndt' | 'ldt' | 'cv' | 'ncv' | 'dv' | 'hh' | 'nhh'
   | 'sp' | 'kho' | 'quy' | 'nh' | 'nt' | 'kmdt' | 'thue' | 'lts' | 'nv' | 'ld'
 
 /** pd = phủ định: loại trừ các mã này thay vì chỉ lấy */

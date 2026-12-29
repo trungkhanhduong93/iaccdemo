@@ -8,8 +8,9 @@ import { CUA_HANG } from '../../data/mock'
 import { daKhoaSoPh } from '../../app/khoa-so'
 import { DS_PTTT, DS_QUY_TIEN_112 } from '../danh-muc/data'
 import { soFabi } from '../ban-hang/ChungTuBanHang'
+import { tkTheoLyDo } from '../../ui/generic/gen'
 
-type SDongBo = Pick<Session, 'donVi' | 'dongBoThuChi' | 'mapPttt'>
+type SDongBo = Pick<Session, 'donVi' | 'dongBoThuChi' | 'mapPttt'> & Partial<Pick<Session, 'cheDo'>>
 
 export const khoaMap = (cn: string, pttt: string) => `${cn}|${pttt}`
 
@@ -94,15 +95,14 @@ export function phieuThuChiFabi(s: SDongBo) {
     const quy = quyTheoMa(maQuy)
     const nh = quy.loai === 'Ngân hàng'
     const loai = kieu === 'thu' ? (nh ? 'bc' : 'thu') : (nh ? 'unc' : 'chi')
-    const tk = nh ? '1121' : '1111'
+    const ly = kieu === 'thu' ? 'Thu khác' : 'Chi phí khác'
     const [d, m] = ngay.split('/')
     da.push({
       id: `fabi-tc-${i + 1}`, loai, tenLoai: { thu: 'Thu tiền mặt', chi: 'Chi tiền mặt', bc: 'Thu ngân hàng', unc: 'Chi ngân hàng' }[loai],
       so: `FBTC26${m}${d}-${String(i + 1).padStart(2, '0')}`, ngay, gio, thang: Number(m),
       doiTuong: kieu === 'thu' ? 'Khách lẻ' : 'Nhân viên cửa hàng', maDt: '', cn: tenCn, dienGiai: dg, tien, thue: 0, tong: tien,
-      nguon: 'FABi', tt: 'ghi', _quy: quy.ten, _pttt: pttt, _lyDo: kieu === 'thu' ? 'Thu khác' : 'Chi phí khác',
-      _dong: [{ ma: '', ten: dg, dvt: '', sl: 1, gia: tien, tien, ts: 0, thue: 0, ly: kieu === 'thu' ? 'Thu khác' : 'Chi phí khác', km: '', cv: '',
-        tkNo: kieu === 'thu' ? tk : '6422', tkCo: kieu === 'thu' ? '711' : tk }],
+      nguon: 'FABi', tt: 'ghi', _quy: quy.ten, _pttt: pttt, _lyDo: ly,
+      _dong: [{ ma: '', ten: dg, dvt: '', sl: 1, gia: tien, tien, ts: 0, thue: 0, ly, km: '', cv: '', ...tkTheoLyDo(loai, ly, s.cheDo) }],
     })
   })
   return { da, cho, khoa }

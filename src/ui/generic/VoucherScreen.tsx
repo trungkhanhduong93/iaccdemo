@@ -233,7 +233,7 @@ export function useDongChungTu(sc: ScreenDef, mod: ModuleDef): { cfg: VoucherCfg
   const cfg = sc.voucher ?? { ...MAC_DINH, dienGiai: [tenMan(sc)] }
   const { s } = useSession()
   // phieuThem đọc phiên (vd phiếu thu chi đồng bộ từ FABi theo công tắc, map PTTT, T264) nên tính lại khi các trường đó đổi
-  const tatCa = useMemo(() => [...(cfg.phieuThem?.(s) ?? []), ...(cfg.rowsMau ? cfg.rowsMau() : cfg.loai ? gopLoai(cfg, sc.code ?? sc.slug) : chungTu(cfg, sc.code ?? sc.slug))], [sc, s.goi, s.donVi, s.dongBoThuChi, s.mapPttt])   // eslint-disable-line react-hooks/exhaustive-deps   // rowsMau: phiếu mẫu riêng (T126); phieuThem: phiếu mẫu cố định (T168)
+  const tatCa = useMemo(() => [...(cfg.phieuThem?.(s) ?? []), ...(cfg.rowsMau ? cfg.rowsMau() : cfg.loai ? gopLoai(cfg, sc.code ?? sc.slug) : chungTu(cfg, sc.code ?? sc.slug))], [sc, s.goi, s.donVi, s.dongBoThuChi, s.mapPttt, s.cheDo])   // eslint-disable-line react-hooks/exhaustive-deps   // rowsMau: phiếu mẫu riêng (T126); phieuThem: phiếu mẫu cố định (T168)
   const { ban, laDaXoa, phieuMoi, apSua } = useDaXoa(`${mod.key}/${sc.slug}`)
   // Chứng từ bán hàng khi GTGT theo % doanh thu (T450): không tiền thuế, tổng tiền = tiền hàng − Giảm thuế GTGT
   const giam = giamGtgtCua(mod, cfg, s)

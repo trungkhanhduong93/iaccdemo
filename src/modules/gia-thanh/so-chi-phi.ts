@@ -5,7 +5,7 @@ import type { Col, ReportCfg, Row } from '../types'
 import type { CheDo } from '../../app/che-do'
 import { heThongTk } from '../danh-muc/he-thong-tk'
 import { laThuoc, tkLa, TK_SO_CHI_PHI } from '../bao-cao/tai-khoan-chi-tiet'
-import { COT_LOC } from '../tong-hop/cong-thuc/cot-loc'
+import { LY_DO } from '../../data/mock'
 import { cuaHangXem, dongNhatKy } from '../tong-hop/nhat-ky-chung'
 import { soCai, theoCuaHang } from '../tong-hop/so-cai'
 
@@ -14,14 +14,20 @@ const nhanTk = (so: string, cd: CheDo) => `${so} - ${heThongTk(cd).find(t => t.s
 /** Khoản mục của cột Chia ra, theo thứ tự cột; khoá dòng là km_<mã> */
 const KHOAN_MUC: [ma: string, ten: string][] = [
   ['NVL', 'Nguyên vật liệu'],
-  ...['CP-LUONG', 'CP-THUE', 'CP-DN', 'CP-QC', 'CP-VC'].map((ma): [string, string] => [ma, COT_LOC.find(c => c.k === 'mcp')?.ds().find(x => x.ma === ma)?.ten ?? ma]),
+  ...LY_DO.map((x): [string, string] => [x.ma, x.ten]),
+  ['LUONG', 'Lương, bảo hiểm'],
   ['KH', 'Khấu hao TSCĐ'],
   ['MAY', 'Máy chế biến'],
   ['CB', 'Giá thành chế biến'],
   ['KHAC', 'Khác'],
 ]
-/** Bút toán không ghi mục chi phí thì xếp khoản mục theo tài khoản đối ứng */
-const khoanMuc = (r: Row) => `km_${r.mcp ?? (/^(15[2356]|621)/.test(r.tkDu) ? 'NVL' : /^214/.test(r.tkDu) ? 'KH' : r.tk === '623' || r.tkDu === '623' ? 'MAY' : r.tkDu === '154' ? 'CB' : 'KHAC')}`
+/** Lý do chi phí/phân bổ dùng cho vế chi phí 9.2.1; bỏ qua lý do trả/thu tiền như CHI23, CHI27, THU... */
+const LD_CHI_PHI = new Set(LY_DO.filter(x => (x.chiPhi || x.phanBo) && x.ma !== 'CHI27').map(x => x.ma))
+/** Bút toán có lý do chi phí thì xếp theo lý do, không có thì xếp theo tài khoản đối ứng */
+const khoanMuc = (r: Row) => {
+  const ld = typeof r.ld === 'string' && LD_CHI_PHI.has(r.ld) ? r.ld : undefined
+  return `km_${ld ?? (/^(15[2356]|621)/.test(r.tkDu) ? 'NVL' : /^(334|338|622|6271)/.test(r.tkDu) ? 'LUONG' : /^214/.test(r.tkDu) ? 'KH' : r.tk === '623' || r.tkDu === '623' ? 'MAY' : r.tkDu === '154' ? 'CB' : 'KHAC')}`
+}
 
 const cong = (ds: Row[], k: string) => ds.reduce((a, r) => a + Number(r[k] ?? 0), 0)
 
@@ -58,6 +64,31 @@ function rows(thang: number, cn?: string, loc?: Record<string, string[]>, _tyLe?
       cua.filter(r => r.no).map(r => ({ ...dong(r, r.no), [khoanMuc(r)]: r.no })),
       cua.filter(r => r.co).map(r => dong(r, r.co)))
   })
+}
+
+/** Nhóm cơ cấu chi phí trang chủ Pro theo lý do nghiệp vụ (QD162) */
+const NHOM_CO_CAU = ['Nhân sự', 'Mặt bằng', 'Điện, nước, gas', 'Phí app', 'Marketing', 'Khấu hao', 'Khác'] as const
+
+function nhomCoCau(r: Row): (typeof NHOM_CO_CAU)[number] {
+  const ld = typeof r.ld === 'string' ? r.ld : ''
+  const du = String(r.tkDu ?? '')
+  if (ld === 'CHI27' || ld === 'CHI22' || ld === 'CHI04' || (!ld && /^(334|338)/.test(du))) return 'Nhân sự'
+  if (ld === 'CHI14') return 'Mặt bằng'
+  if (ld === 'CHI24' || ld === 'CHI31' || ld === 'CHI36') return 'Điện, nước, gas'
+  if (ld === 'CHI37') return 'Phí app'
+  if (ld === 'CHI13') return 'Marketing'
+  if (/^214/.test(du)) return 'Khấu hao'
+  return 'Khác'
+}
+
+/** Cơ cấu chi phí 641, 642 từ sổ cái theo 7 nhóm lý do nghiệp vụ (QD162); tenCh rỗng là cả công ty */
+export function coCauChiPhi(thang: number, tenCh: string[], cheDo: CheDo): { ten: string; v: number }[] {
+  const tong = Object.fromEntries(NHOM_CO_CAU.map(ten => [ten, 0])) as Record<(typeof NHOM_CO_CAU)[number], number>
+  for (const r of dongNhatKy(thang, tenCh, cheDo)) {
+    if (!r.no || !/^64[12]/.test(String(r.tk))) continue
+    tong[nhomCoCau(r)] += Number(r.no)
+  }
+  return NHOM_CO_CAU.filter(ten => tong[ten] > 0).map(ten => ({ ten, v: tong[ten] }))
 }
 
 /** Thu hẹp sổ về khoảng ngày trong tháng trên điện thoại: phát sinh trước khoảng dồn vào số dư đầu, các dòng cộng tính lại */

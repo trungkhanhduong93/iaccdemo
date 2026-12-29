@@ -16,9 +16,11 @@ import { CotDuongChart, SparkDinhMuc } from '../../ui/Charts'
 import { IconKpi, VanhKhuyen } from './VanhKhuyenNhaHang'
 import { NutMoBaoCao } from './moBaoCao'
 import { tonKhoTrangChu } from '../kho/data'
+import { coCauChiPhi } from '../gia-thanh/so-chi-phi'
+import { dsTkChiPhi, TK_SO_CHI_PHI } from '../bao-cao/tai-khoan-chi-tiet'
 import {
   CONG_NO, NGUON_HAO_HUT, THANG,
-  chiaTheoTy, chuoiThang, coCauThang, dinhMuc, haoHut, ketQuaCuaHang, noQuaHan, thuChi,
+  chiaTheoTy, chuoiThang, coCauThang, dinhMuc, haoHut, ketQuaCuaHang, noQuaHan, thuChi, toMauCoCauChiPhi,
   type NoQuaHan,
 } from './soLieuDashboardNhaHang'
 
@@ -138,6 +140,9 @@ export function DashboardNhaHang() {
   const tang = (a: number[]) => (a[i] / a[j] - 1) * 100
   const hhDoi = hh.gia[i] - hh.gia[j]
   const cc = coCauThang(k, i)
+  const tenCh = k >= 0 ? [CUA_HANG[k].ten] : []
+  const cpPro = s.goi === 'PR' ? toMauCoCauChiPhi(coCauChiPhi(thangF, tenCh, s.cheDo)) : null
+  const locCp = s.goi === 'PR' ? { tkLoc: dsTkChiPhi(s.cheDo).filter(v => TK_SO_CHI_PHI(s.cheDo).some(so => /^64[12]/.test(so) && v.split(' ')[0] === so)) } : undefined
   const nguonHh = chiaTheoTy(hh.gia[i], NGUON_HAO_HUT.map(g => g.ty))
   const congNo = [
     { loai: 'thu' as const, ten: 'Phải thu cuối kỳ', da: 'Đã thu', mau: 'var(--dnh-thu)', to: '/app/ban-hang/3-2-9', nhanDt: 'khách', ...CONG_NO.thu },
@@ -237,8 +242,10 @@ export function DashboardNhaHang() {
         <Card className="dnh-kc" title="Doanh thu theo kênh" sub="đồng · %" act={<NutMoBaoCao ma="doanhThu" thang={thangF} />}>
           <VanhKhuyen phan={cc.kenh} nhan="Doanh thu" tenCot="Kênh" ngang />
         </Card>
-        <Card className="dnh-kc" title="Cơ cấu chi phí" sub="đồng · %" act={<NutMoBaoCao ma="chiPhi" thang={thangF} />}>
-          <VanhKhuyen phan={cc.chiPhi} nhan="Tổng chi phí" tenCot="Khoản" ngang />
+        <Card className="dnh-kc" title="Cơ cấu chi phí" sub="đồng · %" act={<NutMoBaoCao ma={s.goi === 'PR' ? 'coCauCp' : 'chiPhi'} thang={thangF} loc={locCp} />}>
+          {cpPro && !cpPro.length
+            ? <div className="empty">Chưa có số liệu</div>
+            : <VanhKhuyen phan={cpPro ?? cc.chiPhi} nhan="Tổng chi phí" tenCot="Khoản" ngang />}
         </Card>
         <Card className="dnh-kc" title="Tiền và ngân hàng" sub="đồng · %" act={<NutMoBaoCao ma="tien" thang={thangF} />}>
           <VanhKhuyen phan={cc.quy} nhan="Tổng số dư" tenCot="Quỹ" ngang />

@@ -7,6 +7,7 @@ export const MO_BAO_CAO = {
   doanhThu: { di: '/app/bao-cao/3-2-7', ten: 'Tổng hợp bán hàng' },
   nvl: { di: '/app/bao-cao/5-2-3', ten: 'Xuất nhập tồn' },
   chiPhi: { di: '/app/bao-cao/10-4-1', ten: 'Sổ chi tiết doanh thu, chi phí' },
+  coCauCp: { di: '/app/bao-cao/9-2-1', ten: 'Sổ chi phí sản xuất, kinh doanh' },
   kqkd: { di: '/app/bao-cao/10-2-3', ten: 'Kết quả kinh doanh' },
   tonKho: { di: '/app/bao-cao/5-2-3', ten: 'Xuất nhập tồn' },
   tien: { di: '/app/bao-cao/2-2-8', ten: 'Tổng hợp quỹ tiền' },
@@ -18,11 +19,11 @@ export const MO_BAO_CAO = {
 export type MaMoBaoCao = keyof typeof MO_BAO_CAO
 
 /** Icon ↗ góc phải thẻ, mở báo cáo đúng tháng đang xem (đặt sẵn kỳ như trang chủ Standard, T185) */
-export function NutMoBaoCao({ ma, thang }: { ma: MaMoBaoCao; thang: number }) {
+export function NutMoBaoCao({ ma, thang, loc }: { ma: MaMoBaoCao; thang: number; loc?: Record<string, string[]> }) {
   const bc = MO_BAO_CAO[ma]
   const nhan = `Mở báo cáo ${bc.ten}`
   return (
-    <Link className="dnh-mo-bc" to={bc.di} title={nhan} aria-label={nhan} onClick={() => datLocDaXem(bc.di, {}, String(thang))}>
+    <Link className="dnh-mo-bc" to={bc.di} title={nhan} aria-label={nhan} onClick={() => datLocDaXem(bc.di, loc ?? {}, String(thang))}>
       <Icon n="arrow" className="ic sm" />
     </Link>
   )

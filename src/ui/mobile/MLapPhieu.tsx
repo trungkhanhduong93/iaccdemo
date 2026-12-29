@@ -1226,7 +1226,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
             return { ...d, tkNo: d.tkNo || nc[0] || '6421', tkCo: d.tkCo || nc[1] || '242' }
           }
           const lyMacDinh = d.ly || dsLyDo[0] || (nhom === 'chi' ? 'Chi tiền' : 'Thu tiền')
-          const tk = tkTheoLyDo(loai?.k ?? nhom, lyMacDinh)
+          const tk = tkTheoLyDo(loai?.k ?? nhom, lyMacDinh, s.cheDo)
           return { ...d, tkNo: d.tkNo || tk.tkNo, tkCo: d.tkCo || tk.tkCo }
         })
       }
@@ -1256,7 +1256,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
       if (lyTuUrl === MA_LY_CHO_PHAN_BO || lyTuUrl === TEN_LY_CHO_PHAN_BO) {
         lyMacDinh = TEN_LY_CHO_PHAN_BO
       }
-      const tk = tkTheoLyDo(loai?.k ?? nhom, lyMacDinh)
+      const tk = tkTheoLyDo(loai?.k ?? nhom, lyMacDinh, s.cheDo)
       return [{
         ma: '',
         ten: cfg.dienGiai?.[0] ?? (nhom === 'chi' ? 'Chi tiền mặt' : 'Thu tiền mặt'),
@@ -1283,7 +1283,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
   // Hoá đơn mua hàng: mọi dòng theo lý do đầu phiếu, Nợ TK theo lý do, Có 331 (T826, như web T821)
   useEffect(() => {
     if (!khongKho) return
-    const tk = tkTheoLyDo('mua', lyHd)
+    const tk = tkTheoLyDo('mua', lyHd, s.cheDo)
     setDsDong(ds => ds.some(d => d.ly !== lyHd || d.tkNo !== tk.tkNo || d.tkCo !== tk.tkCo)
       ? ds.map(d => ({ ...d, ly: lyHd, tkNo: tk.tkNo, tkCo: tk.tkCo }))
       : ds)
@@ -2227,7 +2227,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
       setTimHangTrongPhieu('')
       if (laTien) {
         const lyMacDinh = dsLyDo[0] ?? (nhom === 'chi' ? 'Chi tiền' : 'Thu tiền')
-        const tk = tkTheoLyDo(loai?.k ?? nhom, lyMacDinh)
+        const tk = tkTheoLyDo(loai?.k ?? nhom, lyMacDinh, s.cheDo)
         setDsDong([{
           ma: '',
           ten: cfg.dienGiai?.[0] ?? (nhom === 'chi' ? 'Chi tiền mặt' : 'Thu tiền mặt'),
@@ -3542,7 +3542,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
         ds={dsLyDo.map(l => ({ k: l, ten: l }))}
         chon={lyDoHienTai}
         onChon={ly => {
-          const tk = tkTheoLyDo(loai?.k ?? nhom, ly)
+          const tk = tkTheoLyDo(loai?.k ?? nhom, ly, s.cheDo)
           doiDong(0, { ly, tkNo: tk.tkNo, tkCo: tk.tkCo })
         }}
         onThem={() => {
@@ -4648,7 +4648,7 @@ const ThanLapPhieu: FC<ThanLapPhieuProps> = ({ sc, mod, id, row }) => {
               } else if (meta.catKey === '1.16' && khongKho) {
                 setLyHd(ten)
               } else if (meta.catKey === '1.16') {
-                const tk = tkTheoLyDo(loai?.k ?? nhom, ten)
+                const tk = tkTheoLyDo(loai?.k ?? nhom, ten, s.cheDo)
                 doiDong(0, { ly: ten, tkNo: tk.tkNo, tkCo: tk.tkCo })
               } else if (meta.catKey === '1.8') {
                 setKho(ten)

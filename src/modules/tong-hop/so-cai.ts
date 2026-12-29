@@ -49,6 +49,12 @@ export function tkTheoCheDo(so: string, cd: CheDo): { so: string; ten: string } 
 /** Chuỗi số hiệu cách dấu phẩy, vd '5111, 33311', đổi theo chế độ */
 export const dsTkTheoCheDo = (ds: string, cd: CheDo) => ds.split(',').map(t => tkTheoCheDo(t.trim(), cd).so).join(', ')
 
+/** Chia tiền theo tỷ lệ các phần đầu (làm tròn k), phần cuối lấy tổng trừ để khớp từng đồng */
+const tachTien = (tong: number, tyLe: number[]) => {
+  const dau = tyLe.map(p => k(tong * p))
+  return [...dau, tong - dau.reduce((a, v) => a + v, 0)]
+}
+
 export function butToan(thang: number): BT[] {
   const q = kqkd(thang, 2026), t = q.t, cp = q.cp
   const mua = k(t.gv * 1.03), thueVao = k(mua * 0.068)
@@ -59,6 +65,9 @@ export function butToan(thang: number): BT[] {
   // Chi phí bếp chế biến (T1197): tách từ giá vốn và chi phí bán hàng rồi kết chuyển qua 154 trở lại 632, 6421, nên tổng của 152, 334, 331, 632, 6421 và lãi lỗ giữ nguyên
   const cb = { nvl: k(t.gv * 0.25), luong: k(bh[0] * 0.12), quanLy: k(bh[0] * 0.05), may: k(bh[2] * 0.1), dien: k(bh[2] * 0.3) }
   const cbBh = cb.luong + cb.quanLy + cb.may + cb.dien
+  const dienBh = tachTien(bh[2] - cb.may - cb.dien, [0.65, 0.15])
+  const dienQl = tachTien(ql[2], [0.8])
+  const khacQl = tachTien(qlKhac, [0.28, 0.22, 0.2])
   // Chia đều công nợ 131 cho 2 khách giữa các tháng để lọc từng khách đều có số dư Nợ dương
   const khA = thang === 8 ? 'KH001' : 'KL', khB = thang === 8 ? 'KL' : 'KH001'
   const ndtA = khA === 'KH001' ? 'KHSI' : 'KHLE', ndtB = khB === 'KH001' ? 'KHSI' : 'KHLE'
@@ -74,17 +83,17 @@ export function butToan(thang: number): BT[] {
     ['152', '331', mua, 'mua', { ctu: 'NK', dt: 'NCC001', ndt: 'NCCTP', dv: 'CH-LELOI', hh: 'PHO02', nhh: 'TP', kho: 'K01', nt: 'VND' }],
     ['1331', '331', thueVao, 'mua', { ctu: 'MH', dt: 'NCC001', ndt: 'NCCTP', dv: 'VP', nt: 'VND', thue: 'T10' }],
     ['331', '1121', mua + thueVao, 'trancc', { ctu: 'PC', dt: 'NCC001', ndt: 'NCCTP', dv: 'VP', nh: 'NH01', nt: 'VND', ld: 'CHI23' }],
-    ['6421', '334', bh[0] - cb.luong - cb.quanLy, 'cp', { ctu: 'TH', dt: 'NV001', mcp: 'CP-LUONG', nmcp: 'NCP-BH', dv: 'CH-LELOI', nt: 'VND' }],
-    ['6422', '334', ql[0], 'cp', { ctu: 'TH', dt: 'NV002', mcp: 'CP-LUONG', nmcp: 'NCP-QL', dv: 'VP', nt: 'VND' }],
-    ['334', '1121', bh[0] + ql[0], 'luong', { ctu: 'PC', dt: 'NV001', mcp: 'CP-LUONG', nmcp: 'NCP-QL', dv: 'VP', nh: 'NH01', nt: 'VND', ld: 'CHI27' }],
-    ['6421', '242', bh[1], 'cp', { ctu: 'TH', cv: 'CV01', ncv: 'DA', mcp: 'CP-THUE', nmcp: 'NCP-BH', dv: 'CH-THAODIEN', nt: 'VND' }],
-    ['6422', '242', ql[1], 'cp', { ctu: 'TH', cv: 'CV03', ncv: 'SC', mcp: 'CP-THUE', nmcp: 'NCP-QL', dv: 'VP', nt: 'VND' }],
-    ['6421', '331', bh[2] - cb.may - cb.dien, 'cp', { ctu: 'TH', dt: 'NCC003', ndt: 'NCCDV', mcp: 'CP-DN', nmcp: 'NCP-BH', dv: 'CH-NGUYENHUE', nt: 'VND' }],
-    ['6422', '331', ql[2], 'cp', { ctu: 'TH', dt: 'NCC003', ndt: 'NCCDV', mcp: 'CP-DN', nmcp: 'NCP-QL', dv: 'VP', nt: 'VND' }],
+    ['6421', '334', bh[0] - cb.luong - cb.quanLy, 'cp', { ctu: 'TH', dt: 'NV001', dv: 'CH-LELOI', nt: 'VND' }],
+    ['6422', '334', ql[0], 'cp', { ctu: 'TH', dt: 'NV002', dv: 'VP', nt: 'VND' }],
+    ['334', '1121', bh[0] + ql[0], 'luong', { ctu: 'PC', dt: 'NV001', dv: 'VP', nh: 'NH01', nt: 'VND', ld: 'CHI27' }],
+    ['6421', '242', bh[1], 'cp', { ctu: 'TH', cv: 'CV01', ncv: 'DA', dv: 'CH-THAODIEN', nt: 'VND', ld: 'CHI14' }],
+    ['6422', '242', ql[1], 'cp', { ctu: 'TH', cv: 'CV03', ncv: 'SC', dv: 'VP', nt: 'VND', ld: 'CHI14' }],
+    ...(['CHI24', 'CHI31', 'CHI36'] as const).map((ld, i): BT => ['6421', '331', dienBh[i], 'cp', { ctu: 'TH', dt: 'NCC003', ndt: 'NCCDV', dv: 'CH-NGUYENHUE', nt: 'VND', ld }]),
+    ...(['CHI24', 'CHI31'] as const).map((ld, i): BT => ['6422', '331', dienQl[i], 'cp', { ctu: 'TH', dt: 'NCC003', ndt: 'NCCDV', dv: 'VP', nt: 'VND', ld }]),
     ['331', '1121', bh[2] + ql[2], 'trancc', { ctu: 'PC', dt: 'NCC003', ndt: 'NCCDV', dv: 'VP', nh: 'NH02', nt: 'VND', ld: 'CHI23' }],
-    ['6422', '214', ql[3], 'cp', { ctu: 'TH', nmcp: 'NCP-QL', dv: 'VP', nt: 'VND', lts: 'TSHH', nv: 'NVCSH' }],
-    ['6421', '242', bhCcdc, 'cp', { ctu: 'TH', cv: 'CV02', ncv: 'KM', mcp: 'CP-QC', nmcp: 'NCP-BH', dv: 'CH-THAODIEN', nt: 'VND', lts: 'CCDC' }],
-    ['6422', '1111', qlKhac, 'chikhac', { ctu: 'PC', mcp: 'CP-VC', nmcp: 'NCP-QL', dv: 'VP', quy: 'TM01', nt: 'VND', ld: 'CHI09' }],
+    ['6422', '214', ql[3], 'cp', { ctu: 'TH', dv: 'VP', nt: 'VND', lts: 'TSHH', nv: 'NVCSH' }],
+    ['6421', '242', bhCcdc, 'cp', { ctu: 'TH', cv: 'CV02', ncv: 'KM', dv: 'CH-THAODIEN', nt: 'VND', lts: 'CCDC', ld: 'CHI03' }],
+    ...(['CHI13', 'CHI37', 'CHI09', 'CHI08'] as const).map((ld, i): BT => ['6422', '1111', khacQl[i], 'chikhac', { ctu: 'PC', dv: 'VP', quy: 'TM01', nt: 'VND', ld }]),
     ['1121', '515', q.dtTc, 'tc', { ctu: 'PT', dv: 'VP', nh: 'NH01', nt: 'USD', kmdt: 'DT-KHAC', thue: 'KCT', ld: 'THU03' }],
     ['635', '1121', q.cpTc, 'laivay', { ctu: 'PC', dv: 'VP', nh: 'NH01', nt: 'USD', nv: 'NVVAY', ld: 'CHI21' }],
     ['1111', '711', q.tnKhac, 'thukhac', { ctu: 'PT', dv: 'VP', quy: 'TM02', nt: 'VND', kmdt: 'DT-KHAC', thue: 'KCT', ld: 'THU03' }],
@@ -93,20 +102,20 @@ export function butToan(thang: number): BT[] {
     ['341', '1121', 25_000_000, 'travay', { ctu: 'PC', dv: 'VP', nh: 'NH01', nt: 'VND', nv: 'NVVAY', ld: 'CHI32' }],
     ['33311', '1331', Math.min(t.vat, thueVao), 'thue', { ctu: 'TH', dv: 'VP', nt: 'VND', thue: 'T8' }],
     ['821', '3334', q.thue, 'thue', { ctu: 'TH', dv: 'VP', nt: 'VND', thue: 'KCT' }],
-    ...(thang === 9 ? [['242', '1121', 1_104_000_000, 'thuetruoc', { ctu: 'PC', mcp: 'CP-THUE', dv: 'VP', nh: 'NH01', nt: 'VND', ld: 'CHI35' }] as BT] : []),      // trả trước tiền thuê mặt bằng quý 4
+    ...(thang === 9 ? [['242', '1121', 1_104_000_000, 'thuetruoc', { ctu: 'PC', dv: 'VP', nh: 'NH01', nt: 'VND', ld: 'CHI35' }] as BT] : []),      // trả trước tiền thuê mặt bằng quý 4
     ['621', '152', cb.nvl, 'sx', { ctu: 'XK', cv: 'BEP', ncv: 'SC', dv: 'CH-LELOI', kho: 'K02', nt: 'VND' }],
-    ['622', '334', cb.luong, 'sx', { ctu: 'TH', dt: 'NV001', mcp: 'CP-LUONG', nmcp: 'NCP-SX', cv: 'BEP', dv: 'CH-LELOI', nt: 'VND' }],
-    ['623', '331', cb.may, 'sx', { ctu: 'TH', dt: 'NCC003', ndt: 'NCCDV', nmcp: 'NCP-SX', cv: 'BEP', dv: 'CH-LELOI', nt: 'VND' }],
-    ['6271', '334', cb.quanLy, 'sx', { ctu: 'TH', dt: 'NV001', mcp: 'CP-LUONG', nmcp: 'NCP-SX', cv: 'BEP', dv: 'CH-LELOI', nt: 'VND' }],
-    ['6277', '335', cb.dien, 'sx', { ctu: 'TH', mcp: 'CP-DN', nmcp: 'NCP-SX', cv: 'BEP', dv: 'CH-LELOI', nt: 'VND' }],
-    ['335', '331', cb.dien, 'sx', { ctu: 'TH', dt: 'NCC003', ndt: 'NCCDV', mcp: 'CP-DN', nmcp: 'NCP-SX', dv: 'CH-LELOI', nt: 'VND' }],
+    ['622', '334', cb.luong, 'sx', { ctu: 'TH', dt: 'NV001', cv: 'BEP', dv: 'CH-LELOI', nt: 'VND' }],
+    ['623', '331', cb.may, 'sx', { ctu: 'TH', dt: 'NCC003', ndt: 'NCCDV', cv: 'BEP', dv: 'CH-LELOI', nt: 'VND' }],
+    ['6271', '334', cb.quanLy, 'sx', { ctu: 'TH', dt: 'NV001', cv: 'BEP', dv: 'CH-LELOI', nt: 'VND' }],
+    ['6277', '335', cb.dien, 'sx', { ctu: 'TH', cv: 'BEP', dv: 'CH-LELOI', nt: 'VND', ld: 'CHI24' }],
+    ['335', '331', cb.dien, 'sx', { ctu: 'TH', dt: 'NCC003', ndt: 'NCCDV', dv: 'CH-LELOI', nt: 'VND', ld: 'CHI24' }],
     ['154', '621', cb.nvl, 'sx', { ctu: 'KC', cv: 'BEP' }],
-    ['154', '622', cb.luong, 'sx', { ctu: 'KC', mcp: 'CP-LUONG', nmcp: 'NCP-SX', cv: 'BEP' }],
-    ['154', '623', cb.may, 'sx', { ctu: 'KC', nmcp: 'NCP-SX', cv: 'BEP' }],
-    ['154', '6271', cb.quanLy, 'sx', { ctu: 'KC', mcp: 'CP-LUONG', nmcp: 'NCP-SX', cv: 'BEP' }],
-    ['154', '6277', cb.dien, 'sx', { ctu: 'KC', mcp: 'CP-DN', nmcp: 'NCP-SX', cv: 'BEP' }],
+    ['154', '622', cb.luong, 'sx', { ctu: 'KC', cv: 'BEP' }],
+    ['154', '623', cb.may, 'sx', { ctu: 'KC', cv: 'BEP' }],
+    ['154', '6271', cb.quanLy, 'sx', { ctu: 'KC', cv: 'BEP' }],
+    ['154', '6277', cb.dien, 'sx', { ctu: 'KC', cv: 'BEP', ld: 'CHI24' }],
     ['632', '154', cb.nvl, 'sx', { ctu: 'TH', cv: 'BEP', dv: 'CH-LELOI', nt: 'VND' }],
-    ['6421', '154', cbBh, 'sx', { ctu: 'TH', nmcp: 'NCP-BH', cv: 'BEP', dv: 'CH-LELOI', nt: 'VND' }],
+    ['6421', '154', cbBh, 'sx', { ctu: 'TH', cv: 'BEP', dv: 'CH-LELOI', nt: 'VND' }],
   ]
   // Kết chuyển cuối kỳ
   const ps = (tk: string, ben: 0 | 1) => bt.reduce((a, b) => a + (b[ben] === tk ? b[2] : 0), 0)
@@ -146,7 +155,18 @@ function moDau() {
 
 function soCai1(thang: number, mo: Record<string, number>): SoDu {
   // Chia từng bút toán nên hai vế Nợ, Có vẫn bằng nhau
-  const bt = butToan(thang).map(([n, c, v, ...con]): BT => [n, c, Math.round(v * TY_LE), ...con])
+  const goc = butToan(thang)
+  const bt = goc.map(([n, c, v, ...con]): BT => [n, c, Math.round(v * TY_LE), ...con])
+  // Bút toán tách nhiều lý do (6421/331, 6422/331, 6422/1111): dồn phần lẻ khi nhân TY_LE vào dòng cuối để tổng khớp bản chưa tách
+  if (TY_LE !== 1) {
+    for (const [no, co] of [['6421', '331'], ['6422', '331'], ['6422', '1111']]) {
+      const ds = bt.filter(b => b[0] === no && b[1] === co)
+      const cuoi = ds.at(-1)
+      if (!cuoi) continue
+      const tongDung = Math.round(goc.filter(b => b[0] === no && b[1] === co).reduce((a, b) => a + b[2], 0) * TY_LE)
+      cuoi[2] += tongDung - ds.reduce((a, b) => a + b[2], 0)
+    }
+  }
   // Làm tròn từng bút toán khi chia theo cửa hàng: phần lẻ của 154 dồn vào bút toán xuất cuối để 154 không còn dư vài đồng
   const xuat154 = bt.filter(b => b[1] === '154').at(-1)
   if (xuat154) xuat154[2] += bt.reduce((a, b) => a + (b[0] === '154' ? b[2] : 0) - (b[1] === '154' ? b[2] : 0), 0)

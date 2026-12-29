@@ -811,19 +811,19 @@ const cols1043: Col[] = [
 ]
 
 const DS_CHI_PHI = [
-  { kmcp: 'Thuê mặt bằng Lê Lợi', nhomCp: 'Chi phí mặt bằng', lyDo: 'Chi tiền thuê nhà', nd: 'Chi tiền thuê mặt bằng cửa hàng Lê Lợi', cp: 65_000_000, ngay: 5 },
-  { kmcp: 'Thuê mặt bằng Nguyễn Trãi', nhomCp: 'Chi phí mặt bằng', lyDo: 'Chi tiền thuê nhà', nd: 'Chi tiền thuê mặt bằng cửa hàng Nguyễn Trãi', cp: 42_000_000, ngay: 5 },
-  { kmcp: 'Thuê mặt bằng Thảo Điền', nhomCp: 'Chi phí mặt bằng', lyDo: 'Chi tiền thuê nhà', nd: 'Chi tiền thuê mặt bằng cửa hàng Thảo Điền', cp: 55_000_000, ngay: 6 },
-  { kmcp: 'Tiền điện', nhomCp: 'Chi phí tiện ích', lyDo: 'Chi phí khác', nd: 'Thanh toán tiền điện 3 cửa hàng kỳ này', cp: 18_500_000, ngay: 10 },
-  { kmcp: 'Tiền nước', nhomCp: 'Chi phí tiện ích', lyDo: 'Chi phí khác', nd: 'Thanh toán hoá đơn tiền nước sinh hoạt', cp: 4_200_000, ngay: 11 },
-  { kmcp: 'Tiền gas công nghiệp', nhomCp: 'Chi phí tiện ích', lyDo: 'Chi phí khác', nd: 'Chi tiền đổi gas bếp công nghiệp', cp: 8_900_000, ngay: 12 },
-  { kmcp: 'Lương nhân viên bếp', nhomCp: 'Chi phí nhân công', lyDo: 'Thanh toán tiền lương', nd: 'Chi trả lương nhân viên bộ phận bếp', cp: 78_000_000, ngay: 15 },
-  { kmcp: 'Lương nhân viên phục vụ', nhomCp: 'Chi phí nhân công', lyDo: 'Thanh toán tiền lương', nd: 'Chi trả lương nhân viên phục vụ bàn', cp: 52_000_000, ngay: 15 },
-  { kmcp: 'Lương quản lý cửa hàng', nhomCp: 'Chi phí nhân công', lyDo: 'Thanh toán tiền lương', nd: 'Chi trả lương quản lý và giám sát ca', cp: 36_000_000, ngay: 15 },
-  { kmcp: 'Quảng cáo Facebook & TikTok', nhomCp: 'Chi phí bán hàng', lyDo: 'Chi phí khác', nd: 'Chi phí chạy chiến dịch quảng cáo món mới', cp: 25_000_000, ngay: 18 },
-  { kmcp: 'Phí giao hàng Grab & ShopeeFood', nhomCp: 'Chi phí bán hàng', lyDo: 'Chi phí khác', nd: 'Chi phí chiết khấu ứng dụng giao thức ăn', cp: 14_600_000, ngay: 20 },
-  { kmcp: 'Dụng cụ vệ sinh & hoá chất', nhomCp: 'Chi phí quản lý', lyDo: 'Chi phí công cụ dụng cụ', nd: 'Mua sắm hoá chất tẩy rửa và vệ sinh', cp: 5_400_000, ngay: 22 },
-  { kmcp: 'Văn phòng phẩm & in ấn', nhomCp: 'Chi phí quản lý', lyDo: 'Chi phí khác', nd: 'Chi tiền in thực đơn và giấy tờ quản lý', cp: 3_200_000, ngay: 25 },
+  { lyDo: 'Chi tiền thuê nhà', nd: 'Chi tiền thuê mặt bằng cửa hàng Lê Lợi', cp: 65_000_000, ngay: 5 },
+  { lyDo: 'Chi tiền thuê nhà', nd: 'Chi tiền thuê mặt bằng cửa hàng Nguyễn Trãi', cp: 42_000_000, ngay: 5 },
+  { lyDo: 'Chi tiền thuê nhà', nd: 'Chi tiền thuê mặt bằng cửa hàng Thảo Điền', cp: 55_000_000, ngay: 6 },
+  { lyDo: 'Thanh toán tiền điện', nd: 'Thanh toán tiền điện 3 cửa hàng kỳ này', cp: 18_500_000, ngay: 10 },
+  { lyDo: 'Thanh toán tiền nước', nd: 'Thanh toán hoá đơn tiền nước sinh hoạt', cp: 4_200_000, ngay: 11 },
+  { lyDo: 'Thanh toán tiền gas', nd: 'Chi tiền đổi gas bếp công nghiệp', cp: 8_900_000, ngay: 12 },
+  { lyDo: 'Thanh toán tiền lương', nd: 'Chi trả lương nhân viên bộ phận bếp', cp: 78_000_000, ngay: 15 },
+  { lyDo: 'Thanh toán tiền lương', nd: 'Chi trả lương nhân viên phục vụ bàn', cp: 52_000_000, ngay: 15 },
+  { lyDo: 'Thanh toán tiền lương', nd: 'Chi trả lương quản lý và giám sát ca', cp: 36_000_000, ngay: 15 },
+  { lyDo: 'Chi tiền quảng cáo, marketing', nd: 'Chi phí chạy chiến dịch quảng cáo món mới', cp: 25_000_000, ngay: 18 },
+  { lyDo: 'Phí app giao đồ ăn', nd: 'Chi phí chiết khấu ứng dụng giao thức ăn', cp: 14_600_000, ngay: 20 },
+  { lyDo: 'Chi phí công cụ dụng cụ', nd: 'Mua sắm hoá chất tẩy rửa và vệ sinh', cp: 5_400_000, ngay: 22 },
+  { lyDo: 'Chi phí in ấn tài liệu', nd: 'Chi tiền in thực đơn và giấy tờ quản lý', cp: 3_200_000, ngay: 25 },
 ]
 
 function rows1043(thang: number, _cn?: string, _loc?: Record<string, string[]>, _tyLe?: boolean, goi?: Goi): Row[] {
@@ -837,8 +837,6 @@ function rows1043(thang: number, _cn?: string, _loc?: Record<string, string[]>, 
       ngay: `${pad(x.ngay)}/${pad(thang)}/2026`,
       nd: x.nd,
       lyDo: x.lyDo,
-      kmcp: x.kmcp,
-      nhomCp: x.nhomCp,
       cp: x.cp,
     }
   })
@@ -846,7 +844,7 @@ function rows1043(thang: number, _cn?: string, _loc?: Record<string, string[]>, 
   hoaDonMuaChiPhiThang(thang).forEach(r => {
     const cp = Number(r.tien ?? 0)
     tongCp += cp
-    rows.push({ so: String(r.so), ngay: String(r.ngay).split(' ')[0], nd: String(r.dienGiai ?? ''), lyDo: String(r._lyDo), kmcp: String(r.dienGiai ?? ''), nhomCp: 'Hoá đơn mua hàng', cp })
+    rows.push({ so: String(r.so), ngay: String(r.ngay).split(' ')[0], nd: String(r.dienGiai ?? ''), lyDo: String(r._lyDo), cp })
   })
   // Lý do Chi phí phân bổ nhiều kỳ không lấy phiếu chi, lấy số phân bổ từng tháng của thẻ chi phí, ghi ngày cuối tháng (T700)
   const cuoi = `${pad(new Date(2026, thang, 0).getDate())}/${pad(thang)}/2026`
@@ -855,8 +853,8 @@ function rows1043(thang: number, _cn?: string, _loc?: Record<string, string[]>, 
     tongCp += cp
     rows.push({
       so: String(r.soThe), ngay: cuoi, nd: `Phân bổ tháng ${thang}/2026: ${ten}`,
-      lyDo: /thuê|tiền nhà/i.test(ten) ? 'Chi tiền thuê nhà' : 'Chi phí chờ phân bổ',
-      kmcp: String(r.loai), nhomCp: 'Chi phí phân bổ', cp,
+      lyDo: String(r.lyDoCt || 'Chi phí chờ phân bổ'),
+      cp,
     })
   })
   rows.push({

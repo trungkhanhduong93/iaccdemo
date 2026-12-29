@@ -1,12 +1,12 @@
 // Phiếu thu, chi bản Pro: tài khoản Nợ, Có của dòng và chi tiết đi kèm tài khoản (đối tượng, công việc, thành phẩm, vật tư hàng hoá).
 // Nợ, Có lấy từ danh mục Quỹ tiền (1.12), Lý do nghiệp vụ (1.16), Đối tượng (1.5); người dùng chọn lại được trên dòng.
-import { CUA_HANG, CONG_VIEC, HANG_SX, DINH_KHOAN_CTK, ganLyDo, dungCho } from '../../data/mock'
+import { CUA_HANG, CONG_VIEC, HANG_SX, DINH_KHOAN_CTK, ganLyDo, dungCho, tkMacDinhLyDo } from '../../data/mock'
 import { loaiHangBan } from '../ban-hang/xuat-kho-ban'
 import type { Session } from '../../app/session'
 import type { Row } from '../types'
 import { fold } from '../../ui/format'
 import { getAllCatalogRows, laLyPhanBo } from '../../ui/generic/danhMucStore'
-import { tkCuaQuy, type Dong } from '../../ui/generic/gen'
+import { tkCuaQuy, tkTheoLyDo, type Dong } from '../../ui/generic/gen'
 import { macDinhCuaHang } from '../../ui/generic/giaTriMacDinh'
 import { chiTietTheoTk, locTkChiTiet, heThongTk } from '../danh-muc/he-thong-tk'
 
@@ -22,21 +22,21 @@ export function tkQuyCua(quy: string): string {
 
 /** Tài khoản chi phí gợi ý của lý do nghiệp vụ (danh mục 1.16) cho hoá đơn mua không qua kho; lý do chưa khai tài khoản thì 6422.
  *  Lý do tích Chi phí phân bổ nhiều kỳ thì ghi vào tài khoản chi phí trả trước của lý do (mặc định 242), khi phân bổ mới chuyển sang chi phí (T964) */
-export function tkChiPhiCuaLy(ly: string, s: Pick<Session, 'donVi' | 'lyDoGhiDe'>): string {
+export function tkChiPhiCuaLy(ly: string, s: Pick<Session, 'donVi' | 'lyDoGhiDe' | 'cheDo'>): string {
   const r = getAllCatalogRows('1.16').find(x => chu(x.ten) === ly)
   if (r && laLyPhanBo(ly, s)) return chu(ganLyDo(r, s).tkTraTruoc) || '242'
-  return chu(r ? ganLyDo(r, s).tk : '') || '6422'
+  return chu(r ? ganLyDo(r, s).tk : '') || (tkMacDinhLyDo('Chi phí khác', s.cheDo) ?? '6422')
 }
 
 /** Bản Pro (T969): tài khoản, công việc, sản phẩm của một dòng chứng từ gốc mang sang dòng thẻ chi phí phân bổ.
  *  TK chi phí trả trước: dòng gốc đã chọn (Nợ phiếu chi, Tk chi phí hoá đơn mua), không có thì theo lý do nghiệp vụ.
  *  TK chi phí: tài khoản chi phí của lý do nghiệp vụ (không lấy 242). Công việc, sản phẩm: lấy của dòng gốc nếu có, để trống thì người dùng nhập ở thẻ */
-export function dongTheTuGoc(d: Dong, ly: string, s: Pick<Session, 'donVi' | 'lyDoGhiDe'>): { tkTt: string; tkCp: string; cv: string; sp: string } {
+export function dongTheTuGoc(d: Dong, ly: string, s: Pick<Session, 'donVi' | 'lyDoGhiDe' | 'cheDo'>): { tkTt: string; tkCp: string; cv: string; sp: string } {
   const r = getAllCatalogRows('1.16').find(x => chu(x.ten) === ly)
   const tkLy = chu(r ? ganLyDo(r, s).tk : '')
   return {
     tkTt: chu(d.tkCp) || chu(d.tkNo) || tkChiPhiCuaLy(ly, s),
-    tkCp: tkLy && !tkLy.startsWith('242') ? tkLy : '6422',
+    tkCp: tkLy && !tkLy.startsWith('242') ? tkLy : (tkMacDinhLyDo('Chi phí khác', s.cheDo) ?? '6422'),
     cv: chu(d.cvNo) || chu(d.cv),
     sp: chu(d.tpNo),
   }
@@ -54,7 +54,7 @@ function lyTheoDoiTuong(ly: { ma?: unknown; ten?: unknown; dung?: unknown }): bo
   return MA_LY_THEO_DT.includes(chu(ly.ma)) || (dungCho(ly.dung, 'Chi tiền') && fold(chu(ly.ten)).includes('dat coc'))
 }
 
-interface DauVao { loai: string; ly: string; doiTuong: string; quy: string; s: Pick<Session, 'donVi' | 'lyDoGhiDe'> }
+interface DauVao { loai: string; ly: string; doiTuong: string; quy: string; s: Pick<Session, 'donVi' | 'lyDoGhiDe' | 'cheDo'> }
 
 /** Tài khoản công nợ của phiếu thu, chi sinh từ chứng từ bán, mua (đường dẫn tham chiếu trỏ về chứng từ gốc): bán 131, bán nội bộ 136, mua 331,
  *  mua nội bộ 336; chứng từ gốc có Tk công nợ riêng thì ghi ở _tkCongNo. Không phải phiếu sinh từ bán, mua thì trả về rỗng */
@@ -86,7 +86,11 @@ export function tkCongNoCuaGoc(r: Row | undefined, s?: Pick<Session, 'donVi'>): 
 /** Tài khoản Nợ, Có của dòng phiếu thu (thu, bc) hoặc chi (chi, unc) */
 export function dinhKhoanThuChi({ loai, ly, doiTuong, quy, s }: DauVao): { tkNo: string; tkCo: string } {
   // Chứng từ khác: lý do có định khoản sẵn thì Nợ, Có theo lý do, không thì để trống cho người dùng tự định khoản
-  if (loai === 'ctk') { const sn = DINH_KHOAN_CTK[ly]; return { tkNo: sn?.[0] ?? '', tkCo: sn?.[1] ?? '' } }
+  if (loai === 'ctk') {
+    const sn = DINH_KHOAN_CTK[ly]
+    const r = ly === 'Chi phí khấu hao tài sản cố định' ? getAllCatalogRows('1.16').find(x => chu(x.ten) === ly) : undefined
+    return { tkNo: (r ? chu(ganLyDo(r, s).tk) : '') || (sn?.[0] ?? ''), tkCo: sn?.[1] ?? '' }
+  }
   const r = getAllCatalogRows('1.16').find(x => chu(x.ten) === ly)
   const tkLy = chu(r ? ganLyDo(r, s).tk : '')
   const tkDt = tkCongNoDoiTuong(doiTuong)
@@ -161,8 +165,9 @@ export function dsChiTiet(loai: 'dt' | 'cv' | 'tp' | 'vt'): Muc[] {
 const LOAI_THU_CHI = ['thu', 'chi', 'bc', 'unc', 'cq']
 
 /** Phiếu thu, chi, chuyển quỹ bản Pro đã có trước khi có Nợ, Có chi tiết (phiếu mẫu, đồng bộ FABi, phiếu cũ): bổ sung tài khoản Nợ, Có
- *  và mã chi tiết còn thiếu theo cùng quy tắc với phiếu lập mới, dòng đã đủ thì giữ nguyên */
-export function bosungDinhKhoan(dong: Dong[], r: Row | undefined, s: Pick<Session, 'donVi' | 'lyDoGhiDe'>): Dong[] {
+ *  và mã chi tiết còn thiếu theo cùng quy tắc với phiếu lập mới, dòng đã đủ thì giữ nguyên.
+ *  Phiếu mẫu chưa lưu dòng (không có _dong) sinh tài khoản theo TT133: đổi sang tài khoản của lý do theo chế độ đang dùng (T1199) */
+export function bosungDinhKhoan(dong: Dong[], r: Row | undefined, s: Pick<Session, 'donVi' | 'lyDoGhiDe' | 'cheDo'>): Dong[] {
   const loai = String(r?.loai ?? '')
   if (!LOAI_THU_CHI.includes(loai)) return dong
   const dt = chu(r?.doiTuong)
@@ -170,7 +175,8 @@ export function bosungDinhKhoan(dong: Dong[], r: Row | undefined, s: Pick<Sessio
   const quy = chu(r?._quy) || (loai === 'thu' || loai === 'chi' ? 'Quỹ tiền mặt' : 'Ngân hàng')
   const macDinh: Partial<Record<'cv' | 'tp' | 'vt', string>> = {}
   const mucDau = (l: 'cv' | 'tp' | 'vt') => macDinh[l] ??= dsChiTiet(l)[0]?.v ?? ''
-  return dong.map(d => {
+  return dong.map(goc => {
+    const d = !r?._dong && loai !== 'cq' && goc.ly ? { ...goc, ...tkTheoLyDo(loai, goc.ly, s.cheDo) } : goc
     let n = d
     if (!d.tkNo || !d.tkCo) {
       if (loai === 'cq') {
@@ -180,7 +186,7 @@ export function bosungDinhKhoan(dong: Dong[], r: Row | undefined, s: Pick<Sessio
         // Thu, chi tiền của chứng từ bán, mua: thu Nợ quỹ tiền / Có Tk công nợ, chi Nợ Tk công nợ / Có quỹ tiền, theo Tk công nợ của chứng từ gốc
         const cn = tkCongNoCuaGoc(r, s)
         if (cn) n = { ...d, tkNo: d.tkNo || (thu ? tkQuyCua(quy) : cn), tkCo: d.tkCo || (thu ? cn : tkQuyCua(quy)) }
-        else n = { ...d, tkNo: d.tkNo || tk.tkNo || (thu ? tkQuyCua(quy) : '6422'), tkCo: d.tkCo || tk.tkCo || (thu ? '711' : tkQuyCua(quy)) }
+        else n = { ...d, tkNo: d.tkNo || tk.tkNo || (thu ? tkQuyCua(quy) : (tkMacDinhLyDo('Chi phí khác', s.cheDo) ?? '6422')), tkCo: d.tkCo || tk.tkCo || (thu ? '711' : tkQuyCua(quy)) }
       }
     }
     n = chuanChiTiet(n, dt)

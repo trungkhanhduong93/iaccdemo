@@ -110,7 +110,7 @@ export function useAddedCatalogRows(dm: string): Row[] {
   return daThemRows.get(chieuKhoa(dm)) ?? []
 }
 
-function tichLyChi(ten: string | undefined, s: Pick<Session, 'donVi' | 'lyDoGhiDe'>, k: 'chiPhi' | 'phanBo'): boolean {
+function tichLyChi(ten: string | undefined, s: Pick<Session, 'donVi' | 'lyDoGhiDe' | 'cheDo'>, k: 'chiPhi' | 'phanBo'): boolean {
   if (!ten) return false
   const r = getAllCatalogRows('1.16').find(x => (x.ten === ten || x.ma === ten) && dungCho(x.dung, 'Chi tiền'))
   const v = r ? ganLyDo(r, s)[k] : undefined
@@ -118,17 +118,17 @@ function tichLyChi(ten: string | undefined, s: Pick<Session, 'donVi' | 'lyDoGhiD
 }
 
 /** Lý do chi (theo tên) có tích Chi phí phân bổ nhiều kỳ, kể cả lý do thêm, sửa trong phiên: phiếu chi lý do này gợi ý tạo thẻ chi phí (T700) */
-export function laLyPhanBo(ten: string | undefined, s: Pick<Session, 'donVi' | 'lyDoGhiDe'>): boolean {
+export function laLyPhanBo(ten: string | undefined, s: Pick<Session, 'donVi' | 'lyDoGhiDe' | 'cheDo'>): boolean {
   return tichLyChi(ten, s, 'phanBo')
 }
 
 /** Lý do chi có tích Là chi phí, kể cả tích sửa trong phiên: phiếu hiện nhãn Chi phí, tháng ghi nhận chi phí (T700) */
-export function laLyChiPhi(ten: string | undefined, s: Pick<Session, 'donVi' | 'lyDoGhiDe'>): boolean {
+export function laLyChiPhi(ten: string | undefined, s: Pick<Session, 'donVi' | 'lyDoGhiDe' | 'cheDo'>): boolean {
   return tichLyChi(ten, s, 'chiPhi')
 }
 
 /** Nhóm lý do nghiệp vụ của lý do (theo tên), kể cả nhóm đã sửa trong phiên; lý do chưa có nhóm trả rỗng */
-export function nhomLyDo(ten: string | undefined, s: Pick<Session, 'donVi' | 'lyDoGhiDe'>): string {
+export function nhomLyDo(ten: string | undefined, s: Pick<Session, 'donVi' | 'lyDoGhiDe' | 'cheDo'>): string {
   const r = ten ? getAllCatalogRows('1.16').find(x => x.ten === ten || x.ma === ten) : undefined
   return r ? String(ganLyDo(r, s).nhomCp ?? '') : ''
 }

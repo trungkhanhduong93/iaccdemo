@@ -1,6 +1,6 @@
 // Sinh dữ liệu giả cho màn chung. Có hạt giống theo mã màn nên mở lại vẫn ra đúng số cũ.
 import type { Row, VoucherCfg } from '../../modules/types'
-import { CUA_HANG, HANG, HOM_NAY, KHACH, KHOAN_MUC, NCC, NHAN_VIEN, NVL, TK_LY_DO, TK_NGAN_HANG } from '../../data/mock'
+import { CUA_HANG, HANG, HOM_NAY, KHACH, KHOAN_MUC, NCC, NHAN_VIEN, NVL, TK_NGAN_HANG, tkMacDinhLyDo } from '../../data/mock'
 import { between, dmy, fold, k, pad, pick, rng } from '../format'
 
 /** Bỏ lượt rng đầu (số phút) để form, bản in, điện thoại ra cùng người với cột danh sách (T824) */
@@ -183,19 +183,22 @@ export function doanLyDoThuChi(loai: string, ten: string): string {
     if (co('quang cao', 'marketing')) return 'Chi tiền quảng cáo, marketing'
     if (co('sua')) return 'Chi phí sửa chữa'
     if (co('ccdc', 'cong cu')) return 'Chi phí công cụ dụng cụ'
-    if (co('tscd', 'tai san')) return 'Chi phí tài sản cố định'
-    if (co('mua', 'nguyen lieu', 'rau', 'thit', 'gas')) return 'Chi phí nguyên liệu phụ'
+    if (co('thanh ly')) return 'Thanh lý tài sản cố định'
+    if (co('tscd', 'tai san')) return 'Mua sắm tài sản cố định'
+    if (co('gas')) return 'Thanh toán tiền gas'
+    if (co('phi app')) return 'Phí app giao đồ ăn'
+    if (co('mua', 'nguyen lieu', 'rau', 'thit')) return 'Chi phí nguyên liệu phụ'
     return 'Chi phí khác'
   }
   return ''
 }
 
-// Tài khoản đối ứng ngầm định của từng lý do thu chi, bảng TK_LY_DO nằm ở data/mock
-const tkDoiUngTheoLyDo = (ly: string) => TK_LY_DO[ly] ?? '6422'
+// Tài khoản đối ứng ngầm định của từng lý do thu chi theo chế độ, dùng tkMacDinhLyDo ở data/mock
+const tkDoiUngTheoLyDo = (ly: string, cheDo?: string) => tkMacDinhLyDo(ly, cheDo) ?? '6422'
 
 /** TK Nợ, Có của dòng thu chi theo loại phiếu (thu, chi, bc, unc hoặc nhóm nhthu, nhchi) và lý do; loại khác trả rỗng (T233) */
-export function tkTheoLyDo(loai: string, ly: string): { tkNo?: string; tkCo?: string } {
-  const du = tkDoiUngTheoLyDo(ly)
+export function tkTheoLyDo(loai: string, ly: string, cheDo?: string): { tkNo?: string; tkCo?: string } {
+  const du = tkDoiUngTheoLyDo(ly, cheDo)
   if (loai === 'thu') return { tkNo: '1111', tkCo: du }
   if (loai === 'chi') return { tkNo: du, tkCo: '1111' }
   if (loai === 'bc' || loai === 'nhthu') return { tkNo: '1121', tkCo: du }
