@@ -99,6 +99,8 @@ const BO_SUNG: (Omit<Feature, 'g'> & { g: Goi[] })[] = [
   { c: '10.4.4', m: 9, n: 'Bảng kê chi phí phân bổ nhiều kỳ', grp: 'Sổ sách, báo cáo', g: ['PL', 'PR'], gd: 2, ivt: 0 },   // mỗi dòng chi tiết thẻ một hàng, lọc kỳ và loại thẻ (T934)
   { c: '10.4.5', m: 9, n: 'Sổ cái', grp: 'Sổ sách, báo cáo', g: ['PR'], gd: 2, ivt: 0 },   // hình thức Nhật ký chung, TT99 và TT133 (T1189)
   { c: '10.4.6', m: 9, n: 'Bảng tổng hợp chữ T tài khoản', grp: 'Sổ sách, báo cáo', g: ['PR'], gd: 2, ivt: 0 },   // TT99 và TT133 (T1198)
+  { c: '10.4.7', m: 9, n: 'Bảng tổng hợp phát sinh công nợ', grp: 'Sổ sách, báo cáo', g: ['PR'], gd: 2, ivt: 0 },   // nhóm báo cáo Công nợ, TT99 và TT133 (T1205)
+  { c: '10.4.8', m: 9, n: 'Thẻ chi tiết công nợ', grp: 'Sổ sách, báo cáo', g: ['PR'], gd: 2, ivt: 0 },   // nhóm báo cáo Công nợ, TT99 và TT133 (T1206)
 ]
 
 const CHEN_SAU: Record<string, string[]> = {
@@ -111,7 +113,7 @@ const CHEN_SAU: Record<string, string[]> = {
   '5.2.7': ['5.2.8', '5.2.16', '5.2.17'],
   '6.2.3': ['6.2.4', '6.2.5'],
   '7.2.2': ['7.2.3', '7.2.4', '7.2.5'],
-  '10.3.1': ['10.4.1', '10.4.2', '10.4.3', '10.4.4', '10.4.5', '10.4.6'],
+  '10.3.1': ['10.4.1', '10.4.2', '10.4.3', '10.4.4', '10.4.5', '10.4.6', '10.4.7', '10.4.8'],
 }
 
 /** Màn bỏ hẳn ở mọi gói dù có trong Excel. Trum cập nhật Excel bỏ mã rồi thì xoá dòng ở đây */

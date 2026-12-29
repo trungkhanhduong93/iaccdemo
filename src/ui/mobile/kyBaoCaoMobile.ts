@@ -49,7 +49,23 @@ export function datKhoangNgayMobile(path: string, kn: KhoangNgayMobile) {
   notify()
 }
 
+// Mở báo cáo ở tab mới kèm khoảng ngày lẻ (T1206): gửi qua đường dẫn, cùng chỗ với kỳ, bộ lọc của linkBaoCaoTabMoi
+const TS_TU = 'bcTu', TS_DEN = 'bcDen'
+/** Phần nối vào đường dẫn báo cáo tab mới: khoảng ngày đang xem ở trang đang mở; web xem trọn tháng thì là cả tháng */
+export function khoangNgayKem(ky: string): string {
+  const { tu, den } = layKhoangNgayMobile(window.location.hash.slice(1).split('?')[0], ky)
+  return `&${TS_TU}=${tu}&${TS_DEN}=${den}`
+}
+/** Khoảng ngày gửi kèm đường dẫn của trang đang mở, chỉ khi đúng báo cáo này */
+export function khoangNgayTuDuongDan(path: string): KhoangNgayMobile | undefined {
+  const [p, q] = window.location.hash.slice(1).split('?')
+  if (p !== path || !q) return undefined
+  const ts = new URLSearchParams(q), tu = ts.get(TS_TU) ?? '', den = ts.get(TS_DEN) ?? '', mau = /^\d{4}-\d{2}-\d{2}$/
+  return mau.test(tu) && mau.test(den) ? { tu, den } : undefined
+}
+
 export function layKhoangNgayMobile(path: string, kyDaXem?: string): KhoangNgayMobile {
+  if (!khoKy.has(path)) { const kem = khoangNgayTuDuongDan(path); if (kem) khoKy.set(path, kem) }
   const existing = khoKy.get(path)
   if (existing) {
     const m = Number(existing.tu.split('-')[1])

@@ -506,6 +506,8 @@ def main():
         ('Sổ chi phí SXKD', '9.2.1', 'Sổ chi phí sản xuất, kinh doanh', 'Giá thành', 'A4 Ngang', '-', 'S17-DNN', 'S36-DN', 'PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Sổ cái', '10.4.5', 'Sổ cái', 'Tổng hợp', 'A4 Ngang', '-', 'S03b-DNN', 'S03b-DN', 'PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Sổ cái', '10.4.6', 'Bảng tổng hợp chữ T tài khoản', 'Tổng hợp', 'A4 Dọc', '-', '-', '-', 'PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
+        ('Sổ công nợ', '10.4.7', 'Bảng tổng hợp phát sinh công nợ', 'Tổng hợp', 'A4 Ngang', '-', '-', '-', 'PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
+        ('Sổ công nợ', '10.4.8', 'Thẻ chi tiết công nợ', 'Tổng hợp', 'A4 Ngang', '-', '-', '-', 'PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Sổ công nợ', '2.2.5', 'Sổ chi tiết thanh toán với người mua / người bán', 'Thu chi', 'A4 Ngang', 'S4a-DNSN', 'S12-DNN', 'S31-DN', 'S, PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Sổ tiền vay', '2.2.6', 'Sổ chi tiết tiền vay (TK 341)', 'Thu chi', 'A4 Ngang', '-', 'S15-DNN', 'S34-DN', 'PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Sổ chi tiết tiền', '2.2.7', 'Sổ chi tiết tiền (Tiền mặt & TGNH kết hợp)', 'Thu chi', 'A4 Dọc', 'S2d-DNSN', '-', '-', 'S (TT58)', 'Đã có mẫu tờ in & bảng dữ liệu'),

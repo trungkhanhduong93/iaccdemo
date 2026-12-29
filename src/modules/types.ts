@@ -136,6 +136,7 @@ export interface ReportCfg {
   theoCn?: boolean                       // số liệu theo cửa hàng chọn trên thanh trên
   tuGopCh?: boolean                      // rows tự tính theo các cửa hàng chọn ở ô lọc Cửa hàng (loc), không gọi riêng từng cửa hàng rồi cộng (T1189)
   phuDe?: string | ((loc: Record<string, string[]>) => string)   // dòng ghi thêm dưới tên sổ, vd Dùng cho hình thức kế toán Nhật ký chung (T1189); hàm: ghi theo bộ lọc, vd tên mặt hàng (T1190)
+  bamDup?: (r: Row) => void              // bấm đúp một dòng ở bảng trên web, vd mở báo cáo chi tiết (T1206)
   theoTk?: boolean                       // sổ tách theo tài khoản ngân hàng, lọc được theo quỹ tiền (T54)
 }
 

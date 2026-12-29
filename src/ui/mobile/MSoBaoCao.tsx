@@ -12,6 +12,8 @@ import { soQuyCn } from '../../modules/tien/SoQuy'
 import { dsTkTheoCheDo } from '../../modules/tong-hop/so-cai'
 import { soCaiTrongKhoang } from '../../modules/tong-hop/so-cai-nkc'
 import { chuTTrongKhoang } from '../../modules/tong-hop/chu-t'
+import { congNoTrongKhoang } from '../../modules/tong-hop/tong-hop-cong-no'
+import { theCongNoTrongKhoang } from '../../modules/tong-hop/the-cong-no'
 import { soChiPhiTrongKhoang } from '../../modules/gia-thanh/so-chi-phi'
 import { soVatLieuTrongKhoang } from '../../modules/kho/so-chi-tiet-vat-lieu'
 import { khoXemNhaHang } from '../../modules/kho/xnt-nha-hang'
@@ -25,7 +27,7 @@ import { layKhuonDong, MBaoCaoDong } from './MBaoCaoDong'
 import { laSoTT152 } from './MSoTT152'
 import { cotMobile, useBangMauA } from './bangMauA'
 import { tinhPhanTrang, ThanhPhanTrangM } from './phanTrangM'
-import { dinhDangKyMobile, ngayCuoiThang, useKhoangNgayMobile } from './kyBaoCaoMobile'
+import { dinhDangKyMobile, khoangNgayTuDuongDan, ngayCuoiThang, useKhoangNgayMobile } from './kyBaoCaoMobile'
 import { MBaoCaoDau } from './MBaoCaoDau'
 import { MBaoCaoLoc, MChuaTaiBaoCao } from './MBaoCaoLoc'
 
@@ -64,11 +66,13 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
   const nav = useNavigate()
   const [hienTim, setHienTim] = useState(false)
   // Mở báo cáo thì bật bộ lọc trước, bấm Áp dụng mới tải số liệu (T626)
-  const [moLoc, setMoLoc] = useState(true)
-  const [daTai, setDaTai] = useState(false)
+  // Mở từ báo cáo khác kèm sẵn khoảng ngày, bộ lọc thì hiện số liệu ngay (T1206)
+  const [moLoc, setMoLoc] = useState(() => !khoangNgayTuDuongDan(path))
+  const [daTai, setDaTai] = useState(() => !moLoc)
   useEffect(() => {
-    setMoLoc(true)
-    setDaTai(false)
+    const coSan = Boolean(khoangNgayTuDuongDan(path))
+    setMoLoc(!coSan)
+    setDaTai(coSan)
   }, [path])
   const [daGhim, setDaGhim] = useState(() => {
     try {
@@ -315,7 +319,7 @@ export const MSoBaoCao: FC<ScreenProps> = ({ sc, mod }) => {
     // Sổ cái: bỏ phát sinh ngoài khoảng ngày thì số dư đầu, cộng, số dư cuối của từng tài khoản phải tính lại (T1189)
     // Sổ chi tiết vật liệu cũng vậy với tồn đầu, tồn cuối (T1190)
     const viTri = (ngay: string) => { const t = docNgay(ngay).getTime(); return t < tuTime ? -1 : t > denTime ? 1 : 0 }
-    const rowsTheoNgay = maCode === '10.4.5' ? soCaiTrongKhoang(initialRows, viTri) : maCode === '10.4.6' ? chuTTrongKhoang(initialRows, viTri) : maCode === '9.2.1' ? soChiPhiTrongKhoang(initialRows, viTri) : maCode === '5.2.8' && kieuGhiSo(s.cheDo) === 'noco' ? soVatLieuTrongKhoang(initialRows, viTri) : initialRows.filter(r => {
+    const rowsTheoNgay = maCode === '10.4.5' ? soCaiTrongKhoang(initialRows, viTri) : maCode === '10.4.6' ? chuTTrongKhoang(initialRows, viTri) : maCode === '10.4.7' ? congNoTrongKhoang(initialRows, viTri) : maCode === '10.4.8' ? theCongNoTrongKhoang(initialRows, viTri) : maCode === '9.2.1' ? soChiPhiTrongKhoang(initialRows, viTri) : maCode === '5.2.8' && kieuGhiSo(s.cheDo) === 'noco' ? soVatLieuTrongKhoang(initialRows, viTri) : initialRows.filter(r => {
       if (r._b || r._t) return true
       if (!r.ngay) return true
       const d = docNgay(String(r.ngay).split(' ')[0])

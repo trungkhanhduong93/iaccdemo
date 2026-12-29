@@ -6,7 +6,7 @@ import { CUA_HANG, LY_CHI_PHI, LY_PHAN_BO_TEN, TK_NGAN_HANG } from '../../data/m
 import { cuaHangHienTai, dsDonVi, loaiHinhDv, type Session } from '../../app/session'
 import { DON_VI } from '../../data/mock'
 import { heThongTk } from '../danh-muc/he-thong-tk'
-import { dsTkChiPhi, dsTkCoSo } from './tai-khoan-chi-tiet'
+import { dsDtCongNo, dsTkChiPhi, dsTkCongNo, dsTkCoSo } from './tai-khoan-chi-tiet'
 import { thTT58 } from './tt58'
 import { DS_HANG_S2D, DS_NHOM_HANG_S2D, DS_QUY_S2E, KENH_BAN, KENH_NOI_BO } from './tt152'
 import { KHOA_LOC_NGUON, khoCuaCn, nhomCuaMa, LOC_BAN, LOC_KENH, LOC_KHO_BC, LOC_KHO_BC_MOT, LOC_MUA } from './loc-nguon'
@@ -73,6 +73,12 @@ export interface CauHinhBC {
 const baoCao = (kho: Kho, opt?: { loc?: LocBC[]; nhomDuoc?: string[]; boTuSinh?: string[]; anKhongPS?: boolean; phanTrang?: number; chiChiTiet?: boolean }): CauHinhBC => ({ loai: 'baocao', kho, ...opt })
 
 const ALL: CheDo[] = ['TT152', 'TT58', 'TT133', 'TT99']
+
+/** Ô lọc của Bảng tổng hợp phát sinh công nợ, Thẻ chi tiết công nợ (T1205, T1206) */
+const LOC_CONG_NO: LocBC[] = [
+  { k: 'tkLoc', nhan: 'Tài khoản', kieu: 'chonNhieu', ds: (_, cd) => dsTkCongNo(cd), ngoai: true },
+  { k: 'dtLoc', nhan: 'Đối tượng', kieu: 'chonNhieu', ds: () => dsDtCongNo(), locDs: (v, loc) => dsDtCongNo(loc.tkLoc).includes(v), ngoai: true },
+]
 
 export const CAU_HINH_BC: Record<string, CauHinhBC> = {
   '2.2.1': { loai: 'so', kho: 'doc', kyHieu: { TT133: 'S04a-DNN', TT99: 'S07-DN' }, congCot: ['no', 'co'],
@@ -205,6 +211,9 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
   '10.4.5': { loai: 'so', kho: 'ngang', cheDo: ['TT133', 'TT99'], khoa: true, loc: [{ k: 'tkLoc', nhan: 'Tài khoản', kieu: 'chonNhieu', ds: (_, cd) => dsTkCoSo(cd) }], kyHieu: { TT133: 'S03b-DNN', TT99: 'S03b-DN' }, ten: { TT133: 'Sổ cái', TT99: 'Sổ cái' }, congCot: ['no', 'co'] },
   // Không có mẫu trong thông tư nên không ghi ký hiệu (T1198)
   '10.4.6': { loai: 'baocao', kho: 'doc', cheDo: ['TT133', 'TT99'], khoa: true, loc: [{ k: 'tkLoc', nhan: 'Tài khoản', kieu: 'chonNhieu', ds: (_, cd) => dsTkCoSo(cd) }] },
+  // Lọc theo tài khoản, đối tượng; ô Cửa hàng khung lọc tự thêm khi thanh trên xem tất cả cửa hàng; cột Mã, Tên là đối tượng nên không tự sinh ô Hàng hoá (T1205)
+  '10.4.7': { loai: 'baocao', kho: 'ngang', cheDo: ['TT133', 'TT99'], khoa: true, anKhongPS: true, boTuSinh: ['Hàng hoá'], loc: LOC_CONG_NO },
+  '10.4.8': { loai: 'baocao', kho: 'ngang', cheDo: ['TT133', 'TT99'], khoa: true, loc: LOC_CONG_NO },   // T1206
 }
 
 /** Phần đầu báo cáo mới (T576, thử ở Sổ quỹ rồi áp mọi sổ, báo cáo): đường dẫn Báo cáo / nhóm, tên báo cáo kèm sao ghim,
@@ -243,7 +252,7 @@ export const MO_IFASTER = ['2.2.8', '2.2.9', '4.2.3', '3.2.9', '4.2.7', '10.2.3'
   '5.2.1', '5.2.15',   // Thẻ kho mở lại mọi gói để bấm hàng hoá ở Xuất nhập tồn mở thẻ kho, PhuongXT chốt 14/10/2026 (T211); Báo cáo kiểm kê mọi gói (T244)
   '3.2.1', '3.2.3', '5.2.5']   // gói Plus theo roadmap: Báo cáo bán hàng, Báo cáo doanh thu, Đối chiếu xuất kho với định lượng, PhuongXT 04/11/2026 (T721); Đối soát với POS 3.2.2 ẩn mọi gói, Trum 25/12/2026 (T1140)
 /** Nhóm báo cáo Công nợ riêng, đứng sau nhóm Mua hàng: công nợ nhà cung cấp, khách hàng rời nhóm phân hệ, PhuongXT chốt 14/10/2026 (T217) */
-export const NHOM_CONG_NO = { key: 'cong-no', ten: 'Công nợ', ngan: 'Công nợ', icon: 'users', mota: 'Công nợ nhà cung cấp, công nợ khách hàng', sau: 'mua-hang', ma: ['4.2.3', '3.2.9'] }
+export const NHOM_CONG_NO = { key: 'cong-no', ten: 'Công nợ', ngan: 'Công nợ', icon: 'users', mota: 'Công nợ nhà cung cấp, công nợ khách hàng, tổng hợp phát sinh, thẻ chi tiết công nợ', sau: 'mua-hang', ma: ['4.2.3', '3.2.9', '10.4.7', '10.4.8'] }
 /** Nhóm báo cáo Sổ chi tiết, đứng ngay trên nhóm Tổng hợp (T1189) */
 export const NHOM_SO_CHI_TIET = { key: 'so-chi-tiet', ten: 'Sổ chi tiết', ngan: 'Sổ chi tiết', icon: 'doc', mota: 'Sổ cái, tổng hợp chữ T theo tài khoản', ma: ['10.4.5', '10.4.6'] }
 /** Nhóm báo cáo (khoá phân hệ) ẩn hẳn theo gói ở màn Báo cáo và tab Báo cáo của phân hệ: gói Free ẩn Kê khai thuế (T218); nhóm Bán hàng mở lại 19/10/2026 (T452) */
@@ -261,8 +270,8 @@ const GIU_TT58 = ['2.2.5', '2.2.7', '3.2.5', '5.2.8', '6.2.4', '6.2.5', '7.2.1',
 const GIU_BCTC_TT = ['10.2.1', '10.2.2', '10.2.3', '10.2.4', '10.2.5', '10.2.6']
 /** Bộ sổ báo cáo TSCĐ theo TT99, TT133: 7.2.1..7.2.5 (T1131) */
 const GIU_TSCD_TT = ['7.2.1', '7.2.2', '7.2.3', '7.2.4', '7.2.5']
-/** Sổ kế toán theo TT99, TT133 (T1183, T1189, T1188, T1190): Sổ nhật ký chung, Sổ cái, Sổ nhật ký thu tiền, chi tiền, Sổ chi tiết vật liệu, Bảng tổng hợp chi tiết vật liệu (T1191), Sổ chi phí sản xuất, kinh doanh (T1197), Bảng tổng hợp chữ T (T1198) */
-const GIU_SO_TT = ['2.2.4', '10.4.5', '2.2.10', '2.2.11', '5.2.8', '5.2.16', '9.2.1', '10.4.6']
+/** Sổ kế toán theo TT99, TT133 (T1183, T1189, T1188, T1190): Sổ nhật ký chung, Sổ cái, Sổ nhật ký thu tiền, chi tiền, Sổ chi tiết vật liệu, Bảng tổng hợp chi tiết vật liệu (T1191), Sổ chi phí sản xuất, kinh doanh (T1197), Bảng tổng hợp chữ T (T1198), Bảng tổng hợp phát sinh công nợ (T1205), Thẻ chi tiết công nợ (T1206) */
+const GIU_SO_TT = ['2.2.4', '10.4.5', '2.2.10', '2.2.11', '5.2.8', '5.2.16', '9.2.1', '10.4.6', '10.4.7', '10.4.8']
 /** Hộ kinh doanh TT152 (T179): S1a, S2a, S2b-HKD (3.2.5), S2c (10.4.1), S2d (5.2.8), S2e (2.2.7); doanh nghiệp gói Standard chạy TT58 nên không có các sổ này (T632) */
 const GIU_TT152_HKD = ['2.2.7', '3.2.5', '5.2.8', '10.4.1']
 export const giuBC = (code: string | undefined, cheDo: CheDo, hkd = false) =>

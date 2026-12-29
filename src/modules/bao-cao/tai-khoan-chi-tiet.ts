@@ -1,6 +1,7 @@
 // Dòng tài khoản chi tiết của Bảng cân đối số phát sinh (T1125): số lấy từ sổ cái, dòng tổng hợp bằng tổng các dòng dưới nó.
 import type { Row } from '../types'
 import type { CheDo } from '../../app/che-do'
+import { KHACH, NCC } from '../../data/mock'
 import { heThongTk } from '../danh-muc/he-thong-tk'
 import { boTuChuyen, soCai, tkTheoCheDo } from '../tong-hop/so-cai'
 
@@ -30,6 +31,16 @@ export function dsTkCoSo(cd: CheDo = 'TT99'): string[] {
   for (const so of la) for (let t = theoSo.get(so); t; t = t.cha ? theoSo.get(t.cha) : undefined) co.add(t.so)
   return [...co].sort().map(so => `${so} - ${theoSo.get(so)!.ten}`)
 }
+
+/** Tài khoản công nợ trong sổ cái mẫu có bút toán ghi đối tượng, kèm danh sách đối tượng: 131 khách hàng, 331 nhà cung cấp (T1205) */
+export const DOI_TUONG_CONG_NO = [{ tk: '131', ds: KHACH }, { tk: '331', ds: NCC }]
+
+/** Ô lọc Tài khoản của Bảng tổng hợp phát sinh công nợ (T1205) */
+export const dsTkCongNo = (cd: CheDo = 'TT99'): string[] => dsTkCoSo(cd).filter(v => DOI_TUONG_CONG_NO.some(x => laThuoc(v.split(' ')[0], x.tk, cd)))
+
+/** Ô lọc Đối tượng của Bảng tổng hợp phát sinh công nợ: chọn tài khoản thì chỉ còn đối tượng của tài khoản đó (T1205) */
+export const dsDtCongNo = (tkLoc: string[] = []): string[] =>
+  DOI_TUONG_CONG_NO.filter(x => !tkLoc.length || tkLoc.some(v => v.startsWith(x.tk))).flatMap(x => x.ds.map(d => `${d.ma} - ${d.ten}`))
 
 /** Tài khoản dùng cho Sổ chi phí sản xuất, kinh doanh, ghi ngay dưới tên sổ của mẫu S36-DN, S17-DNN (T1197) */
 export const TK_SO_CHI_PHI = (cd: CheDo) => cd === 'TT133' ? ['154', '631', '642', '242', '335', '632'] : ['621', '622', '623', '627', '154', '641', '642', '242', '335', '632']

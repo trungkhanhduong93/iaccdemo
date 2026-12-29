@@ -19,7 +19,7 @@ import { boTkCon, useTrangThaiLoc } from './tuyChinhBC'
 export type Kho = 'doc' | 'ngang'
 type CheDoXem = 'lien' | 'tung'
 type Xem = { zoom: number | 'vua'; che: CheDoXem }
-type BangProps = { cols: Col[]; rows: Row[]; onRow?: (r: Row) => void }
+type BangProps = { cols: Col[]; rows: Row[]; onRow?: (r: Row) => void; onDbl?: (r: Row) => void }
 export type Khoi = { loai: 'nguyen'; el: ReactNode } | ({ loai: 'bang' } & BangProps) | { loai: 'ngat' }
 /** Khổ giấy tự đặt (mm), le: trên, phải, dưới, trái. Dùng cho mẫu in chứng từ thay A4 dọc/ngang */
 export type Giay = { rong: number; cao: number; le: [number, number, number, number] }
@@ -80,7 +80,7 @@ export function tachKhoi(than: ReactNode): Khoi[] {
   Children.toArray(than).forEach(x => {
     if (isValidElement<{ children?: ReactNode }>(x) && x.type === Fragment) { out.push(...tachKhoi(x.props.children)); return }
     if (isValidElement(x) && x.type === NgatTrang) { out.push({ loai: 'ngat' }); return }
-    if (isValidElement<BangProps>(x) && (x.type === RptTable || (x.type as { khoiBang?: boolean }).khoiBang)) { out.push({ loai: 'bang', cols: x.props.cols, rows: x.props.rows, onRow: x.props.onRow }); return }
+    if (isValidElement<BangProps>(x) && (x.type === RptTable || (x.type as { khoiBang?: boolean }).khoiBang)) { out.push({ loai: 'bang', cols: x.props.cols, rows: x.props.rows, onRow: x.props.onRow, onDbl: x.props.onDbl }); return }
     out.push({ loai: 'nguyen', el: x })
   })
   return out
@@ -620,7 +620,7 @@ export function ToGiay({ dau, than, cuoi, khoMacDinh, kyHieuCot, congChuyen, gia
             {dauBang && <div className="bc-bang-dau">{dauBang}</div>}
             {dieuKienLoc && <div className="bc-bang-dk-loc"><Icon n="filter" className="ic sm" />Điều kiện lọc: {dieuKienLoc}</div>}
             {/* Dòng nhóm, dòng cộng, dòng tổng in đậm như ở Tờ in (T179) */}
-            <Table cols={bangDau.cols} rows={dongBangHienThi} onRow={bangDau.onRow} motDong keDoc virtual={false}
+            <Table cols={bangDau.cols} rows={dongBangHienThi} onRow={bangDau.onRow} onDbl={bangDau.onDbl} motDong keDoc virtual={false}
               rowCls={r => r.id === '__dong_dem__' ? 'bc-dong-dem tbl-spacer' : r._t ? (dongGhim.has(r) ? `bc-dong-tong bc-dong-ghim ${r._cls ?? ''}`.trim() : `bc-dong-tong ${r._cls ?? ''}`.trim()) : dongGhimTren.has(r) ? 'bc-dong-dam bc-dong-ghim-tren' : r._b || r._nhom ? 'bc-dong-dam' : ''} />
           </div>
         ) : !moXemTruoc && (

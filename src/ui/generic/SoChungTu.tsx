@@ -7,8 +7,10 @@ import { DAILY } from '../../data/mock'
 import { soFabi, soXb, theoDon } from '../../modules/ban-hang/ChungTuBanHang'
 import { chungTu } from './gen'
 import { gopLoai } from './VoucherScreen'
+import { apKhoPhieu } from './daXoa'
 
 let BANG: Map<string, string> | undefined
+const PHIEU = new Map<string, Row>()   // đường dẫn → phiếu mẫu, cho ghiChuTheoSo (T1206)
 const POS: { so: string; to: string }[] = []   // phiếu Bán hàng POS, cho mã hoá đơn FABi tự sinh của sổ
 
 /** Bảng số chứng từ → đường dẫn, dựng một lần khi cần; cùng hạt giống với danh sách chứng từ nên số trùng phiếu đang có */
@@ -24,7 +26,11 @@ function bangSo(): Map<string, string> {
       const rows = [...(cfg.phieuThem?.() ?? []), ...(cfg.rowsMau ? cfg.rowsMau() : cfg.loai ? gopLoai(cfg, seed) : chungTu(cfg, seed))]
       for (const r of rows) {
         const so = String(r.so ?? '')
-        if (so && !BANG.has(so)) BANG.set(so, `/app/${m.key}/${sc.slug}/${r.id}`)
+        if (so && !BANG.has(so)) {
+          const to = `/app/${m.key}/${sc.slug}/${r.id}`
+          BANG.set(so, to)
+          PHIEU.set(to, r)
+        }
       }
     }
   }
@@ -79,6 +85,15 @@ export function phieuTheoSo(so: unknown): { so: string; to: string } | undefined
   return ds[thuTu % ds.length]
 }
 export const duongPhieu = (so: unknown) => phieuTheoSo(so)?.to
+
+/** Ghi chú trên chứng từ mà số này mở ra, tính cả phần vừa sửa trong phiên; không có phiếu hoặc phiếu không ghi chú thì undefined (T1206) */
+export function ghiChuTheoSo(so: unknown): string | undefined {
+  const to = duongPhieu(so), goc = to ? PHIEU.get(to) : undefined
+  if (!to || !goc) return undefined
+  const man = to.split('/').slice(2, 4).join('/')
+  const r = apKhoPhieu(man, [goc]).find(x => String(x.id) === String(goc.id))
+  return String(r?._ghiChu || r?.dienGiai || '') || undefined
+}
 
 /** Ô số chứng từ: có phiếu thì là liên kết mở phiếu (hiện số của phiếu mở ra), không thì giữ chữ */
 export function SoChungTu({ so }: { so: unknown }): ReactNode {

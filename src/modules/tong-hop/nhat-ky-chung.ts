@@ -105,7 +105,7 @@ export function dongNhatKy(thang: number, tenCh: string[], cheDo: CheDo): Row[] 
     .flatMap(({ bt: [tkNo, tkCo, tien, , locBt], ct: [tienTo, n, dg] }): Row[] => {
       dem[tienTo] = (dem[tienTo] ?? 0) + 1
       const ngay = `${pad(Math.min(n, cuoiThang))}/${pad(thang)}/2026`
-      const chung = { ngay, ngayCt: ngay, so: `${tienTo}26${pad(thang)}-${pad(dem[tienTo], 4)}`, dg, ld: locBt?.ld }   // ld: lý do nghiệp vụ, Sổ chi phí sản xuất, kinh doanh 9.2.1 chia cột theo mã này (T1199)
+      const chung = { ngay, ngayCt: ngay, so: `${tienTo}26${pad(thang)}-${pad(dem[tienTo], 4)}`, dg, ld: locBt?.ld, dt: locBt?.dt }   // ld: lý do nghiệp vụ, Sổ chi phí sản xuất, kinh doanh 9.2.1 chia cột theo mã này (T1199); dt: mã đối tượng, Bảng tổng hợp phát sinh công nợ 10.4.7 (T1205)
       const dong = (goc: string, doiUng: string) => { const tk = tkLa(goc, cheDo); return { ...chung, tk, tkDu: tkLa(doiUng, cheDo), tkLoc: `${tk} - ${ten.get(tk) ?? ''}` } }
       return [{ ...dong(tkNo, tkCo), no: tien }, { ...dong(tkCo, tkNo), co: tien }]
     })

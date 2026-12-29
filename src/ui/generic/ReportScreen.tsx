@@ -1055,7 +1055,7 @@ export function ReportPaper({ title, sub, mau, children, ky = true, kho, theoCn,
         })
         bx.push({ cols: resDuCot.cols.filter(c => !c.chiManHinh), rows: resDuCot.rows, kyHieuCot })
       }
-      return <RptTable key={i} cols={ganMoPhieu(res.cols)} rows={res.rows} onRow={kh.onRow} kyHieuCot={kyHieuCot} />   // số chứng từ bấm mở phiếu (T201)
+      return <RptTable key={i} cols={ganMoPhieu(res.cols)} rows={res.rows} onRow={kh.onRow} onDbl={kh.onDbl} kyHieuCot={kyHieuCot} />   // số chứng từ bấm mở phiếu (T201)
     })
 
     return { thanBienDoi: thanMoi, bangXuat: bx }
@@ -1407,7 +1407,7 @@ export function renderReport(cfg: ReportCfg, seed: string, thang: number, cd: Ch
       const rows = cfg.theoCn && chonCh.length && !cfg.tuGopCh
         ? gopTheoCuaHang(cfg.cols, chonCh.map(ten => cfg.rows!(thang, ten, loc, tyLe, session?.goi, session?.cheDo)))
         : cfg.rows(thang, CUA_HANG.find(c => c.id === cn)?.ten, loc, tyLe, session?.goi, session?.cheDo)
-      return <RptTable cols={cols.filter(c => !c.anTrong || rows.some(x => Number(x[c.k])))} rows={ganLocNguon(rows, loc)} />
+      return <RptTable cols={cols.filter(c => !c.anTrong || rows.some(x => Number(x[c.k])))} rows={ganLocNguon(rows, loc)} onDbl={cfg.bamDup} />
     }
     const rows = chungTu({ prefix: 'HD', doiTuong: 'ncc', dienGiai: ['Mua hàng'], tien: [2e6, 40e6], dong: 'nvl' }, seed).filter(x => x.thang === thang || thang === 8)
     return <RptTable cols={[{ k: 'stt', t: 'STT', c: true, w: 50 }, { k: 'so', t: 'Số hoá đơn', cls: 'code' }, { k: 'ngay', t: 'Ngày' }, { k: 'doiTuong', t: 'Tên người bán' },
@@ -1443,6 +1443,7 @@ export function RptTable({ cols, rows, onRow, kyHieuCot, colWidths, toGiay }: {
   cols: Col[]
   rows: Row[]
   onRow?: (r: Row) => void
+  onDbl?: (r: Row) => void   // bảng dữ liệu trên web (ToGiay) dùng, tờ in không dùng (T1206)
   kyHieuCot?: KyHieuCot
   colWidths?: number[]
   toGiay?: boolean
