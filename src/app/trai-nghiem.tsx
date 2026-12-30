@@ -62,6 +62,13 @@ export function useDungThu() {
 export const chuDonCho = (d: DonTB) => d.tt === 'tra' ? `Đơn ${d.ma} đã thanh toán, đang chờ kích hoạt gói`
   : `Có đơn chờ thanh toán ${d.ma}, ${vnd(d.tien)}, tạo ngày ${d.ngay.slice(0, 5)}`
 
+/** Nút thay cho Nâng cấp, Dùng thử khi đơn vị có đơn đang chờ: mở thẳng bước thanh toán, đơn đã trả thì mở Gói thuê bao để xem */
+export function NutDonCho({ don, lop = 'btn acc' }: { don: DonTB; lop?: string }) {
+  const nav = useNavigate()
+  return don.tt === 'cho' ? <button type="button" className={lop} onClick={() => nav(`${MAN_GOI}?tra=1`)}>Thanh toán tiếp</button>
+    : <button type="button" className={lop} onClick={() => nav(MAN_GOI)}>Xem đơn hàng</button>
+}
+
 /** Đơn vị đang mở có mua, dùng thử, đổi sang gói g được không (QD165). Mọi nút mua, thử, đổi gói đều hỏi hàm này.
  *  khoa: lý do khoá nút, rỗng là bấm được. sap: gắn nhãn Sắp ra mắt. coThu: còn lượt nên có nút Dùng thử (nút theo khoa) */
 export function xetGoi(s: Session, g: Goi): { khoa: string; sap: boolean; coThu: boolean } {
@@ -167,14 +174,15 @@ export function DaiTraiNghiem({ trongTrang }: { trongTrang?: boolean }) {
   const g = het?.goi ?? s.goi
   const ten = GOI[g].ten
   const { khoa, coThu } = xetGoi(s, g)
+  const cho = donDangCho(s.thueBao?.[s.donVi])
   const lop = `${het ? ' het' : ''}${thu && thu.con <= NHAC_DUNG_THU ? ' sap' : ''}`
   const tieu = goc ? <>Bạn đang trải nghiệm gói <b>{ten}</b></>
     : het ? <>Đã hết dùng thử gói <b>{ten}</b> ngày {het.den.slice(0, 5)}. Đơn vị đang dùng gói Standard.</>
     : thu!.con ? <>Bạn đang dùng thử gói <b>{ten}</b> · còn <b>{thu!.con}</b> ngày</>
     : <>Dùng thử gói <b>{ten}</b> hết hạn hôm nay</>
-  const phu = thu ? `Hết ngày ${thu.den} mà chưa mua, đơn vị tự về gói Standard, dữ liệu được giữ nguyên.` : khoa || (goc ? `Nâng cấp để giữ trọn tính năng của gói ${ten}` : '')
-  const nutThu = coThu && <button type="button" className="btn sm tn-thu" disabled={!!khoa} title={khoa || undefined} onClick={() => dungThu.mo(g)}>Dùng thử {SO_NGAY_DUNG_THU} ngày</button>
-  const nutMua = <button type="button" className="btn sm acc tn-mua" disabled={!!khoa} title={khoa || undefined} onClick={() => nangCap.mo(g)}>{!laMobile && <Icon n="sparkle" className="ic sm" />}Nâng cấp {ten}</button>
+  const phu = cho ? khoa : thu ? `Hết ngày ${thu.den} mà chưa mua, đơn vị tự về gói Standard, dữ liệu được giữ nguyên.` : khoa || (goc ? `Nâng cấp để giữ trọn tính năng của gói ${ten}` : '')
+  const nutThu = !cho && coThu && <button type="button" className="btn sm tn-thu" disabled={!!khoa} title={khoa || undefined} onClick={() => dungThu.mo(g)}>Dùng thử {SO_NGAY_DUNG_THU} ngày</button>
+  const nutMua = cho ? <NutDonCho don={cho} lop="btn sm acc tn-mua" /> : <button type="button" className="btn sm acc tn-mua" disabled={!!khoa} title={khoa || undefined} onClick={() => nangCap.mo(g)}>{!laMobile && <Icon n="sparkle" className="ic sm" />}Nâng cấp {ten}</button>
   // đóng dải hết dùng thử: ẩn hẳn với người bấm, người khác của đơn vị vẫn thấy
   const dong = () => { const t = s.thu![s.donVi]!; set({ thu: { ...s.thu, [s.donVi]: { ...t, an: [...(t.an ?? []), s.email] } } }) }
   const chuVe = goc && (laMobile ? `Quay về ${GOI[goc.goi].ten}` : 'Thoát trải nghiệm')
@@ -285,6 +293,7 @@ export function ManMau({ children }: { children: ReactNode }) {
   const dungThu = useDungThu()
   const nangCap = useNangCap()
   const { khoa, coThu } = xetGoi(s, s.goi)
+  const cho = donDangCho(s.thueBao?.[s.donVi])
   useEffect(() => {
     document.body.dataset.soLieuMau = '1'   // xuatBangExcel đọc cờ này
     // chặn Ctrl+S từ cửa sổ, trước phím tắt của form, kể cả khi con trỏ không nằm trong form
@@ -318,7 +327,7 @@ export function ManMau({ children }: { children: ReactNode }) {
             <p>Số liệu mẫu không được lưu.{khoa && ` ${khoa}.`}</p>
             <div className="tn-nut">
               <button type="button" className="btn" onClick={() => setChan(false)}>Đóng</button>
-              {coThu
+              {cho ? <NutDonCho don={cho} /> : coThu
                 ? <button type="button" className="btn acc" disabled={!!khoa} onClick={() => { setChan(false); dungThu.mo(s.goi) }}><Icon n="sparkle" className="ic sm" />Dùng thử {SO_NGAY_DUNG_THU} ngày</button>
                 : <button type="button" className="btn acc" disabled={!!khoa} onClick={() => { setChan(false); nangCap.mo(s.goi) }}>Nâng cấp {GOI[s.goi].ten}</button>}
             </div>

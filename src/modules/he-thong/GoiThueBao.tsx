@@ -61,6 +61,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
   const nav = useNavigate()
   // bấm Gia hạn ở Trang chủ (?giahan): tích sẵn cửa hàng tới hạn, hiện đủ danh sách để chọn (T1153)
   const moGiaHan = thamSo.has('giahan')
+  const moTra = thamSo.has('tra')   // bấm Thanh toán tiếp ở Trang chủ: mở thẳng bước thanh toán đơn đang chờ
   const [chon, setChon] = useState<string[]>(() => moGiaHan ? canGiaHan.map(c => c.id) : [])
   // điện thoại, bấm Gia hạn: chọn cửa hàng dạng thẻ; bấm Quản lý cửa hàng thì về danh sách đầy đủ như web
   const laMobile = useLaMobile()
@@ -113,7 +114,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
   const nhanNut = soGiaHan && soMua ? 'Mua hàng và Gia hạn' : soGiaHan ? 'Gia hạn' : 'Mua hàng'
 
   const xoaThamSo = (xoaGiaHan?: boolean) => {
-    const xoa = xoaGiaHan ? ['mua', 'doi', 'them', 'ch', 'giahan'] : ['mua', 'doi', 'them', 'ch']
+    const xoa = xoaGiaHan ? ['mua', 'doi', 'them', 'ch', 'tra', 'giahan'] : ['mua', 'doi', 'them', 'ch', 'tra']
     if (!xoa.some(k => thamSo.has(k))) return
     const p = new URLSearchParams(thamSo)
     for (const k of xoa) p.delete(k)
@@ -125,6 +126,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
     setMan({ v: 'don', goi, cu, them, caDv })
   }
   useEffect(() => {
+    if (moTra) { if (cho?.tt === 'cho') setMan({ v: 'tra' }); return }
     // gói đang bị khoá thì ở lại danh sách, thẻ gói và dải đơn chờ ghi lý do
     if ((muaSan && xetGoi(s, muaSan).khoa) || (doiSan && xetGoi(s, doiSan).khoa) || (moGiaHan && khoaCho)) return
     if ((muaSan === 'PL' || muaSan === 'PR') && (!daMua || GOIS.indexOf(muaSan) > GOIS.indexOf(s.goi))) {
@@ -136,7 +138,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
     } else if (moGiaHan) {
       setMan({ v: 'ds' }); setChon(canGiaHan.map(c => c.id)); setHet(true)
     }
-  }, [muaSan, doiSan, moThem, moGiaHan])
+  }, [muaSan, doiSan, moThem, moGiaHan, moTra])
   // điện thoại không có nút Danh sách cửa hàng: mũi tên đầu màn hình lùi từng bước. Trả false thì rời màn
   const luiBuoc = (): boolean => {
     if (man.v === 'xong') { xongViec(true); return true }
@@ -151,7 +153,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
       if (doiSan) return false
       if (xem && !free && !tuDs) { setXem(null); return true }
     }
-    if (man.v === 'them' && moThem) return false
+    if ((man.v === 'them' && moThem) || (man.v === 'tra' && moTra)) return false
     moDs()
     return true
   }

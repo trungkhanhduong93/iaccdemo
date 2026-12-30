@@ -2,8 +2,8 @@
 import type { ComponentType } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useSession, cheDoHienTai, goiChinhGanNhan, traiNghiemGoi } from './session'
-import { DaiGiaHan, DaiTraiNghiem, ManMau, goiMoi, useDungThu, useNangCap, xetGoi } from './trai-nghiem'
-import { SO_NGAY_DUNG_THU } from './thue-bao'
+import { DaiGiaHan, DaiTraiNghiem, ManMau, NutDonCho, goiMoi, useDungThu, useNangCap, xetGoi } from './trai-nghiem'
+import { SO_NGAY_DUNG_THU, donDangCho } from './thue-bao'
 import { cheDoCuaGoi } from './che-do'
 import { MODULES, anPhanHeGoi, duongDan, hienMan, hienPhanHe, laBaoCao, maKhoa, manDau, moDuoc, tenMan, timMan, vaoBaoCao } from './registry'
 import { FEATURE, FEATURES, GOI, GOIS, anNgoaiGoi, minGoi, type Goi } from './plan'
@@ -152,6 +152,7 @@ export function Locked({ code, ten, crumb, quayLai }: { code: string; ten: strin
   const dungThu = useDungThu()
   const can = minGoi(code)
   const { khoa, coThu } = xetGoi(s, can)
+  const cho = donDangCho(s.thueBao?.[s.donVi])
   const f = FEATURE[code]
   const goiCo = GOIS.filter(g => f?.g.includes(g))
   const them = (g: Goi) => FEATURES.filter(x => x.g.includes(g) && !x.g.includes(s.goi))
@@ -165,8 +166,9 @@ export function Locked({ code, ten, crumb, quayLai }: { code: string; ten: strin
         <h1>{ten} có ở gói {goiCo.map(g => GOI[g].ten).join(', ')}</h1>
         <p>Đơn vị đang dùng gói {GOI[s.goi].ten} ({cheDoHienTai(s).soHieu}). Lên gói {GOI[can].ten} mở thêm {moi.length} tính năng, dùng {cheDoCuaGoi(can).soHieu}.</p>
         <div className="row" style={{ justifyContent: 'center', marginTop: 20, gap: 10 }}>
-          <button type="button" className="btn acc lg" disabled={!!khoa} onClick={() => nangCap.mo(can)}><Icon n="layers" /> Nâng cấp lên {GOI[can].ten}</button>
-          {coThu && <button type="button" className="btn lg" disabled={!!khoa} onClick={() => dungThu.mo(can)}>Dùng thử {SO_NGAY_DUNG_THU} ngày</button>}
+          {cho ? <NutDonCho don={cho} lop="btn acc lg" />
+            : <button type="button" className="btn acc lg" disabled={!!khoa} onClick={() => nangCap.mo(can)}><Icon n="layers" /> Nâng cấp lên {GOI[can].ten}</button>}
+          {!cho && coThu && <button type="button" className="btn lg" disabled={!!khoa} onClick={() => dungThu.mo(can)}>Dùng thử {SO_NGAY_DUNG_THU} ngày</button>}
           {nangCap.hop}
           {dungThu.hop}
           <button className="btn lg" onClick={() => set(traiNghiemGoi(s, can))}>Xem thử gói {GOI[can].ten}</button>

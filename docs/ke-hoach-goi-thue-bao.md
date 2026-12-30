@@ -107,6 +107,7 @@ Kiểm M2:
 - [x] 2.16 Mua Plus 1 năm cho 5 cửa hàng: 3 cửa hàng đầu 2.400.000 đ, cửa hàng 4 và 5 là 1.800.000 đ, có gạch giá gốc. Cộng thuê bao 10.800.000 đ.
 - [x] 2.17 Đơn vị 5 cửa hàng còn hạn Plus, gia hạn riêng cửa hàng thứ 1: 2.400.000 đ. Gia hạn riêng cửa hàng thứ 5: 1.800.000 đ.
 - [x] 2.18 Mua 2 năm: nhãn Tặng 3 tháng sử dụng, thời gian sử dụng 27 tháng. Mua ngày 07/10/2026 thì hạn mới 07/01/2029.
+- [x] 2.19 Có đơn chờ, đứng ở Trang chủ: dải có nút Thanh toán tiếp, bấm mở thẳng bước thanh toán. Đơn đã trả thì nút là Xem đơn hàng.
 
 ### M3. Thêm, mua thêm cửa hàng (web)
 
