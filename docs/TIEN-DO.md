@@ -11,6 +11,7 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 
 | Mã | Việc | Người làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
+| T1212 | Gói gửi dev bản 2 ngày 30/12/2026: sửa bản một file bị trắng màn 3.1.7 và trang chủ điện thoại, xuất lại mẫu gốc B01, B03 cho dev | Trum | Đang làm | Sửa `src/app/ModuleTabs.tsx`, `docs/thiet-ke/cong-thuc-bao-cao/cho-dev/` |
 | T1210 | Điện thoại, gói Pro: báo cáo tài chính B01, B02, B03 còn dùng mẫu rút gọn cũ trong `BaoCaoTaiChinh.tsx`, chưa theo mẫu Công thức báo cáo như web, chưa có 4 ô gõ của B01 | | Chờ | Thấy khi làm T1200 |
 | T1202 | Phần còn lại của QD161, QD162: hoá đơn cho phiếu xuất khác, xuất điều chuyển, xuất bán nội bộ; bán nội bộ cùng mã số thuế trên báo cáo cả công ty; giảm giá TT99 ghi Nợ 5211; nộp GTGT trực tiếp; tắt Đồng bộ tiền bán hàng; tài khoản của phiếu Xuất kho bán hàng; theo dõi 141, 1368, 3368 theo đối tượng, 621, 622, 627 theo công việc và thành phẩm; Trang chủ Pro | | Chờ | Trang chủ Pro còn: thẻ Kết quả kinh doanh theo cửa hàng mở 10.2.3 lọc sẵn cửa hàng, ẩn hai thẻ chờ duyệt và chờ hạch toán ở tab Bàn làm việc. Kiểm nút "Chốt theo tồn hệ thống" ở hộp Khoá sổ đã xoá chưa. Nên tách thành nhiều việc nhỏ khi làm |
 | T1173 | Điện thoại, Xuất kho bán hàng: bấm Thêm mở màn lập giống phiếu bán hàng (có Kênh bán, Thanh toán ngay), chưa phải phiếu xuất kho. Gói Plus và Pro đều vậy | | Chờ | Thấy khi làm T1172. `MLapPhieu.tsx`, biến `laBanTay` đúng cả với 5.1.2 |
