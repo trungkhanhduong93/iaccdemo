@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 30/12/2026
 
+- T1152: Web và điện thoại gói Standard: danh mục Cửa hàng có thêm công tắc Đồng bộ tiền bán hàng theo từng cửa hàng. Mọi gói: hai công tắc đồng bộ bỏ chữ Tự động, Không đồng bộ bên cạnh.
 - T1199: Gói Pro: chọn lý do trên phiếu thu, chi thì tài khoản điền theo chế độ kế toán của đơn vị. Ví dụ tiền điện vào 6417 ở TT99, 6421 ở TT133. Sửa được trong danh mục Lý do nghiệp vụ và trên phiếu.
 - T1199: Danh mục Lý do nghiệp vụ thêm Thanh toán tiền gas, Phí app giao đồ ăn, Thanh lý tài sản cố định. Lý do mua tài sản đổi tên thành Mua sắm tài sản cố định, không tính vào chi phí.
 - T1199: Trang chủ gói Pro: thẻ Cơ cấu chi phí lấy số từ sổ cái, chia 7 nhóm: nhân sự, mặt bằng, điện nước gas, phí app, marketing, khấu hao, khác. Bấm vào thẻ mở báo cáo 9.2.1 của tài khoản 641, 642.
