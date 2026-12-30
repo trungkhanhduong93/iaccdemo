@@ -14,7 +14,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 - T1195: Web, thẻ chi phí phân bổ dư đầu kỳ vừa thêm hiện ngay trong danh sách. Số thẻ thống nhất 5 chữ số.
 - T1058: Gói Pro: Chức vụ và phân quyền, web và điện thoại, có thêm quyền Thiết lập công thức báo cáo ở phân hệ Kế toán tổng hợp. Mặc định chỉ Kế toán trưởng sửa được công thức, chức vụ khác mở lên chỉ xem.
 - T1211: Dùng thử Plus hoặc Pro là gói thật của đơn vị trong 15 ngày. Nhãn số ngày còn lại hiện ở mọi màn web. Hết thời gian dùng thử, đơn vị tự về gói Standard, dữ liệu được giữ nguyên.
-- T1211: Gói thuê bao: thẻ gói có nút Dùng thử 15 ngày, nút không bấm được thì ghi lý do. Gói chưa mở bán có nhãn Sắp ra mắt. Hộ kinh doanh không mua được gói Pro.
+- T1211: Gói thuê bao: thẻ gói có nút Dùng thử 15 ngày, nút không bấm được thì ghi lý do. Gói Pro có nhãn Sắp ra mắt, gói Plus mua và dùng thử được. Hộ kinh doanh không mua được gói Pro.
 - T1211: Gói thuê bao: bấm Thanh toán thì đơn nằm chờ, có nút Thanh toán tiếp, Huỷ đơn. Mua đúng gói đang thử thì hạn mới cộng số ngày thử còn lại.
 - T1211: Gói thuê bao: 3 cửa hàng đầu tính giá gốc, từ cửa hàng thứ 4 được giá ưu đãi. Đơn hàng ghi cả giá gốc và số tiền được giảm.
 - T1211: Gói thuê bao: mua 2 năm được tặng 3 tháng sử dụng.

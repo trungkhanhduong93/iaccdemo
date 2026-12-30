@@ -32,7 +32,7 @@ Luật mới trái với quyết định đang ghi trong `docs/QUYET-DINH.md`. T
 | H8 | Hộ kinh doanh đang có sẵn Pro, hoặc doanh nghiệp Pro đổi sang hộ kinh doanh, thì gia hạn được không? | Chặn mua mới, vẫn cho gia hạn | **Đã chốt 30/12/2026** (dinhlanphuongipacc), báo lại Trum |
 | H9 | Bỏ giữ đơn 24 giờ thì đơn chờ tồn tại tới khi nào? Khách huỷ đơn sau khi đã chuyển tiền thì sao? | Giữ tới khi khách huỷ. Hộp huỷ nhắc "Nếu bạn đã chuyển khoản thì đừng vội huỷ. Gọi 1900 4766 để được hỗ trợ." | **Đã chốt 30/12/2026** (dinhlanphuongipacc), báo lại anh Quý |
 | H10 | Đơn phí hỗ trợ thêm đang chờ có khoá nút mua gói không? | Có, mỗi đơn vị một đơn chờ | **Đã chốt 30/12/2026** (dinhlanphuongipacc), báo lại anh Quý |
-| H11 | Nhãn "Sắp ra mắt" gắn cho gói nào? Code đang ghi chỉ Standard mở bán | Đơn vị ở Standard thấy nhãn "Sắp ra mắt" trên thẻ Plus, Pro, nút mua và nút Dùng thử khoá | **Đã chốt 30/12/2026** (dinhlanphuongipacc), báo lại Trum và anh Quý |
+| H11 | Nhãn "Sắp ra mắt" gắn cho gói nào? Code đang ghi chỉ Standard mở bán | Plus đã mở bán. Đơn vị ở Standard chỉ thấy nhãn "Sắp ra mắt" trên thẻ Pro, nút mua và nút Dùng thử Pro khoá. Thay câu chốt trước đó: nhãn ở cả Plus và Pro | **Đã chốt 30/12/2026** (dinhlanphuongipacc), báo lại Trum và anh Quý |
 | H12 | Cửa hàng còn hạn gói khác mà thêm miễn phí vào đơn vị đang thử: số ngày cũ có mất không? | Giữ ngày cũ, mua gói thì quy đổi | **Đã chốt 30/12/2026** (dinhlanphuongipacc), báo lại anh Quý |
 | H13 | Bấm (x) ở dải hết thử thì có hiện lại không? | Ẩn hẳn với người bấm | **Đã chốt 30/12/2026** (dinhlanphuongipacc), báo lại Trum |
 | H14 | Cửa hàng còn hạn, chuyển sang đơn vị khác ở Quản lý đơn vị: số ngày cũ xử lý thế nào? | Giữ số ngày. Đúng gói của đơn vị mới thì dùng được ngay, khác gói thì quy đổi khi mua | **Đã chốt 30/12/2026** (dinhlanphuongipacc), báo lại anh Quý |
@@ -83,7 +83,7 @@ Kiểm M1:
 | #8 | Hộ kinh doanh: khoá thẻ Pro, ghi lý do. Đang có sẵn Pro thì vẫn gia hạn, mua thêm cửa hàng được (H8, H16). Khuyên dùng theo loại hình | Không khoá. Khuyên dùng xét MST 12 số |
 | #9 | Từng mua, nay Standard: không ô tích, không nút Mua hàng | Vẫn hiện vì còn đơn cũ |
 | #10 | Dải đơn chờ, nút Thanh toán tiếp, Huỷ đơn; dải chờ kích hoạt; khoá mọi nút mua, thử, đổi gói. Mỗi đơn vị một đơn chờ, tính cả đơn phí hỗ trợ thêm (H10) | Chưa có |
-| #12 | Khung chờ, lỗi kèm Thử lại, nút khoá kèm lý do, Hết hạn hôm nay. Nhãn Sắp ra mắt trên thẻ Plus, Pro khi đơn vị ở Standard (H11) | Chưa có. Chữ "sắp ra mắt" chỉ có ở bước khởi tạo đơn vị |
+| #12 | Khung chờ, lỗi kèm Thử lại, nút khoá kèm lý do, Hết hạn hôm nay. Nhãn Sắp ra mắt trên thẻ Pro khi đơn vị ở Standard (H11) | Chưa có. Chữ "sắp ra mắt" chỉ có ở bước khởi tạo đơn vị |
 | #13 | Sửa câu hỏi thường gặp, hướng dẫn; thêm câu về dùng thử; giá, tháng tặng theo hệ thống | Câu cũ. Ba câu cần sửa: hết hạn, đổi gói Plus với Pro, mua thêm cửa hàng |
 
 #8 còn áp cho các chỗ mời Pro khác: nút gợi ý trên thanh trên, trang tính năng ngoài gói, tấm giới thiệu gói trên điện thoại, câu báo thuế lúc khởi tạo đơn vị.
@@ -102,7 +102,7 @@ Kiểm M2:
 - [x] 2.11 Đọc hết câu hỏi thường gặp và hướng dẫn, không câu nào trái luật mới.
 - [x] 2.12 Đơn vị đã mua Plus, chưa thử lần nào: thẻ Pro không có nút Dùng thử, chỉ có nút nâng cấp.
 - [x] 2.13 Đơn phí hỗ trợ thêm đang chờ: nút mua gói, gia hạn, dùng thử khoá. Đơn mua gói đang chờ: nút Mua phí hỗ trợ thêm khoá.
-- [x] 2.14 Đơn vị ở Standard, gói chưa mở bán: thẻ Plus, Pro có nhãn Sắp ra mắt, nút mua và Dùng thử khoá, kể cả nút ở Trang chủ. Bật mở bán: nhãn mất, các nút mở.
+- [x] 2.14 Đơn vị ở Standard, để mặc định: chỉ thẻ Pro có nhãn Sắp ra mắt, nút mua và Dùng thử Pro khoá. Thẻ Plus không nhãn, mua và dùng thử được. Bật mở bán Pro: nhãn mất, các nút mở.
 - [x] 2.15 Mua Plus 1 năm cho 3 cửa hàng: đều 2.400.000 đ, cộng thuê bao 7.200.000 đ (QD166).
 - [x] 2.16 Mua Plus 1 năm cho 5 cửa hàng: 3 cửa hàng đầu 2.400.000 đ, cửa hàng 4 và 5 là 1.800.000 đ, có gạch giá gốc. Cộng thuê bao 10.800.000 đ.
 - [x] 2.17 Đơn vị 5 cửa hàng còn hạn Plus, gia hạn riêng cửa hàng thứ 1: 2.400.000 đ. Gia hạn riêng cửa hàng thứ 5: 1.800.000 đ.
