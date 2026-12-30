@@ -1797,5 +1797,8 @@ Trum chốt 30/12/2026. Bộ tài khoản làm ở T1204, công thức B01, B03 
 - B01, số dư ngược chiều, ghi theo thứ tự mã TT99 / mã TT133: 1361 dư Có 335 / 317; 3361 dư Nợ 213 / 133. 1362, 1363 dư Có vào 317, 3362, 3363 dư Nợ vào 133 (TT133 không có bốn tài khoản này). 1386 dư Có vào 315 của TT133.
 - B03 trực tiếp: 332 vào mã 36 (TT99). Mã 07 thêm chi 1388, 1368. Đối ứng chưa có dòng thì thu vào mã 06, chi vào mã 07, báo cáo liệt kê tài khoản bị dồn kèm số tiền. Không tính chuyển tiền giữa 111, 112, 113 và 413 (đã ở mã 61).
 - B03 trực tiếp, cả TT99 và TT133: thuế 33311 của tiền bán hàng thu ngay vào mã 01 cùng tiền hàng, không để ở mã 06.
+- B03 trực tiếp, các khoản không dồn vào 06, 07: chi Nợ 121 vào mã 02 (cả hai chế độ). TT99: chi Nợ 2151, 2288 vào mã 21; chi Nợ 2152, 2153 vào mã 02; thu Có 211, 212, 213, 2151, 217, 2288 vào mã 22. TT133: thu Có 211, 217 vào mã 22; 228 giữ ở mã 23, 24.
+- B03 trực tiếp, theo lý do: thu thanh lý tài sản cố định thì cả thuế 33311 và Có 511 (bán bất động sản đầu tư) vào mã 22. Thêm lý do chi "Chi trả cổ tức, lợi nhuận", gợi ý 332 (TT99, mã 36), 3388 (TT133, mã 35).
+- B01 TT99 thêm 4 ô gõ: vay phải trả trong 12 tháng tới, phần dài hạn của 2152, 2153, 2295. Lưu theo kỳ, không quá số dư (341 tính dư Có), số dư giảm dưới số đã gõ thì báo, kỳ khoá sổ thì khoá. Số đầu năm lấy số đã gõ cuối năm trước.
 - Vay 341: mặc định vào 339. Kế toán nhập tay số phải trả trong 12 tháng tới, phần mềm chuyển số đó sang 321. 2152, 2153, 2295 mặc định ngắn hạn, nhập tay được phần dài hạn. Căn cứ của TT99 là thời hạn còn lại tính từ ngày lập báo cáo, mốc 12 tháng.
 - Bộ tài khoản TT99 lấy theo Phụ lục II Thông tư 99/2025/TT-BTC. Tài khoản cấp 2 mình mở thêm (1111, 5111, 2112...) giữ nguyên.
