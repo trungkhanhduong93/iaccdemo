@@ -1824,3 +1824,6 @@ Trum chốt 30/12/2026, việc T1211. Thay ý "Plus, Pro không có nút này" c
 - Phiếu mua chưa về thì phiếu chi nằm ở bảng chờ, có ghi lý do. Phiếu thuộc kỳ đã khoá sổ cũng chờ.
 - Phiếu đồng bộ chỉ xem và xoá. Phiếu đã xoá chỉ về lại khi tích "Đồng bộ lại phiếu đã có", giữ số cũ.
 - Phiếu đồng bộ đã ghi sổ vẫn xoá được, khác phiếu lập tay. Phiếu còn chứng từ tham chiếu thì xoá chứng từ kia trước. Cặp Xuất, Nhập điều chuyển đã nhập kho theo luật chung, không xoá.
+## QD164. Quyền Thiết lập công thức báo cáo (đang soạn)
+
+## QD165. Dùng thử, mua gói, đơn chờ của Gói thuê bao (đang soạn)
