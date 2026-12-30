@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1212 | Gói gửi dev bản 2 ngày 30/12/2026: sửa bản một file bị trắng màn, xuất lại mẫu gốc B01, B02, B03, B09 cho dev, cập nhật danh sách thay đổi 66 tính năng 1.x | Trum | 30/12/2026 | `2026-12-30-trum-goi-gui-dev-ban-2.md` |
 | T1211 | Đồng bộ IVT ở phân hệ Kho gói Plus, Pro: chọn loại chứng từ, phiếu về đúng màn, thanh toán công nợ về phiếu chi theo quỹ (QD165) | Trum | 30/12/2026 | `2026-12-30-trum-dong-bo-ivt-kho.md` |
 | T1201 | Báo cáo 2.2.2 theo mẫu S38-DN, S19-DNN; 8.2.1 theo cách tính còn lại mới; 5.2.5 tính thực tế xuất từ tồn kiểm kê; cột Năm trước đổi thành Kỳ trước (QD161) | Trum | 30/12/2026 | `2026-12-30-trum-bao-cao-qd161.md` |
 | T1203 | Báo cáo 10.4.3 trên điện thoại hiện toàn số 0 | Trum | 30/12/2026 | `2026-12-30-trum-so-chi-phi-dien-thoai.md` |
