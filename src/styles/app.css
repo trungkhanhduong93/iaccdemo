@@ -58577,4 +58577,7 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-the > .tbao-qr > .tbao-tk { align-self: center; width: 100%; max-width: 520px; }
 .tbao-the > .tbao-qr > p { margin: 0; }
 .tbao-chan-goi { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: auto; padding-top: 10px; }
-.tbao-nut-goi { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tbao-nut-goi { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; }
+.tbao-nut-goi .btn { width: 100%; height: 36px; min-height: 0; margin: 0; padding: 0 10px; justify-content: center; border-radius: 8px; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.tbao-nut-goi .tbao-nut-thu { border-color: var(--blue); background: transparent; color: var(--blue); }
+.tbao-nut-goi .tbao-nut-thu:hover:not(:disabled) { background: rgba(10, 80, 150, .07); }
