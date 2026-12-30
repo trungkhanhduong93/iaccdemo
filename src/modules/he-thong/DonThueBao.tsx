@@ -151,13 +151,15 @@ export function CacGoi({ dangDung, chon, onChon, ghiChu, anTieuDe }: {
               : <span className="tbao-uu-dai">Ưu đãi từ cửa hàng thứ {UU_DAI_TU}: <b>{vnd(GIA[g][1] / 12)}</b></span>}
             <span className="tbao-cd"><span className="muted">Chế độ kế toán</span><span>{CHE_DO_GOI[g].map(t => <b key={t}>{t}</b>)}</span></span>
             <span className="tbao-tn" role="list">{TINH_NANG[g].map(d => <span key={d} role="listitem"><Icon n="check" className="ic sm" />{d}</span>)}</span>
-            {g !== dangDung && <>
-              <button type="button" className={`btn tbao-chon${chon === g ? '' : ' acc'}`} aria-pressed={chon === g} disabled={!!xetGoi(s, g).khoa} onClick={() => onChon(g)}>
-                {chon === g ? 'Đã chọn' : 'Chọn gói này'}
-              </button>
-              {nutThu(g)}
+            {g !== dangDung && <div className="tbao-chan-goi">
               {xetGoi(s, g).khoa && <small className="tbao-ly-do">{xetGoi(s, g).khoa}.</small>}
-            </>}
+              <div className="tbao-nut-goi">
+                <button type="button" className={`btn tbao-chon${chon === g ? '' : ' acc'}`} aria-pressed={chon === g} disabled={!!xetGoi(s, g).khoa} onClick={() => onChon(g)}>
+                  {chon === g ? 'Đã chọn' : 'Chọn gói này'}
+                </button>
+                {nutThu(g)}
+              </div>
+            </div>}
           </div>
         ))}
       </div>}

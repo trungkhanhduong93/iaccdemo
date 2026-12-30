@@ -58576,3 +58576,5 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-the > .tbao-qr { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .tbao-the > .tbao-qr > .tbao-tk { align-self: center; width: 100%; max-width: 520px; }
 .tbao-the > .tbao-qr > p { margin: 0; }
+.tbao-chan-goi { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: auto; padding-top: 10px; }
+.tbao-nut-goi { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
