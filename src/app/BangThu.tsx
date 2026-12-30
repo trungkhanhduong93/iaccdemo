@@ -48,8 +48,8 @@ export function BangThu({ onDong }: { onDong: () => void }) {
     const con = tb.don.filter(d => !dangCho(d))
     if (!tt) return dat(luuTb({ ...tb, don: con }))
     if (cho) return dat(luuTb({ ...tb, don: [{ ...cho, tt }, ...con] }))
-    const goi: GoiTraPhi = goiThat !== 'S' ? goiThat : loai === 'hkd' ? 'PL' : 'PR'
-    const ds = cuaHang(goi)
+    const goi: GoiTraPhi = goiThat !== 'S' ? goiThat : loai === 'dn' && dangMoBan(s).includes('PR') ? 'PR' : 'PL'
+    const ds = cuaHang(goiThat)   // đúng các cửa hàng đang hiện trên màn
     const r = tinhDon({ goi, co: 0, don: ds.length, them: ds.length, uu: Math.max(0, ds.length - UU_DAI_TU + 1), lanDau: !tungMua, ngay: 1, buoi: 0, v1: '', v2: '' })
     dat(luuTb({ ...tb, don: [{ ngay: congNgay(0), nd: `Mua mới ${TEN_DAY_DU[goi]}, ${ds.length} cửa hàng`, tien: r.tra, ma: maDon(dv.mst), tt, kq: { goi, han: Object.fromEntries(ds.map(c => [c.id, hanMoi(tb.han[c.id])])) } }, ...con] }))
   }
