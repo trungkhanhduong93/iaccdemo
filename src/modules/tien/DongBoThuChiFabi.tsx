@@ -2,6 +2,7 @@
 // Nhãn vàng báo còn bao nhiêu phiếu FABi chưa vào sổ, bấm mở hộp liệt kê từng phiếu, cột Lý do kèm link xử lý. PhuongXT chốt hai lý do: PTTT chưa map quỹ, kỳ đã khoá sổ.
 // data-hd: chỗ khoanh, chỗ tự bấm của Hướng dẫn nhanh Thu chi; nút Đóng hộp lý do mang hdbDong để tour tự đóng như hộp Đồng bộ (T706).
 // Nút Đồng bộ lại mở hộp Đồng bộ thu chi từ FABi chọn kỳ, cửa hàng rồi lấy phiếu về, báo bao nhiêu phiếu vừa vào sổ, bao nhiêu còn chờ (T883).
+// Gói Standard: hộp tên Đồng bộ tiền từ FABi, ô tích chọn cửa hàng, hai cột công tắc Tiền bán hàng, Thu chi; loại nào đang tắt ở Danh mục Cửa hàng thì ô để trống; đổi trong hộp chỉ áp cho lần đồng bộ đó.
 // Đơn vị vừa Kết nối FABi mà phiếu còn đổ về thì báo đang đồng bộ x / y phiếu như Trang chủ (T687).
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -15,9 +16,10 @@ import { CUA_HANG } from '../../data/mock'
 import { daKhoaSoPh } from '../../app/khoa-so'
 import { phanDaVe, useDongBoFabi } from '../home/NhacDonViMoi'
 import { khoiPhucPhieu, laDaXoa } from '../../ui/generic/daXoa'
-import { batDongBoThuChi, phieuThuChiFabi, type PhieuChoFabi } from './dong-bo-fabi'
+import { batDongBoThuChi, batDongBoTienBan, phieuThuChiFabi, type PhieuChoFabi } from './dong-bo-fabi'
 
 const MAN_THU_CHI = 'tien/2-1-1'
+const MUC_TIEN = [{ ma: 'ban', ten: 'Tiền bán hàng' }, { ma: 'thuChi', ten: 'Thu chi' }]
 const tien = (n: number) => n.toLocaleString(locSo())
 /** Ngày dd/mm/yyyy của phiếu thành Date để so với kỳ chọn */
 const ngayCua = (n: string) => { const [d, m, y] = n.split('/').map(Number); return new Date(y, m - 1, d) }
@@ -62,24 +64,33 @@ export function NutDongBoThuChiFabi() {
 
   if (db) return null
 
+  const goiS = s.goi === 'S'
+  const tieuDe = goiS ? 'Đồng bộ tiền từ FABi' : 'Đồng bộ thu chi từ FABi'
+  /** Loại tiền đồng bộ được của cửa hàng theo công tắc ở Danh mục Cửa hàng */
+  const conSan = (cn: string) => [...(batDongBoTienBan(s, cn) ? ['ban'] : []), ...(batDongBoThuChi(s, cn) ? ['thuChi'] : [])]
+
   return (
     <>
-      <NutDongBo ten="FABi" tip="Đồng bộ thu chi từ FABi" onDongBo={() => setHop(true)} />
+      <NutDongBo ten="FABi" tip={tieuDe} onDongBo={() => setHop(true)} />
       {/* Chọn sẵn cửa hàng đang bật tự động đồng bộ ở Danh mục Cửa hàng (T264) */}
       {hop && (
         <HopDongBo
-          tieuDe="Đồng bộ thu chi từ FABi"
-          phu="Chọn kỳ và cửa hàng cần lấy phiếu thu, chi lập trên máy POS FABi về sổ quỹ."
+          tieuDe={tieuDe}
+          phu={goiS ? 'Chọn kỳ, cửa hàng cần lấy tiền bán hàng, phiếu thu, chi từ máy POS FABi về sổ quỹ.' : 'Chọn kỳ và cửa hàng cần lấy phiếu thu, chi lập trên máy POS FABi về sổ quỹ.'}
+          mucCon={goiS ? MUC_TIEN : undefined}
           nhanDs="Cửa hàng đồng bộ"
-          ds={CUA_HANG.map(c => ({ ma: c.id, ten: c.ten, phu: batDongBoThuChi(s, c.id) ? 'Đang tự động đồng bộ' : 'Đã tắt tự động đồng bộ' }))}
-          chonSan={CUA_HANG.filter(c => batDongBoThuChi(s, c.id)).map(c => c.id)}
+          ds={CUA_HANG.map(c => goiS ? { ma: c.id, ten: c.ten, conSan: conSan(c.id), phu: conSan(c.id).length ? undefined : 'Đã tắt đồng bộ ở Danh mục Cửa hàng' } : ({ ma: c.id, ten: c.ten, phu: batDongBoThuChi(s, c.id) ? 'Đang tự động đồng bộ' : 'Đã tắt tự động đồng bộ' }))}
+          chonSan={CUA_HANG.filter(c => goiS ? conSan(c.id).length : batDongBoThuChi(s, c.id)).map(c => c.id)}
           nhanLamLai="Đồng bộ lại phiếu đã có"
           ghiChuLamLai="Gồm cả phiếu đã xoá trên Accounting"
           nutChinh="Đồng bộ ngay"
-          donVi="phiếu thu chi"
+          donVi={goiS ? 'chứng từ' : 'phiếu thu chi'}
           onDong={() => setHop(false)}
-          onDongBo={({ tu, den, chon, lamLai }) => {
-            const tenChon = CUA_HANG.filter(c => chon.includes(c.id)).map(c => c.ten)
+          onDongBo={({ tu, den, chon, lamLai, con }) => {
+            // Standard: chỉ cửa hàng tích Đồng bộ thu chi mới lấy phiếu thu, chi
+            const chonTc = goiS ? chon.filter(c => con[c]?.includes('thuChi')) : chon
+            if (!chonTc.length) { ketQuaRef.current = { vao: 0, conCho: 0 }; return }
+            const tenChon = CUA_HANG.filter(c => chonTc.includes(c.id)).map(c => c.ten)
             const trongKy = (p: { cn?: unknown; ngay?: unknown }) => tenChon.includes(String(p.cn)) && ngayCua(String(p.ngay)) >= tu && ngayCua(String(p.ngay)) <= den
             const conCho = [...cho, ...khoa].filter(trongKy).length
             // Phiếu đã xoá trên Accounting chỉ về lại khi tích Đồng bộ lại phiếu đã có (QD146)
@@ -90,13 +101,13 @@ export function NutDongBoThuChiFabi() {
             // Chọn đúng 1 cửa hàng là ca lỗi giả, không ghi lần đồng bộ cuối (T950)
             if (chon.length > 1) capNhatLan({ luc: gioNay(), cho: tong })
           }}
-          taoKetQua={({ tu, den, chon }) => {
+          taoKetQua={({ tu, den, chon, con }) => {
             const khoang = `${dmy(tu)} – ${dmy(den)}`
             if (chon.length === 1) {
               const tenCh = CUA_HANG.find(c => c.id === chon[0])?.ten ?? chon[0]
               return {
                 loai: 'loi',
-                tieuDe: 'Chưa đồng bộ được thu chi FABi',
+                tieuDe: goiS ? 'Chưa đồng bộ được tiền từ FABi' : 'Chưa đồng bộ được thu chi FABi',
                 dong: 'FABi không phản hồi.',
                 thongTin: [
                   ['Cửa hàng', tenCh],
@@ -105,6 +116,21 @@ export function NutDongBoThuChiFabi() {
               }
             }
             const { vao, conCho } = ketQuaRef.current
+            if (goiS) {
+              const soBan = chon.filter(c => con[c]?.includes('ban')).length, soTc = chon.filter(c => con[c]?.includes('thuChi')).length
+              return {
+                loai: 'ok',
+                tieuDe: 'Đã đồng bộ tiền từ FABi',
+                dong: soTc
+                  ? `Phiếu thu chi: ${vao ? `${vao} phiếu vào sổ` : 'không có phiếu mới vào sổ'}${conCho ? `, còn ${conCho} phiếu chờ` : ''}.`
+                  : 'Đã đồng bộ tiền bán hàng.',
+                thongTin: [
+                  ...(soBan ? [['Tiền bán hàng', `${soBan} cửa hàng`] as [string, string]] : []),
+                  ...(soTc ? [['Thu chi', `${soTc} cửa hàng`] as [string, string]] : []),
+                  ['Khoảng thời gian', khoang],
+                ],
+              }
+            }
             return {
               loai: 'ok',
               tieuDe: 'Đã đồng bộ thu chi FABi',

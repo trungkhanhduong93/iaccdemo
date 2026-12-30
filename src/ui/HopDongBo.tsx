@@ -12,6 +12,7 @@ export interface MucDongBo {
   ma: string
   ten: string
   phu?: string
+  conSan?: string[]   // mục con dùng được, bật sẵn, dùng với mucCon; mục con ngoài danh sách thì ô để trống, không có mục con nào thì không chọn được mục
 }
 
 export interface KetQuaDongBo {
@@ -23,6 +24,7 @@ export interface KetQuaDongBo {
   tichPhu?: boolean
   loaiThu?: boolean
   loaiChi?: boolean
+  con: Record<string, string[]>   // mã mục đã chọn → các mục con đang tích; trống khi hộp không có mucCon
 }
 
 export interface HopDongBoProps {
@@ -33,6 +35,7 @@ export interface HopDongBoProps {
   coMon?: boolean
   maTruocTen?: boolean    // danh sách hiện "phu (POS ID) · tên", một dòng; thiếu phu thì dùng ma
   dsMon?: string[]
+  mucCon?: { ma: string; ten: string }[]   // danh sách hiện dạng bảng, ô tích chọn mục, mỗi mục con một cột công tắc, vd tiền bán hàng, thu chi của từng cửa hàng; mục được chọn khi còn ít nhất một ô con
   coLoaiPhieu?: boolean   // Thu chi: thêm mục chọn Loại phiếu (T697)
   nhanLoaiThu?: string    // T699: nhãn tuỳ chọn theo tab tiền mặt hay ngân hàng
   nhanLoaiChi?: string
@@ -65,6 +68,7 @@ export function HopDongBo({
   coMon = false,
   maTruocTen = false,
   dsMon = [],
+  mucCon,
   coLoaiPhieu = false,
   nhanLoaiThu,
   nhanLoaiChi,
@@ -87,6 +91,7 @@ export function HopDongBo({
   }))
   const [tim, setTim] = useState('')
   const [chon, setChon] = useState<string[]>(chonSan)
+  const [con, setCon] = useState<Record<string, string[]>>(() => Object.fromEntries(ds.map(x => [x.ma, x.conSan ?? []])))
   const [mon, setMon] = useState<string[]>([])
   const [moMon, setMoMon] = useState(false)
   const [timMon, setTimMon] = useState('')
@@ -162,8 +167,29 @@ export function HopDongBo({
     )
   }, [ds, tim])
 
+  /** Tích chọn mục thì công tắc con về mức sẵn */
+  const datConSan = (cacMuc: MucDongBo[]) => {
+    if (!mucCon) return
+    setCon(prev => ({ ...prev, ...Object.fromEntries(cacMuc.map(x => [x.ma, x.conSan ?? []])) }))
+  }
+
+  const doiMuc = (item: MucDongBo) => {
+    if (chon.includes(item.ma)) { setChon(prev => prev.filter(x => x !== item.ma)); return }
+    datConSan([item])
+    setChon(prev => [...prev, item.ma])
+  }
+
+  /** Tắt công tắc con cuối cùng thì bỏ chọn luôn mục đó, vì không còn gì để đồng bộ */
+  const doiCon = (ma: string, maCon: string) => {
+    const cu = con[ma] ?? []
+    const moi = cu.includes(maCon) ? cu.filter(x => x !== maCon) : [...cu, maCon]
+    setCon(prev => ({ ...prev, [ma]: moi }))
+    if (!moi.length) setChon(prev => prev.filter(x => x !== ma))
+  }
+
   const chonTatCa = () => {
-    const set = new Set([...chon, ...dsHienThi.map(x => x.ma)])
+    datConSan(dsHienThi.filter(x => !chon.includes(x.ma)))
+    const set = new Set([...chon, ...dsHienThi.filter(x => !mucCon || x.conSan?.length).map(x => x.ma)])
     setChon(Array.from(set))
   }
 
@@ -200,6 +226,7 @@ export function HopDongBo({
       tichPhu: Boolean(tichPhuVal),
       loaiThu,
       loaiChi,
+      con: mucCon ? Object.fromEntries(chon.map(m => [m, con[m] ?? []])) : {},
     }
 
     let buoc = 0
@@ -256,7 +283,7 @@ export function HopDongBo({
             if (e.target === e.currentTarget) dongAnToan()
           }}
         >
-          <div className="hdb-hop">
+          <div className={`hdb-hop${mucCon ? ' rong' : ''}`}>
             <header className="hdb-dau">
               <div className="hdb-ic-wrap">
                 <Icon n="refresh" className="ic sm" />
@@ -354,8 +381,42 @@ export function HopDongBo({
                 </button>
               </div>
 
-              <div className="hdb-ds-cuon">
-                {dsHienThi.map(item => {
+              <div className={`hdb-ds-cuon${mucCon ? ' co-con' : ''}`}>
+                {mucCon && dsHienThi.length > 0 && (
+                  <table className="hdb-bang">
+                    <thead><tr><th>{nhanDs.replace(' đồng bộ', '')}</th>{mucCon.map(m => <th key={m.ma}>{m.ten}</th>)}</tr></thead>
+                    <tbody>
+                      {dsHienThi.map(item => (
+                        <tr key={item.ma} className={chon.includes(item.ma) ? 'on' : ''}>
+                          <td>
+                            <label title={item.conSan?.length ? undefined : item.phu}>
+                              <input type="checkbox" checked={chon.includes(item.ma)} disabled={dangChay || !item.conSan?.length} onChange={() => doiMuc(item)} />
+                              <span><b>{item.ten}</b><small> · {item.ma}</small></span>
+                            </label>
+                          </td>
+                          {mucCon.map(m => {
+                            if (!item.conSan?.includes(m.ma)) return <td key={m.ma} />
+                            const bat = (con[item.ma] ?? []).includes(m.ma)
+                            return (
+                              <td key={m.ma}>
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={bat}
+                                  aria-label={`${m.ten} ${item.ten}`}
+                                  className={`ds-ct${bat ? ' on' : ''}`}
+                                  disabled={dangChay || !chon.includes(item.ma)}
+                                  onClick={() => doiCon(item.ma, m.ma)}
+                                ><i /></button>
+                              </td>
+                            )
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+                {!mucCon && dsHienThi.map(item => {
                   const daChon = chon.includes(item.ma)
                   return (
                     <label

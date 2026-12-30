@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1207 | Web gói Standard: hộp Đồng bộ tiền từ FABi, chọn cửa hàng và loại tiền (Tiền bán hàng, Thu chi) theo công tắc ở danh mục Cửa hàng | dinhlanphuongipacc | 30/12/2026 | `2026-12-30-dinhlanphuongipacc-hop-dong-bo-tien-fabi.md` |
 | T1199 | Gói Pro: lý do nghiệp vụ thay Mục chi phí, tài khoản mặc định của lý do theo TT99, TT133, thẻ Cơ cấu chi phí lấy số từ sổ cái (QD161, QD162) | Trum | 30/12/2026 | `2026-12-30-trum-ly-do-nghiep-vu.md` |
 | T1198 | Web và điện thoại gói Pro: thêm Bảng tổng hợp chữ T tài khoản (10.4.6) vào nhóm báo cáo Sổ chi tiết | dinhlanphuongipacc | 29/12/2026 | `2026-12-29-dinhlanphuongipacc-tong-hop-chu-t.md` |
 | T478 | Khoá sổ gói Pro khoá theo cửa hàng, theo MST hoặc theo phân hệ, web và điện thoại; phiếu thuộc tháng đã khoá thì không lưu được | Trum | 29/12/2026 | `2026-12-29-trum-khoa-so-pro.md` |

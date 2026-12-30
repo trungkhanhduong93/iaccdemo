@@ -58529,3 +58529,20 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .ks-cach-con label { padding: 9px 0 3px; }
 .ks-ls-pro .tbl td { white-space: normal; }
 .ks-ls-pro .tbl td:first-child, .ks-ls-pro .tbl td:nth-child(5) { white-space: nowrap; }
+
+/* ── Hộp Đồng bộ tiền từ FABi gói Standard: ô tích cửa hàng, hai cột công tắc (T1207) ── */
+.hdb-hop.rong { width: 740px; }
+.hdb-ds-cuon.co-con { max-height: 230px; padding-right: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--white); }
+.hdb-bang { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--ink); }
+.hdb-bang th { position: sticky; top: 0; z-index: 1; padding: 8px 12px; background: #f1f5f9; color: var(--muted); font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; }
+.hdb-bang td { padding: 0 12px; border-top: 1px solid var(--line); }
+.hdb-bang td b { font-weight: 600; }
+.hdb-bang td small { color: var(--muted); font-size: 12px; }
+.hdb-bang th:not(:first-child), .hdb-bang td:not(:first-child) { width: 140px; padding: 0; text-align: center; }
+.hdb-bang td label { display: flex; align-items: center; gap: 10px; min-height: 42px; cursor: pointer; }
+.hdb-bang tr.on td { background: #f0f7ff; }
+.hdb-bang .ds-ct { width: 28px; height: 16px; vertical-align: middle; }
+.hdb-bang .ds-ct i { width: 12px; height: 12px; }
+.hdb-bang .ds-ct.on { background: #c5dcf0; }
+.hdb-bang .ds-ct.on i { left: 14px; background: var(--blue); }
+.hdb-bang .ds-ct:disabled { opacity: .4; cursor: not-allowed; }
