@@ -74,7 +74,8 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
       { k: 'dmNvl', t: 'Định mức chi phí NVL (%)', w: 190, r: (r: Row) => <ODinhMuc cn={String(r.id)} ten={String(r.ten)} k="nvl" /> },
       { k: 'dmHaoHut', t: 'Định mức hao hụt (%)', w: 170, r: (r: Row) => <ODinhMuc cn={String(r.id)} ten={String(r.ten)} k="haoHut" /> },
     ] : []),
-    ...(s.goi !== 'S' ? [{ k: 'dongBoBan', t: 'Đồng bộ tiền bán hàng', w: 210, r: (r: Row) => <CongTacTienBan cn={String(r.id)} ten={String(r.ten)} /> }] : []),
+    // Mọi gói, kể cả Standard (T1152)
+    { k: 'dongBoBan', t: 'Đồng bộ tiền bán hàng', w: 210, r: (r: Row) => <CongTacTienBan cn={String(r.id)} ten={String(r.ten)} /> },
     // Mọi gói: bật, tắt tự động đồng bộ phiếu thu, chi lập trên FABi theo cửa hàng, (T264)
     { k: 'dongBo', t: 'Đồng bộ thu chi FABi', w: 210, r: (r: Row) => {
       const bat = batDongBoThuChi(s, String(r.id))
@@ -82,7 +83,6 @@ export function DanhMucCuaHang({ sc, mod }: ScreenProps) {
         <span className="dmcn-db">
           <button type="button" role="switch" aria-checked={bat} aria-label={`Tự động đồng bộ thu chi FABi ${r.ten}`} className={`ds-ct${bat ? ' on' : ''}`}
             onClick={e => { e.stopPropagation(); set(datDongBoThuChi(s, String(r.id), !bat)); toast(`${bat ? 'Đã tắt' : 'Đã bật'} đồng bộ thu chi từ FABi cho ${r.ten}`) }}><i /></button>
-          <small>{bat ? 'Tự động' : 'Không đồng bộ'}</small>
         </span>
       )
     } },
@@ -225,7 +225,6 @@ export function CongTacTienBan({ cn, ten }: { cn: string; ten: string }) {
     <span className="dmcn-db">
       <button type="button" role="switch" aria-checked={bat} aria-label={`Đồng bộ tiền bán hàng ${ten}`} className={`ds-ct${bat ? ' on' : ''}`}
         onClick={e => { e.stopPropagation(); set(datDongBoTienBan(s, cn, !bat)); toast(`${bat ? 'Đã tắt' : 'Đã bật'} đồng bộ tiền bán hàng của ${ten}`) }}><i /></button>
-      <small>{bat ? 'Tự động' : 'Không đồng bộ'}</small>
     </span>
   )
 }
@@ -338,12 +337,11 @@ function HopChiTietCn({ r, hanO, onDong, onDoiCty }: { r: Row; hanO?: React.Reac
       ['Định mức hao hụt', <span className="dmcn-dm"><input className="inp" inputMode="decimal" placeholder="Chưa đặt" aria-label="Định mức hao hụt (%)"
         value={dm.haoHut} onChange={e => setDm(x => ({ ...x, haoHut: e.target.value }))} /><small>%</small></span>],
     ] as [string, React.ReactNode][] : []),
-    ...(coDm ? [['Đồng bộ tiền bán hàng', <CongTacTienBan cn={id} ten={String(r.ten)} />] as [string, React.ReactNode]] : []),
+    ['Đồng bộ tiền bán hàng', <CongTacTienBan cn={id} ten={String(r.ten)} />],
     ['Đồng bộ thu chi FABi', (
       <span className="dmcn-db">
         <button type="button" role="switch" aria-checked={bat} aria-label={`Tự động đồng bộ thu chi FABi ${r.ten}`} className={`ds-ct${bat ? ' on' : ''}`}
           onClick={() => { set(datDongBoThuChi(s, id, !bat)); toast(`${bat ? 'Đã tắt' : 'Đã bật'} đồng bộ thu chi từ FABi cho ${r.ten}`) }}><i /></button>
-        <small>{bat ? 'Tự động' : 'Không đồng bộ'}</small>
       </span>
     )],
     ['Trạng thái', <CongTacActive cn={id} ten={String(r.ten)} />],

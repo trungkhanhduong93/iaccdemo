@@ -184,7 +184,7 @@ export const MCuaHang: FC<ScreenProps> = () => {
                   <span className="m-xp-nhan">Nguồn:</span>
                   <span className="m-xp-tri">{xem.nguon}</span>
                 </div>
-                {/* Định mức, đồng bộ tiền bán hàng chỉ gói Plus, Pro như web; ô định mức lưu khi rời ô (T1169) */}
+                {/* Định mức chỉ gói Plus, Pro, đồng bộ tiền bán hàng có ở mọi gói như web (T1152); ô định mức lưu khi rời ô (T1169) */}
                 {s.goi !== 'S' && <>
                   <div className="m-xp-dong-tt m-cn-dong-dm">
                     <span className="m-xp-nhan">Định mức chi phí NVL:</span>
@@ -194,11 +194,11 @@ export const MCuaHang: FC<ScreenProps> = () => {
                     <span className="m-xp-nhan">Định mức hao hụt:</span>
                     <span className="m-xp-tri"><ODinhMuc cn={String(xem.id)} ten={String(xem.ten)} k="haoHut" /></span>
                   </div>
-                  <div className="m-xp-dong-tt m-cn-dong-db">
-                    <span className="m-xp-nhan">Đồng bộ tiền bán hàng:</span>
-                    <span className="m-xp-tri"><CongTacTienBan cn={String(xem.id)} ten={String(xem.ten)} /></span>
-                  </div>
                 </>}
+                <div className="m-xp-dong-tt m-cn-dong-db">
+                  <span className="m-xp-nhan">Đồng bộ tiền bán hàng:</span>
+                  <span className="m-xp-tri"><CongTacTienBan cn={String(xem.id)} ten={String(xem.ten)} /></span>
+                </div>
                 <div className="m-xp-dong-tt m-cn-dong-db">
                   <span className="m-xp-nhan">Đồng bộ thu chi FABi:</span>
                   <span className="m-xp-tri dmcn-db">
@@ -216,7 +216,6 @@ export const MCuaHang: FC<ScreenProps> = () => {
                     >
                       <i />
                     </button>
-                    <small>{batDongBoThuChi(s, String(xem.id)) ? 'Tự động' : 'Không đồng bộ'}</small>
                   </span>
                 </div>
                 <div className="m-xp-dong-tt m-cn-dong-db">

@@ -109,7 +109,7 @@ Bảng việc của nhóm. Trum giao việc bằng cách điền cột "Người
 | T249 | Báo cáo bán hàng (`src/modules/ban-hang/bao-cao.ts`, hàm `dongBan`) còn đọc chứng từ Xuất bán POS theo kênh (`theoKenh`), số chứng từ trên báo cáo khác số hoá đơn ở danh sách từ T247; đổi sang `theoDon` để bấm số mở đúng phiếu | | Chờ | Phát hiện khi làm T247 ngày 15/10/2026. Tổng doanh thu không đổi |
 | T619 | Web, phiếu sản xuất và điều chuyển kho (`BangSanXuat.tsx`, `BangDieuChuyen.tsx`, tiêu đề 2 tầng): kéo giãn độ rộng cột như chi tiết chứng từ khác (T618) |  | Chờ | Dùng `ThKeo`, `useDoRongCot` trong `Table.tsx` |
 | T1156 | Danh mục cửa hàng: công tắc Trạng thái theo cửa hàng | dinhlanphuongipacc | Dở dang | Đã đẩy lên main. Mới lưu trạng thái, chưa ẩn cửa hàng ở nơi khác. `DanhMucCuaHang.tsx`, `session.tsx` |
-| T1152 | Danh mục cửa hàng gói Plus, Pro: công tắc Đồng bộ tiền bán hàng theo cửa hàng | dinhlanphuongipacc | Dở dang | Mới có công tắc và lưu trạng thái, chưa đổi luồng chứng từ. Đã push. `DanhMucCuaHang.tsx`, `dong-bo-fabi.ts`, `session.tsx` |
+| T1152 | Danh mục cửa hàng gói Standard, Plus, Pro: công tắc Đồng bộ tiền bán hàng theo cửa hàng | dinhlanphuongipacc | Dở dang | Mới có công tắc và lưu trạng thái, chưa đổi luồng chứng từ. Bản Plus, Pro đã push; phần mở cho gói Standard (web, điện thoại) chưa commit. `DanhMucCuaHang.tsx`, `MCuaHang.tsx`, `dong-bo-fabi.ts`, `session.tsx` |
 
 ## Đã xong
 
