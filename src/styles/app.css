@@ -58570,5 +58570,6 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .bthu p { margin: 0; }
 .bthu > label { display: flex; flex-direction: column; gap: 3px; }
 .bthu fieldset { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; }
-.tbao-goc { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+.tbao-gia-uu { display: block; line-height: 1.25; font-weight: 700; color: var(--green, #0d6b3e); }
+.tbao-theo-ch .tbao-goc { display: block; line-height: 1.2; color: var(--muted); font-size: 11px; font-weight: 400; opacity: .8; }
 .tbao-loi-uu { color: var(--green, #0d6b3e); }

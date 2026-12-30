@@ -286,7 +286,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
               <td>{!doi && !caDv && !muaMoi && 'mua' in d && d.mua ? 'Gia hạn' : 'Mua mới'}</td>
               <td>{GOI[goi].ten}</td>
               <td>{thoiHan}</td>
-              <td className="num">{uuDai.has(d.id) && <s className="tbao-goc">{vnd(r.goc)}</s>}{vnd(uuDai.has(d.id) ? r.giaUu : r.goc)}</td><td className="num">{vnd(uuDai.has(d.id) ? r.giaUu : r.goc)}</td>
+              <td className="num">{uuDai.has(d.id) ? <><b className="tbao-gia-uu">{vnd(r.giaUu)}</b><s className="tbao-goc">{vnd(r.goc)}</s></> : vnd(r.goc)}</td><td className="num">{vnd(uuDai.has(d.id) ? r.giaUu : r.goc)}</td>
             </tr>
           ))}
           chanTrai={!laMobile && mang.length > 0 && <button type="button" className="tbao-lk tbao-link" aria-expanded={xemHan}
