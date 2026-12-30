@@ -83,7 +83,7 @@ export function xetGoi(s: Session, g: Goi): { khoa: string; sap: boolean; coThu:
   return {
     sap, coThu: that.goi === 'S' && !daThuMst(s),
     khoa: cho ? chuDonCho(cho) : hkdPro ? 'Gói Accounting Pro chỉ áp dụng cho doanh nghiệp, hộ kinh doanh không mua được'
-      : sap ? `Gói ${GOI[g].ten} sắp ra mắt, chưa mua hoặc dùng thử được` : '',
+      : sap ? `Gói ${GOI[g].ten} sắp ra mắt, chưa mua${daThuMst(s) ? '' : ' hoặc dùng thử'} được` : '',
   }
 }
 
