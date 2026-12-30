@@ -50,7 +50,7 @@ export const MUC_THEO_DOI: Record<string, MucTheoDoi[]> = {
   ccdc: [
     { ten: 'Hàng hoá (CCDC)', path: '/app/danh-muc/1-2', loai: 'dm' },
     { ten: 'Bảng chi tiết phân bổ chi phí', path: '/app/ccdc/bang-phan-bo', loai: 'bc' },
-    { ten: 'Báo cáo tổng hợp CCDC', path: '/app/ccdc/8-2-1', loai: 'bc' },
+    { ten: 'Chi tiết chi phí trả trước', path: '/app/ccdc/8-2-1', loai: 'bc' },
     { ten: 'Báo cáo chi tiết CCDC', path: '/app/ccdc/8-2-2', loai: 'bc' },
   ],
   thue: [

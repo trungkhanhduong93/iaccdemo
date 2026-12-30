@@ -285,9 +285,16 @@ export function dongChiTietDs(t: V, i: number, ky: number, goi?: Goi): Row {
     kyPb: so(d.ky), kyDaPb, kyConPb: Math.max(0, so(d.ky) - kyDaPb), ngayBdPb: ngayBd(t, d), tkTt: tkTtCua(d), tkCp: tkCpCua(d), _k: `${t.soThe}#${i}` }
 }
 
-/** Thẻ thêm trong phiên ở danh sách: một hàng Tổng hợp rồi mỗi dòng một hàng Chi tiết (T969) */
-export const moRongThe = (r: Row, ky: number): Row[] =>
-  Array.isArray(r.dong) && r.dong.length ? [{ ...r, _xem: 'Tổng hợp' }, ...(r.dong as DongPb[]).map((_, i) => dongChiTietDs(r as V, i, ky))] : [{ ...r, _xem: 'Tổng hợp' }]
+/** Hàng của một thẻ ở danh sách kỳ yyyymm, thẻ mẫu lẫn thẻ thêm trong phiên: một hàng Tổng hợp (mã, tên dòng đầu, giá trị cộng các dòng)
+ *  rồi mỗi dòng một hàng Chi tiết (T969). Thẻ ghi tăng sau kỳ đang xem thì chưa có hàng nào (T1195) */
+export function moRongThe(r: Row, ky: number): Row[] {
+  if (Math.floor(ngaySo(String(r.ngay ?? '')) / 100) > ky) return []
+  const the = r as V, dong = (r.dong ?? []) as DongPb[]
+  const gt = dong.reduce((s, d) => s + so(d.gt), 0), da = daPhanBoToiKy(the, ky)
+  const ten = dong.length ? `${dong[0].ten ?? ''}${dong.length > 1 ? ` và ${dong.length - 1} mục khác` : ''}` : r.ten
+  return [{ ...r, _xem: 'Tổng hợp', _ky: ky, _k: r.soThe, ma: dong[0]?.ma, ten, gt, da, con: gt - da, kyNay: da - daPhanBoToiKy(the, ky % 100 === 1 ? ky - 89 : ky - 1) },
+    ...dong.map((_, i) => dongChiTietDs(the, i, ky))]
+}
 
 /** Bảng chi tiết phân bổ chi phí: mỗi dòng của thẻ một hàng, phân bổ trong kỳ (yyyymm), luỹ kế tới hết kỳ, còn lại */
 export function bangPhanBo(the: V, ky: number): Row[] {
@@ -314,7 +321,7 @@ export function bangKePhanBo(the: V, ky: number): Row[] {
     // Đã PB, số tháng đã PB: luỹ kế tới hết kỳ trước kỳ đang xem (thẻ dư đầu kỳ cộng thêm phần đã phân bổ trước khi dùng phần mềm)
     const kyDaPb = (laDau(the) ? so(d.kyDa) : 0) + lich.filter(k => thang(k) <= ky && k.tien > 0).length   // tính cả tháng đang xem
     const kyCon = Math.max(0, so(d.ky) - kyDaPb)
-    return { soThe: the.soThe, cn: the.cn, ten: d.ten, loai: the.loai, nguyenGia, soKy: so(d.ky), daPb: luyKeTruoc, kyDaPb,
+    return { soThe: the.soThe, cn: the.cn, ten: d.ten, loai: the.loai, ngayPb: ngayBd(the, d), nguyenGia, soKy: so(d.ky), daPb: luyKeTruoc, kyDaPb,
       dauKy: nguyenGia - luyKeTruoc, kyNay: luyKe - luyKeTruoc, luyKe, kyCon, con: nguyenGia - luyKe }
   })
 }

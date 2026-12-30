@@ -5863,7 +5863,7 @@ def kiem_tra_t1194_lich_su_the_cp():
     with sync_playwright() as p:
         b = p.chromium.launch(channel='chrome')
         try:
-            for goi, the, goc in (('S', 'TCP2601-0005', 'BN2601-0002'), ('PL', 'TCP2611-0007', 'PC2611-0150'), ('PR', 'TCP2601-0005', 'BN2601-0002')):
+            for goi, the, goc in (('S', 'TCP2601-00005', 'BN2601-0002'), ('PL', 'TCP2611-00007', 'PC2611-0150'), ('PR', 'TCP2601-00005', 'BN2601-0002')):
                 pg = b.new_page(viewport={'width': 1440, 'height': 900})
                 pg.set_default_timeout(10000)
                 con = []

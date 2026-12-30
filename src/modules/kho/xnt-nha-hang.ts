@@ -59,6 +59,13 @@ function tachTheoLoai(ds: DongXnt[], nguon: NguonXnt, thang: number, kho: string
   })
 }
 
+/** Số lượng xuất từng loại phiếu của mỗi mặt hàng có thẻ kho ở một kho, đã lọc hàng hoá, nhóm hàng hoá (T1201) */
+export function tachXuat(nguon: NguonXnt, thang: number, kho: string, loc?: Record<string, string[]>) {
+  const f = { ...docLocNguon(loc), kho: [] }
+  const ds = xnt(thang, kho).filter(h => quaLocDong(f, h)), loai = dsLoai(nguon.xuat)
+  return tachTheoLoai(ds, nguon, thang, kho).map((r, i) => ({ h: ds[i], theoLoai: new Map(loai.map((l, j): [string, number] => [l, r[khoa('x', j).sl] ?? 0])) }))
+}
+
 /** Cột số lượng; hàng sơ chế có số lẻ (3,68 kg) nên không làm tròn như tiền; dòng tổng làm tròn cho vừa bản in */
 const cotSl = (k: string, t: string, nhom: string): Col => ({ k, t, num: true, nhom, r: x => !x[k] ? '' : x._t || Number.isInteger(x[k]) ? money(x[k]) : soLuong(x[k]) })
 

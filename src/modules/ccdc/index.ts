@@ -1,5 +1,5 @@
 // Phân hệ Công cụ dụng cụ, chi phí trả trước
-import type { ModuleDef, Row } from '../types'
+import type { ModuleDef, ReportCfg, Row } from '../types'
 import type { Goi } from '../../app/plan'
 import { tuExcel } from '../types'
 import { quyTrinh } from './quy-trinh'
@@ -7,6 +7,7 @@ import { BoSungThongTinThe, GhiTangHangLoat, useCanhBaoCho } from './GhiTangHang
 import { goiHienTaiNgoai, tuDongPhanBoHienTai } from '../../app/session'
 import { THE_PHAN_BO, kyDaHet, thieuThongTin, dongChiTietDs, moRongThe, lichDong, bangPhanBo, bangKePhanBo, loaiTheTheoGoi, boKichHoatPhanBo, daPhanBoKy, daPhanBoToiKy, kichHoatPhanBo, useKyNayTheoGoi, veChiTietThe } from './the-phan-bo'
 import { CCDC_HANG, CUA_HANG } from '../../data/mock'
+import { chonCuaHang } from '../bao-cao/danh-sach'
 import { daKhoaSoPh } from '../../app/khoa-so'
 import { GOC_THE } from './goc-mau'
 import { baoDoiDanhMuc } from '../../ui/generic/danhMucStore'
@@ -19,39 +20,39 @@ const GOC_MAU = ([
 
 /** Thẻ chi phí phân bổ mẫu: [số thẻ, loại, ngày ghi tăng, các dòng [mã, tên, số tiền, số tháng, thêm?]]; thêm: số lượng (CCDC), số hiệu, mô tả (TSCĐ) */
 const THE_MAU = ([
-  ['TCP2601-0001', 'Công cụ dụng cụ', '05/01/2026', [['CCDC0001', 'Bộ nồi inox 50 lít', 24_600_000, 12]]],
-  ['TCP2606-0002', 'Công cụ dụng cụ', '20/06/2026', [['CCDC0002', 'Bàn ghế gỗ khu ngoài trời', 86_400_000, 24]]],
-  ['TCP2608-0003', 'Công cụ dụng cụ', '01/08/2026', [['CCDC0003', 'Máy POS cầm tay', 31_800_000, 18], ['CCDC0004', 'Máy xay sinh tố công nghiệp', 18_900_000, 12]]],
-  ['TCP2607-0004', 'Chi phí trả trước', '01/07/2026', [['TT001', 'Tiền thuê mặt bằng trả trước 6 tháng', 594_000_000, 6]]],
-  ['TCP2601-0005', 'Chi phí trả trước', '01/01/2026', [['TT002', 'Phí bản quyền phần mềm năm 2026', 18_000_000, 12]]],
-  ['TCP2602-0006', 'Chi phí trả trước', '01/02/2026', [['TT003', 'Bảo hiểm cháy nổ 6 tháng', 12_000_000, 6]]],
-  ['TCP2611-0007', 'Công cụ dụng cụ', '05/11/2026', [['CCDC0005', 'Dao thớt bếp trọn bộ', 9_600_000, 12]]],
+  ['TCP2601-00001', 'Công cụ dụng cụ', '05/01/2026', [['CCDC0001', 'Bộ nồi inox 50 lít', 24_600_000, 12]]],
+  ['TCP2606-00002', 'Công cụ dụng cụ', '20/06/2026', [['CCDC0002', 'Bàn ghế gỗ khu ngoài trời', 86_400_000, 24]]],
+  ['TCP2608-00003', 'Công cụ dụng cụ', '01/08/2026', [['CCDC0003', 'Máy POS cầm tay', 31_800_000, 18], ['CCDC0004', 'Máy xay sinh tố công nghiệp', 18_900_000, 12]]],
+  ['TCP2607-00004', 'Chi phí trả trước', '01/07/2026', [['TT001', 'Tiền thuê mặt bằng trả trước 6 tháng', 594_000_000, 6]]],
+  ['TCP2601-00005', 'Chi phí trả trước', '01/01/2026', [['TT002', 'Phí bản quyền phần mềm năm 2026', 18_000_000, 12]]],
+  ['TCP2602-00006', 'Chi phí trả trước', '01/02/2026', [['TT003', 'Bảo hiểm cháy nổ 6 tháng', 12_000_000, 6]]],
+  ['TCP2611-00007', 'Công cụ dụng cụ', '05/11/2026', [['CCDC0005', 'Dao thớt bếp trọn bộ', 9_600_000, 12]]],
   // Thẻ nhiều dòng chi tiết phân bổ, mỗi loại một thẻ
-  ['TCP2609-0008', 'Chi phí trả trước', '01/09/2026', [['CPTT.0001', 'Tiền thuê kho lạnh 6 tháng', 54_000_000, 6], ['CPTT.0002', 'Bảo hiểm cháy nổ cửa hàng 12 tháng', 24_000_000, 12],
+  ['TCP2609-00008', 'Chi phí trả trước', '01/09/2026', [['CPTT.0001', 'Tiền thuê kho lạnh 6 tháng', 54_000_000, 6], ['CPTT.0002', 'Bảo hiểm cháy nổ cửa hàng 12 tháng', 24_000_000, 12],
     ['CPTT.0003', 'Phí phần mềm bán hàng 12 tháng', 14_400_000, 12]]],
-  ['TCP2609-0009', 'Công cụ dụng cụ', '15/09/2026', [['CCDC0006', 'Ly thuỷ tinh 300ml', 7_200_000, 12, { sl: 240 }], ['CCDC0008', 'Khay inox chữ nhật', 4_800_000, 6, { sl: 40 }],
+  ['TCP2609-00009', 'Công cụ dụng cụ', '15/09/2026', [['CCDC0006', 'Ly thuỷ tinh 300ml', 7_200_000, 12, { sl: 240 }], ['CCDC0008', 'Khay inox chữ nhật', 4_800_000, 6, { sl: 40 }],
     ['CCDC0007', 'Tủ mát 2 cánh', 28_500_000, 24, { sl: 1 }]]],
-  ['TCP2610-0010', 'Tài sản cố định', '01/10/2026', [
+  ['TCP2610-00010', 'Tài sản cố định', '01/10/2026', [
     ['TSCD.0001', 'Máy rửa chén công nghiệp', 186_000_000, 60, { soHieu: 'MRC-2026-01', moTa: 'Máy rửa chén băng chuyền, 1.000 đĩa mỗi giờ, đặt tại bếp Lê Lợi' }],
     ['TSCD.0002', 'Hệ thống hút khói bếp', 124_000_000, 60, { soHieu: 'HK-LL-02', moTa: 'Chụp hút inox 6m, quạt ly tâm, ống dẫn ra mái' }]]],
-  ['TCP2610-0011', 'Chi phí trả trước', '07/10/2026', [['CPTT.0004', 'Tiền nhà 6 tháng', 72_000_000, 6]]],   // tạo từ phiếu chi PC2610-0260 (T168)
+  ['TCP2610-00011', 'Chi phí trả trước', '07/10/2026', [['CPTT.0004', 'Tiền nhà 6 tháng', 72_000_000, 6]]],   // tạo từ phiếu chi PC2610-0260 (T168)
   // Thẻ dư đầu kỳ (T284): ghi tăng 31/12/2025, trước ngày đầu năm; da, kyDa là phần đã phân bổ trước khi dùng phần mềm, phân bổ tiếp từ 01/01/2026.
   // Thông tin mua gõ tay (không có chứng từ gốc trong phần mềm)
-  ['TDK2512-0001', 'Chi phí trả trước', '31/12/2025', [['CPTT.0005', 'Tiền thuê kho tổng 24 tháng', 120_000_000, 24, { da: 60_000_000, kyDa: 12 }]],
+  ['TDK2512-00001', 'Chi phí trả trước', '31/12/2025', [['CPTT.0005', 'Tiền thuê kho tổng 24 tháng', 120_000_000, 24, { da: 60_000_000, kyDa: 12 }]],
     { soCt: 'PC2501-0035', ngayCt: '02/01/2025', ghiChuCt: 'Trả trước tiền thuê kho tổng 2 năm' }],
-  ['TDK2512-0002', 'Công cụ dụng cụ', '31/12/2025', [['CCDC0001', 'Bộ nồi inox 50 lít', 36_000_000, 24, { sl: 2, da: 9_000_000, kyDa: 6 }],
+  ['TDK2512-00002', 'Công cụ dụng cụ', '31/12/2025', [['CCDC0001', 'Bộ nồi inox 50 lít', 36_000_000, 24, { sl: 2, da: 9_000_000, kyDa: 6 }],
     ['CCDC0004', 'Máy xay sinh tố công nghiệp', 14_400_000, 12, { sl: 1, da: 7_200_000, kyDa: 6 }]],
     { soCt: 'MH2506-0042', ngayCt: '28/06/2025', ghiChuCt: 'Mua dụng cụ bếp mở cửa hàng Thảo Điền' }],
-  ['TDK2512-0003', 'Tài sản cố định', '31/12/2025', [['TSCD.0003', 'Lò nướng đối lưu', 96_000_000, 36, { da: 32_000_000, kyDa: 12, soHieu: 'LN-TD-01', moTa: 'Lò nướng đối lưu 10 khay, đặt tại bếp Thảo Điền' }]],
+  ['TDK2512-00003', 'Tài sản cố định', '31/12/2025', [['TSCD.0003', 'Lò nướng đối lưu', 96_000_000, 36, { da: 32_000_000, kyDa: 12, soHieu: 'LN-TD-01', moTa: 'Lò nướng đối lưu 10 khay, đặt tại bếp Thảo Điền' }]],
     { soCt: 'MH2501-0008', ngayCt: '06/01/2025', ghiChuCt: 'Mua lò nướng cho bếp bánh' }],
 ] as [string, string, string, [string, string, number, number, { sl?: number; soHieu?: string; moTa?: string; da?: number; kyDa?: number }?][], { soCt: string; ngayCt: string; ghiChuCt: string }?][]).map(([soThe, loai, ngay, dong, mua], i) => {
   const dau = soThe.startsWith('TDK'), ngayPb = dau ? '01/01/2026' : ngay
   return {
-    soThe, loai, ngay, ngayPb, _kieu: dau ? 'dau' : 'the', cn: CUA_HANG[i % CUA_HANG.length].ten, ...(dau ? { ...mua, lyDoCt: soThe === 'TDK2512-0001' ? 'Chi tiền thuê nhà' : 'Chi phí chờ phân bổ' } : GOC_MAU[i]),   // thẻ dư đầu kỳ mẫu: lý do nhập tay (T1005)
+    soThe, loai, ngay, ngayPb, _kieu: dau ? 'dau' : 'the', cn: CUA_HANG[i % CUA_HANG.length].ten, ...(dau ? { ...mua, lyDoCt: soThe === 'TDK2512-00001' ? 'Chi tiền thuê nhà' : 'Chi phí chờ phân bổ' } : GOC_MAU[i]),   // thẻ dư đầu kỳ mẫu: lý do nhập tay (T1005)
     dong: dong.map(([ma, ten, gt, ky, them]) => ({ ma, ten, dvt: CCDC_HANG.find(h => h.ma === ma)?.dvt, gt, ky, sl: them?.sl ?? 1, dg: gt / (them?.sl ?? 1), ngayPb,
       da: them?.da, kyDa: them?.kyDa, soHieu: them?.soHieu, moTa: them?.moTa, _maTay: true,
-      // Bản Pro (T969): TK chi phí trả trước, TK chi phí; thẻ TCP2611-0007 để trống TK chi phí làm mẫu thẻ cần bổ sung thông tin
-      tkTt: '242', ...(soThe === 'TCP2611-0007' ? {} : { tkCp: '6422' }) })),
+      // Bản Pro (T969): TK chi phí trả trước, TK chi phí; thẻ TCP2611-00007 để trống TK chi phí làm mẫu thẻ cần bổ sung thông tin
+      tkTt: '242', ...(soThe === 'TCP2611-00007' ? {} : { tkCp: '6422' }) })),
   }
 })
 
@@ -101,6 +102,24 @@ const kyKhoa = (ky: number) => daKhoaSoPh(`01/${ky % 100}/${Math.floor(ky / 100)
 /** dd/mm/yyyy -> yyyymm; kỳ liền trước của yyyymm */
 const thangCua = (d: string) => { const [, m, y] = d.split('/').map(Number); return y * 100 + m }
 const kyTruoc = (ky: number) => ky % 100 === 1 ? ky - 89 : ky - 1
+
+/** Chi tiết chi phí trả trước 8.2.1 (T1201, QD161): mỗi dòng chi tiết của thẻ Chi phí trả trước một hàng,
+ *  còn lại = giá trị ban đầu - đã phân bổ đầu kỳ - phân bổ trong kỳ. Dòng hết phân bổ từ trước kỳ thì bỏ. Cùng cách tính với 10.4.4 */
+const CHI_TIET_TRA_TRUOC: ReportCfg = {
+  kieu: 'bangke', theoCn: true, tuGopCh: true,
+  cols: [
+    { k: 'soThe', t: 'Số thẻ', cls: 'code', w: 125 }, { k: 'ten', t: 'Tên chi phí trả trước' }, { k: 'cn', t: 'Cửa hàng', w: 150 },
+    { k: 'ngayPb', t: 'Ngày bắt đầu phân bổ', c: true, w: 100 }, { k: 'soKy', t: 'Số tháng phân bổ', num: true, w: 80 }, { k: 'kyCon', t: 'Số tháng còn lại', num: true, w: 80 },
+    { k: 'nguyenGia', t: 'Giá trị ban đầu', num: true }, { k: 'daPb', t: 'Đã phân bổ đầu kỳ', num: true }, { k: 'kyNay', t: 'Phân bổ trong kỳ', num: true }, { k: 'con', t: 'Còn lại', num: true },
+  ],
+  rows: (thang, cn, loc, _tyLe, goi) => {
+    const ch = cn ? [cn] : chonCuaHang(loc ?? {})
+    const ds = bangKePhanBoThang(thang, goi).filter(r => r.loai === 'Chi phí trả trước' && r.dauKy > 0 && (!ch.length || ch.includes(String(r.cn))))
+      .map((r): Row => ({ ...r, con: r.nguyenGia - r.daPb - r.kyNay }))
+    const tong = (k: string) => ds.reduce((s, r) => s + r[k], 0)
+    return [...ds, { ten: 'Tổng cộng', nguyenGia: tong('nguyenGia'), daPb: tong('daPb'), kyNay: tong('kyNay'), con: tong('con'), _t: 1 }]
+  },
+}
 
 /** Nhãn ngắn trên thanh tab */
 const NGAN: Record<string, string> = { '8.1.1': 'Chi phí chờ phân bổ', '8.1.2': 'Tăng, giảm CCDC', '8.1.3': 'Kiểm kê CCDC' }
@@ -177,13 +196,7 @@ const ccdc: ModuleDef = {
       // Chỉ thẻ ghi tăng tới ngày cuối kỳ số liệu; đã phân bổ tính tới hết kỳ đó
       locGoi: (goi, r) => loaiTheTheoGoi(goi).includes(String(r.loai)),   // gói Free chỉ thấy thẻ Chi phí trả trước (T605)
       // Mỗi thẻ một hàng ở tab Tổng hợp, mỗi dòng của thẻ một hàng ở tab Chi tiết (T969)
-      rows: (_cd, ky) => THE_MAU.filter(t => thangCua(t.ngay) <= ky).flatMap(t => {
-        // Mỗi thẻ một hàng: mã, tên dòng đầu; giá trị cộng các dòng
-        const gt = t.dong.reduce((s, d) => s + d.gt, 0), da = daPhanBoToiKy(t, ky)
-        const tongHop = { ...t, _xem: 'Tổng hợp', _ky: ky, ma: t.dong[0].ma, ten: t.dong[0].ten + (t.dong.length > 1 ? ` và ${t.dong.length - 1} mục khác` : ''), gt, da, con: gt - da,
-          kyNay: da - daPhanBoToiKy(t, kyTruoc(ky)) }
-        return [tongHop, ...t.dong.map((_, i) => dongChiTietDs(t, i, ky))]
-      }),
+      rows: (_cd, ky) => THE_MAU.flatMap(t => moRongThe(t, ky)),
       // Tab Tổng hợp (mỗi thẻ một hàng), Chi tiết (mỗi dòng của thẻ một hàng, thêm số tháng phân bổ, ngày bắt đầu) (T969)
       moRong: moRongThe,
       tabTheo: { k: '_xem', ds: ['Tổng hợp', 'Chi tiết'], anCot: { 'Tổng hợp': ['kyPb', 'kyDaPb', 'kyConPb', 'ngayBdPb', 'ma', 'tkTt', 'tkCp'] } } } },
@@ -196,7 +209,7 @@ const ccdc: ModuleDef = {
       ] } },
     '8.1.3': { voucher: { prefix: 'KKCC', doiTuong: 'cn', nhan: 'Cửa hàng', them: 'Thêm phiếu kiểm kê', dong: 'tien', tien: [0, 1_000_000],
       dienGiai: ['Kiểm kê CCDC cuối quý 3', 'Kiểm kê CCDC đột xuất'], noCo: [['1381', '242', 'CCDC thiếu chờ xử lý']] } },
-    '8.2.1': { report: { kieu: 'tonghop', doiTuong: 'ccdc' } },
+    '8.2.1': { report: CHI_TIET_TRA_TRUOC },
     '8.2.2': { report: { kieu: 'tonghop', doiTuong: 'ccdc' } },
     '8.2.3': { report: { kieu: 'tonghop', doiTuong: 'ccdc' } },
     '8.2.4': { report: { kieu: 'tonghop', doiTuong: 'ccdc' } },

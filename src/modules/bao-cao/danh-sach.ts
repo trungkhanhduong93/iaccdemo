@@ -87,7 +87,7 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
       { k: 'locQuy', nhan: 'Quỹ tiền', kieu: 'chon', ds: id => cnCua(id).map(c => tenQuyTm(c.ngan)) },
       locTkTien('111')],
     boTuSinh: ['Cửa hàng', 'Tài khoản'] },   // không tự sinh ô Tài khoản từ cột TK đối ứng
-  '2.2.2': { loai: 'so', kho: 'ngang', anTam: ALL, kyHieu: { TT133: 'S19-DNN', TT99: 'S38-DN' }, ten: { TT133: 'Sổ chi tiết các tài khoản', TT99: 'Sổ chi tiết các tài khoản' }, congCot: ['no', 'co'] },
+  '2.2.2': { loai: 'so', kho: 'ngang', cheDo: ['TT133', 'TT99'], khoa: true, loc: [{ k: 'tkLoc', nhan: 'Tài khoản', kieu: 'chonNhieu', ds: (_, cd) => dsTkCoSo(cd) }], kyHieu: { TT133: 'S19-DNN', TT99: 'S38-DN' }, ten: { TT133: 'Sổ chi tiết các tài khoản', TT99: 'Sổ chi tiết các tài khoản' }, congCot: ['no', 'co'] },
   '2.2.3': { loai: 'so', kho: 'doc', kyHieu: { TT133: 'S05-DNN', TT99: 'S08-DN' }, ten: { TT133: 'Sổ tiền gửi ngân hàng', TT99: 'Sổ tiền gửi ngân hàng' }, congCot: ['no', 'co'],
     loc: [{ k: 'locQuy', nhan: 'Quỹ tiền', kieu: 'chon', ds: () => TK_NGAN_HANG.map(tenTkNh) }, locTkTien('112')],
     boTuSinh: ['Tài khoản'] },
@@ -146,7 +146,7 @@ export const CAU_HINH_BC: Record<string, CauHinhBC> = {
   '5.2.3': baoCao('ngang', { loc: LOC_KHO_BC_MOT, anKhongPS: true }),   // lọc kho chọn một theo cửa hàng (T999)
   '5.2.17': baoCao('ngang', { loc: LOC_KHO_BC_MOT, anKhongPS: true }),   // Xuất nhập tồn nhà hàng (T1196)
   '5.2.4': baoCao('doc', { loc: [{ k: 'kho', nhan: 'Kho', kieu: 'chon', ds: khoCuaCn }], nhomDuoc: ['kho'], anKhongPS: true }),
-  '5.2.5': baoCao('ngang', { anKhongPS: true }),
+  '5.2.5': baoCao('ngang', { loc: LOC_KHO_BC, nhomDuoc: ['kho'], anKhongPS: true }),   // T1201
   '5.2.6': baoCao('ngang', { anKhongPS: true }),
   '5.2.7': baoCao('ngang', { anKhongPS: true }),
   '5.2.8': { loai: 'so', kho: 'ngang', th: [2, 4], hkd: ['loiNhuan'], kyHieu: { TT152: 'S2d-HKD', TT58: 'S2c-DNSN', TT133: 'S06-DNN', TT99: 'S10-DN' }, ten: Object.fromEntries((['TT152', 'TT133', 'TT99'] as const).map(c => [c, 'Sổ chi tiết vật liệu, dụng cụ, sản phẩm, hàng hoá'])),
@@ -254,7 +254,7 @@ export const MO_IFASTER = ['2.2.8', '2.2.9', '4.2.3', '3.2.9', '4.2.7', '10.2.3'
 /** Nhóm báo cáo Công nợ riêng, đứng sau nhóm Mua hàng: công nợ nhà cung cấp, khách hàng rời nhóm phân hệ, PhuongXT chốt 14/10/2026 (T217) */
 export const NHOM_CONG_NO = { key: 'cong-no', ten: 'Công nợ', ngan: 'Công nợ', icon: 'users', mota: 'Công nợ nhà cung cấp, công nợ khách hàng, tổng hợp phát sinh, thẻ chi tiết công nợ', sau: 'mua-hang', ma: ['4.2.3', '3.2.9', '10.4.7', '10.4.8'] }
 /** Nhóm báo cáo Sổ chi tiết, đứng ngay trên nhóm Tổng hợp (T1189) */
-export const NHOM_SO_CHI_TIET = { key: 'so-chi-tiet', ten: 'Sổ chi tiết', ngan: 'Sổ chi tiết', icon: 'doc', mota: 'Sổ cái, tổng hợp chữ T theo tài khoản', ma: ['10.4.5', '10.4.6'] }
+export const NHOM_SO_CHI_TIET = { key: 'so-chi-tiet', ten: 'Sổ chi tiết', ngan: 'Sổ chi tiết', icon: 'doc', mota: 'Sổ cái, sổ chi tiết, tổng hợp chữ T theo tài khoản', ma: ['10.4.5', '2.2.2', '10.4.6'] }
 /** Nhóm báo cáo (khoá phân hệ) ẩn hẳn theo gói ở màn Báo cáo và tab Báo cáo của phân hệ: gói Free ẩn Kê khai thuế (T218); nhóm Bán hàng mở lại 19/10/2026 (T452) */
 export const AN_NHOM_BC: Partial<Record<Goi, string[]>> = { S: ['thue'] }
 /** Báo cáo đứng đầu nhóm phân hệ ở màn Báo cáo, theo thứ tự khai; báo cáo khác giữ thứ tự màn: Kho đưa Xuất nhập tồn lên trước Thẻ kho, PhuongXT chốt 14/10/2026 (T219) */
@@ -271,7 +271,7 @@ const GIU_BCTC_TT = ['10.2.1', '10.2.2', '10.2.3', '10.2.4', '10.2.5', '10.2.6']
 /** Bộ sổ báo cáo TSCĐ theo TT99, TT133: 7.2.1..7.2.5 (T1131) */
 const GIU_TSCD_TT = ['7.2.1', '7.2.2', '7.2.3', '7.2.4', '7.2.5']
 /** Sổ kế toán theo TT99, TT133 (T1183, T1189, T1188, T1190): Sổ nhật ký chung, Sổ cái, Sổ nhật ký thu tiền, chi tiền, Sổ chi tiết vật liệu, Bảng tổng hợp chi tiết vật liệu (T1191), Sổ chi phí sản xuất, kinh doanh (T1197), Bảng tổng hợp chữ T (T1198), Bảng tổng hợp phát sinh công nợ (T1205), Thẻ chi tiết công nợ (T1206) */
-const GIU_SO_TT = ['2.2.4', '10.4.5', '2.2.10', '2.2.11', '5.2.8', '5.2.16', '9.2.1', '10.4.6', '10.4.7', '10.4.8']
+const GIU_SO_TT = ['2.2.4', '10.4.5', '2.2.2', '8.2.1', '2.2.10', '2.2.11', '5.2.8', '5.2.16', '9.2.1', '10.4.6', '10.4.7', '10.4.8']
 /** Hộ kinh doanh TT152 (T179): S1a, S2a, S2b-HKD (3.2.5), S2c (10.4.1), S2d (5.2.8), S2e (2.2.7); doanh nghiệp gói Standard chạy TT58 nên không có các sổ này (T632) */
 const GIU_TT152_HKD = ['2.2.7', '3.2.5', '5.2.8', '10.4.1']
 export const giuBC = (code: string | undefined, cheDo: CheDo, hkd = false) =>

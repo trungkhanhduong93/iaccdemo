@@ -2,10 +2,10 @@
 import type { ChiTieu, CotBaoCao, MauBaoCao } from './kieu'
 import { b01, b02, ct, td, tong } from './mau-goc-chung'
 
-/** C01: số cuối kỳ (dòng số dư) hoặc năm nay (dòng phát sinh); C02: đầu năm hoặc năm trước. */
+/** C01: số cuối kỳ (dòng số dư) hoặc kỳ này (dòng phát sinh); C02: đầu năm hoặc kỳ trước. */
 const COT_B09: CotBaoCao[] = [
-  { id: 'C01', ma: 'C01', ten: 'Cuối kỳ / Năm nay', kieu: 'dong', dinhDang: 'so', hien: true },
-  { id: 'C02', ma: 'C02', ten: 'Đầu năm / Năm trước', kieu: 'dong', dinhDang: 'so', hien: true },
+  { id: 'C01', ma: 'C01', ten: 'Cuối kỳ / Kỳ này', kieu: 'dong', dinhDang: 'so', hien: true },
+  { id: 'C02', ma: 'C02', ten: 'Đầu năm / Kỳ trước', kieu: 'dong', dinhDang: 'so', hien: true },
 ]
 
 type Dong = readonly [string, string, readonly string[], 'no' | 'co', 1 | -1]

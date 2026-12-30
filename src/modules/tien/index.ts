@@ -9,17 +9,18 @@ import { phieuChiCoHoaDonMau } from './phieu-chi-hoa-don'
 import { phieuGocThe } from '../ccdc/goc-mau'
 import { phieuTtMau } from './tt-mau'
 import { SO_BO_SUNG } from '../bao-cao/so-bo-sung'
+import { SO_CHI_TIET_TK } from '../tong-hop/so-chi-tiet-tk'
 import { NHAT_KY_CHI_TIEN, NHAT_KY_THU_TIEN } from './nhat-ky-thu-chi'
 import { createElement } from 'react'
 import { Navigate } from 'react-router-dom'
 
-/** Phiếu chi mẫu lý do Chi phí chờ phân bổ, đã tạo thẻ chi phí phân bổ TCP2610-0011 (thẻ mẫu ở ccdc/index.ts trỏ về phiếu này) (T168) */
+/** Phiếu chi mẫu lý do Chi phí chờ phân bổ, đã tạo thẻ chi phí phân bổ TCP2610-00011 (thẻ mẫu ở ccdc/index.ts trỏ về phiếu này) (T168) */
 const PHIEU_CHO_PB = {
   id: 'chi-cpb', loai: 'chi', tenLoai: 'Chi tiền mặt', so: 'PC2610-0260', ngay: '07/10/2026', gio: '09:15', thang: 10,
   doiTuong: 'Bà Nguyễn Thị Hạnh', maDt: '', cn: 'Phố Mây Lê Lợi', dienGiai: 'Tiền nhà 6 tháng', tien: 72_000_000, thue: 0, tong: 72_000_000,
   nguon: 'tay', tt: 'ghi', _lyDo: 'Chi phí chờ phân bổ', _ghiChu: 'Tiền nhà 6 tháng',
   _dong: [{ ma: '', ten: 'Tiền nhà 6 tháng', dvt: '', sl: 1, gia: 72_000_000, tien: 72_000_000, ts: 0, thue: 0, ly: 'Chi phí chờ phân bổ', km: '', cv: '', tkNo: '242', tkCo: '1111' }],
-  _theCp: ['TCP2610-0011'],
+  _theCp: ['TCP2610-00011'],
 }
 
 /** Nhãn ngắn trên thanh tab; 2.1.1 chia 3 tab theo nhomLoai nên nhãn chỉ dùng ở chỗ khác (T386) */
@@ -55,7 +56,7 @@ const tien: ModuleDef = {
       caiDat: [['Kỳ phân bổ', 'Tháng 9/2026'], ['Tiêu thức', 'Doanh thu chưa thuế'], ['Khoản mục', '6422, Quảng cáo, Thuê kho tổng']],
       nhatKy: [['30/09/2026 18:10', 'Phân bổ 186.400.000 đ cho 3 cửa hàng', 'Xong'], ['31/08/2026 17:55', 'Phân bổ 172.900.000 đ cho 3 cửa hàng', 'Xong']] } },
     '2.2.1': { kind: 'custom', comp: SoQuy },
-    '2.2.2': { report: { kieu: 'so' } },
+    '2.2.2': { report: SO_CHI_TIET_TK },
     '2.2.3': { report: { kieu: 'so', theoCn: true, theoTk: true } },
     '2.2.5': { report: { kieu: 'tonghop', doiTuong: 'kh', theoCn: true } },
     '2.2.6': { report: SO_BO_SUNG['2.2.6'] },

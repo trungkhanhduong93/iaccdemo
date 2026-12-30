@@ -37,7 +37,7 @@ export function phieuDieuChinh(kk: { id: string; so: string; ngay: string; cn: s
 }
 
 // ── Dữ liệu mẫu: phiếu kiểm kê mẫu kèm phiếu điều chỉnh đã sinh, cùng hạt giống với màn 5.1.10 ──
-const mauKk = (cfg: VoucherCfg) => chungTu(cfg, '5.1.10').map(r => ({ r, dong: dongCua(cfg, `5.1.10-${r.id}`) }))
+export const mauKk = (cfg: VoucherCfg) => chungTu(cfg, '5.1.10').map(r => ({ r, dong: dongCua(cfg, `5.1.10-${r.id}`) }))
 const thongTinKk = (r: Row) => ({ id: String(r.id), so: String(r.so), ngay: String(r.ngay), cn: String(r.cn), kho: String(r._kho ?? '') })
 
 /** Phiếu kiểm kê mẫu, mỗi phiếu ghi sẵn các phiếu điều chỉnh đã sinh */

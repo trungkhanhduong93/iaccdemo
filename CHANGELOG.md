@@ -4,6 +4,11 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 30/12/2026
 
+- T1201: Web và điện thoại gói Pro, TT99 và TT133: có thêm Sổ chi tiết các tài khoản (2.2.2, mẫu S38-DN, S19-DNN) ghi số dư sau từng dòng, và Báo cáo chi tiết chi phí trả trước (8.2.1).
+- T1201: Đối chiếu xuất kho với định lượng (5.2.5) tính thực tế xuất từ tồn kiểm kê cuối kỳ. Mặt hàng chưa kiểm kê thì ghi "Chưa kiểm kê", không tính chênh lệch.
+- T1201: Báo cáo kết quả kinh doanh, Lưu chuyển tiền tệ: cột Năm nay, Năm trước đổi thành Kỳ này, Kỳ trước.
+- T1203: Điện thoại, sổ chi phí (10.4.3) hiện đúng số tiền từng chứng từ và tổng chi phí. Trước đây toàn số 0.
+- T1195: Web, thẻ chi phí phân bổ dư đầu kỳ vừa thêm hiện ngay trong danh sách. Số thẻ thống nhất 5 chữ số.
 - T1200: Web gói Pro, TT99 và TT133: Báo cáo tình hình tài chính (B01) và Lưu chuyển tiền tệ (B03, trực tiếp và gián tiếp) xếp lại mã chỉ tiêu theo thông tư. Trả trước tiền thuê mặt bằng chuyển từ mã 21 sang mã 02. B01 TT99 có 4 ô gõ phần ngắn hạn, dài hạn. Báo khi tài khoản 341 dư Nợ. Thêm lý do Chi trả cổ tức, lợi nhuận và Trả trước tiền thuê đất một lần.
 - T1209: Web, hộp Gửi hoá đơn điện tử bỏ tab Liên kết, còn hai tab Ứng dụng chat và Email.
 - T1208: Kết nối từ FABi và Thêm đơn vị kế toán, web và điện thoại: vào phần mềm thì công tắc Đồng bộ tiền bán hàng bật sẵn, Đồng bộ thu chi FABi tắt sẵn, tự bật ở danh mục Cửa hàng. Màn kết nối bỏ dòng số phiếu thu, chi sẽ lấy về.

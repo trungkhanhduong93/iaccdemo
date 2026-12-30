@@ -498,7 +498,7 @@ def main():
     bc_data = [
         # Thu chi
         ('Sổ quỹ', '2.2.1', 'Sổ quỹ tiền mặt', 'Thu chi', 'A4 Dọc', 'S2a-DNSN', 'S04a-DNN', 'S07-DN', 'F, S, PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
-        ('Sổ kế toán', '2.2.2', 'Sổ chi tiết các tài khoản tiền mặt', 'Thu chi', 'A4 Ngang', '-', 'S19-DNN', 'S38-DN', 'PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
+        ('Sổ kế toán', '2.2.2', 'Sổ chi tiết các tài khoản', 'Thu chi', 'A4 Ngang', '-', 'S19-DNN', 'S38-DN', 'PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Sổ ngân hàng', '2.2.3', 'Sổ tiền gửi ngân hàng', 'Thu chi', 'A4 Dọc', 'S2b-DNSN', 'S05-DNN', 'S08-DN', 'F, S, PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Sổ nhật ký', '2.2.4', 'Sổ nhật ký chung', 'Tổng hợp', 'A4 Ngang', '-', 'S03a-DNN', 'S03a-DN', 'PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Sổ nhật ký', '2.2.11', 'Sổ nhật ký thu tiền', 'Thu chi', 'A4 Ngang', '-', 'S03a1-DNN', 'S03a1-DN', 'PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
@@ -535,7 +535,7 @@ def main():
         ('Báo cáo kho', '5.2.3', 'Báo cáo xuất nhập tồn kho nguyên vật liệu', 'Kho hàng', 'A4 Ngang', 'S3b-DNSN', '-', '-', 'F, S, PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Báo cáo kho', '5.2.17', 'Báo cáo xuất nhập tồn nhà hàng', 'Kho hàng', 'A4 Ngang', '-', '-', '-', 'PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Báo cáo kho', '5.2.4', 'Báo cáo tồn kho tức thời tại các điểm bán', 'Kho hàng', 'A4 Dọc', '-', '-', '-', 'F, S, PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
-        ('Báo cáo F&B', '5.2.5', 'Đối chiếu xuất kho thực tế với định lượng POS', 'Kho hàng', 'A4 Ngang', '-', '-', '-', 'PL, PR', 'Đặc thù F&B iPOS'),
+        ('Báo cáo F&B', '5.2.5', 'Đối chiếu xuất kho với định lượng', 'Kho hàng', 'A4 Ngang', '-', '-', '-', 'PL, PR', 'Đặc thù F&B iPOS, thực tế xuất tính từ tồn kiểm kê'),
         ('Báo cáo F&B', '5.2.6', 'Báo cáo tiêu hao nguyên vật liệu chính', 'Kho hàng', 'A4 Dọc', '-', '-', '-', 'PL, PR', 'Đặc thù F&B iPOS'),
         ('Sổ chi tiết NVL', '5.2.8', 'Sổ chi tiết vật liệu, dụng cụ, sản phẩm, hàng hoá', 'Kho hàng', 'A4 Ngang', 'S2c-DNSN', 'S06-DNN', 'S10-DN', 'PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Sổ chi tiết NVL', '5.2.16', 'Bảng tổng hợp chi tiết vật liệu, dụng cụ, sản phẩm, hàng hoá', 'Kho hàng', 'A4 Ngang', '-', 'S07-DNN', 'S11-DN', 'PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
@@ -549,7 +549,7 @@ def main():
         ('Sổ TSCĐ', '7.2.1', 'Sổ tài sản cố định', 'TSCĐ', 'A4 Ngang', '-', 'S21-DNN', 'S40-DN', 'PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Báo cáo TSCĐ', '7.2.2', 'Báo cáo tình hình tăng giảm TSCĐ', 'TSCĐ', 'A4 Ngang', '-', '-', '-', 'PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Bảng tính KH', '7.2.3', 'Bảng tính và phân bổ khấu hao TSCĐ', 'TSCĐ', 'A4 Ngang', '-', '-', '-', 'PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
-        ('Sổ theo dõi CCDC', '8.2.1', 'Sổ theo dõi CCDC tại nơi sử dụng', 'CCDC', 'A4 Ngang', '-', 'S22-DNN', 'S41-DN', 'S, PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
+        ('Chi phí phân bổ', '8.2.1', 'Báo cáo chi tiết chi phí trả trước', 'CCDC', 'A4 Ngang', '-', '-', '-', 'PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
         ('Bảng phân bổ CCDC', '8.2.3', 'Bảng tính và phân bổ công cụ dụng cụ, chi phí', 'CCDC', 'A4 Ngang', '-', '-', '-', 'F, S, PL, PR', 'Đã có mẫu tờ in & bảng dữ liệu'),
 
         # Tổng hợp & BCTC

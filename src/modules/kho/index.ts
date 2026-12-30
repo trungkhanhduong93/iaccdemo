@@ -5,6 +5,7 @@ import { tuExcel } from '../types'
 import { quyTrinh } from './quy-trinh'
 import { XuatNhapTon } from './XuatNhapTon'
 import { bcNhaHang } from './xnt-nha-hang'
+import { doiChieuDinhLuong } from './doi-chieu-dinh-luong'
 import { dinhMucTon, nhapXuat, tonTucThoi } from './data'
 import { TonKhoBanDau } from './TonKhoBanDau'
 import { TheKho } from './TheKho'
@@ -168,7 +169,7 @@ const kho: ModuleDef = {
     '5.2.2': { report: { kieu: 'bangke', ...nhapXuat } },
     '5.2.3': { kind: 'custom', comp: XuatNhapTon },
     '5.2.4': { report: { kieu: 'bangke', ...tonTucThoi } },
-    '5.2.5': { report: { kieu: 'dinhmuc' } },
+    '5.2.5': { report: doiChieuDinhLuong(nguonNhaHang, () => KK.voucher!) },
     '5.2.6': { report: { kieu: 'dinhmuc' } },
     '5.2.7': { report: { kieu: 'dinhmuc' } },
     '5.2.8': { report: SO_CHI_TIET_VAT_LIEU },   // TT58, TT152 vẽ mẫu riêng ở renderReport

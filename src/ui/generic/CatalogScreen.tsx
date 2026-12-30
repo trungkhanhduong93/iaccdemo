@@ -107,17 +107,19 @@ export function CatalogScreen({ sc }: ScreenProps) {
   const [chuThichCham, setChuThichCham] = useState('')   // chữ rê chuột của chấm than, mỗi lý do chặn một chữ
   const [tieuDiem, setTieuDiem] = useState<string | null>(null)   // số thẻ cần nhảy tới: đổi trang, cuộn vào giữa, nháy dòng
   const chayNut = (kq: string | KetQuaNut) => { if (typeof kq === 'string') { setChamThan(new Set()); toast(kq) } else setChanNut(kq) }
+  // Mọi dòng của kỳ k: dòng mẫu rồi dòng thêm trong phiên. Dòng tách hàng (moRong) qua cùng bước lọc gói, tính lại theo gói như dòng mẫu (T1195)
+  const layDong = (k: number): Row[] => {
+    const qua = (ds: Row[]) => ds.filter(r => !cfg.locGoi || cfg.locGoi(s.goi, r)).map(r => cfg.phien ? cfg.phien.gan(r, s) : r).map(r => hauXuLy ? hauXuLy(r) : r)
+    return [...apGhiDe(catKey, qua(cfg.rows(s.cheDo, k))), ...(cfg.moRong ? qua(addedRows.flatMap(r => cfg.moRong!(r, k))) : addedRows)]
+  }
   const bamNutPhu = (n: NonNullable<typeof cfg.nutKichHoat>[number]) => {
     const k = nhapLoc.ky
     if (k !== ky) apLoc()
-    const ds = cfg.rows(s.cheDo, k).filter(r => !cfg.locGoi || cfg.locGoi(s.goi, r)).map(r => cfg.phien ? cfg.phien.gan(r, s) : r).map(r => hauXuLy ? hauXuLy(r) : r)
+    const ds = layDong(k)
     const h = n.hoi?.(ds, k)
     if (h) setHoiNut({ n, cau: h, k }); else chayNut(n.lam(ds, k))
   }
-  const allGoc = useMemo(() => {
-    const goc = cfg.rows(s.cheDo, ky).filter(r => !cfg.locGoi || cfg.locGoi(s.goi, r)).map(r => cfg.phien ? cfg.phien.gan(r, s) : r).map(r => hauXuLy ? hauXuLy(r) : r)
-    return [...apGhiDe(catKey, goc), ...(cfg.moRong ? addedRows.flatMap(r => cfg.moRong!(r, ky)) : addedRows)]
-  }, [sc, s.cheDo, ky, s.goi, cfg.phien ? s : null, addedRows, hauXuLy, ver, catKey])
+  const allGoc = useMemo(() => layDong(ky), [sc, s.cheDo, ky, s.goi, cfg.phien ? s : null, addedRows, hauXuLy, ver, catKey])
   const all = useMemo((): Row[] => {
     return allGoc.map((r, i) => {
       const k = String(r.ma ?? r.so ?? r.username ?? r.id ?? (cols0[0]?.k ? r[cols0[0].k] : undefined) ?? r.ten ?? `_r_${i}`)
@@ -126,6 +128,8 @@ export function CatalogScreen({ sc }: ScreenProps) {
       return { ...(s.goi === 'S' && laHang(sc.slug, sc.code) ? theoNhom(r) : r), _k, _tt: tt }
     })
   }, [allGoc, ttGhiDe, cols0, s.goi, sc, ver])
+  // Form thêm đánh số theo mọi thẻ đã có, kể cả thẻ gói đang dùng ẩn và thẻ ghi tăng sau kỳ đang xem, để không trùng số (T1195)
+  const allForm = useMemo(() => cfg.moRong ? [...cfg.rows(s.cheDo, 999912), ...addedRows] : all, [all, addedRows, cfg, s.cheDo])
   const choThem = !cfg.khongThem?.includes(s.goi)
   const [q, setQ] = useState('')
   const [nhom, setNhom] = useState('')
@@ -194,6 +198,7 @@ export function CatalogScreen({ sc }: ScreenProps) {
   const [moBoSung, setMoBoSung] = useState(false)
   const [moFormThem, setMoFormThem] = useState(false)   // form thêm riêng của màn (cfg.formThem, T723)
   const [suaFormThem, setSuaFormThem] = useState<Row | null>(null)   // dòng đang sửa bằng form thêm riêng
+  const khoaPhien = cfg.dsChungTu?.cotSo ?? 'ma'   // cột khoá của dòng thêm trong phiên
   const khoaXoa = (r: Row) => String(cfg.dsChungTu?.cotSo ? r[cfg.dsChungTu.cotSo] : khoaDong(r))
 
   // Các cột lọc nâng cao của riêng từng danh mục
@@ -717,7 +722,7 @@ export function CatalogScreen({ sc }: ScreenProps) {
           edit={edit}
           dienSan={dienSan}
           nhomLoc={cfg.nhomLoc}
-          all={all}
+          all={allForm}
           cols0={cols0}
           nhoms={nhoms}
           ten={ten}
@@ -726,7 +731,7 @@ export function CatalogScreen({ sc }: ScreenProps) {
           chiXem={Boolean(edit.ma || edit.ten) && Boolean(cfg.chiXem?.includes(s.goi))}
           onDong={dongForm}
           onXoa={val => {
-            suaCatalogRow(catKey, val.ma, null)   // dòng thêm trong phiên thì bỏ hẳn khỏi kho (T708)
+            suaCatalogRow(catKey, val[khoaPhien], null, khoaPhien)   // dòng thêm trong phiên thì bỏ hẳn khỏi kho (T708)
             setDaXoaDm(x => new Set(x).add(khoaXoa(val))); xoaPhieu(`dm/${sc.slug}`, [{ id: khoaXoa(val), so: String(val.soThe ?? val.ma ?? '') }], s.ten); setEdit(null); toast(`Đã xoá ${val.soThe ?? val.ma ?? ''}`)
             if (veGoc) { const g = veGoc; setVeGoc(null); nav(`${g}?sua=1`) }
           }}
@@ -734,7 +739,7 @@ export function CatalogScreen({ sc }: ScreenProps) {
           onLuu={(val, themTiep) => {
             if (val && !val._sua) {
               addCatalogRow(catKey, val)
-            } else if (val) { suaCatalogRow(catKey, edit.ma, val); cfg.luuMau?.(val) }   // sửa dòng đã thêm trong phiên, vd lý do thủ công (T708); dòng mẫu thì màn tự ghi
+            } else if (val) { suaCatalogRow(catKey, edit[khoaPhien], val, khoaPhien); cfg.luuMau?.(val) }   // sửa dòng đã thêm trong phiên, vd lý do thủ công (T708); dòng mẫu thì màn tự ghi
             if (val && val._tt !== undefined) {
               const k = khoaDong(val)
               if (k) setTtGhiDe(prev => ({ ...prev, [k]: Number(val._tt) }))
@@ -762,7 +767,7 @@ export function CatalogScreen({ sc }: ScreenProps) {
           <ThongBao loai={xoa ? 'xoa' : 'hoi'} nhan={xoa ? hoiNut.n.nhan : undefined}
             tieuDe={i >= 0 ? hoiNut.cau.slice(0, i + 1) : `${hoiNut.n.nhan}?`} moTa={i >= 0 ? hoiNut.cau.slice(i + 2) : hoiNut.cau}
             onDong={() => setHoiNut(null)}
-            nut={{ ten: `${hoiNut.n.nhan} tháng ${hoiNut.k % 100}`, onClick: () => { const h = hoiNut; setHoiNut(null); chayNut(h.n.lam(cfg.rows(s.cheDo, h.k).map(r => hauXuLy ? hauXuLy(r) : r), h.k)) } }} />
+            nut={{ ten: `${hoiNut.n.nhan} tháng ${hoiNut.k % 100}`, onClick: () => { const h = hoiNut; setHoiNut(null); chayNut(h.n.lam(layDong(h.k), h.k)) } }} />
         )
       })()}
       {quyVuaTao && <GoiYLapPhieu quy={quyVuaTao} onDong={() => setQuyVuaTao(null)} />}
@@ -772,7 +777,7 @@ export function CatalogScreen({ sc }: ScreenProps) {
           nutPhu="Đóng" onDong={() => setChanNut(null)} />
       )}
       {moBoSung && cfg.boSung && <cfg.boSung.Form onDong={() => setMoBoSung(false)} />}
-      {moHangLoat && cfg.hangLoat && <cfg.hangLoat.Form soDong={all.length} rows={all} onDong={() => setMoHangLoat(false)} />}
+      {moHangLoat && cfg.hangLoat && <cfg.hangLoat.Form soDong={all.length} rows={allForm} onDong={() => setMoHangLoat(false)} />}
       {moFormThem && cfg.formThem && (
         <cfg.formThem tab={tabGt || undefined} sua={suaFormThem ?? undefined}
           onDong={() => { setMoFormThem(false); setSuaFormThem(null) }} />

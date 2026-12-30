@@ -124,6 +124,7 @@ const DA_BO = new Set([
 
 /** Đổi tên tính năng khi Excel chưa cập nhật. Trum sửa tên trong Excel rồi thì xoá dòng ở đây */
 const DOI_TEN: Record<string, string> = {
+  '2.2.2': 'Sổ chi tiết các tài khoản',                  // mẫu S38-DN, S19-DNN (T1201)
   '9.2.1': 'Sổ chi phí sản xuất, kinh doanh',            // mẫu S36-DN, S17-DNN (T1197)
   '5.1.10': 'Kiểm kê số lượng',                       // PhuongXT chốt 26/10/2026 (T663)
   '8.1.1': 'Quản lý chi phí phân bổ nhiều kỳ',        // PhuongXT chốt 26/10/2026 (T663)

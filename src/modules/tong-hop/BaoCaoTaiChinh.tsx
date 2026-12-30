@@ -108,8 +108,8 @@ export function KetQuaKinhDoanh(p: ScreenProps) {
           const cols: Col[] = [
             { k: 'ct', t: 'Chỉ tiêu', kyHieu: 'A' },
             { k: 'ma', t: 'Mã số', c: true, w: 70, kyHieu: 'B' },
-            { k: 'nay', t: 'Năm nay', num: true, kyHieu: '1' },
-            { k: 'truoc', t: 'Năm trước', num: true, kyHieu: '2' },
+            { k: 'nay', t: 'Kỳ này', num: true, kyHieu: '1' },
+            { k: 'truoc', t: 'Kỳ trước', num: true, kyHieu: '2' },
           ]
           return (
             <ReportPaper title="Báo cáo kết quả hoạt động kinh doanh" sub={kyTen(ky)}>

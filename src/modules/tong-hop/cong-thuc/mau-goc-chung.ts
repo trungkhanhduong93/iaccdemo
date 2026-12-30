@@ -7,8 +7,8 @@ export const COT_B01: CotBaoCao[] = [
 ]
 
 export const COT_B02: CotBaoCao[] = [
-  { id: 'C01', ma: 'C01', ten: 'Năm nay', kyHieu: '4', kieu: 'dong', dinhDang: 'so', hien: true },
-  { id: 'C02', ma: 'C02', ten: 'Năm trước', kyHieu: '5', kieu: 'dong', dinhDang: 'so', hien: true },
+  { id: 'C01', ma: 'C01', ten: 'Kỳ này', kyHieu: '4', kieu: 'dong', dinhDang: 'so', hien: true },
+  { id: 'C02', ma: 'C02', ten: 'Kỳ trước', kyHieu: '5', kieu: 'dong', dinhDang: 'so', hien: true },
 ]
 
 export const COT_B03: CotBaoCao[] = COT_B02
