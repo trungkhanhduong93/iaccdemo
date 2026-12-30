@@ -131,3 +131,5 @@ export const noiDungCK = (mst: string) => `Thanh toan don hang ${maDon(mst)}`
 
 export const TEN_DAY_DU: Record<Goi, string> = { S: 'iPOS Accounting Standard', PL: 'iPOS Accounting Plus', PR: 'iPOS Accounting Pro' }
 export const LINK_SO_SANH = 'https://iposvni.gitbook.io/accounting/tra-cuu/so-sanh-goi'
+/** Web mở trang này, điện thoại hiện CAU_HOI ngay trong màn */
+export const LINK_CAU_HOI = 'https://iposvni.gitbook.io/accounting/cau-hoi-thuong-gap/goi-tai-khoan'

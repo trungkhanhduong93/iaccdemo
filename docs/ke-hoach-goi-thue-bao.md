@@ -99,7 +99,7 @@ Kiểm M2:
 - [x] 2.8 Huỷ đơn: hộp hỏi có Không, Huỷ đơn và câu "Nếu bạn đã chuyển khoản thì đừng vội huỷ. Gọi 1900 4766 để được hỗ trợ." (H9). Không thì giữ đơn, Huỷ đơn thì dải mất, nút mở lại.
 - [x] 2.9 Đã trả, chờ kích hoạt: đúng câu, không có nút Thanh toán tiếp.
 - [x] 2.10 Lần lượt bật: đang tải, lỗi, Sắp ra mắt, Hết hạn hôm nay. Bấm Thử lại thì màn tải lại.
-- [x] 2.11 Đọc hết câu hỏi thường gặp và hướng dẫn, không câu nào trái luật mới.
+- [x] 2.11 Web: bấm Một số câu hỏi thường gặp thì mở trang GitBook ở tab mới. Điện thoại: danh sách câu hỏi trong màn và hướng dẫn không trái luật mới.
 - [x] 2.12 Đơn vị đã mua Plus, chưa thử lần nào: thẻ Pro không có nút Dùng thử, chỉ có nút nâng cấp.
 - [x] 2.13 Đơn phí hỗ trợ thêm đang chờ: nút mua gói, gia hạn, dùng thử khoá. Đơn mua gói đang chờ: nút Mua phí hỗ trợ thêm khoá.
 - [x] 2.14 Đơn vị ở Standard, để mặc định: chỉ thẻ Pro có nhãn Sắp ra mắt, nút mua và Dùng thử Pro khoá. Thẻ Plus không nhãn, mua và dùng thử được. Bật mở bán Pro: nhãn mất, các nút mở.

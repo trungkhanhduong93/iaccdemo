@@ -1,7 +1,7 @@
 // Thẻ gói, đơn hàng thuê bao, thông tin xuất hoá đơn và luồng Mua phí hỗ trợ thêm (T1143, QD148). Thanh toán giả lập.
 import { useEffect, useState, type ReactNode } from 'react'
 import { CHE_DO_GOI, DIEM_NOI_BAT, GOI, GOIS, TINH_NANG, goiKhuyenDung, type Goi } from '../../app/plan'
-import { CAU_HOI, GIA, LINK_SO_SANH, PHI_BUOI, PHI_NGAY, SO_NGAY_DUNG_THU, TEN_DAY_DU, UU_DAI_TU, THANG_TANG, TK_NHAN, VOUCHER, noiDungCK, tinhDon, vnd, type DonTB, type SoNam } from '../../app/thue-bao'
+import { CAU_HOI, GIA, LINK_CAU_HOI, LINK_SO_SANH, PHI_BUOI, PHI_NGAY, SO_NGAY_DUNG_THU, TEN_DAY_DU, UU_DAI_TU, THANG_TANG, TK_NHAN, VOUCHER, noiDungCK, tinhDon, vnd, type DonTB, type SoNam } from '../../app/thue-bao'
 import { ChiTietGoi, TabGoi } from '../../app/gioi-thieu-goi'
 import { useDungThu, xetGoi } from '../../app/trai-nghiem'
 import { Icon } from '../../ui/Icon'
@@ -113,7 +113,6 @@ function FormHoaDon({ hd, onDoi }: { hd: HoaDon; onDoi: (hd: HoaDon) => void }) 
 export function CacGoi({ dangDung, chon, onChon, ghiChu, anTieuDe }: {
   anTieuDe?: boolean; dangDung: Goi; chon: Goi | null; onChon: (g: Goi) => void; ghiChu?: ReactNode
 }) {
-  const [hoi, setHoi] = useState(false)
   const laMobile = useLaMobile()
   const { s } = useSession()
   const khuyen = dangDung === 'S' ? goiKhuyenDung(loaiHinhDv(s, donViHienTai(s))) : null   // chỉ gợi ý khi đang dùng Standard
@@ -171,12 +170,9 @@ export function CacGoi({ dangDung, chon, onChon, ghiChu, anTieuDe }: {
           <h3>Một số câu hỏi thường gặp</h3>
           {CAU_HOI.map(([h, d]) => <details key={h}><summary>{h}<Icon n="chevd" className="ic sm" /></summary><p>{d}</p></details>)}
         </div>
-      </> : <>
-        <div className="tbao-lienket">
-          <button type="button" className="tbao-lk tbao-link" aria-expanded={hoi} onClick={() => setHoi(!hoi)}>Một số câu hỏi thường gặp</button>
-        </div>
-        {hoi && <div className="card tbao-faq">{CAU_HOI.map(([h, d]) => <details key={h}><summary>{h}</summary><p className="muted">{d}</p></details>)}</div>}
-      </>}
+      </> : <div className="tbao-lienket">
+        <a className="tbao-lk tbao-link" href={LINK_CAU_HOI} target="_blank" rel="noopener noreferrer">Một số câu hỏi thường gặp</a>
+      </div>}
     </section>
   )
 }
