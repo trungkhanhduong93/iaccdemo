@@ -12,6 +12,7 @@ import { KY_CHON, ReportPaper, ReportToolbar, RptTable } from '../../ui/generic/
 import { cotHien, loiCot } from '../tong-hop/cong-thuc/cot'
 import { dongHienBaoCao } from '../tong-hop/cong-thuc/dong-hien'
 import type { KyTinh, MauBaoCao } from '../tong-hop/cong-thuc/kieu'
+import { duocSuaCongThuc } from '../tong-hop/cong-thuc/quyen'
 import { tinhBaoCao } from '../tong-hop/cong-thuc/tinh'
 import { docBaoCaoTuTao, luuBaoCaoTuTao } from '../tong-hop/cong-thuc/tu-tao'
 import { HopCauHinhCot } from '../he-thong/cong-thuc-bao-cao/HopCauHinhCot'
@@ -23,6 +24,7 @@ const fmtPhanTram = (v: number) => `${(Math.round(v * 10) / 10).toLocaleString(l
 
 export function XemBaoCaoTuTao({ ma, onQuayLai }: { ma: string; onQuayLai: () => void }) {
   const { s, toast } = useSession()
+  const duocSua = duocSuaCongThuc(s)
   const nav = useNavigate()
   const [mau, setMau] = useState<MauBaoCao | null>(() => docBaoCaoTuTao(s.donVi).find(x => x.ma === ma) ?? null)
   const [ky, setKy] = useState('9')
@@ -150,11 +152,13 @@ export function XemBaoCaoTuTao({ ma, onQuayLai }: { ma: string; onQuayLai: () =>
         </div>
         <div className="bc-dau-phai">
           <button type="button" className="btn sm" onClick={() => nav('/app/he-thong/cau-hinh?tab=bc')}>
-            Sửa công thức
+            {duocSua ? 'Sửa công thức' : 'Xem công thức'}
           </button>
-          <button type="button" className="btn sm" onClick={() => setMoCot(true)}>
-            Cấu hình cột
-          </button>
+          {duocSua && (
+            <button type="button" className="btn sm" onClick={() => setMoCot(true)}>
+              Cấu hình cột
+            </button>
+          )}
           <button type="button" className="btn sm" onClick={() => window.dispatchEvent(new CustomEvent('bc-xem-in'))}>
             <Icon n="in-gon" className="ic sm" />
             In

@@ -10,6 +10,7 @@ import { ThongBao } from '../../ui/ThongBao'
 import { CHE_DO, CHE_DO_HOP_LE, cheDoCuaGoi, type CheDo } from '../../app/che-do'
 import { CUA_HANG, NGUOI_DUNG, type Role } from '../../data/mock'
 import { quyenKhoaSoCua } from '../../app/khoa-so'
+import { MAN_CONG_THUC, duocSuaCongThuc } from '../tong-hop/cong-thuc/quyen'
 import { Icon } from '../../ui/Icon'
 import { Card, Note, PageHead, Pk } from '../../ui/Page'
 import { St, Table } from '../../ui/Table'
@@ -449,6 +450,7 @@ function laDanhMuc(sc: ScreenDef): boolean {
 export function apDungQuyen(sc: ScreenDef, q: string): boolean {
   if (laManKhoaSo(sc)) return q === 'Xem' || q === 'Khoá sổ'   // chỉ hai quyền: xem màn, được khoá và mở khoá (QD160)
   // Màn có bộ thao tác riêng, Trum chốt ở T742
+  if (sc.slug === MAN_CONG_THUC) return q === 'Sửa'   // ai cũng xem được công thức (QD164)
   if (sc.nhom === 'Tiện ích') return q === 'Xem' || q === 'Sửa'
   if (sc.slug === 'to-khai') return q !== 'Ghi sổ' && q !== 'Khoá sổ'
   if (sc.slug === 'so-du-ban-dau' || sc.code === '10.1.3') return q === 'Xem' || q === 'Sửa' || q === 'Ghi sổ'
@@ -473,6 +475,8 @@ export function dsManPhanHe(s: Session): Record<string, ScreenDef[]> {
     const mod = MODULES.find(m => m.key === key) || MODULES.find(m => m.ten === mName || m.ngan === mName)
     res[mName] = mod ? mod.screens.filter(item => hienMan(item, s.goi, s.cheDo, s)) : []
   }
+  // Công thức báo cáo là thẻ của Cấu hình kế toán, không phải màn, nên thêm dòng quyền riêng (QD164)
+  if (s.goi === 'PR') res['Kế toán tổng hợp'].push({ slug: MAN_CONG_THUC, ten: 'Thiết lập công thức báo cáo', nhom: 'Sổ sách, báo cáo', kind: 'custom' })
   return res
 }
 
@@ -538,6 +542,7 @@ export function PhanQuyen({ sc }: ScreenProps) {
     const r = quyenMap[vt]
     if (r && k in r) return r[k]
     if (slug === '10-1-6') return quyenKhoaSoCua(s, vt)[q === 'Xem' ? 'xem' : 'lam']
+    if (slug === MAN_CONG_THUC) return duocSuaCongThuc(s, vt)
     return MAC_DINH[vt]?.includes(q) ?? false
   }
 
@@ -552,9 +557,9 @@ export function PhanQuyen({ sc }: ScreenProps) {
     }))
   }
 
-  /** Bản mẫu chỉ lưu thật quyền màn Khoá sổ của gói Pro (T478) */
+  /** Bản mẫu chỉ lưu thật quyền màn Khoá sổ (T478) và quyền công thức báo cáo (T1058) của gói Pro */
   const luu = () => {
-    if (s.goi === 'PR') set({ quyenKhoaSo: { ...s.quyenKhoaSo, [vt]: { xem: layQuyen('Kế toán tổng hợp', '10-1-6', 'Xem'), lam: layQuyen('Kế toán tổng hợp', '10-1-6', 'Khoá sổ') } } })
+    if (s.goi === 'PR') set({ quyenKhoaSo: { ...s.quyenKhoaSo, [vt]: { xem: layQuyen('Kế toán tổng hợp', '10-1-6', 'Xem'), lam: layQuyen('Kế toán tổng hợp', '10-1-6', 'Khoá sổ') } }, quyenCongThuc: { ...s.quyenCongThuc, [vt]: layQuyen('Kế toán tổng hợp', MAN_CONG_THUC, 'Sửa') } })
     toast(`Đã lưu quyền của ${vt}`)
   }
 

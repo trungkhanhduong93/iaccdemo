@@ -69,6 +69,7 @@ export interface Session {
   lamTronSo?: Record<string, LamTronSo>   // quy định làm tròn số theo đơn vị, chọn ở Cấu hình kế toán; chưa đặt là đơn giá 2, tiền ngoại tệ 2, tiền VND 0, số lượng 2, định lượng 2, tỷ lệ 2
   cachKhoa?: Record<string, CachKhoa>   // gói Pro: cách khoá sổ theo đơn vị; chưa đặt là theo cửa hàng (T478)
   quyenKhoaSo?: Record<string, QuyenKhoaSo>   // gói Pro: quyền màn Khoá sổ theo tên chức vụ, lưu ở Chức vụ và phân quyền; chưa lưu thì chỉ Kế toán trưởng khoá được (T478)
+  quyenCongThuc?: Record<string, boolean>   // gói Pro: quyền Thiết lập công thức báo cáo theo tên chức vụ, lưu ở Chức vụ và phân quyền; chưa lưu thì chỉ Kế toán trưởng sửa được (T1058, QD164)
   kieuSo?: Record<string, KieuSo>   // quy định chữ số và dấu phân cách theo đơn vị, chọn ở Cấu hình kế toán: 'vn' 1.234.567,89 (mặc định), 'qt' 1,234,567.89 (T710)
   tienTeChinh?: Record<string, string>   // tiền tệ chính theo đơn vị, chọn ở Cấu hình kế toán > Cấu hình chung; chưa đặt là VND
   suDungNgoaiTe?: Record<string, boolean>   // tích Sử dụng ngoại tệ ở Cấu hình kế toán > Cấu hình chung > Tiền tệ, theo đơn vị; chưa đặt là tắt

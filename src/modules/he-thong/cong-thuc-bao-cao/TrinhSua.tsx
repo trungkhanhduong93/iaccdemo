@@ -16,6 +16,7 @@ import { COT_LOC, NGUON_LUA_CHON, khoaNguon } from '../../tong-hop/cong-thuc/cot
 import { kiemMau } from '../../tong-hop/cong-thuc/kiem'
 import { docBanGhiDe, gopMau, luuBanGhiDe } from '../../tong-hop/cong-thuc/luu'
 import { MAU_GOC } from '../../tong-hop/cong-thuc/mau-goc'
+import { duocSuaCongThuc } from '../../tong-hop/cong-thuc/quyen'
 import { phanTichBieuThuc } from '../../tong-hop/cong-thuc/tinh'
 import { docBaoCaoTuTao, luuBaoCaoTuTao } from '../../tong-hop/cong-thuc/tu-tao'
 import { heThongTk } from '../../danh-muc/he-thong-tk'
@@ -250,6 +251,7 @@ function taiMauBanDau(ma: MaMau, donVi: string): MauBaoCao {
 /** Trình sửa công thức báo cáo kiểu lưới (T1077). */
 export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
   const { s, toast } = useSession()
+  const chiXem = !duocSuaCongThuc(s)
   const cheDoBc: CheDo = s.cheDo === 'TT133' ? 'TT133' : 'TT99'
   const mauGoc = MAU_GOC[ma] ?? null
 
@@ -319,6 +321,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
   }
 
   const capNhatDong = (dongId: string, fn: (d: ChiTieu) => ChiTieu) => {
+    if (chiXem) return
     setMau(prev => ({
       ...prev,
       dong: prev.dong.map(d => (d.id === dongId ? fn(d) : d)),
@@ -620,6 +623,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
           </button>
           <span className="ts1077-ten" title={tenHienThi}>{tenHienThi}</span>
           <span className="ts1077-che">{cheDoBc}</span>
+          {chiXem && <span className="ts1077-che">Chỉ xem</span>}
         </div>
 
         <div className="ts1077-tb-r">
@@ -627,20 +631,24 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
             <Icon n="eye" kieu="net" className="ic sm" />
             Xem trước báo cáo
           </button>
-          <button type="button" className="btn sm" onClick={() => setHopCot({ mo: true })}>
-            Cấu hình cột
-          </button>
+          {!chiXem && (
+            <button type="button" className="btn sm" onClick={() => setHopCot({ mo: true })}>
+              Cấu hình cột
+            </button>
+          )}
           <button type="button" className="btn sm" onClick={() => setMoLichSu(true)}>
             Lịch sử
           </button>
-          {mau.loai === 'bctc' && mauGoc && (
+          {!chiXem && mau.loai === 'bctc' && mauGoc && (
             <button type="button" className="btn sm" onClick={khoiPhucMau}>
               Khôi phục mẫu
             </button>
           )}
-          <button type="button" className="btn pri sm" onClick={luu}>
-            Lưu
-          </button>
+          {!chiXem && (
+            <button type="button" className="btn pri sm" onClick={luu}>
+              Lưu
+            </button>
+          )}
         </div>
       </div>
 
@@ -655,15 +663,17 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
             {mau.loai === 'bctc' && soDongXoa > 0 ? ` · ${soDongXoa} dòng đã xoá` : ''}
           </span>
           <span className="ts1077-sp" />
-          <button
-            type="button"
-            className="btn sm"
-            disabled={mau.loai === 'bctc' && !dongChon}
-            onClick={() => (mau.loai === 'bctc' ? dongChon && themDongCon(dongChon) : themDongCuoi())}
-          >
-            Thêm dòng chỉ tiêu
-          </button>
-          {dongChon && (
+          {!chiXem && (
+            <button
+              type="button"
+              className="btn sm"
+              disabled={mau.loai === 'bctc' && !dongChon}
+              onClick={() => (mau.loai === 'bctc' ? dongChon && themDongCon(dongChon) : themDongCuoi())}
+            >
+              Thêm dòng chỉ tiêu
+            </button>
+          )}
+          {!chiXem && dongChon && (
             <button
               type="button"
               className="btn sm ts1077-btn-do"
@@ -672,7 +682,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
               Xoá dòng
             </button>
           )}
-          {mau.loai === 'bctc' && (
+          {!chiXem && mau.loai === 'bctc' && (
             <button
               type="button"
               className="btn sm"
@@ -714,7 +724,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
               {mau.dong.length === 0 && (
                 <tr>
                   <td colSpan={10 + mau.cot.length} className="ts1077-rong">
-                    Báo cáo chưa có chỉ tiêu nào. Bấm &quot;Thêm dòng chỉ tiêu&quot; để tạo dòng đầu tiên.
+                    Báo cáo chưa có chỉ tiêu nào.{!chiXem && ' Bấm "Thêm dòng chỉ tiêu" để tạo dòng đầu tiên.'}
                   </td>
                 </tr>
               )}
@@ -753,6 +763,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                       <input
                         className="ts1077-inp-inline ts1077-inp-ma"
                         aria-label={`Mã chỉ tiêu dòng ${idx + 1}`}
+                        readOnly={chiXem}
                         value={d.ma ?? ''}
                         onFocus={() => chonDong(d.id)}
                         onChange={e => capNhatDong(d.id, x => ({ ...x, ma: e.target.value }))}
@@ -764,6 +775,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                           className="ts1077-inp-inline"
                           aria-label={`Tên chỉ tiêu dòng ${idx + 1}`}
                           title={d.ten}
+                          readOnly={chiXem}
                           value={d.ten}
                           onFocus={() => chonDong(d.id)}
                           onChange={e => capNhatDong(d.id, x => ({ ...x, ten: e.target.value }))}
@@ -775,6 +787,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                         <button
                           type="button"
                           data-ts-kieu={d.id}
+                          disabled={chiXem}
                           className={`ts1077-kieu ${d.kieu}`}
                           aria-haspopup="listbox"
                           aria-expanded={popKieu?.dongId === d.id}
@@ -806,6 +819,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                           className="ts1077-inp-inline ts1114-inp-bt"
                           aria-label={`Công thức dòng ${d.ma || idx + 1}`}
                           placeholder="vd: [01]-[02]"
+                          readOnly={chiXem}
                           value={d.bieuThuc ?? ''}
                           onFocus={() => chonDong(d.id)}
                           onChange={e => capNhatDong(d.id, x => ({ ...x, bieuThuc: e.target.value }))}
@@ -826,6 +840,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                     ))}
                     <ONhom
                       dong={d}
+                      khoa={chiXem}
                       onDoi={nhom => capNhatDong(d.id, x => ({ ...x, nhom }))}
                     />
                     <td className="c">
@@ -834,7 +849,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                         className="ts1077-chk"
                         aria-label={`In đậm dòng ${d.ma || idx + 1}`}
                         checked={Boolean(d.dam)}
-                        disabled={laTieuDe}
+                        disabled={laTieuDe || chiXem}
                         onChange={e => capNhatDong(d.id, x => ({ ...x, dam: e.target.checked }))}
                       />
                     </td>
@@ -844,7 +859,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                         className="ts1077-chk"
                         aria-label={`Lấy số >= 0 dòng ${d.ma || idx + 1}`}
                         checked={Boolean(d.amVe0)}
-                        disabled={laTieuDe}
+                        disabled={laTieuDe || chiXem}
                         onChange={e => capNhatDong(d.id, x => ({ ...x, amVe0: e.target.checked }))}
                       />
                     </td>
@@ -854,7 +869,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                         className="ts1077-chk"
                         aria-label={`Ẩn dòng ${d.ma || idx + 1}`}
                         checked={Boolean(d.an)}
-                        disabled={laTieuDe}
+                        disabled={laTieuDe || chiXem}
                         onChange={e => capNhatDong(d.id, x => ({ ...x, an: e.target.checked }))}
                       />
                     </td>
@@ -882,7 +897,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
             <LuoiThanhPhan
               dong={dongChon}
               cot={cotChon}
-              khoa={s.goi !== 'PR'}
+              khoa={chiXem}
               dsTk={dsTk}
               onDoi={ds => capNhatDong(dongChon.id, d => ({ ...d, thanhPhan: ds }))}
             />
@@ -892,7 +907,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                 <h3>{dongChon.ma ? `${dongChon.ma} · ${dongChon.ten}` : dongChon.ten}</h3>
                 <span className="ts1077-goi">{KIEU_NHAN[dongChon.kieu]}</span>
               </div>
-              <div className="ts1077-rong">Chưa có cột số nào. Bấm Cấu hình cột để thêm C01, C02.</div>
+              <div className="ts1077-rong">Chưa có cột số nào.{!chiXem && ' Bấm Cấu hình cột để thêm C01, C02.'}</div>
             </section>
           )
         ) : dongChon.kieu === 'nhapTay' ? (
@@ -925,6 +940,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                               <td>
                                 <input
                                   type="number"
+                                  readOnly={chiXem}
                                   className="inp ts1084-nt-inp"
                                   aria-label={`${k.ten} · ${cotChon.ma} – ${cotChon.ten}`}
                                   placeholder="0"
@@ -946,7 +962,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                   <h3>{dongChon.ma ? `${dongChon.ma} · ${dongChon.ten}` : dongChon.ten}</h3>
                   <span className="ts1077-goi">{KIEU_NHAN[dongChon.kieu]}</span>
                 </div>
-                <div className="ts1077-rong">Chưa có cột số nào. Bấm Cấu hình cột để thêm C01, C02.</div>
+                <div className="ts1077-rong">Chưa có cột số nào.{!chiXem && ' Bấm Cấu hình cột để thêm C01, C02.'}</div>
               </>
             )}
           </section>
@@ -971,6 +987,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                       spellCheck={false}
                       aria-label="Biểu thức công thức dòng"
                       placeholder="vd: [01]-[02]"
+                      readOnly={chiXem}
                       value={dongChon.bieuThuc ?? ''}
                       onBlur={() => setTongGoiYMo(false)}
                       onKeyDown={e => {
@@ -1003,7 +1020,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
                       </div>
                     )}
                   </div>
-                  <span className="ts1077-doc">Gõ <b>[</b> để chọn mã chỉ tiêu</span>
+                  {!chiXem && <span className="ts1077-doc">Gõ <b>[</b> để chọn mã chỉ tiêu</span>}
                 </div>
                 {loiTong ? (
                   <div className="ts1077-doc loi">{loiTong}</div>
@@ -1093,7 +1110,7 @@ export function TrinhSua({ ma, onQuayLai }: TrinhSuaProps) {
           cheDo={cheDoBc}
           mauHienTai={mau}
           moTaDong={moTaChiTieu}
-          onKhoiPhuc={khoiPhucPhienBan}
+          onKhoiPhuc={chiXem ? undefined : khoiPhucPhienBan}
           onDong={() => setMoLichSu(false)}
         />
       )}

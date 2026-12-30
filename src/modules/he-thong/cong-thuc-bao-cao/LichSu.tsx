@@ -14,7 +14,8 @@ export interface LichSuProps {
   cheDo?: CheDo
   mauHienTai?: MauBaoCao
   moTaDong: (d: ChiTieu) => string
-  onKhoiPhuc: (noiDung: BanGhiDe | MauBaoCao) => void
+  /** Bỏ trống là chỉ xem: ẩn nút Hoàn tác, Khôi phục (QD164) */
+  onKhoiPhuc?: (noiDung: BanGhiDe | MauBaoCao) => void
   onHoanTac?: (noiDung: BanGhiDe | MauBaoCao) => void
   onDong: () => void
 }
@@ -221,7 +222,7 @@ export function LichSu({
     const banMoi = taoBanHoanTac(k.id, k.loai, ds[idx + 1] ?? null, gocHienTai, mauGoc)
     if (!banMoi) return
     if (onHoanTac) onHoanTac(banMoi)
-    else onKhoiPhuc(banMoi)
+    else onKhoiPhuc?.(banMoi)
   }
 
   return (
@@ -234,7 +235,7 @@ export function LichSu({
 
         <div className="pn-than ct-drawer-b">
           <div className="note">
-            Mỗi dòng là một lần sửa một chỉ tiêu. Bấm Hoàn tác để đưa chỉ tiêu đó về như trước lần sửa.
+            Mỗi dòng là một lần sửa một chỉ tiêu.{onKhoiPhuc && ' Bấm Hoàn tác để đưa chỉ tiêu đó về như trước lần sửa.'}
           </div>
 
           {ds.length === 0 ? (
@@ -263,13 +264,15 @@ export function LichSu({
                         {pb.ghiChu ? ` · ${pb.ghiChu}` : ''}
                       </td>
                       <td className="ct-log-act">
-                        <button
-                          type="button"
-                          className="btn sm"
-                          onClick={() => onKhoiPhuc(pb.noiDung)}
-                        >
-                          Khôi phục bản này
-                        </button>
+                        {onKhoiPhuc && (
+                          <button
+                            type="button"
+                            className="btn sm"
+                            onClick={() => onKhoiPhuc(pb.noiDung)}
+                          >
+                            Khôi phục bản này
+                          </button>
+                        )}
                       </td>
                     </tr>
                     {dsKhac.length === 0 ? (
@@ -305,13 +308,15 @@ export function LichSu({
                             )}
                           </td>
                           <td className="ct-log-act">
-                            <button
-                              type="button"
-                              className="btn sm"
-                              onClick={() => hoanTacDong(idx, k)}
-                            >
-                              Hoàn tác
-                            </button>
+                            {onKhoiPhuc && (
+                              <button
+                                type="button"
+                                className="btn sm"
+                                onClick={() => hoanTacDong(idx, k)}
+                              >
+                                Hoàn tác
+                              </button>
+                            )}
                           </td>
                         </tr>
                       ))
@@ -331,7 +336,7 @@ export function LichSu({
 
         <div className="pn-chan ct-drawer-f">
           <span className="muted" style={{ fontSize: 12 }}>
-            Hoàn tác cũng được ghi thành một dòng mới trong lịch sử.
+            {onKhoiPhuc && 'Hoàn tác cũng được ghi thành một dòng mới trong lịch sử.'}
           </span>
           <span />
         </div>

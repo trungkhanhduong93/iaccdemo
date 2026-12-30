@@ -18,6 +18,7 @@ import { KHO, NGUOI_DUNG } from '../../data/mock'
 import { GOI, GOIS, MODS } from '../../app/plan'
 import { tenMan } from '../../app/registry'
 import { quyenKhoaSoCua } from '../../app/khoa-so'
+import { MAN_CONG_THUC, duocSuaCongThuc } from '../../modules/tong-hop/cong-thuc/quyen'
 import {
   CAU_HINH_NGUOI_DUNG,
   MAC_DINH,
@@ -212,6 +213,7 @@ export const MPhanQuyen: FC<ScreenProps> = () => {
     const k = `${mName}/${slug}/${q}`
     if (k in quyen) return quyen[k]
     if (slug === '10-1-6') return quyenKhoaSoCua(s, vt)[q === 'Xem' ? 'xem' : 'lam']
+    if (slug === MAN_CONG_THUC) return duocSuaCongThuc(s, vt)
     return MAC_DINH[vt]?.includes(q) ?? false
   }
 
@@ -245,7 +247,7 @@ export const MPhanQuyen: FC<ScreenProps> = () => {
 
   const luuQuyen = () => {
     setDaLuu(prev => ({ ...prev, [vt]: quyen }))
-    if (s.goi === 'PR') set({ quyenKhoaSo: { ...s.quyenKhoaSo, [vt]: { xem: layQuyen('Kế toán tổng hợp', '10-1-6', 'Xem'), lam: layQuyen('Kế toán tổng hợp', '10-1-6', 'Khoá sổ') } } })
+    if (s.goi === 'PR') set({ quyenKhoaSo: { ...s.quyenKhoaSo, [vt]: { xem: layQuyen('Kế toán tổng hợp', '10-1-6', 'Xem'), lam: layQuyen('Kế toán tổng hợp', '10-1-6', 'Khoá sổ') } }, quyenCongThuc: { ...s.quyenCongThuc, [vt]: layQuyen('Kế toán tổng hợp', MAN_CONG_THUC, 'Sửa') } })
     setDoi(0)
     toast(`Đã lưu quyền của ${vt}`)
   }

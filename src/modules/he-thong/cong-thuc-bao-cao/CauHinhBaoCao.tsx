@@ -4,8 +4,10 @@ import type { CheDo, MaMau } from '../../tong-hop/cong-thuc/kieu'
 import { cotHien } from '../../tong-hop/cong-thuc/cot'
 import { docBanGhiDe, docPhienBan } from '../../tong-hop/cong-thuc/luu'
 import { MAU_GOC } from '../../tong-hop/cong-thuc/mau-goc'
+import { duocSuaCongThuc } from '../../tong-hop/cong-thuc/quyen'
 import { docBaoCaoTuTao, luuBaoCaoTuTao, taoBaoCaoMoi } from '../../tong-hop/cong-thuc/tu-tao'
 import { useSession } from '../../../app/session'
+import { Note } from '../../../ui/Page'
 import { TrinhSua } from './TrinhSua'
 
 function dinhDangNgay(iso: string): string {
@@ -18,6 +20,7 @@ function dinhDangNgay(iso: string): string {
 /** Màn hình Công thức báo cáo gói Pro: danh sách BCTC mẫu, báo cáo tự tạo và trình sửa. */
 export function CauHinhBaoCao({ sc }: ScreenProps) {
   const { s, toast } = useSession()
+  const duocSua = duocSuaCongThuc(s)
   const [dangSua, setDangSua] = useState<MaMau | null>(null)
   const [, setTick] = useState(0)
   const [moTao, setMoTao] = useState(false)
@@ -82,6 +85,7 @@ export function CauHinhBaoCao({ sc }: ScreenProps) {
     <>
       <h1 className="sr-only">{sc.ten}</h1>
       <div className="ct-bc" data-hd="dsBc">
+        {!duocSua && <Note kind="gray">Chức vụ của bạn chỉ xem được công thức. Muốn sửa thì nhờ người quản lý bật quyền Thiết lập công thức báo cáo ở Chức vụ và phân quyền.</Note>}
         <section className="ct-khoi">
           <div className="ct-khoi-h">
             <h2>Báo cáo tài chính ({cheDoBc})</h2>
@@ -134,7 +138,7 @@ export function CauHinhBaoCao({ sc }: ScreenProps) {
                           setDangSua(mau.ma)
                         }}
                       >
-                        Sửa công thức
+                        {duocSua ? 'Sửa công thức' : 'Xem công thức'}
                       </button>
                     </td>
                   </tr>
@@ -147,9 +151,11 @@ export function CauHinhBaoCao({ sc }: ScreenProps) {
         <section className="ct-khoi">
           <div className="ct-khoi-h">
             <h2>Báo cáo tự tạo</h2>
-            <button type="button" className="btn pri sm" onClick={moHopTao}>
-              + Tạo báo cáo
-            </button>
+            {duocSua && (
+              <button type="button" className="btn pri sm" onClick={moHopTao}>
+                + Tạo báo cáo
+              </button>
+            )}
           </div>
           <table className="ct-rpt-tbl">
             <thead>
@@ -163,7 +169,7 @@ export function CauHinhBaoCao({ sc }: ScreenProps) {
               {dsTuTao.length === 0 && (
                 <tr>
                   <td colSpan={3} className="ct-the-rong">
-                    Chưa có báo cáo tự tạo nào. Bấm "+ Tạo báo cáo" để thêm mẫu mới.
+                    Chưa có báo cáo tự tạo nào.{duocSua && ' Bấm "+ Tạo báo cáo" để thêm mẫu mới.'}
                   </td>
                 </tr>
               )}
@@ -196,7 +202,7 @@ export function CauHinhBaoCao({ sc }: ScreenProps) {
                           setDangSua(mau.ma)
                         }}
                       >
-                        Sửa công thức
+                        {duocSua ? 'Sửa công thức' : 'Xem công thức'}
                       </button>
                     </td>
                   </tr>

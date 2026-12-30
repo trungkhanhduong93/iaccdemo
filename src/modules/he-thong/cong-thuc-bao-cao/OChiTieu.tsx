@@ -81,12 +81,13 @@ export function OKhaiCot({ dong, cot, dangChon, onChon }: OKhaiCotProps) {
 }
 
 export interface ONhomProps {
+  khoa: boolean
   dong: ChiTieu
   onDoi: (nhom: KhoaLoc | undefined) => void
 }
 
 /** Hai ô Field nhóm và Bảng nhóm dùng chung ChiTieu.nhom (T1114). */
-export function ONhom({ dong, onDoi }: ONhomProps) {
+export function ONhom({ dong, khoa, onDoi }: ONhomProps) {
   if (dong.kieu !== 'chiTiet') {
     return (
       <>
@@ -109,6 +110,7 @@ export function ONhom({ dong, onDoi }: ONhomProps) {
           className="ts1114-nhom"
           popClass="ts1114-pop-nhom"
           aria-label={`Field nhóm dòng ${maDong}`}
+          disabled={khoa}
           value={val}
           ds={DS_FIELD_NHOM}
           onChange={doi}
@@ -119,6 +121,7 @@ export function ONhom({ dong, onDoi }: ONhomProps) {
           className="ts1114-nhom"
           popClass="ts1114-pop-nhom"
           aria-label={`Bảng nhóm dòng ${maDong}`}
+          disabled={khoa}
           value={val}
           ds={DS_BANG_NHOM}
           onChange={doi}

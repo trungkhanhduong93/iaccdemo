@@ -1803,4 +1803,9 @@ Trum chốt 30/12/2026. Bộ tài khoản làm ở T1204, công thức B01, B03 
 - Vay 341: mặc định vào 339. Kế toán nhập tay số phải trả trong 12 tháng tới, phần mềm chuyển số đó sang 321. 2152, 2153, 2295 mặc định ngắn hạn, nhập tay được phần dài hạn. Căn cứ của TT99 là thời hạn còn lại tính từ ngày lập báo cáo, mốc 12 tháng.
 - Bộ tài khoản TT99 lấy theo Phụ lục II Thông tư 99/2025/TT-BTC. Tài khoản cấp 2 mình mở thêm (1111, 5111, 2112...) giữ nguyên.
 
-## QD164. Quyền Thiết lập công thức báo cáo (đang soạn)
+## QD164. Quyền Thiết lập công thức báo cáo (30/12/2026)
+
+Theo mục 8.1 bản thiết kế QD134 (T1058). Mức mặc định do agent đặt, Trum chưa chốt riêng:
+- Quyền theo chức vụ, chỉ gói Pro, bật tắt ở Chức vụ và phân quyền, phân hệ Kế toán tổng hợp. Mặc định chỉ Kế toán trưởng có, cùng cách với quyền Khoá sổ (T478).
+- Không có quyền vẫn mở xem được công thức, xem trước, lịch sử. Các nút lưu, thêm, xoá, khôi phục, cấu hình cột ẩn đi.
+- Cấu hình cột của báo cáo tự tạo cần quyền này vì sửa vào mẫu chung của đơn vị. Cột tính ở báo cáo thường (QD135) không cần.
