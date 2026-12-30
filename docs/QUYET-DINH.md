@@ -1809,3 +1809,5 @@ Theo mục 8.1 bản thiết kế QD134 (T1058). Mức mặc định do agent đ
 - Quyền theo chức vụ, chỉ gói Pro, bật tắt ở Chức vụ và phân quyền, phân hệ Kế toán tổng hợp. Mặc định chỉ Kế toán trưởng có, cùng cách với quyền Khoá sổ (T478).
 - Không có quyền vẫn mở xem được công thức, xem trước, lịch sử. Các nút lưu, thêm, xoá, khôi phục, cấu hình cột ẩn đi.
 - Cấu hình cột của báo cáo tự tạo cần quyền này vì sửa vào mẫu chung của đơn vị. Cột tính ở báo cáo thường (QD135) không cần.
+
+## QD165. Đồng bộ IVT ở phân hệ Kho gói Plus, Pro (đang soạn)
