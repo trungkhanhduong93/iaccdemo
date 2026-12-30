@@ -1,8 +1,8 @@
-/** Popup Chia sẻ hoá đơn điện tử theo mẫu C (T874, sửa T875): 3 tab Ứng dụng chat, Email, Liên kết.
+/** Popup Chia sẻ hoá đơn điện tử theo mẫu C (T874, sửa T875): 2 tab Ứng dụng chat, Email (T1209 bỏ tab Liên kết).
  *  Chuyển tab không đổi chiều cao popup (540x660px). Không hiện số tiền ở bất kỳ đâu. */
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { chiaSeFile, taiVe } from '../../ui/luuFile'
-import { MaQr, NCC_HDDT, Vo, type HdDaXuat, type TtXem } from './hddt'
+import { NCC_HDDT, Vo, type HdDaXuat, type TtXem } from './hddt'
 import { pdfHd, tenFileHd, xmlHd } from './hddtFile'
 
 interface UngDung {
@@ -13,7 +13,7 @@ interface UngDung {
   dienSan?: boolean
 }
 
-type TabChiaSe = 'chat' | 'email' | 'link'
+type TabChiaSe = 'chat' | 'email'
 
 const ma = encodeURIComponent
 
@@ -55,7 +55,6 @@ export const UNG_DUNG: UngDung[] = [
 
 export function HopChiaSeHd({ hd, t, onDong, toast }: { hd: HdDaXuat; t: TtXem; onDong: () => void; toast: (m: string) => void }) {
   const [tab, setTab] = useState<TabChiaSe>('chat')
-  const qrKhungRef = useRef<HTMLDivElement>(null)
 
   const tieuDe = `Hoá đơn điện tử ${hd.mau}${hd.kyHieu} số ${hd.so}`
   const tenNguoiMua = t.k.tenDv && t.k.loai === 'cty' && !t.khongLay ? t.k.tenDv : (t.k.tenNm || 'Khách hàng')
@@ -88,10 +87,6 @@ export function HopChiaSeHd({ hd, t, onDong, toast }: { hd: HdDaXuat; t: TtXem; 
   const [noiDungEmail, setNoiDungEmail] = useState(() => noiDung)
   const [kemPdf, setKemPdf] = useState(true)
   const [kemXml, setKemXml] = useState(true)
-
-  // State Tab Liên kết
-  const [daChepLk, setDaChepLk] = useState(false)
-  const lienKet = `invoice.ipos.vn/tra-cuu/${hd.traCuu ?? hd.so}`
 
   const tenFile = tenFileHd(hd, 'pdf')
   const tenFileXml = tenFileHd(hd, 'xml')
@@ -181,39 +176,6 @@ export function HopChiaSeHd({ hd, t, onDong, toast }: { hd: HdDaXuat; t: TtXem; 
     toast('Đã mở Gmail với nội dung soạn sẵn. Đính kèm file hoá đơn trong thư mục Tải xuống rồi gửi')
   }
 
-  // Thao tác Tab Liên kết
-  const saoChepLienKet = async () => {
-    try {
-      await navigator.clipboard.writeText(lienKet)
-    } catch {}
-    setDaChepLk(true)
-    toast('Đã sao chép')
-    setTimeout(() => setDaChepLk(false), 2000)
-  }
-
-  const taiQr = () => {
-    const svgEl = qrKhungRef.current?.querySelector('svg')
-    if (!svgEl) return
-    const s = new XMLSerializer().serializeToString(svgEl)
-    const blob = new Blob([s], { type: 'image/svg+xml;charset=utf-8' })
-    taiVe(blob, `qr-hoa-don-${hd.so}.svg`)
-    toast('Đã tải mã QR về máy')
-  }
-
-  const inQr = () => {
-    const svgEl = qrKhungRef.current?.querySelector('svg')
-    if (!svgEl) return
-    const s = new XMLSerializer().serializeToString(svgEl)
-    const w = window.open('', '_blank')
-    if (!w) return
-    w.document.write('<!DOCTYPE html><html><head><title>Mã QR</title>')
-    w.document.write('<style>body{text-align:center;padding:30px;font-family:sans-serif;}svg{width:220px;height:220px;}</style>')
-    w.document.write(`</head><body><p><b>Hoá đơn số: ${hd.so}</b></p>${s}<p>Khách quét mã để xem hoá đơn</p></body></html>`)
-    w.document.close()
-    w.focus()
-    w.print()
-  }
-
   // Tiêu đề đầu popup theo mẫu C
   const tieuDeDau = (
     <div className="cs-hd-dau-khung">
@@ -243,7 +205,7 @@ export function HopChiaSeHd({ hd, t, onDong, toast }: { hd: HdDaXuat; t: TtXem; 
         </svg>
       </button>
     </>
-  ) : tab === 'email' ? (
+  ) : (
     <>
       <button type="button" className="cs-hd-btn-tai-pdf" onClick={() => taiVe(pdfHd(hd, t), tenFile)}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0560a6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -259,11 +221,6 @@ export function HopChiaSeHd({ hd, t, onDong, toast }: { hd: HdDaXuat; t: TtXem; 
         </svg>
         Gửi email
       </button>
-    </>
-  ) : (
-    <>
-      <span className="cs-hd-chan-chu">Liên kết dùng được tới khi hoá đơn bị huỷ.</span>
-      <button type="button" className="cs-hd-btn-phu" onClick={onDong}>Đóng</button>
     </>
   )
 
@@ -295,22 +252,9 @@ export function HopChiaSeHd({ hd, t, onDong, toast }: { hd: HdDaXuat; t: TtXem; 
           </svg>
           Email
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'link'}
-          className={`cs-hd-tab${tab === 'link' ? ' chon' : ''}`}
-          onClick={() => setTab('link')}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
-            <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
-          </svg>
-          Liên kết
-        </button>
       </div>
 
-      <div className={`cs-hd-than${tab === 'link' ? ' tab-link' : ''}`}>
+      <div className="cs-hd-than">
         {tab === 'chat' && (
           <>
             <div className="cs-hd-nhan">Chọn ứng dụng</div>
@@ -427,64 +371,6 @@ export function HopChiaSeHd({ hd, t, onDong, toast }: { hd: HdDaXuat; t: TtXem; 
                   <span className="cs-hd-tag-xml">XML</span>
                   <span className="cs-hd-dinh-kem-chu">File gốc có chữ ký</span>
                 </label>
-              </div>
-            </div>
-          </>
-        )}
-
-        {tab === 'link' && (
-          <>
-            <div className="cs-hd-qr-card">
-              <div ref={qrKhungRef} className="cs-hd-qr-box">
-                <MaQr so={hd.so} />
-              </div>
-              <div className="cs-hd-qr-phai">
-                <div className="cs-hd-qr-tieude">Khách quét mã để xem hoá đơn</div>
-                <div className="cs-hd-qr-phu">Mở trang tra cứu, xem và tải PDF, XML. Không cần tài khoản.</div>
-                <div className="cs-hd-qr-nuts">
-                  <button type="button" className="cs-hd-btn-qr" onClick={taiQr}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#363636" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-                    </svg>
-                    Tải mã QR
-                  </button>
-                  <button type="button" className="cs-hd-btn-qr" onClick={inQr}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#363636" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                      <path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M8 14h8v7H8z" />
-                    </svg>
-                    In mã
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <label className="cs-hd-nhom">
-              <span className="cs-hd-nhan">Liên kết tra cứu</span>
-              <div className="cs-hd-lk-hang">
-                <input
-                  type="text"
-                  readOnly
-                  className="cs-hd-inp cs-hd-lk-inp"
-                  value={lienKet}
-                />
-                <button type="button" className="cs-hd-btn-chep" onClick={saoChepLienKet}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect x="8" y="8" width="12" height="12" rx="2" />
-                    <path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
-                  </svg>
-                  {daChepLk ? 'Đã sao chép' : 'Sao chép'}
-                </button>
-              </div>
-            </label>
-
-            <div className="cs-hd-2-o">
-              <div className="cs-hd-o-nho">
-                <span className="cs-hd-o-nhan">Mã tra cứu</span>
-                <span className="cs-hd-o-gt ma-tc">{hd.traCuu || 'Chưa có'}</span>
-              </div>
-              <div className="cs-hd-o-nho">
-                <span className="cs-hd-o-nhan">Trang tra cứu</span>
-                <span className="cs-hd-o-gt">{NCC_HDDT}</span>
               </div>
             </div>
           </>

@@ -1681,7 +1681,7 @@ Chưa chốt: đơn chờ thanh toán giữ 24 giờ; phí triển khai có ch�
 - Bấm một tên thì sang danh sách của ứng dụng người đó dùng, tên đã tích sẵn. Bấm một ứng dụng thì chưa tích ai, phải chọn người mới gửi được.
 - Bản demo dùng tên người giả và không gửi thật. Lưu file PDF thì tải file thật.
 - Bản app thật: app không đọc được danh bạ Zalo, Messenger. Dev gọi bảng chia sẻ có sẵn của iPhone, Android kèm file PDF, máy tự gợi ý tên người và ứng dụng.
-- Web giữ hộp chia sẻ ba tab như cũ (T874).
+- Web giữ hộp chia sẻ riêng (T874). Trum chốt 30/12/2026: bỏ tab Liên kết, còn Ứng dụng chat và Email (T1209).
 
 ## QD158. Thứ tự nhóm ở màn Báo cáo (28/12/2026)
 

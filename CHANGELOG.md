@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 30/12/2026
 
+- T1209: Web, hộp Gửi hoá đơn điện tử bỏ tab Liên kết, còn hai tab Ứng dụng chat và Email.
 - T1208: Kết nối từ FABi và Thêm đơn vị kế toán, web và điện thoại: vào phần mềm thì công tắc Đồng bộ tiền bán hàng bật sẵn, Đồng bộ thu chi FABi tắt sẵn, tự bật ở danh mục Cửa hàng. Màn kết nối bỏ dòng số phiếu thu, chi sẽ lấy về.
 - T1207: Web gói Standard, Thu chi: hộp Đồng bộ thu chi từ FABi đổi tên thành Đồng bộ tiền từ FABi, rộng hơn, cửa hàng hiện dạng bảng. Mỗi cửa hàng có công tắc Tiền bán hàng, Thu chi. Loại nào đang tắt trong danh mục Cửa hàng thì không hiện ở hộp này.
 - T1206: Web và điện thoại gói Pro, TT99 và TT133: nhóm báo cáo Công nợ có thêm Thẻ chi tiết công nợ, ghi từng chứng từ của mỗi đối tượng (Nội dung là ghi chú trên chứng từ) kèm số dư đầu kỳ, cuối kỳ. Ở Bảng tổng hợp phát sinh công nợ, bấm mã đối tượng (web bấm đúp dòng cũng được) thì mở thẻ ở tab mới, chọn sẵn tài khoản, đối tượng, cửa hàng, khoảng thời gian đang xem.
