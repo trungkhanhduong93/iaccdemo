@@ -58536,3 +58536,17 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 
 /* ── Sổ chi phí trên điện thoại: thẻ tổng 2 ô (T1203) ── */
 .m-so-dong-tong.hai-o { grid-template-columns: repeat(2, 1fr); }
+
+/* ── Đồng bộ IVT ở phân hệ Kho (T1211) ── */
+.chc-o.chc-gom-the { position: relative; flex-wrap: nowrap; height: 36px; min-height: 36px; }
+.chc-gom-the .chc-chips-gom { flex-wrap: nowrap; overflow: hidden; }
+.chc-gom-the .chc-chips-gom .chc-chip { flex: 0 1 auto; }
+.chc-gom-the .chc-chips-gom .chc-chip-so { flex: none; }
+.chc-chips-meas { position: absolute; left: 0; top: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; flex-wrap: nowrap; white-space: nowrap; }
+.chc-dong.khoa, .chc-m-dong.khoa { cursor: not-allowed; }
+.chc-dong.khoa:hover, .chc-m-dong.khoa:hover { background: transparent; }
+.chc-dong.khoa .chc-cb, .chc-m-dong.khoa .chc-cb { opacity: .5; cursor: not-allowed; }
+.chc-dong.khoa .chc-dong-ten, .chc-dong.khoa .chc-dong-ma,
+.chc-m-dong.khoa .chc-m-dong-ten, .chc-m-dong.khoa .chc-m-dong-ma { color: var(--faint); }
+.chc-khoa-nhan { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--orange-d); background: var(--orange-t); border: 1px solid var(--orange-b); border-radius: 4px; padding: 0 5px; margin-left: 6px; vertical-align: middle; }
+.pop-chc.chc-pop-gom .chc-than-hai-cot { height: 340px; }

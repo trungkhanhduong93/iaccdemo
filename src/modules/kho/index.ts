@@ -128,18 +128,25 @@ const chiGoiPro = (ds: ScreenDef[]) => ds.map(sc => CHI_GOI_PRO.includes(sc.code
 
 /** Tab Chứng từ kho (đứng sau Quy trình): danh sách mọi chứng từ sinh luồng nhập, xuất kho của mã hàng theo dõi tồn kho, gộp từ các nguồn nhập, xuất */
 const CT_KHO: ScreenDef = { slug: 'chung-tu-kho', ten: 'Chứng từ kho tổng hợp', ngan: 'Chứng từ kho', nhom: 'Chứng từ', kind: 'report', tab: true, icon: 'list', goi: ['PL', 'PR'],   // Standard không có (T989)
-  report: { kieu: 'bangke', theoCn: true, ...chungTuKho(goi => [...nx(NHAP(goi), 'Nhập'), ...nx(XUAT(), 'Xuất')]) } }
+  report: { kieu: 'bangke', theoCn: true, ...chungTuKho(goi => [...nx(NHAP(goi), 'Nhập'), ...nx([...XUAT(), ...(goi === 'PR' ? [phieuSxKho('xsc'), phieuSxKho('xcb')] : [])], 'Xuất')]) } }
 
-/** Tab Kho ẩn khỏi thanh tab mọi gói, đường dẫn vẫn mở được (báo cáo, sơ đồ quy trình còn trỏ tới).
+/** Tab Kho ẩn khỏi thanh tab, đường dẫn vẫn mở được (báo cáo, sơ đồ quy trình còn trỏ tới).
  *  Bỏ hẳn: Xuất bán hàng, Công thức sơ chế, Công thức chế biến, Bổ sung giá nhập, Giá thành đơn giản, Định mức tồn.
- *  Ẩn tạm chờ làm logic: Xuất, Nhập sơ chế; Xuất, Nhập chế biến; Xuất chuyển kho */
-const AN_TAB = ['5.1.2-2', '5.1.5', '9.1.3', '5.1.11', '5.1.8', '5.1.13', '5.1.6', '5-1-6-2', '5.1.3', '5-1-3-2', '5-1-4-3']
-const anTabKho = (ds: ScreenDef[]) => ds.map(sc => AN_TAB.includes(sc.code ?? sc.slug) || AN_TAB.includes(sc.slug) ? { ...sc, anTab: ['S' as const, 'PL' as const, 'PR' as const] } : sc)
+ *  Ẩn ở Standard, Plus (đã mở ở Pro, T1211): Xuất, Nhập sơ chế; Xuất, Nhập chế biến.
+ *  Ẩn tạm chờ làm logic: Xuất chuyển kho */
+const AN_TAB = ['5.1.2-2', '5.1.5', '9.1.3', '5.1.11', '5.1.8', '5.1.13', '5-1-4-3']
+const AN_TAB_SX = ['5.1.6', '5-1-6-2', '5.1.3', '5-1-3-2']
+const anTabKho = (ds: ScreenDef[]) => ds.map(sc => {
+  const k = sc.code ?? sc.slug
+  if (AN_TAB.includes(k) || AN_TAB.includes(sc.slug)) return { ...sc, anTab: ['S' as const, 'PL' as const, 'PR' as const] }
+  if (AN_TAB_SX.includes(k) || AN_TAB_SX.includes(sc.slug)) return { ...sc, anTab: ['S' as const, 'PL' as const] }
+  return sc
+})
 
 const sauKiemKe = (ds: ScreenDef[]) => { const i = ds.findIndex(x => x.slug === '5-1-10'); return [...ds.slice(0, i + 1), DIEU_CHINH, ...ds.slice(i + 1)] }
 
-/** Thứ tự tab Kho: Quy trình, Nhập kho, Nhập điều chuyển, Xuất điều chuyển, Xuất huỷ, Xuất khác, Kiểm kê, Chứng từ kho, Tính giá vốn, Tồn kho ban đầu, Báo cáo */
-const THU_TU_TAB = ['quy-trinh', '5-1-1', '5-1-4-2', '5-1-4', '5-1-2-3', '5-1-2-4', '5-1-10', 'chung-tu-kho', '5-1-7', '5-1-12']
+/** Thứ tự tab Kho: Quy trình, Nhập kho, Nhập điều chuyển, Xuất điều chuyển, Xuất sơ chế, Nhập sơ chế, Xuất sản xuất, Nhập sản phẩm (Pro), Xuất huỷ, Xuất khác, Kiểm kê, Chứng từ kho, Tính giá vốn, Tồn kho ban đầu, Báo cáo */
+const THU_TU_TAB = ['quy-trinh', '5-1-1', '5-1-4-2', '5-1-4', '5-1-6', '5-1-6-2', '5-1-3', '5-1-3-2', '5-1-2-3', '5-1-2-4', '5-1-10', 'chung-tu-kho', '5-1-7', '5-1-12']
 
 const kho: ModuleDef = {
   key: 'kho', ten: 'Kho hàng', ngan: 'Kho', icon: 'box', mod: 4,

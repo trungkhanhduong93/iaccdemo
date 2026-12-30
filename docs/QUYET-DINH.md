@@ -1552,7 +1552,7 @@ Trum chốt 25/12/2026, việc T1126 đến T1132. Số QD144 để cho T1124.
 
 Trum chốt 25/12/2026, việc T1134. Thay ý "không tải mua hàng từ iPOS Inventory" của T64 và ý "phiếu thu chi FABi không xoá được" của T283.
 
-- Gói Standard có nút Đồng bộ IVT ở danh sách Mua hàng và danh sách Kiểm kê. Plus, Pro giữ màn Đặt lịch, không có nút này.
+- Gói Standard có nút Đồng bộ IVT ở danh sách Mua hàng và danh sách Kiểm kê. Plus, Pro giữ màn Đặt lịch, không có nút này. (Plus, Pro: thay bằng QD165)
 - Phiếu nhập mua IVT thành phiếu Mua hàng, chưa thanh toán. Không lấy phiếu thanh toán công nợ của IVT (Trum bỏ ngày 25/12/2026, T1136): phiếu chi về Accounting không đánh dấu được phiếu nhập mua nào đã trả.
 - Phiếu kiểm kê IVT lấy cột tồn thực tế thành phiếu Kiểm kê. Accounting tự sinh phiếu xuất điều chỉnh khi thiếu, nhập điều chỉnh khi thừa.
 - Nhà cung cấp, hàng hoá chưa có thì Accounting tạo theo mã IVT.
@@ -1810,4 +1810,17 @@ Theo mục 8.1 bản thiết kế QD134 (T1058). Mức mặc định do agent đ
 - Không có quyền vẫn mở xem được công thức, xem trước, lịch sử. Các nút lưu, thêm, xoá, khôi phục, cấu hình cột ẩn đi.
 - Cấu hình cột của báo cáo tự tạo cần quyền này vì sửa vào mẫu chung của đơn vị. Cột tính ở báo cáo thường (QD135) không cần.
 
-## QD165. Đồng bộ IVT ở phân hệ Kho gói Plus, Pro (đang soạn)
+## QD165. Đồng bộ IVT ở phân hệ Kho gói Plus, Pro (30/12/2026)
+
+Trum chốt 30/12/2026, việc T1211. Thay ý "Plus, Pro không có nút này" của QD146. Gói Standard giữ nguyên QD146.
+
+- Nút Đồng bộ IVT nằm cạnh nút Hướng dẫn, một nút cho cả phân hệ Kho, kèm nhãn vàng đếm phiếu IVT chưa đồng bộ. Chỉ có trên máy tính.
+- Hộp đồng bộ dùng chung giao diện với các hộp khác, thêm ô Loại chứng từ dạng bảng chọn hai cột. Mặc định tích hết.
+- Pro có 14 loại. Plus có 10 loại, 4 loại sơ chế và sản xuất hiện mờ, gắn nhãn Pro.
+- Gói Pro mở lại 4 tab Xuất sơ chế, Nhập sơ chế, Xuất sản xuất, Nhập sản phẩm.
+- Xuất bán hàng của IVT là bán không bấm từ POS, khác Xuất bán POS. Mỗi phiếu về Accounting thành hai phiếu: Bán hàng (đã thu tiền mặt) và Xuất kho bán hàng. Xuất bán POS không có trong hộp.
+- Điều chuyển của IVT luôn về Xuất điều chuyển và Nhập điều chuyển.
+- Thanh toán công nợ thành phiếu chi, trừ vào Còn nợ của đúng phiếu mua cùng mã IVT. Quỹ tiền mặt về Chi tiền mặt, quỹ ngân hàng về Chi ngân hàng. Danh sách quỹ của IVT và Accounting giống nhau.
+- Phiếu mua chưa về thì phiếu chi nằm ở bảng chờ, có ghi lý do. Phiếu thuộc kỳ đã khoá sổ cũng chờ.
+- Phiếu đồng bộ chỉ xem và xoá. Phiếu đã xoá chỉ về lại khi tích "Đồng bộ lại phiếu đã có", giữ số cũ.
+- Phiếu đồng bộ đã ghi sổ vẫn xoá được, khác phiếu lập tay. Phiếu còn chứng từ tham chiếu thì xoá chứng từ kia trước. Cặp Xuất, Nhập điều chuyển đã nhập kho theo luật chung, không xoá.

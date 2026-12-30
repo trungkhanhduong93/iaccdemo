@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1211 | Đồng bộ IVT ở phân hệ Kho gói Plus, Pro: chọn loại chứng từ, phiếu về đúng màn, thanh toán công nợ về phiếu chi theo quỹ (QD165) | Trum | 30/12/2026 | `2026-12-30-trum-dong-bo-ivt-kho.md` |
 | T1201 | Báo cáo 2.2.2 theo mẫu S38-DN, S19-DNN; 8.2.1 theo cách tính còn lại mới; 5.2.5 tính thực tế xuất từ tồn kiểm kê; cột Năm trước đổi thành Kỳ trước (QD161) | Trum | 30/12/2026 | `2026-12-30-trum-bao-cao-qd161.md` |
 | T1203 | Báo cáo 10.4.3 trên điện thoại hiện toàn số 0 | Trum | 30/12/2026 | `2026-12-30-trum-so-chi-phi-dien-thoai.md` |
 | T1195 | Web, thẻ chi phí phân bổ dư đầu kỳ thêm mới không hiện trong danh sách; số thẻ thống nhất 5 chữ số | Trum | 30/12/2026 | `2026-12-30-trum-the-du-dau-ky.md` |

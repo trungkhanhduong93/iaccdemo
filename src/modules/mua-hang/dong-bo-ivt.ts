@@ -20,7 +20,7 @@ const TIEN_TO: Record<LoaiIvt, string> = { nm: 'MH', kk: 'KK' }
 
 /** Phiếu đồng bộ về chỉ xem và xoá, không sửa: thu chi FABi ở mọi gói, phiếu IVT ở gói Standard (QD146) */
 export const laPhieuDongBo = (modKey: string, r: Row | undefined, goi: Goi) =>
-  (modKey === 'tien' && r?.nguon === 'FABi') || (goi === 'S' && r?.nguon === 'IVT')
+  (modKey === 'tien' && r?.nguon === 'FABi') || (goi === 'S' ? r?.nguon === 'IVT' : String(r?.id ?? '').startsWith('ivt-'))
 
 // ── Dữ liệu mẫu trên IVT ──
 const p2 = (n: number) => String(n).padStart(2, '0')
@@ -54,7 +54,7 @@ function dongMua(p: PhieuIvt): Dong[] {
   })
 }
 
-function taoDanhMucThieu(ncc: { ma: string }, dong: Dong[]) {
+export function taoDanhMucThieu(ncc: { ma: string }, dong: Dong[]) {
   const thieu = (dm: string, ma: string) => !getAllCatalogRows(dm).some(x => x.ma === ma)
   const n = DS_NCC.find(x => x.ma === ncc.ma)
   if (n && thieu('1.5', n.ma)) addCatalogRow('1.5', { ...n, loai: 'Nhà cung cấp', dongY: true, _tt: 1 })

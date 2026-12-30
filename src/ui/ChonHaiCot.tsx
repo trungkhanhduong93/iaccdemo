@@ -1,15 +1,20 @@
 // Component chọn hai cột (Chưa chọn | Đã chọn) dùng chung (T380, T381)
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Popover } from './Dropdown'
 import { Icon } from './Icon'
 import { fold } from './format'
 import { useLaMobile } from './mobile/useLaMobile'
+import { heSoZoom } from './zoom'
 
 export interface MucHaiCot {
   v: string
   t?: string
   ma?: string
+  /** Dòng phụ thay cho "Mã: …" khi truyền chuỗi sẵn (T1211) */
+  phu?: string
+  /** Nhãn khoá (vd "Pro"): dòng mờ, gắn nhãn, không chọn được (T1211) */
+  khoa?: string
 }
 
 export interface ChonHaiCotProps {
@@ -27,6 +32,8 @@ export interface ChonHaiCotProps {
   chip?: boolean
   /** Hiện thẻ tên đã chọn có nút x, để trống hiện goiY màu xám (T751) */
   the?: boolean
+  /** Cùng the: thẻ nằm trên một dòng, dư gom thành thẻ +N (T1211) */
+  gomThe?: boolean
   /** Cùng chip: ghi đủ tên đã chọn, cách nhau dấu phẩy, ô cao theo nội dung (T1102) */
   dayDu?: boolean
   /** Cùng dayDu: ô chỉ ghi giá trị (vd số tài khoản) cách nhau dấu phẩy, không ghi tên */
@@ -46,6 +53,7 @@ export function ChonHaiCot({
   disabled = false,
   chip = false,
   the = false,
+  gomThe = false,
   dayDu = false,
   chiGiaTri = false,
 }: ChonHaiCotProps) {
@@ -55,22 +63,26 @@ export function ChonHaiCot({
   const [timPhai, setTimPhai] = useState('')
   const [timMobi, setTimMobi] = useState('')
   const nutRef = useRef<HTMLDivElement>(null)
+  const chipsRef = useRef<HTMLDivElement>(null)
+  const measRef = useRef<HTMLDivElement>(null)
   const cbAllMobiRef = useRef<HTMLInputElement>(null)
+  const [soTheHien, setSoTheHien] = useState(0)
+  const [rongPop, setRongPop] = useState<number | undefined>(undefined)
 
   // Chuẩn hoá danh sách mục
-  const danhSach = useMemo((): { v: string; t: string; ma?: string }[] => {
+  const danhSach = useMemo((): { v: string; t: string; ma?: string; phu?: string; khoa?: string }[] => {
     return ds.map(item => {
       if (typeof item === 'string') {
         const ma = maDs ? maDs(item) : undefined
         return { v: item, t: item, ma: ma || undefined }
       }
       const ma = item.ma || (maDs ? maDs(item.v) : undefined)
-      return { v: item.v, t: item.t ?? item.v, ma: ma || undefined }
+      return { v: item.v, t: item.t ?? item.v, ma: ma || undefined, phu: item.phu || undefined, khoa: item.khoa || undefined }
     })
   }, [ds, maDs])
 
   const giaTriHopLe = useMemo(() => {
-    const tapHop = new Set(danhSach.map(x => x.v))
+    const tapHop = new Set(danhSach.filter(x => !x.khoa).map(x => x.v))
     return value.filter(v => tapHop.has(v))
   }, [value, danhSach])
 
@@ -84,33 +96,33 @@ export function ChonHaiCot({
     return giaTriHopLe.map(v => banDo.get(v)!).filter(Boolean)
   }, [danhSach, giaTriHopLe])
 
-  // Lọc tìm kiếm không dấu theo tên hoặc mã trên web
+  // Lọc tìm kiếm không dấu theo tên, mã hoặc dòng phụ trên web
   const chuaChonLoc = useMemo(() => {
     const tu = fold(timTrai.trim())
     if (!tu) return chuaChon
-    return chuaChon.filter(x => fold(x.t).includes(tu) || (x.ma && fold(x.ma).includes(tu)))
+    return chuaChon.filter(x => fold(x.t).includes(tu) || (x.ma && fold(x.ma).includes(tu)) || (x.phu && fold(x.phu).includes(tu)))
   }, [chuaChon, timTrai])
 
   const daChonLoc = useMemo(() => {
     const tu = fold(timPhai.trim())
     if (!tu) return daChon
-    return daChon.filter(x => fold(x.t).includes(tu) || (x.ma && fold(x.ma).includes(tu)))
+    return daChon.filter(x => fold(x.t).includes(tu) || (x.ma && fold(x.ma).includes(tu)) || (x.phu && fold(x.phu).includes(tu)))
   }, [daChon, timPhai])
 
   // Lọc tìm kiếm trên điện thoại (danh sách một cột)
   const dsMobiLoc = useMemo(() => {
     const tu = fold(timMobi.trim())
     if (!tu) return danhSach
-    return danhSach.filter(x => fold(x.t).includes(tu) || (x.ma && fold(x.ma).includes(tu)))
+    return danhSach.filter(x => fold(x.t).includes(tu) || (x.ma && fold(x.ma).includes(tu)) || (x.phu && fold(x.phu).includes(tu)))
   }, [danhSach, timMobi])
 
-  const cacMucMobiHienTai = useMemo(() => dsMobiLoc.map(x => x.v), [dsMobiLoc])
+  const cacMucMobiMoKhoa = useMemo(() => dsMobiLoc.filter(x => !x.khoa).map(x => x.v), [dsMobiLoc])
   const soDaChonMobi = useMemo(() => {
-    return cacMucMobiHienTai.filter(v => giaTriHopLe.includes(v)).length
-  }, [cacMucMobiHienTai, giaTriHopLe])
+    return cacMucMobiMoKhoa.filter(v => giaTriHopLe.includes(v)).length
+  }, [cacMucMobiMoKhoa, giaTriHopLe])
 
-  const isAllMobi = cacMucMobiHienTai.length > 0 && soDaChonMobi === cacMucMobiHienTai.length
-  const isHalfMobi = soDaChonMobi > 0 && soDaChonMobi < cacMucMobiHienTai.length
+  const isAllMobi = cacMucMobiMoKhoa.length > 0 && soDaChonMobi === cacMucMobiMoKhoa.length
+  const isHalfMobi = soDaChonMobi > 0 && soDaChonMobi < cacMucMobiMoKhoa.length
 
   useEffect(() => {
     if (cbAllMobiRef.current) {
@@ -127,17 +139,20 @@ export function ChonHaiCot({
   }, [mo])
 
   const them = useCallback((v: string) => {
+    const muc = danhSach.find(x => x.v === v)
+    if (!muc || muc.khoa) return
     if (!giaTriHopLe.includes(v)) {
       onChange([...giaTriHopLe, v])
     }
-  }, [giaTriHopLe, onChange])
+  }, [danhSach, giaTriHopLe, onChange])
 
   const bo = useCallback((v: string) => {
     onChange(giaTriHopLe.filter(x => x !== v))
   }, [giaTriHopLe, onChange])
 
   const chonTatCaTrai = useCallback(() => {
-    const cacMuc = chuaChonLoc.map(x => x.v)
+    const cacMuc = chuaChonLoc.filter(x => !x.khoa).map(x => x.v)
+    if (cacMuc.length === 0) return
     const moi = Array.from(new Set([...giaTriHopLe, ...cacMuc]))
     onChange(moi)
   }, [chuaChonLoc, giaTriHopLe, onChange])
@@ -148,25 +163,81 @@ export function ChonHaiCot({
     onLamMoi?.()
   }, [onLamMoi])
 
-  // Bật/tắt tất cả trên điện thoại (chỉ áp dụng cho các mục đang hiển thị theo từ khoá tìm kiếm)
+  // Bật/tắt tất cả trên điện thoại (chỉ áp dụng cho các mục đang hiển thị theo từ khoá tìm kiếm, bỏ qua mục khoá)
   const toggleTatCaMobi = useCallback(() => {
     if (isAllMobi) {
-      const boSet = new Set(cacMucMobiHienTai)
+      const boSet = new Set(cacMucMobiMoKhoa)
       onChange(giaTriHopLe.filter(v => !boSet.has(v)))
     } else {
-      const moi = Array.from(new Set([...giaTriHopLe, ...cacMucMobiHienTai]))
+      const moi = Array.from(new Set([...giaTriHopLe, ...cacMucMobiMoKhoa]))
       onChange(moi)
     }
-  }, [isAllMobi, cacMucMobiHienTai, giaTriHopLe, onChange])
+  }, [isAllMobi, cacMucMobiMoKhoa, giaTriHopLe, onChange])
 
   // Bật/tắt 1 mục trên điện thoại
   const toggleMobi = useCallback((v: string) => {
+    const muc = danhSach.find(x => x.v === v)
+    if (!muc || muc.khoa) return
     if (giaTriHopLe.includes(v)) {
       onChange(giaTriHopLe.filter(x => x !== v))
     } else {
       onChange([...giaTriHopLe, v])
     }
-  }, [giaTriHopLe, onChange])
+  }, [danhSach, giaTriHopLe, onChange])
+
+  // Đo bề rộng để gom thẻ dư thành +N khi dùng gomThe
+  const tinhSoThe = useCallback(() => {
+    if (!the || !gomThe) return
+    if (daChon.length === 0) { setSoTheHien(0); return }
+    const khung = chipsRef.current
+    const doDom = measRef.current
+    if (!khung || !doDom) return
+    const rong = khung.clientWidth
+    if (rong <= 0) return
+    const dsCon = Array.from(doDom.children) as HTMLElement[]
+    const n = daChon.length
+    const gap = parseFloat(getComputedStyle(doDom).columnGap) || 4
+    const rongThe = dsCon.slice(0, n).map(el => el.offsetWidth)
+    const w1 = dsCon[n]?.offsetWidth ?? 32
+    const w2 = dsCon[n + 1]?.offsetWidth ?? 40
+    const tongTruoc = [0]
+    for (let i = 0; i < n; i++) tongTruoc.push(tongTruoc[i] + rongThe[i])
+    if (tongTruoc[n] + (n - 1) * gap <= rong) {
+      setSoTheHien(n)
+      return
+    }
+    let chonK = 1
+    for (let k = n - 1; k >= 1; k--) {
+      const du = n - k
+      const rongPlus = du >= 10 ? w2 : w1
+      if (tongTruoc[k] + k * gap + rongPlus <= rong) {
+        chonK = k
+        break
+      }
+    }
+    setSoTheHien(chonK)
+  }, [the, gomThe, daChon])
+
+  useLayoutEffect(() => {
+    if (!the || !gomThe) return
+    tinhSoThe()
+    const khung = chipsRef.current
+    if (!khung || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => tinhSoThe())
+    ro.observe(khung)
+    return () => ro.disconnect()
+  }, [the, gomThe, daChon, disabled, tinhSoThe])
+
+  useLayoutEffect(() => {
+    if (!mo || !gomThe || !nutRef.current) return
+    const capNhat = () => {
+      if (!nutRef.current) return
+      setRongPop(Math.round(nutRef.current.getBoundingClientRect().width / heSoZoom()))
+    }
+    capNhat()
+    window.addEventListener('resize', capNhat)
+    return () => window.removeEventListener('resize', capNhat)
+  }, [mo, gomThe])
 
   // Chuỗi hiển thị rút gọn bên ngoài ô (áp dụng chung cả Web lẫn Mobile):
   // Chọn 1 hiện mã đó (hoặc tên nếu không có mã); chọn nhiều hiện mã đầu + ' +N <đơn vị>'; chưa chọn hiện gợi ý
@@ -193,11 +264,13 @@ export function ChonHaiCot({
     return `${maDau} +${n}${donVi}`
   }, [giaTriHopLe, daChon, nhan])
 
+  const coMucMoKhoa = chuaChonLoc.some(x => !x.khoa)
+
   // Cột bên trái trên web: Chưa chọn
   const cotTrai = (
     <div className="chc-cot chc-cot-trai">
       <div className="chc-cot-dau">
-        <span className="chc-cot-tieu-de">Chưa chọn</span>
+        <span className="chc-cot-tieu-de">Chưa chọn{gomThe && chuaChon.length > 0 ? ` (${chuaChon.length})` : ''}</span>
         {(onLamMoi || !the) && (
           <button
             type="button"
@@ -220,42 +293,49 @@ export function ChonHaiCot({
           onChange={e => setTimTrai(e.target.value)}
         />
       </div>
-      <div
-        className="chc-chon-tat-ca"
-        role="button"
-        tabIndex={0}
-        onClick={chonTatCaTrai}
-        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chonTatCaTrai() } }}
-      >
-        <input
-          type="checkbox"
-          className="chc-cb"
-          checked={chuaChonLoc.length > 0 && chuaChonLoc.every(x => giaTriHopLe.includes(x.v))}
-          readOnly
-          tabIndex={-1}
-        />
-        <span>Chọn tất cả{chip ? ` ${chuaChonLoc.length}` : ''}</span>
-      </div>
+      {(!gomThe || coMucMoKhoa) && (
+        <div
+          className="chc-chon-tat-ca"
+          role="button"
+          tabIndex={0}
+          onClick={chonTatCaTrai}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chonTatCaTrai() } }}
+        >
+          <input
+            type="checkbox"
+            className="chc-cb"
+            checked={coMucMoKhoa && chuaChonLoc.filter(x => !x.khoa).every(x => giaTriHopLe.includes(x.v))}
+            readOnly
+            tabIndex={-1}
+          />
+          <span>Chọn tất cả{chip ? ` ${chuaChonLoc.length}` : ''}</span>
+        </div>
+      )}
       <div className="chc-ds">
         {chuaChonLoc.map(x => (
           <div
             key={x.v}
-            className="chc-dong"
+            className={`chc-dong${x.khoa ? ' khoa' : ''}`}
             role="button"
-            tabIndex={0}
-            onClick={() => them(x.v)}
-            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); them(x.v) } }}
+            tabIndex={x.khoa ? -1 : 0}
+            aria-disabled={x.khoa ? true : undefined}
+            onClick={() => { if (!x.khoa) them(x.v) }}
+            onKeyDown={e => { if (!x.khoa && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); them(x.v) } }}
           >
             <input
               type="checkbox"
               className="chc-cb"
               checked={false}
+              disabled={Boolean(x.khoa)}
               readOnly
               tabIndex={-1}
             />
             <div className="chc-dong-nd">
-              <div className="chc-dong-ten">{x.t}</div>
-              {x.ma && <div className="chc-dong-ma">Mã: {x.ma}</div>}
+              <div className="chc-dong-ten">
+                {x.t}
+                {x.khoa && <em className="chc-khoa-nhan">{x.khoa}</em>}
+              </div>
+              {x.phu ? <div className="chc-dong-ma">{x.phu}</div> : x.ma && <div className="chc-dong-ma">Mã: {x.ma}</div>}
             </div>
           </div>
         ))}
@@ -270,7 +350,7 @@ export function ChonHaiCot({
   const cotPhai = (
     <div className="chc-cot chc-cot-phai">
       <div className="chc-cot-dau">
-        <span className="chc-cot-tieu-de">{chip ? `Đã chọn (${giaTriHopLe.length})` : 'Đã chọn'}</span>
+        <span className="chc-cot-tieu-de">{chip || gomThe ? `Đã chọn (${giaTriHopLe.length})` : 'Đã chọn'}</span>
         {(chip || the) && (
           <button
             type="button"
@@ -311,7 +391,7 @@ export function ChonHaiCot({
             />
             <div className="chc-dong-nd">
               <div className="chc-dong-ten">{x.t}</div>
-              {x.ma && <div className="chc-dong-ma">Mã: {x.ma}</div>}
+              {x.phu ? <div className="chc-dong-ma">{x.phu}</div> : x.ma && <div className="chc-dong-ma">Mã: {x.ma}</div>}
             </div>
           </div>
         ))}
@@ -322,6 +402,8 @@ export function ChonHaiCot({
     </div>
   )
 
+  const soHien = gomThe ? Math.min(soTheHien, daChon.length) : daChon.length
+
   return (
     <>
       <div
@@ -331,7 +413,7 @@ export function ChonHaiCot({
         aria-expanded={mo}
         aria-haspopup="dialog"
         aria-label={nhan}
-        className={`inp chc-o ${btnClass} ${className}${the ? ' chc-the-mode' : chip ? ' chc-chip-mode' : ''}${mo ? ' open' : ''}${disabled ? ' disabled' : ''}`}
+        className={`inp chc-o ${btnClass} ${className}${the ? ' chc-the-mode' : chip ? ' chc-chip-mode' : ''}${the && gomThe ? ' chc-gom-the' : ''}${mo ? ' open' : ''}${disabled ? ' disabled' : ''}`}
         onClick={() => { if (!disabled) setMo(o => !o) }}
         onKeyDown={e => {
           if (!disabled && (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === ' ')) {
@@ -345,10 +427,10 @@ export function ChonHaiCot({
             {daChon.length === 0 ? (
               <span className="chc-goi-y">{goiY}</span>
             ) : (
-              <div className="chc-chips">
-                {daChon.map(x => (
+              <div ref={chipsRef} className={`chc-chips${gomThe ? ' chc-chips-gom' : ''}`}>
+                {daChon.slice(0, soHien).map(x => (
                   <span className="chc-chip" key={x.v}>
-                    <span className="chc-chip-ten" title={x.ma ? `${x.t} (${x.ma})` : x.t}>{x.t}</span>
+                    <span className="chc-chip-ten" title={x.phu ? `${x.t} · ${x.phu}` : x.ma ? `${x.t} (${x.ma})` : x.t}>{x.t}</span>
                     {!disabled && (
                       <button
                         type="button"
@@ -365,6 +447,23 @@ export function ChonHaiCot({
                     )}
                   </span>
                 ))}
+                {gomThe && soHien < daChon.length && (
+                  <span className="chc-chip chc-chip-so" title={daChon.slice(soHien).map(x => x.t).join(', ')}>
+                    +{daChon.length - soHien}
+                  </span>
+                )}
+              </div>
+            )}
+            {gomThe && daChon.length > 0 && (
+              <div ref={measRef} className="chc-chips chc-chips-meas" aria-hidden="true">
+                {daChon.map(x => (
+                  <span className="chc-chip" key={x.v}>
+                    <span className="chc-chip-ten">{x.t}</span>
+                    {!disabled && <span className="chc-chip-x"><Icon n="x" className="ic xs" /></span>}
+                  </span>
+                ))}
+                <span className="chc-chip chc-chip-so">+8</span>
+                <span className="chc-chip chc-chip-so">+88</span>
               </div>
             )}
             <Icon n="chevd" className="ic sm chc-mui-ten" />
@@ -432,9 +531,9 @@ export function ChonHaiCot({
           anchor={nutRef}
           open={mo}
           onClose={() => setMo(false)}
-          width={chip ? 600 : 580}
+          width={gomThe ? rongPop : chip ? 600 : 580}
           role="dialog"
-          className={chip ? 'pop-chc chc-pop-loc' : 'pop-chc'}
+          className={chip ? 'pop-chc chc-pop-loc' : gomThe ? 'pop-chc chc-pop-gom' : 'pop-chc'}
         >
           <div className="chc-than-hai-cot">
             {cotTrai}
@@ -515,24 +614,29 @@ export function ChonHaiCot({
                 return (
                   <div
                     key={x.v}
-                    className={`chc-m-dong${isChon ? ' on' : ''}`}
+                    className={`chc-m-dong${isChon ? ' on' : ''}${x.khoa ? ' khoa' : ''}`}
                     role="button"
-                    tabIndex={0}
+                    tabIndex={x.khoa ? -1 : 0}
+                    aria-disabled={x.khoa ? true : undefined}
                     onClick={() => toggleMobi(x.v)}
-                    onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleMobi(x.v) } }}
+                    onKeyDown={e => { if (!x.khoa && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleMobi(x.v) } }}
                   >
                     <input
                       type="checkbox"
                       className="chc-cb chc-m-cb"
                       checked={isChon}
+                      disabled={Boolean(x.khoa)}
                       onChange={() => toggleMobi(x.v)}
                       onClick={e => e.stopPropagation()}
                       tabIndex={-1}
                       aria-label={x.t}
                     />
                     <div className="chc-m-dong-nd">
-                      <div className="chc-m-dong-ten">{x.t}</div>
-                      {x.ma && <div className="chc-m-dong-ma">Mã: {x.ma}</div>}
+                      <div className="chc-m-dong-ten">
+                        {x.t}
+                        {x.khoa && <em className="chc-khoa-nhan">{x.khoa}</em>}
+                      </div>
+                      {x.phu ? <div className="chc-m-dong-ma">{x.phu}</div> : x.ma && <div className="chc-m-dong-ma">Mã: {x.ma}</div>}
                     </div>
                   </div>
                 )

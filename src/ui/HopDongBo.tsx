@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChonKhoangNgay, type KhoangNgay } from './ChonNgay'
+import { ChonHaiCot, type MucHaiCot } from './ChonHaiCot'
 import { Popover } from './Dropdown'
 import { Icon } from './Icon'
 import { HopKetQuaDongBo, type KetQuaHop } from './HopKetQuaDongBo'
@@ -19,6 +20,7 @@ export interface KetQuaDongBo {
   tu: Date
   den: Date
   chon: string[]
+  loaiCt?: string[]
   mon: string[]
   lamLai: boolean
   tichPhu?: boolean
@@ -32,6 +34,7 @@ export interface HopDongBoProps {
   phu: string
   nhanDs: string
   ds: MucDongBo[]
+  loaiCt?: MucHaiCot[]    // ô chọn loại chứng từ (T1211)
   coMon?: boolean
   maTruocTen?: boolean    // danh sách hiện "phu (POS ID) · tên", một dòng; thiếu phu thì dùng ma
   dsMon?: string[]
@@ -65,6 +68,7 @@ export function HopDongBo({
   phu,
   nhanDs,
   ds,
+  loaiCt,
   coMon = false,
   maTruocTen = false,
   dsMon = [],
@@ -91,6 +95,7 @@ export function HopDongBo({
   }))
   const [tim, setTim] = useState('')
   const [chon, setChon] = useState<string[]>(chonSan)
+  const [loaiCtChon, setLoaiCtChon] = useState<string[]>(() => (loaiCt ?? []).filter(x => !x.khoa).map(x => x.v))
   const [con, setCon] = useState<Record<string, string[]>>(() => Object.fromEntries(ds.map(x => [x.ma, x.conSan ?? []])))
   const [mon, setMon] = useState<string[]>([])
   const [moMon, setMoMon] = useState(false)
@@ -208,8 +213,10 @@ export function HopDongBo({
     return dsMon.filter(m => m.toLowerCase().includes(q))
   }, [dsMon, timMon])
 
+  const thieuLoaiCt = Boolean(loaiCt) && loaiCtChon.length === 0
+
   const handleDongBo = () => {
-    if (chon.length === 0 || dangChay || (coLoaiPhieu && !loaiThu && !loaiChi)) return
+    if (chon.length === 0 || dangChay || thieuLoaiCt || (coLoaiPhieu && !loaiThu && !loaiChi)) return
     dungTimer()
     setHoiHuy(false)
     setKetQua(null)
@@ -221,6 +228,7 @@ export function HopDongBo({
       tu: khoangNgay.tu,
       den: khoangNgay.den,
       chon: [...chon],
+      ...(loaiCt ? { loaiCt: [...loaiCtChon] } : {}),
       mon: [...mon],
       lamLai,
       tichPhu: Boolean(tichPhuVal),
@@ -309,6 +317,22 @@ export function HopDongBo({
             <div className="hdb-nhan">Khoảng thời gian</div>
             <ChonKhoangNgay value={khoangNgay} onChange={setKhoangNgay} />
           </div>
+
+          {loaiCt && (
+            <div className="hdb-muc" data-hd="hdbLoaiCt">
+              <div className="hdb-nhan">Loại chứng từ</div>
+              <ChonHaiCot
+                the
+                gomThe
+                ds={loaiCt}
+                value={loaiCtChon}
+                onChange={setLoaiCtChon}
+                nhan="Loại chứng từ"
+                goiY="Chọn loại chứng từ"
+                disabled={dangChay}
+              />
+            </div>
+          )}
 
           {coLoaiPhieu && (
             <div className="hdb-muc" data-hd="hdbLoai">
@@ -662,7 +686,7 @@ export function HopDongBo({
               <button
                 type="button"
                 className="btn pri hdb-nut-chinh"
-                disabled={chon.length === 0 || dangChay || (coLoaiPhieu && !loaiThu && !loaiChi)}
+                disabled={chon.length === 0 || dangChay || thieuLoaiCt || (coLoaiPhieu && !loaiThu && !loaiChi)}
                 data-hd="hdbNut"
                 onClick={handleDongBo}
               >

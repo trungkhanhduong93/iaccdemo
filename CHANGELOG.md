@@ -4,6 +4,9 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 30/12/2026
 
+- T1211: Web gói Plus, Pro: phân hệ Kho có nút Đồng bộ IVT cạnh nút Hướng dẫn. Chọn loại chứng từ cần lấy, phiếu về đúng màn tương ứng. Phiếu thanh toán công nợ về Chi tiền mặt hoặc Chi ngân hàng theo quỹ, trừ vào Còn nợ của phiếu mua.
+- T1211: Web, Kho hàng: tab Chứng từ kho hiện cả phiếu vừa lập, vừa đồng bộ.
+- T1211: Web gói Pro: phân hệ Kho có lại 4 tab Xuất sơ chế, Nhập sơ chế, Xuất sản xuất, Nhập sản phẩm.
 - T1201: Web và điện thoại gói Pro, TT99 và TT133: có thêm Sổ chi tiết các tài khoản (2.2.2, mẫu S38-DN, S19-DNN) ghi số dư sau từng dòng, và Báo cáo chi tiết chi phí trả trước (8.2.1).
 - T1201: Đối chiếu xuất kho với định lượng (5.2.5) tính thực tế xuất từ tồn kiểm kê cuối kỳ. Mặt hàng chưa kiểm kê thì ghi "Chưa kiểm kê", không tính chênh lệch.
 - T1201: Báo cáo kết quả kinh doanh, Lưu chuyển tiền tệ: cột Năm nay, Năm trước đổi thành Kỳ này, Kỳ trước.

@@ -1169,7 +1169,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
     }
   }
 
-  // Xoá chứng từ (nút Xoá ở chân phiếu, Ctrl+Delete): cùng luật xoá với danh sách (QD32): kỳ đã khoá sổ không xoá, gói có ghi sổ chỉ xoá phiếu chưa ghi
+  // Xoá chứng từ (nút Xoá ở chân phiếu, Ctrl+Delete): cùng luật xoá với danh sách (QD32): kỳ đã khoá sổ không xoá, gói có ghi sổ chỉ xoá phiếu chưa ghi; phiếu đồng bộ IVT đã ghi vẫn xoá được (QD165)
   function chanXdcDaNhap(sua: boolean) {
     const pn = row?._phieuNhap as { id: string; so: string } | undefined, mo = pn ? () => { setChan(null); nav(`/app/${DCN.ndc.man}/${pn.id}`) } : undefined
     setChan({ nhan: sua ? 'Không sửa được' : 'Không xoá được', tieuDe: `Cửa hàng nhận đã nhập kho phiếu ${pn?.so ?? 'nhập điều chuyển'}`,
@@ -1198,7 +1198,7 @@ export function ChungTuForm({ sc, mod, cfg: cfgMan, row, rows, children, anIn, c
         buoc: ['Phiếu mua nội bộ đã nhập kho không sửa, không xoá được.'], nut: { ten: 'Đóng', onClick: () => setChan(null) }, nutPhu: null })
       else setHoiXoa(true)
     }
-    else if (coGhiSo && row.tt !== 'nhap' && !laHdMoi) setChan({ nhan: 'Không xoá được', tieuDe: `${row.so} đã ghi sổ`, moTa: 'Phiếu đã ghi sổ không xoá được.', buoc: ['Bỏ ghi sổ phiếu này.', 'Xoá phiếu.'] })   // hoá đơn thay thế, điều chỉnh dự thảo ghi sổ ngay nhưng vẫn xoá được (T787)
+    else if (coGhiSo && row.tt !== 'nhap' && !laHdMoi && !String(row.id).startsWith('ivt-')) setChan({ nhan: 'Không xoá được', tieuDe: `${row.so} đã ghi sổ`, moTa: 'Phiếu đã ghi sổ không xoá được.', buoc: ['Bỏ ghi sổ phiếu này.', 'Xoá phiếu.'] })   // hoá đơn thay thế, điều chỉnh dự thảo ghi sổ ngay nhưng vẫn xoá được (T787)
     else if (lyDoKhongXoaTheCuaPhieu(row)) setChan({ nhan: 'Không xoá được', tieuDe: lyDoKhongXoaTheCuaPhieu(row)! })   // thẻ chi phí của phiếu thuộc kỳ đã khoá sổ (T439)
     else if (ttThamChieu(row)) {   // T85, T91
       const tc = ttThamChieu(row)!, mo = toiCt(tc.so)

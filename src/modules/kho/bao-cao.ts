@@ -6,6 +6,7 @@ import type { Col, Row, VoucherCfg } from '../types'
 import { CUA_HANG } from '../../data/mock'
 import type { Goi } from '../../app/plan'
 import { chungTu, dongCua, type Dong } from '../../ui/generic/gen'
+import { apKhoPhieu } from '../../ui/generic/daXoa'
 import { KHOA_LOC_NGUON, docLocNguon, quaLocDong } from '../bao-cao/loc-nguon'
 import { datLocDaXem } from '../../ui/bao-cao/tuyChinhBC'
 import { mauDieuChinh } from './dieu-chinh'
@@ -25,12 +26,14 @@ interface DongKho {
 export type LoaiPhieu = [string, Goi[]?]
 
 /** Dòng hàng các phiếu trong tháng; cn là tên cửa hàng chọn trên thanh trên. Kho lấy như form phiếu: kho ghi trên phiếu, không có thì kho đầu của cửa hàng.
- *  Bộ lọc kho, hàng hoá, nhóm hàng hoá lọc dòng hàng trước khi cộng (T207) */
-function dongKho(nguon: NguonPhieu[], thang: number, cn?: string, loc?: Record<string, string[]>): DongKho[] {
+ *  Bộ lọc kho, hàng hoá, nhóm hàng hoá lọc dòng hàng trước khi cộng (T207).
+ *  phien: tính cả phiếu thêm, sửa, xoá, đồng bộ trong phiên, chỉ tab Chứng từ kho dùng (T1211) */
+function dongKho(nguon: NguonPhieu[], thang: number, cn?: string, loc?: Record<string, string[]>, phien = false): DongKho[] {
   const f = docLocNguon(loc)
-  return nguon.flatMap(n => (n.ds ? n.ds() : chungTu(n.cfg, n.seed))
+  const mau = (n: NguonPhieu) => n.ds ? n.ds() : chungTu(n.cfg, n.seed)
+  return nguon.flatMap(n => (phien ? apKhoPhieu(n.di, mau(n)) : mau(n))
     .filter(r => r.thang === thang && (!cn || r.cn === cn) && r.ttSx !== 'huy')   // phiếu điều chuyển đã huỷ không vào báo cáo (T155)
-    .flatMap(r => (n.ds ? (r._dong as Dong[] | undefined) ?? [] : dongCua(n.cfg, `${n.seed}-${r.id}`)).map((x): DongKho => ({
+    .flatMap(r => (n.ds || (phien && r._dong) ? (r._dong as Dong[] | undefined) ?? [] : dongCua(n.cfg, `${n.seed}-${r.id}`)).map((x): DongKho => ({
       d: Number(String(r.ngay).slice(0, 2)), ngay: r.ngay, so: r.so, loai: n.loai,
       kho: String(r._kho || CUA_HANG.find(c => c.ten === r.cn)?.kho[0] || ''), doiTuong: r.doiTuong,
       ma: x.ma, ten: x.ten, dvt: x.dvt, sl: x.sl, gia: x.gia, tien: x.slMua !== undefined ? x.tien - (x.ck ?? 0) : x.tien, _di: `${n.di}/${r.id}`,
@@ -74,7 +77,7 @@ export const chungTuKho = (nguon: (goi?: Goi) => NguonPhieu[]) => ({
     { k: 'sl', t: 'Số lượng', num: true }, { k: 'gia', t: 'Giá vốn', num: true }, { k: 'tien', t: 'Tiền vốn', num: true },
     { k: 'cv', t: 'Công việc', goi: ['PR'] }, { k: 'tp', t: 'Thành phẩm', goi: ['PR'] }] as Col[],
   rows: (thang: number, cn?: string, loc?: Record<string, string[]>, _tyLe?: boolean, goi?: Goi): Row[] => {
-    const ds: Row[] = danSo(dongKho(nguon(goi), thang, cn, loc).map(({ d: _, ...x }) => x))
+    const ds: Row[] = danSo(dongKho(nguon(goi), thang, cn, loc, true).map(({ d: _, ...x }) => x))
     return [...ds, { ten: 'Tổng cộng', tien: cong(ds, 'tien'), _t: 1 }]
   },
 })
