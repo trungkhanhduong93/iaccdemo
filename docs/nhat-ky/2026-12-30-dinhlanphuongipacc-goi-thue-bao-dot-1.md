@@ -20,6 +20,7 @@
 - Thử từng ca bằng Chrome trên cổng 5180: 1.1 đến 1.6, 2.1 đến 2.14 đạt. Mua đúng gói đang thử còn 9 ngày thì hạn ra 16/10/2027, đúng.
 - Điện thoại khổ 390: mua Plus, mở lại đơn chờ, thanh toán xong lên gói. Không lỗi trang.
 - Ca 1.7: lập phiếu nhập kho và phiếu chi khi đang thử Plus, cho hết hạn, rồi mua Plus. Phiếu nhập kho ẩn rồi hiện lại, đạt. Phiếu chi vẫn hiện ở Standard vì Thu chi là màn chung, chờ chốt có ẩn không.
+- Sửa lỗi dinhlanphuongipacc báo: đơn vị đã hết thử Plus mà dải vẫn ghi Plus sắp ra mắt. Gói đã dùng thử thì coi như đã mở bán, nút Nâng cấp bấm được.
 - Dải đang thử và lý do khoá thẻ Standard thêm ý "mà chưa mua" theo góp ý của dinhlanphuongipacc, khác nguyên văn của anh Quý.
 - `python tools/kiem_tra.py --nhanh`: Không có lỗi.
 - `kiem_tra.py --dien-thoai`: dừng ở đợt 5 vì `.m-xp-nut-menu`, lỗi cũ (T525, T696). Chạy riêng ca Gói thuê bao, đăng nhập, khởi tạo: phần Gói thuê bao và khởi tạo không lỗi. Còn 5 lỗi ở màn Người dùng, Chức vụ và phân quyền, Cấu hình kế toán, Nghiệp vụ, đợt này không sửa các màn đó. Hai lỗi phân quyền do bộ kiểm tìm class không còn trong code. Ba lỗi kia chưa tìm nguyên nhân.

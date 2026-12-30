@@ -70,7 +70,7 @@ export function xetGoi(s: Session, g: Goi): { khoa: string; sap: boolean; coThu:
   if (g === 'S') return { sap: false, coThu: false, khoa: daMua ? `Vui lòng gọi ${TONG_DAI} để được hỗ trợ chuyển về gói Standard`
     : dungThuDv(s) ? 'Hết thời gian dùng thử mà chưa mua, đơn vị tự về gói Standard. Dữ liệu được giữ nguyên' : '' }
   const cho = donDangCho(s.thueBao?.[s.donVi])
-  const sap = that.goi === 'S' && !dangMoBan(s).includes(g)
+  const sap = that.goi === 'S' && !dangMoBan(s).includes(g) && s.thu?.[s.donVi]?.goi !== g   // đã dùng thử gói này thì gói đã mở bán
   // hộ kinh doanh đã có Pro từ trước thì vẫn gia hạn, mua thêm cửa hàng được
   const hkdPro = g === 'PR' && loaiHinhDv(s, donViHienTai(s)) === 'hkd' && !(daMua && that.goi === 'PR')
   return {

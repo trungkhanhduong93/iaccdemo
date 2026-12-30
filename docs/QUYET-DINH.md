@@ -1836,5 +1836,5 @@ dinhlanphuongipacc chốt 30/12/2026 theo góp ý của anh Quý, chờ Trum xá
 - Gói đã mua hết hạn thì ở nguyên gói, chỉ xem. Muốn về Standard thì gọi 1900 4766.
 - Hộ kinh doanh không mua, không thử Pro. Hộ đã có Pro từ trước vẫn gia hạn, mua thêm cửa hàng được. Khuyên dùng theo loại hình: hộ kinh doanh Plus, doanh nghiệp Pro.
 - Mỗi đơn vị một đơn chờ, tính cả đơn phí hỗ trợ thêm, giữ tới khi khách huỷ. Có đơn chờ thì khoá mọi nút mua, thử, đổi gói.
-- Gói chưa mở bán (`GOI_MO` trong `src/app/plan.ts`): đơn vị ở Standard thấy nhãn Sắp ra mắt, khoá nút mua và Dùng thử.
+- Gói chưa mở bán (`GOI_MO` trong `src/app/plan.ts`): đơn vị ở Standard thấy nhãn Sắp ra mắt, khoá nút mua và Dùng thử. Gói đơn vị đã dùng thử thì không gắn nhãn này, vẫn mua được.
 - Mua lại sau khi đã về Standard thì không bắt buộc phí triển khai ban đầu.
