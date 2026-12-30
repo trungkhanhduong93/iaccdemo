@@ -58533,3 +58533,6 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .b01-go label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
 .b01-go small { color: var(--muted); font-size: 12px; }
 .b01-go > small { grid-column: 1 / -1; }
+
+/* ── Sổ chi phí trên điện thoại: thẻ tổng 2 ô (T1203) ── */
+.m-so-dong-tong.hai-o { grid-template-columns: repeat(2, 1fr); }

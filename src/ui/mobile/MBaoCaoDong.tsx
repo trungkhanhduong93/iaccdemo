@@ -36,8 +36,9 @@ export const BANG_KHUON_DONG: Record<string, LoaiKhuonDong> = {
   '5.2.1': 'chi-tiet-ngay',
   '5.2.10': 'chi-tiet-ngay',
   '5.2.12': 'chi-tiet-ngay',
+  '10.4.3': 'chi-tiet-ngay',   // mỗi dòng một chứng từ chi phí (T1203)
 
-  // Khuôn 2: Tổng hợp theo đối tượng (9 màn)
+  // Khuôn 2: Tổng hợp theo đối tượng (8 màn)
   '2.2.8': 'tong-hop-doi-tuong',
   // '3.2.7' theo mẫu D (T606)
   '3.2.9': 'tong-hop-doi-tuong',
@@ -47,7 +48,6 @@ export const BANG_KHUON_DONG: Record<string, LoaiKhuonDong> = {
   '5.2.3': 'tong-hop-doi-tuong',
   '5.2.9': 'tong-hop-doi-tuong',
   '5.2.11': 'tong-hop-doi-tuong',
-  '10.4.3': 'tong-hop-doi-tuong',
 
   // Khuôn 3: Chỉ tiêu phân cấp (2 màn)
   '2.2.9': 'chi-tieu-phan-cap',
@@ -209,6 +209,7 @@ const Khuon1ChiTietNgay: FC<{ maBc?: string; rows: Row[]; q?: string; xemTatCaCn
   }, [dsPhatSinh])
   const laBanHangChiTiet = (maNorm === '3.2.8' || (maNorm.startsWith('3.2.') && coDongHang)) && !laTheKho
   const laBanHangTheoNgay = maNorm === '3.2.6' && !laTheKho
+  const laSoChiPhi = maNorm === '10.4.3'
 
   // Thẻ tổng cho Bảng kê chi tiết bán hàng (4 ô: Số đơn, SL bán, Doanh thu, TB/đơn)
   const soDon328 = useMemo(() => {
@@ -303,7 +304,20 @@ const Khuon1ChiTietNgay: FC<{ maBc?: string; rows: Row[]; q?: string; xemTatCaCn
         </div>
       )}
       {/* Dòng tổng 3 ô đầu danh sách cho các báo cáo khác */}
-      {!laTheKho && rTong && !laBanHangChiTiet && !laBanHangTheoNgay && (
+      {/* Sổ chi phí: 2 ô (T1203) */}
+      {rTong && laSoChiPhi && (
+        <div className="m-so-dong-tong hai-o">
+          <div className="m-so-dong-tong-o">
+            <span className="m-so-dong-tong-nhan">Số chứng từ</span>
+            <b className="m-so-dong-tong-so m-so-dong-num">{new Set(dsPhatSinh.map(r => r.so)).size}</b>
+          </div>
+          <div className="m-so-dong-tong-o">
+            <span className="m-so-dong-tong-nhan">Tổng chi phí</span>
+            <b className="m-so-dong-tong-so m-so-dong-num">{money(Number(rTong.tien ?? 0))}</b>
+          </div>
+        </div>
+      )}
+      {!laTheKho && rTong && !laBanHangChiTiet && !laBanHangTheoNgay && !laSoChiPhi && (
         <div className="m-so-dong-tong">
           <div className="m-so-dong-tong-o">
             <span className="m-so-dong-tong-nhan">
@@ -374,6 +388,7 @@ const Khuon1ChiTietNgay: FC<{ maBc?: string; rows: Row[]; q?: string; xemTatCaCn
                 const slStr = r.sl !== undefined ? `${money(Number(r.sl))} ${r.dvt || ''}` : ''
                 const phuArr = [
                   soCt || null,
+                  laSoChiPhi && r.lyDo ? String(r.lyDo) : null,
                   slStr || null,
                   xemTatCaCn && r.cn ? String(r.cn) : null,
                   r.ncc ? String(r.ncc) : null,
@@ -973,6 +988,13 @@ export const MBaoCaoDong: FC<Props> = ({ maBc, khuon, cols, rows, q = '', xemTat
     maNorm === '3.2.9' || maNorm.endsWith('.3.2.9') || maNorm.endsWith('/3.2.9') ||
     maNorm === '5.2.9' || maNorm.endsWith('.5.2.9') || maNorm.endsWith('/5.2.9') ||
     maNorm === '5.2.3' || maNorm.endsWith('.5.2.3') || maNorm.endsWith('/5.2.3')
+
+  // 10.4.3: cột riêng (nội dung, chi phí, lý do) đưa về tên cột của khuôn 1, xếp theo ngày vì hoá đơn mua nối sau phiếu chi (T1203)
+  if (maNorm === '10.4.3' || maNorm.endsWith('/10.4.3')) {
+    const ngay = (r: Row) => r._t ? '9' : String(r.ngay).split('/').reverse().join('')
+    const ds = rows.map((r): Row => ({ ...r, dg: r.nd, tien: r.cp })).sort((a, b) => ngay(a).localeCompare(ngay(b)))
+    return <Khuon1ChiTietNgay maBc={maBc} rows={ds} q={q} xemTatCaCn={xemTatCaCn} />
+  }
 
   if (laChiTietMauD) {
     return <MBaoCaoChiTietMauD maBc={maBc} rows={rows} q={q} />
