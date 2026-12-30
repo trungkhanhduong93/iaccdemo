@@ -1802,3 +1802,5 @@ Trum chốt 30/12/2026. Bộ tài khoản làm ở T1204, công thức B01, B03 
 - B01 TT99 thêm 4 ô gõ: vay phải trả trong 12 tháng tới, phần dài hạn của 2152, 2153, 2295. Lưu theo kỳ, không quá số dư (341 tính dư Có), số dư giảm dưới số đã gõ thì báo, kỳ khoá sổ thì khoá. Số đầu năm lấy số đã gõ cuối năm trước.
 - Vay 341: mặc định vào 339. Kế toán nhập tay số phải trả trong 12 tháng tới, phần mềm chuyển số đó sang 321. 2152, 2153, 2295 mặc định ngắn hạn, nhập tay được phần dài hạn. Căn cứ của TT99 là thời hạn còn lại tính từ ngày lập báo cáo, mốc 12 tháng.
 - Bộ tài khoản TT99 lấy theo Phụ lục II Thông tư 99/2025/TT-BTC. Tài khoản cấp 2 mình mở thêm (1111, 5111, 2112...) giữ nguyên.
+
+## QD164. Quyền Thiết lập công thức báo cáo (đang soạn)
