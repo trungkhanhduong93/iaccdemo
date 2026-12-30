@@ -14,6 +14,7 @@ import { Dropdown, MenuItem, Select } from '../../ui/Dropdown'
 import { ChonHaiCot } from '../../ui/ChonHaiCot'
 import { ONgay } from '../../ui/ChonNgay'
 import { boViecHuongDan, TiepHuongDan } from '../home/HuongDan'
+import { dongBoLucOnboard } from '../tien/dong-bo-fabi'
 import { useLaMobile } from '../../ui/mobile/useLaMobile'
 import { locSo } from '../../ui/format'
 
@@ -355,13 +356,10 @@ export function OnboardFabi() {
   const tuNgay = nhanh ? n.ngayLam : n.ngayDauNam   // chứng từ FABi lấy từ ngày này
   const ngayLamHopLe = /^\d{2}\/\d{2}\/\d{4}$/.test(n.ngayLam) && ngay(n.ngayLam) >= ngay(DAU_NAM) && ngay(n.ngayLam) <= +HOM_NAY
   const soCtDaTao = ngayLamHopLe || !nhanh ? demCt(n.chon, n.dongBo, ngay(tuNgay)) : 0
-  // phiếu thu, chi tiền lập trên FABi (T667): số mẫu, bình quân 3 phiếu một cửa hàng một ngày
-  const soTcDaTao = ngayLamHopLe || !nhanh ? Math.max(0, Math.round((+HOM_NAY - ngay(tuNgay)) / 86400000) + 1) * cnChon.length * 3 : 0
   // các việc lúc lấy dữ liệu, mỗi việc chạy tới mốc phần trăm của nó
   const viecTai: [number, string, string][] = [
     [MOC_DANH_MUC, 'Danh mục món, kênh bán', ''],
-    [65, 'Doanh thu bán hàng', `${so(soCtDaTao)} chứng từ Bán hàng POS`],
-    [100, 'Thu chi tiền', `${so(soTcDaTao)} phiếu thu, phiếu chi lập trên FABi`],   // bỏ dòng Ghi sổ (PhuongXT 28/10/2026)
+    [100, 'Doanh thu bán hàng', `${so(soCtDaTao)} chứng từ Bán hàng POS`],   // bỏ dòng Ghi sổ (PhuongXT 28/10/2026); đồng bộ thu chi mặc định tắt nên không có dòng Thu chi tiền (T1208)
   ]
   const dmGoi = FEATURES.filter(f => f.m === 0 && f.g.includes(n.goi))   // danh mục của gói, gợi ý khởi tạo ở màn hoàn tất
   const dem = { ...demTheoGoi(n.goi), co: tnKhoiTao(n.goi, keKhai).length }
@@ -381,7 +379,7 @@ export function OnboardFabi() {
       // Thêm đơn vị kế toán: lưu loại hình, tên, MST, địa chỉ khai ở bước 1; chế độ theo loại hình
       const khai = haiBuoc ? { ten: n.tenDv.trim(), viettat: vietTat(n.tenDv) || 'DV', mst: n.mst.trim(), diaChi: n.diaChi.trim() } : {}
       set({ khoiTao: true, choKeKhai: { ...s.choKeKhai, [s.donVi]: true }, huongDan: { ...s.huongDan, [s.donVi]: n.kieu === 'them' },
-        dongBoFabi: { ...s.dongBoFabi, [s.donVi]: { bd: Date.now(), ct: soCtDaTao, tc: soTcDaTao } },   // chứng từ đổ về tiếp ở Trang chủ (T687)
+        dongBoFabi: { ...s.dongBoFabi, [s.donVi]: { bd: Date.now(), ct: soCtDaTao, tc: 0 } }, ...dongBoLucOnboard(s),   // chứng từ đổ về tiếp ở Trang chủ (T687); thu chi mặc định tắt nên chưa có phiếu về (T1208)
         ...(haiBuoc ? { cheDo: cheDoMoi(n.loai, s.goi), ttDv: { ...s.ttDv, [s.donVi]: { ...s.ttDv?.[s.donVi], loai: n.loai, nhom: n.nhom, ppHkd: NHOM_HKD[n.nhom - 1].pp ?? n.ppHkd, ten: n.tenDv.trim(), mst: n.mst.trim(), diaChi: n.diaChi.trim() } },
           // doanh nghiệp: gói Standard chỉ sổ % doanh thu nên giữ tyLe, như popup kê khai thuế
           ...(n.loai === 'dn' ? { ppGtgt: n.gtgt ?? 'tyLe', ppTndn: n.tndn ?? 'tyLe' } as const : {}) } : {}),
@@ -405,7 +403,7 @@ export function OnboardFabi() {
       setN(MAC_DINH)
       return
     }
-    set({ goi: n.goi, cheDo: n.cheDo, khoiTao: true, ttDv, huongDan: { ...s.huongDan, [s.donVi]: false }, ...(s.dvMoi && s.donVi === s.dvMoi.id ? { cnThem: { ...s.cnThem, [s.donVi]: cnChon.map(c => ({ id: c.id, ten: c.ten, khuVuc: c.khuVuc, tuNgay: n.ngayDauNam, banDau: true })) }, dvMoi: { ...s.dvMoi, ten: n.tenDv || s.dvMoi.ten, viettat: vietTat(n.tenDv) || s.dvMoi.viettat, mst: n.mst, diaChi: n.diaChi, goi: n.goi, diem: n.chon.length } } : {}),
+    set({ goi: n.goi, cheDo: n.cheDo, khoiTao: true, ttDv, ...dongBoLucOnboard(s), huongDan: { ...s.huongDan, [s.donVi]: false }, ...(s.dvMoi && s.donVi === s.dvMoi.id ? { cnThem: { ...s.cnThem, [s.donVi]: cnChon.map(c => ({ id: c.id, ten: c.ten, khuVuc: c.khuVuc, tuNgay: n.ngayDauNam, banDau: true })) }, dvMoi: { ...s.dvMoi, ten: n.tenDv || s.dvMoi.ten, viettat: vietTat(n.tenDv) || s.dvMoi.viettat, mst: n.mst, diaChi: n.diaChi, goi: n.goi, diem: n.chon.length } } : {}),
       ngayDauNam: { ...s.ngayDauNam, [s.donVi]: n.ngayDauNam }, namTaiChinh: { ...s.namTaiChinh, [s.donVi]: Number(n.ngayDauNam.slice(-4)) }, ngayLamViec: { ...s.ngayLamViec, [s.donVi]: n.ngayDauNam } })
     try { localStorage.removeItem(KEY) } catch { /* bỏ qua */ }
     setN(MAC_DINH)
@@ -519,7 +517,7 @@ export function OnboardFabi() {
                   <h3 className={`ktf-h3${haiBuoc ? ' ktf-h3-dau' : ''}`}>Ngày bắt đầu làm việc</h3>
                   <div className="ktf-ngay">
                     <ONgay value={n.ngayLam} onChange={v => sua({ ngayLam: v })} ariaLabel="Ngày bắt đầu làm việc" />
-                    <small className="muted">{laMobile ? 'Đơn POS, thu chi từ ngày này tự về sổ.' : 'Ngày bắt đầu nhập liệu trên iPOS Accounting. Từ ngày này, doanh thu bán hàng POS và phiếu thu, chi lập trên FABi tự về sổ.'}</small>
+                    <small className="muted">{laMobile ? 'Đơn POS từ ngày này tự về sổ.' : 'Ngày bắt đầu nhập liệu trên iPOS Accounting. Từ ngày này, doanh thu bán hàng POS tự về sổ.'}</small>
                   </div>
                   {!ngayLamHopLe && <Note kind="warn" icon="alert">Chọn ngày từ {DAU_NAM} đến hôm nay.</Note>}
 
@@ -540,7 +538,7 @@ export function OnboardFabi() {
                       </div>}
                   <small className="muted ktf-pttt-chu">{laMobile ? 'Đổi ở Danh mục › Quỹ tiền.' : 'Đổi quỹ nhận cho từng phương thức thanh toán ở Danh mục › Quỹ tiền.'}</small>
 
-                  {laMobile && <p className="ktf-dt-lay"><Icon n="check" className="ic sm" />Sẽ lấy {so(soCtDaTao)} đơn bán, {so(soTcDaTao)} phiếu thu chi</p>}
+                  {laMobile && <p className="ktf-dt-lay"><Icon n="check" className="ic sm" />Sẽ lấy {so(soCtDaTao)} đơn bán</p>}
                   <div className="row ktf-pop-nut">
                     {haiBuoc && <button className="btn lg" onClick={() => sua({ b: 0 })}>Quay lại</button>}
                     <button className="btn pri lg" disabled={cnChon.length === 0 || !ngayLamHopLe} onClick={tiep}>Đồng bộ dữ liệu ngay<Icon n="arrow" className="ic sm" /></button>
@@ -552,7 +550,6 @@ export function OnboardFabi() {
                   <h3>Dữ liệu sẽ tự động đồng bộ từ ngày {ngayLamHopLe ? n.ngayLam : '…'}</h3>
                   <ul>
                     <li><Icon n="check" className="ic sm" /><span><b>{so(soCtDaTao)} đơn bán hàng</b> từ máy POS sẽ tự động lên doanh thu</span></li>
-                    <li><Icon n="check" className="ic sm" /><span><b>{so(soTcDaTao)} phiếu thu, chi</b> lập tại cửa hàng sẽ tự cập nhật vào sổ quỹ</span></li>
                     <li><Icon n="check" className="ic sm" /><span>Phân loại chuẩn xác tiền mặt và tiền chuyển khoản QR</span></li>
                   </ul>
                 </aside>}
@@ -755,7 +752,7 @@ export function OnboardFabi() {
                 {tai < 100 || nhanh   // từ FABi: 100% thì tự về Trang chủ
                   ? <>
                       <h1>Đang thiết lập sổ sách tự động từ dữ liệu POS…</h1>
-                      <p>Doanh thu và thu chi tiền từ {tuNgay} của {cnChon.length} cửa hàng.</p>
+                      <p>Doanh thu bán hàng từ {tuNgay} của {cnChon.length} cửa hàng.</p>
                       <div className="ktf-tai"><i style={{ width: `${tai}%` }} /></div>
                       <ul className="ktf-tai-ds">
                         {viecTai.map(([moc, t, m], i) => {
@@ -768,7 +765,7 @@ export function OnboardFabi() {
                   : <>
                       <div className="ktf-chao-ic ok"><Icon n="check" className="ic lg" /></div>
                       <h1>Dữ liệu đã sẵn sàng</h1>
-                      <p className="muted">Đã lấy {so(soCtDaTao)} chứng từ Bán hàng POS và {so(soTcDaTao)} phiếu thu, phiếu chi từ FABi.</p>
+                      <p className="muted">Đã lấy {so(soCtDaTao)} chứng từ Bán hàng POS từ FABi.</p>
                       {!laMobile && <>   {/* điện thoại: bỏ danh sách danh mục, chỉ còn tích, số chứng từ, nút */}
                         <p>Việc nên làm tiếp: khởi tạo các loại danh mục</p>
                         <ul className="ktf-viec">

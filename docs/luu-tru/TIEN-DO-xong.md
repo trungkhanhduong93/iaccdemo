@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1208 | Web và điện thoại: onboard xong thì bật sẵn Đồng bộ tiền bán hàng, tắt sẵn Đồng bộ thu chi FABi | dinhlanphuongipacc | 30/12/2026 | `2026-12-30-dinhlanphuongipacc-onboard-dong-bo.md` |
 | T1207 | Web gói Standard: hộp Đồng bộ tiền từ FABi, chọn cửa hàng và loại tiền (Tiền bán hàng, Thu chi) theo công tắc ở danh mục Cửa hàng | dinhlanphuongipacc | 30/12/2026 | `2026-12-30-dinhlanphuongipacc-hop-dong-bo-tien-fabi.md` |
 | T1204 | Bộ tài khoản TT99 theo Phụ lục II Thông tư 99 (QD163): thêm 332, 1383, 215, 2295, 2414, 3525, 6275; bỏ các tài khoản chỉ có ở TT200 | Trum | 30/12/2026 | `2026-12-30-trum-bo-tai-khoan-tt99.md` |
 | T1199 | Gói Pro: lý do nghiệp vụ thay Mục chi phí, tài khoản mặc định của lý do theo TT99, TT133, thẻ Cơ cấu chi phí lấy số từ sổ cái (QD161, QD162) | Trum | 30/12/2026 | `2026-12-30-trum-ly-do-nghiep-vu.md` |

@@ -282,7 +282,7 @@ export function MTrangChuStandard(_props?: Partial<ScreenProps>) {
     const coThu = quyDu.filter(q => q.thu > 0)
     const tongThu = coThu.reduce((a, q) => a + q.thu, 0) || 1
     return Object.fromEntries(coThu.map((q, i) => {
-      const tong = Math.max(1, Math.round(db.tc * q.thu / tongThu))
+      const tong = Math.max(1, Math.round((db.tc || db.ct) * q.thu / tongThu))   // thu chi FABi tắt thì quỹ nhận tiền từ chứng từ bán hàng (T1208)
       return [q.quy, { p: phanDaVe(db.t, [1, 0.6, 0.85, 0.7, 0.5][i % 5]), tong }]
     }))
   }, [db, quyDu])

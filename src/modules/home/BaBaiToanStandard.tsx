@@ -981,12 +981,14 @@ export function BaBaiToanStandard({ d, thang: thangXem, selCns, chonKy }: { d: T
     const coThu = quyDu.filter(q => q.thu > 0)
     const tongThu = coThu.reduce((a, q) => a + q.thu, 0) || 1
     return Object.fromEntries(coThu.map((q, i) => {
-      const tong = Math.max(1, Math.round(db.tc * q.thu / tongThu))
+      const tong = Math.max(1, Math.round((db.tc || db.ct) * q.thu / tongThu))   // thu chi FABi tắt thì quỹ nhận tiền từ chứng từ bán hàng (T1208)
       return [q.quy, { p: phanDaVe(db.t, [1, 0.6, 0.85, 0.7, 0.5][i % 5]), tong }]
     }))
   }, [db, quyDu])
   const quy = quyDb ? quyDu.map(q => quyDb[q.quy] ? { ...q, thu: Math.round(q.thu * quyDb[q.quy].p), cuoi: Math.round(q.cuoi - q.thu * (1 - quyDb[q.quy].p)) } : q) : quyDu
   const dongBoQuy = quyDb && Object.fromEntries(Object.entries(quyDb).map(([k, v]) => [k, { da: Math.round(v.tong * v.p), tong: v.tong }]))
+  // Phiếu thu chi cộng vào dải Đang đổ dữ liệu; thu chi FABi tắt thì quỹ đếm lại chính chứng từ bán hàng nên không cộng lần nữa (T1208)
+  const tcVe = db?.tc ? Object.values(dongBoQuy ?? {}) : []
   const tongQuy = { cuoi: quy.reduce((a, r) => a + r.cuoi, 0), thu: quy.reduce((a, r) => a + r.thu, 0), chi: quy.reduce((a, r) => a + r.chi, 0) }
   const chiLon = cpPhieu.ds[0]   // lý do chi phí lớn nhất trong tháng
   const [moXemSo, setMoXemSo] = useState(false)
@@ -1083,7 +1085,7 @@ export function BaBaiToanStandard({ d, thang: thangXem, selCns, chonKy }: { d: T
           {db && (
             <div className="db-dai" role="status">
               <Icon n="refresh" className="ic sm db-quay" />
-              Đang đổ dữ liệu từ FABi: <b>{(ctDaVe + Object.values(dongBoQuy ?? {}).reduce((a, x) => a + x.da, 0)).toLocaleString(locSo())} / {(db.ct + Object.values(dongBoQuy ?? {}).reduce((a, x) => a + x.tong, 0)).toLocaleString(locSo())}</b> chứng từ. Số liệu doanh thu, thu tiền đang tăng dần, chưa phải số cuối.
+              Đang đổ dữ liệu từ FABi: <b>{(ctDaVe + tcVe.reduce((a, x) => a + x.da, 0)).toLocaleString(locSo())} / {(db.ct + tcVe.reduce((a, x) => a + x.tong, 0)).toLocaleString(locSo())}</b> chứng từ. Số liệu doanh thu, thu tiền đang tăng dần, chưa phải số cuối.
             </div>
           )}
           <div className="bbt-e-luoi bbt-e-luoi-2">   {/* hàng trên 2 cột lãi lỗ, thu chi; Quản lý kho kéo hết hàng dưới (T293) */}

@@ -157,7 +157,7 @@ export function DongBoThuChiFabi() {
 
   return (
     <div className="dbtc-tab">
-      {db
+      {db?.tc   // không có phiếu thu chi đang về thì không báo 0 / 0 (T1208)
         ? <span className="dbtc-trang" role="status"><Icon n="refresh" className="ic sm db-quay" />Đang đồng bộ {Math.round(db.tc * phanDaVe(db.t))} / {db.tc} phiếu thu chi</span>
         : tong
           ? <button type="button" className="dbtc-cho" data-hd="chuaDb" title={`Lần đồng bộ cuối ${lan.luc}. Bấm xem lý do từng phiếu`} onClick={() => setMo(true)}>

@@ -61,7 +61,7 @@ export interface Session {
   cachNvlDv?: Record<string, LichCachNvl[]>   // cách tính chi phí NVL gói Free theo đơn vị, chung mọi cửa hàng; mỗi lần đổi áp dụng từ kỳ đầu chưa khoá sổ (T767)
   cnActive?: Record<string, Record<string, boolean>>   // cửa hàng Active ở Danh mục cửa hàng theo đơn vị; chưa đặt là bật (T1156)
   dongBoTienBan?: Record<string, Record<string, boolean>>   // đồng bộ tiền bán hàng từ FABi theo đơn vị, từng cửa hàng; chưa đặt là bật (T1152)
-  dongBoThuChi?: Record<string, Record<string, boolean>>   // tự động đồng bộ phiếu thu, chi lập trên FABi theo đơn vị, từng cửa hàng (mã cửa hàng); chưa đặt là bật (T264)
+  dongBoThuChi?: Record<string, Record<string, boolean>>   // tự động đồng bộ phiếu thu, chi lập trên FABi theo đơn vị, từng cửa hàng (mã cửa hàng); chưa đặt là bật (T264), đơn vị tạo lúc onboard là tắt (T1208)
   dinhMucCh?: Record<string, Record<string, { nvl?: number; haoHut?: number }>>   // định mức chi phí NVL (% doanh thu), định mức hao hụt (%) theo đơn vị, từng cửa hàng; chưa đặt là chưa có định mức (T938)
   mapPttt?: Record<string, Record<string, string>>   // map PTTT FABi về quỹ theo đơn vị; khoá 'mã cửa hàng|mã PTTT', giá trị mã quỹ (T264)
   cauHinhCt?: Record<string, Record<string, Partial<CauHinhCt>>>   // cấu hình chứng từ theo đơn vị rồi theo nhóm chứng từ, chọn ở Cấu hình kế toán; chưa đặt là chưa ghi sổ tắt, lý do, kho đầu phiếu bật, đơn giá gồm thuế tắt

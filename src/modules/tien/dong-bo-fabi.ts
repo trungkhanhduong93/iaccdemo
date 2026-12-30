@@ -19,7 +19,13 @@ const MAP_MAC_DINH: Record<string, string> = Object.fromEntries(CUA_HANG.flatMap
   [khoaMap(c.id, 'TM'), `TM0${i + 1}`], [khoaMap(c.id, 'CK'), 'NH01'], [khoaMap(c.id, 'THE'), 'NH01'],
 ]))
 
-export const batDongBoThuChi = (s: SDongBo, cn: string) => s.dongBoThuChi?.[s.donVi]?.[cn] ?? true
+/** Đơn vị tạo lúc onboard: kết nối từ FABi, Thêm đơn vị kế toán (OnboardFabi) */
+const DV_ONBOARD = ['fabi', 'moi']
+/** Chưa đặt thì bật; đơn vị tạo lúc onboard thì mặc định tắt, người dùng tự bật ở Danh mục Cửa hàng (T1208) */
+export const batDongBoThuChi = (s: SDongBo, cn: string) => s.dongBoThuChi?.[s.donVi]?.[cn] ?? !DV_ONBOARD.includes(s.donVi)
+/** Onboard xong: bỏ lựa chọn cũ của đơn vị để về mặc định, tiền bán hàng bật, thu chi tắt (T1208) */
+export const dongBoLucOnboard = (s: Pick<Session, 'donVi' | 'dongBoThuChi' | 'dongBoTienBan'>): Partial<Session> =>
+  ({ dongBoTienBan: { ...s.dongBoTienBan, [s.donVi]: {} }, dongBoThuChi: { ...s.dongBoThuChi, [s.donVi]: {} } })
 /** Bật, tắt đồng bộ một cửa hàng */
 export const datDongBoThuChi = (s: SDongBo, cn: string, bat: boolean): Partial<Session> =>
   ({ dongBoThuChi: { ...s.dongBoThuChi, [s.donVi]: { ...s.dongBoThuChi?.[s.donVi], [cn]: bat } } })
