@@ -109,7 +109,7 @@ function FormHoaDon({ hd, onDoi }: { hd: HoaDon; onDoi: (hd: HoaDon) => void }) 
   )
 }
 
-/** Dải 3 thẻ gói, dùng ở gói Standard và màn Thay đổi gói dịch vụ. Loại hình đơn vị quyết định nhãn Khuyên dùng; nút khoá theo xetGoi, kèm lý do (QD165) */
+/** Dải 3 thẻ gói, dùng ở gói Standard và màn Thay đổi gói dịch vụ. Loại hình đơn vị quyết định nhãn Khuyên dùng; nút khoá theo xetGoi, kèm lý do (QD167) */
 export function CacGoi({ dangDung, chon, onChon, ghiChu, anTieuDe }: {
   anTieuDe?: boolean; dangDung: Goi; chon: Goi | null; onChon: (g: Goi) => void; ghiChu?: ReactNode
 }) {

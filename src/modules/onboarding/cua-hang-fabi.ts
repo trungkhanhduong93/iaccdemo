@@ -4,7 +4,7 @@ import { CUA_HANG, CUA_HANG_MAU_HAN } from '../../data/mock'
 import type { CnThem, Session } from '../../app/session'
 import { demPhieuMoiCuaHang } from '../../ui/generic/daXoa'
 
-export type CuaHangFabi = { id: string; ten: string; khuVuc: string; donVi?: string; posId?: string; diaChi?: string }   // posId: mã cửa hàng trên POS FABi (T906); Phố Mây Biên Hoà chưa có mã, để thử đơn mua gói (T1211)
+export type CuaHangFabi = { id: string; ten: string; khuVuc: string; donVi?: string; posId?: string; diaChi?: string }   // posId: mã cửa hàng trên POS FABi (T906); Phố Mây Biên Hoà chưa có mã, để thử đơn mua gói (T1213)
 
 export const CUA_HANG_FABI: CuaHangFabi[] = [
   ...CUA_HANG.map(c => ({ id: c.id, ten: c.ten, khuVuc: 'TP.HCM', donVi: 'pm', posId: c.posId, diaChi: c.diaChi })),

@@ -96,7 +96,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
     return { ...c, cu, han: cu ? han : undefined, con }
   })
   const themChon = chuaGan.filter(c => chonThem.includes(c.id))
-  // khoá nút theo luật chung, kèm lý do (QD165). Ở Standard: mua hàng khoá khi cả Plus và Pro đều chưa mua được
+  // khoá nút theo luật chung, kèm lý do (QD167). Ở Standard: mua hàng khoá khi cả Plus và Pro đều chưa mua được
   const khoaCho = cho ? chuDonCho(cho) : ''
   const khoaMua = free ? xetGoi(s, 'PL').khoa && xetGoi(s, 'PR').khoa : xetGoi(s, s.goi).khoa
   const tenThem = free ? 'Thêm cửa hàng' : 'Mua thêm cửa hàng'
@@ -166,7 +166,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
   useEffect(() => { if (laMobile) document.querySelector('.m-than')?.scrollTo(0, 0) }, [man.v, dayDu, !!xem])
   const xongViec = (xoaGiaHan?: boolean) => { setChon([]); setChonThem([]); moDs(xoaGiaHan) }
   const luuTb = (moi: ThueBao) => ({ ...s.thueBao, [s.donVi]: moi })
-  // bấm Thanh toán: đơn nằm chờ tới khi trả tiền hoặc khách huỷ, mỗi đơn vị một đơn chờ (QD165)
+  // bấm Thanh toán: đơn nằm chờ tới khi trả tiền hoặc khách huỷ, mỗi đơn vị một đơn chờ (QD167)
   const taoDon = (don: DonTB) => set({ thueBao: luuTb({ ...tb, don: [{ ...don, tt: 'cho' }, ...tb.don.filter(d => !dangCho(d))] }) })
   const huyDon = () => {
     set({ thueBao: luuTb({ ...tb, don: tb.don.map(d => dangCho(d) ? { ...d, tt: 'huy' as const } : d) }) })

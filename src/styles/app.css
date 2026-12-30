@@ -58545,7 +58545,7 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .chc-m-dong.khoa .chc-m-dong-ten, .chc-m-dong.khoa .chc-m-dong-ma { color: var(--faint); }
 .chc-khoa-nhan { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--orange-d); background: var(--orange-t); border: 1px solid var(--orange-b); border-radius: 4px; padding: 0 5px; margin-left: 6px; vertical-align: middle; }
 .pop-chc.chc-pop-gom .chc-than-hai-cot { height: 340px; }
-/* ── Dùng thử, đơn chờ ở Gói thuê bao; bảng Trạng thái thử bản dev (T1211) ── */
+/* ── Dùng thử, đơn chờ ở Gói thuê bao; bảng Trạng thái thử bản dev (T1213) ── */
 .tbao-nut-thu { align-self: flex-start; }
 .tbao-ct-nut button:disabled { opacity: .5; cursor: not-allowed; }
 .tbao-ly-do { color: var(--amber); font-size: 12.5px; line-height: 1.45; }

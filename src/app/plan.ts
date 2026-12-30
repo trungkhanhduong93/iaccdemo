@@ -4,12 +4,12 @@ import data from './features.json'
 
 export type Goi = 'S' | 'PL' | 'PR'
 export const GOIS: Goi[] = ['S', 'PL', 'PR']
-/** Gói nên gợi ý theo loại hình đơn vị: hộ kinh doanh Plus, doanh nghiệp Pro (QD165) */
+/** Gói nên gợi ý theo loại hình đơn vị: hộ kinh doanh Plus, doanh nghiệp Pro (QD167) */
 export const goiKhuyenDung = (loai: 'hkd' | 'dn'): Goi => loai === 'hkd' ? 'PL' : 'PR'
-/** Gói đang mở bán. Gói khác thì đơn vị ở Standard thấy nhãn Sắp ra mắt, không mua, không dùng thử được (T663, QD165). Mở bán thêm gói thì thêm vào đây.
+/** Gói đang mở bán. Gói khác thì đơn vị ở Standard thấy nhãn Sắp ra mắt, không mua, không dùng thử được (T663, QD167). Mở bán thêm gói thì thêm vào đây.
  *  Đọc qua dangMoBan ở session.tsx để bảng Trạng thái thử đổi được */
 export const GOI_MO: Goi[] = ['S', 'PL']
-/** Đơn vị mới luôn bắt đầu ở Standard, kể cả khi đã mở bán gói khác (QD165) */
+/** Đơn vị mới luôn bắt đầu ở Standard, kể cả khi đã mở bán gói khác (QD167) */
 export const GOI_KHOI_TAO: Goi[] = ['S']
 
 export interface Feature {

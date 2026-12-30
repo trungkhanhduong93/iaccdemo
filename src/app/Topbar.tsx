@@ -27,7 +27,7 @@ export function Topbar({ onSearch }: { onSearch?: () => void }) {
   const goc = goiGoc(s)
   const goiThat = goc?.goi ?? s.goi
   const loai = loaiHinhDv(s, dv)
-  const goiCao = GOIS.slice(GOIS.indexOf(goiThat) + 1).filter(g => g !== 'PR' || loai === 'dn')   // không mời Pro với hộ kinh doanh (QD165)
+  const goiCao = GOIS.slice(GOIS.indexOf(goiThat) + 1).filter(g => g !== 'PR' || loai === 'dn')   // không mời Pro với hộ kinh doanh (QD167)
   const goiGoiY = goiKhuyenDung(loai)
   const [bangThu, setBangThu] = useState(false)
   const dsCn = dsCuaHang(s)
@@ -92,7 +92,7 @@ export function Topbar({ onSearch }: { onSearch?: () => void }) {
         </button>
       )}
 
-      {/* đơn vị đang dùng thử: còn bao nhiêu ngày, bấm mở Gói thuê bao để mua (T158, QD165) */}
+      {/* đơn vị đang dùng thử: còn bao nhiêu ngày, bấm mở Gói thuê bao để mua (T158, QD167) */}
       {dt && <button type="button" className={`tb-dung-thu${dt.con <= NHAC_DUNG_THU ? ' gan-het' : ''}`} title={`Dùng thử đến ${dt.den}. Bấm để chọn gói`} onClick={() => nav('/app/he-thong/goi-thue-bao')}>
         <Icon n="clock" className="ic sm" /><span>Dùng thử · {dt.con ? <>còn <b>{dt.con}</b> ngày</> : <b>hết hạn hôm nay</b>}</span></button>}
       {goc && !coDaiDuoi && <button type="button" className="tb-dung-thu" title={`Đang trải nghiệm gói ${GOI[s.goi].ten}`} onClick={() => set(traiNghiemGoi(s, goc.goi))}>

@@ -1,4 +1,4 @@
-// Trải nghiệm gói (T1146, QD149): xem giao diện gói khác bằng số liệu mẫu. Dùng thử (QD165): gói thật của đơn vị trong 15 ngày.
+// Trải nghiệm gói (T1146, QD149): xem giao diện gói khác bằng số liệu mẫu. Dùng thử (QD167): gói thật của đơn vị trong 15 ngày.
 // Gồm dải thông báo ở Trang chủ, chữ Số liệu mẫu và chặn lưu ở màn ngoài gói chính thức, luật khoá nút mua, dùng thử.
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -69,7 +69,7 @@ export function NutDonCho({ don, lop = 'btn acc' }: { don: DonTB; lop?: string }
     : <button type="button" className={lop} onClick={() => nav(MAN_GOI)}>Xem đơn hàng</button>
 }
 
-/** Đơn vị đang mở có mua, dùng thử, đổi sang gói g được không (QD165). Mọi nút mua, thử, đổi gói đều hỏi hàm này.
+/** Đơn vị đang mở có mua, dùng thử, đổi sang gói g được không (QD167). Mọi nút mua, thử, đổi gói đều hỏi hàm này.
  *  khoa: lý do khoá nút, rỗng là bấm được. sap: gắn nhãn Sắp ra mắt. coThu: còn lượt nên có nút Dùng thử (nút theo khoa) */
 export function xetGoi(s: Session, g: Goi): { khoa: string; sap: boolean; coThu: boolean } {
   const that = { ...s, goi: goiGoc(s)?.goi ?? s.goi }
@@ -223,7 +223,7 @@ export function DaiTraiNghiem({ trongTrang }: { trongTrang?: boolean }) {
 }
 
 /** Thuê bao của đơn vị (s theo gói đang dùng thật) và các cửa hàng đã mua sắp hết hạn hoặc đã hết hạn.
- *  tungMua: MST đã từng mua gói. daMua: đang dùng gói đã mua; từng mua mà nay ở Standard hoặc đang dùng thử thì không tính (QD165) */
+ *  tungMua: MST đã từng mua gói. daMua: đang dùng gói đã mua; từng mua mà nay ở Standard hoặc đang dùng thử thì không tính (QD167) */
 export function thueBaoDv(s: Session) {
   const cuaHang = cuaHangThueBao(s)
   const thu = dungThuDv(s)

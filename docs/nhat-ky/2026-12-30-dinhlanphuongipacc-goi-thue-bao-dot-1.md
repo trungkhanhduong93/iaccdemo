@@ -1,4 +1,4 @@
-# Gói thuê bao đợt 1: dùng thử, đơn chờ, khoá nút (T1211)
+# Gói thuê bao đợt 1: dùng thử, đơn chờ, khoá nút (T1213)
 
 - Ngày: 30/12/2026
 - Người: dinhlanphuongipacc, agent: Claude Code
@@ -28,10 +28,10 @@
 
 ## Dở dang, việc tiếp theo
 
-- Đợt 2 (T1212): M3, M4, M5 trong `docs/ke-hoach-goi-thue-bao.md`.
+- Đợt 2 (T1214): M3, M4, M5 trong `docs/ke-hoach-goi-thue-bao.md`.
 - Bản mẫu để `GOI_MO` gồm Standard và Plus, nên nút mua, thử Pro bị khoá. Muốn thử Pro thì tích Đang mở bán trong bảng Trạng thái thử.
 - Trang tính năng ngoài gói đã có nút Dùng thử, nhưng Standard, Plus bị chuyển về Trang chủ nên chưa thấy. Chờ anh Quý trả lời có mở trang này không.
 
 ## Bẫy, quyết định mới
 
-- QD165, QD166 (giá ưu đãi từ cửa hàng thứ 4), chờ Trum xác nhận.
+- QD167, QD166 (giá ưu đãi từ cửa hàng thứ 4), chờ Trum xác nhận.

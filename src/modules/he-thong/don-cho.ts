@@ -1,4 +1,4 @@
-// Kích hoạt đơn thuê bao (T1211, QD165): đổi gói, hạn, đưa cửa hàng vào đơn vị. Dùng ở màn Gói thuê bao và bảng Trạng thái thử.
+// Kích hoạt đơn thuê bao (T1213, QD167): đổi gói, hạn, đưa cửa hàng vào đơn vị. Dùng ở màn Gói thuê bao và bảng Trạng thái thử.
 import { boThu, goiGoc, ngayLamViecDv, type Session } from '../../app/session'
 import { dangCho, type DonTB } from '../../app/thue-bao'
 import { thueBaoDv } from '../../app/trai-nghiem'

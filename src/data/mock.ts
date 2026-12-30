@@ -106,7 +106,7 @@ export const DON_VI: DonVi[] = [
   { id: 'pm', ten: 'Hộ kinh doanh Ẩm thực Phố Mây', viettat: 'PM', mst: '079190001234', goi: 'PL', diaChi: '86 Lê Lợi, phường Sài Gòn, TP.HCM', diem: 3, nguoiDaiDien: 'Nguyễn Minh Anh' },
   { id: 'tl', ten: 'Công ty CP Chuỗi Trà Lá', viettat: 'TL', mst: '0319990002', goi: 'PR', diaChi: '12 Nguyễn Văn Linh, phường Tân Hưng, TP.HCM', diem: 14, nguoiDaiDien: 'Nguyễn Minh Anh' },
   { id: 'gn', ten: 'Hộ kinh doanh Cà phê Góc Nhỏ', viettat: 'GN', mst: '079190112233', goi: 'S', diaChi: '5 Hẻm 42 Trần Quang Khải, phường Tân Định, TP.HCM', diem: 1, nguoiDaiDien: 'Nguyễn Minh Anh' },
-  { id: 'bx', ten: 'Công ty TNHH Bếp Xanh', viettat: 'BX', mst: '0318880003', goi: 'S', diaChi: '27 Phạm Ngọc Thạch, phường Xuân Hoà, TP.HCM', diem: 3, nguoiDaiDien: 'Nguyễn Minh Anh' },   // doanh nghiệp gói Standard (T1211)
+  { id: 'bx', ten: 'Công ty TNHH Bếp Xanh', viettat: 'BX', mst: '0318880003', goi: 'S', diaChi: '27 Phạm Ngọc Thạch, phường Xuân Hoà, TP.HCM', diem: 3, nguoiDaiDien: 'Nguyễn Minh Anh' },   // doanh nghiệp gói Standard (T1213)
 ]
 
 export interface CuaHang { id: string; posId?: string; diaChi?: string; ten: string; ngan: string; base: number; kho: string[] }

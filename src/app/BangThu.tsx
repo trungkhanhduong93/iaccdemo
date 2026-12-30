@@ -1,4 +1,4 @@
-// Bảng Trạng thái thử, chỉ có ở bản dev (T1211): đặt dùng thử, gói đã mua, đơn chờ, loại hình, mở bán, tải lỗi của đơn vị đang mở để kiểm từng ca.
+// Bảng Trạng thái thử, chỉ có ở bản dev (T1213): đặt dùng thử, gói đã mua, đơn chờ, loại hình, mở bán, tải lỗi của đơn vị đang mở để kiểm từng ca.
 import { createPortal } from 'react-dom'
 import { DON_VI } from '../data/mock'
 import { Icon } from '../ui/Icon'

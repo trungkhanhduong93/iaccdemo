@@ -11,15 +11,15 @@ export const tienNam = (goi: GoiTraPhi, n: number) => { const uu = Math.max(0, n
 export const PHI_NGAY = 1_500_000    // triển khai ban đầu, bắt buộc ở lần mua đầu
 export const PHI_BUOI = 1_000_000    // một buổi training
 export const NHAC_TRUOC = 30         // ngày
-export const SO_NGAY_DUNG_THU = 15   // mỗi MST một lần, chung cho Plus và Pro (QD165)
+export const SO_NGAY_DUNG_THU = 15   // mỗi MST một lần, chung cho Plus và Pro (QD167)
 export const TONG_DAI = '1900 4766'
 
 /** Việc làm khi đơn được kích hoạt: gói, hạn mới từng cửa hàng, cửa hàng đưa vào đơn vị (tu: đơn vị đang giữ) */
 export interface KqDon { goi: GoiTraPhi; han: Record<string, string>; them?: { id: string; ten: string; khuVuc: string; tu?: string }[] }
-/** tt: cho là chờ thanh toán, tra là đã trả chờ kích hoạt, huy là đã huỷ, không có là xong. loai hotro: đơn phí hỗ trợ thêm, không tính là đã mua gói (QD165) */
+/** tt: cho là chờ thanh toán, tra là đã trả chờ kích hoạt, huy là đã huỷ, không có là xong. loai hotro: đơn phí hỗ trợ thêm, không tính là đã mua gói (QD167) */
 export interface DonTB { ngay: string; nd: string; tien: number; ma?: string; loai?: 'hotro'; tt?: 'cho' | 'tra' | 'huy'; kq?: KqDon }
 export const dangCho = (d: DonTB) => d.tt === 'cho' || d.tt === 'tra'
-/** Đơn đang chờ của đơn vị, mỗi đơn vị nhiều nhất một đơn, giữ tới khi khách huỷ (QD165) */
+/** Đơn đang chờ của đơn vị, mỗi đơn vị nhiều nhất một đơn, giữ tới khi khách huỷ (QD167) */
 export const donDangCho = (tb?: ThueBao) => tb?.don.find(dangCho)
 /** han: mã cửa hàng (hoặc 'moiN' là suất chưa gắn cửa hàng) → ngày hết hạn dd/mm/yyyy */
 /** thu: phiên cũ còn lưu, không dùng để tính hạn. Dùng thử là hạn chung của cả MST (dungThuDv, thuGoi), cửa hàng chỉ có hạn thuê bao (T1169) */
