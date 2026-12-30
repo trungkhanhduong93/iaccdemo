@@ -378,7 +378,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
   if (tai) return (
     <div className="page gtb-page ht-trang tbao" aria-busy={tai === 'tai'}>
       <h1 className="sr-only">{sc.ten || 'Gói thuê bao'}</h1>
-      {tai === 'tai' ? <div role="status" aria-label="Đang tải gói thuê bao" className="tbao-cho">{[0, 1, 2].map(i => <div key={i} className="card" />)}</div>
+      {tai === 'tai' ? <div role="status" className="tbao-cho"><p className="tbao-dang-tai"><i aria-hidden="true" />Đang tải thông tin gói thuê bao</p>{[0, 1, 2].map(i => <div key={i} className="card" />)}</div>
         : <section className="card tbao-loi-tai" role="alert"><Icon n="alert" /><b>Chưa tải được thông tin gói thuê bao</b>
           <span className="muted">Kiểm tra kết nối mạng rồi thử lại.</span>
           <button type="button" className="btn acc" onClick={() => {

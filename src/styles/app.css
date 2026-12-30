@@ -58582,3 +58582,8 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .tbao-nut-goi .tbao-nut-thu { height: 32px; border-color: transparent; background: transparent; box-shadow: none; color: var(--blue); }
 .tbao-nut-goi .tbao-nut-thu:hover:not(:disabled) { text-decoration: underline; }
 .tbao-cac-goi > .tbao-goi { padding: 20px clamp(14px, calc(3.2vw - 26px), 22px); }
+.tbao-dang-tai { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; padding: 6px 0; color: var(--blue); font-weight: 600; }
+.tbao-dang-tai i { width: 18px; height: 18px; border: 2.5px solid rgba(10, 80, 150, .2); border-top-color: var(--blue); border-radius: 50%; animation: tbao-quay .8s linear infinite; }
+@keyframes tbao-quay { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tbao-dang-tai i { animation: none; } }
+.tbao:has(> .tbao-cho) { width: 100%; }
