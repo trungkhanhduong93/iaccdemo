@@ -1796,5 +1796,6 @@ Trum chốt 30/12/2026. Bộ tài khoản làm ở T1204, công thức B01, B03 
 - B01, hao mòn: TT99 mã 223 chỉ lấy 2141; TT133 mã 152 lấy 2141, 2142, 2143, mã 162 lấy 2147. Dữ liệu mẫu đang ghi hao mòn ở 214, phải chuyển sang 2141 cùng lúc.
 - B01, số dư ngược chiều, ghi theo thứ tự mã TT99 / mã TT133: 1361 dư Có 335 / 317; 3361 dư Nợ 213 / 133. 1362, 1363 dư Có vào 317, 3362, 3363 dư Nợ vào 133 (TT133 không có bốn tài khoản này). 1386 dư Có vào 315 của TT133.
 - B03 trực tiếp: 332 vào mã 36 (TT99). Mã 07 thêm chi 1388, 1368. Đối ứng chưa có dòng thì thu vào mã 06, chi vào mã 07, báo cáo liệt kê tài khoản bị dồn kèm số tiền. Không tính chuyển tiền giữa 111, 112, 113 và 413 (đã ở mã 61).
+- B03 trực tiếp, cả TT99 và TT133: thuế 33311 của tiền bán hàng thu ngay vào mã 01 cùng tiền hàng, không để ở mã 06.
 - Vay 341: mặc định vào 339. Kế toán nhập tay số phải trả trong 12 tháng tới, phần mềm chuyển số đó sang 321. 2152, 2153, 2295 mặc định ngắn hạn, nhập tay được phần dài hạn. Căn cứ của TT99 là thời hạn còn lại tính từ ngày lập báo cáo, mốc 12 tháng.
 - Bộ tài khoản TT99 lấy theo Phụ lục II Thông tư 99/2025/TT-BTC. Tài khoản cấp 2 mình mở thêm (1111, 5111, 2112...) giữ nguyên.
