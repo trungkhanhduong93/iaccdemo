@@ -71,7 +71,7 @@ Kiểm M1:
 - [x] 1.4 Đang thử: không còn chữ "Quay về gói Standard" ở đâu. Dòng phụ ghi đúng ngày.
 - [x] 1.5 Thử từ 07/10/2026: ngày 22/10 vẫn dùng được, ngày 23/10 về Standard. Lúc đó menu, nhãn là Standard. Dải ghi "Đã hết dùng thử gói Pro ngày dd/mm. Đơn vị đang dùng gói Standard."
 - [x] 1.6 Bấm (x): dải mất, sang màn khác hoặc tải lại trang vẫn mất. Người dùng khác của đơn vị vẫn thấy dải.
-- [ ] 1.7 Lập một chứng từ Plus khi đang thử, cho hết hạn: chứng từ ẩn. Mua Plus: chứng từ hiện lại. (Chưa kiểm trọn: mới thấy màn Kho của Plus đóng khi hết thử và mở lại khi mua. Chưa lập chứng từ rồi cho hết hạn.)
+- [ ] 1.7 Lập một chứng từ Plus khi đang thử, cho hết hạn: chứng từ ẩn. Mua Plus: chứng từ hiện lại. (Phiếu nhập kho đạt: ẩn khi hết thử, mua Plus thì hiện lại. Phiếu chi vẫn hiện ở Standard vì Thu chi là màn chung của cả hai gói. Chờ chốt có ẩn không.)
 
 ### M2. Màn Gói thuê bao (web)
 

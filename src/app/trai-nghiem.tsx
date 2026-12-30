@@ -68,7 +68,7 @@ export function xetGoi(s: Session, g: Goi): { khoa: string; sap: boolean; coThu:
   const that = { ...s, goi: goiGoc(s)?.goi ?? s.goi }
   const { daMua } = thueBaoDv(that)
   if (g === 'S') return { sap: false, coThu: false, khoa: daMua ? `Vui lòng gọi ${TONG_DAI} để được hỗ trợ chuyển về gói Standard`
-    : dungThuDv(s) ? 'Hết thời gian dùng thử, đơn vị tự về gói Standard. Dữ liệu được giữ nguyên' : '' }
+    : dungThuDv(s) ? 'Hết thời gian dùng thử mà chưa mua, đơn vị tự về gói Standard. Dữ liệu được giữ nguyên' : '' }
   const cho = donDangCho(s.thueBao?.[s.donVi])
   const sap = that.goi === 'S' && !dangMoBan(s).includes(g)
   // hộ kinh doanh đã có Pro từ trước thì vẫn gia hạn, mua thêm cửa hàng được
@@ -172,7 +172,7 @@ export function DaiTraiNghiem({ trongTrang }: { trongTrang?: boolean }) {
     : het ? <>Đã hết dùng thử gói <b>{ten}</b> ngày {het.den.slice(0, 5)}. Đơn vị đang dùng gói Standard.</>
     : thu!.con ? <>Bạn đang dùng thử gói <b>{ten}</b> · còn <b>{thu!.con}</b> ngày</>
     : <>Dùng thử gói <b>{ten}</b> hết hạn hôm nay</>
-  const phu = thu ? `Hết ngày ${thu.den} đơn vị tự về gói Standard, dữ liệu được giữ nguyên.` : khoa || (goc ? `Nâng cấp để giữ trọn tính năng của gói ${ten}` : '')
+  const phu = thu ? `Hết ngày ${thu.den} mà chưa mua, đơn vị tự về gói Standard, dữ liệu được giữ nguyên.` : khoa || (goc ? `Nâng cấp để giữ trọn tính năng của gói ${ten}` : '')
   const nutThu = coThu && <button type="button" className="btn sm tn-thu" disabled={!!khoa} title={khoa || undefined} onClick={() => dungThu.mo(g)}>Dùng thử {SO_NGAY_DUNG_THU} ngày</button>
   const nutMua = <button type="button" className="btn sm acc tn-mua" disabled={!!khoa} title={khoa || undefined} onClick={() => nangCap.mo(g)}>{!laMobile && <Icon n="sparkle" className="ic sm" />}Nâng cấp {ten}</button>
   // đóng dải hết dùng thử: ẩn hẳn với người bấm, người khác của đơn vị vẫn thấy

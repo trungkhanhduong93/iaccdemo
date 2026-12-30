@@ -19,7 +19,8 @@
 - `npm run typecheck`, `npm run build`: không lỗi.
 - Thử từng ca bằng Chrome trên cổng 5180: 1.1 đến 1.6, 2.1 đến 2.14 đạt. Mua đúng gói đang thử còn 9 ngày thì hạn ra 16/10/2027, đúng.
 - Điện thoại khổ 390: mua Plus, mở lại đơn chờ, thanh toán xong lên gói. Không lỗi trang.
-- Ca 1.7 chưa kiểm trọn: mới thấy màn Kho của Plus đóng khi hết thử, mở lại khi mua. Chưa lập chứng từ rồi cho hết hạn.
+- Ca 1.7: lập phiếu nhập kho và phiếu chi khi đang thử Plus, cho hết hạn, rồi mua Plus. Phiếu nhập kho ẩn rồi hiện lại, đạt. Phiếu chi vẫn hiện ở Standard vì Thu chi là màn chung, chờ chốt có ẩn không.
+- Dải đang thử và lý do khoá thẻ Standard thêm ý "mà chưa mua" theo góp ý của dinhlanphuongipacc, khác nguyên văn của anh Quý.
 - `python tools/kiem_tra.py --nhanh`: Không có lỗi.
 - `kiem_tra.py --dien-thoai`: dừng ở đợt 5 vì `.m-xp-nut-menu`, lỗi cũ (T525, T696). Chạy riêng ca Gói thuê bao, đăng nhập, khởi tạo: phần Gói thuê bao và khởi tạo không lỗi. Còn 5 lỗi ở màn Người dùng, Chức vụ và phân quyền, Cấu hình kế toán, Nghiệp vụ, đợt này không sửa các màn đó. Hai lỗi phân quyền do bộ kiểm tìm class không còn trong code. Ba lỗi kia chưa tìm nguyên nhân.
 - Chưa làm mới Excel báo cáo hệ thống: máy này thiếu `Present/tools/build_present.py`.
