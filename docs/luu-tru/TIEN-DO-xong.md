@@ -9,6 +9,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 | T1203 | Báo cáo 10.4.3 trên điện thoại hiện toàn số 0 | Trum | 30/12/2026 | `2026-12-30-trum-so-chi-phi-dien-thoai.md` |
 | T1195 | Web, thẻ chi phí phân bổ dư đầu kỳ thêm mới không hiện trong danh sách; số thẻ thống nhất 5 chữ số | Trum | 30/12/2026 | `2026-12-30-trum-the-du-dau-ky.md` |
 | T1058 | Công thức báo cáo gói Pro: quyền Thiết lập công thức báo cáo theo chức vụ, không có quyền thì chỉ xem (QD164) | Trum | 30/12/2026 | `2026-12-30-trum-quyen-cong-thuc.md` |
+| T1211 | Gói thuê bao đợt 1 theo góp ý của anh Quý (web, QD165): dùng thử thành gói thật 15 ngày, đơn chờ thanh toán, khoá nút kèm lý do, bảng Trạng thái thử ở bản dev | dinhlanphuongipacc | 30/12/2026 | `2026-12-30-dinhlanphuongipacc-goi-thue-bao-dot-1.md` |
 | T1200 | Công thức B01, B03 theo TT99, TT133 (QD161, QD163): xếp lại mã, 4 ô gõ trên B01 TT99, cảnh báo 341 dư Nợ, liệt kê tài khoản bị gộp, lý do chi trả cổ tức | Trum | 30/12/2026 | `2026-12-30-trum-cong-thuc-b01-b03.md` |
 | T1209 | Web, hộp Gửi hoá đơn điện tử: bỏ tab Liên kết, còn Ứng dụng chat và Email | Trum | 30/12/2026 | `2026-12-30-trum-bo-tab-lien-ket.md` |
 | T1208 | Web và điện thoại: onboard xong thì bật sẵn Đồng bộ tiền bán hàng, tắt sẵn Đồng bộ thu chi FABi | dinhlanphuongipacc | 30/12/2026 | `2026-12-30-dinhlanphuongipacc-onboard-dong-bo.md` |

@@ -9,8 +9,16 @@ export const CHUOI_TU = 3            // cửa hàng đang hoạt động + mua m
 export const PHI_NGAY = 1_500_000    // triển khai ban đầu, bắt buộc ở lần mua đầu
 export const PHI_BUOI = 1_000_000    // một buổi training
 export const NHAC_TRUOC = 30         // ngày
+export const SO_NGAY_DUNG_THU = 15   // mỗi MST một lần, chung cho Plus và Pro (QD165)
+export const TONG_DAI = '1900 4766'
 
-export interface DonTB { ngay: string; nd: string; tien: number }
+/** Việc làm khi đơn được kích hoạt: gói, hạn mới từng cửa hàng, cửa hàng đưa vào đơn vị (tu: đơn vị đang giữ) */
+export interface KqDon { goi: GoiTraPhi; han: Record<string, string>; them?: { id: string; ten: string; khuVuc: string; tu?: string }[] }
+/** tt: cho là chờ thanh toán, tra là đã trả chờ kích hoạt, huy là đã huỷ, không có là xong. loai hotro: đơn phí hỗ trợ thêm, không tính là đã mua gói (QD165) */
+export interface DonTB { ngay: string; nd: string; tien: number; ma?: string; loai?: 'hotro'; tt?: 'cho' | 'tra' | 'huy'; kq?: KqDon }
+export const dangCho = (d: DonTB) => d.tt === 'cho' || d.tt === 'tra'
+/** Đơn đang chờ của đơn vị, mỗi đơn vị nhiều nhất một đơn, giữ tới khi khách huỷ (QD165) */
+export const donDangCho = (tb?: ThueBao) => tb?.don.find(dangCho)
 /** han: mã cửa hàng (hoặc 'moiN' là suất chưa gắn cửa hàng) → ngày hết hạn dd/mm/yyyy */
 /** thu: phiên cũ còn lưu, không dùng để tính hạn. Dùng thử là hạn chung của cả MST (dungThuDv, thuGoi), cửa hàng chỉ có hạn thuê bao (T1169) */
 export interface ThueBao { han: Record<string, string>; don: DonTB[]; thu?: Record<string, string>; goi?: Goi }
@@ -100,10 +108,12 @@ export const hanDoiGoi = (ngay: number, nam: SoNam = 1) => hanMoi(congNgay(ngay)
 export const CAU_HOI: [string, string][] = [
   ['Mua lần đầu thì trả những gì?', `Phí thuê bao 1, 2 hoặc 3 năm cho từng cửa hàng (mua 2 năm được tặng 2 tháng, mua 3 năm được tặng 6 tháng) và phí triển khai ban đầu ${vnd(PHI_NGAY)} mỗi ngày (bắt buộc, tối thiểu 1 ngày).`],
   ['Khi nào được ưu đãi đơn vị?', `Khi số cửa hàng đang còn hạn cộng số cửa hàng mua trong đơn từ ${CHUOI_TU} trở lên. Giá ưu đãi áp cho cả đơn.`],
-  ['Mua thêm cho cửa hàng khác sau này thế nào?', 'Khi đã dùng gói trả phí, tích cửa hàng trong danh sách hoặc vào mục Mua thêm cửa hàng để mua. Mỗi cửa hàng có hạn riêng, tính từ ngày mua.'],
+  ['Dùng thử thế nào?', `Mỗi mã số thuế được dùng thử Plus hoặc Pro một lần, ${SO_NGAY_DUNG_THU} ngày. Hết thời gian dùng thử mà chưa mua, đơn vị tự về gói Standard, dữ liệu được giữ nguyên. Mua đúng gói đang thử thì hạn mới cộng thêm số ngày thử còn lại, mua gói khác thì tính từ ngày mua.`],
+  ['Mua thêm cho cửa hàng khác sau này thế nào?', 'Khi đã dùng gói trả phí, tích cửa hàng trong danh sách hoặc vào mục Mua thêm cửa hàng để mua. Cửa hàng mua thêm chỉ vào đơn vị sau khi trả tiền xong. Mỗi cửa hàng có hạn riêng, còn hạn gói cũ thì được cộng hoặc quy đổi số ngày còn lại.'],
   ['Cần thêm buổi triển khai hoặc hỗ trợ?', `Chọn thêm buổi trong đơn hàng, hoặc bấm "Mua phí hỗ trợ thêm". Giá ${vnd(PHI_BUOI)} mỗi buổi.`],
-  ['Đang dùng Plus muốn lên Pro, hoặc ngược lại?', 'Mua thuê bao gói mới theo năm. Số ngày còn lại của gói cũ được quy đổi sang ngày của gói mới. Nâng cấp tính cho mọi cửa hàng của đơn vị, kể cả cửa hàng đã hết hạn.'],
-  ['Hết hạn thì sao?', `Phần mềm nhắc trước ${NHAC_TRUOC} ngày, không có ân hạn. Gia hạn để tiếp tục dùng gói trả phí.`],
+  ['Đang dùng Plus muốn lên Pro, hoặc ngược lại?', 'Mua thuê bao gói mới theo năm. Số ngày còn lại của gói cũ được quy đổi sang ngày của gói mới. Đơn tính cho mọi cửa hàng của đơn vị, kể cả cửa hàng đã hết hạn. Cửa hàng không dùng nữa thì ngừng hoạt động ở Danh mục Cửa hàng trước khi mua.'],
+  ['Muốn chuyển về Standard?', `Vui lòng gọi ${TONG_DAI} để được hỗ trợ.`],
+  ['Hết hạn thì sao?', `Phần mềm nhắc trước ${NHAC_TRUOC} ngày, không có ân hạn. Hết hạn thì cửa hàng vẫn ở gói đang dùng nhưng chỉ xem được số liệu, gia hạn xong mới lập tiếp chứng từ. Đơn vị không tự về gói Standard.`],
 ]
 
 /** Dữ liệu mẫu cho cửa hàng chưa thuộc MST nào nhưng từng mua thuê bao ở đơn vị cũ: gói cũ, số ngày còn lại (âm là đã hết hạn) */
@@ -114,7 +124,8 @@ export const GOI_CU_MAU: Record<string, { goi: GoiTraPhi; ngay: number }> = {
 /** Tài khoản thật nhận tiền thuê bao. bin: mã ngân hàng trong VietQR (970407 là Techcombank) */
 export const TK_NHAN = { nganHang: 'Techcombank chi nhánh Đông Đô, Hà Nội', bin: '970407', chuTk: 'Công ty Cổ phần iPOS.vn', soTk: '11722990944013' }
 /** Nội dung chuyển khoản, không dấu, trùng với nội dung nằm trong mã QR. Mã đơn mẫu: 4 số cuối MST và ngày */
-export const noiDungCK = (mst: string) => `Thanh toan don hang DH${mst.slice(-4)}${congNgay(0).replace(/(\d\d)\/(\d\d)\/\d\d(\d\d)/, '$1$2$3')}`
+export const maDon = (mst: string) => `DH${mst.slice(-4)}${congNgay(0).replace(/(\d\d)\/(\d\d)\/\d\d(\d\d)/, '$1$2$3')}`
+export const noiDungCK = (mst: string) => `Thanh toan don hang ${maDon(mst)}`
 
 export const TEN_DAY_DU: Record<Goi, string> = { S: 'iPOS Accounting Standard', PL: 'iPOS Accounting Plus', PR: 'iPOS Accounting Pro' }
 export const LINK_SO_SANH = 'https://iposvni.gitbook.io/accounting/tra-cuu/so-sanh-goi'

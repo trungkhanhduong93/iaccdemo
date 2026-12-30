@@ -3,9 +3,9 @@
 // Thêm đơn vị kế toán đi cùng popup này, chia 2 bước: loại hình, thông tin đơn vị, cửa hàng; rồi ngày, quỹ, đồng bộ (PhuongXT 02/11/2026). Tiến độ lưu ở localStorage để quay lại đúng bước.
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { SO_NGAY_DUNG_THU, batDauDungThu, dungThuDv, useSession, type PpGtgt, type PpTndn, type Session } from '../../app/session'
+import { dangMoBan, useSession, type PpGtgt, type PpTndn, type Session } from '../../app/session'
 import { CUA_HANG_FABI, cuaHangChuaDung, type CuaHangFabi } from './cua-hang-fabi'
-import { DIEM_NOI_BAT, FEATURES, GIA_GOI_NAM, GOI, GOIS, GOI_MO, MODS, demTheoGoi, type Goi } from '../../app/plan'
+import { DIEM_NOI_BAT, FEATURES, GIA_GOI_NAM, GOI, GOIS, GOI_KHOI_TAO, MODS, demTheoGoi, type Goi } from '../../app/plan'
 import { CHE_DO, CHE_DO_DN_STANDARD, CHE_DO_HOP_LE, CHE_DO_MAC_DINH, type CheDo } from '../../app/che-do'
 import { CUA_HANG, DAILY, HOM_NAY, type DonVi } from '../../data/mock'
 import { Icon } from '../../ui/Icon'
@@ -69,7 +69,7 @@ const KE_KHAI: Partial<Record<Goi, { loai: LoaiHinh; nhom?: number[]; pp: PpHkd 
 const keKhaiDuoc = (g: Goi, loai: LoaiHinh, nhom: number, pp: PpHkd) =>
   !KE_KHAI[g] || KE_KHAI[g].some(k => k.loai === loai && (!k.nhom || k.nhom.includes(nhom)) && k.pp === pp)
 /** Gói mở bán theo loại hình: hộ kinh doanh chỉ Standard, Plus */
-const goiCua = (loai: LoaiHinh) => (loai === 'hkd' ? (['S', 'PL'] as Goi[]) : GOIS).filter(g => GOI_MO.includes(g))
+const goiCua = (loai: LoaiHinh) => (loai === 'hkd' ? (['S', 'PL'] as Goi[]) : GOIS).filter(g => GOI_KHOI_TAO.includes(g))
 /** Gợi ý gói nhỏ nhất kê khai được; không gói nào kê khai được thì gói lớn nhất đang mở */
 const goiGoiY = (loai: LoaiHinh, nhom: number, pp: PpHkd): Goi => {
   const ds = goiCua(loai)
@@ -227,7 +227,7 @@ export interface Nhap {
   kenhSan: string[]    // kênh bán qua sàn đã khấu trừ thuế thay
   dongBo: 'chiTiet' | 'kenh'
   /** Phiên và màn trước khi mở popup (Thêm đơn vị kế toán, màn mở từ FABi), Để sau thì trả về */
-  truoc?: { phien: Partial<Pick<Session, 'donVi' | 'goi' | 'cheDo' | 'cuaHang' | 'khoiTao' | 'dvMoi' | 'cnThem' | 'dungThu'>>; duong: string }
+  truoc?: { phien: Partial<Pick<Session, 'donVi' | 'goi' | 'cheDo' | 'cuaHang' | 'khoiTao' | 'dvMoi' | 'cnThem'>>; duong: string }
 }
 export const MAC_DINH: Nhap = {
   kieu: 'fabi', b: -1, mo: false, loai: 'dn', nhom: nhomTheoDt(DT_FABI), ppHkd: 'loiNhuan', goi: goiGoiY('dn', nhomTheoDt(DT_FABI), 'loiNhuan'), cheDo: cheDoMoi('dn', goiGoiY('dn', nhomTheoDt(DT_FABI), 'loiNhuan')), traCuu: false, mst: '', tenDv: TEN_FABI, diaChi: '', ngayDauNam: DAU_NAM, chon: CUA_HANG.map(c => c.id),
@@ -242,7 +242,7 @@ export function docNhap(): Nhap {
     if (!raw) return MAC_DINH
     const n: Nhap = { ...MAC_DINH, ...JSON.parse(raw) }
     // bản nháp cũ đã chọn gói chưa mở bán thì về gợi ý mới (T663)
-    if (GOI_MO.includes(n.goi)) return n
+    if (GOI_KHOI_TAO.includes(n.goi)) return n
     const g = goiGoiY(n.loai, n.nhom, n.ppHkd)
     return { ...n, goi: g, cheDo: cheDoMoi(n.loai, g) }
   } catch { return MAC_DINH }
@@ -264,9 +264,9 @@ export function useThemDonVi() {
   const nav = useNavigate()
   const loc = useLocation()
   return () => {
-    const truoc = { phien: { donVi: s.donVi, goi: s.goi, cheDo: s.cheDo, cuaHang: s.cuaHang, khoiTao: s.khoiTao, dvMoi: s.dvMoi, dungThu: s.dungThu }, duong: loc.pathname + loc.search }
+    const truoc = { phien: { donVi: s.donVi, goi: s.goi, cheDo: s.cheDo, cuaHang: s.cuaHang, khoiTao: s.khoiTao, dvMoi: s.dvMoi }, duong: loc.pathname + loc.search }
     const dvMoi: DonVi = { id: 'moi', ten: 'Đơn vị mới', viettat: 'DV', mst: '', goi: 'S', diaChi: '', diem: 0, nguoiDaiDien: '' }
-    set({ goi: 'S', cheDo: 'TT152', donVi: dvMoi.id, dvMoi, khoiTao: true, cuaHang: 'all', dungThu: { ...s.dungThu, [dvMoi.id]: batDauDungThu() } })
+    set({ goi: 'S', cheDo: 'TT152', donVi: dvMoi.id, dvMoi, khoiTao: true, cuaHang: 'all', thu: { ...s.thu, [dvMoi.id]: undefined } })
     const moi = dsCuaHang('them', s).map(c => c.id)
     moKhoiTao({ ...MAC_DINH, kieu: 'them', b: 0, mo: true, nhom: 1, ppHkd: 'doanhThu', tenDv: '', chon: moi, truoc })
     nav('/app')
@@ -296,7 +296,6 @@ export function OnboardFabi() {
   const { s, set } = useSession()
   const nav = useNavigate()
   const [n, setN] = useState<Nhap>(docNhap)
-  const dt = dungThuDv(s)
   const laMobile = useLaMobile()   // điện thoại: popup Kết nối chữ gọn (PhuongXT 30/10/2026)
   useEffect(() => {
     const doc = () => setN(docNhap())
@@ -336,7 +335,7 @@ export function OnboardFabi() {
   }, [n.b, tai])   // eslint-disable-line react-hooks/exhaustive-deps
 
   const goiChon = goiCua(n.loai)
-  const goiSap = GOIS.filter(g => !GOI_MO.includes(g))
+  const goiSap = GOIS.filter(g => !dangMoBan(s).includes(g) && (g !== 'PR' || n.loai === 'dn'))
   const goiY = goiGoiY(n.loai, n.nhom, n.ppHkd)
   const keKhai = keKhaiDuoc(n.goi, n.loai, n.nhom, n.ppHkd)
   const thue = n.loai === 'hkd' ? (n.nhom === 1 ? 'doanh thu' : n.ppHkd === 'doanhThu' ? 'thuế TNCN theo % doanh thu' : 'thuế TNCN theo lợi nhuận') : (n.ppHkd === 'doanhThu' ? 'thuế GTGT, TNDN theo % doanh thu' : 'thuế GTGT khấu trừ, TNDN theo lợi nhuận')
@@ -420,7 +419,7 @@ export function OnboardFabi() {
     const t = !n.thue ? n.truoc : undefined
     setN(MAC_DINH); try { localStorage.removeItem(KEY) } catch { /* bỏ qua */ }
     // trường trống bị rơi khi lưu JSON nên xoá rõ trước, rồi trả lại giá trị cũ nếu có
-    if (t) set({ dvMoi: undefined, cnThem: undefined, dungThu: undefined, ...t.phien })
+    if (t) set({ dvMoi: undefined, cnThem: undefined, ...t.phien })
     nav(t?.duong ?? '/app')
     if (n.thue) boViecHuongDan('thue', s.donVi, nav)   // đang theo hướng dẫn Trang chủ: về chỉ vào nút Xem lại (PhuongXT 30/10/2026)
   }
@@ -444,7 +443,6 @@ export function OnboardFabi() {
         <div className="row ktf-pop-dau">
           <h2 className="ktf-h">{n.thue ? 'Thông tin kê khai thuế' : haiBuoc ? 'Khai báo đơn vị' : nhanh ? 'Kết nối dữ liệu FABi' : 'Khởi tạo dữ liệu'}</h2>
           <span className="grow" />
-          {dt && <span className="chip info ktf-dt"><Icon n="clock" className="ic sm" />Dùng thử {SO_NGAY_DUNG_THU} ngày · đến {dt.den}</span>}
           {n.b < XONG && !nhanh && <span className="muted ktf-luu">{n.thue ? 'Khai một lần để lập tờ khai thuế' : `Hoàn tất ${BUOC.length} bước để bắt đầu dùng phần mềm`}</span>}
           {(n.thue || (n.truoc && n.b < XONG)) && <button className="btn ghost" onClick={deSau}>Để sau</button>}
         </div>
@@ -482,7 +480,7 @@ export function OnboardFabi() {
                         </>)}
                       </div>
                       {ngoaiGoi.length > 0 && (
-                        <Note kind="warn" icon="alert">Tính năng kê khai thuế chưa hỗ trợ cho cách tính thuế này tại gói Accounting {GOI[s.goi].ten}. Vui lòng nâng cấp lên {GOIS.filter(g => GOIS.indexOf(g) > GOIS.indexOf(s.goi) && (n.loai === 'dn' || keKhaiDuoc(g, n.loai, n.nhom, 'loiNhuan'))).map(g => `Accounting ${GOI[g].ten}`).join(' hoặc ')} để trải nghiệm.</Note>
+                        <Note kind="warn" icon="alert">Tính năng kê khai thuế chưa hỗ trợ cho cách tính thuế này tại gói Accounting {GOI[s.goi].ten}. Vui lòng nâng cấp lên {GOIS.filter(g => GOIS.indexOf(g) > GOIS.indexOf(s.goi) && (n.loai === 'dn' || (g !== 'PR' && keKhaiDuoc(g, n.loai, n.nhom, 'loiNhuan')))).map(g => `Accounting ${GOI[g].ten}`).join(' hoặc ')} để trải nghiệm.</Note>
                       )}
 
                       <h3 className="ktf-h3">Thông tin {n.loai === 'hkd' ? 'hộ kinh doanh' : 'công ty'}</h3>
@@ -634,7 +632,7 @@ export function OnboardFabi() {
                         )}
                         {/* kê khai thuế: chọn được mọi nhóm, cách tính thuế; ngoài phần gói đang dùng đáp ứng thì báo gói cao hơn (PhuongXT 31/10/2026) */}
                         {n.thue && ngoaiGoi.length > 0 && (
-                          <Note kind="warn" icon="alert">Tính năng kê khai thuế chưa hỗ trợ cho cách tính thuế này tại gói Accounting {GOI[s.goi].ten}. Vui lòng nâng cấp lên {GOIS.filter(g => GOIS.indexOf(g) > GOIS.indexOf(s.goi) && (n.loai === 'dn' || keKhaiDuoc(g, n.loai, n.nhom, 'loiNhuan'))).map(g => `Accounting ${GOI[g].ten}`).join(' hoặc ')} để trải nghiệm.</Note>
+                          <Note kind="warn" icon="alert">Tính năng kê khai thuế chưa hỗ trợ cho cách tính thuế này tại gói Accounting {GOI[s.goi].ten}. Vui lòng nâng cấp lên {GOIS.filter(g => GOIS.indexOf(g) > GOIS.indexOf(s.goi) && (n.loai === 'dn' || (g !== 'PR' && keKhaiDuoc(g, n.loai, n.nhom, 'loiNhuan')))).map(g => `Accounting ${GOI[g].ten}`).join(' hoặc ')} để trải nghiệm.</Note>
                         )}
                         {!n.thue && (<>
                         <h3 className="ktf-h3">{goiChon.length === 1 ? 'Gói đang mở bán' : n.loai === 'hkd' ? 'Gói cho hộ kinh doanh' : `Doanh nghiệp chọn được cả ${goiChon.length} gói`}</h3>
@@ -653,7 +651,7 @@ export function OnboardFabi() {
                           <div><Icon n={keKhai ? 'check' : 'alert'} className={`ic sm ${keKhai ? 'ktf-lop-co' : 'ktf-lop-chua'}`} />
                             <span><b>Kê khai {thue}</b><small className="muted">{keKhai ? `Tờ khai, sổ sách theo ${nganCheDo(n.loai, n.cheDo)}` : `Chưa có ở gói ${GOI[n.goi].ten}`}</small></span>
                           </div>
-                          {!keKhai && <p className="ktf-lop-note">Bạn vẫn dùng đủ phần quản lý. Kê khai {thue} sẽ có ở gói cao hơn, sắp ra mắt.</p>}
+                          {!keKhai && <p className="ktf-lop-note">Bạn vẫn dùng đủ phần quản lý. Kê khai {thue} có ở gói cao hơn{goiSap.length > 0 && ', sắp ra mắt'}.</p>}
                         </div>
                         {goiSap.length > 0 && (
                           <p className="muted ktf-goi-sap">
@@ -734,7 +732,6 @@ export function OnboardFabi() {
                     <h3>Bạn sẽ có gì</h3>
                     <div className="row" style={{ gap: 8 }}><Pk g={n.goi} logo /><span className="chip">{nganCheDo(n.loai, n.cheDo)}</span></div>
                     <div className="ktf-gia">
-                      {n.goi !== 'S' && <small className="ktf-gia-thu">Miễn phí {SO_NGAY_DUNG_THU} ngày dùng thử, sau đó</small>}   {/* Standard miễn phí, không ghi dùng thử */}
                       <b>{GIA_GOI_NAM[n.goi].gia}</b><span>{GIA_GOI_NAM[n.goi].chuKy}</span>
                       <small>{GIA_GOI_NAM[n.goi].ghiChu}</small>
                     </div>

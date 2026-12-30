@@ -1,8 +1,9 @@
 // Mở màn theo đường dẫn /app/:mod/:slug. Màn ngoài gói ra trang Nâng cấp.
 import type { ComponentType } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
-import { useSession, cheDoHienTai, goiChinhKhiXem } from './session'
-import { DaiGiaHan, DaiTraiNghiem, ManMau, goiMoi, useNangCap } from './trai-nghiem'
+import { useSession, cheDoHienTai, goiChinhGanNhan, traiNghiemGoi } from './session'
+import { DaiGiaHan, DaiTraiNghiem, ManMau, goiMoi, useDungThu, useNangCap, xetGoi } from './trai-nghiem'
+import { SO_NGAY_DUNG_THU } from './thue-bao'
 import { cheDoCuaGoi } from './che-do'
 import { MODULES, anPhanHeGoi, duongDan, hienMan, hienPhanHe, laBaoCao, maKhoa, manDau, moDuoc, tenMan, timMan, vaoBaoCao } from './registry'
 import { FEATURE, FEATURES, GOI, GOIS, anNgoaiGoi, minGoi, type Goi } from './plan'
@@ -34,7 +35,7 @@ export function ScreenRoute() {
   const laMobile = useLaMobile()
   const { mod: mk, slug, id } = useParams()
   const { mod, sc } = timMan(mk, slug)
-  const chinh = goiChinhKhiXem(s)
+  const chinh = goiChinhGanNhan(s)
   const [thamSo] = useSearchParams()
   // Điện thoại: Bán hàng lập tay ở gói Plus, Pro là 3.1.1 kèm ?tay=1 hoặc mã chứng từ (3.1.7 là đường dẫn cũ của gói Pro); đều tính như tab Bán hàng (tay) của 3.1.1 trên web
   const banTay = laMobile && mk === 'ban-hang' && (sc?.code === '3.1.7' || (sc?.code === '3.1.1' && (s.goi === 'PL' || s.goi === 'PR') && (id !== undefined || thamSo.get('tay') === '1' || thamSo.get('sua') === '1')))
@@ -148,7 +149,9 @@ export function HomeRedirect() {
 export function Locked({ code, ten, crumb, quayLai }: { code: string; ten: string; crumb: string[]; quayLai?: string }) {
   const { s, set } = useSession()
   const nangCap = useNangCap()
+  const dungThu = useDungThu()
   const can = minGoi(code)
+  const { khoa, coThu } = xetGoi(s, can)
   const f = FEATURE[code]
   const goiCo = GOIS.filter(g => f?.g.includes(g))
   const them = (g: Goi) => FEATURES.filter(x => x.g.includes(g) && !x.g.includes(s.goi))
@@ -162,10 +165,13 @@ export function Locked({ code, ten, crumb, quayLai }: { code: string; ten: strin
         <h1>{ten} có ở gói {goiCo.map(g => GOI[g].ten).join(', ')}</h1>
         <p>Đơn vị đang dùng gói {GOI[s.goi].ten} ({cheDoHienTai(s).soHieu}). Lên gói {GOI[can].ten} mở thêm {moi.length} tính năng, dùng {cheDoCuaGoi(can).soHieu}.</p>
         <div className="row" style={{ justifyContent: 'center', marginTop: 20, gap: 10 }}>
-          <button type="button" className="btn acc lg" onClick={() => nangCap.mo(can)}><Icon n="layers" /> Nâng cấp lên {GOI[can].ten}</button>
+          <button type="button" className="btn acc lg" disabled={!!khoa} onClick={() => nangCap.mo(can)}><Icon n="layers" /> Nâng cấp lên {GOI[can].ten}</button>
+          {coThu && <button type="button" className="btn lg" disabled={!!khoa} onClick={() => dungThu.mo(can)}>Dùng thử {SO_NGAY_DUNG_THU} ngày</button>}
           {nangCap.hop}
-          <button className="btn lg" onClick={() => set({ goi: can })}>Xem thử gói {GOI[can].ten}</button>
+          {dungThu.hop}
+          <button className="btn lg" onClick={() => set(traiNghiemGoi(s, can))}>Xem thử gói {GOI[can].ten}</button>
         </div>
+        {khoa && <p className="muted">{khoa}.</p>}
         <div style={{ textAlign: 'left', marginTop: 26 }}>
           <div className="panel-g" style={{ padding: '0 0 8px' }}>Gói {GOI[can].ten} mở thêm, ví dụ</div>
           <div className="grid g2" style={{ gap: 6 }}>

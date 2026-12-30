@@ -2,7 +2,7 @@
 // Dùng thử thì vào phần mềm gói Free; các bước khởi tạo mở thành popup trong phần mềm (OnboardFabi). Màn /khoi-tao giữ cho người tự đăng ký.
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { batDauDungThu, useSession } from '../../app/session'
+import { useSession } from '../../app/session'
 import { CUA_HANG, type DonVi } from '../../data/mock'
 import { Icon } from '../../ui/Icon'
 import { Logo } from '../../ui/Logo'
@@ -38,13 +38,13 @@ export function KhoiTaoFabi() {
     const dvMoi: DonVi = { id: 'fabi', ten: TEN_FABI, viettat: 'PM', mst: '', goi: 'S', diaChi: '', diem: chon.length, nguoiDaiDien: '' }
     // cửa hàng của đơn vị mới là các cửa hàng chọn dùng thử; khởi tạo xong popup ghi lại theo bước Cửa hàng
     const cnThem = CUA_HANG.filter(c => chon.includes(c.id)).map(c => ({ id: c.id, ten: c.ten, khuVuc: 'TP.HCM', tuNgay: '', banDau: true }))
-    set({ loggedIn: true, goi: 'S', cheDo: 'TT152', donVi: dvMoi.id, dvMoi, khoiTao: true, cuaHang: 'all', cnThem: { ...s.cnThem, [dvMoi.id]: cnThem }, dungThu: { ...s.dungThu, [dvMoi.id]: batDauDungThu() } })   // dùng thử 30 ngày tính từ hôm nay (T158)
+    set({ loggedIn: true, goi: 'S', cheDo: 'TT152', donVi: dvMoi.id, dvMoi, khoiTao: true, cuaHang: 'all', cnThem: { ...s.cnThem, [dvMoi.id]: cnThem }, thu: { ...s.thu, [dvMoi.id]: undefined } })
     nav('/app')
   }
   // cửa hàng chọn dùng thử điền sẵn vào bước Cửa hàng của popup
   // truoc: popup bấm Để sau thì bỏ đơn vị mới, về màn này với phiên cũ (PhuongXT 29/10/2026); giữ đăng nhập vì mở từ FABi là đã đăng nhập
   const dungThu = () => {
-    const truoc = { phien: { donVi: s.donVi, goi: s.goi, cheDo: s.cheDo, cuaHang: s.cuaHang, khoiTao: s.khoiTao, dvMoi: s.dvMoi, cnThem: s.cnThem, dungThu: s.dungThu }, duong: '/khoi-tao-fabi' }
+    const truoc = { phien: { donVi: s.donVi, goi: s.goi, cheDo: s.cheDo, cuaHang: s.cuaHang, khoiTao: s.khoiTao, dvMoi: s.dvMoi, cnThem: s.cnThem }, duong: '/khoi-tao-fabi' }
     luuNhap({ ...n, b: 0, mo: true, chon, truoc }); vaoApp()
   }
   // Đường dẫn /khoi-tao-fabi?ket-noi vào thẳng phần mềm, bỏ qua màn giới thiệu (mở từ FABi khi đã xem). Nút Kết nối mở ngay trong tab này (PhuongXT 29/10/2026)

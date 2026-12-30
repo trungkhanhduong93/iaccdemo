@@ -4,7 +4,7 @@ import { CUA_HANG, CUA_HANG_MAU_HAN } from '../../data/mock'
 import type { CnThem, Session } from '../../app/session'
 import { demPhieuMoiCuaHang } from '../../ui/generic/daXoa'
 
-export type CuaHangFabi = { id: string; ten: string; khuVuc: string; donVi?: string; posId?: string; diaChi?: string }   // posId: mã cửa hàng trên POS FABi, cửa hàng nào cũng có (T906)
+export type CuaHangFabi = { id: string; ten: string; khuVuc: string; donVi?: string; posId?: string; diaChi?: string }   // posId: mã cửa hàng trên POS FABi (T906); Phố Mây Biên Hoà chưa có mã, để thử đơn mua gói (T1211)
 
 export const CUA_HANG_FABI: CuaHangFabi[] = [
   ...CUA_HANG.map(c => ({ id: c.id, ten: c.ten, khuVuc: 'TP.HCM', donVi: 'pm', posId: c.posId, diaChi: c.diaChi })),
@@ -18,6 +18,7 @@ export const CUA_HANG_FABI: CuaHangFabi[] = [
   { id: 'gv', ten: 'Phố Mây Gò Vấp', khuVuc: 'TP.HCM', posId: '10005', diaChi: '390 Quang Trung, phường Gò Vấp, TP.HCM' },
   { id: 'hk', ten: 'Phố Mây Hoàn Kiếm', khuVuc: 'Hà Nội', posId: '10006', diaChi: '18 Hàng Bài, phường Cửa Nam, Hà Nội' },
   { id: 'cg', ten: 'Phố Mây Cầu Giấy', khuVuc: 'Hà Nội', posId: '10007', diaChi: '96 Trần Thái Tông, phường Cầu Giấy, Hà Nội' },
+  { id: 'bh', ten: 'Phố Mây Biên Hoà', khuVuc: 'Đồng Nai', diaChi: '55 Võ Thị Sáu, phường Trấn Biên, Đồng Nai' },
 ]
 
 /** Mã, POS ID, địa chỉ của một cửa hàng, dùng chung cho Danh mục cửa hàng và Gói thuê bao (T1150) */

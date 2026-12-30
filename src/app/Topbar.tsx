@@ -1,9 +1,13 @@
 // Thanh trên: đơn vị kế toán, cửa hàng làm việc, nút "Trải nghiệm gói" đổi gói, tài khoản. Vai trò lấy theo tài khoản đăng nhập.
 // Tìm nhanh nằm ở sidebar; kỳ chọn ở bộ lọc từng màn.
+import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { donViHienTai, dsCuaHang, dsDonVi, dungThuDv, loaiHinhDv, useSession, cheDoHienTai, denBoMst, goiGoc, traiNghiemGoi } from './session'
 import { cheDoCuaGoi } from './che-do'
 import { GOI, GOIS, demTheoGoi, goiKhuyenDung } from './plan'
+import { BAN_DEV } from './ban-dev'
+import { BangThu } from './BangThu'
+import { NHAC_DUNG_THU } from './trai-nghiem'
 import { NutThanhTren } from './thong-bao/ThanhTren'
 import { ROLE } from '../data/mock'
 import { Icon } from '../ui/Icon'
@@ -22,8 +26,10 @@ export function Topbar({ onSearch }: { onSearch?: () => void }) {
   const themDv = useThemDonVi()
   const goc = goiGoc(s)
   const goiThat = goc?.goi ?? s.goi
-  const goiCao = GOIS.slice(GOIS.indexOf(goiThat) + 1)
-  const goiGoiY = goiKhuyenDung(dv.mst, goiThat)
+  const loai = loaiHinhDv(s, dv)
+  const goiCao = GOIS.slice(GOIS.indexOf(goiThat) + 1).filter(g => g !== 'PR' || loai === 'dn')   // không mời Pro với hộ kinh doanh (QD165)
+  const goiGoiY = goiKhuyenDung(loai)
+  const [bangThu, setBangThu] = useState(false)
   const dsCn = dsCuaHang(s)
   const cn = dsCn.find(c => c.id === s.cuaHang)
   const ten = s.ten.split(' ').slice(-2).map(x => x[0]).join('')
@@ -86,9 +92,9 @@ export function Topbar({ onSearch }: { onSearch?: () => void }) {
         </button>
       )}
 
-      {/* đơn vị đang dùng thử: còn bao nhiêu ngày, bấm mở Gói thuê bao để mua (T158) */}
-      {dt && <button type="button" className={`tb-dung-thu${dt.con <= 7 ? ' gan-het' : ''}`} title={`Dùng thử đến ${dt.den}. Bấm để chọn gói`} onClick={() => nav('/app/he-thong/goi-thue-bao')}>
-        <Icon n="clock" className="ic sm" /><span>Dùng thử · còn <b>{dt.con}</b> ngày</span></button>}
+      {/* đơn vị đang dùng thử: còn bao nhiêu ngày, bấm mở Gói thuê bao để mua (T158, QD165) */}
+      {dt && <button type="button" className={`tb-dung-thu${dt.con <= NHAC_DUNG_THU ? ' gan-het' : ''}`} title={`Dùng thử đến ${dt.den}. Bấm để chọn gói`} onClick={() => nav('/app/he-thong/goi-thue-bao')}>
+        <Icon n="clock" className="ic sm" /><span>Dùng thử · {dt.con ? <>còn <b>{dt.con}</b> ngày</> : <b>hết hạn hôm nay</b>}</span></button>}
       {goc && !coDaiDuoi && <button type="button" className="tb-dung-thu" title={`Đang trải nghiệm gói ${GOI[s.goi].ten}`} onClick={() => set(traiNghiemGoi(s, goc.goi))}>
         <Icon n="swap" className="ic sm" /><span>Quay về gói <b>{GOI[goc.goi].ten}</b></span></button>}
       {/* chỉ gợi ý gói cao hơn gói đang dùng thật; về gói thật bằng nút Quay về (T1143) */}
@@ -124,10 +130,12 @@ export function Topbar({ onSearch }: { onSearch?: () => void }) {
           <MenuItem icon="doc" to="/don-vi" right={<small className="mh-n">{dsDonVi(s).length} đơn vị</small>}>Quản lý đơn vị kế toán</MenuItem>
           {s.goi !== 'S' && <MenuItem icon="users" to="/app/he-thong/nguoi-dung">Người sử dụng</MenuItem>}   {/* gói Standard mới không có Người dùng (T472) */}
           <MenuItem icon="cog" to="/app/he-thong/cau-hinh">Cấu hình kế toán</MenuItem>
+          {BAN_DEV && <MenuItem icon="edit" onClick={() => { dong(); setBangThu(true) }} desc="Chỉ có ở bản dev">Trạng thái thử</MenuItem>}
           <MenuSep />
           <MenuItem icon="logout" danger onClick={() => { dong(); set({ loggedIn: false }); nav('/dang-nhap') }}>Đăng xuất</MenuItem>
         </>}
       </Dropdown>
+      {bangThu && <BangThu onDong={() => setBangThu(false)} />}
     </header>
   )
 }

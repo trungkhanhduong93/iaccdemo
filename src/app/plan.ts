@@ -4,13 +4,13 @@ import data from './features.json'
 
 export type Goi = 'S' | 'PL' | 'PR'
 export const GOIS: Goi[] = ['S', 'PL', 'PR']
-/** Gói nên gợi ý: MST 12 số hoặc chưa có MST thì Plus, còn lại Pro; đang dùng từ Plus thì chỉ còn Pro (T1145) */
-export const goiKhuyenDung = (mst: string | undefined, goiThat: Goi): Goi => {
-  const so = (mst ?? '').replace(/\s/g, '')
-  return goiThat === 'S' && (!so || /^\d{12}$/.test(so)) ? 'PL' : 'PR'
-}
-/** Gói đang mở bán: khởi tạo chỉ cho chọn các gói này, Gói thuê bao gắn nhãn Sắp ra mắt cho gói khác (T663). Mở bán thêm gói thì thêm vào đây */
+/** Gói nên gợi ý theo loại hình đơn vị: hộ kinh doanh Plus, doanh nghiệp Pro (QD165) */
+export const goiKhuyenDung = (loai: 'hkd' | 'dn'): Goi => loai === 'hkd' ? 'PL' : 'PR'
+/** Gói đang mở bán. Gói khác thì đơn vị ở Standard thấy nhãn Sắp ra mắt, không mua, không dùng thử được (T663, QD165). Mở bán thêm gói thì thêm vào đây.
+ *  Đọc qua dangMoBan ở session.tsx để bảng Trạng thái thử đổi được */
 export const GOI_MO: Goi[] = ['S']
+/** Đơn vị mới luôn bắt đầu ở Standard, kể cả khi đã mở bán gói khác (QD165) */
+export const GOI_KHOI_TAO: Goi[] = ['S']
 
 export interface Feature {
   c: string      // mã STT trong Excel, vd 3.1.1

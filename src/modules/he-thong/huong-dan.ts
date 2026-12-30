@@ -128,10 +128,13 @@ export const huongDan: Record<string, HuongDanMan> = {
       { chu: 'Xem gói đang dùng. Tại đây có nút thay đổi gói, thêm cửa hàng và Mua phí hỗ trợ thêm.', o: 'hienTai' },
       { chu: 'Với gói trả phí đã mua, tích cửa hàng cần mua thêm hoặc gia hạn trong danh sách. Nâng cấp gói tính cho cả đơn vị, không cần tích từng cửa hàng.', o: 'hanCuaHang' },
       { chu: 'Bấm nút mua hoặc gia hạn, nhập mã giảm giá nếu có, kiểm thông tin xuất hoá đơn rồi bấm Thanh toán.', o: 'giaHan' },
-      { chu: 'Gói Standard chọn gói ở dải ba gói bên dưới.', o: 'giaHan' },
+      { chu: 'Gói Standard chọn gói, hoặc bấm Dùng thử 15 ngày, ở dải ba gói bên dưới.', o: 'giaHan' },
+      { chu: 'Có đơn chờ thanh toán thì bấm Thanh toán tiếp hoặc Huỷ đơn ở dải đầu màn, xong mới lập được đơn khác.', o: 'hienTai' },
     ],
     luuY: [
-      'Mỗi cửa hàng một hạn. Hết hạn thì ngừng hoạt động, không có thời gian ân hạn.',
+      'Mỗi mã số thuế dùng thử Plus hoặc Pro một lần, 15 ngày. Hết thời gian dùng thử mà chưa mua, đơn vị tự về gói Standard, dữ liệu được giữ nguyên.',
+      'Mua đúng gói đang thử thì hạn mới cộng thêm số ngày thử còn lại, mua gói khác thì tính từ ngày mua.',
+      'Mỗi cửa hàng một hạn. Gói đã mua hết hạn thì vẫn ở gói đó nhưng chỉ xem được, gia hạn xong mới làm tiếp, không có ân hạn.',
       'Từ 3 cửa hàng được ưu đãi đơn vị.',
     ],
     soDo: [

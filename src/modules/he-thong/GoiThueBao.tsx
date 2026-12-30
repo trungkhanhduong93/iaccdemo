@@ -2,24 +2,27 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ScreenProps } from '../types'
-import { useSession, donViHienTai, dsDonVi, cheDoHienTai, cuaHangThueBao, dungThuDv, ngayLamViecDv, goiGoc, traiNghiemGoi, boThu } from '../../app/session'
+import { useSession, donViHienTai, dsDonVi, cheDoHienTai, cuaHangThueBao, dungThuDv, ngayLamViecDv, goiGoc, traiNghiemGoi } from '../../app/session'
 import { chuyenCuaHang, ctThuCong, cuaHangChuaDung, cuaHangCuaDv, thongTinCh } from '../onboarding/cua-hang-fabi'
 import { dongBoDoiTuongCuaHang } from '../danh-muc/doi-tuong-cua-hang'
 import { GOIS, GOI, type Goi } from '../../app/plan'
-import { CHUOI_TU, GOI_CU_MAU, NHAC_TRUOC, TEN_DAY_DU, congNgay, conNgay, hanDoiGoi, hanMoi, quyDoi, noiDungCK, tinhDon, vnd, THANG_TANG, type SoNam, type GoiTraPhi, type ThueBao } from '../../app/thue-bao'
-import { thueBaoDv } from '../../app/trai-nghiem'
+import { CHUOI_TU, GOI_CU_MAU, NHAC_TRUOC, TEN_DAY_DU, congNgay, conNgay, hanDoiGoi, hanMoi, quyDoi, maDon, noiDungCK, tinhDon, dangCho, donDangCho, TONG_DAI, vnd, THANG_TANG, type SoNam, type DonTB, type GoiTraPhi, type ThueBao } from '../../app/thue-bao'
+import { chuDonCho, thueBaoDv, xetGoi } from '../../app/trai-nghiem'
+import { kichHoatDon } from './don-cho'
 import { Icon } from '../../ui/Icon'
 import { Logo } from '../../ui/Logo'
 import { Pk } from '../../ui/Page'
 import { useLaMobile } from '../../ui/mobile/useLaMobile'
 import { SK_QUAY_LAI } from '../../ui/mobile/quayLai'
-import { CacGoi, DonHang, Dong, Training, type HoaDon, type MaDaAp, XacNhanThanhToan, type DonXong } from './DonThueBao'
+import { CacGoi, DonHang, Dong, ThanhToanTiep, Training, type HoaDon, type MaDaAp, XacNhanThanhToan, type DonXong } from './DonThueBao'
 
 const SO_DONG = 5, SO_THE = 3   // số cửa hàng hiện trước nút Xem tất cả: bảng trên web, thẻ trên điện thoại
 type Loc = 'all' | 'hd' | 'thu' | 'ngung' | 'sap'
+const TT_DON = { cho: ['Chờ thanh toán', 'warn'], tra: ['Chờ kích hoạt', 'info'], huy: ['Đã huỷ', ''], xong: ['Đã thanh toán', 'ok'] } as const
+const chuCon = (con: number) => con ? `Còn ${con} ngày` : 'Hết hạn hôm nay'
 const TT = { hd: ['Đang hoạt động', 'ok'], thu: ['Đang dùng thử', 'info'], ngung: ['Ngừng hoạt động', 'err'] } as const
 /** cu có giá trị là đơn đổi xuống gói Plus cho cửa hàng còn hạn; caDv là đơn nâng cấp cả đơn vị; them là đơn cho cửa hàng chưa thuộc MST nào */
-type Man = { v: 'ds' } | { v: 'goi'; them?: boolean } | { v: 'don'; goi: GoiTraPhi; cu?: GoiTraPhi; them?: boolean; caDv?: boolean } | { v: 'them' } | { v: 'train' } | { v: 'xong'; don: DonXong }
+type Man = { v: 'ds' } | { v: 'goi'; them?: boolean } | { v: 'don'; goi: GoiTraPhi; cu?: GoiTraPhi; them?: boolean; caDv?: boolean } | { v: 'them' } | { v: 'train' } | { v: 'tra' } | { v: 'xong'; don: DonXong }
 
 export function GoiThueBao({ sc }: ScreenProps) {
   const { s: phien, set, toast } = useSession()
@@ -34,17 +37,17 @@ export function GoiThueBao({ sc }: ScreenProps) {
   const dvCuaCh = chChuyen ? dsDonVi(s).find(d => d.id !== s.donVi && cuaHangCuaDv(s, d.id).some(c => c.id === chChuyen && !ctThuCong(s, c, d.id))) : undefined
   const roiTu = (id: string) => id === chChuyen ? dvCuaCh?.id : undefined
   const cuaHang = cuaHangThueBao(s).filter(c => !roiTu(c.id))
-  const { daMua, tb, canGiaHan } = thueBaoDv(s)
-  const traPhi = daMua && s.goi !== 'S'
+  const { daMua, tungMua, tb, canGiaHan } = thueBaoDv(s)
+  const cho = donDangCho(s.thueBao?.[s.donVi])
   const free = s.goi === 'S'
 
   // dùng thử là hạn chung của cả MST; cửa hàng chỉ có hạn thuê bao đã mua (T1169)
-  const conThu = !free && !daMua && !!thu?.con
+  const conThu = !free && !!thu
   const dong = cuaHang.map(c => {
     const han = free ? undefined : tb.han[c.id]
     const con = han ? conNgay(han) : -1
-    const tt: keyof typeof TT = free || con >= 0 ? 'hd' : conThu ? 'thu' : 'ngung'
-    const mua = !!han   // đã trả tiền: tích vào là gia hạn
+    const tt: keyof typeof TT = conThu ? 'thu' : free || con >= 0 ? 'hd' : 'ngung'
+    const mua = !!han && !conThu   // đã trả tiền: tích vào là gia hạn
     return { ...c, han, con, tt, mua, sap: mua && con >= 0 && con <= NHAC_TRUOC }
   })
   const conHan = dong.filter(d => d.mua && d.con >= 0)
@@ -53,7 +56,8 @@ export function GoiThueBao({ sc }: ScreenProps) {
 
   // dải cảnh báo đầu danh sách (T1153): cửa hàng đã mua hết hạn, sắp hết hạn
   const canhBaoHan = ([[dong.filter(d => d.mua && d.con < 0), 'đã hết hạn'], [dong.filter(d => d.sap), 'sắp hết hạn']] as const).filter(([ds]) => ds.length)
-  const [man, setMan] = useState<Man>({ v: 'ds' })
+  const [manMo, setMan] = useState<Man>({ v: 'ds' })
+  const man: Man = manMo.v === 'tra' && !cho ? { v: 'ds' } : manMo   // đơn chờ không còn thì về danh sách
   const nav = useNavigate()
   // bấm Gia hạn ở Trang chủ (?giahan): tích sẵn cửa hàng tới hạn, hiện đủ danh sách để chọn (T1153)
   const moGiaHan = thamSo.has('giahan')
@@ -77,6 +81,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
   const [hd, setHd] = useState(hdMacDinh)
   const [xemHan, setXemHan] = useState(false)
   const [chonThem, setChonThem] = useState<string[]>([])
+  const [hoiHuy, setHoiHuy] = useState(false)
   const [canhBao, setCanhBao] = useState<GoiTraPhi | null>(null)   // gói sẽ mua, chờ người dùng đồng ý quy đổi, cộng ngày
 
   // cửa hàng chưa thuộc MST nào: chưa từng dùng, hoặc đã gỡ khỏi đơn vị cũ (kèm gói và hạn cũ nếu có mua)
@@ -90,6 +95,9 @@ export function GoiThueBao({ sc }: ScreenProps) {
     return { ...c, cu, han: cu ? han : undefined, con }
   })
   const themChon = chuaGan.filter(c => chonThem.includes(c.id))
+  // khoá nút theo luật chung, kèm lý do (QD165). Ở Standard: mua hàng khoá khi cả Plus và Pro đều chưa mua được
+  const khoaCho = cho ? chuDonCho(cho) : ''
+  const khoaMua = free ? xetGoi(s, 'PL').khoa && xetGoi(s, 'PR').khoa : xetGoi(s, s.goi).khoa
   const tenThem = free ? 'Thêm cửa hàng' : 'Mua thêm cửa hàng'
 
   const locDong: Record<Loc, (d: typeof dong[number]) => boolean> = {
@@ -117,6 +125,8 @@ export function GoiThueBao({ sc }: ScreenProps) {
     setMan({ v: 'don', goi, cu, them, caDv })
   }
   useEffect(() => {
+    // gói đang bị khoá thì ở lại danh sách, thẻ gói và dải đơn chờ ghi lý do
+    if ((muaSan && xetGoi(s, muaSan).khoa) || (doiSan && xetGoi(s, doiSan).khoa) || (moGiaHan && khoaCho)) return
     if ((muaSan === 'PL' || muaSan === 'PR') && (!daMua || GOIS.indexOf(muaSan) > GOIS.indexOf(s.goi))) {
       moDon(muaSan, undefined, undefined, true)
     } else if ((doiSan === 'S' || doiSan === 'PL' || doiSan === 'PR') && doiSan !== s.goi) {
@@ -154,6 +164,23 @@ export function GoiThueBao({ sc }: ScreenProps) {
   useEffect(() => { if (laMobile) document.querySelector('.m-than')?.scrollTo(0, 0) }, [man.v, dayDu, !!xem])
   const xongViec = (xoaGiaHan?: boolean) => { setChon([]); setChonThem([]); moDs(xoaGiaHan) }
   const luuTb = (moi: ThueBao) => ({ ...s.thueBao, [s.donVi]: moi })
+  // bấm Thanh toán: đơn nằm chờ tới khi trả tiền hoặc khách huỷ, mỗi đơn vị một đơn chờ (QD165)
+  const taoDon = (don: DonTB) => set({ thueBao: luuTb({ ...tb, don: [{ ...don, tt: 'cho' }, ...tb.don.filter(d => !dangCho(d))] }) })
+  const huyDon = () => {
+    set({ thueBao: luuTb({ ...tb, don: tb.don.map(d => dangCho(d) ? { ...d, tt: 'huy' as const } : d) }) })
+    setHoiHuy(false)
+    toast(`Đã huỷ đơn ${cho?.ma}`)
+    xongViec(true)
+  }
+  const donHoTro = (n: number, tien: number): DonTB => ({ ngay: congNgay(0), nd: `Hỗ trợ thêm ${n} buổi`, tien, ma: maDon(dv.mst), loai: 'hotro' })
+  const hoanTat = (don: DonTB, xacNhan?: Partial<DonXong>) => {
+    set(kichHoatDon(phien, don))
+    const ghi = don.loai === 'hotro' ? 'iPOS sẽ gọi lại để chốt giờ học.' : undefined
+    // điện thoại hiện màn xác nhận; tham số giữ tới lúc rời màn, xoá sớm thì MGoiThueBao chuyển về thẻ gói
+    if (laMobile) return setMan({ v: 'xong', don: { nd: don.nd, tien: don.tien, ck: noiDungCK(dv.mst), ghi, ...xacNhan } })
+    toast('Thanh toán thành công (giả lập)', { phu: ghi ?? don.nd })
+    xongViec(true)
+  }
 
   const chonGoi = (g: Goi) => {
     setXem(g)
@@ -165,11 +192,8 @@ export function GoiThueBao({ sc }: ScreenProps) {
   }
   const xacNhanDoi = () => {
     const g = xem!
-    if (g === 'S') {
-      set({ traiNghiem: undefined, goi: 'S', thueBao: luuTb({ goi: 'S', han: {}, don: tb.don }), ...boThu(s) })
-      toast(`Đã chuyển đơn vị ${dv.viettat} sang gói ${GOI.S.ten}`)
-      xongViec(true)
-    } else if (!daMua || GOIS.indexOf(g) > GOIS.indexOf(s.goi)) {
+    if (g === 'S' || xetGoi(s, g).khoa) return
+    if (!daMua || GOIS.indexOf(g) > GOIS.indexOf(s.goi)) {
       moDon(g, undefined, undefined, true)
     } else if (conHan.length) {
       moDon(g, s.goi as GoiTraPhi)
@@ -183,14 +207,12 @@ export function GoiThueBao({ sc }: ScreenProps) {
     if (themChon.some(c => c.con > 0)) setCanhBao(goi)
     else moDon(goi, undefined, true, free || !daMua)   // một MST một gói: đang Standard thì mua cho cả đơn vị
   }
-  // cửa hàng mới có mã đối tượng ở Danh mục đối tượng để ghi công nợ nội bộ
-  const sinhDoiTuong = () => dongBoDoiTuongCuaHang(themChon.map(({ id, ten }) => ({ id, ten })))
   // Standard miễn phí: đưa cửa hàng vào đơn vị, không lập đơn
   const themMienPhi = () => {
     let p: Parameters<typeof chuyenCuaHang>[0] = { cnThem: s.cnThem, cnBo: s.cnBo }
     for (const c of themChon) p = chuyenCuaHang(p, c, roiTu(c.id), s.donVi, ngayLamViecDv(s, s.donVi))
     set(p)
-    sinhDoiTuong()
+    dongBoDoiTuongCuaHang(themChon.map(({ id, ten }) => ({ id, ten })))   // có mã đối tượng để ghi công nợ nội bộ
     toast(`Đã thêm ${themChon.length} cửa hàng vào ${dv.ten}`)
     xongViec()
   }
@@ -206,8 +228,8 @@ export function GoiThueBao({ sc }: ScreenProps) {
     const trongDon = cacDong.length
     const them = doi ? 0 : caDv ? trongDon - conHan.length : muaMoi ? trongDon : daChon.filter(d => !(d.mua && d.con >= 0)).length
     const r = tinhDon({
-      goi, co: conHan.length, don: trongDon, them, lanDau: !doi && !daMua,
-      ngay, buoi, coBuoi: doi || (!!caDv && daMua), nam, ...ma,
+      goi, co: conHan.length, don: trongDon, them, lanDau: !tungMua,
+      ngay, buoi, coBuoi: doi || (!!caDv && tungMua), nam, ...ma,
     })
     const thoiHan = `${nam} năm${THANG_TANG[nam] ? ` + ${THANG_TANG[nam]} tháng` : ''}`
     const hanSauDoi = doi
@@ -219,7 +241,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
           ...(caDv ? dong.map(d => {
             const goiCu = d.mua && d.con >= 0 && s.goi !== 'S' ? s.goi as GoiTraPhi : undefined
             const moiDoi = goiCu ? quyDoi(d.con, goiCu, goi, r.chuoi) : 0
-            return { id: d.id, ten: d.ten, goiCu, con: goiCu ? d.con : 0, moiDoi, hanSau: goiCu ? hanDoiGoi(moiDoi, nam) : hanMoi(d.han, nam) }
+            return { id: d.id, ten: d.ten, goiCu, con: goiCu ? d.con : 0, moiDoi, hanSau: goiCu ? hanDoiGoi(moiDoi, nam) : hanMoi(conThu ? thu.goi === goi ? thu.den : undefined : d.han, nam) }   // mua đúng gói đang thử thì cộng ngày thử còn lại
           }) : []),
           ...(muaMoi ? themChon.map(d => {
             const moiDoi = d.cu && d.con ? quyDoi(d.con, d.cu, goi, r.chuoi) : 0
@@ -229,34 +251,20 @@ export function GoiThueBao({ sc }: ScreenProps) {
     const mang = hanSauDoi.filter(d => d.con > 0 && d.goiCu)   // cửa hàng có ngày cũ mang sang
     const coHetHan = !free && !conThu && dong.some(d => d.con < 0)
 
-    const xong = () => {
-      const han = { ...tb.han }
+    const donMoi = (): DonTB => {
+      const han: Record<string, string> = {}
       if (doi || caDv || muaMoi) for (const d of hanSauDoi) han[d.id] = d.hanSau
       else for (const d of daChon) han[d.id] = hanMoi(d.han, nam)
       const nd = doi ? `Đổi sang ${TEN_DAY_DU[goi]}, ${r.don} cửa hàng`
         : caDv ? `${s.goi !== 'S' && daMua ? 'Nâng cấp sang' : 'Mua mới'} ${TEN_DAY_DU[goi]}, ${r.don} cửa hàng`
         : muaMoi ? `Mua thêm ${r.don} cửa hàng ${TEN_DAY_DU[goi]}`
         : `${soGiaHan && soMua ? 'Mua hàng và gia hạn' : soGiaHan ? 'Gia hạn' : 'Mua mới'} ${r.don} cửa hàng ${TEN_DAY_DU[goi]}`
-      const thueBao = luuTb({ goi, han, don: [{ ngay: congNgay(0), nd: nam > 1 ? `${nd}, ${nam} năm` : nd, tien: r.tra }, ...tb.don] })
-      let gan: Parameters<typeof chuyenCuaHang>[0] = { cnThem: s.cnThem, cnBo: s.cnBo }
-      if (muaMoi) for (const c of themChon) {
-        gan = chuyenCuaHang(gan, c, roiTu(c.id), s.donVi, ngayLamViecDv(s, s.donVi))
-        // hạn đã chuyển sang đơn vị này thì xoá ở đơn vị cũ
-        for (const [id, t] of Object.entries(thueBao)) if (id !== s.donVi && t.han[c.id]) {
-          const { [c.id]: _, ...hanCon } = t.han
-          thueBao[id] = { ...t, han: hanCon }
-        }
-      }
-      const cheDoMoi = goi === s.goi ? s.cheDo : goc && goi === phien.goi ? phien.cheDo : undefined
-      set({ traiNghiem: undefined, goi, ...(cheDoMoi && { cheDo: cheDoMoi }), thueBao, ...boThu(s), ...(muaMoi && gan) })
-      if (muaMoi) sinhDoiTuong()
-      // điện thoại hiện màn xác nhận; tham số giữ tới lúc rời màn, xoá sớm thì MGoiThueBao chuyển về thẻ gói
-      if (laMobile) {
-        setMan({ v: 'xong', don: { nd, tien: r.tra, ck: noiDungCK(dv.mst), email: hd.khongLay ? '' : hd.email, thoiHan, ds: cacDong.map(d => ({ id: d.id, ten: d.ten, han: han[d.id] })) } })
-        return
-      }
-      toast('Thanh toán thành công (giả lập)', { phu: nd })
-      xongViec(true)
+      return { ngay: congNgay(0), nd: nam > 1 ? `${nd}, ${nam} năm` : nd, tien: r.tra, ma: maDon(dv.mst),
+        kq: { goi, han, ...(muaMoi && { them: themChon.map(c => ({ id: c.id, ten: c.ten, khuVuc: c.khuVuc, tu: roiTu(c.id) })) }) } }
+    }
+    const xong = () => {
+      const don = donMoi()
+      hoanTat(don, { thoiHan, email: hd.khongLay ? '' : hd.email, ds: cacDong.map(d => ({ id: d.id, ten: d.ten, han: don.kq!.han[d.id] })) })
     }
 
     manDon = (
@@ -266,8 +274,8 @@ export function GoiThueBao({ sc }: ScreenProps) {
           {!laMobile && muaMoi && <button type="button" className="btn sm" onClick={() => setMan({ v: 'them' })}>Chọn lại cửa hàng</button>}
           {!laMobile && (free || doi || (!!caDv && !muaMoi && !free)) && <button type="button" className="btn sm" onClick={() => setMan({ v: 'goi', them: muaMoi })}>{free ? 'Chọn gói khác' : 'Xem lại 3 gói'}</button>}
         </div>
-        <DonHang r={r} goi={goi} lanDau={!doi && !daMua} ngay={ngay} setNgay={setNgay} buoi={buoi} setBuoi={setBuoi} ma={ma} setMa={setMa}
-          hd={hd} setHd={setHd} nam={nam} setNam={setNam} khoaTra={!r.don} noiDung={noiDungCK(dv.mst)} onXong={xong}
+        <DonHang r={r} goi={goi} lanDau={!tungMua} ngay={ngay} setNgay={setNgay} buoi={buoi} setBuoi={setBuoi} ma={ma} setMa={setMa}
+          hd={hd} setHd={setHd} nam={nam} setNam={setNam} khoaTra={!r.don} noiDung={noiDungCK(dv.mst)} onTao={() => taoDon(donMoi())} onXong={xong}
           dong={cacDong.map(d => (
             <tr key={d.id}>
               <td>{d.ten}</td>
@@ -280,6 +288,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
           chanTrai={!laMobile && mang.length > 0 && <button type="button" className="tbao-lk tbao-link" aria-expanded={xemHan}
             onClick={() => { setXemHan(!xemHan); setTimeout(() => document.getElementById('tbao-bang-han')?.scrollIntoView({ block: 'center' })) }}>{xemHan ? 'Ẩn bảng thời hạn mới' : 'Xem bảng thời hạn mới các cửa hàng'}</button>}
           duoiTong={(caDv || r.chuoi || doi || mang.length > 0) && <>
+            {conThu && caDv && <p className="muted tbao-quydoi">{thu.goi === goi ? `Hạn mới đã cộng ${thu.con} ngày dùng thử còn lại.` : 'Hạn tính từ ngày mua, không cộng ngày dùng thử còn lại.'}</p>}
             {caDv && <p className="muted tbao-quydoi">Đơn tính cho cả {cacDong.length} cửa hàng của đơn vị{coHetHan ? ', kể cả cửa hàng đã hết hạn' : ''}.</p>}
             {r.chuoi && <p className="muted tbao-quydoi">Đơn giá đã áp ưu đãi đơn vị (từ {CHUOI_TU} cửa hàng).</p>}
             {(doi || mang.length > 0) && <><p className="muted tbao-quydoi">
@@ -312,7 +321,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
   const theCuaHang = (d: typeof dong[number], coTich: boolean) => {
     const c = coTich && chon.includes(d.id)
     const { diaChi } = thongTinCh(d.id)
-    const nhan = free ? 'Vô thời hạn' : !d.han ? TT[d.tt][0] : d.con < 0 ? 'Đã hết hạn' : `Còn ${d.con} ngày`
+    const nhan = free ? 'Vô thời hạn' : !d.han ? TT[d.tt][0] : d.con < 0 ? 'Đã hết hạn' : chuCon(d.con)
     const mau = free ? 'ok' : !d.han ? TT[d.tt][1] : d.con < 0 ? 'err' : d.con <= NHAC_TRUOC ? 'warn' : 'ok'
     const nd = <span className="tbao-gh-nd">
       <b>{d.ten}{chMoi(d.id) && <span className="chip info tbao-moi">Mới</span>}</b>
@@ -343,23 +352,34 @@ export function GoiThueBao({ sc }: ScreenProps) {
   }
 
   // ---- ghi chú khi đổi gói
-  const ghiChu = !free && xem && (
+  const ghiChu = !free && xem && xem !== 'S' && (
     <div className="note" role="status"><span>
-      <b>{xem === 'S' ? 'Chuyển về' : GOIS.indexOf(xem) > GOIS.indexOf(s.goi) ? 'Chuyển lên' : 'Chuyển sang'} {TEN_DAY_DU[xem]}</b><br />
-      {xem === 'S' ? <>
-        Gói Standard miễn phí, làm kế toán rút gọn cho hộ kinh doanh, doanh nghiệp.<br />
-        Thời gian còn lại của gói {GOI[s.goi].ten} không được bảo lưu và không hoàn tiền.{s.goi === 'PR' && ' Sổ cũ chỉ xem.'}<br />
-        Nếu đồng ý, vui lòng bấm <b>Xác nhận thay đổi</b>.
-      </> : xem === 'PL' ? <>
+      <b>{GOIS.indexOf(xem) > GOIS.indexOf(s.goi) ? 'Chuyển lên' : 'Chuyển sang'} {TEN_DAY_DU[xem]}</b><br />
+      {xem === 'PL' ? <>
         Gói Plus chỉ dành cho hộ kinh doanh áp dụng Thông tư 152/2025/TT-BTC hoặc doanh nghiệp siêu nhỏ áp dụng Thông tư 58/2026/TT-BTC.<br />
-        Thời gian còn lại của gói Pro được quy đổi thành ngày sử dụng gói Plus.<br />
+        {conThu ? 'Hạn tính từ ngày mua, không cộng ngày dùng thử còn lại.' : 'Thời gian còn lại của gói Pro được quy đổi thành ngày sử dụng gói Plus.'}<br />
         Nếu đơn vị đáp ứng điều kiện trên, vui lòng bấm <b>Xác nhận thay đổi</b>.
       </> : <>
         Gói Pro dành cho doanh nghiệp làm kế toán theo Thông tư 133/2016/TT-BTC hoặc Thông tư 99/2025/TT-BTC; chế độ kế toán mới áp dụng theo mốc đầu năm.<br />
-        Thời gian còn lại của gói Plus được quy đổi thành ngày sử dụng gói Pro.<br />
+        {conThu ? 'Hạn tính từ ngày mua, không cộng ngày dùng thử còn lại.' : 'Thời gian còn lại của gói Plus được quy đổi thành ngày sử dụng gói Pro.'}<br />
         Nếu đơn vị đã sẵn sàng, vui lòng bấm <b>Xác nhận thay đổi</b>.
       </>}
     </span></div>
+  )
+
+  // ---- tải màn, lỗi tải: bật từ bảng Trạng thái thử
+  const tai = phien.thuMan?.taiGoi
+  if (tai) return (
+    <div className="page gtb-page ht-trang tbao" aria-busy={tai === 'tai'}>
+      <h1 className="sr-only">{sc.ten || 'Gói thuê bao'}</h1>
+      {tai === 'tai' ? <div role="status" aria-label="Đang tải gói thuê bao" className="tbao-cho">{[0, 1, 2].map(i => <div key={i} className="card" />)}</div>
+        : <section className="card tbao-loi-tai" role="alert"><Icon n="alert" /><b>Chưa tải được thông tin gói thuê bao</b>
+          <span className="muted">Kiểm tra kết nối mạng rồi thử lại.</span>
+          <button type="button" className="btn acc" onClick={() => {
+            set({ thuMan: { ...phien.thuMan, taiGoi: 'tai' } })
+            setTimeout(() => set({ thuMan: { ...phien.thuMan, taiGoi: undefined } }), 800)
+          }}>Thử lại</button></section>}
+    </div>
   )
 
   return (
@@ -368,16 +388,17 @@ export function GoiThueBao({ sc }: ScreenProps) {
       {goc && man.v !== 'don' && <div className="note" role="status"><span>Bạn đang trải nghiệm gói {TEN_DAY_DU[phien.goi]}. Màn này vẫn theo gói đang dùng.{' '}
         <button type="button" className="tbao-lk tbao-link" onClick={() => set(traiNghiemGoi(phien, goc.goi))}>Quay về gói {GOI[goc.goi].ten}</button></span></div>}
 
+      {cho && (man.v === 'ds' || man.v === 'goi' || man.v === 'them') && <div className="note warn tbao-don-cho" role="status">
+        <span><Icon n={cho.tt === 'tra' ? 'clock' : 'receipt'} className="ic sm" />{chuDonCho(cho)}.</span>
+        {cho.tt === 'cho' && <span className="tbao-nut">
+          <button type="button" className="btn sm" onClick={() => setHoiHuy(true)}>Huỷ đơn</button>
+          <button type="button" className="btn sm acc" onClick={() => setMan({ v: 'tra' })}>Thanh toán tiếp</button>
+        </span>}
+      </div>}
+      {man.v === 'tra' && cho && <ThanhToanTiep don={cho} noiDung={noiDungCK(dv.mst)} onDong={laMobile ? undefined : () => moDs()} onHuy={() => setHoiHuy(true)} onXong={() => hoanTat(cho)} />}
       {man.v === 'train' && (
-        <Training hdDau={hdMacDinh} onDong={laMobile ? undefined : () => moDs()} onXong={(n, tien) => {
-          set({ thueBao: luuTb({ ...tb, don: daMua ? [{ ngay: congNgay(0), nd: `Hỗ trợ thêm ${n} buổi`, tien }, ...tb.don] : tb.don }) })
-          if (laMobile) {
-            setMan({ v: 'xong', don: { nd: `Hỗ trợ thêm ${n} buổi`, tien, ck: noiDungCK(dv.mst), ghi: 'iPOS sẽ gọi lại để chốt giờ học.' } })
-            return
-          }
-          toast('Thanh toán thành công (giả lập)', { phu: 'iPOS sẽ gọi lại để chốt giờ học.' })
-          moDs()
-        }} />
+        <Training hdDau={hdMacDinh} onDong={laMobile ? undefined : () => moDs()}
+          onTao={(n, tien) => taoDon(donHoTro(n, tien))} onXong={(n, tien) => hoanTat(donHoTro(n, tien))} />
       )}
       {manDon}
       {man.v === 'xong' && <XacNhanThanhToan don={man.don} onGoi={() => xongViec(true)} onTrangChu={() => nav('/app/trang-chu/tong-quan', { replace: true })} />}
@@ -431,7 +452,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
         {chuaGan.length > 0 && <div className="tbao-gh-chan">
           <span>Đã chọn <b>{themChon.length}</b> cửa hàng</span>
           {free ? <button type="button" className="btn acc" disabled={!themChon.length} onClick={themMienPhi}>Thêm</button>
-            : <button type="button" className="btn acc" disabled={!themChon.length} onClick={nutThem.mua}>Mua hàng</button>}
+            : <button type="button" className="btn acc" disabled={!themChon.length || !!khoaMua} title={khoaMua || undefined} onClick={nutThem.mua}>Mua hàng</button>}
         </div>}
       </>}
 
@@ -466,8 +487,9 @@ export function GoiThueBao({ sc }: ScreenProps) {
             <span className="muted">{themChon.length ? `Đã chọn ${themChon.length} cửa hàng` : 'Tích cửa hàng cần mua'}{free && themChon.some(c => c.con > 0) && '. Cửa hàng còn hạn gói trả phí thì chọn Mua hàng để giữ số ngày còn lại.'}</span>
             <div className="tbao-nut tbao-phai">
               {free && <button type="button" className="btn" disabled={nutThem.mienPhi} onClick={themMienPhi}>Thêm vào gói Standard</button>}
-              <button type="button" className={`btn${themChon.length ? ' acc' : ''}`} disabled={!themChon.length} onClick={nutThem.mua}>Mua hàng</button>
+              <button type="button" className={`btn${themChon.length ? ' acc' : ''}`} disabled={!themChon.length || !!khoaMua} title={khoaMua || undefined} onClick={nutThem.mua}>Mua hàng</button>
             </div>
+            {khoaMua && <small className="tbao-ly-do">{khoaMua}.</small>}
           </div>}
         </section>
       </>}
@@ -480,7 +502,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
         <div className="tbao-gh-ds" data-hd="hanCuaHang">{dsThe.map(d => theCuaHang(d, true))}</div>
         <div className="tbao-gh-chan" data-hd="giaHan">
           <span>Đã chọn <b>{chonThe.length}</b> cửa hàng</span>
-          <button type="button" className="btn acc" disabled={!chonThe.length} onClick={() => { setChon(chonThe.map(d => d.id)); moDon(s.goi as GoiTraPhi) }}>Gia hạn</button>
+          <button type="button" className="btn acc" disabled={!chonThe.length || !!khoaMua} title={khoaMua || undefined} onClick={() => { setChon(chonThe.map(d => d.id)); moDon(s.goi as GoiTraPhi) }}>Gia hạn</button>
         </div>
       </>}
 
@@ -492,12 +514,12 @@ export function GoiThueBao({ sc }: ScreenProps) {
             <div><dt>Mã số thuế</dt><dd>{dv.mst || '–'}</dd></div>
             <div><dt>Chế độ kế toán</dt><dd>{cheDoHienTai(s).soHieu}</dd></div>
             <div><dt>Số cửa hàng</dt><dd>{dong.length}</dd></div>
-            {thu && !daMua && <div><dt>Dùng thử</dt><dd>Còn {thu.con} ngày, đến {thu.den}</dd></div>}
+            {thu && <div><dt>Dùng thử</dt><dd>{chuCon(thu.con)}, đến {thu.den}</dd></div>}
           </dl>
           <div className="tbao-ct-nut">
-            {!free && <button type="button" onClick={() => setHoi(true)}><Icon n="swap" /><span>Thay đổi dịch vụ</span></button>}
-            <button type="button" onClick={() => { setChonThem([]); setMan({ v: 'them' }) }}><Icon n="store" /><span>{tenThem}</span></button>
-            <button type="button" onClick={() => setMan({ v: 'train' })}><Icon n="book" /><span>Mua phí hỗ trợ thêm</span></button>
+            {!free && <button type="button" disabled={!!khoaCho} onClick={() => setHoi(true)}><Icon n="swap" /><span>Thay đổi dịch vụ</span></button>}
+            <button type="button" disabled={!free && !!khoaCho} onClick={() => { setChonThem([]); setMan({ v: 'them' }) }}><Icon n="store" /><span>{tenThem}</span></button>
+            <button type="button" disabled={!!khoaCho} onClick={() => setMan({ v: 'train' })}><Icon n="book" /><span>Mua phí hỗ trợ thêm</span></button>
           </div>
         </section>
 
@@ -511,8 +533,8 @@ export function GoiThueBao({ sc }: ScreenProps) {
           {!free && <div className="tbao-gh-chan" data-hd="giaHan">
             {daMua ? <>
               <span>Đã chọn <b>{daChon.length}</b> cửa hàng</span>
-              <button type="button" className="btn acc" disabled={!daChon.length} onClick={() => moDon(s.goi as GoiTraPhi)}>{daChon.length ? nhanNut : 'Gia hạn'}</button>
-            </> : <button type="button" className="btn acc" onClick={() => moDon(s.goi as GoiTraPhi, undefined, undefined, true)}>Mua {GOI[s.goi].ten} cho {dong.length} cửa hàng</button>}
+              <button type="button" className="btn acc" disabled={!daChon.length || !!khoaMua} title={khoaMua || undefined} onClick={() => moDon(s.goi as GoiTraPhi)}>{daChon.length ? nhanNut : 'Gia hạn'}</button>
+            </> : <button type="button" className="btn acc" disabled={!!khoaMua} onClick={() => moDon(s.goi as GoiTraPhi, undefined, undefined, true)}>Mua {GOI[s.goi].ten} cho {dong.length} cửa hàng</button>}
           </div>}
         </section>
 
@@ -520,7 +542,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
 
         {!free && tb.don.length > 0 && <details className="card tbao-the tbao-ls">
           <summary><b><Icon n="receipt" className="ic sm" /> Lịch sử đơn hàng</b><span className="muted">{tb.don.length} đơn</span></summary>
-          <ul className="tbao-ls-the">{tb.don.map((d, i) => <li key={i}><span>{d.nd}<small>{d.ngay} · Đã thanh toán</small></span><b>{d.tien.toLocaleString('vi-VN')} đ</b></li>)}</ul>
+          <ul className="tbao-ls-the">{tb.don.map((d, i) => <li key={i}><span>{d.nd}<small>{d.ngay} · {TT_DON[d.tt ?? 'xong'][0]}</small></span><b>{d.tien.toLocaleString('vi-VN')} đ</b></li>)}</ul>
         </details>}
         <a className="btn tbao-goi-dien" href="tel:19004766"><Icon n="help" className="ic sm" /> Cần hỗ trợ, gọi 1900 4766</a>
       </>}
@@ -529,12 +551,12 @@ export function GoiThueBao({ sc }: ScreenProps) {
         <section className="card tbao-hien" data-hd="hienTai">
           <div className="tbao-hien-chu">
             <h2 className="tbao-hien-ten"><Logo cao={28} /><Pk g={s.goi} /><span>· {dv.ten}</span></h2>
-            <span className="muted">MST {dv.mst} · {cheDoHienTai(s).soHieu} · {dong.length} cửa hàng{thu && !daMua && ` · dùng thử còn ${thu.con} ngày (đến ${thu.den})`}</span>
+            <span className="muted">MST {dv.mst} · {cheDoHienTai(s).soHieu} · {dong.length} cửa hàng{thu && ` · dùng thử ${chuCon(thu.con).toLowerCase()} (đến ${thu.den})`}</span>
           </div>
           <div className="tbao-nut">
-            {!free && <button type="button" className="btn" onClick={() => setHoi(true)}><Icon n="swap" className="ic sm" /> Thay đổi gói dịch vụ</button>}
-            <button type="button" className="btn" onClick={() => { setChonThem([]); setMan({ v: 'them' }) }}><Icon n="store" className="ic sm" /> {tenThem}</button>
-            <button type="button" className="btn" onClick={() => setMan({ v: 'train' })}><Icon n="book" className="ic sm" /> Mua phí hỗ trợ thêm</button>
+            {!free && <button type="button" className="btn" disabled={!!khoaCho} title={khoaCho || undefined} onClick={() => setHoi(true)}><Icon n="swap" className="ic sm" /> Thay đổi gói dịch vụ</button>}
+            <button type="button" className="btn" disabled={!free && !!khoaCho} title={free ? undefined : khoaCho || undefined} onClick={() => { setChonThem([]); setMan({ v: 'them' }) }}><Icon n="store" className="ic sm" /> {tenThem}</button>
+            <button type="button" className="btn" disabled={!!khoaCho} title={khoaCho || undefined} onClick={() => setMan({ v: 'train' })}><Icon n="book" className="ic sm" /> Mua phí hỗ trợ thêm</button>
           </div>
         </section>
 
@@ -569,7 +591,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
                       <td className="tbao-dia-chi">{tt.diaChi || <span className="muted">–</span>}</td>
                       <td><span className={`chip ${TT[d.tt][1]}`}>{TT[d.tt][0]}</span></td>
                       <td>{free ? 'Vô thời hạn' : !d.han ? <span className="muted">–</span> : d.con < 0 ? <span className="chip err">Đã hết hạn</span>
-                        : <span className={d.con <= NHAC_TRUOC ? 'chip warn' : ''}>Còn {d.con} ngày</span>}</td>
+                        : <span className={d.con <= NHAC_TRUOC ? 'chip warn' : ''}>{chuCon(d.con)}</span>}</td>
                       <td>{d.han ?? <span className="muted">–</span>}</td>
                     </tr>
                   )
@@ -586,14 +608,14 @@ export function GoiThueBao({ sc }: ScreenProps) {
               free ? <span className="muted">Chọn gói bên dưới để nâng cấp cả đơn vị ({dong.length} cửa hàng)</span> : <>
                 <span className="muted">Mua thuê bao áp dụng cho cả {dong.length} cửa hàng của đơn vị</span>
                 <div className="tbao-nut tbao-phai">
-                  <button type="button" className="btn acc" onClick={() => moDon(s.goi as GoiTraPhi, undefined, undefined, true)}>Mua {GOI[s.goi].ten} cho cả đơn vị ({dong.length} cửa hàng)</button>
+                  <button type="button" className="btn acc" disabled={!!khoaMua} title={khoaMua || undefined} onClick={() => moDon(s.goi as GoiTraPhi, undefined, undefined, true)}>Mua {GOI[s.goi].ten} cho cả đơn vị ({dong.length} cửa hàng)</button>
                 </div>
               </>
             ) : <>
-              <span className="muted">{chon.length ? `Đã chọn ${chon.length} cửa hàng` : 'Tích cửa hàng để mua hoặc gia hạn'}</span>
+              <span className="muted">{khoaMua ? `${khoaMua}.` : chon.length ? `Đã chọn ${chon.length} cửa hàng` : 'Tích cửa hàng để mua hoặc gia hạn'}</span>
               <div className="tbao-nut tbao-phai">
                 {toiHan.length > 0 && <button type="button" className="btn" onClick={() => { setChon(toiHan.map(d => d.id)); setLoc('all'); setHet(true) }}><Icon n="clock" className="ic sm" /> Chọn {toiHan.length} cửa hàng cần gia hạn</button>}
-                <button type="button" className={`btn${chon.length ? ' acc' : ''}`} disabled={!chon.length} onClick={() => moDon(s.goi as GoiTraPhi)}>{nhanNut}</button>
+                <button type="button" className={`btn${chon.length ? ' acc' : ''}`} disabled={!chon.length || !!khoaMua} title={khoaMua || undefined} onClick={() => moDon(s.goi as GoiTraPhi)}>{nhanNut}</button>
               </div>
             </>}
           </div>
@@ -611,13 +633,27 @@ export function GoiThueBao({ sc }: ScreenProps) {
               <table className="tbl">
                 <thead><tr><th>Ngày</th><th>Nội dung</th><th className="num">Số tiền</th><th>Trạng thái</th></tr></thead>
                 <tbody>
-                  {tb.don.map((d, i) => <tr key={i}><td>{d.ngay}</td><td>{d.nd}</td><td className="num">{d.tien.toLocaleString('vi-VN')} đ</td><td><span className="chip ok">Đã thanh toán</span></td></tr>)}
+                  {tb.don.map((d, i) => <tr key={i}><td>{d.ngay}</td><td>{d.nd}</td><td className="num">{d.tien.toLocaleString('vi-VN')} đ</td><td><span className={`chip ${TT_DON[d.tt ?? 'xong'][1]}`}>{TT_DON[d.tt ?? 'xong'][0]}</span></td></tr>)}
                 </tbody>
               </table>
             </div>
           </details>
         )}
       </>}
+
+      {hoiHuy && cho && (
+        <div className="tn-nen" onClick={() => setHoiHuy(false)}>
+          <div className="card tn-hop tn-nc" role="dialog" aria-modal="true" aria-labelledby="tbao-huy-td" onClick={e => e.stopPropagation()}>
+            <div className="tn-nc-dau"><span className="tn-nc-ic"><Icon n="receipt" /></span><h3 id="tbao-huy-td">Huỷ đơn {cho.ma}?</h3></div>
+            <p>{cho.nd}, {vnd(cho.tien)}.</p>
+            <p className="tn-nc-luu"><Icon n="alert" className="ic sm" /><span>Nếu bạn đã chuyển khoản thì đừng vội huỷ. Gọi {TONG_DAI} để được hỗ trợ.</span></p>
+            <div className="tn-nut">
+              <button type="button" className="btn" onClick={() => setHoiHuy(false)}>Không</button>
+              <button type="button" className="btn acc" onClick={huyDon}>Huỷ đơn</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {canhBao && (
         <div className="gtb-overlay" onClick={() => setCanhBao(null)}>

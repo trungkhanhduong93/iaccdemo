@@ -1826,4 +1826,15 @@ Trum chốt 30/12/2026, việc T1211. Thay ý "Plus, Pro không có nút này" c
 - Phiếu đồng bộ đã ghi sổ vẫn xoá được, khác phiếu lập tay. Phiếu còn chứng từ tham chiếu thì xoá chứng từ kia trước. Cặp Xuất, Nhập điều chuyển đã nhập kho theo luật chung, không xoá.
 ## QD164. Quyền Thiết lập công thức báo cáo (đang soạn)
 
-## QD165. Dùng thử, mua gói, đơn chờ của Gói thuê bao (đang soạn)
+## QD165. Dùng thử, mua gói, đơn chờ của Gói thuê bao (30/12/2026)
+
+dinhlanphuongipacc chốt 30/12/2026 theo góp ý của anh Quý, chờ Trum xác nhận. Thay phần dùng thử, đổi gói, đơn hàng trong QD148, QD149, QD152, QD153, QD155, QD159. Đủ câu chốt H1 đến H16 ở `docs/ke-hoach-goi-thue-bao.md`. Đợt 1 làm ở T1211.
+
+- Đơn vị mới luôn ở Standard. Mỗi MST dùng thử một lần, 15 ngày, Plus hoặc Pro, chỉ khi đang ở Standard. Trong thời gian thử, gói đó là gói thật của đơn vị.
+- Ngày cuối dùng được hết ngày, hôm sau đơn vị tự về Standard. Dữ liệu được giữ, mua gói thì hiện lại.
+- Mua đúng gói đang thử thì hạn mới cộng số ngày thử còn lại. Mua gói khác thì tính từ ngày mua.
+- Gói đã mua hết hạn thì ở nguyên gói, chỉ xem. Muốn về Standard thì gọi 1900 4766.
+- Hộ kinh doanh không mua, không thử Pro. Hộ đã có Pro từ trước vẫn gia hạn, mua thêm cửa hàng được. Khuyên dùng theo loại hình: hộ kinh doanh Plus, doanh nghiệp Pro.
+- Mỗi đơn vị một đơn chờ, tính cả đơn phí hỗ trợ thêm, giữ tới khi khách huỷ. Có đơn chờ thì khoá mọi nút mua, thử, đổi gói.
+- Gói chưa mở bán (`GOI_MO` trong `src/app/plan.ts`): đơn vị ở Standard thấy nhãn Sắp ra mắt, khoá nút mua và Dùng thử.
+- Mua lại sau khi đã về Standard thì không bắt buộc phí triển khai ban đầu.
