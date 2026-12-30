@@ -146,7 +146,7 @@
   {
    "id": "112",
    "ma": "112",
-   "ten": "Tiền gửi ngân hàng",
+   "ten": "Tiền gửi không kỳ hạn",
    "cap": 0,
    "kieu": "chiTiet",
    "thanhPhan": [
@@ -1640,94 +1640,6 @@
    "phapDinh": true
   },
   {
-   "id": "161",
-   "ma": "161",
-   "ten": "Chi sự nghiệp",
-   "cap": 0,
-   "kieu": "chiTiet",
-   "thanhPhan": [
-    {
-     "id": "161-1",
-     "cot": "C01",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "dauKy"
-     },
-     "tk": [
-      "161"
-     ]
-    },
-    {
-     "id": "161-2",
-     "cot": "C02",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "co",
-      "moc": "dauKy"
-     },
-     "tk": [
-      "161"
-     ]
-    },
-    {
-     "id": "161-3",
-     "cot": "C03",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "no",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "161"
-     ]
-    },
-    {
-     "id": "161-4",
-     "cot": "C04",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "co",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "161"
-     ]
-    },
-    {
-     "id": "161-5",
-     "cot": "C05",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "cuoiKy"
-     },
-     "tk": [
-      "161"
-     ]
-    },
-    {
-     "id": "161-6",
-     "cot": "C06",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "co",
-      "moc": "cuoiKy"
-     },
-     "tk": [
-      "161"
-     ]
-    }
-   ],
-   "phapDinh": true
-  },
-  {
    "id": "171",
    "ma": "171",
    "ten": "Giao dịch mua bán lại trái phiếu Chính phủ",
@@ -2162,6 +2074,94 @@
      },
      "tk": [
       "214"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "215",
+   "ma": "215",
+   "ten": "Tài sản sinh học",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "215-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "215"
+     ]
+    },
+    {
+     "id": "215-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "215"
+     ]
+    },
+    {
+     "id": "215-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "215"
+     ]
+    },
+    {
+     "id": "215-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "215"
+     ]
+    },
+    {
+     "id": "215-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "215"
+     ]
+    },
+    {
+     "id": "215-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "215"
      ]
     }
    ],
@@ -3042,6 +3042,94 @@
      },
      "tk": [
       "331"
+     ]
+    }
+   ],
+   "phapDinh": true
+  },
+  {
+   "id": "332",
+   "ma": "332",
+   "ten": "Phải trả cổ tức, lợi nhuận",
+   "cap": 0,
+   "kieu": "chiTiet",
+   "thanhPhan": [
+    {
+     "id": "332-1",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "332"
+     ]
+    },
+    {
+     "id": "332-2",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauKy"
+     },
+     "tk": [
+      "332"
+     ]
+    },
+    {
+     "id": "332-3",
+     "cot": "C03",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "332"
+     ]
+    },
+    {
+     "id": "332-4",
+     "cot": "C04",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "trongKy"
+     },
+     "tk": [
+      "332"
+     ]
+    },
+    {
+     "id": "332-5",
+     "cot": "C05",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "332"
+     ]
+    },
+    {
+     "id": "332-6",
+     "cot": "C06",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "cuoiKy"
+     },
+     "tk": [
+      "332"
      ]
     }
    ],
@@ -4632,94 +4720,6 @@
    "phapDinh": true
   },
   {
-   "id": "417",
-   "ma": "417",
-   "ten": "Quỹ hỗ trợ sắp xếp doanh nghiệp",
-   "cap": 0,
-   "kieu": "chiTiet",
-   "thanhPhan": [
-    {
-     "id": "417-1",
-     "cot": "C01",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "dauKy"
-     },
-     "tk": [
-      "417"
-     ]
-    },
-    {
-     "id": "417-2",
-     "cot": "C02",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "co",
-      "moc": "dauKy"
-     },
-     "tk": [
-      "417"
-     ]
-    },
-    {
-     "id": "417-3",
-     "cot": "C03",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "no",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "417"
-     ]
-    },
-    {
-     "id": "417-4",
-     "cot": "C04",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "co",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "417"
-     ]
-    },
-    {
-     "id": "417-5",
-     "cot": "C05",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "cuoiKy"
-     },
-     "tk": [
-      "417"
-     ]
-    },
-    {
-     "id": "417-6",
-     "cot": "C06",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "co",
-      "moc": "cuoiKy"
-     },
-     "tk": [
-      "417"
-     ]
-    }
-   ],
-   "phapDinh": true
-  },
-  {
    "id": "418",
    "ma": "418",
    "ten": "Các quỹ khác thuộc vốn chủ sở hữu",
@@ -4810,7 +4810,7 @@
   {
    "id": "419",
    "ma": "419",
-   "ten": "Cổ phiếu quỹ",
+   "ten": "Cổ phiếu mua lại của chính mình",
    "cap": 0,
    "kieu": "chiTiet",
    "thanhPhan": [
@@ -4978,270 +4978,6 @@
      },
      "tk": [
       "421"
-     ]
-    }
-   ],
-   "phapDinh": true
-  },
-  {
-   "id": "441",
-   "ma": "441",
-   "ten": "Nguồn vốn đầu tư xây dựng cơ bản",
-   "cap": 0,
-   "kieu": "chiTiet",
-   "thanhPhan": [
-    {
-     "id": "441-1",
-     "cot": "C01",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "dauKy"
-     },
-     "tk": [
-      "441"
-     ]
-    },
-    {
-     "id": "441-2",
-     "cot": "C02",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "co",
-      "moc": "dauKy"
-     },
-     "tk": [
-      "441"
-     ]
-    },
-    {
-     "id": "441-3",
-     "cot": "C03",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "no",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "441"
-     ]
-    },
-    {
-     "id": "441-4",
-     "cot": "C04",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "co",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "441"
-     ]
-    },
-    {
-     "id": "441-5",
-     "cot": "C05",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "cuoiKy"
-     },
-     "tk": [
-      "441"
-     ]
-    },
-    {
-     "id": "441-6",
-     "cot": "C06",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "co",
-      "moc": "cuoiKy"
-     },
-     "tk": [
-      "441"
-     ]
-    }
-   ],
-   "phapDinh": true
-  },
-  {
-   "id": "461",
-   "ma": "461",
-   "ten": "Nguồn kinh phí sự nghiệp",
-   "cap": 0,
-   "kieu": "chiTiet",
-   "thanhPhan": [
-    {
-     "id": "461-1",
-     "cot": "C01",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "dauKy"
-     },
-     "tk": [
-      "461"
-     ]
-    },
-    {
-     "id": "461-2",
-     "cot": "C02",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "co",
-      "moc": "dauKy"
-     },
-     "tk": [
-      "461"
-     ]
-    },
-    {
-     "id": "461-3",
-     "cot": "C03",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "no",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "461"
-     ]
-    },
-    {
-     "id": "461-4",
-     "cot": "C04",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "co",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "461"
-     ]
-    },
-    {
-     "id": "461-5",
-     "cot": "C05",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "cuoiKy"
-     },
-     "tk": [
-      "461"
-     ]
-    },
-    {
-     "id": "461-6",
-     "cot": "C06",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "co",
-      "moc": "cuoiKy"
-     },
-     "tk": [
-      "461"
-     ]
-    }
-   ],
-   "phapDinh": true
-  },
-  {
-   "id": "466",
-   "ma": "466",
-   "ten": "Nguồn kinh phí đã hình thành tài sản cố định",
-   "cap": 0,
-   "kieu": "chiTiet",
-   "thanhPhan": [
-    {
-     "id": "466-1",
-     "cot": "C01",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "dauKy"
-     },
-     "tk": [
-      "466"
-     ]
-    },
-    {
-     "id": "466-2",
-     "cot": "C02",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "co",
-      "moc": "dauKy"
-     },
-     "tk": [
-      "466"
-     ]
-    },
-    {
-     "id": "466-3",
-     "cot": "C03",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "no",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "466"
-     ]
-    },
-    {
-     "id": "466-4",
-     "cot": "C04",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "co",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "466"
-     ]
-    },
-    {
-     "id": "466-5",
-     "cot": "C05",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "cuoiKy"
-     },
-     "tk": [
-      "466"
-     ]
-    },
-    {
-     "id": "466-6",
-     "cot": "C06",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "co",
-      "moc": "cuoiKy"
-     },
-     "tk": [
-      "466"
      ]
     }
    ],
@@ -5506,94 +5242,6 @@
      },
      "tk": [
       "521"
-     ]
-    }
-   ],
-   "phapDinh": true
-  },
-  {
-   "id": "611",
-   "ma": "611",
-   "ten": "Mua hàng",
-   "cap": 0,
-   "kieu": "chiTiet",
-   "thanhPhan": [
-    {
-     "id": "611-1",
-     "cot": "C01",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "dauKy"
-     },
-     "tk": [
-      "611"
-     ]
-    },
-    {
-     "id": "611-2",
-     "cot": "C02",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "co",
-      "moc": "dauKy"
-     },
-     "tk": [
-      "611"
-     ]
-    },
-    {
-     "id": "611-3",
-     "cot": "C03",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "no",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "611"
-     ]
-    },
-    {
-     "id": "611-4",
-     "cot": "C04",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "co",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "611"
-     ]
-    },
-    {
-     "id": "611-5",
-     "cot": "C05",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "cuoiKy"
-     },
-     "tk": [
-      "611"
-     ]
-    },
-    {
-     "id": "611-6",
-     "cot": "C06",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "co",
-      "moc": "cuoiKy"
-     },
-     "tk": [
-      "611"
      ]
     }
    ],
@@ -5946,94 +5594,6 @@
      },
      "tk": [
       "627"
-     ]
-    }
-   ],
-   "phapDinh": true
-  },
-  {
-   "id": "631",
-   "ma": "631",
-   "ten": "Giá thành sản xuất",
-   "cap": 0,
-   "kieu": "chiTiet",
-   "thanhPhan": [
-    {
-     "id": "631-1",
-     "cot": "C01",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "dauKy"
-     },
-     "tk": [
-      "631"
-     ]
-    },
-    {
-     "id": "631-2",
-     "cot": "C02",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "co",
-      "moc": "dauKy"
-     },
-     "tk": [
-      "631"
-     ]
-    },
-    {
-     "id": "631-3",
-     "cot": "C03",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "no",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "631"
-     ]
-    },
-    {
-     "id": "631-4",
-     "cot": "C04",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "co",
-      "khoang": "trongKy"
-     },
-     "tk": [
-      "631"
-     ]
-    },
-    {
-     "id": "631-5",
-     "cot": "C05",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "cuoiKy"
-     },
-     "tk": [
-      "631"
-     ]
-    },
-    {
-     "id": "631-6",
-     "cot": "C06",
-     "dau": 1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "co",
-      "moc": "cuoiKy"
-     },
-     "tk": [
-      "631"
      ]
     }
    ],
@@ -6749,7 +6309,7 @@
    "ten": "Tổng cộng",
    "cap": 0,
    "kieu": "tong",
-   "bieuThuc": "[111]+[112]+[113]+[121]+[128]+[131]+[133]+[136]+[138]+[141]+[151]+[152]+[153]+[154]+[155]+[156]+[157]+[158]+[161]+[171]+[211]+[212]+[213]+[214]+[217]+[221]+[222]+[228]+[229]+[241]+[242]+[243]+[244]+[331]+[333]+[334]+[335]+[336]+[337]+[338]+[341]+[343]+[344]+[347]+[352]+[353]+[356]+[357]+[411]+[412]+[413]+[414]+[417]+[418]+[419]+[421]+[441]+[461]+[466]+[511]+[515]+[521]+[611]+[621]+[622]+[623]+[627]+[631]+[632]+[635]+[641]+[642]+[711]+[811]+[821]+[911]",
+   "bieuThuc": "[111]+[112]+[113]+[121]+[128]+[131]+[133]+[136]+[138]+[141]+[151]+[152]+[153]+[154]+[155]+[156]+[157]+[158]+[171]+[211]+[212]+[213]+[214]+[215]+[217]+[221]+[222]+[228]+[229]+[241]+[242]+[243]+[244]+[331]+[332]+[333]+[334]+[335]+[336]+[337]+[338]+[341]+[343]+[344]+[347]+[352]+[353]+[356]+[357]+[411]+[412]+[413]+[414]+[418]+[419]+[421]+[511]+[515]+[521]+[621]+[622]+[623]+[627]+[632]+[635]+[641]+[642]+[711]+[811]+[821]+[911]",
    "dam": true,
    "phapDinh": true
   }

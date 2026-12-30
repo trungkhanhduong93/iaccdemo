@@ -1,6 +1,6 @@
 // Hệ thống tài khoản cấp 1, 2 (và cấp 3 hay dùng) theo chế độ kế toán, cho danh mục 1.1 (T69).
-// TT133: theo phụ lục 1 Thông tư 133/2016/TT-BTC. TT99: dựng theo khung tài khoản Thông tư 200/2014/TT-BTC mà TT99/2025 thay thế,
-// chưa đối chiếu văn bản gốc TT99, chờ kế toán trưởng duyệt (T04). TT152, TT58 không có màn 1.1 (gói Free, Standard).
+// TT133: theo phụ lục 1 Thông tư 133/2016/TT-BTC. TT99: theo Phụ lục II Thông tư 99/2025/TT-BTC (T1204, QD163); chưa mở 41111, 41112,
+// 6231 đến 6238, 82111, 82112 vì bút toán đang ghi thẳng 4111, 623, 8211, mở con thì bản Pro chặn (QD119). TT152, TT58 không có màn 1.1 (gói Free, Standard).
 // Mỗi dòng: "số|tên|tính chất". Tính chất bỏ trống thì lấy của tài khoản cha, không có cha thì theo đầu số:
 // 1, 2 Dư Nợ; 3, 4 Dư Có; 5, 7 Dư Có; 6, 8 Dư Nợ; 9 Lưỡng tính. N Dư Nợ, C Dư Có, L Lưỡng tính. Công nợ (131, 136, 138, 141, 331, 334, 336, 338) Lưỡng tính.
 import type { CheDo } from '../../app/che-do'
@@ -144,7 +144,7 @@ const TT99 = `
 1111|Tiền Việt Nam
 1112|Ngoại tệ
 1113|Vàng tiền tệ
-112|Tiền gửi ngân hàng
+112|Tiền gửi không kỳ hạn
 1121|Tiền Việt Nam
 1122|Ngoại tệ
 1123|Vàng tiền tệ
@@ -171,7 +171,7 @@ const TT99 = `
 1368|Phải thu nội bộ khác
 138|Phải thu khác|L
 1381|Tài sản thiếu chờ xử lý|N
-1385|Phải thu về cổ phần hoá
+1383|Thuế tiêu thụ đặc biệt của hàng nhập khẩu
 1388|Phải thu khác
 141|Tạm ứng|L
 151|Hàng mua đang đi đường
@@ -191,9 +191,6 @@ const TT99 = `
 1567|Hàng hoá bất động sản
 157|Hàng gửi đi bán
 158|Hàng hoá kho bảo thuế
-161|Chi sự nghiệp
-1611|Chi sự nghiệp năm trước
-1612|Chi sự nghiệp năm nay
 171|Giao dịch mua bán lại trái phiếu Chính phủ
 211|Tài sản cố định hữu hình
 2111|Nhà cửa, vật kiến trúc
@@ -218,6 +215,14 @@ const TT99 = `
 2142|Hao mòn tài sản cố định thuê tài chính
 2143|Hao mòn tài sản cố định vô hình
 2147|Hao mòn bất động sản đầu tư
+215|Tài sản sinh học
+2151|Súc vật nuôi cho sản phẩm định kỳ
+21511|Súc vật nuôi cho sản phẩm định kỳ chưa đến giai đoạn trưởng thành
+21512|Súc vật nuôi cho sản phẩm định kỳ đã đến giai đoạn trưởng thành
+215121|Nguyên giá
+215122|Giá trị khấu hao luỹ kế|C
+2152|Súc vật nuôi lấy sản phẩm một lần
+2153|Cây trồng theo mùa vụ hoặc lấy sản phẩm một lần
 217|Bất động sản đầu tư
 221|Đầu tư vào công ty con
 222|Đầu tư vào công ty liên doanh, liên kết
@@ -229,14 +234,17 @@ const TT99 = `
 2292|Dự phòng tổn thất đầu tư vào đơn vị khác
 2293|Dự phòng phải thu khó đòi
 2294|Dự phòng giảm giá hàng tồn kho
+2295|Dự phòng tổn thất tài sản sinh học
 241|Xây dựng cơ bản dở dang
 2411|Mua sắm tài sản cố định
 2412|Xây dựng cơ bản
-2413|Sửa chữa lớn tài sản cố định
+2413|Sửa chữa, bảo dưỡng định kỳ tài sản cố định
+2414|Nâng cấp, cải tạo tài sản cố định
 242|Chi phí trả trước
 243|Tài sản thuế thu nhập hoãn lại
 244|Cầm cố, thế chấp, ký quỹ, ký cược
 331|Phải trả cho người bán|L
+332|Phải trả cổ tức, lợi nhuận
 333|Thuế và các khoản phải nộp Nhà nước
 3331|Thuế giá trị gia tăng phải nộp
 33311|Thuế GTGT đầu ra
@@ -266,9 +274,8 @@ const TT99 = `
 3382|Kinh phí công đoàn
 3383|Bảo hiểm xã hội
 3384|Bảo hiểm y tế
-3385|Phải trả về cổ phần hoá
 3386|Bảo hiểm thất nghiệp
-3387|Doanh thu chưa thực hiện
+3387|Doanh thu chờ phân bổ
 3388|Phải trả, phải nộp khác
 341|Vay và nợ thuê tài chính
 3411|Các khoản đi vay
@@ -282,7 +289,7 @@ const TT99 = `
 3521|Dự phòng bảo hành sản phẩm hàng hoá
 3522|Dự phòng bảo hành công trình xây dựng
 3523|Dự phòng tái cơ cấu doanh nghiệp
-3524|Dự phòng phải trả khác
+3525|Dự phòng phải trả khác
 353|Quỹ khen thưởng phúc lợi
 3531|Quỹ khen thưởng
 3532|Quỹ phúc lợi
@@ -294,7 +301,7 @@ const TT99 = `
 357|Quỹ bình ổn giá
 411|Vốn đầu tư của chủ sở hữu
 4111|Vốn góp của chủ sở hữu
-4112|Thặng dư vốn cổ phần
+4112|Thặng dư vốn
 4113|Quyền chọn chuyển đổi trái phiếu
 4118|Vốn khác
 412|Chênh lệch đánh giá lại tài sản|L
@@ -302,17 +309,11 @@ const TT99 = `
 4131|Chênh lệch tỷ giá do đánh giá lại các khoản mục tiền tệ có gốc ngoại tệ
 4132|Chênh lệch tỷ giá hối đoái trong giai đoạn trước hoạt động
 414|Quỹ đầu tư phát triển
-417|Quỹ hỗ trợ sắp xếp doanh nghiệp
 418|Các quỹ khác thuộc vốn chủ sở hữu
-419|Cổ phiếu quỹ|N
+419|Cổ phiếu mua lại của chính mình|N
 421|Lợi nhuận sau thuế chưa phân phối|L
 4211|Lợi nhuận sau thuế chưa phân phối năm trước
 4212|Lợi nhuận sau thuế chưa phân phối năm nay
-441|Nguồn vốn đầu tư xây dựng cơ bản
-461|Nguồn kinh phí sự nghiệp
-4611|Nguồn kinh phí sự nghiệp năm trước
-4612|Nguồn kinh phí sự nghiệp năm nay
-466|Nguồn kinh phí đã hình thành tài sản cố định
 511|Doanh thu bán hàng và cung cấp dịch vụ
 5111|Doanh thu bán hàng hoá
 5112|Doanh thu bán thành phẩm
@@ -325,9 +326,6 @@ const TT99 = `
 5211|Chiết khấu thương mại
 5212|Hàng bán bị trả lại
 5213|Giảm giá hàng bán
-611|Mua hàng
-6111|Mua nguyên liệu, vật liệu
-6112|Mua hàng hoá
 621|Chi phí nguyên liệu, vật liệu trực tiếp
 622|Chi phí nhân công trực tiếp
 623|Chi phí sử dụng máy thi công
@@ -336,9 +334,9 @@ const TT99 = `
 6272|Chi phí vật liệu
 6273|Chi phí dụng cụ sản xuất
 6274|Chi phí khấu hao tài sản cố định
+6275|Thuế, phí, lệ phí
 6277|Chi phí dịch vụ mua ngoài
 6278|Chi phí bằng tiền khác
-631|Giá thành sản xuất
 632|Giá vốn hàng bán
 635|Chi phí tài chính
 641|Chi phí bán hàng
