@@ -24,11 +24,14 @@ Bản mẫu bấm thử: https://iaccdemo.pages.dev, chọn gói Pro, vào Hệ 
 | `tham-khao/so-lech-trungdemo.md` | So công thức iPOS cũ với mẫu gốc |
 | `tham-khao/ma-nguon/` | Mã TypeScript của bản mẫu, chỉ để tra |
 
-Gói ngày 26/12/2026 thay gói 24/12/2026 ở một chỗ: hai mẫu B03 gián tiếp (`TT99-B03GT.json`, `TT133-B03GT.json`) lên `phienBanGoc` 2.
+Gói ngày 30/12/2026 thay gói 26/12/2026. Đã nạp mẫu cũ vào accdev thì nạp lại cả 12 file trong `mau-goc/`.
 
-- TT133: "Điều chỉnh cho các khoản" có mã 02, các dòng sau dời từ 02–17 thành 03–18. Id dòng giữ nguyên.
-- TT99: sửa tên các dòng 02, 05, 11, 12 theo Công báo số 1577+1578. Mã không đổi.
-- Đã nạp mẫu bản 1 vào accdev thì nạp lại hai file này.
+- B01, B03 trực tiếp, B03 gián tiếp của TT99 và TT133 lên `phienBanGoc` 3. B02 và B09 của hai chế độ lên bản 2. F01 giữ bản 1, riêng TT99 bớt dòng theo bộ tài khoản mới.
+- Bộ tài khoản TT99 lấy theo Phụ lục II Thông tư 99/2025/TT-BTC.
+- B01: dư Nợ vào tài sản, dư Có vào nguồn vốn, không bù trừ giữa các tài khoản. Mã 411 chỉ lấy 4111, nên sổ cái phải ghi vốn góp ở 4111. Hao mòn ghi ở 2141, không ghi ở 214.
+- B03 có lọc theo lý do nghiệp vụ (cột `ld`). Sáu mã đang dùng ở mục 3.
+- B01 của TT99 có 4 ô kế toán tự gõ, tả ở mục 3.
+- `vi-du/so-cai.json`: vốn góp chuyển từ 411 sang 4111. Kết quả 18 ca giữ nguyên.
 
 Tài liệu và mã của bản mẫu khác nhau ở đâu thì theo tài liệu này. Các chỗ khác đã biết nằm ở mục 15.
 
@@ -98,20 +101,45 @@ Số lượng cần cho 12 mẫu gốc, đếm từ file trong `mau-goc/`:
 
 | Mẫu | Số dòng | Thành phần | Có đối ứng | Có bù trừ theo đối tượng |
 |---|---|---|---|---|
-| TT99 B01 | 148 | 428 | 0 | 14 |
+| TT99 B01 | 149 | 476 | 0 | 18 |
 | TT99 B02 | 21 | 46 | 46 | 0 |
-| TT99 B03 trực tiếp | 30 | 46 | 44 | 0 |
-| TT99 B03 gián tiếp | 41 | 104 | 76 | 0 |
-| TT99 B09 | 116 | 358 | 0 | 0 |
-| TT99 F01 | 77 | 456 | 0 | 52 |
-| TT133 B01 | 70 | 304 | 0 | 12 |
+| TT99 B03 trực tiếp | 30 | 72 | 70 | 0 |
+| TT99 B03 gián tiếp | 41 | 132 | 98 | 0 |
+| TT99 B09 | 116 | 354 | 0 | 2 |
+| TT99 F01 | 72 | 426 | 0 | 52 |
+| TT133 B01 | 70 | 300 | 0 | 14 |
 | TT133 B02 | 16 | 34 | 34 | 0 |
-| TT133 B03 trực tiếp | 27 | 40 | 38 | 0 |
-| TT133 B03 gián tiếp | 38 | 98 | 70 | 0 |
-| TT133 B09 | 108 | 326 | 2 | 0 |
+| TT133 B03 trực tiếp | 27 | 64 | 62 | 0 |
+| TT133 B03 gián tiếp | 38 | 128 | 94 | 0 |
+| TT133 B09 | 108 | 328 | 2 | 2 |
 | TT133 F01 | 50 | 294 | 0 | 32 |
 
-Cả 12 mẫu không dùng cột lọc nào ở mục 7. Vì vậy đợt 1 làm được ngay cả khi sổ cái chưa có mã công việc, mục chi phí.
+Bốn mẫu B03 lọc theo lý do nghiệp vụ (cột `ld` ở mục 7). Tám mẫu còn lại không lọc cột nào. Đợt 1 cần mã lý do trên bút toán tiền, chưa cần mã công việc, mục chi phí.
+
+| Mã lý do | Tên | B03 dùng để |
+|---|---|---|
+| `THU09` | Thu tiền từ thanh lý tài sản cố định | Đưa khoản thu vào mã 22, bỏ khỏi mã 01 và 06 |
+| `CHI05` | Chi phí đầu tư mở rộng | Đưa khoản chi 331 vào mã 21, bỏ khỏi mã 02 |
+| `CHI17` | Mua sắm tài sản cố định | Đưa khoản chi 331 vào mã 21, bỏ khỏi mã 02 |
+| `CHI38` | Thanh lý tài sản cố định | Trừ khoản chi 811 ở mã 22, bỏ khỏi mã 07 |
+| `CHI39` | Chi trả cổ tức, lợi nhuận | TT133: đưa khoản chi 3388 vào mã 35, bỏ khỏi mã 07 |
+| `CHI40` | Trả trước tiền thuê đất một lần | TT99: đưa khoản chi 242 vào mã 21, bỏ khỏi mã 02 |
+
+Tài khoản đối ứng chưa có dòng trên B03 thì thu vào mã 06, chi vào mã 07. Báo cáo liệt kê các tài khoản đó kèm số tiền. Công ty tự thêm một tài khoản vào dòng khác của B03 thì thêm nó vào danh sách trừ của mã 06, 07, không thì số bị cộng hai lần.
+
+B01 của TT99 có 4 ô kế toán tự gõ, vì sổ cái không cho biết thời hạn còn lại:
+
+| Ô gõ | Tài khoản | Chuyển từ mã | Sang mã |
+|---|---|---|---|
+| Vay phải trả trong 12 tháng tới | 341, dư Có | 339 | 321 |
+| Phần dài hạn của súc vật nuôi | 2152 | 151 | 236 |
+| Phần dài hạn của cây trồng | 2153 | 152 | 237 |
+| Phần dài hạn của dự phòng tài sản sinh học | 2295 | 153 | 238 |
+
+- Lưu số gõ theo đơn vị, cửa hàng, kỳ. Không ghi vào mẫu công thức.
+- Số gõ không được lớn hơn số dư tài khoản. Số dư sau đó giảm xuống dưới số đã gõ thì báo trên báo cáo.
+- Kỳ đã khoá sổ thì khoá ô. Cột đầu năm lấy số đã gõ ở tháng 12 năm trước.
+- 341 dư Nợ thì báo khi lập báo cáo.
 
 ## 4. Lưu công thức
 
@@ -473,7 +501,7 @@ Kỳ và số vào nằm trong `ca-test.json`. Mỗi ca có `ky`, `mau` (công t
 
 `python tinh_mau.py 05` in bảng số của riêng ca 05.
 
-Đã chạy ngày 24/12/2026: bộ tính Python đúng cả 18 ca. So với mã của bản mẫu thì 14 ca ra cùng số. Bốn ca 05, 16, 17, 18 không so theo cách này, lý do ở mục 15.
+Chạy lại ngày 30/12/2026: bộ tính Python đúng cả 18 ca. Ngày 24/12/2026 so với mã của bản mẫu: 14 ca ra cùng số. Bốn ca 05, 16, 17, 18 không so theo cách này, lý do ở mục 15.
 
 ## 13. Chia đợt, nghiệm thu
 
@@ -496,17 +524,18 @@ Kiểm thêm ở mọi đợt:
 |---|---|---|
 | Công nợ bù trừ theo từng cặp (tài khoản, đối tượng), hay gộp mọi tài khoản cùng dòng của một đối tượng như iPOS cũ, vd 1385 với 3388? | Kế toán trưởng | Từng cặp |
 | Cột "Năm trước" của B02, B03 khi in theo tháng: kỳ liền trước hay cùng kỳ năm trước? Mẫu gốc đang theo iPOS cũ, là kỳ liền trước | Kế toán trưởng | Kỳ liền trước |
-| B03 gián tiếp TT133, mã 09: hướng dẫn của thông tư ghi bằng tổng mã 10 đến 18, trái với tên dòng. Lấy công thức nào? | Kế toán trưởng | 09 = 01 + 02 |
-| B03 gián tiếp TT133: mẫu in trên Công báo không có dòng 40, 50. Có in hai dòng này không? | Kế toán trưởng | Vẫn in |
 | Khách ở gói nào được xem báo cáo tự tạo? | Trum | Gói Pro |
 | Máy chủ accdev đã có bảng bút toán, sổ cái chưa? Nhìn từ giao diện thì chưa thấy API nào (mục 16) | Dev | Chưa có, phải làm đợt 0 |
 | accdev có loại tài khoản nội bộ IACC tách khỏi tài khoản khách chưa? Tab hiện tại chưa phân biệt (mục 16) | Dev | Chưa biết |
+
+Đã chốt ngày 29/12/2026 cho B03 gián tiếp TT133: mã 09 = 01 + 02, vẫn in dòng 40 và 50.
 
 ## 15. Bản mẫu khác bản thật ở đâu
 
 | Bản mẫu iaccdemo | Bản thật phải làm |
 |---|---|
-| Ai mở gói Pro cũng vào được mục Công thức báo cáo | Chỉ kỹ thuật IACC, theo mục 1 |
+| Ai ở gói Pro cũng mở xem được công thức. Sửa thì cần quyền Thiết lập công thức báo cáo, mặc định Kế toán trưởng có | Chỉ kỹ thuật IACC, theo mục 1 |
+| B01, B03 trên điện thoại còn dùng mẫu rút gọn cũ, chưa có 4 ô gõ | Tính cùng mẫu với web |
 | Nguồn số dư theo đối tượng chưa bù trừ theo từng đối tượng | Làm đúng ca 05, 17 |
 | Tính trong trình duyệt, lưu ở trình duyệt | Tính và lưu ở máy chủ |
 | Sổ cái giả, chỉ có số từ tháng 8 đến tháng 10/2026 | Sổ cái thật |

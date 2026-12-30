@@ -7,7 +7,7 @@ import type { Session } from '../../app/session'
 import { CUA_HANG } from '../../data/mock'
 import { daKhoaSoPh } from '../../app/khoa-so'
 import { DS_PTTT, DS_QUY_TIEN_112 } from '../danh-muc/data'
-import { soFabi } from '../ban-hang/ChungTuBanHang'
+import { soFabi } from '../ban-hang/so-fabi'
 import { tkTheoLyDo } from '../../ui/generic/gen'
 
 type SDongBo = Pick<Session, 'donVi' | 'dongBoThuChi' | 'mapPttt'> & Partial<Pick<Session, 'cheDo'>>

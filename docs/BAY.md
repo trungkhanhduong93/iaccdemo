@@ -152,3 +152,9 @@ Lỗi đã từng làm mất thời gian, kèm cách tránh. Đọc trước khi
 - Hiện tượng: trải nghiệm gói Pro, màn Thuyết minh báo cáo tài chính không cuộn được, cụm nút đầu màn dồn về giữa. Dùng gói Pro thật thì bình thường.
 - Nguyên nhân: `ManMau` bọc màn trong `.tn-boc`. Lớp này để `display: contents` nên không tạo khung, nhưng `.main > .page` không còn khớp vì `.page` hết là con trực tiếp của `.main`.
 - Cách tránh: thêm lớp bọc quanh màn thì tìm `.main` kèm `>` trong `app.css`, thêm bộ chọn `.main > :where(.lop-boc) > .page`. Dùng `:where` để không tăng độ ưu tiên.
+
+## Bản một file trắng màn vì import vòng (T1212)
+
+- Hiện tượng: `iaccdemo-app.html` mở Bán hàng gói Pro và Trang chủ điện thoại ra màn trắng, nhiều màn báo cáo báo lỗi React #520. Bản online và `npm run dev` không bị.
+- Nguyên nhân: `Topbar` gọi `OnboardFabi`, rồi `tien/dong-bo-fabi.ts`, `ChungTuBanHang.tsx`, `registry`, `ban-hang/index`. Vòng này làm hằng `BAN_TAY` còn rỗng lúc file khác dùng tới. Bản online chia nhiều file nên thứ tự nạp khác, không lộ lỗi.
+- Cách tránh: hàm dữ liệu dùng ở nhiều phân hệ để trong file `.ts` riêng, không để trong file màn hình. Dựng bản một file xong thì mở thử cả 66 màn 1.x, không chỉ mở trang chủ.

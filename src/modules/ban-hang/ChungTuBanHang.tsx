@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { Col, Row, ScreenProps, VoucherCfg } from '../types'
 import { duongDan, tenMan } from '../../app/registry'
+import { KT_FABI, soFabi } from './so-fabi'
 import { cuaHangHienTai, gtgtTyLe, useSession } from '../../app/session'
 import { kieuGhiSo, kieuGhiSoDv } from '../../app/plan'
 import { CHE_DO } from '../../app/che-do'
@@ -292,12 +293,6 @@ function dongMon(dt: number) {
 /** Một chứng từ Bán hàng POS: số liệu của phần doanh thu ngày mà chứng từ gánh; loai 'don' là một hoá đơn FABi */
 export type XPos = NgayPOS & { kenh: string; gio: string; loai: 'don' | 'kenh'; seed: string }
 const KENH: [string, string][] = [['tq', 'Tại quán'], ['mv', 'Mang về'], ['app', 'App giao đồ ăn']]
-const KT_FABI = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-/** Số hoá đơn FABi 12 ký tự, cố định theo hạt giống */
-export function soFabi(seed: string) {
-  const r = rng(seed)
-  return Array.from({ length: 12 }, () => KT_FABI[Math.floor(r() * KT_FABI.length)]).join('')
-}
 /** Chia doanh thu ngày cho các phần theo tỷ lệ; phần cuối nhận số dư để cộng lại đúng số ngày */
 export function chiaTheo(tong: number, ty: number[], tron = 1000) {
   const s = ty.reduce((a, b) => a + b, 0) || 1

@@ -18,7 +18,6 @@ import {
   hdFabi,
   khachBillCua,
   ptttCua,
-  soFabi,
   soXb,
   theoDon,
   POS_OK_MAU,
@@ -31,6 +30,7 @@ import {
   NGOAI_POS,
   phieuPosKeToan,
 } from '../../modules/ban-hang/ChungTuBanHang'
+import { soFabi } from '../../modules/ban-hang/so-fabi'
 import { MChungTu } from './MChungTu'
 import { giamThueHang } from '../../modules/ban-hang/giam-thue'
 import { HopXemHd, cauHinhHddt, type HdDaXuat } from '../../modules/ban-hang/hddt'

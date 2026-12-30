@@ -3,12 +3,12 @@
  "ten": "Bản thuyết minh báo cáo tài chính",
  "kyHieu": "B09-DNN",
  "loai": "bctc",
- "phienBanGoc": 1,
+ "phienBanGoc": 2,
  "cot": [
   {
    "id": "C01",
    "ma": "C01",
-   "ten": "Cuối kỳ / Năm nay",
+   "ten": "Cuối kỳ / Kỳ này",
    "kieu": "dong",
    "dinhDang": "so",
    "hien": true
@@ -16,7 +16,7 @@
   {
    "id": "C02",
    "ma": "C02",
-   "ten": "Đầu năm / Năm trước",
+   "ten": "Đầu năm / Kỳ trước",
    "kieu": "dong",
    "dinhDang": "so",
    "hien": true
@@ -1890,7 +1890,7 @@
       "moc": "dauNam"
      },
      "tk": [
-      "2111"
+      "211"
      ]
     },
     {
@@ -1903,7 +1903,7 @@
       "moc": "dauNam"
      },
      "tk": [
-      "2111"
+      "211"
      ]
     },
     {
@@ -1916,7 +1916,7 @@
       "khoang": "luyKe"
      },
      "tk": [
-      "2111"
+      "211"
      ]
     },
     {
@@ -1929,7 +1929,7 @@
       "khoang": "luyKe"
      },
      "tk": [
-      "2111"
+      "211"
      ]
     },
     {
@@ -1942,7 +1942,7 @@
       "moc": "dauNam"
      },
      "tk": [
-      "2111"
+      "211"
      ]
     },
     {
@@ -1955,7 +1955,91 @@
       "moc": "dauNam"
      },
      "tk": [
-      "2111"
+      "211"
+     ]
+    },
+    {
+     "id": "V06.1-tru",
+     "cot": "C01",
+     "dau": -1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauNam"
+     },
+     "tk": [
+      "2112",
+      "2113"
+     ]
+    },
+    {
+     "id": "V06.1-tru-2",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauNam"
+     },
+     "tk": [
+      "2112",
+      "2113"
+     ]
+    },
+    {
+     "id": "V06.1-tru-3",
+     "cot": "C01",
+     "dau": -1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "no",
+      "khoang": "luyKe"
+     },
+     "tk": [
+      "2112",
+      "2113"
+     ]
+    },
+    {
+     "id": "V06.1-tru-4",
+     "cot": "C01",
+     "dau": 1,
+     "nguon": {
+      "loai": "phatSinh",
+      "ben": "co",
+      "khoang": "luyKe"
+     },
+     "tk": [
+      "2112",
+      "2113"
+     ]
+    },
+    {
+     "id": "V06.1-tru-5",
+     "cot": "C02",
+     "dau": -1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "no",
+      "moc": "dauNam"
+     },
+     "tk": [
+      "2112",
+      "2113"
+     ]
+    },
+    {
+     "id": "V06.1-tru-6",
+     "cot": "C02",
+     "dau": 1,
+     "nguon": {
+      "loai": "soDu",
+      "ben": "co",
+      "moc": "dauNam"
+     },
+     "tk": [
+      "2112",
+      "2113"
      ]
     }
    ],
@@ -4191,9 +4275,9 @@
      "cot": "C01",
      "dau": 1,
      "nguon": {
-      "loai": "soDu",
+      "loai": "soDuDoiTuong",
       "ben": "co",
-      "moc": "dauNam"
+      "moc": "cuoiKy"
      },
      "tk": [
       "341"
@@ -4201,63 +4285,11 @@
     },
     {
      "id": "V13.1-1-2",
-     "cot": "C01",
-     "dau": -1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
-      "moc": "dauNam"
-     },
-     "tk": [
-      "341"
-     ]
-    },
-    {
-     "id": "V13.1-1-3",
-     "cot": "C01",
-     "dau": 1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "co",
-      "khoang": "luyKe"
-     },
-     "tk": [
-      "341"
-     ]
-    },
-    {
-     "id": "V13.1-1-4",
-     "cot": "C01",
-     "dau": -1,
-     "nguon": {
-      "loai": "phatSinh",
-      "ben": "no",
-      "khoang": "luyKe"
-     },
-     "tk": [
-      "341"
-     ]
-    },
-    {
-     "id": "V13.1-1-5",
      "cot": "C02",
      "dau": 1,
      "nguon": {
-      "loai": "soDu",
+      "loai": "soDuDoiTuong",
       "ben": "co",
-      "moc": "dauNam"
-     },
-     "tk": [
-      "341"
-     ]
-    },
-    {
-     "id": "V13.1-1-6",
-     "cot": "C02",
-     "dau": -1,
-     "nguon": {
-      "loai": "soDu",
-      "ben": "no",
       "moc": "dauNam"
      },
      "tk": [

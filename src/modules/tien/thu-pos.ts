@@ -8,7 +8,8 @@ import { DS_QUY_TIEN_112 } from '../danh-muc/data'
 import { posXuatKho } from '../ban-hang/xuat-kho-ban'
 import { phienGiamVat } from '../ban-hang/giam-thue'
 import { lanDoiDanhMuc } from '../../ui/generic/danhMucStore'
-import { donChuaThu, donPosCua, dongCuaPhieu, giamThuePhieu, khachBillCua, soFabi, soXb, theoDon, type XPos } from '../ban-hang/ChungTuBanHang'
+import { donChuaThu, donPosCua, dongCuaPhieu, giamThuePhieu, khachBillCua, soXb, theoDon, type XPos } from '../ban-hang/ChungTuBanHang'
+import { soFabi } from '../ban-hang/so-fabi'
 
 const TEN: Record<string, string> = { thu: 'Thu tiền mặt', bc: 'Thu ngân hàng' }
 const LY_DO = 'Thu tiền bán hàng'
