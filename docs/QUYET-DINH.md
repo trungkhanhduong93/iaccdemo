@@ -1714,7 +1714,7 @@ Trum chốt 29/12/2026 (T478). Standard, Plus giữ cách khoá theo cửa hàng
 
 ## QD161. Công thức B01, B03 và 9 câu hỏi của dev (29/12/2026)
 
-Trum chốt 29/12/2026. Code chưa sửa theo quyết định này.
+Trum chốt 29/12/2026. Code sửa theo quyết định này ở T1200 (30/12/2026).
 
 **B01**
 

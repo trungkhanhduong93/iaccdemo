@@ -28,7 +28,7 @@ const cols226: Col[] = [
 
 function rows226(thang: number): Row[] {
   const sc = soCai(thang)
-  const du0 = -sc.mo['341']
+  const du0 = -sc.mo['3411']
   let du = du0
   let tongNo = 0
   let tongCo = 0
@@ -36,10 +36,10 @@ function rows226(thang: number): Row[] {
     { dienGiai: 'Số dư đầu kỳ', du: du0, _b: 1 },
   ]
   for (const b of sc.bt) {
-    if (b[0] === '341' || b[1] === '341') {
-      const no = b[0] === '341' ? b[2] : 0
-      const co = b[1] === '341' ? b[2] : 0
-      const tk = b[0] === '341' ? b[1] : b[0]
+    if (b[0] === '3411' || b[1] === '3411') {
+      const no = b[0] === '3411' ? b[2] : 0
+      const co = b[1] === '3411' ? b[2] : 0
+      const tk = b[0] === '3411' ? b[1] : b[0]
       du = du - no + co
       tongNo += no
       tongCo += co
@@ -55,7 +55,7 @@ function rows226(thang: number): Row[] {
     }
   }
   rows.push({ dienGiai: 'Cộng phát sinh', no: tongNo, co: tongCo, _t: 1 })
-  rows.push({ dienGiai: 'Số dư cuối kỳ', du: -sc.cuoi['341'], _t: 1 })
+  rows.push({ dienGiai: 'Số dư cuối kỳ', du: -sc.cuoi['3411'], _t: 1 })
   return rows
 }
 
@@ -605,10 +605,10 @@ const cols1042: Col[] = [
 
 function rows1042(thang: number): Row[] {
   const sc = soCai(thang)
-  const du411_0 = -sc.mo['411']
+  const du411_0 = -sc.mo['4111']
   const du421_0 = -sc.mo['421']
   const rows: Row[] = [
-    { dienGiai: 'Số dư đầu kỳ - Vốn đầu tư của chủ sở hữu', tk: '411', du: du411_0, _b: 1 },
+    { dienGiai: 'Số dư đầu kỳ - Vốn góp của chủ sở hữu', tk: '4111', du: du411_0, _b: 1 },
     { dienGiai: 'Số dư đầu kỳ - Lợi nhuận sau thuế chưa phân phối', tk: '421', du: du421_0, _b: 1 },
   ]
   let tongTang = 0
@@ -640,8 +640,8 @@ function rows1042(thang: number): Row[] {
   })
   rows.push({
     dienGiai: 'Số dư cuối kỳ - Vốn đầu tư của chủ sở hữu',
-    tk: '411',
-    du: -sc.cuoi['411'],
+    tk: '4111',
+    du: -sc.cuoi['4111'],
     _t: 1,
   })
   rows.push({

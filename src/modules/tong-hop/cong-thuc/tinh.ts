@@ -14,6 +14,7 @@ import type {
   ThanhPhan,
 } from './kieu'
 import { COT_LOC } from './cot-loc'
+import { DUOI_DON } from './mau-goc-chung'
 import { boTuChuyen, soCai, tkTheoCheDo, type BT } from '../so-cai'
 
 const COT_CHUA_TINH = new Set<KhoaLoc>(COT_LOC.filter(c => !c.tinh).map(c => c.k))
@@ -938,6 +939,30 @@ function tinhThanhPhan(
   }
 
   return { giaTri: tong, chiTietTk }
+}
+
+/** Tài khoản đối ứng chưa có dòng trên B03 nên bị dồn vào thu khác, chi khác trong kỳ, kèm số tiền (T1200, QD163) */
+export function doiUngBiDon(mau: MauBaoCao, ky: KyTinh, cheDo: CheDo): { ma: string; tk: string; tien: number }[] {
+  const { namTu, thangTu, namDen, thangDen } = layKhoangThang(ky)
+  if (!thangHopLe(namTu, thangTu) || !thangHopLe(namDen, thangDen)) return []
+  const ra: { ma: string; tk: string; tien: number }[] = []
+  for (const d of mau.dong) {
+    if (d.kieu !== 'chiTiet') continue
+    for (const tp of d.thanhPhan ?? []) {
+      if (!tp.id.endsWith(DUOI_DON) || tp.nguon.loai !== 'phatSinh' || !tp.doiUng) continue
+      const dieuKien = cotLocCoMa(tp.loc)
+      const theoTk = new Map<string, number>()
+      for (let m = thangTu; m <= thangDen; m++) {
+        for (const bt of boTuChuyen(soCai(m), cheDo).bt) {
+          const [chinh, doi] = (tp.nguon.ben === 'no' ? [bt[0], bt[1]] : [bt[1], bt[0]]).map(t => tkTheoCheDo(t, cheDo).so)
+          if (!khopDauSo(chinh, tp.tk) || khopDauSo(doi, tp.doiUng.tk) || !khopLoc(bt[4], dieuKien)) continue
+          theoTk.set(doi, (theoTk.get(doi) ?? 0) + bt[2])
+        }
+      }
+      for (const [tk, tien] of theoTk) if (tien) ra.push({ ma: d.ma ?? d.id, tk, tien })
+    }
+  }
+  return ra
 }
 
 /** Tính bảng giá trị và diễn giải cho một mẫu báo cáo tại kỳ và chế độ chọn */

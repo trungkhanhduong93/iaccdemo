@@ -18,7 +18,8 @@ function khoaNguon(tp: ThanhPhan): string {
   if (n.loai === 'giaTri') return 'giaTri'
   const moc = n.loai === 'phatSinh' ? n.khoang : n.moc
   const du = tp.doiUng ? `${tp.doiUng.kieu}:${[...tp.doiUng.tk].sort().join(',')}` : ''
-  return `${n.loai}|${n.ben}|${moc}|${du}`
+  const loc = tp.loc ? JSON.stringify(tp.loc) : ''
+  return `${n.loai}|${n.ben}|${moc}|${du}|${loc}`
 }
 
 function timTkTrung(ds1: string[], ds2: string[]): string | null {

@@ -4,6 +4,7 @@ import type { CheDo } from '../../../app/che-do'
 import type { ChiTieu, KetQua, KyTinh, MauBaoCao } from '../../tong-hop/cong-thuc/kieu'
 import { docBanGhiDe, gopMau } from '../../tong-hop/cong-thuc/luu'
 import { MAU_GOC } from '../../tong-hop/cong-thuc/mau-goc'
+import { ganOGoB01 } from '../../tong-hop/cong-thuc/o-go-b01'
 import { tinhBaoCao } from '../../tong-hop/cong-thuc/tinh'
 
 export const DS_NAM = [2026, 2025]
@@ -65,8 +66,9 @@ export function tinhTrangBan(donVi: string, cheDo: CheDo, ky: KyTm) {
 }
 
 export const luuNoiDung =(donVi: string, cheDo: CheDo, ky: KyTm, nd: NoiDung) => localStorage.setItem(khoaLuu(donVi, cheDo, ky), JSON.stringify(nd))
-const mauCua = (donVi: string, cheDo: CheDo, ma: 'B01' | 'B02' | 'B09'): MauBaoCao =>
-  gopMau(MAU_GOC[`${cheDo}:${ma}`], docBanGhiDe(donVi, `${cheDo}:${ma}`))
+// Thuyết minh lập cho cả công ty nên lấy số gõ ở B01 của cả công ty
+const mauCua = (donVi: string, cheDo: CheDo, ma: 'B01' | 'B02' | 'B09', ky: KyTinh): MauBaoCao =>
+  ganOGoB01(gopMau(MAU_GOC[`${cheDo}:${ma}`], docBanGhiDe(donVi, `${cheDo}:${ma}`)), donVi, [], ky)
 
 export interface SoLieu {
   /** Dòng B09 đang hiện, đã gộp bản ghi đè của đơn vị */
@@ -83,7 +85,7 @@ export function tinhSoLieu(donVi: string, cheDo: CheDo, sua: Record<string, numb
   const khoang = khoangSo(ky)
   const KY = khoang ?? { tu: new Date(ky.nam, 0, 1), den: new Date(ky.nam, 11, 31) }
   const KHOA_KY = `${KY.den.getFullYear()}-${String(KY.den.getMonth() + 1).padStart(2, '0')}`
-  const mau = mauCua(donVi, cheDo, 'B09')
+  const mau = mauCua(donVi, cheDo, 'B09', KY)
   const goc = tinhBaoCao(mau, KY, cheDo)
   const lay = (kq: KetQua, id: string, cot: string) => kq.giaTri[id]?.[cot] ?? 0
 
@@ -99,7 +101,7 @@ export function tinhSoLieu(donVi: string, cheDo: CheDo, sua: Record<string, numb
   const kq = tinhBaoCao(mauSua, KY, cheDo)
 
   const bc = (ma: 'B01' | 'B02') => {
-    const m = mauCua(donVi, cheDo, ma)
+    const m = mauCua(donVi, cheDo, ma, KY)
     return { m, kq: tinhBaoCao(m, KY, cheDo) }
   }
   const b = { B01: bc('B01'), B02: bc('B02') }

@@ -4,6 +4,7 @@ Chuyển từ docs/TIEN-DO.md. Việc mới xong thêm lên đầu bảng.
 
 | Mã | Việc | Người làm | Xong ngày | Nhật ký |
 |---|---|---|---|---|
+| T1200 | Công thức B01, B03 theo TT99, TT133 (QD161, QD163): xếp lại mã, 4 ô gõ trên B01 TT99, cảnh báo 341 dư Nợ, liệt kê tài khoản bị gộp, lý do chi trả cổ tức | Trum | 30/12/2026 | `2026-12-30-trum-cong-thuc-b01-b03.md` |
 | T1209 | Web, hộp Gửi hoá đơn điện tử: bỏ tab Liên kết, còn Ứng dụng chat và Email | Trum | 30/12/2026 | `2026-12-30-trum-bo-tab-lien-ket.md` |
 | T1208 | Web và điện thoại: onboard xong thì bật sẵn Đồng bộ tiền bán hàng, tắt sẵn Đồng bộ thu chi FABi | dinhlanphuongipacc | 30/12/2026 | `2026-12-30-dinhlanphuongipacc-onboard-dong-bo.md` |
 | T1207 | Web gói Standard: hộp Đồng bộ tiền từ FABi, chọn cửa hàng và loại tiền (Tiền bán hàng, Thu chi) theo công tắc ở danh mục Cửa hàng | dinhlanphuongipacc | 30/12/2026 | `2026-12-30-dinhlanphuongipacc-hop-dong-bo-tien-fabi.md` |

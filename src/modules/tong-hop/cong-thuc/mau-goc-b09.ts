@@ -78,7 +78,9 @@ const phanV = (cheDo: 'TT99' | 'TT133'): ChiTieu[] => [
     ? '[V05.1]+[V05.2]+[V05.3]+[V05.4]+[V05.5]+[V05.6]+[V05.7]+[V05.8]+[V05.9]'
     : '[V05.1]+[V05.2]+[V05.3]+[V05.4]+[V05.5]+[V05.6]+[V05.7]+[V05.9]', { dam: true }),
   td('V06', '6. Tài sản cố định hữu hình'),
-  ...dongSoDu([['V06.1', 'Nguyên giá', cheDo === 'TT99' ? ['211'] : ['2111'], 'no', 1], ['V06.2', 'Hao mòn lũy kế (*)', ['2141'], 'co', 1]]),
+  // TT133: 211 trừ thuê tài chính 2112 và vô hình 2113, vì sổ cũ còn ghi nguyên giá ở 211 chưa tách
+  ct('V06.1', 'Nguyên giá', [...b01('V06.1-1', 1, 'no', ['211']), ...(cheDo === 'TT99' ? [] : b01('V06.1-tru', -1, 'no', ['2112', '2113']))], { cap: 1 }),
+  ...dongSoDu([['V06.2', 'Hao mòn lũy kế (*)', ['2141'], 'co', 1]]),
   tong('V06.3', 'Giá trị còn lại', '[V06.1]-[V06.2]', { dam: true }),
   td('V07', '7. Tài sản cố định vô hình'),
   ...dongSoDu([['V07.1', 'Nguyên giá', cheDo === 'TT99' ? ['213'] : ['2113'], 'no', 1], ['V07.2', 'Hao mòn lũy kế (*)', ['2143'], 'co', 1]]),
@@ -99,10 +101,16 @@ const phanV = (cheDo: 'TT99' | 'TT133'): ChiTieu[] => [
   ...dongSoDu([['V12.1', 'Chi phí phải trả ngắn hạn', ['335'], 'co', 1]]), nhapTay('V12.2', 'Chi phí phải trả dài hạn'),
   tong('V12.3', 'Cộng', '[V12.1]+[V12.2]', { dam: true }),
   td('V13', '13. Vay và nợ thuê tài chính'),
-  ...dongSoDu([['V13.1', 'Vay và nợ thuê tài chính ngắn hạn', ['341'], 'co', 1]]),
-  cheDo === 'TT99'
-    ? ct('V13.2', 'Vay và nợ thuê tài chính dài hạn', b01('V13.2-1', 1, 'co', ['3431']), { cap: 1 })
-    : nhapTay('V13.2', 'Vay và nợ thuê tài chính dài hạn'),
+  // TT99: 341 mặc định dài hạn, phần phải trả trong 12 tháng tới gõ ở B01 chuyển sang V13.1 (QD163)
+  ...(cheDo === 'TT99'
+    ? [
+      ct('V13.1', 'Vay và nợ thuê tài chính ngắn hạn', [], { cap: 1 }),
+      ct('V13.2', 'Vay và nợ thuê tài chính dài hạn', [...b01('V13.2-1', 1, 'co', ['341'], true), ...b01('V13.2-2', 1, 'co', ['3431'])], { cap: 1 }),
+    ]
+    : [
+      ct('V13.1', 'Vay và nợ thuê tài chính ngắn hạn', b01('V13.1-1', 1, 'co', ['341'], true), { cap: 1 }),
+      nhapTay('V13.2', 'Vay và nợ thuê tài chính dài hạn'),
+    ]),
   tong('V13.3', 'Cộng', '[V13.1]+[V13.2]', { dam: true }),
   td('V14', '14. Vốn chủ sở hữu'),
   ...dongSoDu([
@@ -150,7 +158,7 @@ export function taoB09(cheDo: 'TT99' | 'TT133'): MauBaoCao {
     ten: 'Bản thuyết minh báo cáo tài chính',
     kyHieu: cheDo === 'TT99' ? 'B09-DN' : 'B09-DNN',
     loai: 'bctc',
-    phienBanGoc: 1,
+    phienBanGoc: 2,
     cot: COT_B09,
     dong: [
       td('I', 'I. Đặc điểm hoạt động của doanh nghiệp'),

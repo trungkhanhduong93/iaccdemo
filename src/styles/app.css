@@ -58527,3 +58527,9 @@ span.tbao-chon { color: var(--blue); font-weight: 600; }
 .hdb-bang .ds-ct.on { background: #c5dcf0; }
 .hdb-bang .ds-ct.on i { left: 14px; background: var(--blue); }
 .hdb-bang .ds-ct:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ── Ô gõ ngắn hạn, dài hạn trên B01 (T1200) ── */
+.b01-go { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px 16px; padding: 0 12px 10px; }
+.b01-go label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+.b01-go small { color: var(--muted); font-size: 12px; }
+.b01-go > small { grid-column: 1 / -1; }

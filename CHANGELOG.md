@@ -4,6 +4,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 
 ## 30/12/2026
 
+- T1200: Web gói Pro, TT99 và TT133: Báo cáo tình hình tài chính (B01) và Lưu chuyển tiền tệ (B03, trực tiếp và gián tiếp) xếp lại mã chỉ tiêu theo thông tư. Trả trước tiền thuê mặt bằng chuyển từ mã 21 sang mã 02. B01 TT99 có 4 ô gõ phần ngắn hạn, dài hạn. Báo khi tài khoản 341 dư Nợ. Thêm lý do Chi trả cổ tức, lợi nhuận và Trả trước tiền thuê đất một lần.
 - T1209: Web, hộp Gửi hoá đơn điện tử bỏ tab Liên kết, còn hai tab Ứng dụng chat và Email.
 - T1208: Kết nối từ FABi và Thêm đơn vị kế toán, web và điện thoại: vào phần mềm thì công tắc Đồng bộ tiền bán hàng bật sẵn, Đồng bộ thu chi FABi tắt sẵn, tự bật ở danh mục Cửa hàng. Màn kết nối bỏ dòng số phiếu thu, chi sẽ lấy về.
 - T1207: Web gói Standard, Thu chi: hộp Đồng bộ thu chi từ FABi đổi tên thành Đồng bộ tiền từ FABi, rộng hơn, cửa hàng hiện dạng bảng. Mỗi cửa hàng có công tắc Tiền bán hàng, Thu chi. Loại nào đang tắt trong danh mục Cửa hàng thì không hiện ở hộp này.

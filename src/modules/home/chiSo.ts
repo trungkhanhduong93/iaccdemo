@@ -725,7 +725,7 @@ export function tinhToanTongQuan(
 
   // (7) Hệ số thanh toán hiện hành = tài sản ngắn hạn / nợ ngắn hạn (≥1.2 xanh, ≥1.0 vàng)
   const tsnh = (sc.cuoi['1111'] || 0) + (sc.cuoi['1121'] || 0) + Math.max(0, sc.cuoi['131'] || 0) + (sc.cuoi['1331'] || 0) + (sc.cuoi['152'] || 0)
-  const nnh = Math.abs(Math.min(0, sc.cuoi['331'] || 0)) + Math.abs(Math.min(0, sc.cuoi['33311'] || 0)) + Math.abs(Math.min(0, sc.cuoi['3334'] || 0)) + Math.abs(Math.min(0, sc.cuoi['334'] || 0)) + Math.abs(Math.min(0, sc.cuoi['341'] || 0))
+  const nnh = Math.abs(Math.min(0, sc.cuoi['331'] || 0)) + Math.abs(Math.min(0, sc.cuoi['33311'] || 0)) + Math.abs(Math.min(0, sc.cuoi['3334'] || 0)) + Math.abs(Math.min(0, sc.cuoi['334'] || 0)) + Math.abs(Math.min(0, sc.cuoi['3411'] || 0))
   const cr = nnh > 0 ? tsnh / nnh : 0
   chiSo.push({
     id: 'thanh-toan',

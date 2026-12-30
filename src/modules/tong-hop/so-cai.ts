@@ -14,8 +14,8 @@ const ttTsDauKy = TAI_SAN_MAU.map(ts => tinhTrang(ts, [], '31/07/2026'))
 /** Số dư 01/08/2026: dương là dư Nợ, âm là dư Có. Tài khoản 421 là phần còn lại để cân. */
 const MO_DAU: Record<string, number> = {
   '1111': 286_400_000, '1121': 404_650_000, '131': 168_200_000, '1331': 18_640_000, '152': 398_700_000,
-  '211': ttTsDauKy.reduce((a, x) => a + x.nguyenGia, 0), '214': -ttTsDauKy.reduce((a, x) => a + x.haoMon, 0), '242': 1_250_000_000,
-  '331': -352_800_000, '33311': 0, '3334': -96_300_000, '334': -642_000_000, '341': -650_000_000, '411': -1_500_000_000,
+  '211': ttTsDauKy.reduce((a, x) => a + x.nguyenGia, 0), '2141': -ttTsDauKy.reduce((a, x) => a + x.haoMon, 0), '242': 1_250_000_000,
+  '331': -352_800_000, '33311': 0, '3334': -96_300_000, '334': -642_000_000, '3411': -650_000_000, '4111': -1_500_000_000,
 }
 // Tài khoản 152 bằng tổng Tồn kho ban đầu (menu Kho), để số dư tài khoản khớp danh sách tồn kho
 MO_DAU['152'] = tonBanDauMau().reduce((a, r) => a + r.tien, 0)
@@ -23,8 +23,8 @@ MO_DAU['421'] = -Object.values(MO_DAU).reduce((a, v) => a + v, 0)
 
 export const TEN_TK: Record<string, string> = {
   '1111': 'Tiền mặt', '1121': 'Tiền gửi ngân hàng', '131': 'Phải thu của khách hàng', '1331': 'Thuế GTGT được khấu trừ', '152': 'Nguyên liệu, vật liệu', '154': 'Chi phí sản xuất, kinh doanh dở dang',
-  '211': 'Tài sản cố định', '214': 'Hao mòn tài sản cố định', '242': 'Chi phí trả trước', '331': 'Phải trả cho người bán', '33311': 'Thuế GTGT đầu ra',
-  '3334': 'Thuế thu nhập doanh nghiệp', '334': 'Phải trả người lao động', '341': 'Vay và nợ thuê tài chính', '411': 'Vốn đầu tư của chủ sở hữu',
+  '211': 'Tài sản cố định', '2141': 'Hao mòn tài sản cố định hữu hình', '242': 'Chi phí trả trước', '331': 'Phải trả cho người bán', '33311': 'Thuế GTGT đầu ra',
+  '3334': 'Thuế thu nhập doanh nghiệp', '334': 'Phải trả người lao động', '3411': 'Các khoản đi vay', '4111': 'Vốn góp của chủ sở hữu',
   '421': 'Lợi nhuận sau thuế chưa phân phối', '5111': 'Doanh thu bán hàng hoá', '515': 'Doanh thu hoạt động tài chính', '632': 'Giá vốn hàng bán',
   '635': 'Chi phí tài chính', '6421': 'Chi phí bán hàng', '6422': 'Chi phí quản lý doanh nghiệp', '711': 'Thu nhập khác', '811': 'Chi phí khác',
   '335': 'Chi phí phải trả', '621': 'Chi phí nguyên liệu, vật liệu trực tiếp', '622': 'Chi phí nhân công trực tiếp', '623': 'Chi phí sử dụng máy thi công',
@@ -91,7 +91,7 @@ export function butToan(thang: number): BT[] {
     ...(['CHI24', 'CHI31', 'CHI36'] as const).map((ld, i): BT => ['6421', '331', dienBh[i], 'cp', { ctu: 'TH', dt: 'NCC003', ndt: 'NCCDV', dv: 'CH-NGUYENHUE', nt: 'VND', ld }]),
     ...(['CHI24', 'CHI31'] as const).map((ld, i): BT => ['6422', '331', dienQl[i], 'cp', { ctu: 'TH', dt: 'NCC003', ndt: 'NCCDV', dv: 'VP', nt: 'VND', ld }]),
     ['331', '1121', bh[2] + ql[2], 'trancc', { ctu: 'PC', dt: 'NCC003', ndt: 'NCCDV', dv: 'VP', nh: 'NH02', nt: 'VND', ld: 'CHI23' }],
-    ['6422', '214', ql[3], 'cp', { ctu: 'TH', dv: 'VP', nt: 'VND', lts: 'TSHH', nv: 'NVCSH' }],
+    ['6422', '2141', ql[3], 'cp', { ctu: 'TH', dv: 'VP', nt: 'VND', lts: 'TSHH', nv: 'NVCSH' }],
     ['6421', '242', bhCcdc, 'cp', { ctu: 'TH', cv: 'CV02', ncv: 'KM', dv: 'CH-THAODIEN', nt: 'VND', lts: 'CCDC', ld: 'CHI03' }],
     ...(['CHI13', 'CHI37', 'CHI09', 'CHI08'] as const).map((ld, i): BT => ['6422', '1111', khacQl[i], 'chikhac', { ctu: 'PC', dv: 'VP', quy: 'TM01', nt: 'VND', ld }]),
     ['1121', '515', q.dtTc, 'tc', { ctu: 'PT', dv: 'VP', nh: 'NH01', nt: 'USD', kmdt: 'DT-KHAC', thue: 'KCT', ld: 'THU03' }],
@@ -99,7 +99,7 @@ export function butToan(thang: number): BT[] {
     ['1111', '711', q.tnKhac, 'thukhac', { ctu: 'PT', dv: 'VP', quy: 'TM02', nt: 'VND', kmdt: 'DT-KHAC', thue: 'KCT', ld: 'THU03' }],
     ['811', '1111', q.cpKhac, 'chikhac', { ctu: 'PC', dv: 'VP', quy: 'TM02', nt: 'VND', ld: 'CHI08' }],
     ['1121', '1111', k(t.tm * 0.78), 'noptien', { ctu: 'TH', dv: 'CH-LELOI', quy: 'TM01', nh: 'NH02', nt: 'VND' }],
-    ['341', '1121', 25_000_000, 'travay', { ctu: 'PC', dv: 'VP', nh: 'NH01', nt: 'VND', nv: 'NVVAY', ld: 'CHI32' }],
+    ['3411', '1121', 25_000_000, 'travay', { ctu: 'PC', dv: 'VP', nh: 'NH01', nt: 'VND', nv: 'NVVAY', ld: 'CHI32' }],
     ['33311', '1331', Math.min(t.vat, thueVao), 'thue', { ctu: 'TH', dv: 'VP', nt: 'VND', thue: 'T8' }],
     ['821', '3334', q.thue, 'thue', { ctu: 'TH', dv: 'VP', nt: 'VND', thue: 'KCT' }],
     ...(thang === 9 ? [['242', '1121', 1_104_000_000, 'thuetruoc', { ctu: 'PC', dv: 'VP', nh: 'NH01', nt: 'VND', ld: 'CHI35' }] as BT] : []),      // trả trước tiền thuê mặt bằng quý 4

@@ -3,7 +3,10 @@ import { useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import type { Col, ModuleDef, Row, ScreenDef } from '../types'
 import { tenMan } from '../../app/registry'
+import { daKhoaSoPh } from '../../app/khoa-so'
 import { cuaHangHienTai, useSession } from '../../app/session'
+import { DaiCanhBao } from '../../ui/DaiCanhBao'
+import { OSoGo } from '../../ui/OSoGo'
 import { Empty } from '../../ui/Page'
 import { locSo, money } from '../../ui/format'
 import { khoangThang } from '../../ui/ChonNgay'
@@ -15,7 +18,8 @@ import { dongHienBaoCao } from '../tong-hop/cong-thuc/dong-hien'
 import type { CheDo, KyTinh, MaMau } from '../tong-hop/cong-thuc/kieu'
 import { docBanGhiDe, gopMau } from '../tong-hop/cong-thuc/luu'
 import { MAU_GOC } from '../tong-hop/cong-thuc/mau-goc'
-import { tinhBaoCao } from '../tong-hop/cong-thuc/tinh'
+import { O_GO_B01, docSoGo, ganOGoB01, kyGo, luuSoGo, soDuOGo } from '../tong-hop/cong-thuc/o-go-b01'
+import { doiUngBiDon, tinhBaoCao } from '../tong-hop/cong-thuc/tinh'
 import { chonCuaHang, tenBC } from './danh-sach'
 import { themTkChiTiet } from './tai-khoan-chi-tiet'
 
@@ -47,21 +51,50 @@ function tieuDeHaiCap(ten: string): { t: string; nhom?: string } {
   return m ? { t: m[2], nhom: m[1].replace(/^Số dư/, 'Dư') } : { t: ten }
 }
 
+/** Bốn ô gõ phần ngắn hạn, dài hạn của B01 TT99 (T1200, QD163) */
+function OGoB01({ donVi, tenCh, ky, doi }: { donVi: string; tenCh: string[]; ky: KyTinh; doi: () => void }) {
+  const du = soDuOGo(tenCh, ky)
+  const go = docSoGo(donVi, tenCh, kyGo(ky.den))
+  const ngay = `01/${ky.den.getMonth() + 1}/${ky.den.getFullYear()}`
+  const khoa = (tenCh.length ? tenCh : [undefined]).some(c => daKhoaSoPh(ngay, c, ['th']))
+  const vuot = O_GO_B01.filter(o => (go[o.k] ?? 0) > du[o.k])
+  return (
+    <>
+      <div className="b01-go">
+        {O_GO_B01.map(o => (
+          <label key={o.k}>
+            <span>{o.ten}</span>
+            <OSoGo val={go[o.k] ?? 0} hien={money} thapPhan={false} max={Math.max(du[o.k], go[o.k] ?? 0)} disabled={khoa || (!du[o.k] && !go[o.k])}
+              onChange={v => { luuSoGo(donVi, tenCh, kyGo(ky.den), o.k, v); doi() }} />
+            <small>Số dư {o.tk}: {money(du[o.k])}</small>
+          </label>
+        ))}
+        {khoa && <small>Kỳ này đã khoá sổ, không sửa được.</small>}
+      </div>
+      {vuot.length > 0 && (
+        <DaiCanhBao cb={{ so: vuot.length, noiDung: <>Số đã gõ lớn hơn số dư, báo cáo đang lấy bằng số dư: {vuot.map(o => `${o.tk} gõ ${money(go[o.k])}, dư ${money(du[o.k])}`).join('; ')}.</> }} />
+      )}
+    </>
+  )
+}
+
 /** Màn xem BCTC tính số từ mẫu Công thức báo cáo đã gộp bản ghi đè của đơn vị. */
 export function BctcTheoMau({ sc }: { sc: ScreenDef; mod: ModuleDef }) {
   const { s } = useSession()
   const [ky, setKy] = useState('9')
 
   const khoa = khoaMauBctc(sc.code, s.cheDo)
-  const mau = useMemo(() => (khoa ? gopMau(MAU_GOC[khoa], docBanGhiDe(s.donVi, khoa)) : null), [khoa, s.donVi])
+  const [lanGo, setLanGo] = useState(0)   // tăng mỗi lần gõ số ở B01 để tính lại
+  const mauGop = useMemo(() => (khoa ? gopMau(MAU_GOC[khoa], docBanGhiDe(s.donVi, khoa)) : null), [khoa, s.donVi])
   const kyTinh: KyTinh = useMemo(() => khoangThang(Number(ky) || 9, 2026), [ky])
-  const dsCot = useMemo(() => (mau ? cotHien(mau.cot) : []), [mau])
+  const dsCot = useMemo(() => (mauGop ? cotHien(mauGop.cot) : []), [mauGop])
   // Mọi báo cáo xem dạng lưới như sổ, đầu mẫu in chỉ có ở Xem trước khi in; lọc theo cửa hàng (T1125)
   // Riêng bảng cân đối (10.2.1) theo tài khoản: cột số tài khoản, dòng chi tiết, ô lọc Tài khoản
   const canDoi = sc.code === '10.2.1'
   const { loc } = useTrangThaiLoc(useLocation().pathname)
   const cn = cuaHangHienTai(s)
   const tenCh = cn ? [cn.ten] : chonCuaHang(loc)
+  const mau = useMemo(() => (mauGop ? ganOGoB01(mauGop, s.donVi, tenCh, kyTinh) : null), [mauGop, s.donVi, tenCh.join(), kyTinh, lanGo])
   const kq = useMemo(() => (mau ? theoCuaHang(tenCh, () => tinhBaoCao(mau, kyTinh, s.cheDo)) : null), [mau, kyTinh, s.cheDo, tenCh.join()])
 
   const cols: Col[] = useMemo(() => {
@@ -114,6 +147,11 @@ export function BctcTheoMau({ sc }: { sc: ScreenDef; mod: ModuleDef }) {
     return canDoi ? theoCuaHang(tenCh, () => themTkChiTiet(ds, dsCot.map(c => c.id), Number(ky) || 9, s.cheDo)) : ds
   }, [mau, kq, dsCot, canDoi])
 
+  const biDon = useMemo(() => (mau ? theoCuaHang(tenCh, () => doiUngBiDon(mau, kyTinh, s.cheDo)) : []), [mau, kyTinh, s.cheDo, tenCh.join()])
+  // 341 dư Nợ là trả vượt hoặc hạch toán nhầm: vẫn lên phải thu khác, nhưng phải báo
+  const vayDuNo = mau?.ma.endsWith(':B01')
+    ? Object.values(kq?.dienGiai[s.cheDo === 'TT99' ? '135' : '134']?.C01 ?? []).reduce((a, x) => (x.tk.startsWith('341') ? a + x.giaTri : a), 0) : 0
+
   if (!mau) {
     return (
       <div className="page">
@@ -131,6 +169,13 @@ export function BctcTheoMau({ sc }: { sc: ScreenDef; mod: ModuleDef }) {
       <div className="page page-report bc-tc">
         <section className="report">
           <ReportToolbar ky={ky} setKy={setKy} />
+          {khoa === 'TT99:B01' && <OGoB01 donVi={s.donVi} tenCh={tenCh} ky={kyTinh} doi={() => setLanGo(x => x + 1)} />}
+          {vayDuNo > 0 && (
+            <DaiCanhBao cb={{ so: 1, noiDung: <>Tài khoản 341 đang dư Nợ {money(vayDuNo)}, ghi vào phải thu khác. Kiểm tra lại phiếu trả nợ vay.</> }} />
+          )}
+          {biDon.length > 0 && (
+            <DaiCanhBao cb={{ so: biDon.length, noiDung: <>Tài khoản chưa có dòng riêng, đang gộp vào thu khác, chi khác: {biDon.map(x => `${x.tk} vào mã ${x.ma} ${money(x.tien)}`).join('; ')}.</> }} />
+          )}
           {rows.length === 0 ? (
             <div className="card">
               <Empty title="Báo cáo chưa có dòng chỉ tiêu" sub="Bổ sung chỉ tiêu trong trình sửa công thức để xem số liệu." />

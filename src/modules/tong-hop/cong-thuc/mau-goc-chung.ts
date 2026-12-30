@@ -41,10 +41,10 @@ export const ct = (
 
 export const tp2 = (
   id: string, dau: 1 | -1, n1: Nguon, n2: Nguon, tk: string[],
-  o?: { doiUng?: ThanhPhan['doiUng'] },
+  o?: { doiUng?: ThanhPhan['doiUng']; loc?: ThanhPhan['loc'] },
 ): ThanhPhan[] => [
-  { id, cot: 'C01', dau, nguon: n1, tk, ...(o?.doiUng ? { doiUng: o.doiUng } : {}) },
-  { id: `${id}-2`, cot: 'C02', dau, nguon: n2, tk, ...(o?.doiUng ? { doiUng: o.doiUng } : {}) },
+  { id, cot: 'C01', dau, nguon: n1, tk, ...o },
+  { id: `${id}-2`, cot: 'C02', dau, nguon: n2, tk, ...o },
 ]
 
 export const DU_NO: Nguon = { loai: 'soDu', ben: 'no', moc: 'cuoiKy' }
@@ -97,5 +97,31 @@ export const b01LuongTinh = (ma: string, tk: string[]): ThanhPhan[] => [
 
 export const b02 = (
   id: string, dau: 1 | -1, ben: 'no' | 'co', tk: string[],
-  doiUng?: ThanhPhan['doiUng'],
-): ThanhPhan[] => tp2(id, dau, ben === 'no' ? PS_NO : PS_CO, ben === 'no' ? PS_NO_KT : PS_CO_KT, tk, doiUng ? { doiUng } : undefined)
+  doiUng?: ThanhPhan['doiUng'], loc?: ThanhPhan['loc'],
+): ThanhPhan[] => tp2(id, dau, ben === 'no' ? PS_NO : PS_CO, ben === 'no' ? PS_NO_KT : PS_CO_KT, tk, { ...(doiUng ? { doiUng } : {}), ...(loc ? { loc } : {}) })
+
+/** Phát sinh của tài khoản tk đối ứng với các tài khoản doiUng, dùng cho B03 */
+export const b03Ps = (id: string, dau: 1 | -1, ben: 'no' | 'co', tk: string[], doiUng: string[], loc?: ThanhPhan['loc']): ThanhPhan[] =>
+  b02(id, dau, ben, tk, { kieu: 'chi', tk: doiUng }, loc)
+
+/** Chỉ lấy, hoặc loại trừ, bút toán có lý do nghiệp vụ này */
+export const theoLyDo = (...ma: string[]): ThanhPhan['loc'] => ({ ld: { ma } })
+export const truLyDo = (...ma: string[]): ThanhPhan['loc'] => ({ ld: { ma, pd: true } })
+
+/** Lý do nghiệp vụ B03 dựa vào (QD161, QD163), mã ở LY_DO trong src/data/mock.ts */
+export const LD_THU_THANH_LY = 'THU09'
+export const LD_CHI_THANH_LY = 'CHI38'
+export const LD_CO_TUC = 'CHI39'
+export const LD_THUE_DAT = 'CHI40'
+/** Mua sắm tài sản cố định, Chi phí đầu tư mở rộng */
+export const LD_MUA_TSCD = ['CHI17', 'CHI05']
+
+/** Đuôi id của thành phần dồn: đối ứng chưa có dòng nào thì thu vào mã 06, chi vào mã 07 (QD163) */
+export const DUOI_DON = '-don'
+/** Thành phần dồn: mọi đối ứng của tiền trừ các tài khoản đã có dòng.
+ *  shortcut: danh sách trừ lấy từ mẫu gốc lúc nạp, đơn vị tự thêm tài khoản vào dòng khác thì phải thêm vào danh sách trừ ở đây */
+export const b03Don = (ma: string, ben: 'no' | 'co', tkTien: string[], daCo: string[]): ThanhPhan[] =>
+  b02(`${ma}${DUOI_DON}`, ben === 'no' ? 1 : -1, ben, tkTien, { kieu: 'tru', tk: [...new Set([...tkTien, '413', ...daCo])] })
+/** Tài khoản đối ứng đã có dòng trong mẫu B03, theo bên thu (Nợ tiền) hoặc chi (Có tiền) */
+export const tkDaCoDong = (dong: ChiTieu[], ben: 'no' | 'co'): string[] =>
+  dong.flatMap(d => (d.thanhPhan ?? []).flatMap(t => ('ben' in t.nguon && t.nguon.ben === ben && t.doiUng?.kieu === 'chi' ? t.doiUng.tk : [])))

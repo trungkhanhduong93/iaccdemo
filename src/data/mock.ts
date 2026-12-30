@@ -330,8 +330,8 @@ export function dsNhomChoLyDo(v: Record<string, any>): string[] {
 }
 /** Mã lý do Chi phí chờ phân bổ: phiếu chi lý do này sinh thẻ chi phí phân bổ; sơ đồ Chi phí phân bổ mở phiếu chi với ?ly=mã này */
 export const MA_LY_CHO_PHAN_BO = 'CHI35'
-/** Lý do mặc định tích Chi phí phân bổ nhiều kỳ: Chi phí chờ phân bổ, Chi tiền thuê nhà; loại trừ với Là chi phí (T700) */
-const LY_PHAN_BO = [MA_LY_CHO_PHAN_BO, 'CHI14']
+/** Lý do mặc định tích Chi phí phân bổ nhiều kỳ: Chi phí chờ phân bổ, Chi tiền thuê nhà, Trả trước tiền thuê đất một lần; loại trừ với Là chi phí (T700) */
+const LY_PHAN_BO = [MA_LY_CHO_PHAN_BO, 'CHI14', 'CHI40']
 /** Tài khoản của lý do nghiệp vụ gói Pro (số hiệu TT133); lý do chưa khai thì chi tiền lấy 6422, loại khác để trống */
 /** Tài khoản chi phí trả trước mặc định của lý do Chi phí phân bổ nhiều kỳ (gói Pro): phiếu chi hạch toán Nợ tài khoản này, khi phân bổ mới Nợ tài khoản chi phí của lý do, Có tài khoản này */
 export const TK_TRA_TRUOC = '242'
@@ -348,16 +348,17 @@ export const TK_LY_DO: Record<string, string> = {   // số hiệu TT133, theo Q
   'Thanh toán tiền vay': '3411', 'Tạm ứng cho nhân viên': '141', 'Cho vay': '1288', 'Chi phí chờ phân bổ': '6421',
   'Thanh toán tiền gas': '6421', 'Phí app giao đồ ăn': '6421', 'Thanh lý tài sản cố định': '811', 'Xuất huỷ hàng hỏng': '632',
   'Xuất dùng nội bộ': '6422', 'Điều chuyển': '1368', 'Xuất sản xuất': '154', 'Xuất kho bán hàng': '632', 'Nhập sản phẩm': '154',
-  'Chi phí khấu hao tài sản cố định': '6422',
+  'Chi phí khấu hao tài sản cố định': '6422', 'Chi trả cổ tức, lợi nhuận': '3388', 'Trả trước tiền thuê đất một lần': '6421',
 }
 /** Lý do có số hiệu khác TT133 khi đơn vị dùng TT99 (T1199, QD162): 6413 dụng cụ, 6417 dịch vụ mua ngoài, 6418 bằng tiền khác */
 const TK_LY_DO_TT99: Record<string, string> = {
   ...Object.fromEntries(['Chi phí công cụ dụng cụ', 'Chi phí đồng phục nhân viên'].map(t => [t, '6413'])),
   ...Object.fromEntries(['Chi tiền thuê nhà', 'Thanh toán tiền điện', 'Thanh toán tiền nước', 'Thanh toán tiền gas', 'Thanh toán tiền điện thoại', 'Thanh toán tiền internet',
     'Chi phí vận chuyển', 'Chi phí giặt là', 'Chi phí in ấn tài liệu', 'Chi phí sửa chữa', 'Chi tiền quảng cáo, marketing', 'Phí an ninh', 'Phí app giao đồ ăn',
-    'Chi phí tư vấn, setup', 'Chi phí chờ phân bổ'].map(t => [t, '6417'])),
+    'Chi phí tư vấn, setup', 'Chi phí chờ phân bổ', 'Trả trước tiền thuê đất một lần'].map(t => [t, '6417'])),
   ...Object.fromEntries(['Chi mua đồ thắp hương', 'Công tác phí', 'Chi tiền tiếp khách', 'Chi phí khác'].map(t => [t, '6418'])),
   'Cho vay': '1283', 'Thanh toán tiền lương': '3341', 'Phí ngân hàng': '6427', 'Thanh toán tiền bảo hiểm': '6427', 'Chuyển tiền cho nhà hàng': '6428', 'Mua sắm tài sản cố định': '2112', 'Chi phí khấu hao tài sản cố định': '6424',
+  'Chi trả cổ tức, lợi nhuận': '332',
 }
 /** Tài khoản mặc định của lý do theo chế độ kế toán (T1199); lý do không có trong bảng trả undefined */
 export const tkMacDinhLyDo = (ten: string, cheDo?: string): string | undefined => (cheDo === 'TT99' ? TK_LY_DO_TT99[ten] : undefined) ?? TK_LY_DO[ten]
@@ -421,6 +422,9 @@ export const LY_DO = [
   ['CHI36', 'Thanh toán tiền gas', 'Chi tiền'],
   ['CHI37', 'Phí app giao đồ ăn', 'Chi tiền'],
   ['CHI38', 'Thanh lý tài sản cố định', 'Chi tiền'],
+  // B03 dựa vào hai lý do này để xếp mã 36 (TT99), 35 (TT133) và mã 21 (QD161, QD163, T1200)
+  ['CHI39', 'Chi trả cổ tức, lợi nhuận', 'Chi tiền'],
+  ['CHI40', 'Trả trước tiền thuê đất một lần', 'Chi tiền'],
   ['XK01', 'Xuất huỷ hàng hỏng', 'Xuất huỷ'],
   ['XK02', 'Xuất dùng nội bộ', 'Xuất khác'],
   ['XK04', 'Điều chuyển', 'Xuất điều chuyển'],   // lý do hệ thống của phiếu Xuất điều chuyển, mặc định Tk đ/ứ 1368; không dùng cho Xuất huỷ, Xuất khác
@@ -445,7 +449,7 @@ export const LY_DO = [
   const phanBo = LY_PHAN_BO.includes(ma), chiPhi = !phanBo && LY_LA_CHI_PHI.includes(ma)
   // Nguồn: THU, CHI là FABi; Bán hàng, Bán hàng nội bộ, Xuất kho bán hàng là Hệ thống; còn lại Thủ công, sửa xoá được.
   // dungMd: nghiệp vụ mặc định của lý do FABi, Hệ thống, ô Dùng cho không bỏ tích được, chỉ thêm nghiệp vụ khác
-  const nguon = ['CHI36', 'CHI37', 'CHI38'].includes(ma) || ma.startsWith('BH') || ma.startsWith('KHAC') || ma === 'XK03' || ma === 'XK04' || ma === 'XK05' || ma === 'NK02' ? 'Hệ thống' : /^(THU|CHI)/.test(ma) && ma !== MA_LY_CHO_PHAN_BO ? 'FABi' : 'Thủ công'
+  const nguon = ['CHI36', 'CHI37', 'CHI38', 'CHI39', 'CHI40'].includes(ma) || ma.startsWith('BH') || ma.startsWith('KHAC') || ma === 'XK03' || ma === 'XK04' || ma === 'XK05' || ma === 'NK02' ? 'Hệ thống' : /^(THU|CHI)/.test(ma) && ma !== MA_LY_CHO_PHAN_BO ? 'FABi' : 'Thủ công'
   return { ma, ten, dung, dungMd: nguon === 'Thủ công' ? '' : dung, nguon, tk: ten in TK_LY_DO ? TK_LY_DO[ten] : (dung === 'Chi tiền' ? '6422' : ''), tkTraTruoc: phanBo ? TK_TRA_TRUOC : '', chiPhi, phanBo, nhomCp: nhomMacDinh(ten, dung, chiPhi || phanBo) }
 })
 /** Tên lý do thu, chi bắt buộc chọn đối tượng: Thu nợ, Đi vay, Thanh toán công nợ nhà cung cấp, Cho vay; lý do khác để trống được (T330) */

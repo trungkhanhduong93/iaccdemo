@@ -538,9 +538,9 @@ export function chiTietS4a(thang: number) {
 
   // Nợ phải trả: gồm phải trả người bán 331, lương 334, vay 341
   const traDau = -((sc.mo['331'] ?? 0) + (sc.mo['334'] ?? 0) + (sc.mo['331'] ?? 0))
-  const tra310Dau = -((sc.mo['331'] ?? 0) + (sc.mo['334'] ?? 0) + (sc.mo['341'] ?? 0))
-  const tra310Cuoi = -((sc.cuoi['331'] ?? 0) + (sc.cuoi['334'] ?? 0) + (sc.cuoi['341'] ?? 0))
-  const traPhai = (sc.co['331'] ?? 0) + (sc.co['334'] ?? 0) + (sc.co['341'] ?? 0)
+  const tra310Dau = -((sc.mo['331'] ?? 0) + (sc.mo['334'] ?? 0) + (sc.mo['3411'] ?? 0))
+  const tra310Cuoi = -((sc.cuoi['331'] ?? 0) + (sc.cuoi['334'] ?? 0) + (sc.cuoi['3411'] ?? 0))
+  const traPhai = (sc.co['331'] ?? 0) + (sc.co['334'] ?? 0) + (sc.co['3411'] ?? 0)
   const traDa = tra310Dau + traPhai - tra310Cuoi
 
   return {
@@ -663,7 +663,7 @@ export const colsS4b: Col[] = [
 export function chiTietS4b(thang: number) {
   const sc = soCai(thang)
   const nguyenGia = sc.cuoi['211'] ?? 1_606_300_000
-  const luyKeKh = Math.abs(sc.cuoi['214'] ?? -430_000_000)
+  const luyKeKh = Math.abs(sc.cuoi['2141'] ?? -430_000_000)
   const mucKhThang = kqkd(thang, 2026).cp.khauHao
   const giaTriConLai = nguyenGia - luyKeKh
   return { nguyenGia, luyKeKh, mucKhThang, giaTriConLai }
@@ -837,8 +837,8 @@ export const colsS4d: Col[] = [
 
 export function chiTietS4d(thang: number) {
   const sc = soCai(thang)
-  const vonDau = -(sc.mo['411'] ?? -1_500_000_000)
-  const vonCuoi = -(sc.cuoi['411'] ?? -1_500_000_000)
+  const vonDau = -(sc.mo['4111'] ?? -1_500_000_000)
+  const vonCuoi = -(sc.cuoi['4111'] ?? -1_500_000_000)
   const lnDau = -(sc.mo['421'] ?? 0)
   const lnCuoi = -(sc.cuoi['421'] ?? 0)
   const lnTang = Math.max(0, lnCuoi - lnDau)
@@ -902,12 +902,12 @@ export function dongB01(thang: number): { rows: DongB01[]; can: boolean } {
   const htkDau = du(mo, '152')
 
   // 140: Tài sản cố định (nguyên giá trừ khấu hao: S4b-DNSN)
-  const tscdCuoi = du(c, '211') + du(c, '214')
-  const tscdDau = du(mo, '211') + du(mo, '214')
+  const tscdCuoi = du(c, '211') + du(c, '2141')
+  const tscdDau = du(mo, '211') + du(mo, '2141')
 
   // 310: Các khoản nợ phải trả (S4a-DNSN: gồm phải trả người bán, lương, vay)
-  const nptCuoi = -du(c, '331', '334', '341')
-  const nptDau = -du(mo, '331', '334', '341')
+  const nptCuoi = -du(c, '331', '334', '3411')
+  const nptDau = -du(mo, '331', '334', '3411')
 
   // 320: Thuế và các khoản phải nộp Nhà nước (S2a/S2b/S3a/S3b và S4c)
   const thueCuoi = -du(c, '33311', '3334')
@@ -918,8 +918,8 @@ export function dongB01(thang: number): { rows: DongB01[]; can: boolean } {
   const nptTongDau = nptDau + thueDau
 
   // 410: Vốn đầu tư của chủ sở hữu (S4d-DNSN)
-  const vonCuoi = -du(c, '411')
-  const vonDau = -du(mo, '411')
+  const vonCuoi = -du(c, '4111')
+  const vonDau = -du(mo, '4111')
 
   // 420: Lợi nhuận sau thuế chưa phân phối (S4d-DNSN)
   const lnCuoi = -du(c, '421')
