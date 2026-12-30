@@ -6,7 +6,7 @@ import { useSession, donViHienTai, dsDonVi, cheDoHienTai, cuaHangThueBao, dungTh
 import { chuyenCuaHang, ctThuCong, cuaHangChuaDung, cuaHangCuaDv, thongTinCh } from '../onboarding/cua-hang-fabi'
 import { dongBoDoiTuongCuaHang } from '../danh-muc/doi-tuong-cua-hang'
 import { GOIS, GOI, type Goi } from '../../app/plan'
-import { CHUOI_TU, GOI_CU_MAU, NHAC_TRUOC, TEN_DAY_DU, congNgay, conNgay, hanDoiGoi, hanMoi, quyDoi, maDon, noiDungCK, tinhDon, dangCho, donDangCho, TONG_DAI, vnd, THANG_TANG, type SoNam, type DonTB, type GoiTraPhi, type ThueBao } from '../../app/thue-bao'
+import { UU_DAI_TU, GOI_CU_MAU, NHAC_TRUOC, TEN_DAY_DU, congNgay, conNgay, hanDoiGoi, hanMoi, quyDoi, maDon, noiDungCK, tinhDon, dangCho, donDangCho, TONG_DAI, vnd, THANG_TANG, type SoNam, type DonTB, type GoiTraPhi, type ThueBao } from '../../app/thue-bao'
 import { chuDonCho, thueBaoDv, xetGoi } from '../../app/trai-nghiem'
 import { kichHoatDon } from './don-cho'
 import { Icon } from '../../ui/Icon'
@@ -227,24 +227,28 @@ export function GoiThueBao({ sc }: ScreenProps) {
     const cacDong = doi ? conHan : caDv ? [...dong, ...(muaMoi ? themChon : [])] : muaMoi ? themChon : daChon
     const trongDon = cacDong.length
     const them = doi ? 0 : caDv ? trongDon - conHan.length : muaMoi ? trongDon : daChon.filter(d => !(d.mua && d.con >= 0)).length
+    // thứ tự cửa hàng của đơn vị: cửa hàng còn hạn và cửa hàng trong đơn theo danh sách, cửa hàng thêm mới xếp cuối. Từ cửa hàng thứ 4 giá ưu đãi (QD166)
+    const idDon = new Set(cacDong.map(d => d.id))
+    const xep = [...dong.filter(d => idDon.has(d.id) || (d.mua && d.con >= 0)), ...(muaMoi ? themChon : [])]
+    const uuDai = new Set(xep.slice(UU_DAI_TU - 1).map(d => d.id))
     const r = tinhDon({
-      goi, co: conHan.length, don: trongDon, them, lanDau: !tungMua,
+      goi, co: conHan.length, don: trongDon, them, uu: cacDong.filter(d => uuDai.has(d.id)).length, lanDau: !tungMua,
       ngay, buoi, coBuoi: doi || (!!caDv && tungMua), nam, ...ma,
     })
     const thoiHan = `${nam} năm${THANG_TANG[nam] ? ` + ${THANG_TANG[nam]} tháng` : ''}`
     const hanSauDoi = doi
       ? conHan.map(d => {
-          const moiDoi = quyDoi(d.con, cu, goi, r.chuoi)
+          const moiDoi = quyDoi(d.con, cu, goi, uuDai.has(d.id))
           return { id: d.id, ten: d.ten, goiCu: cu as GoiTraPhi | undefined, con: d.con, moiDoi, hanSau: hanDoiGoi(moiDoi, nam) }
         })
       : [
           ...(caDv ? dong.map(d => {
             const goiCu = d.mua && d.con >= 0 && s.goi !== 'S' ? s.goi as GoiTraPhi : undefined
-            const moiDoi = goiCu ? quyDoi(d.con, goiCu, goi, r.chuoi) : 0
+            const moiDoi = goiCu ? quyDoi(d.con, goiCu, goi, uuDai.has(d.id)) : 0
             return { id: d.id, ten: d.ten, goiCu, con: goiCu ? d.con : 0, moiDoi, hanSau: goiCu ? hanDoiGoi(moiDoi, nam) : hanMoi(conThu ? thu.goi === goi ? thu.den : undefined : d.han, nam) }   // mua đúng gói đang thử thì cộng ngày thử còn lại
           }) : []),
           ...(muaMoi ? themChon.map(d => {
-            const moiDoi = d.cu && d.con ? quyDoi(d.con, d.cu, goi, r.chuoi) : 0
+            const moiDoi = d.cu && d.con ? quyDoi(d.con, d.cu, goi, uuDai.has(d.id)) : 0
             return { id: d.id, ten: d.ten, goiCu: d.cu, con: d.con, moiDoi, hanSau: hanDoiGoi(moiDoi, nam) }
           }) : []),
         ]
@@ -282,15 +286,15 @@ export function GoiThueBao({ sc }: ScreenProps) {
               <td>{!doi && !caDv && !muaMoi && 'mua' in d && d.mua ? 'Gia hạn' : 'Mua mới'}</td>
               <td>{GOI[goi].ten}</td>
               <td>{thoiHan}</td>
-              <td className="num">{vnd(r.donGia)}</td><td className="num">{vnd(r.donGia)}</td>
+              <td className="num">{uuDai.has(d.id) && <s className="tbao-goc">{vnd(r.goc)}</s>}{vnd(uuDai.has(d.id) ? r.giaUu : r.goc)}</td><td className="num">{vnd(uuDai.has(d.id) ? r.giaUu : r.goc)}</td>
             </tr>
           ))}
           chanTrai={!laMobile && mang.length > 0 && <button type="button" className="tbao-lk tbao-link" aria-expanded={xemHan}
             onClick={() => { setXemHan(!xemHan); setTimeout(() => document.getElementById('tbao-bang-han')?.scrollIntoView({ block: 'center' })) }}>{xemHan ? 'Ẩn bảng thời hạn mới' : 'Xem bảng thời hạn mới các cửa hàng'}</button>}
-          duoiTong={(caDv || r.chuoi || doi || mang.length > 0) && <>
+          duoiTong={(caDv || r.uu > 0 || doi || mang.length > 0) && <>
             {conThu && caDv && <p className="muted tbao-quydoi">{thu.goi === goi ? `Hạn mới đã cộng ${thu.con} ngày dùng thử còn lại.` : 'Hạn tính từ ngày mua, không cộng ngày dùng thử còn lại.'}</p>}
             {caDv && <p className="muted tbao-quydoi">Đơn tính cho cả {cacDong.length} cửa hàng của đơn vị{coHetHan ? ', kể cả cửa hàng đã hết hạn' : ''}.</p>}
-            {r.chuoi && <p className="muted tbao-quydoi">Đơn giá đã áp ưu đãi đơn vị (từ {CHUOI_TU} cửa hàng).</p>}
+            {r.uu > 0 && <p className="tbao-quydoi tbao-loi-uu">{r.uu} cửa hàng được giá ưu đãi (từ cửa hàng thứ {UU_DAI_TU}), giảm {vnd(r.uu * (r.goc - r.giaUu))} so với giá gốc.</p>}
             {(doi || mang.length > 0) && <><p className="muted tbao-quydoi">
               {doi ? `Số ngày của gói ${TEN_DAY_DU[cu]} còn lại của ${soDoi}` : `Số ngày còn lại của ${mang.length}`} cửa hàng ({mang.reduce((t, d) => t + d.con, 0).toLocaleString('vi-VN')} ngày) được quy đổi thành {mang.reduce((t, d) => t + d.moiDoi, 0).toLocaleString('vi-VN')} ngày của gói {TEN_DAY_DU[goi]}.
             </p>

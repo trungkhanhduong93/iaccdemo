@@ -1,6 +1,6 @@
 // Giới thiệu gói trên điện thoại: ô chọn gói và thông tin một gói. Dùng ở tấm Khám phá gói (trang chủ) và màn Gói thuê bao
 import { CHE_DO_GOI, DIEM_NOI_BAT, GOI, type Goi } from './plan'
-import { CHUOI_TU, GIA, vnd } from './thue-bao'
+import { UU_DAI_TU, GIA, vnd } from './thue-bao'
 import { Icon } from '../ui/Icon'
 import { Logo } from '../ui/Logo'
 import { Pk } from '../ui/Page'
@@ -54,7 +54,7 @@ export function ChiTietGoi({ g }: { g: Goi }) {
       <div><dt>Dành cho</dt><dd>{DIEM_NOI_BAT[g].tieuDe}</dd></div>
       <div><dt>Giá</dt>{g === 'S'
         ? <dd><b className="tn-kp-gia">{vnd(0)}</b><small>Miễn phí trọn đời, không giới hạn cửa hàng</small></dd>
-        : <dd><b className="tn-kp-gia">{vnd(GIA[g][0] / 12)}</b> /cửa hàng/tháng<small>Từ {CHUOI_TU} cửa hàng: {vnd(GIA[g][1] / 12)}</small></dd>}</div>
+        : <dd><b className="tn-kp-gia">{vnd(GIA[g][0] / 12)}</b> /cửa hàng/tháng<small>Từ cửa hàng thứ {UU_DAI_TU}: {vnd(GIA[g][1] / 12)}</small></dd>}</div>
       <div><dt>Chế độ kế toán</dt><dd>{CHE_DO_GOI[g].map(t => <span key={t}>{t}</span>)}</dd></div>
     </dl>
     <section className="tn-kp-li">

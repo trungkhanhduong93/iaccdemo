@@ -16,6 +16,7 @@ Ghi thay đổi người dùng nhìn thấy trên https://iaccdemo.pages.dev, m�
 - T1211: Dùng thử Plus hoặc Pro là gói thật của đơn vị trong 15 ngày. Nhãn số ngày còn lại hiện ở mọi màn web. Hết thời gian dùng thử, đơn vị tự về gói Standard, dữ liệu được giữ nguyên.
 - T1211: Gói thuê bao: thẻ gói có nút Dùng thử 15 ngày, nút không bấm được thì ghi lý do. Gói chưa mở bán có nhãn Sắp ra mắt. Hộ kinh doanh không mua được gói Pro.
 - T1211: Gói thuê bao: bấm Thanh toán thì đơn nằm chờ, có nút Thanh toán tiếp, Huỷ đơn. Mua đúng gói đang thử thì hạn mới cộng số ngày thử còn lại.
+- T1211: Gói thuê bao: 3 cửa hàng đầu tính giá gốc, từ cửa hàng thứ 4 được giá ưu đãi. Đơn hàng ghi cả giá gốc và số tiền được giảm.
 - T1211: Web, menu tài khoản có mục Trạng thái thử để đặt ngày thử, đơn chờ, gói hết hạn khi kiểm. Thêm đơn vị mẫu Công ty TNHH Bếp Xanh ở gói Standard.
 - T1200: Web gói Pro, TT99 và TT133: Báo cáo tình hình tài chính (B01) và Lưu chuyển tiền tệ (B03, trực tiếp và gián tiếp) xếp lại mã chỉ tiêu theo thông tư. Trả trước tiền thuê mặt bằng chuyển từ mã 21 sang mã 02. B01 TT99 có 4 ô gõ phần ngắn hạn, dài hạn. Báo khi tài khoản 341 dư Nợ. Thêm lý do Chi trả cổ tức, lợi nhuận và Trả trước tiền thuê đất một lần.
 - T1209: Web, hộp Gửi hoá đơn điện tử bỏ tab Liên kết, còn hai tab Ứng dụng chat và Email.

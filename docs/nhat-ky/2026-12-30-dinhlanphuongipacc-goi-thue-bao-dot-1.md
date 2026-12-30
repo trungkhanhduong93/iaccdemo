@@ -34,4 +34,4 @@
 
 ## Bẫy, quyết định mới
 
-- QD165, chờ Trum xác nhận.
+- QD165, QD166 (giá ưu đãi từ cửa hàng thứ 4), chờ Trum xác nhận.

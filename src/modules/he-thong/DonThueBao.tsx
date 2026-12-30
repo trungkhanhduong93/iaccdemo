@@ -1,7 +1,7 @@
 // Thẻ gói, đơn hàng thuê bao, thông tin xuất hoá đơn và luồng Mua phí hỗ trợ thêm (T1143, QD148). Thanh toán giả lập.
 import { useEffect, useState, type ReactNode } from 'react'
 import { CHE_DO_GOI, DIEM_NOI_BAT, GOI, GOIS, TINH_NANG, goiKhuyenDung, type Goi } from '../../app/plan'
-import { CAU_HOI, GIA, LINK_SO_SANH, PHI_BUOI, PHI_NGAY, SO_NGAY_DUNG_THU, TEN_DAY_DU, THANG_TANG, TK_NHAN, VOUCHER, noiDungCK, tinhDon, vnd, type DonTB, type SoNam } from '../../app/thue-bao'
+import { CAU_HOI, GIA, LINK_SO_SANH, PHI_BUOI, PHI_NGAY, SO_NGAY_DUNG_THU, TEN_DAY_DU, UU_DAI_TU, THANG_TANG, TK_NHAN, VOUCHER, noiDungCK, tinhDon, vnd, type DonTB, type SoNam } from '../../app/thue-bao'
 import { ChiTietGoi, TabGoi } from '../../app/gioi-thieu-goi'
 import { useDungThu, xetGoi } from '../../app/trai-nghiem'
 import { Icon } from '../../ui/Icon'
@@ -148,7 +148,7 @@ export function CacGoi({ dangDung, chon, onChon, ghiChu, anTieuDe }: {
             <span className="tbao-gia-dong"><span className="tbao-gia">{g === 'S' ? vnd(0) : vnd(GIA[g][0] / 12)}</span>
               {g !== 'S' && <span className="muted">/cửa hàng/tháng</span>}</span>
             {g === 'S' ? <span className="muted tbao-uu-dai-trong">Miễn phí vĩnh viễn, không giới hạn số lượng cửa hàng</span>
-              : <span className="tbao-uu-dai">Ưu đãi đơn vị từ 3 cửa hàng: <b>{vnd(GIA[g][1] / 12)}</b></span>}
+              : <span className="tbao-uu-dai">Ưu đãi từ cửa hàng thứ {UU_DAI_TU}: <b>{vnd(GIA[g][1] / 12)}</b></span>}
             <span className="tbao-cd"><span className="muted">Chế độ kế toán</span><span>{CHE_DO_GOI[g].map(t => <b key={t}>{t}</b>)}</span></span>
             <span className="tbao-tn" role="list">{TINH_NANG[g].map(d => <span key={d} role="listitem"><Icon n="check" className="ic sm" />{d}</span>)}</span>
             {g !== dangDung && <>
@@ -388,7 +388,7 @@ export function Training({ hdDau, onTao, onXong, onDong }: { hdDau: HoaDon; onTa
   const [dongY, setDongY] = useState(false)
   const [hd, setHd] = useState(hdDau)
   const [loi, setLoi] = useState('')
-  const r = tinhDon({ goi: 'PL', co: 0, don: 0, them: 0, lanDau: false, ngay: 0, buoi, v1: '', v2: '' })
+  const r = tinhDon({ goi: 'PL', co: 0, don: 0, them: 0, uu: 0, lanDau: false, ngay: 0, buoi, v1: '', v2: '' })
   const bamTra = () => { const l = loiHoaDon(hd, true); setLoi(l); if (!l) { onTao(buoi, r.tra); setTra(true) } }
   const sao = <span className="tbao-sao" aria-hidden="true"> *</span>
   // Cùng bố cục với đơn mua phần mềm: đơn hàng bên trái, người mua và hoá đơn hoặc mã QR bên phải (T1143)

@@ -3,9 +3,11 @@ import { HOM_NAY } from '../data/mock'
 import type { Goi } from './plan'
 
 export type GoiTraPhi = 'PL' | 'PR'
-/** [giá lẻ, giá chuỗi] mỗi cửa hàng mỗi năm */
+/** [giá gốc, giá ưu đãi] mỗi cửa hàng mỗi năm */
 export const GIA: Record<GoiTraPhi, [number, number]> = { PL: [2_400_000, 1_800_000], PR: [4_200_000, 3_000_000] }
-export const CHUOI_TU = 3            // cửa hàng đang hoạt động + mua mới từ 3 thì cả đơn lấy giá chuỗi
+export const UU_DAI_TU = 4           // 3 cửa hàng đầu của đơn vị giá gốc, từ cửa hàng thứ 4 giá ưu đãi (QD166)
+/** Tiền thuê bao một năm của n cửa hàng mua cùng lúc ở đơn vị chưa có cửa hàng nào còn hạn */
+export const tienNam = (goi: GoiTraPhi, n: number) => { const uu = Math.max(0, n - UU_DAI_TU + 1); return (n - uu) * GIA[goi][0] + uu * GIA[goi][1] }
 export const PHI_NGAY = 1_500_000    // triển khai ban đầu, bắt buộc ở lần mua đầu
 export const PHI_BUOI = 1_000_000    // một buổi training
 export const NHAC_TRUOC = 30         // ngày
@@ -56,7 +58,7 @@ export function themHanMau(tb: ThueBao, mau: { id: string }[]): ThueBao {
 export function thueBaoMau(cuaHang: { id: string }[], goi: GoiTraPhi): ThueBao {
   const han = Object.fromEntries(cuaHang.map((c, i) => [c.id, congNgay([-15, 14][i] ?? 285)]))
   const n = Object.keys(han).length
-  return { han, don: [{ ngay: congNgay(-80), nd: `Mua mới ${n} cửa hàng`, tien: n * GIA[goi][n >= CHUOI_TU ? 1 : 0] + PHI_NGAY }] }
+  return { han, don: [{ ngay: congNgay(-80), nd: `Mua mới ${n} cửa hàng`, tien: tienNam(goi, n) + PHI_NGAY }] }
 }
 
 export interface Voucher { loai: 1 | 2; kieu: 'pt' | 'tien'; muc: number; ten: string }
@@ -77,7 +79,8 @@ export interface DauVaoDon {
   goi: GoiTraPhi
   co: number      // cửa hàng đang còn hạn
   don: number     // cửa hàng trong đơn (gia hạn + mua mới); 0 là chỉ đặt training
-  them: number    // trong đó bao nhiêu cửa hàng chưa còn hạn (mua mới, mua lại), được cộng vào số xét giá chuỗi
+  them: number    // trong đó bao nhiêu cửa hàng chưa còn hạn (mua mới, mua lại)
+  uu: number      // trong đó bao nhiêu cửa hàng được giá ưu đãi (từ cửa hàng thứ 4 của đơn vị)
   lanDau: boolean // lần mua đầu của MST: bắt buộc triển khai ban đầu
   ngay: number
   buoi: number
@@ -86,28 +89,27 @@ export interface DauVaoDon {
   v2: string      // mã voucher triển khai đã áp
   nam?: SoNam     // thời hạn thuê bao, mặc định 1 năm
 }
-export function tinhDon({ goi, co, don, them, lanDau, ngay, buoi, coBuoi, v1, v2, nam = 1 }: DauVaoDon) {
+export function tinhDon({ goi, co, don, them, uu, lanDau, ngay, buoi, coBuoi, v1, v2, nam = 1 }: DauVaoDon) {
   const tong = co + them
-  const chuoi = tong >= CHUOI_TU
-  const donGia = GIA[goi][chuoi ? 1 : 0] * nam   // giá mỗi cửa hàng cho cả thời hạn
-  const tam = don * donGia
+  const [goc, giaUu] = GIA[goi].map(g => g * nam)   // giá mỗi cửa hàng cho cả thời hạn
+  const tam = (don - uu) * goc + uu * giaUu
   const giam = soGiam(tam, v1, 1)
   const soNgay = lanDau && don ? Math.max(1, ngay) : 0
   const moiTraining = !!coBuoi || !don || tong >= 2   // mua 1 cửa hàng đầu tiên thì chỉ có triển khai ban đầu
   const soBuoi = moiTraining ? buoi : 0
   const phi = soNgay * PHI_NGAY + soBuoi * PHI_BUOI
   const giam2 = soGiam(phi, v2, 2)
-  return { don, chuoi, donGia, tam, giam, soNgay, soBuoi, moiTraining, phi, giam2, tra: tam - giam + phi - giam2 }
+  return { don, uu, goc, giaUu, tam, giam, soNgay, soBuoi, moiTraining, phi, giam2, tra: tam - giam + phi - giam2 }
 }
 
-/** Đổi gói Plus, Pro: số ngày còn lại của gói cũ quy đổi theo giá sang ngày của gói mới */
-export const quyDoi = (ngay: number, cu: GoiTraPhi, moi: GoiTraPhi, chuoi: boolean) => Math.round(ngay * GIA[cu][chuoi ? 1 : 0] / GIA[moi][chuoi ? 1 : 0])
+/** Đổi gói Plus, Pro: số ngày còn lại của gói cũ quy đổi theo giá sang ngày của gói mới. uu: cửa hàng được giá ưu đãi */
+export const quyDoi = (ngay: number, cu: GoiTraPhi, moi: GoiTraPhi, uu: boolean) => Math.round(ngay * GIA[cu][uu ? 1 : 0] / GIA[moi][uu ? 1 : 0])
 /** Hạn mới sau đổi gói: hôm nay + ngày quy đổi + 1 năm mua trong đơn */
 export const hanDoiGoi = (ngay: number, nam: SoNam = 1) => hanMoi(congNgay(ngay), nam)
 
 export const CAU_HOI: [string, string][] = [
   ['Mua lần đầu thì trả những gì?', `Phí thuê bao 1, 2 hoặc 3 năm cho từng cửa hàng (mua 2 năm được tặng 2 tháng, mua 3 năm được tặng 6 tháng) và phí triển khai ban đầu ${vnd(PHI_NGAY)} mỗi ngày (bắt buộc, tối thiểu 1 ngày).`],
-  ['Khi nào được ưu đãi đơn vị?', `Khi số cửa hàng đang còn hạn cộng số cửa hàng mua trong đơn từ ${CHUOI_TU} trở lên. Giá ưu đãi áp cho cả đơn.`],
+  ['Khi nào được ưu đãi đơn vị?', `Từ cửa hàng thứ ${UU_DAI_TU} của đơn vị, tính cả cửa hàng đang còn hạn và cửa hàng mua trong đơn. ${UU_DAI_TU - 1} cửa hàng đầu tính giá gốc.`],
   ['Dùng thử thế nào?', `Mỗi mã số thuế được dùng thử Plus hoặc Pro một lần, ${SO_NGAY_DUNG_THU} ngày. Hết thời gian dùng thử mà chưa mua, đơn vị tự về gói Standard, dữ liệu được giữ nguyên. Mua đúng gói đang thử thì hạn mới cộng thêm số ngày thử còn lại, mua gói khác thì tính từ ngày mua.`],
   ['Mua thêm cho cửa hàng khác sau này thế nào?', 'Khi đã dùng gói trả phí, tích cửa hàng trong danh sách hoặc vào mục Mua thêm cửa hàng để mua. Cửa hàng mua thêm chỉ vào đơn vị sau khi trả tiền xong. Mỗi cửa hàng có hạn riêng, còn hạn gói cũ thì được cộng hoặc quy đổi số ngày còn lại.'],
   ['Cần thêm buổi triển khai hoặc hỗ trợ?', `Chọn thêm buổi trong đơn hàng, hoặc bấm "Mua phí hỗ trợ thêm". Giá ${vnd(PHI_BUOI)} mỗi buổi.`],

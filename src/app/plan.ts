@@ -175,8 +175,8 @@ export const GOI: Record<Goi, { ten: string; cls: string; mota: string }> = {
 /** Giá gói theo cửa hàng, chỉ bán theo năm (T1143, QD148). Cách tính ở thue-bao.ts */
 export const GIA_GOI_NAM: Record<Goi, { gia: string; chuKy: string; ghiChu: string }> = {
   S: { gia: '0 đ', chuKy: '/ trọn đời', ghiChu: 'Miễn phí vĩnh viễn' },
-  PL: { gia: '2.400.000 đ', chuKy: '/ cửa hàng / năm', ghiChu: 'Từ 3 cửa hàng: 1.800.000 đ mỗi cửa hàng' },
-  PR: { gia: '4.200.000 đ', chuKy: '/ cửa hàng / năm', ghiChu: 'Từ 3 cửa hàng: 3.000.000 đ mỗi cửa hàng' },
+  PL: { gia: '2.400.000 đ', chuKy: '/ cửa hàng / năm', ghiChu: 'Từ cửa hàng thứ 4: 1.800.000 đ mỗi cửa hàng' },
+  PR: { gia: '4.200.000 đ', chuKy: '/ cửa hàng / năm', ghiChu: 'Từ cửa hàng thứ 4: 3.000.000 đ mỗi cửa hàng' },
 }
 
 /** Điểm nổi bật theo từng gói cho F&B */

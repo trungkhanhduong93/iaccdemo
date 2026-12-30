@@ -26,7 +26,7 @@ Luật mới trái với quyết định đang ghi trong `docs/QUYET-DINH.md`. T
 | H2 | Ngày cuối ghi "hết hạn hôm nay": hôm đó còn dùng được không? | Còn dùng hết ngày đó, hôm sau mới về Standard | **Đã chốt 30/12/2026** (dinhlanphuongipacc), báo lại anh Quý |
 | H3 | #20 ghi cửa hàng chỉ vào đơn vị sau khi trả tiền, #22 cho chuyển trước. Áp mỗi luật ở đâu? | #20 cho nút Mua thêm cửa hàng ở Gói thuê bao. #22 cho cả chuyển, gán và thêm cửa hàng ở Quản lý đơn vị | **Đã chốt 30/12/2026** (dinhlanphuongipacc), báo lại anh Quý |
 | H4 | Đơn vị đã mua Plus, chưa thử lần nào, có được thử Pro không? | Không. Dùng thử chỉ dành cho đơn vị đang ở Standard | **Đã chốt 30/12/2026** (dinhlanphuongipacc), báo lại Trum |
-| H5 | Cửa hàng không có mã POS: có tính vào mốc 3 cửa hàng để hưởng ưu đãi không? | Có. Cửa hàng này mua gói và tính tiền như bình thường, hệ thống sinh mã cửa hàng rồi gửi sang Hermes. Trái với #17 | **Đã chốt 30/12/2026** (dinhlanphuongipacc), báo lại Trum. Anh Quý cần xác nhận sinh mã được không và sinh lúc nào |
+| H5 | Cửa hàng không có mã POS: có tính vào số cửa hàng để hưởng ưu đãi không? | Có. Cửa hàng này mua gói và tính tiền như bình thường, hệ thống sinh mã cửa hàng rồi gửi sang Hermes. Trái với #17 | **Đã chốt 30/12/2026** (dinhlanphuongipacc), báo lại Trum. Anh Quý cần xác nhận sinh mã được không và sinh lúc nào |
 | H6 | Pro xuống Plus bỏ được cửa hàng đã ngừng hoạt động. Nâng Plus lên Pro có bỏ được không? | Có, dùng chung một luật | **Đã chốt 30/12/2026** (dinhlanphuongipacc), báo lại Trum |
 | H7 | Đơn vị từng mua, nay ở Standard, mua lại: có phí triển khai bắt buộc và ô mã giảm phí triển khai không? | Phí triển khai không bắt buộc, khách cần thì tự chọn thêm buổi. Không có ô mã giảm phí triển khai, vì #14 chỉ cho ở đơn mua lần đầu | **Đã chốt 30/12/2026** (dinhlanphuongipacc), báo lại Trum |
 | H8 | Hộ kinh doanh đang có sẵn Pro, hoặc doanh nghiệp Pro đổi sang hộ kinh doanh, thì gia hạn được không? | Chặn mua mới, vẫn cho gia hạn | **Đã chốt 30/12/2026** (dinhlanphuongipacc), báo lại Trum |
@@ -103,6 +103,9 @@ Kiểm M2:
 - [x] 2.12 Đơn vị đã mua Plus, chưa thử lần nào: thẻ Pro không có nút Dùng thử, chỉ có nút nâng cấp.
 - [x] 2.13 Đơn phí hỗ trợ thêm đang chờ: nút mua gói, gia hạn, dùng thử khoá. Đơn mua gói đang chờ: nút Mua phí hỗ trợ thêm khoá.
 - [x] 2.14 Đơn vị ở Standard, gói chưa mở bán: thẻ Plus, Pro có nhãn Sắp ra mắt, nút mua và Dùng thử khoá, kể cả nút ở Trang chủ. Bật mở bán: nhãn mất, các nút mở.
+- [x] 2.15 Mua Plus 1 năm cho 3 cửa hàng: đều 2.400.000 đ, cộng thuê bao 7.200.000 đ (QD166).
+- [x] 2.16 Mua Plus 1 năm cho 5 cửa hàng: 3 cửa hàng đầu 2.400.000 đ, cửa hàng 4 và 5 là 1.800.000 đ, có gạch giá gốc. Cộng thuê bao 10.800.000 đ.
+- [x] 2.17 Đơn vị 5 cửa hàng còn hạn Plus, gia hạn riêng cửa hàng thứ 1: 2.400.000 đ. Gia hạn riêng cửa hàng thứ 5: 1.800.000 đ.
 
 ### M3. Thêm, mua thêm cửa hàng (web)
 
@@ -117,7 +120,7 @@ Kiểm M3 (dữ liệu mẫu: Gò Vấp còn 120 ngày Plus, Hoàn Kiếm còn 2
 - [ ] 3.3 Chọn Gò Vấp cùng Quận 7: nút Thêm khoá.
 - [ ] 3.4 Đơn vị đang thử: thêm miễn phí được cả bốn cửa hàng.
 - [ ] 3.5 Mua thêm, dừng ở bước chuyển khoản: cửa hàng chưa vào đơn vị. Trả xong mới vào.
-- [ ] 3.6 Đơn vị từ 3 cửa hàng, đang thử Plus, thêm miễn phí Hoàn Kiếm (còn 200 ngày Pro), rồi mua Plus: 200 ngày Pro quy đổi thành 333 ngày Plus.
+- [ ] 3.6 Đơn vị có 3 cửa hàng, đang thử Plus, thêm miễn phí Hoàn Kiếm (còn 200 ngày Pro), rồi mua Plus: 200 ngày Pro quy đổi thành 333 ngày Plus.
 
 ### M4. Đơn hàng (web)
 
@@ -138,16 +141,16 @@ Kiểm M4 (ngày mẫu 07/10/2026):
 - [ ] 4.3 Trà Lá, Pro xuống Plus: đơn có 6 cửa hàng, tiền thuê bao 1 năm 10.800.000 đ. Bản hiện tại ra 4 cửa hàng, 7.200.000 đ.
 - [ ] 4.4 Ngừng hoạt động một cửa hàng của Trà Lá rồi mở lại đơn: còn 5 cửa hàng, 9.000.000 đ.
 - [ ] 4.5 Bảng thời hạn mới có câu "dự kiến". Cửa hàng còn 285 ngày Pro quy đổi thành 475 ngày Plus.
-- [ ] 4.6 Góc Nhỏ mua Plus lần đầu, 3 cửa hàng, 1 năm: 6.900.000 đ, gồm 1.500.000 đ triển khai.
+- [ ] 4.6 Góc Nhỏ mua Plus lần đầu, 3 cửa hàng, 1 năm: 8.700.000 đ, gồm 1.500.000 đ triển khai.
 - [ ] 4.7 Đơn ở 4.6, nhập TB10 và TK20: giảm 540.000 đ và 300.000 đ, ghi riêng, còn 6.060.000 đ.
 - [ ] 4.8 Nhập mã sai, mã sai loại, cùng một mã ở 2 ô: lỗi nằm dưới đúng ô.
 - [ ] 4.9 Gia hạn, mua thêm: không có ô mã phí triển khai.
 - [ ] 4.10 Có cửa hàng thiếu mã POS: vẫn nằm trong đơn, không có cảnh báo chặn mua. Mua xong cửa hàng có mã và hạn dùng.
-- [ ] 4.11 Mua Plus 1 năm cho 3 cửa hàng, 1 cửa hàng thiếu mã POS: tiền thuê bao 5.400.000 đ (3 cửa hàng, giá ưu đãi 1.800.000 đ).
+- [ ] 4.11 Mua Plus 1 năm cho 3 cửa hàng, 1 cửa hàng thiếu mã POS: tiền thuê bao 7.200.000 đ (3 cửa hàng, giá gốc 2.400.000 đ).
 - [ ] 4.12 Nâng Plus lên Pro: đơn có câu nhắc ngừng hoạt động. Ngừng một cửa hàng rồi mở lại đơn: đơn bớt đúng cửa hàng đó.
-- [ ] 4.13 Đơn vị từng mua, nay Standard, mua lại Plus 1 năm cho 3 cửa hàng: 5.400.000 đ, không có phí triển khai. Chọn thêm 1 buổi: 6.400.000 đ.
+- [ ] 4.13 Đơn vị từng mua, nay Standard, mua lại Plus 1 năm cho 3 cửa hàng: 7.200.000 đ, không có phí triển khai. Chọn thêm 1 buổi: 8.200.000 đ.
 - [ ] 4.14 Hộ kinh doanh đang có Pro: gia hạn được, kể cả khi đã hết hạn; mua thêm cửa hàng gói Pro được. Hộ kinh doanh ở Standard hoặc Plus: không mua được Pro.
-- [ ] 4.15 Đơn vị từ 3 cửa hàng nâng Plus lên Pro, bỏ một cửa hàng ngừng hoạt động còn 200 ngày Plus. Bật lại: phải mua Pro, 200 ngày quy đổi thành 120 ngày Pro.
+- [ ] 4.15 Đơn vị từ 3 cửa hàng nâng Plus lên Pro, bỏ một cửa hàng ngừng hoạt động còn 200 ngày Plus. Bật lại: phải mua Pro, 200 ngày quy đổi thành 114 ngày Pro, hoặc 120 ngày nếu là cửa hàng thứ 4 trở đi.
 
 ### M5. Chuyển khoản, chờ kích hoạt (web)
 

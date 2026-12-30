@@ -5,7 +5,7 @@ import { Icon } from '../ui/Icon'
 import { kichHoatDon } from '../modules/he-thong/don-cho'
 import { GOI, type Goi } from './plan'
 import { batThu, cuaHangThueBao, dangMoBan, donViHienTai, dungThuDv, loaiHinhDv, useSession, type Session } from './session'
-import { GIA, SO_NGAY_DUNG_THU, TEN_DAY_DU, congNgay, dangCho, donDangCho, hanMoi, maDon, tinhDon, type DonTB, type GoiTraPhi, type ThueBao } from './thue-bao'
+import { SO_NGAY_DUNG_THU, TEN_DAY_DU, UU_DAI_TU, congNgay, dangCho, donDangCho, hanMoi, maDon, tienNam, tinhDon, type DonTB, type GoiTraPhi, type ThueBao } from './thue-bao'
 import { thueBaoDv } from './trai-nghiem'
 
 const TINH_TRANG = [['moi', 'Standard, chưa thử'], ['thuPL', 'Đang thử Plus'], ['thuPR', 'Đang thử Pro'], ['muaPL', 'Đã mua Plus'], ['muaPR', 'Đã mua Pro'], ['tungMua', 'Từng mua, nay Standard']] as const
@@ -25,7 +25,7 @@ export function BangThu({ onDong }: { onDong: () => void }) {
   const dat = (p: Partial<Session>) => set({ traiNghiem: undefined, goi: goiThat, ...p })
   const luuTb = (t: ThueBao) => ({ thueBao: { ...s.thueBao, [s.donVi]: t } })
   const boLuot = () => Object.fromEntries(Object.entries(s.thu ?? {}).filter(([k]) => k !== s.donVi))
-  const donCu = (g: GoiTraPhi, n: number): DonTB => ({ ngay: congNgay(-80), nd: `Mua mới ${n} cửa hàng`, tien: n * GIA[g][n >= 3 ? 1 : 0] })
+  const donCu = (g: GoiTraPhi, n: number): DonTB => ({ ngay: congNgay(-80), nd: `Mua mới ${n} cửa hàng`, tien: tienNam(g, n) })
   const cuaHang = (g: Goi) => cuaHangThueBao({ ...that, goi: g, thu: boLuot() })
 
   const datTinhTrang = (k: TinhTrang) => {
@@ -50,7 +50,7 @@ export function BangThu({ onDong }: { onDong: () => void }) {
     if (cho) return dat(luuTb({ ...tb, don: [{ ...cho, tt }, ...con] }))
     const goi: GoiTraPhi = goiThat !== 'S' ? goiThat : loai === 'hkd' ? 'PL' : 'PR'
     const ds = cuaHang(goi)
-    const r = tinhDon({ goi, co: 0, don: ds.length, them: ds.length, lanDau: !tungMua, ngay: 1, buoi: 0, v1: '', v2: '' })
+    const r = tinhDon({ goi, co: 0, don: ds.length, them: ds.length, uu: Math.max(0, ds.length - UU_DAI_TU + 1), lanDau: !tungMua, ngay: 1, buoi: 0, v1: '', v2: '' })
     dat(luuTb({ ...tb, don: [{ ngay: congNgay(0), nd: `Mua mới ${TEN_DAY_DU[goi]}, ${ds.length} cửa hàng`, tien: r.tra, ma: maDon(dv.mst), tt, kq: { goi, han: Object.fromEntries(ds.map(c => [c.id, hanMoi(tb.han[c.id])])) } }, ...con] }))
   }
   const macDinh = () => {
