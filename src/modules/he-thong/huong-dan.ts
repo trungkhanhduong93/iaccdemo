@@ -135,7 +135,8 @@ export const huongDan: Record<string, HuongDanMan> = {
       'Mỗi mã số thuế dùng thử Plus hoặc Pro một lần, 15 ngày. Hết thời gian dùng thử mà chưa mua, đơn vị tự về gói Standard, dữ liệu được giữ nguyên.',
       'Mua đúng gói đang thử thì hạn mới cộng thêm số ngày thử còn lại, mua gói khác thì tính từ ngày mua.',
       'Mỗi cửa hàng một hạn. Gói đã mua hết hạn thì vẫn ở gói đó nhưng chỉ xem được, gia hạn xong mới làm tiếp, không có ân hạn.',
-      '3 cửa hàng đầu của đơn vị tính giá gốc, từ cửa hàng thứ 4 được giá ưu đãi.',
+      'Mua mới: 3 cửa hàng đầu của đơn vị tính giá gốc, từ cửa hàng thứ 4 được giá ưu đãi.',
+      'Gia hạn: đơn vị có từ 4 cửa hàng đang còn hạn thì mọi cửa hàng gia hạn được giá ưu đãi, ít hơn thì giá gốc.',
     ],
     soDo: [
       [{ k: 'hienTai', ten: 'Gói đang dùng · Thay đổi gói · Thêm cửa hàng · Mua phí hỗ trợ thêm', rong: 3 }],

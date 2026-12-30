@@ -232,7 +232,10 @@ export function GoiThueBao({ sc }: ScreenProps) {
     // thứ tự cửa hàng của đơn vị: cửa hàng còn hạn và cửa hàng trong đơn theo danh sách, cửa hàng thêm mới xếp cuối. Từ cửa hàng thứ 4 giá ưu đãi (QD166)
     const idDon = new Set(cacDong.map(d => d.id))
     const xep = [...dong.filter(d => idDon.has(d.id) || (d.mua && d.con >= 0)), ...(muaMoi ? themChon : [])]
-    const uuDai = new Set(xep.slice(UU_DAI_TU - 1).map(d => d.id))
+    // gia hạn không xét thứ tự: đơn vị có từ 4 cửa hàng đang còn hạn thì mọi cửa hàng gia hạn được giá ưu đãi, ít hơn thì giá gốc
+    const giaHan = new Set(!doi && !caDv && !muaMoi ? daChon.filter(d => d.mua).map(d => d.id) : [])
+    const giaHanUu = giaHan.size > 0 && conHan.length >= UU_DAI_TU
+    const uuDai = new Set([...xep.slice(UU_DAI_TU - 1).map(d => d.id).filter(id => !giaHan.has(id)), ...(giaHanUu ? giaHan : [])])
     const r = tinhDon({
       goi, co: conHan.length, don: trongDon, them, uu: cacDong.filter(d => uuDai.has(d.id)).length, lanDau: !tungMua,
       ngay, buoi, coBuoi: doi || (!!caDv && tungMua), nam, ...ma,
@@ -285,7 +288,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
           dong={cacDong.map(d => (
             <tr key={d.id}>
               <td>{d.ten}</td>
-              <td>{!doi && !caDv && !muaMoi && 'mua' in d && d.mua ? 'Gia hạn' : 'Mua mới'}</td>
+              <td>{giaHan.has(d.id) ? 'Gia hạn' : 'Mua mới'}</td>
               <td>{GOI[goi].ten}</td>
               <td>{thoiHan}</td>
               <td className="num">{uuDai.has(d.id) ? <><b className="tbao-gia-uu">{vnd(r.giaUu)}</b><s className="tbao-goc">{vnd(r.goc)}</s></> : vnd(r.goc)}</td><td className="num">{vnd(uuDai.has(d.id) ? r.giaUu : r.goc)}</td>
@@ -296,7 +299,7 @@ export function GoiThueBao({ sc }: ScreenProps) {
           duoiTong={(caDv || r.uu > 0 || doi || mang.length > 0) && <>
             {conThu && caDv && <p className="muted tbao-quydoi">{thu.goi === goi ? `Hạn mới đã cộng ${thu.con} ngày dùng thử còn lại.` : 'Hạn tính từ ngày mua, không cộng ngày dùng thử còn lại.'}</p>}
             {caDv && <p className="muted tbao-quydoi">Đơn tính cho cả {cacDong.length} cửa hàng của đơn vị{coHetHan ? ', kể cả cửa hàng đã hết hạn' : ''}.</p>}
-            {r.uu > 0 && <p className="tbao-quydoi tbao-loi-uu">{r.uu} cửa hàng được giá ưu đãi (từ cửa hàng thứ {UU_DAI_TU}), giảm {vnd(r.uu * (r.goc - r.giaUu))} so với giá gốc.</p>}
+            {r.uu > 0 && <p className="tbao-quydoi tbao-loi-uu">{r.uu} cửa hàng được giá ưu đãi ({giaHanUu ? `đơn vị có ${conHan.length} cửa hàng đang còn hạn` : `từ cửa hàng thứ ${UU_DAI_TU}`}), giảm {vnd(r.uu * (r.goc - r.giaUu))} so với giá gốc.</p>}
             {(doi || mang.length > 0) && <><p className="muted tbao-quydoi">
               {doi ? `Số ngày của gói ${TEN_DAY_DU[cu]} còn lại của ${soDoi}` : `Số ngày còn lại của ${mang.length}`} cửa hàng ({mang.reduce((t, d) => t + d.con, 0).toLocaleString('vi-VN')} ngày) được quy đổi thành {mang.reduce((t, d) => t + d.moiDoi, 0).toLocaleString('vi-VN')} ngày của gói {TEN_DAY_DU[goi]}.
             </p>

@@ -1844,7 +1844,8 @@ dinhlanphuongipacc chốt 30/12/2026 theo góp ý của anh Quý, chờ Trum xá
 dinhlanphuongipacc chốt 30/12/2026, chờ Trum xác nhận. Thay mốc cũ ở QD148: từ 3 cửa hàng thì cả đơn giá ưu đãi.
 
 - 3 cửa hàng đầu của đơn vị giá gốc, từ cửa hàng thứ 4 giá ưu đãi. Plus 2.400.000 đ và 1.800.000 đ, Pro 4.200.000 đ và 3.000.000 đ mỗi năm.
-- Bản mẫu xếp thứ tự theo danh sách cửa hàng, tính cửa hàng còn hạn và cửa hàng trong đơn. Cửa hàng mua thêm xếp cuối. Gia hạn cũng theo thứ tự này. Cách xếp do agent chọn, chưa ai chốt.
+- Bản mẫu xếp thứ tự theo danh sách cửa hàng, tính cửa hàng còn hạn và cửa hàng trong đơn. Cửa hàng mua thêm xếp cuối. Cách xếp do agent chọn, chưa ai chốt.
+- Gia hạn không xét thứ tự: đơn vị có từ 4 cửa hàng đang còn hạn thì mọi cửa hàng gia hạn được giá ưu đãi, dưới 4 thì giá gốc. Đếm lúc lập đơn, cửa hàng đã hết hạn không được đếm.
 - Quy đổi ngày giữa Plus và Pro lấy theo mức giá của chính cửa hàng đó.
 - Đơn hàng gạch giá gốc cạnh giá ưu đãi và ghi tổng số tiền được giảm.
 - Mua 2 năm được tặng 3 tháng sử dụng, thay mức 2 tháng cũ. Mua 3 năm vẫn tặng 6 tháng.

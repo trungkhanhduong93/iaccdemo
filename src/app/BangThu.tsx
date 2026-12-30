@@ -34,7 +34,7 @@ export function BangThu({ onDong }: { onDong: () => void }) {
     if (k === 'tungMua') return dat({ goi: 'S', thu: trang.thu, ...luuTb({ goi: 'S', han: {}, don: [donCu('PL', 3)] }) })
     const g: GoiTraPhi = k.endsWith('PL') ? 'PL' : 'PR'
     if (k.startsWith('thu')) return dat({ thueBao: trang.thueBao, ...batThu(trang, g) })
-    const ds = cuaHang(g)
+    const ds = cuaHangThueBao({ ...trang, goi: g })   // đơn vị vốn ở Standard thì giữ đúng số cửa hàng, không thêm cửa hàng mẫu
     dat({ goi: g, thu: trang.thu, ...luuTb({ goi: g, han: Object.fromEntries(ds.map(c => [c.id, congNgay(285)])), don: [donCu(g, ds.length)] }) })
   }
   // qua ngày cuối thì phiên tự đưa đơn vị về Standard, ở đây chỉ lùi ngày bắt đầu

@@ -80,7 +80,7 @@ export interface DauVaoDon {
   co: number      // cửa hàng đang còn hạn
   don: number     // cửa hàng trong đơn (gia hạn + mua mới); 0 là chỉ đặt training
   them: number    // trong đó bao nhiêu cửa hàng chưa còn hạn (mua mới, mua lại)
-  uu: number      // trong đó bao nhiêu cửa hàng được giá ưu đãi (từ cửa hàng thứ 4 của đơn vị)
+  uu: number      // trong đó bao nhiêu cửa hàng được giá ưu đãi (QD166)
   lanDau: boolean // lần mua đầu của MST: bắt buộc triển khai ban đầu
   ngay: number
   buoi: number
@@ -109,7 +109,7 @@ export const hanDoiGoi = (ngay: number, nam: SoNam = 1) => hanMoi(congNgay(ngay)
 
 export const CAU_HOI: [string, string][] = [
   ['Mua lần đầu thì trả những gì?', `Phí thuê bao 1, 2 hoặc 3 năm cho từng cửa hàng (mua 2 năm được tặng ${THANG_TANG[2]} tháng, mua 3 năm được tặng ${THANG_TANG[3]} tháng) và phí triển khai ban đầu ${vnd(PHI_NGAY)} mỗi ngày (bắt buộc, tối thiểu 1 ngày).`],
-  ['Khi nào được ưu đãi đơn vị?', `Từ cửa hàng thứ ${UU_DAI_TU} của đơn vị, tính cả cửa hàng đang còn hạn và cửa hàng mua trong đơn. ${UU_DAI_TU - 1} cửa hàng đầu tính giá gốc.`],
+  ['Khi nào được ưu đãi đơn vị?', `Từ cửa hàng thứ ${UU_DAI_TU} của đơn vị, tính cả cửa hàng đang còn hạn và cửa hàng mua trong đơn. ${UU_DAI_TU - 1} cửa hàng đầu tính giá gốc. Khi gia hạn, đơn vị có từ ${UU_DAI_TU} cửa hàng đang còn hạn thì mọi cửa hàng gia hạn được giá ưu đãi.`],
   ['Dùng thử thế nào?', `Mỗi mã số thuế được dùng thử Plus hoặc Pro một lần, ${SO_NGAY_DUNG_THU} ngày. Hết thời gian dùng thử mà chưa mua, đơn vị tự về gói Standard, dữ liệu được giữ nguyên. Mua đúng gói đang thử thì hạn mới cộng thêm số ngày thử còn lại, mua gói khác thì tính từ ngày mua.`],
   ['Mua thêm cho cửa hàng khác sau này thế nào?', 'Khi đã dùng gói trả phí, tích cửa hàng trong danh sách hoặc vào mục Mua thêm cửa hàng để mua. Cửa hàng mua thêm chỉ vào đơn vị sau khi trả tiền xong. Mỗi cửa hàng có hạn riêng, còn hạn gói cũ thì được cộng hoặc quy đổi số ngày còn lại.'],
   ['Cần thêm buổi triển khai hoặc hỗ trợ?', `Chọn thêm buổi trong đơn hàng, hoặc bấm "Mua phí hỗ trợ thêm". Giá ${vnd(PHI_BUOI)} mỗi buổi.`],
